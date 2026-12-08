@@ -259,6 +259,60 @@ input{font-family:inherit}
 .anim-in.d4{animation-delay:.20s}
 .anim-in.d5{animation-delay:.25s}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
+  /* ==================== LANDSCAPE MODE (HP MENYAMPING) ==================== */
+@media (orientation: landscape) and (max-height: 600px) {
+  .main {
+    max-width: 900px;
+    padding: 16px;
+  }
+  
+  /* Ubah susunan jadi 2 kolom */
+  .stack {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+  
+  /* Tombol pilih motor ambil lebar penuh */
+  .picker {
+    grid-column: 1 / -1;
+  }
+  
+  /* Kumpulan slider & tenor masuk ke kolom kiri */
+  .card {
+    grid-column: 1;
+    padding: 14px; /* sedikit dirapatkan */
+  }
+  
+  /* Kartu hasil cicilan masuk ke kolom kanan, memanjang ke bawah */
+  .result {
+    grid-column: 2;
+    grid-row: 2 / span 3;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 20px;
+  }
+  
+  .result-value { font-size: 38px; }
+  
+  /* Disclaimer di paling bawah */
+  .disclaimer {
+    grid-column: 1 / -1;
+    margin-top: 4px;
+  }
+  
+  /* Kurangi jarak bantalan (padding) bawah karena layar landscape lebih pendek */
+  body {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+  
+  .cta-bar {
+    padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
+  }
+}
 </style>
 </head>
 <body>
