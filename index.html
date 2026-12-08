@@ -356,33 +356,122 @@ input{font-family:inherit}
   .disclaimer { display: none; }
   
   /* --- TOMBOL WHATSAPP (DI DALAM KOTAK MERAH) --- */
+  .cta-bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  padding:14px 20px calc(14px + env(safe-area-inset-bottom));
+  background:rgba(245,245,247,0.85); /* Efek kaca di portrait */
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-top:0.5px solid var(--border);
+  pointer-events:none;
+}
+:root[data-theme="dark"] .cta-bar{ background:rgba(10,10,10,0.85); }
+  @media (orientation: landscape) and (max-height: 600px) {
+  html, body {
+    height: 100dvh;
+    overflow: hidden;
+    padding-bottom: 0 !important;
+  }
+  
+  .header {
+    height: 44px;
+    padding: 0 16px;
+    position: static;
+  }
+  .brand-logo { width: 28px; height: 28px; font-size: 14px; }
+  .brand-text strong { font-size: 13px; }
+  .brand-text span { font-size: 10px; }
+  .theme-toggle { width: 32px; height: 32px; }
+  
+  .main {
+    height: calc(100dvh - 44px);
+    padding: 8px 16px 16px 16px;
+    max-width: 100%;
+    display: flex;
+  }
+  
+  .stack {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+    height: 100%;
+    align-content: stretch;
+  }
+  
+  /* KOLOM KIRI */
+  .picker { grid-column: 1; grid-row: 1; padding: 8px 12px; }
+  .picker-emoji { display: none; }
+  .picker-label { display: none; }
+  .picker-name { font-size: 14px; margin-bottom: 2px; }
+  .picker-price { font-size: 12px; }
+  
+  .card {
+    grid-column: 1; padding: 8px 12px; display: flex; flex-direction: column; justify-content: center;
+  }
+  .card:nth-of-type(1) { grid-row: 2; }
+  .card:nth-of-type(2) { grid-row: 3; }
+  .card:nth-of-type(3) { grid-row: 4; }
+  
+  .card-head { margin-bottom: 2px; }
+  .card-label { font-size: 10px; }
+  .card-sub { display: none; }
+  .card-value { font-size: 16px; }
+  
+  .slider { margin: 4px 0; height: 4px; }
+  .slider::-webkit-slider-runnable-track { height: 4px; }
+  .slider::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -6px; }
+  .range-labels { font-size: 9px; margin-top: 0; }
+  
+  .tenor-title { display: none; }
+  .tenor-chips { gap: 4px; }
+  .tenor-chip { padding: 4px; font-size: 11px; }
+  .tenor-chip span { display: none; }
+  
+  /* KOLOM KANAN */
+  .result {
+    grid-column: 2; grid-row: 1 / span 4; padding: 16px;
+    display: flex; flex-direction: column; justify-content: center;
+    border-radius: 16px; margin-bottom: 0;
+  }
+  
+  .result-label { font-size: 10px; }
+  .result-value { font-size: 32px; margin-bottom: 8px; }
+  .result-value small { font-size: 14px; }
+  .result-meta { padding-top: 8px; margin-top: 0; }
+  .disclaimer { display: none; }
+  
+  /* TOMBOL WHATSAPP (FLOATING DI KANAN BAWAH) */
   .cta-bar {
-    /* Kunci posisi di area kotak merah */
     position: fixed;
-    bottom: 24px; 
+    bottom: 20px; 
     right: 24px;
-    width: calc(50% - 32px); /* Lebar menyesuaikan grid kanan */
+    left: auto; /* Paksa dari kanan */
+    width: calc(50% - 32px); /* Lebar pas kolom kanan */
     padding: 0;
     background: transparent;
-    pointer-events: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border-top: none;
+    pointer-events: none; 
     z-index: 50;
   }
   
   .cta-btn {
     pointer-events: auto;
-    padding: 10px;
-    font-size: 13px;
-    border-radius: 10px;
+    padding: 12px;
+    font-size: 14px;
+    border-radius: 12px;
     width: 100%;
-    background: #fff; /* Ubah jadi putih agar kontras di kotak merah */
-    color: #25D366; /* Teks hijau */
-    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    background: #fff;
+    color: #25D366;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     border: none;
     font-weight: 800;
+    gap: 6px;
   }
   .cta-btn:active { background: #eee; }
-  .cta-btn svg { display: none; } /* Sembunyikan ikon agar hemat ruang */
-}
+  .cta-btn svg { display: block; width: 18px; height: 18px; }
+  }
 </style>
 </head>
 <body>
