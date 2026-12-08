@@ -338,8 +338,10 @@ input{font-family:inherit}
   .range-labels { font-size: 9px; margin-top: 0; }
 /* ==================== LANDSCAPE MODE ==================== */
 @media (orientation: landscape) and (max-height: 600px) {
+/* ==================== LANDSCAPE MODE (FIXED) ==================== */
+@media (orientation: landscape) and (max-height: 600px) {
   body { overflow: hidden; padding-bottom: 0 !important; }
-  .header { display: none; } /* Sembunyikan header biar lega */
+  .header { display: none; } /* Sembunyikan header agar hemat tempat */
   .main { max-width: 100%; height: 100dvh; padding: 12px; }
   
   .stack {
@@ -349,7 +351,7 @@ input{font-family:inherit}
     height: 100%;
   }
   
-  /* --- KOLOM KIRI --- */
+  /* KOLOM KIRI */
   .picker, .card { grid-column: 1; padding: 10px 14px; }
   .card:nth-of-type(1) { grid-row: 2; }
   .card:nth-of-type(2) { grid-row: 3; }
@@ -360,25 +362,33 @@ input{font-family:inherit}
   .tenor-chips { gap: 4px; }
   .tenor-chip { padding: 6px 2px; font-size: 11px; }
   .tenor-chip span { display: none; }
+  .slider { margin: 4px 0; height: 4px; }
+  .slider::-webkit-slider-runnable-track { height: 4px; }
+  .slider::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -6px; }
+  .range-labels { font-size: 9px; margin-top: 0; }
   
-  /* --- KOLOM KANAN (KOTAK MERAH) --- */
+  /* KOLOM KANAN */
   .result {
     grid-column: 2;
     grid-row: 1 / span 4;
     padding: 24px;
-    padding-bottom: 90px; /* Rongga kosong bawah agar tak tertutup tombol */
+    padding-bottom: 90px; /* Rongga bawah agar teks tidak tertutup tombol */
     display: flex;
     flex-direction: column;
     justify-content: center;
+    border-radius: 16px;
   }
-  .result-value { font-size: 36px; }
+  .result-value { font-size: 36px; margin-bottom: 8px; }
+  .result-label { font-size: 11px; }
+  .result-meta { padding-top: 8px; }
   
-  /* --- TOMBOL WA --- */
+  /* TOMBOL WA (KANAN BAWAH) */
   .cta-bar {
     position: fixed;
-    bottom: 24px;
-    right: 24px;
-    width: calc(50% - 36px); /* Pas di dalam kotak merah */
+    bottom: 16px;
+    right: 16px;
+    left: auto !important; /* KUNCI: Lepas dari kiri */
+    width: calc(50% - 28px) !important; /* Lebar pas di kotak merah */
     padding: 0;
     background: transparent;
     border: none;
@@ -386,8 +396,9 @@ input{font-family:inherit}
     -webkit-backdrop-filter: none;
     z-index: 50;
   }
+  
   .cta-btn {
-    background: #fff; /* Putih agar kontras di kotak merah */
+    background: #ffffff; /* Tombol putih agar kontras di kotak merah */
     color: #25D366;
     padding: 12px;
     font-size: 14px;
@@ -395,8 +406,10 @@ input{font-family:inherit}
     box-shadow: 0 4px 12px rgba(0,0,0,0.15);
     border: none;
     font-weight: 800;
+    width: 100%;
   }
 }
+</style>
 </style>
 </head>
 <body>
