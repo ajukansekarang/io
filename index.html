@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E60012">
+<title>Simulasi Kredit Honda — Bandung</title>
+
+<script src="data.js"></script>
+<script>
+/* Anti-FOUC */
+(function(){
+  try {
+    var saved = localStorage.getItem('honda-theme');
+    var theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', theme);
+  } catch(e){ document.documentElement.setAttribute('data-theme','light'); }
+})();
+</script>
+
+<style>
+:root,:root[data-theme="light"]{
+  --bg:#F5F5F7;--surface:#FFFFFF;--surface-2:#FAFAFA;
+  --text:#1A1A1A;--text-2:#6B6B6B;--text-3:#9A9A9A;
+  --border:rgba(0,0,0,0.06);--border-strong:rgba(0,0,0,0.10);
+  --accent:#E60012;--accent-2:#C40010;--accent-text:#FFFFFF;
+  --accent-soft:rgba(230,0,18,0.08);--accent-ring:rgba(230,0,18,0.18);
+  --fill:rgba(0,0,0,0.04);--fill-2:rgba(0,0,0,0.08);
+  --header-bg:rgba(245,245,247,0.85);
+  --shadow-sm:0 1px 2px rgba(0,0,0,0.04),0 2px 8px rgba(0,0,0,0.04);
+  --shadow-accent:0 6px 24px rgba(230,0,18,0.28);
+}
+:root[data-theme="dark"]{
+  --bg:#0A0A0A;--surface:#171717;--surface-2:#1F1F1F;
+  --text:#FFFFFF;--text-2:#B0B0B0;--text-3:#767676;
+  --border:rgba(255,255,255,0.08);--border-strong:rgba(255,255,255,0.14);
+  --accent:#E60012;--accent-2:#FF1F32;--accent-text:#FFFFFF;
+  --accent-soft:rgba(230,0,18,0.16);--accent-ring:rgba(230,0,18,0.30);
+  --fill:rgba(255,255,255,0.06);--fill-2:rgba(255,255,255,0.10);
+  --header-bg:rgba(10,10,10,0.85);
+  --shadow-sm:0 1px 2px rgba(0,0,0,0.3),0 2px 8px rgba(0,0,0,0.3);
+  --shadow-accent:0 6px 24px rgba(230,0,18,0.45);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font-size:15px;line-height:1.45;letter-spacing:-0.01em;
+  color:var(--text);background:var(--bg);
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  padding-bottom:calc(96px + env(safe-area-inset-bottom));
+  transition:background .3s ease,color .3s ease;min-height:100vh;
+}
+button{font-family:inherit;border:none;background:none;cursor:pointer;color:inherit}
+input{font-family:inherit}
+
+.header{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:calc(14px + env(safe-area-inset-top)) 20px 14px;
+  background:var(--header-bg);
+  backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);
+  border-bottom:0.5px solid var(--border);transition:background .3s ease;
+}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-logo{
+  width:38px;height:38px;border-radius:11px;
+  background:var(--accent);color:var(--accent-text);
+  display:grid;place-items:center;flex-shrink:0;
+  font-weight:900;font-size:17px;letter-spacing:-0.04em;
+  box-shadow:var(--shadow-accent);
+}
+.brand-text strong{
+  display:block;font-size:15px;font-weight:800;letter-spacing:-0.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.brand-text span{display:block;font-size:11.5px;color:var(--text-2);margin-top:1px;font-weight:500}
+.theme-toggle{
+  width:42px;height:42px;border-radius:50%;flex-shrink:0;
+  background:var(--fill);border:0.5px solid var(--border);
+  display:grid;place-items:center;
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .15s;
+}
+.theme-toggle:active{transform:scale(.9)}
+.theme-toggle svg{width:20px;height:20px;stroke:var(--text);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.theme-toggle .icon-sun{display:none}
+.theme-toggle .icon-moon{display:block}
+:root[data-theme="dark"] .theme-toggle .icon-sun{display:block}
+:root[data-theme="dark"] .theme-toggle .icon-moon{display:none}
+
+.main{max-width:480px;margin:0 auto;padding:20px}
+.stack{display:grid;gap:14px}
+
+.card{
+  background:var(--surface);border:0.5px solid var(--border);
+  border-radius:18px;box-shadow:var(--shadow-sm);padding:18px;
+  transition:background .3s,border-color .3s;
+}
+.picker{
+  display:flex;align-items:center;gap:14px;width:100%;
+  background:var(--surface);border:0.5px solid var(--border);
+  border-radius:18px;box-shadow:var(--shadow-sm);padding:16px;text-align:left;
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .3s;
+}
+.picker:active{transform:scale(.98)}
+.picker-emoji{
+  width:52px;height:52px;border-radius:14px;flex-shrink:0;
+  background:var(--accent-soft);color:var(--accent);
+  display:grid;place-items:center;font-size:24px;
+}
+.picker-body{flex:1;min-width:0}
+.picker-label{display:block;font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:2px}
+.picker-name{display:block;font-size:16px;font-weight:800;letter-spacing:-0.02em;color:var(--text);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.picker-price{display:block;font-size:12.5px;color:var(--text-2);margin-top:2px;font-weight:600}
+.picker-arrow{flex-shrink:0;width:28px;height:28px;border-radius:50%;background:var(--fill);color:var(--text-2);display:grid;place-items:center}
+
+.card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+.card-label{font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em}
+.card-sub{font-size:11.5px;color:var(--text-2);margin-top:3px;font-weight:500}
+.card-value{
+  font-size:22px;font-weight:800;color:var(--accent);
+  letter-spacing:-0.03em;line-height:1.1;font-variant-numeric:tabular-nums;text-align:right;
+  transition:transform .2s cubic-bezier(.34,1.56,.64,1);
+}
+.card-value.bump{transform:scale(1.06)}
+
+.slider{
+  -webkit-appearance:none;appearance:none;
+  width:100%;height:8px;border-radius:4px;
+  background:var(--fill-2);outline:none;cursor:pointer;
+  margin:8px 0;touch-action:pan-y;
+}
+.slider::-webkit-slider-runnable-track{
+  height:8px;border-radius:4px;
+  background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--pct,0%),var(--fill-2) var(--pct,0%),var(--fill-2) 100%);
+}
+.slider::-moz-range-track{height:8px;border-radius:4px;background:var(--fill-2)}
+.slider::-moz-range-progress{height:8px;border-radius:4px;background:var(--accent)}
+.slider::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;
+  width:26px;height:26px;border-radius:50%;
+  background:#fff;border:2px solid var(--accent);
+  box-shadow:0 2px 6px rgba(0,0,0,0.15),0 0 0 3px var(--accent-ring);
+  margin-top:-9px;cursor:pointer;transition:transform .15s;
+}
+.slider:active::-webkit-slider-thumb{transform:scale(1.15)}
+.slider::-moz-range-thumb{
+  width:24px;height:24px;border-radius:50%;
+  background:#fff;border:2px solid var(--accent);
+  box-shadow:0 2px 6px rgba(0,0,0,0.15),0 0 0 3px var(--accent-ring);cursor:pointer;
+}
+.range-labels{display:flex;justify-content:space-between;margin-top:6px;font-size:11.5px;color:var(--text-3);font-weight:600;font-variant-numeric:tabular-nums}
+
+.tenor-title{display:block;font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px}
+.tenor-chips{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.tenor-chip{
+  padding:12px 4px;border-radius:12px;background:var(--surface-2);
+  border:1.5px solid var(--border);font-size:14px;font-weight:700;color:var(--text-2);
+  transition:all .22s cubic-bezier(.4,0,.2,1);
+  display:flex;flex-direction:column;align-items:center;gap:1px;
+}
+.tenor-chip span{font-size:9.5px;font-weight:600;color:var(--text-3);opacity:.7}
+.tenor-chip.is-active{
+  background:var(--accent);color:var(--accent-text);border-color:var(--accent);
+  box-shadow:0 4px 14px rgba(230,0,18,0.28);transform:scale(1.03);
+}
+.tenor-chip.is-active span{color:rgba(255,255,255,0.75);opacity:1}
+.tenor-chip:active{transform:scale(.95)}
+
+.result{
+  background:linear-gradient(135deg,var(--accent) 0%,var(--accent-2) 100%);
+  color:var(--accent-text);border-radius:22px;padding:24px;
+  box-shadow:var(--shadow-accent);position:relative;overflow:hidden;
+}
+.result::before{
+  content:"";position:absolute;top:-60%;right:-30%;
+  width:320px;height:320px;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,0.18) 0%,transparent 65%);pointer-events:none;
+}
+.result-label{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;opacity:0.85;margin-bottom:6px}
+.result-value{font-size:42px;font-weight:900;letter-spacing:-0.04em;line-height:1;font-variant-numeric:tabular-nums;position:relative;z-index:1}
+.result-value small{font-size:16px;font-weight:700;opacity:0.85;margin-left:4px;letter-spacing:-0.01em}
+.result-meta{
+  margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.22);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  font-size:12.5px;font-weight:600;opacity:0.92;position:relative;z-index:1;
+}
+.result-meta div{display:flex;flex-direction:column;gap:1px}
+.result-meta strong{font-size:13.5px;font-weight:800;letter-spacing:-0.01em}
+.result-meta span{font-size:10.5px;font-weight:600;opacity:0.75;text-transform:uppercase;letter-spacing:0.04em}
+
+.disclaimer{font-size:11.5px;color:var(--text-3);line-height:1.5;padding:4px 4px 0;text-align:center}
+.disclaimer::before{content:"*";color:var(--accent);font-weight:800;margin-right:4px}
+
+.cta-bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  padding:14px 20px calc(14px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top,var(--bg) 60%,transparent 100%);pointer-events:none;
+}
+.cta-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:100%;max-width:480px;margin:0 auto;
+  padding:16px 24px;border-radius:16px;
+  background:linear-gradient(180deg,#31D977 0%,#25D366 100%);
+  color:#fff;font-size:16px;font-weight:800;letter-spacing:-0.01em;
+  box-shadow:0 6px 24px rgba(37,211,102,0.35),0 2px 8px rgba(0,0,0,0.10);
+  pointer-events:auto;transition:transform .18s cubic-bezier(.34,1.56,.64,1);
+}
+.cta-btn:active{transform:scale(.97)}
+.cta-btn svg{width:22px;height:22px}
+
+.backdrop{
+  position:fixed;inset:0;z-index:90;background:rgba(0,0,0,0.45);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  opacity:0;pointer-events:none;transition:opacity .3s ease;
+}
+.backdrop.is-open{opacity:1;pointer-events:auto}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:100;
+  max-width:520px;margin:0 auto;background:var(--surface);
+  border-top-left-radius:26px;border-top-right-radius:26px;
+  box-shadow:0 -8px 40px rgba(0,0,0,0.15);
+  max-height:82vh;display:flex;flex-direction:column;
+  transform:translateY(100%);transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+}
+.sheet.is-open{transform:translateY(0)}
+.sheet-handle{width:40px;height:5px;border-radius:99px;background:var(--fill-2);margin:10px auto 6px;flex-shrink:0}
+.sheet-head{padding:6px 22px 12px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sheet-title{font-size:19px;font-weight:800;letter-spacing:-0.025em;color:var(--text)}
+.sheet-close{
+  width:34px;height:34px;border-radius:50%;background:var(--fill);color:var(--text-2);
+  display:grid;place-items:center;flex-shrink:0;
+  transition:transform .18s cubic-bezier(.34,1.56,.64,1);
+}
+.sheet-close:active{transform:scale(.9)}
+.sheet-search{
+  margin:0 22px 10px;flex-shrink:0;padding:12px 16px;border-radius:12px;
+  background:var(--fill);border:0.5px solid var(--border);
+  color:var(--text);font-size:15px;-webkit-appearance:none;appearance:none;
+}
+.sheet-search::placeholder{color:var(--text-3)}
+.sheet-search:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+.motor-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px calc(20px + env(safe-area-inset-bottom))}
+.motor-item{display:flex;align-items:center;gap:14px;width:100%;padding:14px;border-radius:14px;text-align:left;transition:background .15s}
+.motor-item:active{background:var(--fill)}
+.motor-item.is-selected{background:var(--accent-soft)}
+.motor-item.is-selected .motor-item-name{color:var(--accent)}
+.motor-item-emoji{width:44px;height:44px;border-radius:12px;flex-shrink:0;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:20px}
+.motor-item-body{flex:1;min-width:0}
+.motor-item-name{display:block;font-size:15px;font-weight:700;letter-spacing:-0.015em;color:var(--text);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.motor-item-price{display:block;font-size:12.5px;color:var(--text-2);margin-top:2px;font-weight:600}
+.motor-item-check{flex-shrink:0;width:24px;height:24px;color:var(--accent);opacity:0;transition:opacity .15s}
+.motor-item.is-selected .motor-item-check{opacity:1}
+.motor-empty{padding:40px 20px;text-align:center;color:var(--text-2);font-size:14px}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.anim-in{animation:fadeUp .5s cubic-bezier(.4,0,.2,1) both}
+.anim-in.d1{animation-delay:.05s}
+.anim-in.d2{animation-delay:.10s}
+.anim-in.d3{animation-delay:.15s}
+.anim-in.d4{animation-delay:.20s}
+.anim-in.d5{animation-delay:.25s}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="brand">
+    <div class="brand-logo">H</div>
+    <div class="brand-text">
+      <strong>Simulasi Kredit</strong>
+      <span>Honda Motor · Bandung</span>
+    </div>
+  </div>
+  <button class="theme-toggle" id="themeToggle" aria-label="Ganti tema">
+    <svg class="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+  </button>
+</header>
+
+<main class="main">
+  <div class="stack">
+    <button class="picker anim-in d1" id="openPicker" type="button">
+      <div class="picker-emoji" id="motorEmoji">🛵</div>
+      <div class="picker-body">
+        <span class="picker-label">Motor dipilih</span>
+        <strong class="picker-name" id="motorName">Memuat...</strong>
+        <span class="picker-price" id="motorPrice">—</span>
+      </div>
+      <div class="picker-arrow">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </button>
+
+    <div class="card anim-in d2">
+      <div class="card-head">
+        <div>
+          <div class="card-label">Uang Muka (DP)</div>
+          <div class="card-sub" id="dpPercent">—</div>
+        </div>
+        <div class="card-value" id="dpValue">—</div>
+      </div>
+      <input type="range" class="slider" id="dpSlider" min="0" max="100" value="0" step="1">
+      <div class="range-labels">
+        <span id="dpMinLabel">—</span>
+        <span id="dpMaxLabel">—</span>
+      </div>
+    </div>
+
+    <div class="card anim-in d2">
+      <div class="card-head">
+        <div>
+          <div class="card-label">Cicilan / Bulan</div>
+          <div class="card-sub">Geser untuk ubah DP</div>
+        </div>
+        <div class="card-value" id="cicilanValueSmall">—</div>
+      </div>
+      <input type="range" class="slider" id="cicilanSlider" min="0" max="100" value="0" step="1">
+      <div class="range-labels">
+        <span id="cicilanMinLabel">—</span>
+        <span id="cicilanMaxLabel">—</span>
+      </div>
+    </div>
+
+    <div class="card anim-in d3">
+      <span class="tenor-title">Pilih Tenor</span>
+      <div class="tenor-chips" id="tenorChips"></div>
+    </div>
+
+    <div class="result anim-in d4">
+      <div class="result-label">Cicilan per bulan</div>
+      <div class="result-value" id="resultValue">—<small>/bln</small></div>
+      <div class="result-meta">
+        <div>
+          <strong id="resultDp">—</strong>
+          <span>DP</span>
+        </div>
+        <div>
+          <strong id="resultTenor">—</strong>
+          <span>Tenor</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="disclaimer anim-in d5">
+      Angka dari pricelist FIFGROUP Bandung. Harga final &amp; persetujuan kredit dikonfirmasi via WhatsApp.
+    </p>
+  </div>
+</main>
+
+<div class="cta-bar">
+  <button class="cta-btn" id="waBtn" type="button">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 6.32A7.85 7.85 0 0 0 12.05 4a7.94 7.94 0 0 0-6.9 11.9L4 20l4.2-1.1a7.9 7.9 0 0 0 3.83.98h.01a7.94 7.94 0 0 0 5.56-13.56ZM12.05 18.5h-.01a6.6 6.6 0 0 1-3.36-.92l-.24-.14-2.5.65.67-2.43-.16-.25a6.58 6.58 0 0 1-1.01-3.51 6.6 6.6 0 0 1 6.6-6.6 6.56 6.56 0 0 1 4.66 1.93 6.6 6.6 0 0 1 1.93 4.68 6.6 6.6 0 0 1-6.6 6.59Z"/></svg>
+    <span>Ajukan via WhatsApp</span>
+  </button>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <div class="sheet-title">Pilih Motor</div>
+    <button class="sheet-close" id="closePicker" aria-label="Tutup">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <input type="search" class="sheet-search" id="sheetSearch" placeholder="Cari motor... (Beat, Vario, PCX)">
+  <div class="motor-list" id="motorList"></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ==================== CONFIG ==================== */
+  var CONFIG = {
+    phone: '6285155070692',
+    salesName: 'Dion Prayoga',
+    defaultDpPct: 15
+  };
+
+  /* ==================== LOAD DATA ==================== */
+  function getData(){
+    if (window.DATA_MOTOR && typeof window.DATA_MOTOR === 'object') return window.DATA_MOTOR;
+    try { if (typeof DATA_MOTOR !== 'undefined' && DATA_MOTOR) return DATA_MOTOR; } catch(e){}
+    return null;
+  }
+
+  var DATA = getData();
+
+  if (!DATA || Object.keys(DATA).length === 0) {
+    document.getElementById('motorName').textContent = 'data.js tidak ditemukan';
+    document.getElementById('motorPrice').textContent = 'Pastikan data.js ada di folder yang sama';
+    console.error('[kalkulator] ❌ data.js gagal load. Pastikan file ada di folder yang sama.');
+    return;
+  }
+
+  console.log('%c[kalkulator] ✓ data.js loaded — ' + Object.keys(DATA).length + ' motor', 'color:#25d366;font-weight:bold;');
+
+  /* ==================== HELPERS ==================== */
+  function rp(n){ return 'Rp ' + Math.round(n||0).toLocaleString('id-ID'); }
+  function rpShort(n){
+    if (n >= 1000000) return 'Rp ' + (n/1000000).toFixed(n % 1000000 === 0 ? 0 : 1).replace('.',',') + 'jt';
+    if (n >= 1000) return 'Rp ' + Math.round(n/1000) + 'rb';
+    return 'Rp ' + n;
+  }
+  function getMotor(name){ return DATA[name] || null; }
+  function getMotorNames(){ return Object.keys(DATA); }
+  function getOtr(name){ var m = getMotor(name); return m ? (m.harga || 0) : 0; }
+
+  function getDPOptions(name){
+    var m = getMotor(name);
+    if (!m || !m.tabel) return [];
+    return Object.keys(m.tabel).map(Number).sort(function(a,b){ return a-b; });
+  }
+
+  function getCicilan(name, dp, tenor){
+    var m = getMotor(name);
+    if (!m || !m.tabel) return 0;
+    var row = m.tabel[String(dp)];
+    if (!row) return 0;
+    return row[String(tenor)] || 0;
+  }
+
+  function getAvailableTenors(name){
+    var m = getMotor(name);
+    if (!m || !m.tabel) return [11, 17, 23, 29, 35];
+    var keys = Object.keys(m.tabel);
+    if (!keys.length) return [11, 17, 23, 29, 35];
+    var tenors = Object.keys(m.tabel[keys[0]]).map(Number).sort(function(a,b){ return a-b; });
+    return tenors.length ? tenors : [11, 17, 23, 29, 35];
+  }
