@@ -1,6 +1,5 @@
 /* =========================================================
-   live-assist.js — Fitur Live Selling (Dealer, Per Hari, Promo, QR)
-   Update: Trust Badge & FOMO pindah ke Pojok Kanan Atas Kartu Hasil
+   live-assist.js — Fitur Live Selling (Dealer Card, Per Hari, Promo)
    ========================================================= */
 (function () {
   'use strict';
@@ -22,20 +21,27 @@
     var style = document.createElement('style');
     style.id = 'live-assist-style';
     style.textContent = `
-      /* --- Info Dealer --- */
+      /* --- KARTU DEALER (Punya background sendiri) --- */
       .live-dealer-box {
-        margin-top: 14px;
-        padding-top: 12px;
-        border-top: 1px dashed rgba(150, 150, 150, 0.4);
+        margin-top: 16px;
+        padding: 12px 14px;
+        background: #F5F5F7; /* Abu-abu sangat terang untuk light mode */
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        border-radius: 12px;
         text-align: center;
-        font-family: inherit;
         position: relative;
         z-index: 2;
       }
+      /* Dark Mode untuk Kartu Dealer */
+      :root[data-theme="dark"] .live-dealer-box {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
       .live-dealer-brand {
         font-size: 10px;
         font-weight: 800;
-        opacity: 0.85;
+        color: #6B6B6B;
         text-transform: uppercase;
         letter-spacing: 0.05em;
         margin-bottom: 4px;
@@ -43,23 +49,34 @@
         align-items: center;
         justify-content: center;
         gap: 4px;
-        color: inherit;
       }
+      :root[data-theme="dark"] .live-dealer-brand { color: #A0A0A0; }
+      
       .live-dealer-wa {
-        font-size: 14px;
+        font-size: 15px;
         font-weight: 800;
         margin-bottom: 2px;
-        color: inherit;
+        color: #1A1A1A;
       }
+      :root[data-theme="dark"] .live-dealer-wa { color: #FFFFFF; }
+      
       .live-dealer-wa .name {
-        color: #FF1F32;
-        text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        color: #E60012; /* Merah menyala */
       }
+      .live-dealer-wa .dot {
+        color: #9A9A9A;
+        font-weight: 400;
+        margin: 0 4px;
+      }
+      .live-dealer-wa .number {
+        font-variant-numeric: tabular-nums;
+      }
+      
       .live-dealer-note {
-        font-size: 9px;
+        font-size: 9.5px;
         font-style: italic;
-        opacity: 0.75;
-        color: inherit;
+        color: #9A9A9A;
+        margin-top: 2px;
       }
 
       /* --- Per Hari --- */
@@ -71,7 +88,7 @@
         display: block;
       }
 
-      /* --- Trust & FOMO di Kartu Hasil (Pojok Kanan Atas) --- */
+      /* --- Trust & FOMO di Pojok Kanan Atas --- */
       .live-result-badges {
         position: absolute;
         top: 20px;
@@ -84,13 +101,18 @@
         pointer-events: none;
       }
       .live-trust, .live-fomo {
-        background: #ffffff; /* Putih solid agar kontras dgn kotak merah */
+        background: #ffffff;
         font-size: 9px;
         font-weight: 800;
         padding: 4px 8px;
         border-radius: 6px;
         box-shadow: 0 2px 8px rgba(0,0,0,0.15);
         letter-spacing: 0.02em;
+      }
+      :root[data-theme="dark"] .live-trust,
+      :root[data-theme="dark"] .live-fomo {
+        background: #1C1C1E;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.4);
       }
       .live-trust { color: #1DA851; }
       .live-fomo { color: #D97700; }
@@ -137,18 +159,24 @@
       [data-theme="dark"] .live-qr-container { background: rgba(30,30,30,0.85); }
       .live-qr-container img { width: 56px; height: 56px; border-radius: 4px; }
       .live-qr-text { font-size: 8px; font-weight: 700; margin-top: 4px; text-align: center; color: var(--text, #000); }
+      [data-theme="dark"] .live-qr-text { color: #fff; }
 
       /* === LANDSCAPE FIXES === */
       @media (orientation: landscape) {
         .live-qr-container { display: none !important; }
-        .live-dealer-box { margin-top: 8px !important; padding-top: 6px !important; }
+        
+        .live-dealer-box {
+          margin-top: 8px !important;
+          padding: 6px 10px !important;
+          border-radius: 8px !important;
+        }
         .live-dealer-brand { font-size: 8px !important; margin-bottom: 2px !important; }
         .live-dealer-wa { font-size: 12px !important; margin-bottom: 0 !important; }
-        .live-dealer-note { display: none !important; }
+        .live-dealer-note { display: none !important; } /* Hilangkan teks note di landscape */
+        
         .live-per-day { font-size: 9px !important; margin-top: 2px !important; }
         .live-hemat { font-size: 9px !important; padding: 2px 6px !important; margin-top: 4px !important; }
         
-        /* Sesuaikan badge di landscape agar tidak tabrakan teks */
         .live-result-badges {
           top: 12px !important;
           right: 16px !important;
@@ -164,7 +192,7 @@
   }
 
   function initElements() {
-    // 1. Dealer Info (Dalam kotak hasil)
+    // 1. Dealer Info (Kartu dengan background sendiri)
     var resultCard = document.querySelector('.result');
     if (resultCard && !document.querySelector('.live-dealer-box')) {
       var dealerHtml = `
@@ -174,7 +202,9 @@
             <span>${CONFIG.dealerName}</span>
           </div>
           <div class="live-dealer-wa">
-            <span class="name">${CONFIG.salesName}</span> · ${CONFIG.waNumber}
+            <span class="name">${CONFIG.salesName}</span>
+            <span class="dot">·</span>
+            <span class="number">${CONFIG.waNumber}</span>
           </div>
           <div class="live-dealer-note">${CONFIG.note}</div>
         </div>
@@ -184,7 +214,7 @@
       else resultCard.insertAdjacentHTML('beforeend', dealerHtml);
     }
 
-    // 2. Trust & FOMO di Pojok Kanan Atas Kartu Hasil
+    // 2. Trust & FOMO di Pojok Kanan Atas
     if (resultCard && !document.querySelector('.live-result-badges')) {
       var badgeHtml = `
         <div class="live-result-badges">
@@ -267,7 +297,7 @@
     setTimeout(function() {
       initElements();
       initObservers();
-      console.log('%c[live-assist] ✓ Badge dipindah ke Kotak Hasil', 'color:#25d366;font-weight:bold;');
+      console.log('%c[live-assist] ✓ Info Dealer punya layout sendiri', 'color:#25d366;font-weight:bold;');
     }, 200);
   }
 
