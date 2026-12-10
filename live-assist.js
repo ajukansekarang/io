@@ -1,6 +1,6 @@
 /* =========================================================
    live-assist.js — Fitur Live Selling (Dealer, Per Hari, Promo, QR)
-   Warna font adaptif (tidak akan bertabrakan dengan background)
+   Update: Trust Badge & FOMO pindah ke Pojok Kanan Atas Kartu Hasil
    ========================================================= */
 (function () {
   'use strict';
@@ -22,7 +22,7 @@
     var style = document.createElement('style');
     style.id = 'live-assist-style';
     style.textContent = `
-      /* --- Info Dealer (Anti-Tabrakan Warna) --- */
+      /* --- Info Dealer --- */
       .live-dealer-box {
         margin-top: 14px;
         padding-top: 12px;
@@ -52,7 +52,7 @@
         color: inherit;
       }
       .live-dealer-wa .name {
-        color: #FF1F32; /* Merah cerah agar selalu terlihat */
+        color: #FF1F32;
         text-shadow: 0 1px 2px rgba(0,0,0,0.1);
       }
       .live-dealer-note {
@@ -71,40 +71,36 @@
         display: block;
       }
 
-      /* --- Trust & FOMO di Kartu Motor --- */
-      .live-picker-badge {
+      /* --- Trust & FOMO di Kartu Hasil (Pojok Kanan Atas) --- */
+      .live-result-badges {
         position: absolute;
-        top: 10px;
-        right: 10px;
+        top: 20px;
+        right: 20px;
         display: flex;
         flex-direction: column;
         align-items: flex-end;
-        gap: 4px;
+        gap: 6px;
+        z-index: 10;
         pointer-events: none;
       }
-      .live-trust {
-        background: rgba(37, 211, 102, 0.15);
-        color: #1DA851;
+      .live-trust, .live-fomo {
+        background: #ffffff; /* Putih solid agar kontras dgn kotak merah */
         font-size: 9px;
         font-weight: 800;
-        padding: 3px 6px;
-        border-radius: 4px;
-        border: 1px solid rgba(37, 211, 102, 0.3);
+        padding: 4px 8px;
+        border-radius: 6px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        letter-spacing: 0.02em;
       }
-      .live-fomo {
-        background: rgba(255, 149, 0, 0.15);
-        color: #D97700;
-        font-size: 9px;
-        font-weight: 700;
-        padding: 3px 6px;
-        border-radius: 4px;
-        border: 1px solid rgba(255, 149, 0, 0.3);
-      }
+      .live-trust { color: #1DA851; }
+      .live-fomo { color: #D97700; }
+
+      /* --- Bonus di bawah Motor --- */
       .live-bonus {
         font-size: 9px;
         font-weight: 600;
         color: var(--text-3, #9A9A9A);
-        margin-top: 6px;
+        margin-top: 4px;
       }
 
       /* --- Hemat Promo --- */
@@ -126,7 +122,7 @@
       /* --- QR Code (Hanya Portrait) --- */
       .live-qr-container {
         position: fixed;
-        bottom: 90px; /* Di atas CTA */
+        bottom: 90px;
         right: 20px;
         z-index: 40;
         display: flex;
@@ -142,22 +138,33 @@
       .live-qr-container img { width: 56px; height: 56px; border-radius: 4px; }
       .live-qr-text { font-size: 8px; font-weight: 700; margin-top: 4px; text-align: center; color: var(--text, #000); }
 
-      /* === LANDSCAPE FIXES (Agar aman tidak tertutup) === */
+      /* === LANDSCAPE FIXES === */
       @media (orientation: landscape) {
         .live-qr-container { display: none !important; }
         .live-dealer-box { margin-top: 8px !important; padding-top: 6px !important; }
         .live-dealer-brand { font-size: 8px !important; margin-bottom: 2px !important; }
         .live-dealer-wa { font-size: 12px !important; margin-bottom: 0 !important; }
-        .live-dealer-note { display: none !important; } /* Sembunyikan note di landscape */
+        .live-dealer-note { display: none !important; }
         .live-per-day { font-size: 9px !important; margin-top: 2px !important; }
         .live-hemat { font-size: 9px !important; padding: 2px 6px !important; margin-top: 4px !important; }
+        
+        /* Sesuaikan badge di landscape agar tidak tabrakan teks */
+        .live-result-badges {
+          top: 12px !important;
+          right: 16px !important;
+          gap: 4px !important;
+        }
+        .live-trust, .live-fomo {
+          font-size: 8px !important;
+          padding: 2px 6px !important;
+        }
       }
     `;
     document.head.appendChild(style);
   }
 
   function initElements() {
-    // 1. Dealer Info (Masuk ke dalam kotak hasil cicilan, setelah DP/Tenor)
+    // 1. Dealer Info (Dalam kotak hasil)
     var resultCard = document.querySelector('.result');
     if (resultCard && !document.querySelector('.live-dealer-box')) {
       var dealerHtml = `
@@ -177,34 +184,33 @@
       else resultCard.insertAdjacentHTML('beforeend', dealerHtml);
     }
 
-    // 2. QR Code (Portrait)
+    // 2. Trust & FOMO di Pojok Kanan Atas Kartu Hasil
+    if (resultCard && !document.querySelector('.live-result-badges')) {
+      var badgeHtml = `
+        <div class="live-result-badges">
+          <div class="live-trust">${CONFIG.trustBadge}</div>
+          <div class="live-fomo">${CONFIG.stokText}</div>
+        </div>
+      `;
+      resultCard.insertAdjacentHTML('afterbegin', badgeHtml);
+    }
+
+    // 3. QR Code (Portrait)
     if (!document.querySelector('.live-qr-container')) {
       var qrHtml = `<div class="live-qr-container"><img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(CONFIG.waLink)}" alt="QR WA"><div class="live-qr-text">Scan Chat<br>WhatsApp</div></div>`;
       document.body.insertAdjacentHTML('beforeend', qrHtml);
     }
 
-    // 3. Trust & FOMO & Bonus di Card Picker
-    var picker = document.querySelector('.picker');
-    if (picker && !document.querySelector('.live-picker-badge')) {
-      picker.style.position = 'relative';
-      var badgeHtml = `
-        <div class="live-picker-badge">
-          <div class="live-trust">${CONFIG.trustBadge}</div>
-          <div class="live-fomo">${CONFIG.stokText}</div>
-        </div>
-      `;
-      picker.insertAdjacentHTML('beforeend', badgeHtml);
-
-      var body = picker.querySelector('.picker-body');
-      if (body) {
-        var bonus = document.createElement('div');
-        bonus.className = 'live-bonus';
-        bonus.innerHTML = CONFIG.bonusText;
-        body.appendChild(bonus);
-      }
+    // 4. Bonus di bawah Motor
+    var pickerBody = document.querySelector('.picker-body');
+    if (pickerBody && !pickerBody.querySelector('.live-bonus')) {
+      var bonus = document.createElement('div');
+      bonus.className = 'live-bonus';
+      bonus.innerHTML = CONFIG.bonusText;
+      pickerBody.appendChild(bonus);
     }
 
-    // 4. Per Hari & Hemat Promo (Di bawah angka cicilan utama)
+    // 5. Per Hari & Hemat Promo
     var resultVal = document.getElementById('resultValue');
     if (resultVal && !document.querySelector('.live-per-day')) {
       var perDay = document.createElement('div');
@@ -222,18 +228,15 @@
   function updateLiveData() {
     var cicilanText = document.getElementById('resultValue');
     if (!cicilanText) return;
-
     var cicilanStr = cicilanText.textContent.replace(/[^0-9]/g, '');
     var cicilan = parseInt(cicilanStr, 10);
 
-    // Hitung Per Hari
     var perDayEl = document.getElementById('live-per-day');
     if (perDayEl && cicilan) {
       var perDay = Math.round(cicilan / 30);
       perDayEl.textContent = 'Setara Rp ' + perDay.toLocaleString('id-ID') + ' / hari';
     }
 
-    // Cek Promo (dari promo-beat.js)
     var hematEl = document.getElementById('live-hemat');
     if (hematEl) {
       if (window.__isPromoActive) {
@@ -264,7 +267,7 @@
     setTimeout(function() {
       initElements();
       initObservers();
-      console.log('%c[live-assist] ✓ Info Dealer & Fitur Live Siap', 'color:#25d366;font-weight:bold;');
+      console.log('%c[live-assist] ✓ Badge dipindah ke Kotak Hasil', 'color:#25d366;font-weight:bold;');
     }, 200);
   }
 
