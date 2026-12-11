@@ -1,18 +1,18 @@
 /* =========================================================
-   live-assist.js — VERSI PAKSA + Centang Biru Bergerigi
+   live-assist.js — VERSI FINAL (Centang TikTok & Teks Putih)
    ========================================================= */
 (function () {
   'use strict';
 
-  console.log('%c[LIVE-ASSIST] VERSI BADGE BARU BERJALAN!', 'background:#1DA851; color:#fff; font-size:16px; padding:4px;');
+  console.log('%c[LIVE-ASSIST] VERSI FINAL BERJALAN!', 'background:#1D9BF0; color:#fff; font-size:16px; padding:4px; border-radius:4px;');
 
   function build() {
-    // 1. Bersihkan elemen versi lama jika ada (biar tidak dobel)
+    // 1. Bersihkan elemen lama agar tidak dobel
     document.querySelectorAll('.live-info-card, .live-result-badges, .live-qr-container').forEach(el => el.remove());
 
     var resultCard = document.querySelector('.result');
     if (!resultCard) {
-      console.warn('[LIVE-ASSIST] Elemen .result belum ada. Menunggu...');
+      console.warn('[LIVE-ASSIST] Menunggu elemen .result...');
       return false;
     }
 
@@ -24,31 +24,41 @@
         /* Kartu Info Dealer & Item */
         .live-info-card { margin-top: 16px; padding: 16px; background: #FFF; border: 1px solid #DDD; border-radius: 16px; color: #1A1A1A; z-index: 5; position: relative; box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
         [data-theme="dark"] .live-info-card { background: #1C1C1E; border-color: #333; color: #FFF; }
+        
         .live-dealer-brand { font-size: 13px; font-weight: 800; color: #6B6B6B; text-align: center; margin-bottom: 8px; }
         [data-theme="dark"] .live-dealer-brand { color: #A0A0A0; }
+        
         .live-dealer-wa { font-size: 22px; font-weight: 900; text-align: center; margin-bottom: 4px; }
         .live-dealer-wa .name { background: #E60012; color: #FFF; padding: 3px 10px; border-radius: 8px; margin-right: 6px; font-size: 16px; }
+        
         .live-divider { border-top: 1.5px dashed #CCC; margin: 12px 0; }
         [data-theme="dark"] .live-divider { border-top-color: #444; }
+        
         .live-included-title { font-size: 11px; font-weight: 800; text-align: center; color: #6B6B6B; margin-bottom: 10px; }
         [data-theme="dark"] .live-included-title { color: #A0A0A0; }
+        
         .live-included-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
         .live-included-chip { font-size: 11.5px; font-weight: 700; background: #F0F0F5; color: #1A1A1A; padding: 5px 12px; border-radius: 8px; }
         [data-theme="dark"] .live-included-chip { background: #2C2C2E; color: #FFF; }
         
-        /* Badge Centang Biru */
+        /* Badge Centang Biru TikTok */
         .live-result-badges { position: absolute; top: 20px; right: 20px; z-index: 10; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
-        .live-badge { background: #FFF; color: #1A1A1A; font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 5px; }
+        .live-badge { background: #FFF; color: #1A1A1A; font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 6px; }
         [data-theme="dark"] .live-badge { background: #1C1C1E; color: #FFF; }
         
-        .live-badge svg { width: 15px; height: 15px; fill: #42A5F5; } /* Biru cerah */
-        
+        .live-badge svg { width: 16px; height: 16px; }
         .live-badge.fomo { color: #D97700; }
         [data-theme="dark"] .live-badge.fomo { color: #FFB340; }
 
-        /* Teks Setara Per Hari */
-        .live-per-day { font-size: 14px; font-weight: 800; color: #FFF; text-shadow: 0 1px 3px rgba(0,0,0,0.3); margin-top: 6px; display: block; }
-        [data-theme="light"] .live-per-day { color: #6B6B6B; text-shadow: none; }
+        /* Teks Setara Per Hari (Dipaksa Putih) */
+        .live-per-day { 
+          font-size: 14px; 
+          font-weight: 800; 
+          color: #FFFFFF !important; 
+          text-shadow: 0 2px 4px rgba(0,0,0,0.4); 
+          margin-top: 6px; 
+          display: block; 
+        }
         
         /* QR Code */
         .live-qr-container { position: fixed; bottom: 90px; right: 20px; z-index: 40; background: #FFF; padding: 8px; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.2); display: flex; flex-direction: column; align-items: center; }
@@ -61,7 +71,7 @@
           .live-info-card { margin-top: 8px; padding: 10px; }
           .live-dealer-wa { font-size: 15px; }
           .live-dealer-wa .name { font-size: 12px; padding: 2px 6px; }
-          .live-per-day { font-size: 11px; }
+          .live-per-day { font-size: 11px; margin-top: 2px; }
           .live-result-badges { top: 12px; right: 12px; gap: 4px; }
           .live-badge { font-size: 9px; padding: 3px 6px; }
           .live-badge svg { width: 12px; height: 12px; }
@@ -90,23 +100,19 @@
     var meta = resultCard.querySelector('.result-meta');
     if (meta) meta.after(card); else resultCard.appendChild(card);
 
-    // 4. Buat Badge Centang Biru Bergerigi (SVG Kustom)
+    // 4. Buat Badge Centang Biru (SVG TikTok Style)
     var badges = document.createElement('div');
     badges.className = 'live-result-badges';
     badges.innerHTML = `
       <div class="live-badge">
-        <svg viewBox="0 0 24 24">
-          <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-2 15l-5-5 1.4-1.4 3.6 3.6 7.6-7.6L19 8l-9 9z"/>
+        <!-- SVG Centang Biru Bergerigi Resolusi Tinggi -->
+        <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+          <path fill="#1D9BF0" d="M256 0c-31.9 0-61 14.5-80 37.3-14.7-7.4-31.5-11.6-49.2-11.6-46.3 0-86.4 28.7-102.1 69.2C9.7 108.3 0 131.2 0 156c0 17.5 5.1 33.7 14 47.5-8.9 13.8-14 30-14 47.5 0 24.8 9.7 47.7 24.7 60.6 15.7 40.5 55.8 69.2 102.1 69.2 17.7 0 34.5-4.2 49.2-11.6 19 22.8 48.1 37.3 80 37.3s61-14.5 80-37.3c14.7 7.4 31.5 11.6 49.2 11.6 46.3 0 86.4-28.7 102.1-69.2 15-12.9 24.7-35.8 24.7-60.6 0-17.5-5.1-33.7-14-47.5 8.9-13.8 14-30 14-47.5 0-24.8-9.7-47.7-24.7-60.6-15.7-40.5-55.8-69.2-102.1-69.2-17.7 0-34.5 4.2-49.2 11.6C317 14.5 287.9 0 256 0zM382.2 203.4L234.6 351c-6.2 6.2-16.4 6.2-22.6 0l-82.2-82.2c-6.2-6.2-6.2-16.4 0-22.6l22.6-22.6c6.2-6.2 16.4-6.2 22.6 0l48.3 48.3 136.3-136.3c6.2-6.2 16.4-6.2 22.6 0l22.6 22.6c6.2 6.2 6.2 16.4 0 22.6z"/>
         </svg>
         Sales Resmi AHM
       </div>
       <div class="live-badge fomo">⚠️ Sisa 3 Unit</div>
     `;
-    
-    // Sisipkan SVG kustom bentuk bergerigi (Verified Seal)
-    // Saya buat path-nya mirip dengan gambar yang kamu kirim
-    badges.querySelector('path').setAttribute('d', 'M22.5 12.5c0-1.58.87-3.01 2.17-3.76-.26-1.54-1.1-2.88-2.36-3.78.16-1.59-.46-3.15-1.7-4.19-1.24-1.05-2.91-1.32-4.39-.73C15.39.87 13.83 0 12 0c-1.83 0-3.39.87-4.22 1.96-1.48-.59-3.15-.32-4.39.73-1.24 1.04-1.86 2.6-1.7 4.19-1.26.9-2.1 2.24-2.36 3.78 1.3.75 2.17 2.18 2.17 3.76s-.87 3.01-2.17 3.76c.26 1.54 1.1 2.88 2.36 3.78-.16 1.59.46 3.15 1.7 4.19 1.24 1.05 2.91 1.32 4.39.73.83 1.09 2.39 1.96 4.22 1.96 1.83 0 3.39-.87 4.22-1.96 1.48.59 3.15.32 4.39-.73 1.24-1.04 1.86-2.6 1.7-4.19 1.26-.9 2.1-2.24 2.36-3.78-1.3-.75-2.17-2.18-2.17-3.76zM10.94 16.7l-3.54-3.54 1.41-1.41 2.12 2.12 5.66-5.66 1.41 1.41-7.06 7.08z');
-    
     resultCard.prepend(badges);
 
     // 5. QR Code
@@ -124,11 +130,10 @@
       resultVal.after(perDay);
     }
 
-    console.log('%c[LIVE-ASSIST] Berhasil dibangun dengan Centang Bergerigi!', 'color:#1DA851;font-weight:bold;');
     return true;
   }
 
-  // Jalankan
+  // Eksekusi & Pantau
   if (!build()) {
     var obs = new MutationObserver(function() {
       if (build()) obs.disconnect();
@@ -136,7 +141,7 @@
     obs.observe(document.body, { childList: true, subtree: true });
   }
 
-  // Update nilai harian secara berkala
+  // Update terus menerus (anti-gagal)
   setInterval(function() {
     var resultVal = document.getElementById('resultValue');
     var perDay = document.getElementById('live-per-day');
