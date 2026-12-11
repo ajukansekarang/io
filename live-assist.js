@@ -1,10 +1,10 @@
 /* =========================================================
-   live-assist.js — VERSI FINAL (Centang TikTok & Teks Putih)
+   live-assist.js — VERSI FINAL (Bulat Sempurna & Teks Putih)
    ========================================================= */
 (function () {
   'use strict';
 
-  console.log('%c[LIVE-ASSIST] VERSI FINAL BERJALAN!', 'background:#1D9BF0; color:#fff; font-size:16px; padding:4px; border-radius:4px;');
+  console.log('%c[LIVE-ASSIST] VERSI BULAT SEMPURNA BERJALAN!', 'background:#1D9BF0; color:#fff; font-size:16px; padding:4px; border-radius:4px;');
 
   function build() {
     // 1. Bersihkan elemen lama agar tidak dobel
@@ -41,23 +41,25 @@
         .live-included-chip { font-size: 11.5px; font-weight: 700; background: #F0F0F5; color: #1A1A1A; padding: 5px 12px; border-radius: 8px; }
         [data-theme="dark"] .live-included-chip { background: #2C2C2E; color: #FFF; }
         
-        /* Badge Centang Biru TikTok */
+        /* Badge Centang Biru */
         .live-result-badges { position: absolute; top: 20px; right: 20px; z-index: 10; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
         .live-badge { background: #FFF; color: #1A1A1A; font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 6px; }
         [data-theme="dark"] .live-badge { background: #1C1C1E; color: #FFF; }
         
-        .live-badge svg { width: 16px; height: 16px; }
+        /* SVG Centang Biru */
+        .live-badge svg { width: 16px; height: 16px; flex-shrink: 0; }
         .live-badge.fomo { color: #D97700; }
         [data-theme="dark"] .live-badge.fomo { color: #FFB340; }
 
-        /* Teks Setara Per Hari (Dipaksa Putih) */
+        /* Teks Setara Per Hari (Putih Tegas) */
         .live-per-day { 
           font-size: 14px; 
           font-weight: 800; 
           color: #FFFFFF !important; 
-          text-shadow: 0 2px 4px rgba(0,0,0,0.4); 
+          text-shadow: 0 2px 4px rgba(0,0,0,0.5) !important; 
           margin-top: 6px; 
           display: block; 
+          letter-spacing: 0.02em;
         }
         
         /* QR Code */
@@ -100,14 +102,16 @@
     var meta = resultCard.querySelector('.result-meta');
     if (meta) meta.after(card); else resultCard.appendChild(card);
 
-    // 4. Buat Badge Centang Biru (SVG TikTok Style)
+    // 4. Buat Badge Centang Biru (BULAT SEMPURNA)
     var badges = document.createElement('div');
     badges.className = 'live-result-badges';
     badges.innerHTML = `
       <div class="live-badge">
-        <!-- SVG Centang Biru Bergerigi Resolusi Tinggi -->
-        <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-          <path fill="#1D9BF0" d="M256 0c-31.9 0-61 14.5-80 37.3-14.7-7.4-31.5-11.6-49.2-11.6-46.3 0-86.4 28.7-102.1 69.2C9.7 108.3 0 131.2 0 156c0 17.5 5.1 33.7 14 47.5-8.9 13.8-14 30-14 47.5 0 24.8 9.7 47.7 24.7 60.6 15.7 40.5 55.8 69.2 102.1 69.2 17.7 0 34.5-4.2 49.2-11.6 19 22.8 48.1 37.3 80 37.3s61-14.5 80-37.3c14.7 7.4 31.5 11.6 49.2 11.6 46.3 0 86.4-28.7 102.1-69.2 15-12.9 24.7-35.8 24.7-60.6 0-17.5-5.1-33.7-14-47.5 8.9-13.8 14-30 14-47.5 0-24.8-9.7-47.7-24.7-60.6-15.7-40.5-55.8-69.2-102.1-69.2-17.7 0-34.5 4.2-49.2 11.6C317 14.5 287.9 0 256 0zM382.2 203.4L234.6 351c-6.2 6.2-16.4 6.2-22.6 0l-82.2-82.2c-6.2-6.2-6.2-16.4 0-22.6l22.6-22.6c6.2-6.2 16.4-6.2 22.6 0l48.3 48.3 136.3-136.3c6.2-6.2 16.4-6.2 22.6 0l22.6 22.6c6.2 6.2 6.2 16.4 0 22.6z"/>
+        <svg viewBox="0 0 24 24">
+          <!-- Bulatan Bergerigi Sempurna -->
+          <path fill="#1D9BF0" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z"/>
+          <!-- Centang Putih -->
+          <path fill="#FFFFFF" d="M10.54 16.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/>
         </svg>
         Sales Resmi AHM
       </div>
@@ -133,7 +137,7 @@
     return true;
   }
 
-  // Eksekusi & Pantau
+  // Eksekusi
   if (!build()) {
     var obs = new MutationObserver(function() {
       if (build()) obs.disconnect();
@@ -141,7 +145,7 @@
     obs.observe(document.body, { childList: true, subtree: true });
   }
 
-  // Update terus menerus (anti-gagal)
+  // Update nilai harian
   setInterval(function() {
     var resultVal = document.getElementById('resultValue');
     var perDay = document.getElementById('live-per-day');
