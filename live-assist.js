@@ -1,94 +1,115 @@
 /* =========================================================
-   live-assist.js — VERSI FINAL (Bulat Sempurna & Teks Putih)
+   live-assist.js — VERSI LIVE SIMULASI (Fokus & Pop-up)
    ========================================================= */
 (function () {
   'use strict';
 
-  console.log('%c[LIVE-ASSIST] VERSI BULAT SEMPURNA BERJALAN!', 'background:#1D9BF0; color:#fff; font-size:16px; padding:4px; border-radius:4px;');
+  console.log('%c[LIVE-ASSIST] Mode Live Simulasi Aktif!', 'background:#1DA851; color:#fff; font-size:16px; padding:4px;');
 
   function build() {
-    // 1. Bersihkan elemen lama agar tidak dobel
-    document.querySelectorAll('.live-info-card, .live-result-badges, .live-qr-container').forEach(el => el.remove());
+    // 1. Bersihkan elemen lama
+    document.querySelectorAll('.live-info-card, .live-result-badges, .live-qr-container, .live-popup-modal, .live-popup-btn').forEach(el => el.remove());
 
     var resultCard = document.querySelector('.result');
-    if (!resultCard) {
-      console.warn('[LIVE-ASSIST] Menunggu elemen .result...');
-      return false;
-    }
+    if (!resultCard) return false;
 
     // 2. Suntik CSS
     if (!document.getElementById('live-force-style')) {
       var style = document.createElement('style');
       style.id = 'live-force-style';
       style.textContent = `
-        /* Kartu Info Dealer & Item */
-        .live-info-card { margin-top: 16px; padding: 16px; background: #FFF; border: 1px solid #DDD; border-radius: 16px; color: #1A1A1A; z-index: 5; position: relative; box-shadow: 0 4px 16px rgba(0,0,0,0.1); }
-        [data-theme="dark"] .live-info-card { background: #1C1C1E; border-color: #333; color: #FFF; }
+        /* SEMBUNYIKAN ELEMEN YANG TIDAK PERLU */
+        .cta-bar, #promo-badge { display: none !important; }
         
-        .live-dealer-brand { font-size: 13px; font-weight: 800; color: #6B6B6B; text-align: center; margin-bottom: 8px; }
-        [data-theme="dark"] .live-dealer-brand { color: #A0A0A0; }
-        
-        .live-dealer-wa { font-size: 22px; font-weight: 900; text-align: center; margin-bottom: 4px; }
-        .live-dealer-wa .name { background: #E60012; color: #FFF; padding: 3px 10px; border-radius: 8px; margin-right: 6px; font-size: 16px; }
-        
-        .live-divider { border-top: 1.5px dashed #CCC; margin: 12px 0; }
-        [data-theme="dark"] .live-divider { border-top-color: #444; }
-        
-        .live-included-title { font-size: 11px; font-weight: 800; text-align: center; color: #6B6B6B; margin-bottom: 10px; }
-        [data-theme="dark"] .live-included-title { color: #A0A0A0; }
-        
-        .live-included-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
-        .live-included-chip { font-size: 11.5px; font-weight: 700; background: #F0F0F5; color: #1A1A1A; padding: 5px 12px; border-radius: 8px; }
-        [data-theme="dark"] .live-included-chip { background: #2C2C2E; color: #FFF; }
-        
-        /* Badge Centang Biru */
-        .live-result-badges { position: absolute; top: 20px; right: 20px; z-index: 10; display: flex; flex-direction: column; gap: 8px; align-items: flex-end; pointer-events: none; }
-        .live-badge { background: #FFF; color: #1A1A1A; font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 6px; }
-        [data-theme="dark"] .live-badge { background: #1C1C1E; color: #FFF; }
-        
-        /* SVG Centang Biru */
-        .live-badge svg { width: 16px; height: 16px; flex-shrink: 0; }
-        .live-badge.fomo { color: #D97700; }
-        [data-theme="dark"] .live-badge.fomo { color: #FFB340; }
+        /* UPDATE BADGE FOMO (Kuota Terbatas) */
+        .live-result-badges { position: absolute; top: 20px; right: 20px; z-index: 10; pointer-events: none; }
+        .live-badge { background: #FFF; color: #E60012; font-size: 13px; font-weight: 900; padding: 6px 12px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); letter-spacing: 0.05em; text-transform: uppercase; }
+        [data-theme="dark"] .live-badge { background: #1C1C1E; color: #FF1F32; }
 
-        /* Teks Setara Per Hari (Putih Tegas) */
-        .live-per-day { 
-          font-size: 14px; 
-          font-weight: 800; 
-          color: #FFFFFF !important; 
-          text-shadow: 0 2px 4px rgba(0,0,0,0.5) !important; 
-          margin-top: 6px; 
-          display: block; 
-          letter-spacing: 0.02em;
-        }
+        /* TEKS SETARA PER HARI */
+        .live-per-day { font-size: 16px; font-weight: 800; color: #FFF !important; text-shadow: 0 2px 4px rgba(0,0,0,0.4); margin-top: 4px; display: block; margin-bottom: 12px; }
         
-        /* QR Code */
-        .live-qr-container { position: fixed; bottom: 90px; right: 20px; z-index: 40; background: #FFF; padding: 8px; border-radius: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.2); display: flex; flex-direction: column; align-items: center; }
-        [data-theme="dark"] .live-qr-container { background: #1C1C1E; }
-        .live-qr-container img { width: 64px; height: 64px; }
+        /* KARTU INFO DEALER & ITEM (Pindah ke Bawah) */
+        .live-info-card { margin-top: 16px; padding: 16px; background: rgba(255,255,255,0.95); border-radius: 16px; color: #1A1A1A; z-index: 5; position: relative; border: 1px solid rgba(0,0,0,0.1); text-align: center; }
+        [data-theme="dark"] .live-info-card { background: rgba(28,28,30,0.95); color: #FFF; border-color: #333; }
         
+        .live-included-title { font-size: 12px; font-weight: 800; color: #6B6B6B; margin-bottom: 8px; text-transform: uppercase; }
+        [data-theme="dark"] .live-included-title { color: #A0A0A0; }
+        .live-included-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 12px; }
+        .live-included-chip { font-size: 12px; font-weight: 700; background: #E5E5EA; color: #1A1A1A; padding: 4px 10px; border-radius: 6px; }
+        [data-theme="dark"] .live-included-chip { background: #2C2C2E; color: #FFF; }
+
+        .live-syarat { font-size: 12px; font-weight: 700; color: #E60012; background: rgba(230,0,18,0.1); padding: 6px; border-radius: 8px; margin-bottom: 12px; }
+        
+        .live-divider { border-top: 1px dashed #CCC; margin: 12px 0; }
+        [data-theme="dark"] .live-divider { border-top-color: #444; }
+
+        .live-dealer-bottom { font-size: 15px; font-weight: 800; color: #1A1A1A; }
+        [data-theme="dark"] .live-dealer-bottom { color: #FFF; }
+        .live-dealer-bottom .name { color: #E60012; }
+
+        /* TOMBOL POP-UP */
+        .live-popup-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px; background: #FFF; color: #E60012; font-size: 16px; font-weight: 900; border-radius: 12px; margin-top: 16px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.15); border: 2px solid #E60012; transition: transform .2s; }
+        .live-popup-btn:active { transform: scale(0.97); }
+        [data-theme="dark"] .live-popup-btn { background: #1C1C1E; color: #FF1F32; border-color: #FF1F32; }
+
+        /* MODAL POP-UP (Siap Screenshot) */
+        .live-popup-modal { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; padding: 20px; }
+        .live-popup-modal.show { opacity: 1; pointer-events: auto; }
+        
+        .live-popup-content { background: #FFF; width: 100%; max-width: 400px; border-radius: 20px; padding: 24px; color: #1A1A1A; text-align: center; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.3); border: 2px solid #E60012; }
+        [data-theme="dark"] .live-popup-content { background: #1C1C1E; color: #FFF; border-color: #333; }
+        
+        .popup-close { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 50%; background: #F0F0F0; border: none; font-size: 18px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #666; }
+        [data-theme="dark"] .popup-close { background: #333; color: #FFF; }
+
+        .popup-brand { font-size: 14px; font-weight: 800; color: #E60012; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+        .popup-motor { font-size: 20px; font-weight: 900; margin-bottom: 16px; line-height: 1.2; }
+        
+        .popup-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px dashed #DDD; }
+        [data-theme="dark"] .popup-row { border-bottom-color: #444; }
+        .popup-row span { font-size: 14px; font-weight: 600; color: #666; }
+        [data-theme="dark"] .popup-row span { color: #AAA; }
+        .popup-row strong { font-size: 16px; font-weight: 900; color: #1A1A1A; }
+        [data-theme="dark"] .popup-row strong { color: #FFF; }
+
+        .popup-cicilan { font-size: 32px; font-weight: 900; color: #E60012; text-align: center; margin: 16px 0; padding: 16px; background: #FFF0F0; border-radius: 12px; }
+        [data-theme="dark"] .popup-cicilan { background: rgba(230,0,18,0.1); color: #FF1F32; }
+        
+        .popup-syarat-box { text-align: left; margin-top: 16px; background: #F5F5F7; padding: 12px; border-radius: 12px; }
+        [data-theme="dark"] .popup-syarat-box { background: #2C2C2E; }
+        .popup-syarat-title { font-size: 12px; font-weight: 800; color: #E60012; margin-bottom: 6px; }
+        .popup-syarat-list { font-size: 13px; font-weight: 700; line-height: 1.6; color: #1A1A1A; }
+        [data-theme="dark"] .popup-syarat-list { color: #FFF; }
+        
+        .popup-wa { margin-top: 16px; font-size: 16px; font-weight: 900; color: #1DA851; background: rgba(29,168,81,0.1); padding: 12px; border-radius: 12px; }
+
         /* Penyesuaian Landscape */
         @media (orientation: landscape) {
-          .live-qr-container { display: none !important; }
-          .live-info-card { margin-top: 8px; padding: 10px; }
-          .live-dealer-wa { font-size: 15px; }
-          .live-dealer-wa .name { font-size: 12px; padding: 2px 6px; }
-          .live-per-day { font-size: 11px; margin-top: 2px; }
-          .live-result-badges { top: 12px; right: 12px; gap: 4px; }
-          .live-badge { font-size: 9px; padding: 3px 6px; }
-          .live-badge svg { width: 12px; height: 12px; }
+          .live-badge { font-size: 10px; padding: 4px 8px; top: 12px; right: 12px; }
+          .live-per-day { font-size: 12px; margin-bottom: 6px; }
+          .live-info-card { margin-top: 8px; padding: 8px 12px; }
+          .live-included-list { display: none; } /* Sembunyikan kelengkapan di landscape kotak utama */
+          .live-syarat { margin-bottom: 6px; font-size: 10px; padding: 4px; }
+          .live-popup-btn { padding: 10px; font-size: 14px; margin-top: 8px; }
         }
       `;
       document.head.appendChild(style);
     }
 
-    // 3. Buat Kartu Info Dealer & Item
+    // 3. Buat Tombol Pop-up (Pengganti Tombol WA)
+    var popupBtn = document.createElement('button');
+    popupBtn.className = 'live-popup-btn';
+    popupBtn.innerHTML = '📋 Lihat Rincian Simulasi';
+    popupBtn.onclick = openPopup;
+    
+    // Taruh tombol pop-up setelah kartu hasil (menggantikan fungsi tombol WA)
+    resultCard.parentNode.insertBefore(popupBtn, resultCard.nextSibling);
+
+    // 4. Buat Kartu Info (Pindah ke Bawah)
     var card = document.createElement('div');
     card.className = 'live-info-card';
     card.innerHTML = `
-      <div class="live-dealer-brand">📍 DEALER HONDA BANDUNG</div>
-      <div class="live-dealer-wa"><span class="name">Dion</span> 0851-5507-0692</div>
-      <div class="live-divider"></div>
       <div class="live-included-title">Termasuk Unit:</div>
       <div class="live-included-list">
         <span class="live-included-chip">✓ Unit</span>
@@ -98,32 +119,22 @@
         <span class="live-included-chip">✓ Cairan Ban</span>
         <span class="live-included-chip">✓ Cover Plat</span>
       </div>
+      <div class="live-syarat">Syarat Pengajuan: Foto KTP & Kartu Keluarga (KK)</div>
+      <div class="live-divider"></div>
+      <div class="live-dealer-bottom">
+        <span class="name">Dion</span> · 0851-5507-0692
+      </div>
     `;
+    
+    // Sisipkan card ke dalam kotak hasil (setelah meta DP/Tenor)
     var meta = resultCard.querySelector('.result-meta');
     if (meta) meta.after(card); else resultCard.appendChild(card);
 
-    // 4. Buat Badge Centang Biru (BULAT SEMPURNA)
+    // 5. Buat Badge "Kuota Terbatas"
     var badges = document.createElement('div');
     badges.className = 'live-result-badges';
-    badges.innerHTML = `
-      <div class="live-badge">
-        <svg viewBox="0 0 24 24">
-          <!-- Bulatan Bergerigi Sempurna -->
-          <path fill="#1D9BF0" d="M22.25 12c0-1.43-.88-2.67-2.19-3.34.46-1.39.2-2.9-.81-3.91s-2.52-1.27-3.91-.81c-.66-1.31-1.91-2.19-3.34-2.19s-2.67.88-3.33 2.19c-1.4-.46-2.91-.2-3.92.81s-1.26 2.52-.8 3.91c-1.31.67-2.2 1.91-2.2 3.34s.89 2.67 2.2 3.34c-.46 1.39-.21 2.9.8 3.91s2.52 1.26 3.91.81c.67 1.31 1.91 2.19 3.34 2.19s2.68-.88 3.34-2.19c1.39.45 2.9.2 3.91-.81s1.27-2.52.81-3.91c1.31-.67 2.19-1.91 2.19-3.34z"/>
-          <!-- Centang Putih -->
-          <path fill="#FFFFFF" d="M10.54 16.2L6.8 12.46l1.41-1.42 2.26 2.26 4.8-5.23 1.47 1.36-6.2 6.77z"/>
-        </svg>
-        Sales Resmi AHM
-      </div>
-      <div class="live-badge fomo">⚠️ Sisa 3 Unit</div>
-    `;
+    badges.innerHTML = `<div class="live-badge">🔥 Kuota Terbatas</div>`;
     resultCard.prepend(badges);
-
-    // 5. QR Code
-    var qr = document.createElement('div');
-    qr.className = 'live-qr-container';
-    qr.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://wa.me/6285155070692" alt="QR"><div style="font-size:9px;font-weight:800;margin-top:6px;color:inherit;">Scan WA</div>`;
-    document.body.appendChild(qr);
 
     // 6. Teks Setara Per Hari
     var resultVal = document.getElementById('resultValue');
@@ -134,7 +145,67 @@
       resultVal.after(perDay);
     }
 
+    // 7. Buat Modal Pop-up Full Screen
+    var modal = document.createElement('div');
+    modal.className = 'live-popup-modal';
+    modal.id = 'liveModal';
+    modal.innerHTML = `
+      <div class="live-popup-content">
+        <button class="popup-close" onclick="document.getElementById('liveModal').classList.remove('show')">✕</button>
+        <div class="popup-brand">Honda Bandung</div>
+        <div class="popup-motor" id="popup-motor">New BeAT CBS</div>
+        
+        <div class="popup-row">
+          <span>Harga OTR</span>
+          <strong id="popup-otr">Rp 0</strong>
+        </div>
+        <div class="popup-row">
+          <span>Uang Muka (DP)</span>
+          <strong id="popup-dp">Rp 0</strong>
+        </div>
+        <div class="popup-row">
+          <span>Tenor</span>
+          <strong id="popup-tenor">0 bln</strong>
+        </div>
+
+        <div class="popup-cicilan">
+          <div style="font-size:12px;color:#666;margin-bottom:4px;font-weight:700;">CICILAN PER BULAN</div>
+          <div id="popup-cicilan-val">Rp 0</div>
+        </div>
+
+        <div class="popup-syarat-box">
+          <div class="popup-syarat-title">KELENGKAPAN:</div>
+          <div class="popup-syarat-list">Unit, Helm, Jas Hujan, Toolkit, Cairan Ban, Cover Plat.</div>
+          <div class="popup-syarat-title" style="margin-top:8px;">SYARAT PENGAJUAN:</div>
+          <div class="popup-syarat-list">Foto KTP & Kartu Keluarga (KK)</div>
+        </div>
+
+        <div class="popup-wa">
+          Hubungi Dealer:<br>Dion · 0851-5507-0692
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
     return true;
+  }
+
+  // Fungsi Buka Pop-up
+  function openPopup() {
+    // Ambil data terbaru dari DOM sebelum dibuka
+    var motor = document.getElementById('motorName').textContent;
+    var otr = document.getElementById('motorPrice').textContent.replace('OTR ', '');
+    var dp = document.getElementById('resultDp').textContent;
+    var tenor = document.getElementById('resultTenor').textContent;
+    var cicilan = document.getElementById('resultValue').textContent.replace('/bln', '');
+
+    document.getElementById('popup-motor').textContent = motor;
+    document.getElementById('popup-otr').textContent = otr;
+    document.getElementById('popup-dp').textContent = dp;
+    document.getElementById('popup-tenor').textContent = tenor;
+    document.getElementById('popup-cicilan-val').textContent = cicilan;
+
+    document.getElementById('liveModal').classList.add('show');
   }
 
   // Eksekusi
