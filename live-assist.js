@@ -1,5 +1,5 @@
 /* =========================================================
-   live-assist.js — Fitur Live Selling (Card Layout Solid)
+   live-assist.js — Fitur Live Selling (Centang Biru & Teks Jelas)
    ========================================================= */
 (function () {
   'use strict';
@@ -10,7 +10,7 @@
     waNumber: '0851-5507-0692',
     note: 'Klik link di bio untuk simulasi lainnya',
     waLink: 'https://wa.me/6285155070692?text=Halo%20Dion,%20saya%20mau%20tanya%20simulasi%20kredit',
-    trustBadge: '✓ Sales Resmi AHM',
+    trustBadge: 'Sales Resmi AHM', // Teks saja, ikonnya diatur via CSS
     stokText: '⚠️ Sisa 3 Unit',
     includedItems: ['Unit', 'Helm', 'Jas Hujan', 'Toolkit', 'Cairan Ban', 'Cover Plat']
   };
@@ -22,24 +22,24 @@
     style.id = 'live-assist-style';
     style.textContent = `
       /* =========================================
-         KARTU INFO DEALER & ITEM (Warna Solid)
+         KARTU INFO DEALER & ITEM (Solid Card)
          ========================================= */
       .live-info-card {
         margin-top: 16px;
         padding: 16px;
-        background: #FFFFFF !important; /* Putih Solid */
+        background: #FFFFFF !important;
         border: 1px solid rgba(0, 0, 0, 0.1) !important;
         border-radius: 16px;
-        color: #1A1A1A !important; /* Teks Hitam */
+        color: #1A1A1A !important;
         position: relative;
         z-index: 5;
         box-shadow: 0 4px 16px rgba(0,0,0,0.1);
         display: block;
       }
       :root[data-theme="dark"] .live-info-card {
-        background: #1C1C1E !important; /* Hitam Solid */
+        background: #1C1C1E !important;
         border: 1px solid rgba(255, 255, 255, 0.15) !important;
-        color: #FFFFFF !important; /* Teks Putih */
+        color: #FFFFFF !important;
       }
 
       /* Info Dealer */
@@ -75,9 +75,8 @@
         margin-right: 6px;
         font-size: 16px;
       }
-      .live-dealer-wa .number {
-        font-variant-numeric: tabular-nums;
-      }
+      .live-dealer-wa .number { font-variant-numeric: tabular-nums; }
+      
       .live-dealer-note {
         font-size: 11px;
         font-style: italic;
@@ -93,9 +92,7 @@
         border-top: 1.5px dashed rgba(0,0,0,0.15) !important;
         margin: 12px 0;
       }
-      :root[data-theme="dark"] .live-divider {
-        border-top-color: rgba(255, 255, 255, 0.2) !important;
-      }
+      :root[data-theme="dark"] .live-divider { border-top-color: rgba(255, 255, 255, 0.2) !important; }
 
       /* Item Tambahan */
       .live-included-title {
@@ -109,12 +106,7 @@
       }
       :root[data-theme="dark"] .live-included-title { color: #A0A0A0 !important; }
 
-      .live-included-list {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        justify-content: center;
-      }
+      .live-included-list { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
       .live-included-chip {
         font-size: 11.5px;
         font-weight: 700;
@@ -131,7 +123,7 @@
         border-color: rgba(255,255,255,0.1);
       }
 
-      /* --- Trust & FOMO (Pojok Kanan Atas) --- */
+      /* --- Trust Badge (Centang Biru) & FOMO --- */
       .live-result-badges {
         position: absolute;
         top: 20px;
@@ -145,28 +137,37 @@
       }
       .live-trust, .live-fomo {
         background: #ffffff !important;
-        color: #000000;
+        color: #1A1A1A !important;
         font-size: 11px;
         font-weight: 800;
         padding: 5px 10px;
         border-radius: 8px;
         box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        display: flex;
+        align-items: center;
+        gap: 4px;
       }
       :root[data-theme="dark"] .live-trust, :root[data-theme="dark"] .live-fomo {
         background: #1C1C1E !important;
-        color: #FFFFFF;
+        color: #FFFFFF !important;
         box-shadow: 0 2px 8px rgba(0,0,0,0.4);
       }
-      .live-trust { color: #1DA851 !important; }
+      .live-trust svg { width: 14px; height: 14px; fill: #1D9BF0; } /* Warna biru verified */
       .live-fomo { color: #D97700 !important; }
 
       /* --- Per Hari --- */
       .live-per-day {
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--text-2, #6B6B6B);
-        margin-top: 4px;
+        font-size: 14px; /* Diperbesar */
+        font-weight: 800;
+        color: #FFFFFF !important; /* Putih solid */
+        text-shadow: 0 1px 3px rgba(0,0,0,0.3); /* Bayangan agar jelas di background apapun */
+        margin-top: 6px;
         display: block;
+      }
+      /* Jika mode terang dan kartu hasil berwarna kaca/putih, teks jadi gelap */
+      :root[data-theme="light"] .live-per-day {
+        color: #6B6B6B !important;
+        text-shadow: none;
       }
 
       /* --- Hemat Promo --- */
@@ -184,18 +185,11 @@
       }
       @keyframes pulseHemat { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
 
-      /* --- QR Code (Hanya Portrait) --- */
+      /* --- QR Code --- */
       .live-qr-container {
-        position: fixed;
-        bottom: 90px;
-        right: 20px;
-        z-index: 40;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        background: rgba(255,255,255,0.95);
-        padding: 8px;
-        border-radius: 12px;
+        position: fixed; bottom: 90px; right: 20px; z-index: 40;
+        display: flex; flex-direction: column; align-items: center;
+        background: rgba(255,255,255,0.95); padding: 8px; border-radius: 12px;
         box-shadow: 0 6px 20px rgba(0,0,0,0.15);
       }
       [data-theme="dark"] .live-qr-container { background: rgba(30,30,30,0.95); }
@@ -207,11 +201,7 @@
       @media (orientation: landscape) {
         .live-qr-container { display: none !important; }
         
-        .live-info-card {
-          margin-top: 10px !important;
-          padding: 10px 12px !important;
-          border-radius: 12px !important;
-        }
+        .live-info-card { margin-top: 10px !important; padding: 10px 12px !important; border-radius: 12px !important; }
         .live-dealer-brand { font-size: 10px !important; margin-bottom: 4px !important; }
         .live-dealer-wa { font-size: 15px !important; margin-bottom: 2px !important; }
         .live-dealer-wa .name { font-size: 12px !important; padding: 2px 8px !important; }
@@ -221,8 +211,10 @@
         .live-included-title { font-size: 9px !important; margin-bottom: 6px !important; }
         .live-included-chip { font-size: 10px !important; padding: 3px 8px !important; }
         
-        .live-per-day { font-size: 10px !important; }
+        .live-per-day { font-size: 11px !important; margin-top: 2px !important; }
+        
         .live-trust, .live-fomo { font-size: 9px !important; padding: 3px 6px !important; }
+        .live-trust svg { width: 12px !important; height: 12px !important; }
       }
     `;
     document.head.appendChild(style);
@@ -232,9 +224,8 @@
     var resultCard = document.querySelector('.result');
     if (!resultCard) return;
 
-    // 1. Panel Gabungan (Dealer + Item Tambahan) dengan Solid Card
+    // 1. Panel Gabungan (Dealer + Item Tambahan)
     if (!document.querySelector('.live-info-card')) {
-      
       var chipsHtml = CONFIG.includedItems.map(function(item) {
         return `<span class="live-included-chip">✓ ${item}</span>`;
       }).join('');
@@ -250,9 +241,7 @@
             <span class="number">${CONFIG.waNumber}</span>
           </div>
           <div class="live-dealer-note">${CONFIG.note}</div>
-          
           <div class="live-divider"></div>
-          
           <div class="live-included-title">Termasuk Unit:</div>
           <div class="live-included-list">${chipsHtml}</div>
         </div>
@@ -263,18 +252,22 @@
       else resultCard.insertAdjacentHTML('beforeend', cardHtml);
     }
 
-    // 2. Trust & FOMO
+    // 2. Trust Badge (Centang Biru) & FOMO
     if (!document.querySelector('.live-result-badges')) {
       var badgeHtml = `
         <div class="live-result-badges">
-          <div class="live-trust">${CONFIG.trustBadge}</div>
+          <div class="live-trust">
+            <!-- Ikon Centang Biru -->
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-2 15l-5-5 1.4-1.4 3.6 3.6 7.6-7.6L19 8l-9 9z"/></svg>
+            ${CONFIG.trustBadge}
+          </div>
           <div class="live-fomo">${CONFIG.stokText}</div>
         </div>
       `;
       resultCard.insertAdjacentHTML('afterbegin', badgeHtml);
     }
 
-    // 3. QR Code (Portrait)
+    // 3. QR Code
     if (!document.querySelector('.live-qr-container')) {
       var qrHtml = `<div class="live-qr-container"><img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(CONFIG.waLink)}" alt="QR WA"><div class="live-qr-text">Scan Chat<br>WhatsApp</div></div>`;
       document.body.insertAdjacentHTML('beforeend', qrHtml);
@@ -337,7 +330,7 @@
     setTimeout(function() {
       initElements();
       initObservers();
-      console.log('%c[live-assist] ✓ Card Solid berhasil dipasang', 'color:#25d366;font-weight:bold;');
+      console.log('%c[live-assist] ✓ Centang Biru & Teks Diperjelas', 'color:#25d366;font-weight:bold;');
     }, 200);
   }
 
