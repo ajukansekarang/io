@@ -1,6 +1,5 @@
 /* =========================================================
-   live-assist.js — Fitur Live Selling (Gabungan Dealer & Item)
-   Ukuran font diperbesar & tata letak lebih proporsional
+   live-assist.js — Fitur Live Selling (Card Layout Solid)
    ========================================================= */
 (function () {
   'use strict';
@@ -22,46 +21,57 @@
     var style = document.createElement('style');
     style.id = 'live-assist-style';
     style.textContent = `
-      /* --- PANEL INFO GABUNGAN (Dealer + Item) --- */
-      .live-info-panel {
+      /* =========================================
+         KARTU INFO DEALER & ITEM (Warna Solid)
+         ========================================= */
+      .live-info-card {
         margin-top: 16px;
-        padding: 14px;
-        background: rgba(255, 255, 255, 0.15); /* Transparan menyatu dengan kotak */
-        border: 1px solid rgba(255, 255, 255, 0.25);
-        border-radius: 14px;
+        padding: 16px;
+        background: #FFFFFF !important; /* Putih Solid */
+        border: 1px solid rgba(0, 0, 0, 0.1) !important;
+        border-radius: 16px;
+        color: #1A1A1A !important; /* Teks Hitam */
         position: relative;
-        z-index: 2;
+        z-index: 5;
+        box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        display: block;
       }
-      :root[data-theme="dark"] .live-info-panel {
-        background: rgba(0, 0, 0, 0.25);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+      :root[data-theme="dark"] .live-info-card {
+        background: #1C1C1E !important; /* Hitam Solid */
+        border: 1px solid rgba(255, 255, 255, 0.15) !important;
+        color: #FFFFFF !important; /* Teks Putih */
       }
 
       /* Info Dealer */
       .live-dealer-brand {
-        font-size: 12px;
+        font-size: 13px;
         font-weight: 800;
-        opacity: 0.9;
+        color: #6B6B6B !important;
         text-transform: uppercase;
         letter-spacing: 0.05em;
-        margin-bottom: 6px;
+        margin-bottom: 8px;
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 6px;
       }
+      :root[data-theme="dark"] .live-dealer-brand { color: #A0A0A0 !important; }
+      
       .live-dealer-wa {
-        font-size: 20px;
+        font-size: 22px;
         font-weight: 900;
         text-align: center;
-        margin-bottom: 10px;
+        margin-bottom: 4px;
         letter-spacing: -0.02em;
+        color: #1A1A1A;
       }
+      :root[data-theme="dark"] .live-dealer-wa { color: #FFFFFF; }
+      
       .live-dealer-wa .name {
-        color: #ffffff;
-        background: #E60012;
-        padding: 2px 8px;
-        border-radius: 6px;
+        color: #FFFFFF !important;
+        background: #E60012 !important;
+        padding: 3px 10px;
+        border-radius: 8px;
         margin-right: 6px;
         font-size: 16px;
       }
@@ -71,22 +81,20 @@
       .live-dealer-note {
         font-size: 11px;
         font-style: italic;
-        opacity: 0.8;
+        color: #888888 !important;
         text-align: center;
-        margin-bottom: 12px;
+        margin-bottom: 14px;
       }
 
       /* Garis Pemisah */
       .live-divider {
         height: 1px;
-        background: rgba(255, 255, 255, 0.2);
-        margin: 10px 0;
-        border-style: dashed;
-        border-width: 1px 0 0 0;
-        border-color: rgba(255, 255, 255, 0.3);
+        background: transparent !important;
+        border-top: 1.5px dashed rgba(0,0,0,0.15) !important;
+        margin: 12px 0;
       }
       :root[data-theme="dark"] .live-divider {
-        border-color: rgba(255, 255, 255, 0.15);
+        border-top-color: rgba(255, 255, 255, 0.2) !important;
       }
 
       /* Item Tambahan */
@@ -95,42 +103,39 @@
         font-weight: 800;
         text-transform: uppercase;
         letter-spacing: 0.05em;
-        margin-bottom: 8px;
+        margin-bottom: 10px;
         text-align: center;
-        opacity: 0.9;
+        color: #6B6B6B !important;
       }
+      :root[data-theme="dark"] .live-included-title { color: #A0A0A0 !important; }
+
       .live-included-list {
         display: flex;
         flex-wrap: wrap;
-        gap: 6px;
+        gap: 8px;
         justify-content: center;
       }
       .live-included-chip {
-        font-size: 11px;
+        font-size: 11.5px;
         font-weight: 700;
-        background: rgba(255, 255, 255, 0.25);
-        padding: 4px 10px;
-        border-radius: 6px;
+        background: #F0F0F5 !important;
+        color: #1A1A1A !important;
+        padding: 5px 12px;
+        border-radius: 8px;
         white-space: nowrap;
+        border: 1px solid rgba(0,0,0,0.05);
       }
       :root[data-theme="dark"] .live-included-chip {
-        background: rgba(255, 255, 255, 0.15);
+        background: #2C2C2E !important;
+        color: #FFFFFF !important;
+        border-color: rgba(255,255,255,0.1);
       }
 
-      /* --- Per Hari --- */
-      .live-per-day {
-        font-size: 13px; /* Diperbesar */
-        font-weight: 600;
-        opacity: 0.85;
-        margin-top: 6px;
-        display: block;
-      }
-
-      /* --- Trust & FOMO di Pojok Kanan Atas --- */
+      /* --- Trust & FOMO (Pojok Kanan Atas) --- */
       .live-result-badges {
         position: absolute;
-        top: 24px;
-        right: 24px;
+        top: 20px;
+        right: 20px;
         display: flex;
         flex-direction: column;
         align-items: flex-end;
@@ -139,24 +144,35 @@
         pointer-events: none;
       }
       .live-trust, .live-fomo {
-        background: #ffffff;
-        font-size: 11px; /* Diperbesar */
+        background: #ffffff !important;
+        color: #000000;
+        font-size: 11px;
         font-weight: 800;
         padding: 5px 10px;
         border-radius: 8px;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.15);
       }
       :root[data-theme="dark"] .live-trust, :root[data-theme="dark"] .live-fomo {
-        background: #1C1C1E;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        background: #1C1C1E !important;
+        color: #FFFFFF;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.4);
       }
-      .live-trust { color: #1DA851; }
-      .live-fomo { color: #D97700; }
+      .live-trust { color: #1DA851 !important; }
+      .live-fomo { color: #D97700 !important; }
+
+      /* --- Per Hari --- */
+      .live-per-day {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-2, #6B6B6B);
+        margin-top: 4px;
+        display: block;
+      }
 
       /* --- Hemat Promo --- */
       .live-hemat {
         display: none;
-        font-size: 13px; /* Diperbesar */
+        font-size: 13px;
         font-weight: 800;
         color: #fff;
         background: #1DA851;
@@ -165,7 +181,6 @@
         margin-top: 8px;
         width: fit-content;
         animation: pulseHemat 2s infinite;
-        box-shadow: 0 4px 12px rgba(29, 168, 81, 0.4);
       }
       @keyframes pulseHemat { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
 
@@ -178,48 +193,36 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        background: rgba(255,255,255,0.9);
-        backdrop-filter: blur(10px);
+        background: rgba(255,255,255,0.95);
         padding: 8px;
         border-radius: 12px;
         box-shadow: 0 6px 20px rgba(0,0,0,0.15);
       }
-      [data-theme="dark"] .live-qr-container { background: rgba(30,30,30,0.9); }
+      [data-theme="dark"] .live-qr-container { background: rgba(30,30,30,0.95); }
       .live-qr-container img { width: 64px; height: 64px; border-radius: 6px; }
-      .live-qr-text { font-size: 9px; font-weight: 800; margin-top: 6px; text-align: center; color: var(--text, #000); }
+      .live-qr-text { font-size: 9px; font-weight: 800; margin-top: 6px; text-align: center; color: #000; }
       [data-theme="dark"] .live-qr-text { color: #fff; }
 
-      /* === LANDSCAPE FIXES (Skala 75% agar muat & tetap terbaca) === */
+      /* === LANDSCAPE FIXES === */
       @media (orientation: landscape) {
         .live-qr-container { display: none !important; }
         
-        .live-info-panel {
-          margin-top: 8px !important;
-          padding: 8px 10px !important;
-          border-radius: 10px !important;
+        .live-info-card {
+          margin-top: 10px !important;
+          padding: 10px 12px !important;
+          border-radius: 12px !important;
         }
-        .live-dealer-brand { font-size: 9px !important; margin-bottom: 4px !important; }
-        .live-dealer-wa { font-size: 14px !important; margin-bottom: 6px !important; }
-        .live-dealer-wa .name { font-size: 12px !important; padding: 1px 6px !important; }
-        .live-dealer-note { display: none !important; } /* Hilangkan note di landscape */
+        .live-dealer-brand { font-size: 10px !important; margin-bottom: 4px !important; }
+        .live-dealer-wa { font-size: 15px !important; margin-bottom: 2px !important; }
+        .live-dealer-wa .name { font-size: 12px !important; padding: 2px 8px !important; }
+        .live-dealer-note { display: none !important; }
         
-        .live-divider { margin: 6px 0 !important; }
-        .live-included-title { font-size: 9px !important; margin-bottom: 4px !important; }
-        .live-included-list { gap: 4px !important; }
-        .live-included-chip { font-size: 9px !important; padding: 2px 6px !important; }
-
-        .live-per-day { font-size: 10px !important; margin-top: 2px !important; }
-        .live-hemat { font-size: 10px !important; padding: 2px 8px !important; margin-top: 4px !important; }
+        .live-divider { margin: 8px 0 !important; }
+        .live-included-title { font-size: 9px !important; margin-bottom: 6px !important; }
+        .live-included-chip { font-size: 10px !important; padding: 3px 8px !important; }
         
-        .live-result-badges {
-          top: 16px !important;
-          right: 16px !important;
-          gap: 6px !important;
-        }
-        .live-trust, .live-fomo {
-          font-size: 9px !important;
-          padding: 3px 8px !important;
-        }
+        .live-per-day { font-size: 10px !important; }
+        .live-trust, .live-fomo { font-size: 9px !important; padding: 3px 6px !important; }
       }
     `;
     document.head.appendChild(style);
@@ -229,15 +232,15 @@
     var resultCard = document.querySelector('.result');
     if (!resultCard) return;
 
-    // 1. Panel Gabungan (Dealer + Item Tambahan)
-    if (!document.querySelector('.live-info-panel')) {
+    // 1. Panel Gabungan (Dealer + Item Tambahan) dengan Solid Card
+    if (!document.querySelector('.live-info-card')) {
       
       var chipsHtml = CONFIG.includedItems.map(function(item) {
         return `<span class="live-included-chip">✓ ${item}</span>`;
       }).join('');
       
-      var panelHtml = `
-        <div class="live-info-panel">
+      var cardHtml = `
+        <div class="live-info-card">
           <div class="live-dealer-brand">
             <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z"/></svg>
             <span>${CONFIG.dealerName}</span>
@@ -256,8 +259,8 @@
       `;
       
       var meta = resultCard.querySelector('.result-meta');
-      if (meta) meta.insertAdjacentHTML('afterend', panelHtml);
-      else resultCard.insertAdjacentHTML('beforeend', panelHtml);
+      if (meta) meta.insertAdjacentHTML('afterend', cardHtml);
+      else resultCard.insertAdjacentHTML('beforeend', cardHtml);
     }
 
     // 2. Trust & FOMO
@@ -334,7 +337,7 @@
     setTimeout(function() {
       initElements();
       initObservers();
-      console.log('%c[live-assist] ✓ Layout diperbesar & digabung', 'color:#25d366;font-weight:bold;');
+      console.log('%c[live-assist] ✓ Card Solid berhasil dipasang', 'color:#25d366;font-weight:bold;');
     }, 200);
   }
 
