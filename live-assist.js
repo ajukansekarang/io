@@ -1,14 +1,14 @@
 /* =========================================================
-   live-assist.js — VERSI FINAL (Popup Landscape 2 Kolom)
+   live-assist.js — VERSI FINAL (Tengah, Dealer Bottom, Fix DP)
    ========================================================= */
 (function () {
   'use strict';
 
-  console.log('%c[LIVE-ASSIST] Mode Popup Landscape Aktif!', 'background:#1DA851; color:#fff; font-size:16px; padding:4px;');
+  console.log('%c[LIVE-ASSIST] Versi Final Layout & Fix DP Aktif!', 'background:#1DA851; color:#fff; font-size:16px; padding:4px;');
 
   function build() {
     // 1. Bersihkan elemen lama
-    document.querySelectorAll('.live-info-card, .live-result-badges, .live-qr-container, .live-popup-modal, .live-popup-btn-float').forEach(el => el.remove());
+    document.querySelectorAll('.live-info-card, .live-result-badges, .live-qr-container, .live-popup-modal, .live-popup-btn-float, .live-dealer-text').forEach(el => el.remove());
 
     var resultCard = document.querySelector('.result');
     if (!resultCard) return false;
@@ -18,17 +18,18 @@
       var style = document.createElement('style');
       style.id = 'live-force-style';
       style.textContent = `
-        /* ================= SEMBUNYIKAN ELEMEN BAWAAN ================= */
+        /* SEMBUNYIKAN ELEMEN BAWAAN */
         .cta-bar, #promo-badge { display: none !important; }
         
-        /* ================= BADGE & TEKS UTAMA ================= */
+        /* BADGE FOMO */
         .live-result-badges { position: absolute; top: 20px; right: 20px; z-index: 10; pointer-events: none; }
         .live-badge { background: #FFF; color: #E60012; font-size: 13px; font-weight: 900; padding: 6px 12px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); letter-spacing: 0.05em; text-transform: uppercase; }
         [data-theme="dark"] .live-badge { background: #1C1C1E; color: #FF1F32; }
 
+        /* TEKS PER HARI */
         .live-per-day { font-size: 16px; font-weight: 800; color: #FFF !important; text-shadow: 0 2px 4px rgba(0,0,0,0.4); margin-top: 4px; display: block; margin-bottom: 12px; }
         
-        /* ================= KARTU INFO DEALER (Bawah) ================= */
+        /* KARTU INFO DEALER */
         .live-info-card { margin-top: 16px; padding: 16px; background: rgba(255,255,255,0.95); border-radius: 16px; color: #1A1A1A; z-index: 5; position: relative; border: 1px solid rgba(0,0,0,0.1); text-align: center; }
         [data-theme="dark"] .live-info-card { background: rgba(28,28,30,0.95); color: #FFF; border-color: #333; }
         
@@ -48,14 +49,11 @@
         [data-theme="dark"] .live-dealer-bottom { color: #FFF; }
         .live-dealer-bottom .name { color: #E60012; }
 
-        /* ================= TOMBOL BULAT POP-UP ================= */
-        .live-popup-btn-float {
-          position: absolute; bottom: 16px; left: 16px; width: 44px; height: 44px;
-          border-radius: 50%; background: #FFF; color: #E60012;
-          display: flex; align-items: center; justify-content: center; font-size: 22px;
-          cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2); border: 2px solid #E60012;
-          transition: transform 0.2s; z-index: 20;
-        }
+        /* TEKS DEALER BANDUNG DI PALING BAWAH */
+        .live-dealer-text { position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; font-size: 14px; font-weight: 900; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 2px; pointer-events: none; }
+
+        /* TOMBOL BULAT POP-UP */
+        .live-popup-btn-float { position: absolute; bottom: 16px; left: 16px; width: 44px; height: 44px; border-radius: 50%; background: #FFF; color: #E60012; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2); border: 2px solid #E60012; transition: transform 0.2s; z-index: 20; }
         .live-popup-btn-float:active { transform: scale(0.9); }
         [data-theme="dark"] .live-popup-btn-float { background: #1C1C1E; color: #FF1F32; border-color: #FF1F32; }
 
@@ -90,44 +88,38 @@
         .popup-syarat-list { font-size: 13px; font-weight: 700; line-height: 1.6; color: #1A1A1A; }
         [data-theme="dark"] .popup-syarat-list { color: #FFF; }
         
-        .popup-wa { margin-top: 12px; font-size: 16px; font-weight: 900; color: #1DA851; background: rgba(29,168,81,0.1); padding: 12px; border-radius: 12px; text-align: center; }
+        .popup-wa { margin-top: 12px; font-size: 15px; font-weight: 900; color: #1DA851; background: rgba(29,168,81,0.1); padding: 12px; border-radius: 12px; text-align: center; }
+        .popup-wa span { display: block; font-size: 11px; font-weight: 700; color: #1DA851; margin-bottom: 4px; text-transform: uppercase; }
 
-        /* ================= FIX LANDSCAPE (KOTAK UTAMA) ================= */
+        /* ================= FIX LANDSCAPE ================= */
         @media (orientation: landscape) {
-          .live-badge { font-size: 10px; padding: 4px 8px; top: 12px; right: 12px; }
-          .live-per-day { font-size: 13px; margin-bottom: 6px; }
+          /* Layout Kotak Hasil Cicilan */
+          .result { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; padding: 24px 24px 80px 24px !important; }
+          .result > .result-label, .result > .result-value, .result > .live-per-day { text-align: center; width: 100%; }
+          .result > .result-meta { justify-content: center; gap: 32px; width: 100%; margin-bottom: 12px; }
+          
+          .live-badge { font-size: 10px; padding: 4px 8px; top: 16px; right: 16px; }
+          .live-per-day { font-size: 14px; margin-bottom: 8px; }
           
           .live-info-card { 
-            margin-top: 10px !important; padding: 8px 12px !important; 
-            display: flex !important; flex-direction: row !important; 
-            align-items: center !important; justify-content: space-between !important;
+            width: 100%; max-width: 600px; margin-top: 0 !important; padding: 8px 12px !important; 
+            display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important;
             flex-wrap: wrap !important; border-radius: 12px !important;
           }
           
           .live-included-title { display: none !important; }
           .live-included-list { display: flex !important; gap: 4px !important; margin-bottom: 0 !important; justify-content: flex-start !important; flex: 1; }
           .live-included-chip { font-size: 9px !important; padding: 2px 6px !important; }
-          
           .live-syarat { font-size: 9px !important; padding: 2px 6px !important; margin-bottom: 0 !important; margin-right: 8px; }
           .live-divider { display: none !important; }
           .live-dealer-bottom { font-size: 11px !important; margin-left: auto; }
           
-          .live-popup-btn-float { width: 36px; height: 36px; font-size: 16px; bottom: 12px; left: 12px; }
+          .live-dealer-text { display: block; bottom: 16px; }
+          .live-popup-btn-float { width: 40px; height: 40px; font-size: 18px; bottom: 16px; left: 16px; }
 
-          /* ================= FIX LANDSCAPE (POP-UP 2 KOLOM) ================= */
-          .live-popup-content { 
-            max-width: 90vw; 
-            width: 800px; 
-            padding: 20px 24px; 
-            max-height: 95vh; 
-            overflow: hidden; /* Mencegah scroll di landscape */
-          }
-          .popup-grid { 
-            display: grid; 
-            grid-template-columns: 1.2fr 1fr; 
-            gap: 24px; 
-            align-items: center;
-          }
+          /* Pop-up Landscape 2 Kolom */
+          .live-popup-content { max-width: 90vw; width: 800px; padding: 20px 24px; max-height: 95vh; overflow: hidden; }
+          .popup-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: center; }
           .popup-left, .popup-right { display: flex; flex-direction: column; justify-content: center; }
           .popup-motor { font-size: 24px; margin-bottom: 8px; text-align: left; }
           .popup-brand { text-align: left; }
@@ -146,7 +138,7 @@
     badges.innerHTML = `<div class="live-badge">🔥 Kuota Terbatas</div>`;
     resultCard.prepend(badges);
 
-    // 4. Buat Kartu Info Utama
+    // 4. Buat Kartu Info (Kelengkapan, Syarat, Dealer)
     var card = document.createElement('div');
     card.className = 'live-info-card';
     card.innerHTML = `
@@ -178,7 +170,15 @@
       resultVal.after(perDay);
     }
 
-    // 6. Buat Tombol Bulat Pop-up (Kiri Bawah)
+    // 6. Teks "Dealer Honda Bandung" di Paling Bawah
+    if (!document.querySelector('.live-dealer-text')) {
+      var dealerText = document.createElement('div');
+      dealerText.className = 'live-dealer-text';
+      dealerText.textContent = 'Dealer Honda Bandung';
+      resultCard.appendChild(dealerText);
+    }
+
+    // 7. Buat Tombol Bulat Pop-up (Kiri Bawah)
     var popupBtn = document.createElement('div');
     popupBtn.className = 'live-popup-btn-float';
     popupBtn.innerHTML = '📋';
@@ -186,7 +186,7 @@
     popupBtn.onclick = openPopup;
     resultCard.appendChild(popupBtn);
 
-    // 7. Buat Modal Pop-up (DENGAN STRUKTUR GRID BARU)
+    // 8. Buat Modal Pop-up
     var modal = document.createElement('div');
     modal.className = 'live-popup-modal';
     modal.id = 'liveModal';
@@ -195,9 +195,9 @@
         <button class="popup-close" onclick="document.getElementById('liveModal').classList.remove('show')">✕</button>
         
         <div class="popup-grid">
-          <!-- KOLOM KIRI (Motor, Cicilan, Harga) -->
+          <!-- KOLOM KIRI -->
           <div class="popup-left">
-            <div class="popup-brand">Honda Bandung</div>
+            <div class="popup-brand">Dealer Honda Bandung</div>
             <div class="popup-motor" id="popup-motor">New BeAT CBS</div>
             
             <div class="popup-cicilan">
@@ -221,7 +221,7 @@
             </div>
           </div>
 
-          <!-- KOLOM KANAN (Syarat & WA) -->
+          <!-- KOLOM KANAN -->
           <div class="popup-right">
             <div class="popup-syarat-box">
               <div class="popup-syarat-title">KELENGKAPAN:</div>
@@ -229,8 +229,10 @@
               <div class="popup-syarat-title">SYARAT PENGAJUAN:</div>
               <div class="popup-syarat-list">Foto KTP & Kartu Keluarga (KK)</div>
             </div>
+            
             <div class="popup-wa">
-              Hubungi Dealer:<br>Dion · 0851-5507-0692
+              <span>Klik Link di Bio untuk Chat</span>
+              Dion · 0851-5507-0692
             </div>
           </div>
         </div>
@@ -247,9 +249,11 @@
     var motor = document.getElementById('motorName').textContent;
     var otr = document.getElementById('motorPrice').textContent.replace('OTR ', '');
     
+    // TRIK FIX DP GANDA: Ambil semua format Rp, lalu ambil yang paling akhir
     var dpElement = document.getElementById('resultDp');
-    var dp = dpElement.innerText || dpElement.textContent; 
-    dp = dp.replace(/\n/g, ' '); 
+    var dpText = dpElement.innerText || dpElement.textContent; 
+    var matches = dpText.match(/Rp\s*[\d.]+/g);
+    var dp = matches ? matches[matches.length - 1] : dpText; // Ambil 700rb, bukan 3jt
     
     var tenor = document.getElementById('resultTenor').textContent;
     var cicilan = document.getElementById('resultValue').textContent.replace('/bln', '');
