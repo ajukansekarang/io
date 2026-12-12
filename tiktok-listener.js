@@ -36,22 +36,82 @@
     return false;
   }
 
+  function injectCustomStyle() {
+    if (document.getElementById('honda-autochat-style')) return;
+    var style = document.createElement('style');
+    style.id = 'honda-autochat-style';
+    style.textContent = [
+      '#tiktok-toggle-btn {',
+      '  position: fixed;',
+      '  bottom: 16px;',
+      '  right: 16px;',
+      '  z-index: 9998;',
+      '  display: inline-flex;',
+      '  align-items: center;',
+      '  gap: 6px;',
+      '  padding: 9px 13px;',
+      '  border-radius: 14px;',
+      '  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;',
+      '  font-size: 11.5px;',
+      '  font-weight: 700;',
+      '  letter-spacing: 0.2px;',
+      '  cursor: pointer;',
+      '  transition: all 0.22s ease;',
+      '  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);',
+      '  background: #FFFFFF;',
+      '  color: #E60012;',
+      '  border: 1.5px solid rgba(230, 0, 18, 0.25);',
+      '}',
+      '#tiktok-toggle-btn:active { transform: scale(0.96); }',
+      /* Mode Landscape: geser tepat di atas tombol Suara pojok kanan bawah agar tidak menumpuk */
+      '@media (orientation: landscape) {',
+      '  #tiktok-toggle-btn {',
+      '    bottom: 66px;',
+      '    right: 22px;',
+      '    padding: 7px 12px;',
+      '    border-radius: 12px;',
+      '  }',
+      '}',
+      '#tiktok-toggle-btn.state-connecting {',
+      '  background: #FFFBEB;',
+      '  color: #B45309;',
+      '  border-color: #F59E0B;',
+      '}',
+      '#tiktok-toggle-btn.state-on {',
+      '  background: #E60012;',
+      '  color: #FFFFFF;',
+      '  border-color: #FFFFFF;',
+      '  box-shadow: 0 4px 16px rgba(230, 0, 18, 0.4);',
+      '}',
+      '#tiktok-toggle-btn .status-led {',
+      '  width: 7px;',
+      '  height: 7px;',
+      '  border-radius: 50%;',
+      '  background: #D1D5DB;',
+      '  display: inline-block;',
+      '}',
+      '#tiktok-toggle-btn.state-connecting .status-led { background: #F59E0B; }',
+      '#tiktok-toggle-btn.state-on .status-led {',
+      '  background: #31D977;',
+      '  box-shadow: 0 0 6px #31D977;',
+      '}'
+    ].join('\n');
+    document.head.appendChild(style);
+  }
+
   function updateButtonUI(state) {
     var btn = document.getElementById('tiktok-toggle-btn');
     if (!btn) return;
 
+    btn.classList.remove('state-connecting', 'state-on');
     if (state === 'OFF') {
-      btn.style.background = '#222';
-      btn.style.borderColor = '#555';
-      btn.innerHTML = '💬 Auto Chat: OFF';
+      btn.innerHTML = '<span class="status-led"></span><span>Live Chat</span>';
     } else if (state === 'CONNECTING') {
-      btn.style.background = '#B87A00';
-      btn.style.borderColor = '#FFC107';
-      btn.innerHTML = '⏳ Menghubungkan...';
+      btn.classList.add('state-connecting');
+      btn.innerHTML = '<span class="status-led"></span><span>Menghubungkan</span>';
     } else if (state === 'ON') {
-      btn.style.background = '#0E6B38';
-      btn.style.borderColor = '#31D977';
-      btn.innerHTML = '🟢 Auto Chat: ON';
+      btn.classList.add('state-on');
+      btn.innerHTML = '<span class="status-led"></span><span>Live Chat ON</span>';
     }
   }
 
@@ -71,10 +131,10 @@
     if (!badge) {
       badge = document.createElement('div');
       badge.id = 'tiktok-asker-badge';
-      badge.style.cssText = 'position:fixed; top:14px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.88); color:#fff; padding:8px 16px; border-radius:20px; font-size:12px; font-weight:700; z-index:9999; border:1px solid #E60012; max-width:85%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
+      badge.style.cssText = 'position:fixed; top:14px; left:50%; transform:translateX(-50%); background:#FFFFFF; color:#111827; padding:8px 16px; border-radius:14px; font-size:12px; font-weight:700; z-index:9999; border:1.5px solid #E60012; box-shadow:0 6px 20px rgba(0,0,0,0.16); max-width:85%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
       document.body.appendChild(badge);
     }
-    badge.innerHTML = '💬 <span style="color:#31D977;">@' + item.user + '</span>: ' + item.comment;
+    badge.innerHTML = '💬 <span style="color:#E60012;">@' + item.user + '</span>: ' + item.comment;
     badge.style.display = 'block';
 
     if (typeof window.runHondaVoiceCommand === 'function') {
@@ -136,13 +196,13 @@
   }
 
   function createToggleButton() {
+    injectCustomStyle();
     if (document.getElementById('tiktok-toggle-btn')) return;
 
     var btn = document.createElement('button');
     btn.id = 'tiktok-toggle-btn';
     btn.type = 'button';
-    btn.style.cssText = 'position:fixed; bottom:76px; right:16px; padding:10px 14px; border-radius:24px; border:1.5px solid #555; background:#222; color:#fff; font-size:12px; font-weight:700; z-index:9998; box-shadow:0 4px 12px rgba(0,0,0,0.4); cursor:pointer;';
-    btn.innerHTML = '💬 Auto Chat: OFF';
+    btn.innerHTML = '<span class="status-led"></span><span>Live Chat</span>';
 
     btn.addEventListener('click', function () {
       if (!isEnabled) {
