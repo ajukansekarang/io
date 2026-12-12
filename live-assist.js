@@ -1,14 +1,12 @@
 /* =========================================================
-   live-assist.js — VERSI FINAL (Tengah, Dealer Bottom, Fix DP)
+   live-assist.js — VERSI FINAL (Tombol di Bawah)
    ========================================================= */
 (function () {
   'use strict';
 
-  console.log('%c[LIVE-ASSIST] Versi Final Layout & Fix DP Aktif!', 'background:#1DA851; color:#fff; font-size:16px; padding:4px;');
-
   function build() {
     // 1. Bersihkan elemen lama
-    document.querySelectorAll('.live-info-card, .live-result-badges, .live-qr-container, .live-popup-modal, .live-popup-btn-float, .live-dealer-text').forEach(el => el.remove());
+    document.querySelectorAll('.live-info-card, .live-result-badges, .live-qr-container, .live-popup-modal, .live-bottom-actions, .live-dealer-text').forEach(el => el.remove());
 
     var resultCard = document.querySelector('.result');
     if (!resultCard) return false;
@@ -18,18 +16,14 @@
       var style = document.createElement('style');
       style.id = 'live-force-style';
       style.textContent = `
-        /* SEMBUNYIKAN ELEMEN BAWAAN */
         .cta-bar, #promo-badge { display: none !important; }
         
-        /* BADGE FOMO */
         .live-result-badges { position: absolute; top: 20px; right: 20px; z-index: 10; pointer-events: none; }
         .live-badge { background: #FFF; color: #E60012; font-size: 13px; font-weight: 900; padding: 6px 12px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); letter-spacing: 0.05em; text-transform: uppercase; }
         [data-theme="dark"] .live-badge { background: #1C1C1E; color: #FF1F32; }
 
-        /* TEKS PER HARI */
         .live-per-day { font-size: 16px; font-weight: 800; color: #FFF !important; text-shadow: 0 2px 4px rgba(0,0,0,0.4); margin-top: 4px; display: block; margin-bottom: 12px; }
         
-        /* KARTU INFO DEALER */
         .live-info-card { margin-top: 16px; padding: 16px; background: rgba(255,255,255,0.95); border-radius: 16px; color: #1A1A1A; z-index: 5; position: relative; border: 1px solid rgba(0,0,0,0.1); text-align: center; }
         [data-theme="dark"] .live-info-card { background: rgba(28,28,30,0.95); color: #FFF; border-color: #333; }
         
@@ -49,28 +43,32 @@
         [data-theme="dark"] .live-dealer-bottom { color: #FFF; }
         .live-dealer-bottom .name { color: #E60012; }
 
-        /* TEKS DEALER BANDUNG DI PALING BAWAH */
-        .live-dealer-text { position: absolute; bottom: 20px; left: 0; right: 0; text-align: center; font-size: 14px; font-weight: 900; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 2px; pointer-events: none; }
+        .live-dealer-text { position: absolute; bottom: 80px; left: 0; right: 0; text-align: center; font-size: 14px; font-weight: 900; color: rgba(255,255,255,0.25); text-transform: uppercase; letter-spacing: 2px; pointer-events: none; }
 
-        /* TOMBOL BULAT POP-UP */
-        .live-popup-btn-float { position: absolute; bottom: 16px; left: 16px; width: 44px; height: 44px; border-radius: 50%; background: #FFF; color: #E60012; display: flex; align-items: center; justify-content: center; font-size: 22px; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2); border: 2px solid #E60012; transition: transform 0.2s; z-index: 20; }
-        .live-popup-btn-float:active { transform: scale(0.9); }
-        [data-theme="dark"] .live-popup-btn-float { background: #1C1C1E; color: #FF1F32; border-color: #FF1F32; }
+        /* === WADAH TOMBOL DI BAGIAN BAWAH === */
+        .live-bottom-actions {
+          display: flex; gap: 8px; width: 100%; margin-top: 16px; padding-top: 12px;
+          border-top: 1px dashed rgba(255,255,255,0.2); position: relative; z-index: 20;
+        }
+        .live-btn {
+          flex: 1; background: #FFF; color: #E60012; border: 2px solid #E60012;
+          border-radius: 12px; padding: 10px 4px; font-size: 12px; font-weight: 800;
+          display: flex; align-items: center; justify-content: center; gap: 6px;
+          cursor: pointer; transition: transform 0.2s;
+        }
+        .live-btn:active { transform: scale(0.95); }
+        [data-theme="dark"] .live-btn { background: #1C1C1E; color: #FF1F32; border-color: #FF1F32; }
 
-        /* ================= MODAL POP-UP (Default Portrait) ================= */
+        /* === MODAL POP-UP === */
         .live-popup-modal { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; padding: 20px; }
         .live-popup-modal.show { opacity: 1; pointer-events: auto; }
-        
         .live-popup-content { background: #FFF; width: 100%; max-width: 400px; border-radius: 20px; padding: 24px; color: #1A1A1A; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.3); border: 2px solid #E60012; max-height: 90vh; overflow-y: auto; }
         [data-theme="dark"] .live-popup-content { background: #1C1C1E; color: #FFF; border-color: #333; }
-        
         .popup-close { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 50%; background: #F0F0F0; border: none; font-size: 18px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #666; z-index: 10; }
         [data-theme="dark"] .popup-close { background: #333; color: #FFF; }
-
         .popup-grid { display: flex; flex-direction: column; gap: 16px; }
         .popup-brand { font-size: 14px; font-weight: 800; color: #E60012; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; text-align: center; }
         .popup-motor { font-size: 20px; font-weight: 900; margin-bottom: 16px; line-height: 1.2; text-align: center; }
-        
         .popup-rows { display: flex; flex-direction: column; }
         .popup-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed #DDD; }
         [data-theme="dark"] .popup-row { border-bottom-color: #444; }
@@ -78,34 +76,26 @@
         [data-theme="dark"] .popup-row span { color: #AAA; }
         .popup-row strong { font-size: 16px; font-weight: 900; color: #1A1A1A; }
         [data-theme="dark"] .popup-row strong { color: #FFF; }
-
         .popup-cicilan { font-size: 32px; font-weight: 900; color: #E60012; text-align: center; margin: 12px 0; padding: 16px; background: #FFF0F0; border-radius: 12px; }
         [data-theme="dark"] .popup-cicilan { background: rgba(230,0,18,0.1); color: #FF1F32; }
-        
         .popup-syarat-box { text-align: left; margin-top: 8px; background: #F5F5F7; padding: 12px; border-radius: 12px; }
         [data-theme="dark"] .popup-syarat-box { background: #2C2C2E; }
         .popup-syarat-title { font-size: 12px; font-weight: 800; color: #E60012; margin-bottom: 6px; }
         .popup-syarat-list { font-size: 13px; font-weight: 700; line-height: 1.6; color: #1A1A1A; }
         [data-theme="dark"] .popup-syarat-list { color: #FFF; }
-        
         .popup-wa { margin-top: 12px; font-size: 15px; font-weight: 900; color: #1DA851; background: rgba(29,168,81,0.1); padding: 12px; border-radius: 12px; text-align: center; }
         .popup-wa span { display: block; font-size: 11px; font-weight: 700; color: #1DA851; margin-bottom: 4px; text-transform: uppercase; }
 
-        /* ================= FIX LANDSCAPE ================= */
+        /* === LANDSCAPE === */
         @media (orientation: landscape) {
-          /* Layout Kotak Hasil Cicilan */
-          .result { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; padding: 24px 24px 80px 24px !important; }
+          .result { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; padding: 24px 24px 16px 24px !important; }
           .result > .result-label, .result > .result-value, .result > .live-per-day { text-align: center; width: 100%; }
-          .result > .result-meta { justify-content: center; gap: 32px; width: 100%; margin-bottom: 12px; }
+          .result > .result-meta { justify-content: center; gap: 32px; width: 100%; margin-bottom: 8px; }
           
           .live-badge { font-size: 10px; padding: 4px 8px; top: 16px; right: 16px; }
           .live-per-day { font-size: 14px; margin-bottom: 8px; }
           
-          .live-info-card { 
-            width: 100%; max-width: 600px; margin-top: 0 !important; padding: 8px 12px !important; 
-            display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important;
-            flex-wrap: wrap !important; border-radius: 12px !important;
-          }
+          .live-info-card { width: 100%; max-width: 600px; margin-top: 0 !important; padding: 8px 12px !important; display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important; flex-wrap: wrap !important; border-radius: 12px !important; margin-bottom: 10px !important;}
           
           .live-included-title { display: none !important; }
           .live-included-list { display: flex !important; gap: 4px !important; margin-bottom: 0 !important; justify-content: flex-start !important; flex: 1; }
@@ -114,10 +104,12 @@
           .live-divider { display: none !important; }
           .live-dealer-bottom { font-size: 11px !important; margin-left: auto; }
           
-          .live-dealer-text { display: block; bottom: 16px; }
-          .live-popup-btn-float { width: 40px; height: 40px; font-size: 18px; bottom: 16px; left: 16px; }
+          .live-dealer-text { display: none; }
+          
+          .live-bottom-actions { margin-top: 0 !important; padding-top: 0 !important; border-top: none !important; max-width: 600px; }
+          .live-btn { padding: 8px !important; font-size: 11px !important; }
 
-          /* Pop-up Landscape 2 Kolom */
+          /* Pop-up Landscape */
           .live-popup-content { max-width: 90vw; width: 800px; padding: 20px 24px; max-height: 95vh; overflow: hidden; }
           .popup-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: center; }
           .popup-left, .popup-right { display: flex; flex-direction: column; justify-content: center; }
@@ -132,13 +124,13 @@
       document.head.appendChild(style);
     }
 
-    // 3. Buat Badge "Kuota Terbatas"
+    // 3. Badge "Kuota Terbatas"
     var badges = document.createElement('div');
     badges.className = 'live-result-badges';
     badges.innerHTML = `<div class="live-badge">🔥 Kuota Terbatas</div>`;
     resultCard.prepend(badges);
 
-    // 4. Buat Kartu Info (Kelengkapan, Syarat, Dealer)
+    // 4. Kartu Info
     var card = document.createElement('div');
     card.className = 'live-info-card';
     card.innerHTML = `
@@ -157,11 +149,10 @@
         <span class="name">Dion</span> · 0851-5507-0692
       </div>
     `;
-    
     var meta = resultCard.querySelector('.result-meta');
     if (meta) meta.after(card); else resultCard.appendChild(card);
 
-    // 5. Teks Setara Per Hari
+    // 5. Teks Per Hari
     var resultVal = document.getElementById('resultValue');
     if (resultVal && !document.querySelector('.live-per-day')) {
       var perDay = document.createElement('div');
@@ -170,7 +161,7 @@
       resultVal.after(perDay);
     }
 
-    // 6. Teks "Dealer Honda Bandung" di Paling Bawah
+    // 6. Teks Dealer Bottom
     if (!document.querySelector('.live-dealer-text')) {
       var dealerText = document.createElement('div');
       dealerText.className = 'live-dealer-text';
@@ -178,50 +169,42 @@
       resultCard.appendChild(dealerText);
     }
 
-    // 7. Buat Tombol Bulat Pop-up (Kiri Bawah)
+    // 7. WADAH TOMBOL (Paling Bawah)
+    var actionsRow = document.createElement('div');
+    actionsRow.className = 'live-bottom-actions';
+    
+    // Tombol Rincian
     var popupBtn = document.createElement('div');
-    popupBtn.className = 'live-popup-btn-float';
-    popupBtn.innerHTML = '📋';
-    popupBtn.title = 'Lihat Rincian Simulasi';
+    popupBtn.className = 'live-btn';
+    popupBtn.innerHTML = '📋 Rincian';
     popupBtn.onclick = openPopup;
-    resultCard.appendChild(popupBtn);
+    actionsRow.appendChild(popupBtn);
 
-    // 8. Buat Modal Pop-up
+    // (Tombol Voice & Promo akan otomatis dimasukkan ke sini oleh file JS masing-masing)
+    
+    resultCard.appendChild(actionsRow);
+
+    // 8. Modal Pop-up
     var modal = document.createElement('div');
     modal.className = 'live-popup-modal';
     modal.id = 'liveModal';
     modal.innerHTML = `
       <div class="live-popup-content">
         <button class="popup-close" onclick="document.getElementById('liveModal').classList.remove('show')">✕</button>
-        
         <div class="popup-grid">
-          <!-- KOLOM KIRI -->
           <div class="popup-left">
             <div class="popup-brand">Dealer Honda Bandung</div>
             <div class="popup-motor" id="popup-motor">New BeAT CBS</div>
-            
             <div class="popup-cicilan">
               <div style="font-size:12px;color:#666;margin-bottom:4px;font-weight:700;">CICILAN PER BULAN</div>
               <div id="popup-cicilan-val">Rp 0</div>
             </div>
-
             <div class="popup-rows">
-              <div class="popup-row">
-                <span>Harga OTR</span>
-                <strong id="popup-otr">Rp 0</strong>
-              </div>
-              <div class="popup-row">
-                <span>Uang Muka (DP)</span>
-                <strong id="popup-dp">Rp 0</strong>
-              </div>
-              <div class="popup-row">
-                <span>Tenor</span>
-                <strong id="popup-tenor">0 bln</strong>
-              </div>
+              <div class="popup-row"><span>Harga OTR</span><strong id="popup-otr">Rp 0</strong></div>
+              <div class="popup-row"><span>Uang Muka (DP)</span><strong id="popup-dp">Rp 0</strong></div>
+              <div class="popup-row"><span>Tenor</span><strong id="popup-tenor">0 bln</strong></div>
             </div>
           </div>
-
-          <!-- KOLOM KANAN -->
           <div class="popup-right">
             <div class="popup-syarat-box">
               <div class="popup-syarat-title">KELENGKAPAN:</div>
@@ -229,32 +212,25 @@
               <div class="popup-syarat-title">SYARAT PENGAJUAN:</div>
               <div class="popup-syarat-list">Foto KTP & Kartu Keluarga (KK)</div>
             </div>
-            
             <div class="popup-wa">
               <span>Klik Link di Bio untuk Chat</span>
               Dion · 0851-5507-0692
             </div>
           </div>
         </div>
-
       </div>
     `;
     document.body.appendChild(modal);
-
     return true;
   }
 
-  // Fungsi Buka Pop-up
   function openPopup() {
     var motor = document.getElementById('motorName').textContent;
     var otr = document.getElementById('motorPrice').textContent.replace('OTR ', '');
-    
-    // TRIK FIX DP GANDA: Ambil semua format Rp, lalu ambil yang paling akhir
     var dpElement = document.getElementById('resultDp');
     var dpText = dpElement.innerText || dpElement.textContent; 
     var matches = dpText.match(/Rp\s*[\d.]+/g);
-    var dp = matches ? matches[matches.length - 1] : dpText; // Ambil 700rb, bukan 3jt
-    
+    var dp = matches ? matches[matches.length - 1] : dpText; 
     var tenor = document.getElementById('resultTenor').textContent;
     var cicilan = document.getElementById('resultValue').textContent.replace('/bln', '');
 
@@ -267,7 +243,6 @@
     document.getElementById('liveModal').classList.add('show');
   }
 
-  // Eksekusi
   if (!build()) {
     var obs = new MutationObserver(function() {
       if (build()) obs.disconnect();
@@ -275,7 +250,6 @@
     obs.observe(document.body, { childList: true, subtree: true });
   }
 
-  // Update nilai harian terus-menerus
   setInterval(function() {
     var resultVal = document.getElementById('resultValue');
     var perDay = document.getElementById('live-per-day');
@@ -284,5 +258,4 @@
       if (cicilan) perDay.textContent = 'Setara Rp ' + Math.round(cicilan / 30).toLocaleString('id-ID') + ' / hari';
     }
   }, 500);
-
 })();
