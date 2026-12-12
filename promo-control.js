@@ -1,5 +1,5 @@
 /* =========================================================
-   promo-control.js — Mesin Eksekusi Promo (Dinamis Penuh)
+   promo-control.js — Mesin Eksekusi Promo (Dengan Tombol Darurat)
    ========================================================= */
 (function () {
   'use strict';
@@ -29,12 +29,10 @@
       return;
     }
 
-    // Ambil DP saat ini langsung dari slider
     var slider = document.getElementById('dpSlider');
     var opts = Object.keys(window.DATA_MOTOR[motorName].tabel).map(Number).sort(function(a,b){ return a-b; });
     var trueDp = opts[parseInt(slider.value)];
 
-    // Tombol muncul JIKA DP >= 3.000.000 (Sampai mentok maksimal)
     if (trueDp >= rule.triggerDpMin && !isPromoActive) {
       btn.style.display = 'flex';
       btn.innerHTML = '🔥 Cek Promo';
@@ -63,6 +61,13 @@
     if (slider) slider.dispatchEvent(new Event('input'));
   }
 
+  // === TOMBOL DARURAT (Bisa dipanggil dari file JS lain) ===
+  window.forceResetPromo = function() {
+    if (isPromoActive) {
+      resetPromoUI();
+    }
+  };
+
   function togglePromo() {
     var motorName = document.getElementById('motorName').textContent;
     var tenorEl = document.querySelector('.tenor-chip.is-active');
@@ -75,8 +80,6 @@
     
     var slider = document.getElementById('dpSlider');
     var opts = Object.keys(window.DATA_MOTOR[motorName].tabel).map(Number).sort(function(a,b){ return a-b; });
-    
-    // trueDp akan mengambil nilai berapapun yang ada di slider (3jt, 4jt, 5jt, 10jt, dll)
     var trueDp = opts[parseInt(slider.value)];
 
     if (!isPromoActive) {
@@ -91,7 +94,6 @@
       btn.classList.add('active');
       btn.innerHTML = '🔥 Promo Aktif';
 
-      // LOGIKA INTI: Memotong berapapun DP yang dipilih dengan subsidi tetap
       var newDp = trueDp - promo.subsidiDp;
       var trueCicilan = window.DATA_MOTOR[motorName].tabel[trueDp][tenor];
       var newCicilan = trueCicilan - (promo.diskonCicilan || 0);
