@@ -1,5 +1,5 @@
 /* =========================================================
-   voice-control.js — VERSI FINAL (Lengkap + Stylo SE & Vario Evo 160)
+   voice-control.js — VERSI FINAL (Fonetik ID-EN: Staylo, Ce Be Es, A Be Es, Es E, Roadsing)
    ========================================================= */
 (function () {
   'use strict';
@@ -17,50 +17,85 @@
 
   var AVAILABLE_TENORS = [11, 17, 23, 27, 29, 33, 35];
 
-  // === KAMUS MOTOR (Urutan dari varian spesifik ke umum) ===
+  // === NORMALISASI PELAFALAN SINGKATAN & NAMA MOTOR ===
+  function normalizePhonetic(text) {
+    return ' ' + text.toLowerCase() + ' '
+      // Singkatan fitur & varian
+      .replace(/\b(ce\s*be\s*es|cebes|cebs|sebes)\b/g, ' cbs ')
+      .replace(/\b(a\s*be\s*es|abes|a\s*bs)\b/g, ' abs ')
+      .replace(/\b(es\s*e|ese|spesial\s*edition|special\s*edition|spesial\s*edisi)\b/g, ' se ')
+      .replace(/\b(i\s*es\s*es|ies|i\s*es)\b/g, ' iss ')
+      .replace(/\b(road\s*sync|roadsing|road\s*sing|rotsing|rot\s*sing|rodsing|rod\s*sing|roatsing)\b/g, ' roadsync ')
+      .replace(/\b(smart\s*key|smardkey|smartki|smart\s*ki)\b/g, ' smartkey ')
+      .replace(/\b(deluks|delux|deluk)\b/g, ' deluxe ')
+      .replace(/\b(setrit|strit|striet)\b/g, ' street ')
+      .replace(/\b(prestise|prestij|prestis)\b/g, ' prestige ')
+      .replace(/\b(stailis|stylis)\b/g, ' stylish ')
+      // Pelafalan nama seri motor
+      .replace(/\b(staylo|stailo|stilo|stailow|tailo)\b/g, ' stylo ')
+      .replace(/\b(bit|biit|bat|bead)\b/g, ' beat ')
+      .replace(/\b(skupi|skopy|scopy|skupy)\b/g, ' scoopy ')
+      .replace(/\b(geniyo|geniow)\b/g, ' genio ')
+      .replace(/\b(varyo|bario|baryo)\b/g, ' vario ')
+      .replace(/\b(pecs|pece|p\s*c\s*x|pesi\s*x)\b/g, ' pcx ')
+      .replace(/\b(adf|ad\s*ef|a\s*d\s*v|ade\s*v|adve|adi\s*v|a\s*de\s*ve)\b/g, ' adv ')
+      .replace(/\b(rebo)\b/g, ' revo ')
+      .replace(/\b(suprax)\b/g, ' supra x ')
+      .replace(/\b(sonik)\b/g, ' sonic ')
+      .replace(/\b(ciber|c\s*b\s*r)\b/g, ' cbr ')
+      .replace(/\b(forsa)\b/g, ' forza ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  // === KAMUS MOTOR (Urutan dari kombinasi paling spesifik ke umum) ===
   var MOTOR_MAP = [
-    // 1. Varian Spesifik Beat
-    { keys: ['smartkey', 'smart key', 'smardkey', 'smartki'], name: 'New BeAT CBS ISS DELUXE SMARTKEY' },
-    { keys: ['street', 'setrit', 'strit', 'striet'], name: 'New BeAT Street' },
-    { keys: ['deluxe', 'deluks', 'delux'], name: 'New BeAT CBS ISS DELUXE' },
-    { keys: ['beat', 'bit', 'biit', 'bat', 'bead'], name: 'New BeAT CBS' },
+    // 1. BeAT
+    { keys: ['smartkey'], name: 'New BeAT CBS ISS DELUXE SMARTKEY' },
+    { keys: ['street'], name: 'New BeAT Street' },
+    { keys: ['deluxe'], name: 'New BeAT CBS ISS DELUXE' },
+    { keys: ['beat'], name: 'New BeAT CBS' },
 
-    // 2. Varian Stylo (ABS SE / Burgundy, ABS, CBS)
-    { keys: ['stylo abs se', 'stylo se', 'stylo special edition', 'stylo burgundy', 'stilo burgundy', 'burgundy', 'stailo se'], name: 'New Stylo 160 ABS SE' },
-    { keys: ['stylo abs', 'stilo abs', 'stailo abs'], name: 'New Stylo 160 ABS' },
-    { keys: ['stylo', 'stilo', 'stailo', 'stailow', 'stylo 160', 'stylo cbs'], name: 'New Stylo 160 CBS' },
+    // 2. Stylo 160 (ABS SE / Burgundy, ABS, CBS)
+    { keys: ['stylo abs se', 'stylo se', 'stylo burgundy', 'burgundy'], name: 'New Stylo 160 ABS SE' },
+    { keys: ['stylo abs'], name: 'New Stylo 160 ABS' },
+    { keys: ['stylo'], name: 'New Stylo 160 CBS' },
 
-    // 3. Varian Scoopy
-    { keys: ['prestige', 'prestise', 'prestij', 'stylish'], name: 'SCOOPY Prestige & Stylish' },
-    { keys: ['scoopy', 'skupi', 'skopy', 'scopy', 'skupy'], name: 'SCOOPY Energetic & Fashion' },
+    // 3. PCX 160 (RoadSync, ABS, CBS)
+    { keys: ['pcx roadsync', 'roadsync'], name: 'PCX 160 RoadSync' },
+    { keys: ['pcx abs'], name: 'PCX 160 ABS' },
+    { keys: ['pcx'], name: 'PCX 160 CBS' },
 
-    // 4. Varian Genio
+    // 4. ADV 160 (RoadSync, ABS, CBS)
+    { keys: ['adv roadsync'], name: 'ADV 160 RoadSync' },
+    { keys: ['adv abs'], name: 'ADV 160 ABS' },
+    { keys: ['adv'], name: 'ADV 160 CBS' },
+
+    // 5. Vario (Evo 160 & 125)
+    { keys: ['vario evo abs', 'vario 160 abs', 'evo abs'], name: 'VARIO EVO 160 ABS' },
+    { keys: ['vario evo', 'vario 160', 'evo', 'vario nitro'], name: 'VARIO EVO 160 CBS' },
+    { keys: ['vario 125 iss', 'vario iss'], name: 'All New Vario 125 CBS ISS' },
+    { keys: ['vario 125', 'vario'], name: 'All New Vario 125 CBS' },
+
+    // 6. Scoopy
+    { keys: ['prestige', 'stylish'], name: 'SCOOPY Prestige & Stylish' },
+    { keys: ['scoopy'], name: 'SCOOPY Energetic & Fashion' },
+
+    // 7. Genio
     { keys: ['genio white', 'genio putih', 'genio red blue'], name: 'GENIO CBS White & White Red Blue' },
-    { keys: ['genio iss', 'geniyo iss', 'genio is'], name: 'GENIO CBS ISS' },
-    { keys: ['genio', 'geniyo', 'geniow'], name: 'GENIO CBS' },
+    { keys: ['genio iss'], name: 'GENIO CBS ISS' },
+    { keys: ['genio'], name: 'GENIO CBS' },
 
-    // 5. Varian Vario (Evo 160 & 125)
-    { keys: ['vario evo abs', 'vario 160 abs', 'evo abs', 'varyo evo abs'], name: 'VARIO EVO 160 ABS' },
-    { keys: ['vario evo', 'vario 160', 'varyo 160', 'evo', 'bario evo', 'vario nitro'], name: 'VARIO EVO 160 CBS' },
-    { keys: ['vario 125 iss', 'varyo 125 iss', 'vario iss'], name: 'All New Vario 125 CBS ISS' },
-    { keys: ['vario 125', 'varyo 125', 'bario 125', 'vario seratus', 'vario', 'varyo', 'bario'], name: 'All New Vario 125 CBS' },
-
-    // 6. Cub / Bebek (Revo & Supra)
-    { keys: ['revo x', 'rebo x', 'revo eks'], name: 'NEW REVO X' },
-    { keys: ['revo', 'rebo', 'revo fit'], name: 'NEW REVO FIT FI MMC' },
+    // 8. Cub & Sport
+    { keys: ['revo x', 'revo eks'], name: 'NEW REVO X' },
+    { keys: ['revo'], name: 'NEW REVO FIT FI MMC' },
     { keys: ['gtr', 'supra gtr', 'supra 150'], name: 'New Supra GTR 150 Sporty' },
     { keys: ['supra sw', 'supra jari', 'supra standar'], name: 'New Supra X 125 FI SW' },
-    { keys: ['supra', 'supra x', 'suprax', 'supra cw'], name: 'New Supra X 125 FI CW' },
-
-    // 7. Big Matic & Sport
-    { keys: ['pcx abs', 'pecs abs'], name: 'PCX 160 ABS' },
-    { keys: ['pcx', 'pecs', 'pece', 'p c x', 'pesi x', 'p c'], name: 'PCX 160 CBS' },
-    { keys: ['adv abs', 'adf abs'], name: 'ADV 160 ABS' },
-    { keys: ['adv', 'adf', 'ad ef', 'a d v', 'ade v', 'adve', 'adi v', 'a de ve'], name: 'ADV 160 CBS' },
-    { keys: ['sonic', 'sonik'], name: 'NEW SONIC 150 Standar MMC' },
-    { keys: ['cbr', 'ciber', 'c b r'], name: 'CBR 150 R STD - BK' },
+    { keys: ['supra'], name: 'New Supra X 125 FI CW' },
+    { keys: ['sonic'], name: 'NEW SONIC 150 Standar MMC' },
+    { keys: ['cbr'], name: 'CBR 150 R STD - BK' },
     { keys: ['cb 150', 'cb150', 'cb'], name: 'CB 150 X SE' },
-    { keys: ['forza', 'forsa'], name: 'FORZA' }
+    { keys: ['forza'], name: 'FORZA' }
   ];
 
   function injectStyles() {
@@ -93,7 +128,6 @@
     toast.classList.add('show');
     setTimeout(function () { toast.classList.remove('show'); }, 5000);
   }
-
   // === 1. PENERJEMAH ANGKA (Teks ke Angka) ===
   function normalizeAngka(text) {
     var res = text;
@@ -121,22 +155,31 @@
     
     return res;
   }
-  // === 2. DETEKSI MOTOR (MENGGUNAKAN REGEX KETAT + AUTO-MATCH DATA_MOTOR) ===
+
+  // === 2. DETEKSI MOTOR (Fonetik + Token Match + Auto-Match DATA_MOTOR) ===
+  function resolveDataKey(mappedName) {
+    if (!window.DATA_MOTOR) return mappedName;
+    if (window.DATA_MOTOR[mappedName]) return mappedName;
+    var keys = Object.keys(window.DATA_MOTOR);
+    for (var k = 0; k < keys.length; k++) {
+      if (keys[k].toLowerCase() === mappedName.toLowerCase()) return keys[k];
+    }
+    return mappedName;
+  }
+
   function detectMotor(text) {
+    var clean = normalizePhonetic(text);
+
     for (var i = 0; i < MOTOR_MAP.length; i++) {
       var item = MOTOR_MAP[i];
       for (var j = 0; j < item.keys.length; j++) {
-        var key = item.keys[j];
-        var safeKey = key.replace(/\s+/g, '\\s+');
-        var regex = new RegExp('\\b' + safeKey + '\\b', 'i');
-        if (regex.test(text)) {
-          if (window.DATA_MOTOR && !window.DATA_MOTOR[item.name]) {
-            var keys = Object.keys(window.DATA_MOTOR);
-            for (var k = 0; k < keys.length; k++) {
-              if (keys[k].toLowerCase() === item.name.toLowerCase()) return keys[k];
-            }
-          }
-          return item.name;
+        var tokens = item.keys[j].split(/\s+/);
+        // Semua kata kunci dalam key harus ada di ucapan (urutan bebas, misal "stylo se abs" atau "stylo abs se")
+        var allTokensMatch = tokens.every(function (tok) {
+          return new RegExp('\\b' + tok + '\\b', 'i').test(clean);
+        });
+        if (allTokensMatch) {
+          return resolveDataKey(item.name);
         }
       }
     }
@@ -242,7 +285,7 @@
     }
 
     if (!targetMotor) {
-      showToast('❌ Motor tidak dikenali. Coba sebut (Beat, Vario Evo, Stylo Burgundy, PCX, ADV)');
+      showToast('❌ Motor tidak dikenali. Coba sebut (Beat, Vario Evo, Stylo, PCX, ADV)');
       return;
     }
     
