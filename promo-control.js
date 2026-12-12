@@ -1,5 +1,5 @@
 /* =========================================================
-   promo-control.js — Mesin Eksekusi Promo (Dinamis)
+   promo-control.js — Mesin Eksekusi Promo (Dinamis Ke Atas)
    ========================================================= */
 (function () {
   'use strict';
@@ -18,7 +18,7 @@
     document.head.appendChild(style);
   }
 
-  // Cek apakah tombol promo harus muncul
+  // Cek apakah tombol promo harus muncul (DP >= 3 Juta)
   function checkPromoEligibility() {
     var motorName = document.getElementById('motorName').textContent;
     var btn = document.getElementById('promo-btn-float');
@@ -30,12 +30,12 @@
       return;
     }
 
-    // Dapatkan DP asli dari slider
+    // Ambil DP saat ini langsung dari slider
     var slider = document.getElementById('dpSlider');
     var opts = Object.keys(window.DATA_MOTOR[motorName].tabel).map(Number).sort(function(a,b){ return a-b; });
     var trueDp = opts[parseInt(slider.value)];
 
-    // Jika DP >= triggerDpMin (3jt) dan promo belum aktif, tampilkan tombol
+    // Tampilkan tombol JIKA DP >= 3.000.000
     if (trueDp >= rule.triggerDpMin && !isPromoActive) {
       btn.style.display = 'flex';
       btn.innerHTML = '🔥 Cek Promo';
@@ -44,7 +44,7 @@
     }
   }
 
-  // Fungsi untuk mereset UI kembali normal
+  // Fungsi reset ke normal
   function resetPromoUI() {
     isPromoActive = false;
     window.__isPromoActive = false;
@@ -62,12 +62,12 @@
       document.getElementById('motorPrice').textContent = 'OTR ' + formatRp(window.DATA_MOTOR[motorName].harga);
     }
 
-    // Picu slider update untuk mereset angka cicilan dan DP
+    // Trigger update kalkulator
     var slider = document.getElementById('dpSlider');
     if (slider) slider.dispatchEvent(new Event('input'));
   }
 
-  // Fungsi saat tombol promo diklik
+  // Aksi klik promo
   function togglePromo() {
     var motorName = document.getElementById('motorName').textContent;
     var tenorEl = document.querySelector('.tenor-chip.is-active');
@@ -78,7 +78,6 @@
     var tenor = parseInt(tenorEl.dataset.tenor, 10);
     var rule = window.PROMO_RULES[motorName];
     
-    // Dapatkan DP asli saat ini
     var slider = document.getElementById('dpSlider');
     var opts = Object.keys(window.DATA_MOTOR[motorName].tabel).map(Number).sort(function(a,b){ return a-b; });
     var trueDp = opts[parseInt(slider.value)];
@@ -96,7 +95,7 @@
       btn.classList.add('active');
       btn.innerHTML = '🔥 Promo Aktif';
 
-      // 1. Hitung DP & Cicilan Baru
+      // HITUNG DINAMIS
       var newDp = trueDp - promo.subsidiDp;
       var trueCicilan = window.DATA_MOTOR[motorName].tabel[trueDp][tenor];
       var newCicilan = trueCicilan - (promo.diskonCicilan || 0);
@@ -107,22 +106,22 @@
       var cicilanSmall = document.getElementById('cicilanValueSmall');
       var motorPrice = document.getElementById('motorPrice');
 
-      // 2. Ubah Tampilan DP (Coret)
+      // Ubah Tampilan (Coret DP)
       dpValueEl.innerHTML = `<span style="text-decoration:line-through;color:var(--text-3);font-size:16px;font-weight:600;">${formatRp(trueDp)}</span><br><span style="color:#E60012;font-size:24px;font-weight:900;">${formatRp(newDp)}</span>`;
       dpResultEl.innerHTML = `<span style="text-decoration:line-through;color:var(--text-3);font-size:10px;display:block;margin-bottom:2px;">${formatRp(trueDp)}</span>${formatRp(newDp)}`;
 
-      // 3. Ubah Tampilan Cicilan
+      // Ubah Cicilan
       if (resultValue) resultValue.innerHTML = formatRp(newCicilan) + '<small>/bln</small>';
       if (cicilanSmall) cicilanSmall.textContent = formatRp(newCicilan);
 
-      // 4. Ubah Tampilan OTR (Diskon Cash)
+      // Ubah OTR Cash
       if (rule.cashDiscount) {
         var originalOtr = window.DATA_MOTOR[motorName].harga;
         var newOtr = originalOtr - rule.cashDiscount;
         motorPrice.innerHTML = `OTR <span style="text-decoration:line-through;color:var(--text-3);font-size:12px;">${formatRp(originalOtr)}</span> ${formatRp(newOtr)}`;
       }
 
-      // 5. Tambah Badge Promo
+      // Badge Promo
       var resultCard = document.querySelector('.result');
       if (!document.getElementById('promo-badge')) {
         var badge = document.createElement('div');
@@ -150,28 +149,26 @@
     btn.id = 'promo-btn-float';
     btn.className = 'live-btn';
     btn.onclick = togglePromo;
-    
     actionsRow.insertBefore(btn, actionsRow.firstChild);
 
-    // Pantau jika user menggeser slider DP
+    // Pantau geseran slider DP
     document.addEventListener('input', function(e) {
       if (e.target.id === 'dpSlider') {
         if (isPromoActive) {
-          resetPromoUI(); // Matikan promo jika DP digeser
-        } else {
-          setTimeout(checkPromoEligibility, 100);
+          resetPromoUI(); 
         }
+        // Selalu cek eligibilitas setelah geser (jika >= 3jt, tombol muncul lagi)
+        setTimeout(checkPromoEligibility, 150);
       }
     });
 
-    // Pantau jika user ganti tenor atau motor
+    // Pantau ganti motor / tenor
     document.addEventListener('click', function(e) {
       if (e.target.closest('.tenor-chip') || e.target.closest('.motor-item')) {
         if (isPromoActive) {
           resetPromoUI();
-        } else {
-          setTimeout(checkPromoEligibility, 300);
         }
+        setTimeout(checkPromoEligibility, 300);
       }
     });
 
