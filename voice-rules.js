@@ -1,100 +1,101 @@
 /* =========================================================
-   voice-rules.js — Otak Kepintaran
+   voice-rules.js — Otak Kepintaran (Kamus Typo Ekstrem)
    ========================================================= */
 window.VOICE_RULES = (function () {
   'use strict';
 
   var AVAILABLE_TENORS = [11, 17, 23, 29, 35];
 
-  // === KAMUS MOTOR ===
+  // === KAMUS MOTOR (Super Lengkap + Typo Mikrofon) ===
   var MOTOR_MAP = [
-    // VARIO
-    { keys: ['vario evo nitro', 'vario 160 nitro', 'evo nitro'], name: 'VARIO EVO 160 CBS NITRO' },
-    { keys: ['vario evo abs', 'vario 160 abs', 'evo abs'], name: 'VARIO EVO 160 ABS' },
-    { keys: ['vario evo 160', 'vario evo', 'vario 160', 'evo'], name: 'VARIO EVO 160 CBS' },
-    { keys: ['vario 125 iss', 'vario 125 is'], name: 'All New Vario 125 CBS ISS' },
-    { keys: ['vario 125 street'], name: 'New Vario 125 Street' },
-    { keys: ['vario 125 cbs', 'vario 125'], name: 'All New Vario 125 CBS' },
-    { keys: ['vario'], name: 'All New Vario 125 CBS' },
+    // ================= VARIO EVO =================
+    { keys: ['vario evo nitro', 'vario 160 nitro', 'evo nitro', 'bario evo nitro', 'varyo evo nitro'], name: 'VARIO EVO 160 CBS NITRO' },
+    { keys: ['vario evo abs', 'vario 160 abs', 'evo abs', 'bario evo abs', 'varyo evo abs'], name: 'VARIO EVO 160 ABS' },
+    { keys: ['vario evo 160', 'vario evo', 'vario 160', 'evo', 'bario evo', 'varyo evo', 'pario evo', 'fario evo'], name: 'VARIO EVO 160 CBS' },
+    
+    // ================= VARIO 125 =================
+    { keys: ['vario 125 iss', 'vario 125 is', 'bario 125 iss', 'varyo 125 iss'], name: 'All New Vario 125 CBS ISS' },
+    { keys: ['vario 125 street', 'bario 125 street'], name: 'New Vario 125 Street' },
+    { keys: ['vario 125 cbs', 'vario 125', 'bario 125', 'varyo 125', 'pario 125', 'fario 125'], name: 'All New Vario 125 CBS' },
+    { keys: ['vario', 'varyo', 'bario', 'pario', 'fario'], name: 'All New Vario 125 CBS' },
 
-    // BEAT
-    { keys: ['beat smartkey', 'beat smart key', 'beat remote', 'beat kunci', 'beat keyless', 'smartkey'], name: 'New BeAT CBS ISS DELUXE SMARTKEY' },
-    { keys: ['beat deluxe', 'beat deluks', 'beat iss deluxe', 'deluxe'], name: 'New BeAT CBS ISS DELUXE' },
-    { keys: ['beat street', 'beat setrit', 'beat strit'], name: 'New BeAT Street' },
-    { keys: ['beat cbs', 'beat'], name: 'New BeAT CBS' },
+    // ================= BEAT =================
+    { keys: ['beat smartkey', 'beat smart key', 'beat remote', 'beat kunci', 'beat keyless', 'beat smardkey', 'beat smartki', 'bit smartkey'], name: 'New BeAT CBS ISS DELUXE SMARTKEY' },
+    { keys: ['beat deluxe', 'beat deluks', 'beat diluks', 'beat iss deluxe', 'deluxe', 'bit deluks'], name: 'New BeAT CBS ISS DELUXE' },
+    { keys: ['beat street', 'beat setrit', 'beat strit', 'bit street'], name: 'New BeAT Street' },
+    { keys: ['beat cbs', 'beat', 'bit', 'biit', 'bat', 'biat'], name: 'New BeAT CBS' },
 
-    // ADV (Ditambahkan variasi kata "adv" murni)
-    { keys: ['adv roadsync', 'adv road', 'adv rs'], name: 'ADV 160 ABS ROADSYNC' },
-    { keys: ['adv abs'], name: 'ADV 160 ABS' },
-    { keys: ['adv cbs', 'adv'], name: 'ADV 160 CBS' },
+    // ================= ADV =================
+    { keys: ['adv roadsync', 'adv road', 'adv rs', 'adive roadsync', 'adivi roadsync', 'adeve roadsync', 'adipi roadsync', 'adif roadsync'], name: 'ADV 160 ABS ROADSYNC' },
+    { keys: ['adv abs', 'adf abs', 'adive abs', 'adivi abs', 'adeve abs', 'adipi abs', 'adif abs'], name: 'ADV 160 ABS' },
+    { keys: ['adv cbs', 'adv', 'adf', 'ade v', 'adve', 'adi v', 'ab', 'adive', 'adivi', 'adipi', 'adeve', 'ad ev', 'a d v', 'adevi', 'adiv', 'adif'], name: 'ADV 160 CBS' },
 
-    // STYLO
-    { keys: ['stylo abs se', 'stylo se', 'stilo abs se', 'stylo es e'], name: 'New Stylo 160 ABS SE' },
-    { keys: ['stylo abs'], name: 'New Stylo 160 ABS' },
-    { keys: ['stylo cbs', 'stylo'], name: 'New Stylo 160 CBS' },
+    // ================= STYLO =================
+    { keys: ['stylo abs se', 'stylo se', 'stilo abs se', 'stylo es e', 'stilo es e', 'stailo se'], name: 'New Stylo 160 ABS SE' },
+    { keys: ['stylo abs', 'stilo abs', 'stailo abs'], name: 'New Stylo 160 ABS' },
+    { keys: ['stylo cbs', 'stylo', 'stilo', 'stailo', 'style', 'stelo', 'steylo'], name: 'New Stylo 160 CBS' },
 
-    // PCX
-    { keys: ['pcx roadsync', 'pcx road', 'pcx rs'], name: 'PCX 160 ABS ROADSYNC' },
-    { keys: ['pcx abs'], name: 'PCX 160 ABS' },
-    { keys: ['pcx cbs', 'pcx'], name: 'PCX 160 CBS' },
+    // ================= PCX =================
+    { keys: ['pcx roadsync', 'pcx road', 'pcx rs', 'pecs roadsync', 'pece roadsync', 'piksi roadsync'], name: 'PCX 160 ABS ROADSYNC' },
+    { keys: ['pcx abs', 'pecs abs', 'pece abs', 'piksi abs'], name: 'PCX 160 ABS' },
+    { keys: ['pcx cbs', 'pcx', 'pecs', 'pece', 'piksi', 'peci', 'pecek', 'pecah', 'p c x', 'pesi x'], name: 'PCX 160 CBS' },
 
-    // SCOOPY
-    { keys: ['scoopy prestige', 'scoopy stylish', 'prestige', 'stylish'], name: 'SCOOPY Prestige & Stylish' },
-    { keys: ['scoopy energetic', 'scoopy fashion', 'scoopy'], name: 'SCOOPY Energetic & Fashion' },
+    // ================= SCOOPY =================
+    { keys: ['scoopy prestige', 'scoopy stylish', 'prestige', 'stylish', 'skupi prestige'], name: 'SCOOPY Prestige & Stylish' },
+    { keys: ['scoopy energetic', 'scoopy fashion', 'scoopy', 'skupi', 'skopy', 'scopy', 'skupy', 'skufi', 'skup'], name: 'SCOOPY Energetic & Fashion' },
 
-    // GENIO
-    { keys: ['genio iss'], name: 'GENIO CBS ISS' },
-    { keys: ['genio'], name: 'GENIO CBS' },
+    // ================= GENIO =================
+    { keys: ['genio iss', 'geniyo iss', 'jenio iss'], name: 'GENIO CBS ISS' },
+    { keys: ['genio', 'geniyo', 'geniow', 'jenio', 'jiniyo', 'geniu'], name: 'GENIO CBS' },
 
-    // LAINNYA
+    // ================= LAINNYA =================
     { keys: ['forza', 'forsa'], name: 'FORZA' },
-    { keys: ['revo x'], name: 'NEW REVO X' },
-    { keys: ['revo fit', 'revo'], name: 'NEW REVO FIT FI MMC' },
-    { keys: ['supra gtr exclusive', 'supra exclusive'], name: 'New Supra GTR 150 Exclusive' },
+    
+    { keys: ['revo x', 'rebo x', 'refo x'], name: 'NEW REVO X' },
+    { keys: ['revo fit', 'revo', 'rebo', 'refo'], name: 'NEW REVO FIT FI MMC' },
+    
+    { keys: ['supra gtr exclusive', 'supra exclusive', 'gtr exclusive', 'supra gtr ex'], name: 'New Supra GTR 150 Exclusive' },
     { keys: ['supra gtr sporty', 'supra gtr', 'gtr'], name: 'New Supra GTR 150 Sporty' },
-    { keys: ['supra sw', 'supra cw', 'supra'], name: 'New Supra X 125 FI CW' },
-    { keys: ['sonic se', 'sonic r se'], name: 'SONIC 150 R SE Racing Red & Matte Black' },
-    { keys: ['sonic'], name: 'NEW SONIC 150 Standar MMC' },
-    { keys: ['cb 150 x se', 'cbx se'], name: 'CB 150 X SE' },
-    { keys: ['cb 150 x std', 'cbx'], name: 'CB 150 X STD' },
+    { keys: ['supra sw'], name: 'New Supra X 125 FI SW' },
+    { keys: ['supra cw', 'supra', 'supra x', 'suprax'], name: 'New Supra X 125 FI CW' },
+    
+    { keys: ['sonic se', 'sonic r se', 'sonik se', 'sonik r se'], name: 'SONIC 150 R SE Racing Red & Matte Black' },
+    { keys: ['sonic', 'sonik'], name: 'NEW SONIC 150 Standar MMC' },
+    
+    { keys: ['cb 150 x se', 'cbx se', 'cb 150 x'], name: 'CB 150 X SE' },
+    { keys: ['cb 150 x std', 'cbx std', 'cbx'], name: 'CB 150 X STD' },
+    
     { keys: ['streetfire se', 'cb 150 r se'], name: 'ALL NEW CB 150 R STREETFIRE SE' },
-    { keys: ['streetfire', 'cb 150 r'], name: 'ALL NEW CB 150 R STREETFIRE STD' },
+    { keys: ['streetfire', 'cb 150 r', 'cb150r'], name: 'ALL NEW CB 150 R STREETFIRE STD' },
+    
     { keys: ['cbr 250 rr qs', 'cbr 250 qs'], name: 'NEW CBR 250 RR QS RACING RED & TRI-COLOR' },
-    { keys: ['cbr 250 abs'], name: 'NEW CBR 250 RR ABS MYSTIQUE BLUE' },
-    { keys: ['cbr 250 std', 'cbr 250'], name: 'NEW CBR 250 RR STANDAR BLACK FREEDOM' },
-    { keys: ['cbr 150 abs'], name: 'CBR 150 R ABS - BK' },
-    { keys: ['cbr 150', 'cbr'], name: 'CBR 150 R STD - BK' },
+    { keys: ['cbr 250 abs', 'cbr 250 rr abs'], name: 'NEW CBR 250 RR ABS MYSTIQUE BLUE' },
+    { keys: ['cbr 250 std', 'cbr 250', 'cbr250'], name: 'NEW CBR 250 RR STANDAR BLACK FREEDOM' },
+    
+    { keys: ['cbr 150 abs', 'cbr 150 r abs'], name: 'CBR 150 R ABS - BK' },
+    { keys: ['cbr 150', 'cbr', 'ciber', 'cibi ar', 'seber'], name: 'CBR 150 R STD - BK' },
+    
     { keys: ['crf rally', 'crf 250 rally'], name: 'CRF 250 RALLY' },
-    { keys: ['crf', 'crf 250'], name: 'CRF 250 L' },
+    { keys: ['crf', 'crf 250', 'sirf'], name: 'CRF 250 L' },
+    
     { keys: ['verza cw'], name: 'CB150 VERZA CW' },
     { keys: ['verza'], name: 'CB150 VERZA STD' },
-    { keys: ['monkey'], name: 'MONKEY 125' },
+    
+    { keys: ['monkey', 'monki'], name: 'MONKEY 125' },
     { keys: ['dax', 'st 125'], name: 'ST 125 DAX' },
     { keys: ['supercub', 'c125'], name: 'SUPERCUB C125' },
     { keys: ['ct 125', 'ct125'], name: 'CT 125' },
-    { keys: ['em1'], name: 'EM1 e: + Charger' },
+    { keys: ['em1', 'em satu', 'e m satu'], name: 'EM1 e: + Charger' },
     { keys: ['cuv'], name: 'CUV eplus: + Charger' },
     { keys: ['icon e', 'icon'], name: 'ICON E' }
   ];
 
-  // === 1. FILTER KATA PENGISI & KAMUS TYPO ===
+  // === 1. FILTER KATA PENGISI (Stop Words) ===
   function cleanText(text) {
     var res = text.toLowerCase();
-    
-    // A. Buang kata pengisi (Stop Words)
     var fillers = /\b(bang|kak|mas|mba|min|gan|om|tante|pak|bu|kalau|kalo|berapa|cicilannya|dpnya|tenornya|ya|sih|nih|itu|yang|yg|tipe|model|varian|versi|dengan|pakai|punya|sebuah|motornya|motor|unit|adalah|dong|deh|aja|saja|nya|kah|toh|minta|tolong|info|tanya|mau|saya|aku|mau|pesan|beli|kredit|simulasi)\b/g;
     res = res.replace(fillers, ' ');
     
-    // B. Terjemahkan typo mikrofon menggunakan Kamus
-    if (window.VOICE_DICTIONARY) {
-      for (var typo in window.VOICE_DICTIONARY) {
-        var correctWord = window.VOICE_DICTIONARY[typo];
-        var regexTypo = new RegExp('\\b' + typo + '\\b', 'g');
-        res = res.replace(regexTypo, correctWord);
-      }
-    }
-    
-    // C. Normalisasi Slang Angka
     res = res.replace(/(\d+)\s*(jt|jeti)/g, '$1 juta');
     res = res.replace(/(\d+)\s*(rb|rebu)/g, '$1 ribu');
     
