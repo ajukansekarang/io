@@ -1,5 +1,5 @@
 /* =========================================================
-   promo-control.js — Mesin Eksekusi Promo (Dengan Tombol Darurat)
+   promo-control.js — Mesin Eksekusi Promo (Anti-Nyangkut)
    ========================================================= */
 (function () {
   'use strict';
@@ -44,11 +44,13 @@
   function resetPromoUI() {
     isPromoActive = false;
     window.__isPromoActive = false;
+    
     var btn = document.getElementById('promo-btn-float');
     if (btn) {
       btn.classList.remove('active');
       btn.innerHTML = '🔥 Cek Promo';
     }
+    
     var badge = document.getElementById('promo-badge');
     if (badge) badge.remove();
     
@@ -57,11 +59,20 @@
       document.getElementById('motorPrice').textContent = 'OTR ' + formatRp(window.DATA_MOTOR[motorName].harga);
     }
 
+    // Hapus paksa tag HTML (coretan) agar kalkulator bisa membaca angka normal lagi
+    var dpValueEl = document.getElementById('dpValue');
+    if (dpValueEl) dpValueEl.innerHTML = dpValueEl.textContent;
+    var dpResultEl = document.getElementById('resultDp');
+    if (dpResultEl) dpResultEl.innerHTML = dpResultEl.textContent;
+    var resultValue = document.getElementById('resultValue');
+    if (resultValue) resultValue.innerHTML = resultValue.textContent;
+
+    // Trigger update
     var slider = document.getElementById('dpSlider');
     if (slider) slider.dispatchEvent(new Event('input'));
   }
 
-  // === TOMBOL DARURAT (Bisa dipanggil dari file JS lain) ===
+  // === TOMBOL DARURAT (Bisa dipanggil dari luar) ===
   window.forceResetPromo = function() {
     if (isPromoActive) {
       resetPromoUI();
