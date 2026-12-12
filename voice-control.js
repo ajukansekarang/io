@@ -1,5 +1,5 @@
 /* =========================================================
-   voice-control.js — Mesin Suara (Anti-Bentrok Total)
+   voice-control.js — Mesin Suara (Reset Sebelum Eksekusi)
    ========================================================= */
 (function () {
   'use strict';
@@ -51,7 +51,7 @@
   }
 
   function processCommand(text) {
-    showToast('🎤 Mendengar: "' + text + '"');
+    showToast('🎤 Memproses perintah...');
 
     var targetMotor = window.VOICE_RULES.detectMotor(text);
     var tenor = window.VOICE_RULES.parseTenor(text);
@@ -78,19 +78,19 @@
       return;
     }
 
-    // === PANGGIL TOMBOL DARURAT ===
-    // Memaksa sistem promo mati dan kalkulator kembali ke kondisi normal
+    // 1. SAPU BERSIH (Matikan promo dan kembalikan ke 0)
     if (typeof window.forceResetPromo === 'function') {
       window.forceResetPromo();
     }
-
-    // Tunggu 600ms agar UI kalkulator benar-benar selesai refresh
-    showToast('⏳ Memproses perpindahan...');
-    setTimeout(function() { executeVoiceChange(targetMotor, tenor, cicilanTarget, dpTarget); }, 600);
+    
+    // 2. Beri jeda agar layar benar-benar bersih
+    setTimeout(function() { 
+        executeVoiceChange(targetMotor, tenor, cicilanTarget, dpTarget); 
+    }, 500); // Jeda setengah detik
   }
 
   function executeVoiceChange(targetMotor, tenor, cicilanTarget, dpTarget) {
-    // Pastikan picker tertutup dulu jika sedang terbuka
+    // Pastikan picker tertutup dulu
     var closeBtn = document.getElementById('closePicker');
     if (closeBtn) closeBtn.click();
 
@@ -100,16 +100,19 @@
       if (openBtn) openBtn.click();
       
       setTimeout(function () {
+        // Pilih Motor
         var item = document.querySelector('.motor-item[data-name="' + targetMotor + '"]');
         if (item) item.click();
 
         setTimeout(function () {
+          // Pilih Tenor
           var actualTenor = tenor || 35;
           if (tenor) {
             var chip = document.querySelector('.tenor-chip[data-tenor="' + tenor + '"]');
             if (chip) chip.click();
           }
 
+          // Hitung dan Geser Slider DP
           var data = window.DATA_MOTOR[targetMotor].tabel;
           var opts = Object.keys(data).map(Number).sort(function(a,b){ return a-b; });
           var bestIdx = Math.floor(opts.length / 2);
@@ -137,6 +140,7 @@
             slider.dispatchEvent(new Event('input'));
           }
 
+          // Tampilkan Rincian
           var finalDp = opts[bestIdx];
           var row = data[String(finalDp)];
           var finalCicilan = row ? (row[String(actualTenor)] || 0) : 0;
@@ -159,9 +163,9 @@
           }
 
           showToast(html);
-        }, 500); 
-      }, 500); 
-    }, 300);
+        }, 600); // Jeda lebih lama setelah pilih motor agar stabil
+      }, 600); // Jeda lebih lama setelah buka picker
+    }, 200);
   }
 
   function init() {
@@ -195,7 +199,7 @@
     recognition.onstart = function () {
       isListening = true;
       micBtn.classList.add('listening');
-      showToast('🎤 Silakan bicara...<br>(Misal: "ADV DP 5 juta setahun")');
+      showToast('🎤 Silakan bicara...');
     };
     recognition.onend = function () {
       isListening = false;
@@ -203,6 +207,7 @@
     };
     recognition.onresult = function (event) {
       var text = event.results[0][0].transcript.toLowerCase();
+      showToast('🎤 Mendengar: "' + text + '"');
       processCommand(text);
     };
     recognition.onerror = function (event) { showToast('❌ Gagal: ' + event.error); };
