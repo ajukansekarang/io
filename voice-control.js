@@ -1,5 +1,5 @@
 /* =========================================================
-   voice-control.js — Perintah Suara (Tombol di dalam Card)
+   voice-control.js — Perintah Suara (Ikon Mic Solid)
    ========================================================= */
 (function () {
   'use strict';
@@ -40,13 +40,16 @@
       #voice-btn-float {
         position: absolute; bottom: 16px; right: 16px; width: 44px; height: 44px;
         border-radius: 50%; background: #FFF; color: #1DA851;
-        display: flex; align-items: center; justify-content: center; font-size: 22px;
+        display: flex; align-items: center; justify-content: center;
         cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2); border: 2px solid #1DA851;
         transition: transform 0.2s; z-index: 20;
       }
       #voice-btn-float:active { transform: scale(0.9); }
       #voice-btn-float.listening { animation: pulseMic 1s infinite; }
       [data-theme="dark"] #voice-btn-float { background: #1C1C1E; color: #31D977; border-color: #31D977; }
+      
+      /* Ukuran Ikon SVG */
+      #voice-btn-float svg { width: 20px; height: 20px; fill: currentColor; }
       
       @keyframes pulseMic { 0% { box-shadow: 0 0 0 0 rgba(29,168,81,0.7); } 70% { box-shadow: 0 0 0 15px rgba(29,168,81,0); } 100% { box-shadow: 0 0 0 0 rgba(29,168,81,0); } }
       
@@ -60,7 +63,8 @@
       #voice-toast.show { opacity: 1; }
       
       @media (orientation: landscape) {
-        #voice-btn-float { width: 36px; height: 36px; font-size: 16px; bottom: 12px; right: 12px; }
+        #voice-btn-float { width: 36px; height: 36px; bottom: 12px; right: 12px; }
+        #voice-btn-float svg { width: 16px; height: 16px; }
       }
     `;
     document.head.appendChild(style);
@@ -153,8 +157,14 @@
 
     micBtn = document.createElement('div');
     micBtn.id = 'voice-btn-float';
-    micBtn.innerHTML = '🎤';
     micBtn.title = 'Perintah Suara';
+    
+    // IKON MIC SVG SOLID (Sesuai Gambar)
+    micBtn.innerHTML = `
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>
+      </svg>
+    `;
     
     resultCard.appendChild(micBtn);
 
