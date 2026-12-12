@@ -21,7 +21,7 @@
     var style = document.createElement('style');
     style.textContent = `
       #promo-btn-float {
-        position: absolute; top: 16px; left: 16px; z-index: 50;
+        position: absolute; top: 20px; left: 16px; z-index: 50;
         background: #FFF; color: #E60012; font-size: 11px; font-weight: 900;
         padding: 8px 12px; border-radius: 20px; border: 2px solid #E60012;
         box-shadow: 0 4px 12px rgba(0,0,0,0.2); cursor: pointer;
@@ -57,18 +57,19 @@
     var badge = document.getElementById('promo-badge');
 
     if (isPromoActive) {
-      // AKTIFKAN PROMO
+      // AKTIFKAN PROMO (Coret DP)
       btn.classList.add('active');
       btn.innerHTML = '🔥 Promo Aktif';
       
-      // 1. Ubah tampilan DP (Coret)
       var currentDpText = dpValueEl.textContent.replace(/[^0-9]/g, '');
       var currentDp = parseInt(currentDpText, 10);
       
+      // Coret di slider
       dpValueEl.innerHTML = `<span style="text-decoration:line-through;color:var(--text-3);font-size:16px;font-weight:600;">${formatRp(currentDp)}</span><br><span style="color:#E60012;font-size:24px;font-weight:900;">${formatRp(promo.promoDp)}</span>`;
+      
+      // Coret di kotak hasil
       dpResultEl.innerHTML = `<span style="text-decoration:line-through;color:var(--text-3);font-size:10px;display:block;margin-bottom:2px;">${formatRp(currentDp)}</span>${formatRp(promo.promoDp)}`;
       
-      // 2. Tambah Badge Promo
       var resultCard = document.querySelector('.result');
       if (!badge) {
         badge = document.createElement('div');
@@ -85,7 +86,6 @@
       
       if (badge) badge.remove();
       
-      // Paksa UI update normal dengan menggoyang slider sedikit
       var slider = document.getElementById('dpSlider');
       slider.dispatchEvent(new Event('input'));
     }
@@ -100,12 +100,13 @@
       btn.style.display = 'flex';
     } else {
       btn.style.display = 'none';
-      // Jika pindah dari Beat ke motor lain, matikan promo
       if (isPromoActive) {
         isPromoActive = false;
         window.__isPromoActive = false;
         var badge = document.getElementById('promo-badge');
         if (badge) badge.remove();
+        var slider = document.getElementById('dpSlider');
+        if (slider) slider.dispatchEvent(new Event('input'));
       }
     }
   }
@@ -119,13 +120,14 @@
       return;
     }
 
+    if (document.getElementById('promo-btn-float')) return;
+
     var btn = document.createElement('div');
     btn.id = 'promo-btn-float';
     btn.innerHTML = '🔥 Cek Promo DP';
     btn.onclick = togglePromo;
     resultCard.appendChild(btn);
 
-    // Pantau jika user ganti motor atau geser slider (matikan promo)
     document.addEventListener('click', function(e) {
       if (e.target.closest('.motor-item')) setTimeout(checkMotor, 500);
     });
