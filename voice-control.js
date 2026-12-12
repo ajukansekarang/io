@@ -1,5 +1,5 @@
 /* =========================================================
-   voice-control.js — Mesin Suara & UI (Anti-Bentrok Promo)
+   voice-control.js — Mesin Suara (Anti-Bentrok Total)
    ========================================================= */
 (function () {
   'use strict';
@@ -78,15 +78,15 @@
       return;
     }
 
-    // --- ANTISIPASI BENTROK: Matikan Promo jika sedang aktif ---
-    if (window.__isPromoActive) {
-      var promoBtn = document.getElementById('promo-btn-float');
-      if (promoBtn) promoBtn.click(); // Klik untuk reset ke normal
-      // Tunggu sebentar agar UI selesai reset
-      setTimeout(function() { executeVoiceChange(targetMotor, tenor, cicilanTarget, dpTarget); }, 300);
-    } else {
-      executeVoiceChange(targetMotor, tenor, cicilanTarget, dpTarget);
+    // === PANGGIL TOMBOL DARURAT ===
+    // Memaksa sistem promo mati dan kalkulator kembali ke kondisi normal
+    if (typeof window.forceResetPromo === 'function') {
+      window.forceResetPromo();
     }
+
+    // Tunggu 600ms agar UI kalkulator benar-benar selesai refresh
+    showToast('⏳ Memproses perpindahan...');
+    setTimeout(function() { executeVoiceChange(targetMotor, tenor, cicilanTarget, dpTarget); }, 600);
   }
 
   function executeVoiceChange(targetMotor, tenor, cicilanTarget, dpTarget) {
@@ -94,71 +94,74 @@
     var closeBtn = document.getElementById('closePicker');
     if (closeBtn) closeBtn.click();
 
-    // Buka picker
-    document.getElementById('openPicker').click();
-    
-    setTimeout(function () {
-      var item = document.querySelector('.motor-item[data-name="' + targetMotor + '"]');
-      if (item) item.click();
-
+    setTimeout(function() {
+      // Buka picker
+      var openBtn = document.getElementById('openPicker');
+      if (openBtn) openBtn.click();
+      
       setTimeout(function () {
-        var actualTenor = tenor || 35;
-        if (tenor) {
-          var chip = document.querySelector('.tenor-chip[data-tenor="' + tenor + '"]');
-          if (chip) chip.click();
-        }
+        var item = document.querySelector('.motor-item[data-name="' + targetMotor + '"]');
+        if (item) item.click();
 
-        var data = window.DATA_MOTOR[targetMotor].tabel;
-        var opts = Object.keys(data).map(Number).sort(function(a,b){ return a-b; });
-        var bestIdx = Math.floor(opts.length / 2);
-        var isReverse = cicilanTarget !== null && !dpTarget;
-
-        if (isReverse) {
-          var bestDiff = Infinity;
-          for (var i = 0; i < opts.length; i++) {
-            var row = data[String(opts[i])];
-            var c = row ? (row[String(actualTenor)] || 0) : 0;
-            var diff = Math.abs(c - cicilanTarget);
-            if (diff < bestDiff) { bestDiff = diff; bestIdx = i; }
+        setTimeout(function () {
+          var actualTenor = tenor || 35;
+          if (tenor) {
+            var chip = document.querySelector('.tenor-chip[data-tenor="' + tenor + '"]');
+            if (chip) chip.click();
           }
-        } else if (dpTarget) {
-          var bestDiff2 = Infinity;
-          for (var j = 0; j < opts.length; j++) {
-            var diff2 = Math.abs(opts[j] - dpTarget);
-            if (diff2 < bestDiff2) { bestDiff2 = diff2; bestIdx = j; }
+
+          var data = window.DATA_MOTOR[targetMotor].tabel;
+          var opts = Object.keys(data).map(Number).sort(function(a,b){ return a-b; });
+          var bestIdx = Math.floor(opts.length / 2);
+          var isReverse = cicilanTarget !== null && !dpTarget;
+
+          if (isReverse) {
+            var bestDiff = Infinity;
+            for (var i = 0; i < opts.length; i++) {
+              var row = data[String(opts[i])];
+              var c = row ? (row[String(actualTenor)] || 0) : 0;
+              var diff = Math.abs(c - cicilanTarget);
+              if (diff < bestDiff) { bestDiff = diff; bestIdx = i; }
+            }
+          } else if (dpTarget) {
+            var bestDiff2 = Infinity;
+            for (var j = 0; j < opts.length; j++) {
+              var diff2 = Math.abs(opts[j] - dpTarget);
+              if (diff2 < bestDiff2) { bestDiff2 = diff2; bestIdx = j; }
+            }
           }
-        }
 
-        var slider = document.getElementById('dpSlider');
-        if (slider) {
-          slider.value = bestIdx;
-          slider.dispatchEvent(new Event('input'));
-        }
+          var slider = document.getElementById('dpSlider');
+          if (slider) {
+            slider.value = bestIdx;
+            slider.dispatchEvent(new Event('input'));
+          }
 
-        var finalDp = opts[bestIdx];
-        var row = data[String(finalDp)];
-        var finalCicilan = row ? (row[String(actualTenor)] || 0) : 0;
-        
-        var html = `<h4>${targetMotor}</h4>`;
-        
-        if (isReverse) {
-          html += `<div class="row"><span>Target Cicilan</span><strong>${formatRp(cicilanTarget)}</strong></div>`;
-          html += `<div class="row"><span>Tenor</span><strong>${actualTenor} bln</strong></div>`;
-          html += `<hr>`;
-          html += `<div class="row"><span>DP Terdekat</span><strong style="color:#31D977; font-size:16px;">${formatRp(finalDp)}</strong></div>`;
-        } else if (dpTarget) {
-          html += `<div class="row"><span>Target DP</span><strong>${formatRp(dpTarget)}</strong></div>`;
-          html += `<div class="row"><span>Tenor</span><strong>${actualTenor} bln</strong></div>`;
-          html += `<hr>`;
-          html += `<div class="row"><span>Cicilan</span><strong style="color:#E60012; font-size:16px;">${formatRp(finalCicilan)}</strong></div>`;
-        } else {
-          html += `<div class="row"><span>Tenor</span><strong>${actualTenor} bln</strong></div>`;
-          html += `<div class="row"><span>Status</span><strong>Siap diatur</strong></div>`;
-        }
+          var finalDp = opts[bestIdx];
+          var row = data[String(finalDp)];
+          var finalCicilan = row ? (row[String(actualTenor)] || 0) : 0;
+          
+          var html = `<h4>${targetMotor}</h4>`;
+          
+          if (isReverse) {
+            html += `<div class="row"><span>Target Cicilan</span><strong>${formatRp(cicilanTarget)}</strong></div>`;
+            html += `<div class="row"><span>Tenor</span><strong>${actualTenor} bln</strong></div>`;
+            html += `<hr>`;
+            html += `<div class="row"><span>DP Terdekat</span><strong style="color:#31D977; font-size:16px;">${formatRp(finalDp)}</strong></div>`;
+          } else if (dpTarget) {
+            html += `<div class="row"><span>Target DP</span><strong>${formatRp(dpTarget)}</strong></div>`;
+            html += `<div class="row"><span>Tenor</span><strong>${actualTenor} bln</strong></div>`;
+            html += `<hr>`;
+            html += `<div class="row"><span>Cicilan</span><strong style="color:#E60012; font-size:16px;">${formatRp(finalCicilan)}</strong></div>`;
+          } else {
+            html += `<div class="row"><span>Tenor</span><strong>${actualTenor} bln</strong></div>`;
+            html += `<div class="row"><span>Status</span><strong>Siap diatur</strong></div>`;
+          }
 
-        showToast(html);
+          showToast(html);
+        }, 500); 
       }, 500); 
-    }, 500); 
+    }, 300);
   }
 
   function init() {
