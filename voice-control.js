@@ -1,5 +1,5 @@
 /* =========================================================
-   voice-control.js — Mesin Suara & UI (Memanggil voice-rules)
+   voice-control.js — VERSI FINAL (Fix False Positive CB & ADV)
    ========================================================= */
 (function () {
   'use strict';
@@ -14,6 +14,42 @@
 
   var isListening = false;
   var micBtn;
+
+  var AVAILABLE_TENORS = [11, 17, 23, 29, 35];
+
+  // === KAMUS MOTOR (Penyempurnaan ADV & CB) ===
+  var MOTOR_MAP = [
+    // 1. Varian Spesifik Beat
+    { keys: ['smartkey', 'smart key', 'smardkey', 'smartki'], name: 'New BeAT CBS ISS DELUXE SMARTKEY' },
+    { keys: ['street', 'setrit', 'strit', 'striet'], name: 'New BeAT Street' },
+    { keys: ['deluxe', 'deluks', 'delux', 'deluks'], name: 'New BeAT CBS ISS DELUXE' },
+    // 2. Varian Umum Beat
+    { keys: ['beat', 'bit', 'biit', 'bat', 'bead'], name: 'New BeAT CBS' },
+    
+    // 3. Varian Scoopy
+    { keys: ['prestige', 'prestise', 'prestij', 'stylish'], name: 'SCOOPY Prestige & Stylish' },
+    { keys: ['scoopy', 'skupi', 'skopy', 'scopy', 'skupy'], name: 'SCOOPY Energetic & Fashion' },
+    
+    // 4. Varian Genio
+    { keys: ['genio iss', 'geniyo iss', 'genio is'], name: 'GENIO CBS ISS' },
+    { keys: ['genio', 'geniyo', 'geniow'], name: 'GENIO CBS' },
+    
+    // 5. Varian Vario
+    { keys: ['vario evo', 'vario 160', 'varyo 160', 'evo', 'bario evo', 'vario nitro'], name: 'VARIO EVO 160 CBS' },
+    { keys: ['vario 125', 'varyo 125', 'bario 125', 'vario seratus'], name: 'All New Vario 125 CBS' },
+    { keys: ['vario', 'varyo', 'bario'], name: 'All New Vario 125 CBS' }, 
+    
+    // 6. Tipe Lain (Diperluas)
+    { keys: ['pcx', 'pecs', 'pece', 'p c x', 'pesi x', 'p c'], name: 'PCX 160 CBS' },
+    { keys: ['adv', 'adf', 'ad ef', 'a d v', 'ade v', 'adve', 'adi v', 'a de ve', 'ab'], name: 'ADV 160 CBS' },
+    { keys: ['stylo', 'stilo', 'stailo', 'stailow', 'style', 'stylo 160'], name: 'New Stylo 160 CBS' },
+    { keys: ['revo', 'rebo', 'revo fit', 'revo x'], name: 'NEW REVO FIT FI MMC' },
+    { keys: ['supra', 'supra x', 'suprax'], name: 'New Supra X 125 FI CW' },
+    { keys: ['sonic', 'sonik'], name: 'NEW SONIC 150 Standar MMC' },
+    { keys: ['cbr', 'ciber', 'c b r'], name: 'CBR 150 R STD - BK' },
+    { keys: ['cb 150', 'cb150', 'cb'], name: 'CB 150 X SE' },
+    { keys: ['forza', 'forsa'], name: 'FORZA' }
+  ];
 
   function injectStyles() {
     var style = document.createElement('style');
@@ -46,6 +82,127 @@
     setTimeout(function () { toast.classList.remove('show'); }, 5000);
   }
 
+  // === 1. PENERJEMAH ANGKA (Teks ke Angka) ===
+  function normalizeAngka(text) {
+    var res = text;
+    res = res.replace(/\bsetahun\b/g, '1 tahun');
+    res = res.replace(/\bsebulan\b/g, '1 bulan');
+    res = res.replace(/\bsetengah tahun\b/g, '6 bulan');
+    res = res.replace(/\bsetengah\b/g, '0.5');
+
+    var puluhan = { 'dua puluh': '20', 'tiga puluh': '30', 'empat puluh': '40' };
+    var satuan = { 'satu': '1', 'dua': '2', 'tiga': '3', 'empat': '4', 'lima': '5', 'enam': '6', 'tujuh': '7', 'delapan': '8', 'sembilan': '9' };
+    var belasan = { 'sepuluh': '10', 'sebelas': '11', 'dua belas': '12', 'tiga belas': '13', 'empat belas': '14', 'lima belas': '15', 'enam belas': '16', 'tujuh belas': '17', 'delapan belas': '18', 'sembilan belas': '19' };
+
+    for (var p in puluhan) {
+      for (var s in satuan) {
+        res = res.replace(new RegExp('\\b' + p + '\\s+' + s + '\\b', 'g'), (parseInt(puluhan[p]) + parseInt(satuan[s])).toString());
+      }
+    }
+    for (var p2 in puluhan) res = res.replace(new RegExp('\\b' + p2 + '\\b', 'g'), puluhan[p2]);
+    for (var b in belasan) res = res.replace(new RegExp('\\b' + b + '\\b', 'g'), belasan[b]);
+    for (var s2 in satuan) res = res.replace(new RegExp('\\b' + s2 + '\\b', 'g'), satuan[s2]);
+
+    res = res.replace(/(\d+)\s*ratus/g, function(match, p1) { return (parseInt(p1) * 100).toString(); });
+    res = res.replace(/(\d+)\s*ribu/g, function(match, p1) { return (parseInt(p1) * 1000).toString(); });
+    res = res.replace(/(\d+)\s*juta/g, function(match, p1) { return (parseInt(p1) * 1000000).toString(); });
+    
+    return res;
+  }
+
+  // === 2. DETEKSI MOTOR (MENGGUNAKAN REGEX KETAT) ===
+  function detectMotor(text) {
+    for (var i = 0; i < MOTOR_MAP.length; i++) {
+      var item = MOTOR_MAP[i];
+      for (var j = 0; j < item.keys.length; j++) {
+        var key = item.keys[j];
+        // Regex \b memastikan hanya mencocokkan kata utuh, bukan potongan kata (misal "cb" di "coba")
+        var safeKey = key.replace(/\s+/g, '\\s+');
+        var regex = new RegExp('\\b' + safeKey + '\\b', 'i');
+        if (regex.test(text)) {
+          return item.name;
+        }
+      }
+    }
+    return null;
+  }
+
+  function parseTenor(text) {
+    var cleanText = normalizeAngka(text);
+    var t = null;
+
+    var mTB = cleanText.match(/(\d+)\s*(?:tahun|thn)\s*(\d+)\s*(bulan|bln)/);
+    if (mTB) t = (parseInt(mTB[1], 10) * 12) + parseInt(mTB[2], 10);
+
+    if (!t) {
+      var mTK = cleanText.match(/(\d+)\s*(?:tahun|thn)\s*kurang\s*(\d+)\s*(bulan|bln)/);
+      if (mTK) t = (parseInt(mTK[1], 10) * 12) - parseInt(mTK[2], 10);
+    }
+
+    if (!t) {
+      var mTL = cleanText.match(/(\d+)\s*(?:tahun|thn)\s*lebih\s*(\d+)\s*(bulan|bln)/);
+      if (mTL) t = (parseInt(mTL[1], 10) * 12) + parseInt(mTL[2], 10);
+    }
+
+    if (!t) {
+      var mTS = cleanText.match(/(\d+[.,]?\d*)\s*(?:tahun|thn)\s*setengah/);
+      if (mTS) {
+        var thn = parseFloat(mTS[1].replace(',', '.'));
+        t = (thn * 12) + 6;
+      } else {
+        var mT = cleanText.match(/(\d+[.,]\d+)\s*(tahun|thn)/);
+        if (mT) t = Math.round(parseFloat(mT[1].replace(',', '.')) * 12);
+      }
+    }
+
+    if (!t) {
+      var mTahun = cleanText.match(/(\d+)\s*(tahun|thn)/);
+      if (mTahun) t = parseInt(mTahun[1], 10) * 12;
+    }
+
+    if (!t) {
+      var mBulan = cleanText.match(/(\d+)\s*(bulan|bln)/);
+      if (mBulan) t = parseInt(mBulan[1], 10);
+    }
+
+    if (!t) {
+      var textNoDp = cleanText.replace(/\d+\s*(juta|jt|rb|ribu)/g, '');
+      var mAngka = textNoDp.match(/\b(\d+)\b/);
+      if (mAngka) {
+        var val = parseInt(mAngka[1], 10);
+        if (val >= 10 && val <= 40) t = val;
+      }
+    }
+
+    if (t) {
+      return AVAILABLE_TENORS.reduce(function (prev, curr) {
+        return (Math.abs(curr - t) < Math.abs(prev - t) ? curr : prev);
+      });
+    }
+    return null;
+  }
+
+  function parseNominal(text, keyword) {
+    var cleanText = normalizeAngka(text);
+    var idx = cleanText.indexOf(keyword);
+    if (idx === -1) return null;
+    
+    var sub = cleanText.substring(idx + keyword.length);
+    var m = sub.match(/(\d+(?:[.,]\d+)?)\s*(juta|jt|rb|ribu)?/);
+    
+    if (m) {
+      var num = parseFloat(m[1].replace(',', '.'));
+      var unit = (m[2] || '').toLowerCase();
+      if (unit.includes('juta') || unit.includes('jt')) return Math.round(num * 1000000);
+      if (unit.includes('rb') || unit.includes('ribu')) return Math.round(num * 1000);
+      
+      if (num < 10) return Math.round(num * 1000000);
+      if (num < 1000) return Math.round(num * 1000);
+      return num;
+    }
+    return null;
+  }
+
   function formatRp(n) {
     return 'Rp ' + Math.round(n).toLocaleString('id-ID');
   }
@@ -53,11 +210,10 @@
   function processCommand(text) {
     showToast('🎤 Mendengar: "' + text + '"');
 
-    // Panggil fungsi dari voice-rules.js
-    var targetMotor = window.VOICE_RULES.detectMotor(text);
-    var tenor = window.VOICE_RULES.parseTenor(text);
-    var cicilanTarget = window.VOICE_RULES.parseNominal(text, 'cicilan');
-    var dpTarget = window.VOICE_RULES.parseNominal(text, 'dp');
+    var targetMotor = detectMotor(text);
+    var tenor = parseTenor(text);
+    var cicilanTarget = parseNominal(text, 'cicilan');
+    var dpTarget = parseNominal(text, 'dp');
 
     if (!cicilanTarget && !dpTarget) {
       var bare = text.match(/(\d+(?:[.,]\d+)?)\s*(juta|jt|rb|ribu)/);
