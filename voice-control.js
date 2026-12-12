@@ -1,5 +1,5 @@
 /* =========================================================
-   voice-control.js — Mesin Suara & UI (Memanggil voice-rules)
+   voice-control.js — Mesin Suara & UI (Anti-Bentrok Promo)
    ========================================================= */
 (function () {
   'use strict';
@@ -53,7 +53,6 @@
   function processCommand(text) {
     showToast('🎤 Mendengar: "' + text + '"');
 
-    // Panggil fungsi dari voice-rules.js
     var targetMotor = window.VOICE_RULES.detectMotor(text);
     var tenor = window.VOICE_RULES.parseTenor(text);
     var cicilanTarget = window.VOICE_RULES.parseNominal(text, 'cicilan');
@@ -79,6 +78,23 @@
       return;
     }
 
+    // --- ANTISIPASI BENTROK: Matikan Promo jika sedang aktif ---
+    if (window.__isPromoActive) {
+      var promoBtn = document.getElementById('promo-btn-float');
+      if (promoBtn) promoBtn.click(); // Klik untuk reset ke normal
+      // Tunggu sebentar agar UI selesai reset
+      setTimeout(function() { executeVoiceChange(targetMotor, tenor, cicilanTarget, dpTarget); }, 300);
+    } else {
+      executeVoiceChange(targetMotor, tenor, cicilanTarget, dpTarget);
+    }
+  }
+
+  function executeVoiceChange(targetMotor, tenor, cicilanTarget, dpTarget) {
+    // Pastikan picker tertutup dulu jika sedang terbuka
+    var closeBtn = document.getElementById('closePicker');
+    if (closeBtn) closeBtn.click();
+
+    // Buka picker
     document.getElementById('openPicker').click();
     
     setTimeout(function () {
@@ -167,7 +183,10 @@
 
     micBtn.addEventListener('click', function () {
       if (isListening) { recognition.stop(); return; }
-      try { recognition.start(); } catch (e) { showToast('❌ Error: ' + e.message); }
+      try { 
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+        recognition.start(); 
+      } catch (e) { showToast('❌ Error: ' + e.message); }
     });
 
     recognition.onstart = function () {
