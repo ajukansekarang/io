@@ -1,29 +1,20 @@
 /* =========================================================
-   promo-rules.js — Otak Data Promo Global
+   promo-rules.js — Otak Data Promo Global (Dinamis)
    ========================================================= */
 window.PROMO_RULES = {
   // === BEAT CBS ===
   "New BeAT CBS": {
-    triggerDp: 3000000, // Syarat: Slider DP harus tepat di 3 Juta
+    triggerDpMin: 3000000, // Promo aktif jika DP minimal 3 Juta
+    cashDiscount: 500000,  // Diskon Cash OTR (19.675.000 - 500.000 = 19.175.000)
     promos: {
-      // Format: "tenor": { promoDp: ..., promoCicilan: ... }
-      // Jika promoCicilan diisi null, sistem akan hitung otomatis dari tabel.
-      "35": { promoDp: 700000, promoCicilan: 823000 }, 
-      "29": { promoDp: 1000000, promoCicilan: null }, 
-      "23": { promoDp: 1000000, promoCicilan: null }, 
-      "17": { promoDp: 2500000, promoCicilan: null },
-      "11": { promoDp: 2500000, promoCicilan: null }
-    }
-  },
-  
-  // === CONTOH UNTUK MODEL LAIN (Tinggal buka komentar & isi) ===
-  /*
-  "PCX 160 CBS": {
-    triggerDp: 5000000,
-    promos: {
-      "35": { promoDp: 1500000, promoCicilan: 1200000 },
-      "23": { promoDp: 2000000, promoCicilan: 1800000 }
+      // Format: "tenor": { subsidiDp: potongan harga, diskonCicilan: potongan per bulan }
+      "35": { subsidiDp: 2300000, diskonCicilan: 75000 }, // 3jt -> 700rb, cicilan 893rb -> 818rb
+      "29": { subsidiDp: 2000000, diskonCicilan: 0 },     // 3jt -> 1jt
+      "23": { subsidiDp: 2000000, diskonCicilan: 0 },     // 3jt -> 1jt
+      "17": { subsidiDp: 500000, diskonCicilan: 0 },      // 3jt -> 2,5jt
+      "11": { subsidiDp: 500000, diskonCicilan: 0 }       // 3jt -> 2,5jt
     }
   }
-  */
+  
+  // (Nanti kamu bisa tambahkan tipe lain di sini dengan format yang sama)
 };
