@@ -1,5 +1,5 @@
 /* =========================================================
-   voice-control.js — Mesin Suara (Reset Sebelum Eksekusi)
+   voice-control.js — Mesin Suara & UI (Memanggil voice-rules)
    ========================================================= */
 (function () {
   'use strict';
@@ -51,8 +51,9 @@
   }
 
   function processCommand(text) {
-    showToast('🎤 Memproses perintah...');
+    showToast('🎤 Mendengar: "' + text + '"');
 
+    // Panggil fungsi dari voice-rules.js
     var targetMotor = window.VOICE_RULES.detectMotor(text);
     var tenor = window.VOICE_RULES.parseTenor(text);
     var cicilanTarget = window.VOICE_RULES.parseNominal(text, 'cicilan');
@@ -78,94 +79,70 @@
       return;
     }
 
-    // 1. SAPU BERSIH (Matikan promo dan kembalikan ke 0)
-    if (typeof window.forceResetPromo === 'function') {
-      window.forceResetPromo();
-    }
+    document.getElementById('openPicker').click();
     
-    // 2. Beri jeda agar layar benar-benar bersih
-    setTimeout(function() { 
-        executeVoiceChange(targetMotor, tenor, cicilanTarget, dpTarget); 
-    }, 500); // Jeda setengah detik
-  }
+    setTimeout(function () {
+      var item = document.querySelector('.motor-item[data-name="' + targetMotor + '"]');
+      if (item) item.click();
 
-  function executeVoiceChange(targetMotor, tenor, cicilanTarget, dpTarget) {
-    // Pastikan picker tertutup dulu
-    var closeBtn = document.getElementById('closePicker');
-    if (closeBtn) closeBtn.click();
-
-    setTimeout(function() {
-      // Buka picker
-      var openBtn = document.getElementById('openPicker');
-      if (openBtn) openBtn.click();
-      
       setTimeout(function () {
-        // Pilih Motor
-        var item = document.querySelector('.motor-item[data-name="' + targetMotor + '"]');
-        if (item) item.click();
+        var actualTenor = tenor || 35;
+        if (tenor) {
+          var chip = document.querySelector('.tenor-chip[data-tenor="' + tenor + '"]');
+          if (chip) chip.click();
+        }
 
-        setTimeout(function () {
-          // Pilih Tenor
-          var actualTenor = tenor || 35;
-          if (tenor) {
-            var chip = document.querySelector('.tenor-chip[data-tenor="' + tenor + '"]');
-            if (chip) chip.click();
+        var data = window.DATA_MOTOR[targetMotor].tabel;
+        var opts = Object.keys(data).map(Number).sort(function(a,b){ return a-b; });
+        var bestIdx = Math.floor(opts.length / 2);
+        var isReverse = cicilanTarget !== null && !dpTarget;
+
+        if (isReverse) {
+          var bestDiff = Infinity;
+          for (var i = 0; i < opts.length; i++) {
+            var row = data[String(opts[i])];
+            var c = row ? (row[String(actualTenor)] || 0) : 0;
+            var diff = Math.abs(c - cicilanTarget);
+            if (diff < bestDiff) { bestDiff = diff; bestIdx = i; }
           }
-
-          // Hitung dan Geser Slider DP
-          var data = window.DATA_MOTOR[targetMotor].tabel;
-          var opts = Object.keys(data).map(Number).sort(function(a,b){ return a-b; });
-          var bestIdx = Math.floor(opts.length / 2);
-          var isReverse = cicilanTarget !== null && !dpTarget;
-
-          if (isReverse) {
-            var bestDiff = Infinity;
-            for (var i = 0; i < opts.length; i++) {
-              var row = data[String(opts[i])];
-              var c = row ? (row[String(actualTenor)] || 0) : 0;
-              var diff = Math.abs(c - cicilanTarget);
-              if (diff < bestDiff) { bestDiff = diff; bestIdx = i; }
-            }
-          } else if (dpTarget) {
-            var bestDiff2 = Infinity;
-            for (var j = 0; j < opts.length; j++) {
-              var diff2 = Math.abs(opts[j] - dpTarget);
-              if (diff2 < bestDiff2) { bestDiff2 = diff2; bestIdx = j; }
-            }
+        } else if (dpTarget) {
+          var bestDiff2 = Infinity;
+          for (var j = 0; j < opts.length; j++) {
+            var diff2 = Math.abs(opts[j] - dpTarget);
+            if (diff2 < bestDiff2) { bestDiff2 = diff2; bestIdx = j; }
           }
+        }
 
-          var slider = document.getElementById('dpSlider');
-          if (slider) {
-            slider.value = bestIdx;
-            slider.dispatchEvent(new Event('input'));
-          }
+        var slider = document.getElementById('dpSlider');
+        if (slider) {
+          slider.value = bestIdx;
+          slider.dispatchEvent(new Event('input'));
+        }
 
-          // Tampilkan Rincian
-          var finalDp = opts[bestIdx];
-          var row = data[String(finalDp)];
-          var finalCicilan = row ? (row[String(actualTenor)] || 0) : 0;
-          
-          var html = `<h4>${targetMotor}</h4>`;
-          
-          if (isReverse) {
-            html += `<div class="row"><span>Target Cicilan</span><strong>${formatRp(cicilanTarget)}</strong></div>`;
-            html += `<div class="row"><span>Tenor</span><strong>${actualTenor} bln</strong></div>`;
-            html += `<hr>`;
-            html += `<div class="row"><span>DP Terdekat</span><strong style="color:#31D977; font-size:16px;">${formatRp(finalDp)}</strong></div>`;
-          } else if (dpTarget) {
-            html += `<div class="row"><span>Target DP</span><strong>${formatRp(dpTarget)}</strong></div>`;
-            html += `<div class="row"><span>Tenor</span><strong>${actualTenor} bln</strong></div>`;
-            html += `<hr>`;
-            html += `<div class="row"><span>Cicilan</span><strong style="color:#E60012; font-size:16px;">${formatRp(finalCicilan)}</strong></div>`;
-          } else {
-            html += `<div class="row"><span>Tenor</span><strong>${actualTenor} bln</strong></div>`;
-            html += `<div class="row"><span>Status</span><strong>Siap diatur</strong></div>`;
-          }
+        var finalDp = opts[bestIdx];
+        var row = data[String(finalDp)];
+        var finalCicilan = row ? (row[String(actualTenor)] || 0) : 0;
+        
+        var html = `<h4>${targetMotor}</h4>`;
+        
+        if (isReverse) {
+          html += `<div class="row"><span>Target Cicilan</span><strong>${formatRp(cicilanTarget)}</strong></div>`;
+          html += `<div class="row"><span>Tenor</span><strong>${actualTenor} bln</strong></div>`;
+          html += `<hr>`;
+          html += `<div class="row"><span>DP Terdekat</span><strong style="color:#31D977; font-size:16px;">${formatRp(finalDp)}</strong></div>`;
+        } else if (dpTarget) {
+          html += `<div class="row"><span>Target DP</span><strong>${formatRp(dpTarget)}</strong></div>`;
+          html += `<div class="row"><span>Tenor</span><strong>${actualTenor} bln</strong></div>`;
+          html += `<hr>`;
+          html += `<div class="row"><span>Cicilan</span><strong style="color:#E60012; font-size:16px;">${formatRp(finalCicilan)}</strong></div>`;
+        } else {
+          html += `<div class="row"><span>Tenor</span><strong>${actualTenor} bln</strong></div>`;
+          html += `<div class="row"><span>Status</span><strong>Siap diatur</strong></div>`;
+        }
 
-          showToast(html);
-        }, 600); // Jeda lebih lama setelah pilih motor agar stabil
-      }, 600); // Jeda lebih lama setelah buka picker
-    }, 200);
+        showToast(html);
+      }, 500); 
+    }, 500); 
   }
 
   function init() {
@@ -190,16 +167,13 @@
 
     micBtn.addEventListener('click', function () {
       if (isListening) { recognition.stop(); return; }
-      try { 
-        if (window.speechSynthesis) window.speechSynthesis.cancel();
-        recognition.start(); 
-      } catch (e) { showToast('❌ Error: ' + e.message); }
+      try { recognition.start(); } catch (e) { showToast('❌ Error: ' + e.message); }
     });
 
     recognition.onstart = function () {
       isListening = true;
       micBtn.classList.add('listening');
-      showToast('🎤 Silakan bicara...');
+      showToast('🎤 Silakan bicara...<br>(Misal: "ADV DP 5 juta setahun")');
     };
     recognition.onend = function () {
       isListening = false;
@@ -207,7 +181,6 @@
     };
     recognition.onresult = function (event) {
       var text = event.results[0][0].transcript.toLowerCase();
-      showToast('🎤 Mendengar: "' + text + '"');
       processCommand(text);
     };
     recognition.onerror = function (event) { showToast('❌ Gagal: ' + event.error); };
