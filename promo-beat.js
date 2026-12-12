@@ -1,5 +1,5 @@
 /* =========================================================
-   promo-beat.js — Tombol Manual Promo DP 700rb
+   promo-beat.js — Tombol Promo di Baris Bawah
    ========================================================= */
 (function () {
   'use strict';
@@ -13,28 +13,14 @@
 
   var isPromoActive = false;
 
-  function formatRp(n) {
-    return 'Rp ' + Math.round(n).toLocaleString('id-ID');
-  }
+  function formatRp(n) { return 'Rp ' + Math.round(n).toLocaleString('id-ID'); }
 
   function injectStyles() {
     var style = document.createElement('style');
     style.textContent = `
-      #promo-btn-float {
-        position: absolute; top: 20px; left: 16px; z-index: 50;
-        background: #FFF; color: #E60012; font-size: 11px; font-weight: 900;
-        padding: 8px 12px; border-radius: 20px; border: 2px solid #E60012;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.2); cursor: pointer;
-        display: none; align-items: center; gap: 4px; transition: transform 0.2s;
-      }
-      #promo-btn-float:active { transform: scale(0.95); }
-      #promo-btn-float.active { background: #E60012; color: #FFF; }
-      [data-theme="dark"] #promo-btn-float { background: #1C1C1E; color: #FF1F32; border-color: #FF1F32; }
-      [data-theme="dark"] #promo-btn-float.active { background: #FF1F32; color: #FFF; }
-      
-      @media (orientation: landscape) {
-        #promo-btn-float { top: 12px; left: 12px; font-size: 9px; padding: 4px 8px; }
-      }
+      #promo-btn-float { display: none; }
+      #promo-btn-float.active { background: #E60012 !important; color: #FFF !important; }
+      [data-theme="dark"] #promo-btn-float.active { background: #FF1F32 !important; }
     `;
     document.head.appendChild(style);
   }
@@ -42,11 +28,7 @@
   function togglePromo() {
     var motorName = document.getElementById('motorName').textContent;
     var promo = PROMO_CONFIG[motorName];
-    
-    if (!promo) {
-      alert('Promo DP 700rb hanya berlaku untuk Beat Series!');
-      return;
-    }
+    if (!promo) { alert('Promo DP 700rb hanya untuk Beat Series!'); return; }
 
     isPromoActive = !isPromoActive;
     window.__isPromoActive = isPromoActive;
@@ -57,17 +39,13 @@
     var badge = document.getElementById('promo-badge');
 
     if (isPromoActive) {
-      // AKTIFKAN PROMO (Coret DP)
       btn.classList.add('active');
       btn.innerHTML = '🔥 Promo Aktif';
       
       var currentDpText = dpValueEl.textContent.replace(/[^0-9]/g, '');
       var currentDp = parseInt(currentDpText, 10);
       
-      // Coret di slider
       dpValueEl.innerHTML = `<span style="text-decoration:line-through;color:var(--text-3);font-size:16px;font-weight:600;">${formatRp(currentDp)}</span><br><span style="color:#E60012;font-size:24px;font-weight:900;">${formatRp(promo.promoDp)}</span>`;
-      
-      // Coret di kotak hasil
       dpResultEl.innerHTML = `<span style="text-decoration:line-through;color:var(--text-3);font-size:10px;display:block;margin-bottom:2px;">${formatRp(currentDp)}</span>${formatRp(promo.promoDp)}`;
       
       var resultCard = document.querySelector('.result');
@@ -80,12 +58,9 @@
         if (label) resultCard.insertBefore(badge, label);
       }
     } else {
-      // MATIKAN PROMO (Kembali Normal)
       btn.classList.remove('active');
-      btn.innerHTML = '🔥 Cek Promo DP';
-      
+      btn.innerHTML = '🔥 Cek Promo';
       if (badge) badge.remove();
-      
       var slider = document.getElementById('dpSlider');
       slider.dispatchEvent(new Event('input'));
     }
@@ -113,20 +88,18 @@
 
   function init() {
     injectStyles();
-
-    var resultCard = document.querySelector('.result');
-    if (!resultCard) {
-      setTimeout(init, 500);
-      return;
-    }
-
+    var actionsRow = document.querySelector('.live-bottom-actions');
+    if (!actionsRow) { setTimeout(init, 500); return; }
     if (document.getElementById('promo-btn-float')) return;
 
     var btn = document.createElement('div');
     btn.id = 'promo-btn-float';
-    btn.innerHTML = '🔥 Cek Promo DP';
+    btn.className = 'live-btn'; // Pakai class live-btn agar seragam
+    btn.innerHTML = '🔥 Cek Promo';
     btn.onclick = togglePromo;
-    resultCard.appendChild(btn);
+    
+    // Masukkan ke dalam wadah tombol (sebelum tombol rincian)
+    actionsRow.insertBefore(btn, actionsRow.firstChild);
 
     document.addEventListener('click', function(e) {
       if (e.target.closest('.motor-item')) setTimeout(checkMotor, 500);
@@ -137,7 +110,7 @@
         isPromoActive = false;
         window.__isPromoActive = false;
         btn.classList.remove('active');
-        btn.innerHTML = '🔥 Cek Promo DP';
+        btn.innerHTML = '🔥 Cek Promo';
         var badge = document.getElementById('promo-badge');
         if (badge) badge.remove();
       }
