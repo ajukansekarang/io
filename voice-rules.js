@@ -1,70 +1,68 @@
 /* =========================================================
-   voice-rules.js — Otak Kepintaran (Natural Language Master)
+   voice-rules.js — Otak Kepintaran (Terintegrasi Kamus)
    ========================================================= */
 window.VOICE_RULES = (function () {
   'use strict';
 
   var AVAILABLE_TENORS = [11, 17, 23, 29, 35];
 
-  // === KAMUS MOTOR (Update Vario 160 -> Evo Series) ===
+  // === KAMUS MOTOR ===
   var MOTOR_MAP = [
-    // ================= VARIO (Fokus ke Evo) =================
+    // VARIO
     { keys: ['vario evo nitro', 'vario 160 nitro', 'evo nitro'], name: 'VARIO EVO 160 CBS NITRO' },
     { keys: ['vario evo abs', 'vario 160 abs', 'evo abs'], name: 'VARIO EVO 160 ABS' },
-    { keys: ['vario evo 160', 'vario evo', 'vario 160', 'evo', 'bario evo'], name: 'VARIO EVO 160 CBS' },
-    
+    { keys: ['vario evo 160', 'vario evo', 'vario 160', 'evo'], name: 'VARIO EVO 160 CBS' },
     { keys: ['vario 125 iss', 'vario 125 is'], name: 'All New Vario 125 CBS ISS' },
     { keys: ['vario 125 street'], name: 'New Vario 125 Street' },
     { keys: ['vario 125 cbs', 'vario 125'], name: 'All New Vario 125 CBS' },
-    { keys: ['vario', 'varyo', 'bario'], name: 'All New Vario 125 CBS' },
+    { keys: ['vario'], name: 'All New Vario 125 CBS' },
 
-    // ================= BEAT =================
+    // BEAT
     { keys: ['beat smartkey', 'beat smart key', 'beat remote', 'beat kunci', 'beat keyless', 'smartkey'], name: 'New BeAT CBS ISS DELUXE SMARTKEY' },
     { keys: ['beat deluxe', 'beat deluks', 'beat iss deluxe', 'deluxe'], name: 'New BeAT CBS ISS DELUXE' },
     { keys: ['beat street', 'beat setrit', 'beat strit'], name: 'New BeAT Street' },
-    { keys: ['beat cbs', 'beat', 'bit', 'biit'], name: 'New BeAT CBS' },
+    { keys: ['beat cbs', 'beat'], name: 'New BeAT CBS' },
 
-    // ================= ADV =================
+    // ADV
     { keys: ['adv roadsync', 'adv road', 'adv rs'], name: 'ADV 160 ABS ROADSYNC' },
     { keys: ['adv abs'], name: 'ADV 160 ABS' },
-    { keys: ['adv cbs', 'adv', 'adf', 'ade v'], name: 'ADV 160 CBS' },
+    { keys: ['adv cbs', 'adv'], name: 'ADV 160 CBS' },
 
-    // ================= STYLO =================
-    { keys: ['stylo abs se', 'stylo se', 'stilo abs se'], name: 'New Stylo 160 ABS SE' },
-    { keys: ['stylo abs', 'stilo abs'], name: 'New Stylo 160 ABS' },
-    { keys: ['stylo cbs', 'stylo', 'stilo', 'stailo'], name: 'New Stylo 160 CBS' },
+    // STYLO
+    { keys: ['stylo abs se', 'stylo se', 'stilo abs se', 'stylo es e'], name: 'New Stylo 160 ABS SE' },
+    { keys: ['stylo abs'], name: 'New Stylo 160 ABS' },
+    { keys: ['stylo cbs', 'stylo'], name: 'New Stylo 160 CBS' },
 
-    // ================= PCX =================
+    // PCX
     { keys: ['pcx roadsync', 'pcx road', 'pcx rs'], name: 'PCX 160 ABS ROADSYNC' },
     { keys: ['pcx abs'], name: 'PCX 160 ABS' },
-    { keys: ['pcx cbs', 'pcx', 'pecs', 'pece'], name: 'PCX 160 CBS' },
+    { keys: ['pcx cbs', 'pcx'], name: 'PCX 160 CBS' },
 
-    // ================= SCOOPY =================
+    // SCOOPY
     { keys: ['scoopy prestige', 'scoopy stylish', 'prestige', 'stylish'], name: 'SCOOPY Prestige & Stylish' },
-    { keys: ['scoopy energetic', 'scoopy fashion', 'scoopy', 'skupi', 'skopy'], name: 'SCOOPY Energetic & Fashion' },
+    { keys: ['scoopy energetic', 'scoopy fashion', 'scoopy'], name: 'SCOOPY Energetic & Fashion' },
 
-    // ================= GENIO =================
-    { keys: ['genio iss', 'geniyo iss'], name: 'GENIO CBS ISS' },
-    { keys: ['genio', 'geniyo'], name: 'GENIO CBS' },
+    // GENIO
+    { keys: ['genio iss'], name: 'GENIO CBS ISS' },
+    { keys: ['genio'], name: 'GENIO CBS' },
 
-    // ================= LAINNYA =================
+    // LAINNYA
     { keys: ['forza', 'forsa'], name: 'FORZA' },
-    { keys: ['revo x', 'rebo x'], name: 'NEW REVO X' },
-    { keys: ['revo fit', 'revo', 'rebo'], name: 'NEW REVO FIT FI MMC' },
+    { keys: ['revo x'], name: 'NEW REVO X' },
+    { keys: ['revo fit', 'revo'], name: 'NEW REVO FIT FI MMC' },
     { keys: ['supra gtr exclusive', 'supra exclusive'], name: 'New Supra GTR 150 Exclusive' },
     { keys: ['supra gtr sporty', 'supra gtr', 'gtr'], name: 'New Supra GTR 150 Sporty' },
-    { keys: ['supra sw'], name: 'New Supra X 125 FI SW' },
-    { keys: ['supra cw', 'supra', 'supra x'], name: 'New Supra X 125 FI CW' },
+    { keys: ['supra sw', 'supra cw', 'supra'], name: 'New Supra X 125 FI CW' },
     { keys: ['sonic se', 'sonic r se'], name: 'SONIC 150 R SE Racing Red & Matte Black' },
-    { keys: ['sonic', 'sonik'], name: 'NEW SONIC 150 Standar MMC' },
+    { keys: ['sonic'], name: 'NEW SONIC 150 Standar MMC' },
     { keys: ['cb 150 x se', 'cbx se'], name: 'CB 150 X SE' },
-    { keys: ['cb 150 x', 'cbx'], name: 'CB 150 X STD' },
+    { keys: ['cb 150 x std', 'cbx'], name: 'CB 150 X STD' },
     { keys: ['streetfire se', 'cb 150 r se'], name: 'ALL NEW CB 150 R STREETFIRE SE' },
     { keys: ['streetfire', 'cb 150 r'], name: 'ALL NEW CB 150 R STREETFIRE STD' },
     { keys: ['cbr 250 rr qs', 'cbr 250 qs'], name: 'NEW CBR 250 RR QS RACING RED & TRI-COLOR' },
-    { keys: ['cbr 250 abs', 'cbr 250 rr abs'], name: 'NEW CBR 250 RR ABS MYSTIQUE BLUE' },
+    { keys: ['cbr 250 abs'], name: 'NEW CBR 250 RR ABS MYSTIQUE BLUE' },
     { keys: ['cbr 250 std', 'cbr 250'], name: 'NEW CBR 250 RR STANDAR BLACK FREEDOM' },
-    { keys: ['cbr 150 abs', 'cbr 150 r abs'], name: 'CBR 150 R ABS - BK' },
+    { keys: ['cbr 150 abs'], name: 'CBR 150 R ABS - BK' },
     { keys: ['cbr 150', 'cbr'], name: 'CBR 150 R STD - BK' },
     { keys: ['crf rally', 'crf 250 rally'], name: 'CRF 250 RALLY' },
     { keys: ['crf', 'crf 250'], name: 'CRF 250 L' },
@@ -79,18 +77,28 @@ window.VOICE_RULES = (function () {
     { keys: ['icon e', 'icon'], name: 'ICON E' }
   ];
 
-  // === 1. FILTER KATA PENGISI (Stop Words) ===
+  // === 1. FILTER KATA PENGISI & KAMUS TYPO ===
   function cleanText(text) {
     var res = text.toLowerCase();
-    // Daftar kata basa-basi yang harus dibuang
+    
+    // A. Buang kata pengisi (Stop Words)
     var fillers = /\b(bang|kak|mas|mba|min|gan|om|tante|pak|bu|kalau|kalo|berapa|cicilannya|dpnya|tenornya|ya|sih|nih|itu|yang|yg|tipe|model|varian|versi|dengan|pakai|punya|sebuah|motornya|motor|unit|adalah|dong|deh|aja|saja|nya|kah|toh|minta|tolong|info|tanya|mau|saya|aku|mau|pesan|beli|kredit|simulasi)\b/g;
     res = res.replace(fillers, ' ');
     
-    // Ganti format "5jt" menjadi "5 juta", "700rb" menjadi "700 ribu"
+    // B. Terjemahkan typo mikrofon menggunakan Kamus
+    if (window.VOICE_DICTIONARY) {
+      for (var typo in window.VOICE_DICTIONARY) {
+        var correctWord = window.VOICE_DICTIONARY[typo];
+        // Gunakan regex \b agar hanya mengganti kata utuh
+        var regexTypo = new RegExp('\\b' + typo + '\\b', 'g');
+        res = res.replace(regexTypo, correctWord);
+      }
+    }
+    
+    // C. Normalisasi Slang Angka
     res = res.replace(/(\d+)\s*(jt|jeti)/g, '$1 juta');
     res = res.replace(/(\d+)\s*(rb|rebu)/g, '$1 ribu');
     
-    // Rapikan spasi
     return res.replace(/\s+/g, ' ').trim();
   }
 
@@ -197,16 +205,14 @@ window.VOICE_RULES = (function () {
     return null;
   }
 
-  // === 5. PENERJEMAH NOMINAL (Pintar mendeteksi urutan kalimat) ===
+  // === 5. PENERJEMAH NOMINAL ===
   function parseNominal(text, keyword) {
     var clean = cleanText(text);
     var cleanText = normalizeAngka(clean);
     
-    // Cek apakah ada kata kunci (dp / cicilan / angsuran)
     var hasDp = /\b(dp|uang muka|muka)\b/.test(cleanText);
     var hasCicilan = /\b(cicilan|angsuran|cicil|angsur)\b/.test(cleanText);
     
-    // Ambil semua angka+satuan yang ada di kalimat (misal: "5 juta", "700 ribu")
     var regex = /(\d+(?:[.,]\d+)?)\s*(juta|jt|rb|ribu)/g;
     var match;
     var numbers = [];
@@ -218,10 +224,8 @@ window.VOICE_RULES = (function () {
     }
 
     if (numbers.length === 0) return null;
-    if (numbers.length === 1) return numbers[0].value; // Cuma ada 1 angka, langsung ambil
+    if (numbers.length === 1) return numbers[0].value;
 
-    // Jika ada 2 angka (misal: "DP 5 juta cicilan 700 ribu")
-    // Cari angka yang paling dekat dengan kata kunci
     var bestVal = null;
     var minDistance = Infinity;
     
