@@ -258,6 +258,8 @@
   }
 
   function processCommand(text) {
+     window.runHondaVoiceCommand = processCommand;
+     
     showToast('🎤 Mendengar: "' + text + '"');
 
     var targetMotor = detectMotor(text);
