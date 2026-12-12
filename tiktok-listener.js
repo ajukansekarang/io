@@ -2,12 +2,12 @@
   'use strict';
 
   var WS_URL = 'ws://127.0.0.1:8080';
-  var DISPLAY_DURATION_MS = 7000;    // Durasi ideal tampil 7 detik per pertanyaan penonton
+  var DISPLAY_DURATION_MS = 7000;     // Durasi ideal tampil 7 detik per pertanyaan penonton
   var VOICE_OVERRIDE_HOLD_MS = 10000; // Kunci layar 10 detik setelah sales selesai pakai Voice Control
-  var MANUAL_TOUCH_HOLD_MS = 8000;   // Kunci layar 8 detik jika sales geser slider/tenor manual
-  var DUPLICATE_COOLDOWN_MS = 25000; // Tolak pertanyaan kembar selama 25 detik
-  var USER_COOLDOWN_MS = 10000;      // Jeda minimal antar komentar dari user yang sama
-  var MAX_QUEUE = 4;                 // Maksimal 4 antrean pertanyaan terbaru
+  var MANUAL_TOUCH_HOLD_MS = 8000;    // Kunci layar 8 detik jika sales geser slider/tenor manual
+  var DUPLICATE_COOLDOWN_MS = 25000;  // Tolak pertanyaan kembar selama 25 detik
+  var USER_COOLDOWN_MS = 10000;       // Jeda minimal antar komentar dari user yang sama
+  var MAX_QUEUE = 4;                  // Maksimal 4 antrean pertanyaan terbaru
 
   var isEnabled = false;
   var ws = null;
@@ -135,7 +135,6 @@
     if (badge) badge.style.display = 'none';
   }
 
-  // Kendali Penuh Host: jeda antrean chat saat sales pakai Voice Control atau geser manual
   function setupHostOverrideListeners() {
     document.addEventListener('click', function (e) {
       if (e.target && e.target.closest && e.target.closest('#voice-btn-float')) {
@@ -163,32 +162,33 @@
     style.textContent = [
       '#tiktok-toggle-btn {',
       '  position: fixed;',
-      '  bottom: 72px;',
-      '  right: 16px;',
+      '  bottom: 10px;',
+      '  right: 10px;',
       '  z-index: 9998;',
       '  display: inline-flex;',
       '  align-items: center;',
-      '  gap: 6px;',
-      '  padding: 8px 13px;',
-      '  border-radius: 14px;',
+      '  gap: 5px;',
+      '  padding: 6px 10px;',
+      '  border-radius: 10px;',
       '  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;',
-      '  font-size: 11.5px;',
+      '  font-size: 10.5px;',
       '  font-weight: 700;',
       '  letter-spacing: 0.2px;',
       '  cursor: pointer;',
       '  transition: all 0.22s ease;',
-      '  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);',
+      '  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);',
       '  background: #FFFFFF;',
       '  color: #E60012;',
-      '  border: 1.5px solid rgba(230, 0, 18, 0.25);',
+      '  border: 1.5px solid rgba(230, 0, 18, 0.28);',
       '}',
-      '#tiktok-toggle-btn:active { transform: scale(0.96); }',
+      '#tiktok-toggle-btn:active { transform: scale(0.95); }',
       '@media (orientation: landscape) {',
       '  #tiktok-toggle-btn {',
-      '    bottom: 68px;',
-      '    right: 22px;',
-      '    padding: 7px 12px;',
-      '    border-radius: 12px;',
+      '    bottom: 6px;',
+      '    right: 6px;',
+      '    padding: 5px 9px;',
+      '    font-size: 10px;',
+      '    border-radius: 9px;',
       '  }',
       '}',
       '#tiktok-toggle-btn.state-connecting {',
@@ -200,11 +200,11 @@
       '  background: #E60012;',
       '  color: #FFFFFF;',
       '  border-color: #FFFFFF;',
-      '  box-shadow: 0 4px 16px rgba(230, 0, 18, 0.4);',
+      '  box-shadow: 0 3px 12px rgba(230, 0, 18, 0.45);',
       '}',
       '#tiktok-toggle-btn .status-led {',
-      '  width: 7px;',
-      '  height: 7px;',
+      '  width: 6px;',
+      '  height: 6px;',
       '  border-radius: 50%;',
       '  background: #D1D5DB;',
       '  display: inline-block;',
@@ -237,7 +237,6 @@
   function processNextInQueue() {
     if (!isEnabled || isProcessing || chatQueue.length === 0) return;
 
-    // Cek apakah host sedang aktif berbicara lewat mic atau masih dalam masa jeda kendali manual
     var micBtn = document.getElementById('voice-btn-float');
     var now = Date.now();
     if ((micBtn && micBtn.classList.contains('listening')) || now < holdUntil) {
