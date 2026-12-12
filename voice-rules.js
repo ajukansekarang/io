@@ -1,5 +1,5 @@
 /* =========================================================
-   voice-rules.js — Otak Kepintaran (Terintegrasi Kamus)
+   voice-rules.js — Otak Kepintaran
    ========================================================= */
 window.VOICE_RULES = (function () {
   'use strict';
@@ -23,7 +23,7 @@ window.VOICE_RULES = (function () {
     { keys: ['beat street', 'beat setrit', 'beat strit'], name: 'New BeAT Street' },
     { keys: ['beat cbs', 'beat'], name: 'New BeAT CBS' },
 
-    // ADV
+    // ADV (Ditambahkan variasi kata "adv" murni)
     { keys: ['adv roadsync', 'adv road', 'adv rs'], name: 'ADV 160 ABS ROADSYNC' },
     { keys: ['adv abs'], name: 'ADV 160 ABS' },
     { keys: ['adv cbs', 'adv'], name: 'ADV 160 CBS' },
@@ -89,7 +89,6 @@ window.VOICE_RULES = (function () {
     if (window.VOICE_DICTIONARY) {
       for (var typo in window.VOICE_DICTIONARY) {
         var correctWord = window.VOICE_DICTIONARY[typo];
-        // Gunakan regex \b agar hanya mengganti kata utuh
         var regexTypo = new RegExp('\\b' + typo + '\\b', 'g');
         res = res.replace(regexTypo, correctWord);
       }
