@@ -2,10 +2,13 @@
   'use strict';
 
   var WS_URL = 'ws://127.0.0.1:8080';
-  var DISPLAY_DURATION_MS = 6000;
-  var DUPLICATE_COOLDOWN_MS = 20000;
+  var DISPLAY_DURATION_MS = 6000;   // Tahan layar 6 detik per pertanyaan
+  var DUPLICATE_COOLDOWN_MS = 20000; // Tolak komen kembar dalam 20 detik
   var MAX_QUEUE = 4;
 
+  var isEnabled = false;
+  var ws = null;
+  var reconnectTimer = null;
   var chatQueue = [];
   var isProcessing = false;
   var recentHistory = {};
@@ -33,19 +36,27 @@
     return false;
   }
 
-  function setStatusDot(connected) {
-    var dot = document.getElementById('termux-status-dot');
-    if (!dot) {
-      dot = document.createElement('div');
-      dot.id = 'termux-status-dot';
-      dot.style.cssText = 'position:fixed; top:14px; right:14px; width:10px; height:10px; border-radius:50%; z-index:9999; transition:background 0.3s;';
-      document.body.appendChild(dot);
+  function updateButtonUI(state) {
+    var btn = document.getElementById('tiktok-toggle-btn');
+    if (!btn) return;
+
+    if (state === 'OFF') {
+      btn.style.background = '#222';
+      btn.style.borderColor = '#555';
+      btn.innerHTML = '💬 Auto Chat: OFF';
+    } else if (state === 'CONNECTING') {
+      btn.style.background = '#B87A00';
+      btn.style.borderColor = '#FFC107';
+      btn.innerHTML = '⏳ Menghubungkan...';
+    } else if (state === 'ON') {
+      btn.style.background = '#0E6B38';
+      btn.style.borderColor = '#31D977';
+      btn.innerHTML = '🟢 Auto Chat: ON';
     }
-    dot.style.background = connected ? '#31D977' : '#E60012';
   }
 
   function processNextInQueue() {
-    if (isProcessing || chatQueue.length === 0) return;
+    if (!isEnabled || isProcessing || chatQueue.length === 0) return;
 
     var micBtn = document.getElementById('voice-btn-float');
     if (micBtn && micBtn.classList.contains('listening')) {
@@ -78,9 +89,17 @@
   }
 
   function connectWS() {
-    var ws = new WebSocket(WS_URL);
-    ws.onopen = function () { setStatusDot(true); };
+    if (!isEnabled) return;
+    updateButtonUI('CONNECTING');
+
+    ws = new WebSocket(WS_URL);
+
+    ws.onopen = function () {
+      updateButtonUI('ON');
+    };
+
     ws.onmessage = function (event) {
+      if (!isEnabled) return;
       try {
         var data = JSON.parse(event.data);
         if (!data.comment) return;
@@ -92,12 +111,51 @@
         processNextInQueue();
       } catch (e) {}
     };
+
     ws.onclose = function () {
-      setStatusDot(false);
-      setTimeout(connectWS, 3000);
+      if (isEnabled) {
+        updateButtonUI('CONNECTING');
+        reconnectTimer = setTimeout(connectWS, 3000);
+      } else {
+        updateButtonUI('OFF');
+      }
     };
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', connectWS);
-  else connectWS();
+  function disconnectWS() {
+    isEnabled = false;
+    clearTimeout(reconnectTimer);
+    chatQueue = [];
+    if (ws) {
+      ws.close();
+      ws = null;
+    }
+    var badge = document.getElementById('tiktok-asker-badge');
+    if (badge) badge.style.display = 'none';
+    updateButtonUI('OFF');
+  }
+
+  function createToggleButton() {
+    if (document.getElementById('tiktok-toggle-btn')) return;
+
+    var btn = document.createElement('button');
+    btn.id = 'tiktok-toggle-btn';
+    btn.type = 'button';
+    btn.style.cssText = 'position:fixed; bottom:76px; right:16px; padding:10px 14px; border-radius:24px; border:1.5px solid #555; background:#222; color:#fff; font-size:12px; font-weight:700; z-index:9998; box-shadow:0 4px 12px rgba(0,0,0,0.4); cursor:pointer;';
+    btn.innerHTML = '💬 Auto Chat: OFF';
+
+    btn.addEventListener('click', function () {
+      if (!isEnabled) {
+        isEnabled = true;
+        connectWS();
+      } else {
+        disconnectWS();
+      }
+    });
+
+    document.body.appendChild(btn);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', createToggleButton);
+  else createToggleButton();
 })();
