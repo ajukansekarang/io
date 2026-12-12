@@ -224,3 +224,66 @@ class HondaVoiceControl {
     window.speechSynthesis.speak(utterance);
   }
 }
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voice Control Kredit Motor Honda</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 560px; margin: 32px auto; padding: 0 16px; }
+    button { padding: 14px 22px; font-size: 16px; background: #e60012; color: #fff; border: none; border-radius: 8px; cursor: pointer; width: 100%; }
+    button.listening { background: #111; }
+    .card { margin-top: 18px; padding: 16px; border: 1px solid #ddd; border-radius: 8px; background: #fafafa; }
+    .muted { color: #666; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <h2>Simulasi Kredit Motor Honda</h2>
+  <p class="muted">Contoh: <i>"Beat Deluxe Smartkey DP 2 juta tenor 35 bulan"</i></p>
+
+  <button id="btnMic">🎤 Mulai Bicara</button>
+  <p id="statusText" class="muted">Siap mendengarkan...</p>
+  <div id="resultBox" class="card" style="display:none;"></div>
+
+  <script src="data.js"></script>
+  <script src="voice-control.js"></script>
+  <script>
+    const btnMic = document.getElementById('btnMic');
+    const statusText = document.getElementById('statusText');
+    const resultBox = document.getElementById('resultBox');
+    const fmt = (n) => 'Rp ' + new Intl.NumberFormat('id-ID').format(n);
+
+    // Ganti `dataMotor` jika nama variabel array di dalam data.js berbeda
+    const voice = new HondaVoiceControl(dataMotor, {
+      speakResponse: true,
+      onStatusChange: ({ listening, message }) => {
+        statusText.textContent = message;
+        btnMic.classList.toggle('listening', listening);
+        btnMic.textContent = listening ? '🛑 Mendengarkan...' : '🎤 Mulai Bicara';
+      },
+      onResult: (res) => {
+        resultBox.style.display = 'block';
+        if (!res.success) {
+          resultBox.innerHTML = `<p>${res.message}</p>`;
+          return;
+        }
+        const s = res.simulasi;
+        const listTenor = s ? Object.entries(s.semuaTenor)
+          .map(([b, c]) => `<li>${b} bln: <b>${fmt(c)}</b></li>`).join('') : '';
+
+        resultBox.innerHTML = `
+          <div class="muted">Ucapan: "${res.transcript}"</div>
+          <h3>${res.motor.tipe}</h3>
+          <p><strong>Harga OTR:</strong> ${fmt(res.motor.harga)}</p>
+          ${s ? `<p><strong>DP:</strong> ${fmt(s.dp)} | <strong>Cicilan (${s.tenorBulan} bln):</strong> ${fmt(s.angsuran)}</p><ul>${listTenor}</ul>` : ''}
+        `;
+      }
+    });
+
+    btnMic.addEventListener('click', () => voice.start());
+  </script>
+
+</body>
+</html>
