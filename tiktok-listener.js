@@ -2,8 +2,9 @@
   'use strict';
 
   var WS_URL = 'ws://127.0.0.1:8080';
-  var DISPLAY_DURATION_MS = 7000;     // Durasi ideal tampil 7 detik per pertanyaan penonton
-  var VOICE_OVERRIDE_HOLD_MS = 10000; // Kunci layar 10 detik setelah sales selesai pakai Voice Control
+  var DISPLAY_DURATION_MS = 7000;     // Jeda antar pertanyaan 7 detik
+  var NOTIF_DURATION_MS = 2800;       // Notif chat ala iOS muncul singkat 2.8 detik lalu naik
+  var VOICE_OVERRIDE_HOLD_MS = 10000; // Kunci layar 10 detik setelah sales pakai Voice Control
   var MANUAL_TOUCH_HOLD_MS = 8000;    // Kunci layar 8 detik jika sales geser slider/tenor manual
   var DUPLICATE_COOLDOWN_MS = 25000;  // Tolak pertanyaan kembar selama 25 detik
   var USER_COOLDOWN_MS = 10000;       // Jeda minimal antar komentar dari user yang sama
@@ -13,6 +14,7 @@
   var ws = null;
   var reconnectTimer = null;
   var queueTimer = null;
+  var notifHideTimer = null;
   var chatQueue = [];
   var isProcessing = false;
   var holdUntil = 0;
@@ -131,8 +133,13 @@
   }
 
   function hideAskerBadge() {
+    clearTimeout(notifHideTimer);
     var badge = document.getElementById('tiktok-asker-badge');
-    if (badge) badge.style.display = 'none';
+    if (badge) {
+      badge.classList.remove('ios-notif-show');
+    }
+    var toast = document.getElementById('voice-toast');
+    if (toast) toast.classList.remove('has-chat-notif');
   }
 
   function setupHostOverrideListeners() {
@@ -146,7 +153,7 @@
     }, true);
 
     document.addEventListener('input', function (e) {
-      if (e.target && e.target.type === 'range') {
+      if (e.isTrusted && e.target && e.target.type === 'range') {
         clearTimeout(queueTimer);
         isProcessing = false;
         hideAskerBadge();
@@ -213,6 +220,85 @@
       '#tiktok-toggle-btn.state-on .status-led {',
       '  background: #31D977;',
       '  box-shadow: 0 0 6px #31D977;',
+      '}',
+
+      /* Gelembung Notifikasi Gaya iOS Banner di Tengah Atas */
+      '#tiktok-asker-badge {',
+      '  position: fixed;',
+      '  top: 12px;',
+      '  left: 50%;',
+      '  z-index: 10001;',
+      '  display: flex;',
+      '  align-items: center;',
+      '  gap: 10px;',
+      '  background: rgba(255, 255, 255, 0.86);',
+      '  color: #111827;',
+      '  padding: 8px 14px 8px 10px;',
+      '  border-radius: 20px;',
+      '  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;',
+      '  border: 1px solid rgba(255, 255, 255, 0.95);',
+      '  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);',
+      '  backdrop-filter: blur(20px) saturate(180%);',
+      '  -webkit-backdrop-filter: blur(20px) saturate(180%);',
+      '  width: max-content;',
+      '  min-width: 240px;',
+      '  max-width: 340px;',
+      '  opacity: 0;',
+      '  transform: translate(-50%, -130%) scale(0.92);',
+      '  pointer-events: none;',
+      '  transition: opacity 0.25s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);',
+      '}',
+      '#tiktok-asker-badge.ios-notif-show {',
+      '  opacity: 1;',
+      '  transform: translate(-50%, 0) scale(1);',
+      '}',
+      '#tiktok-asker-badge .ios-app-icon {',
+      '  width: 32px;',
+      '  height: 32px;',
+      '  border-radius: 9px;',
+      '  background: linear-gradient(135deg, #FF2A54, #E60012);',
+      '  color: #FFFFFF;',
+      '  display: flex;',
+      '  align-items: center;',
+      '  justify-content: center;',
+      '  flex-shrink: 0;',
+      '  box-shadow: 0 2px 8px rgba(230, 0, 18, 0.3);',
+      '}',
+      '#tiktok-asker-badge .ios-content {',
+      '  display: flex;',
+      '  flex-direction: column;',
+      '  min-width: 0;',
+      '  flex: 1;',
+      '  text-align: left;',
+      '}',
+      '#tiktok-asker-badge .ios-header {',
+      '  display: flex;',
+      '  align-items: center;',
+      '  justify-content: space-between;',
+      '  gap: 8px;',
+      '  margin-bottom: 1px;',
+      '}',
+      '#tiktok-asker-badge .ios-user {',
+      '  font-size: 11px;',
+      '  font-weight: 700;',
+      '  color: #111827;',
+      '  overflow: hidden;',
+      '  text-overflow: ellipsis;',
+      '  white-space: nowrap;',
+      '}',
+      '#tiktok-asker-badge .ios-time {',
+      '  font-size: 9.5px;',
+      '  font-weight: 600;',
+      '  color: #6B7280;',
+      '  flex-shrink: 0;',
+      '}',
+      '#tiktok-asker-badge .ios-msg {',
+      '  font-size: 11.5px;',
+      '  font-weight: 500;',
+      '  color: #374151;',
+      '  overflow: hidden;',
+      '  text-overflow: ellipsis;',
+      '  white-space: nowrap;',
       '}'
     ].join('\n');
     document.head.appendChild(style);
@@ -234,6 +320,42 @@
     }
   }
 
+  function showIOSChatNotif(user, comment) {
+    var badge = document.getElementById('tiktok-asker-badge');
+    if (!badge) {
+      badge = document.createElement('div');
+      badge.id = 'tiktok-asker-badge';
+      document.body.appendChild(badge);
+    }
+
+    badge.innerHTML =
+      '<div class="ios-app-icon">' +
+      '  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>' +
+      '</div>' +
+      '<div class="ios-content">' +
+      '  <div class="ios-header">' +
+      '    <span class="ios-user">@' + user + '</span>' +
+      '    <span class="ios-time">Live</span>' +
+      '  </div>' +
+      '  <div class="ios-msg">' + comment + '</div>' +
+      '</div>';
+
+    badge.classList.remove('ios-notif-show');
+    void badge.offsetWidth;
+    badge.classList.add('ios-notif-show');
+
+    var toast = document.getElementById('voice-toast');
+    if (toast && toast.classList.contains('show')) {
+      toast.classList.add('has-chat-notif');
+    }
+
+    clearTimeout(notifHideTimer);
+    notifHideTimer = setTimeout(function () {
+      badge.classList.remove('ios-notif-show');
+      if (toast) toast.classList.remove('has-chat-notif');
+    }, NOTIF_DURATION_MS);
+  }
+
   function processNextInQueue() {
     if (!isEnabled || isProcessing || chatQueue.length === 0) return;
 
@@ -248,15 +370,7 @@
     isProcessing = true;
     var item = chatQueue.shift();
 
-    var badge = document.getElementById('tiktok-asker-badge');
-    if (!badge) {
-      badge = document.createElement('div');
-      badge.id = 'tiktok-asker-badge';
-      badge.style.cssText = 'position:fixed; top:14px; left:50%; transform:translateX(-50%); background:#FFFFFF; color:#111827; padding:8px 16px; border-radius:14px; font-size:12px; font-weight:700; z-index:9999; border:1.5px solid #E60012; box-shadow:0 6px 20px rgba(0,0,0,0.16); max-width:85%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;';
-      document.body.appendChild(badge);
-    }
-    badge.innerHTML = '💬 <span style="color:#E60012;">@' + item.user + '</span>: ' + item.rawComment;
-    badge.style.display = 'block';
+    showIOSChatNotif(item.user, item.rawComment);
 
     if (typeof window.runHondaVoiceCommand === 'function') {
       window.runHondaVoiceCommand(item.command);
@@ -265,7 +379,6 @@
     clearTimeout(queueTimer);
     queueTimer = setTimeout(function () {
       isProcessing = false;
-      if (chatQueue.length === 0) hideAskerBadge();
       processNextInQueue();
     }, DISPLAY_DURATION_MS);
   }
