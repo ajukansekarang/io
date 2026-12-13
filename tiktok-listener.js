@@ -2,8 +2,9 @@
   'use strict';
 
   var WS_URL = 'ws://127.0.0.1:8080';
-  var DISPLAY_DURATION_MS = 7000;     // Jeda antar pertanyaan 7 detik
-  var NOTIF_DURATION_MS = 2800;       // Notif chat ala iOS muncul singkat 2.8 detik lalu naik
+  var COMMAND_DELAY_MS = 1200;        // Jeda 1.2 detik: notif iOS muncul dulu, baru kalkulator berubah
+  var NOTIF_DURATION_MS = 3500;       // Notif chat iOS bertahan 3.5 detik lalu naik halus
+  var DISPLAY_DURATION_MS = 8000;     // Total durasi per siklus pertanyaan sebelum lanjut antrean
   var VOICE_OVERRIDE_HOLD_MS = 10000; // Kunci layar 10 detik setelah sales pakai Voice Control
   var MANUAL_TOUCH_HOLD_MS = 8000;    // Kunci layar 8 detik jika sales geser slider/tenor manual
   var DUPLICATE_COOLDOWN_MS = 25000;  // Tolak pertanyaan kembar selama 25 detik
@@ -14,6 +15,7 @@
   var ws = null;
   var reconnectTimer = null;
   var queueTimer = null;
+  var commandDelayTimer = null;
   var notifHideTimer = null;
   var chatQueue = [];
   var isProcessing = false;
@@ -134,6 +136,7 @@
 
   function hideAskerBadge() {
     clearTimeout(notifHideTimer);
+    clearTimeout(commandDelayTimer);
     var badge = document.getElementById('tiktok-asker-badge');
     if (badge) {
       badge.classList.remove('ios-notif-show');
@@ -222,7 +225,7 @@
       '  box-shadow: 0 0 6px #31D977;',
       '}',
 
-      /* Gelembung Notifikasi Gaya iOS Banner di Tengah Atas */
+      /* Notifikasi Gaya iOS Banner dengan Animasi Pegas (Spring Scale & Slide) */
       '#tiktok-asker-badge {',
       '  position: fixed;',
       '  top: 12px;',
@@ -237,16 +240,16 @@
       '  border-radius: 20px;',
       '  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;',
       '  border: 1px solid rgba(255, 255, 255, 0.95);',
-      '  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);',
+      '  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);',
       '  backdrop-filter: blur(20px) saturate(180%);',
       '  -webkit-backdrop-filter: blur(20px) saturate(180%);',
       '  width: max-content;',
       '  min-width: 240px;',
       '  max-width: 340px;',
       '  opacity: 0;',
-      '  transform: translate(-50%, -130%) scale(0.92);',
+      '  transform: translate(-50%, -140%) scale(0.88);',
       '  pointer-events: none;',
-      '  transition: opacity 0.25s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);',
+      '  transition: opacity 0.25s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);',
       '}',
       '#tiktok-asker-badge.ios-notif-show {',
       '  opacity: 1;',
@@ -370,12 +373,19 @@
     isProcessing = true;
     var item = chatQueue.shift();
 
+    // Tahap 1 (0.0s): Munculkan notif iOS terlebih dahulu agar penonton terbaca pertanyaannya
     showIOSChatNotif(item.user, item.rawComment);
 
-    if (typeof window.runHondaVoiceCommand === 'function') {
-      window.runHondaVoiceCommand(item.command);
-    }
+    // Tahap 2 (1.2s): Setelah notif iOS terbaca, barulah kalkulator motor & cicilan bergerak
+    clearTimeout(commandDelayTimer);
+    commandDelayTimer = setTimeout(function () {
+      if (!isEnabled || Date.now() < holdUntil) return;
+      if (typeof window.runHondaVoiceCommand === 'function') {
+        window.runHondaVoiceCommand(item.command);
+      }
+    }, COMMAND_DELAY_MS);
 
+    // Tahap 3 (8.0s): Lanjut ke antrean komentar berikutnya
     clearTimeout(queueTimer);
     queueTimer = setTimeout(function () {
       isProcessing = false;
@@ -427,6 +437,7 @@
     isEnabled = false;
     clearTimeout(reconnectTimer);
     clearTimeout(queueTimer);
+    clearTimeout(commandDelayTimer);
     isProcessing = false;
     chatQueue = [];
     if (ws) {
