@@ -1,347 +1,283 @@
 /* =========================================================
-   live-assist.js — Kartu Merah + Tombol Promo, Rincian & Suara (1/2)
+   live-assist.js — VERSI FINAL UTUH (BAGIAN 1 OF 2)
+   (Dukungan Mode Cash/OTR + Modal Rincian + Wadah Tombol Bawah)
    ========================================================= */
 (function () {
   'use strict';
 
-  var SALES_NAME = 'Dion';
-  var WA_NUMBER = '085155070692';
-  var DEALER_NAME = 'Dealer Honda Bandung';
-  var isRendering = false;
-
-  function injectStyle() {
-    if (document.getElementById('honda-live-assist-style')) return;
-    var style = document.createElement('style');
-    style.id = 'honda-live-assist-style';
-    style.textContent = [
-      '#honda-sales-inside-card {',
-      '  margin-top: 12px;',
-      '  padding-top: 10px;',
-      '  border-top: 1px solid rgba(255, 255, 255, 0.24);',
-      '  display: flex;',
-      '  align-items: center;',
-      '  justify-content: space-between;',
-      '  gap: 8px;',
-      '  flex-wrap: wrap;',
-      '  color: #FFFFFF;',
-      '}',
-      '#honda-sales-inside-card .hsc-left {',
-      '  display: flex;',
-      '  flex-direction: column;',
-      '  gap: 2px;',
-      '}',
-      '#honda-sales-inside-card .hsc-name {',
-      '  font-size: 13px;',
-      '  font-weight: 900;',
-      '  letter-spacing: 0.2px;',
-      '  color: #FFFFFF;',
-      '}',
-      '#honda-sales-inside-card .hsc-dealer {',
-      '  font-size: 11px;',
-      '  font-weight: 700;',
-      '  color: rgba(255, 255, 255, 0.88);',
-      '}',
-      '#honda-sales-inside-card .hsc-wa {',
-      '  font-size: 12.5px;',
-      '  font-weight: 900;',
-      '  letter-spacing: 0.3px;',
-      '  color: #FFFFFF;',
-      '  background: rgba(0, 0, 0, 0.22);',
-      '  padding: 5px 10px;',
-      '  border-radius: 999px;',
-      '  border: 1px solid rgba(255, 255, 255, 0.22);',
-      '  user-select: all;',
-      '}',
-      '#honda-quick-dock {',
-      '  position: fixed;',
-      '  right: 14px;',
-      '  bottom: 14px;',
-      '  z-index: 9996;',
-      '  display: flex;',
-      '  align-items: center;',
-      '  gap: 7px;',
-      '  padding: 6px 8px;',
-      '  border-radius: 999px;',
-      '  background: rgba(24, 24, 28, 0.82);',
-      '  backdrop-filter: blur(12px);',
-      '  -webkit-backdrop-filter: blur(12px);',
-      '  border: 1px solid rgba(255, 255, 255, 0.2);',
-      '  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.28);',
-      '}',
-      '#honda-quick-dock .hq-btn {',
-      '  border: 0;',
-      '  border-radius: 999px;',
-      '  padding: 6px 11px;',
-      '  font-size: 11.5px;',
-      '  font-weight: 800;',
-      '  line-height: 1.2;',
-      '  color: #FFFFFF;',
-      '  background: rgba(255, 255, 255, 0.12);',
-      '  cursor: pointer;',
-      '  white-space: nowrap;',
-      '}',
-      '#honda-quick-dock .hq-btn.is-promo {',
-      '  background: #E60012;',
-      '  color: #FFFFFF;',
-      '}',
-      '#honda-quick-dock .hq-btn.is-active {',
-      '  background: #1DA851;',
-      '  color: #FFFFFF;',
-      '}',
-      '#honda-rincian-modal {',
-      '  position: fixed;',
-      '  inset: 0;',
-      '  z-index: 10000;',
-      '  display: none;',
-      '  align-items: center;',
-      '  justify-content: center;',
-      '  padding: 16px;',
-      '  background: rgba(0, 0, 0, 0.55);',
-      '  backdrop-filter: blur(6px);',
-      '}',
-      '#honda-rincian-modal .hrm-card {',
-      '  width: min(380px, 92vw);',
-      '  max-height: 82vh;',
-      '  overflow: auto;',
-      '  border-radius: 18px;',
-      '  background: #1C1C20;',
-      '  color: #FFFFFF;',
-      '  border: 1px solid rgba(255, 255, 255, 0.18);',
-      '  padding: 16px;',
-      '  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);',
-      '}',
-      '#honda-rincian-modal .hrm-head {',
-      '  display: flex;',
-      '  align-items: center;',
-      '  justify-content: space-between;',
-      '  gap: 8px;',
-      '  margin-bottom: 10px;',
-      '  font-size: 14px;',
-      '  font-weight: 900;',
-      '}',
-      '#honda-rincian-modal .hrm-close {',
-      '  border: 0;',
-      '  border-radius: 999px;',
-      '  padding: 5px 10px;',
-      '  background: rgba(255, 255, 255, 0.14);',
-      '  color: #FFFFFF;',
-      '  font-size: 11px;',
-      '  font-weight: 800;',
-      '  cursor: pointer;',
-      '}',
-      '#honda-rincian-modal .hrm-body {',
-      '  font-size: 12.5px;',
-      '  line-height: 1.5;',
-      '  color: rgba(255, 255, 255, 0.92);',
-      '  white-space: pre-line;',
-      '}'
-    ].join('\n');
-    document.head.appendChild(style);
-  }
-  function hideOldWaOnly() {
-    var waEls = document.querySelectorAll(
-      'a[href*="wa.me"], a[href*="api.whatsapp.com"], [id*="waBtn"], [id*="wa-btn"], [class*="wa-btn"], [class*="waBtn"]'
-    );
-    waEls.forEach(function (el) {
-      if (el.id === 'honda-sales-inside-card' || el.closest('#honda-sales-inside-card')) return;
-      if (el.closest('#honda-quick-dock')) return;
-      if (el.style.display !== 'none') {
-        el.style.display = 'none';
-      }
+  function build() {
+    // 1. Bersihkan elemen lama agar tidak dobel (tanpa merusak tombol dari skrip lain jika sudah terpasang)
+    document.querySelectorAll('.live-info-card, .live-result-badges, .live-qr-container, .live-popup-modal, .live-dealer-text').forEach(function (el) {
+      el.remove();
     });
-  }
 
-  function triggerPromoAction() {
-    var promoTarget =
-      document.getElementById('promoToggle') ||
-      document.getElementById('btnPromo') ||
-      document.querySelector('[data-action="promo"], .promo-btn, .btn-promo');
+    var resultCard = document.querySelector('.result');
+    if (!resultCard) return false;
 
-    if (promoTarget && typeof promoTarget.click === 'function') {
-      promoTarget.click();
-      return;
+    // 2. Suntik CSS
+    if (!document.getElementById('live-force-style')) {
+      var style = document.createElement('style');
+      style.id = 'live-force-style';
+      style.textContent = [
+        '.cta-bar, #promo-badge { display: none !important; }',
+
+        '.live-result-badges { position: absolute; top: 20px; right: 20px; z-index: 10; pointer-events: none; }',
+        '.live-badge { background: #FFF; color: #E60012; font-size: 13px; font-weight: 900; padding: 6px 12px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); letter-spacing: 0.05em; text-transform: uppercase; }',
+        '[data-theme="dark"] .live-badge { background: #1C1C1E; color: #FF1F32; }',
+
+        '.live-per-day { font-size: 16px; font-weight: 800; color: #FFF !important; text-shadow: 0 2px 4px rgba(0,0,0,0.4); margin-top: 4px; display: block; margin-bottom: 12px; }',
+
+        '.live-info-card { margin-top: 16px; padding: 16px; background: rgba(255,255,255,0.95); border-radius: 16px; color: #1A1A1A; z-index: 5; position: relative; border: 1px solid rgba(0,0,0,0.1); text-align: center; }',
+        '[data-theme="dark"] .live-info-card { background: rgba(28,28,30,0.95); color: #FFF; border-color: #333; }',
+
+        '.live-included-title { font-size: 12px; font-weight: 800; color: #6B6B6B; margin-bottom: 8px; text-transform: uppercase; }',
+        '[data-theme="dark"] .live-included-title { color: #A0A0A0; }',
+
+        '.live-included-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 12px; }',
+        '.live-included-chip { font-size: 12px; font-weight: 700; background: #E5E5EA; color: #1A1A1A; padding: 4px 10px; border-radius: 6px; }',
+        '[data-theme="dark"] .live-included-chip { background: #2C2C2E; color: #FFF; }',
+
+        '.live-syarat { font-size: 12px; font-weight: 700; color: #E60012; background: rgba(230,0,18,0.1); padding: 6px; border-radius: 8px; margin-bottom: 12px; }',
+
+        '.live-divider { border-top: 1px dashed #CCC; margin: 12px 0; }',
+        '[data-theme="dark"] .live-divider { border-top-color: #444; }',
+
+        '.live-dealer-bottom { font-size: 14px; font-weight: 800; color: #1A1A1A; line-height: 1.35; }',
+        '[data-theme="dark"] .live-dealer-bottom { color: #FFF; }',
+        '.live-dealer-bottom .name { color: #E60012; }',
+        '.live-dealer-bottom .dealer-sub { display: block; font-size: 12px; font-weight: 700; opacity: 0.85; margin-top: 2px; }',
+
+        '.live-dealer-text { position: absolute; bottom: 80px; left: 0; right: 0; text-align: center; font-size: 14px; font-weight: 900; color: rgba(255,255,255,0.25); text-transform: uppercase; letter-spacing: 2px; pointer-events: none; }',
+
+        /* === WADAH TOMBOL DI BAGIAN BAWAH === */
+        '.live-bottom-actions {',
+        '  display: flex; gap: 8px; width: 100%; margin-top: 16px; padding-top: 12px;',
+        '  border-top: 1px dashed rgba(255,255,255,0.2); position: relative; z-index: 20;',
+        '}',
+        '.live-btn {',
+        '  flex: 1; background: #FFF; color: #E60012; border: 2px solid #E60012;',
+        '  border-radius: 12px; padding: 10px 4px; font-size: 12px; font-weight: 800;',
+        '  display: flex; align-items: center; justify-content: center; gap: 6px;',
+        '  cursor: pointer; transition: transform 0.2s;',
+        '}',
+        '.live-btn:active { transform: scale(0.95); }',
+        '[data-theme="dark"] .live-btn { background: #1C1C1E; color: #FF1F32; border-color: #FF1F32; }',
+
+        /* === MODAL POP-UP === */
+        '.live-popup-modal { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; padding: 20px; }',
+        '.live-popup-modal.show { opacity: 1; pointer-events: auto; }',
+        '.live-popup-content { background: #FFF; width: 100%; max-width: 400px; border-radius: 20px; padding: 24px; color: #1A1A1A; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.3); border: 2px solid #E60012; max-height: 90vh; overflow-y: auto; }',
+        '[data-theme="dark"] .live-popup-content { background: #1C1C1E; color: #FFF; border-color: #333; }',
+        '.popup-close { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 50%; background: #F0F0F0; border: none; font-size: 18px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #666; z-index: 10; }',
+        '[data-theme="dark"] .popup-close { background: #333; color: #FFF; }',
+        '.popup-grid { display: flex; flex-direction: column; gap: 16px; }',
+        '.popup-brand { font-size: 14px; font-weight: 800; color: #E60012; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; text-align: center; }',
+        '.popup-motor { font-size: 20px; font-weight: 900; margin-bottom: 16px; line-height: 1.2; text-align: center; }',
+        '.popup-rows { display: flex; flex-direction: column; }',
+        '.popup-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed #DDD; }',
+        '[data-theme="dark"] .popup-row { border-bottom-color: #444; }',
+        '.popup-row span { font-size: 14px; font-weight: 600; color: #666; }',
+        '[data-theme="dark"] .popup-row span { color: #AAA; }',
+        '.popup-row strong { font-size: 16px; font-weight: 900; color: #1A1A1A; }',
+        '[data-theme="dark"] .popup-row strong { color: #FFF; }',
+        '.popup-cicilan { font-size: 32px; font-weight: 900; color: #E60012; text-align: center; margin: 12px 0; padding: 16px; background: #FFF0F0; border-radius: 12px; }',
+        '[data-theme="dark"] .popup-cicilan { background: rgba(230,0,18,0.1); color: #FF1F32; }',
+        '.popup-syarat-box { text-align: left; margin-top: 8px; background: #F5F5F7; padding: 12px; border-radius: 12px; }',
+        '[data-theme="dark"] .popup-syarat-box { background: #2C2C2E; }',
+        '.popup-syarat-title { font-size: 12px; font-weight: 800; color: #E60012; margin-bottom: 6px; }',
+        '.popup-syarat-list { font-size: 13px; font-weight: 700; line-height: 1.6; color: #1A1A1A; }',
+        '[data-theme="dark"] .popup-syarat-list { color: #FFF; }',
+        '.popup-wa { margin-top: 12px; font-size: 15px; font-weight: 900; color: #1DA851; background: rgba(29,168,81,0.1); padding: 12px; border-radius: 12px; text-align: center; }',
+        '.popup-wa span { display: block; font-size: 11px; font-weight: 700; color: #1DA851; margin-bottom: 4px; text-transform: uppercase; }',
+
+        /* === LANDSCAPE === */
+        '@media (orientation: landscape) {',
+        '  .result { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; padding: 24px 24px 16px 24px !important; }',
+        '  .result > .result-label, .result > .result-value, .result > .live-per-day { text-align: center; width: 100%; }',
+        '  .result > .result-meta { justify-content: center; gap: 32px; width: 100%; margin-bottom: 8px; }',
+        '  .live-badge { font-size: 10px; padding: 4px 8px; top: 16px; right: 16px; }',
+        '  .live-per-day { font-size: 14px; margin-bottom: 8px; }',
+        '  .live-info-card { width: 100%; max-width: 600px; margin-top: 0 !important; padding: 8px 12px !important; display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important; flex-wrap: wrap !important; border-radius: 12px !important; margin-bottom: 10px !important; }',
+        '  .live-included-title { display: none !important; }',
+        '  .live-included-list { display: flex !important; gap: 4px !important; margin-bottom: 0 !important; justify-content: flex-start !important; flex: 1; }',
+        '  .live-included-chip { font-size: 9px !important; padding: 2px 6px !important; }',
+        '  .live-syarat { font-size: 9px !important; padding: 2px 6px !important; margin-bottom: 0 !important; margin-right: 8px; }',
+        '  .live-divider { display: none !important; }',
+        '  .live-dealer-bottom { font-size: 10px !important; margin-left: auto; text-align: right; }',
+        '  .live-dealer-bottom .dealer-sub { display: inline; font-size: 10px; margin-left: 4px; }',
+        '  .live-dealer-text { display: none; }',
+        '  .live-bottom-actions { margin-top: 0 !important; padding-top: 0 !important; border-top: none !important; max-width: 600px; }',
+        '  .live-btn { padding: 8px !important; font-size: 11px !important; }',
+        '  .live-popup-content { max-width: 90vw; width: 800px; padding: 20px 24px; max-height: 95vh; overflow: hidden; }',
+        '  .popup-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: center; }',
+        '  .popup-left, .popup-right { display: flex; flex-direction: column; justify-content: center; }',
+        '  .popup-motor { font-size: 24px; margin-bottom: 8px; text-align: left; }',
+        '  .popup-brand { text-align: left; }',
+        '  .popup-cicilan { font-size: 36px; padding: 12px; margin: 8px 0; }',
+        '  .popup-row { padding: 6px 0; }',
+        '  .popup-syarat-box { margin-top: 0; padding: 10px; }',
+        '  .popup-wa { margin-top: 10px; padding: 10px; }',
+        '}'
+      ].join('\n');
+      document.head.appendChild(style);
+    }
+    /* === SAMBUNGAN BAGIAN 2 OF 2 === */
+    // 3. Badge "Kuota Terbatas"
+    var badges = document.createElement('div');
+    badges.className = 'live-result-badges';
+    badges.innerHTML = '<div class="live-badge">🔥 Kuota Terbatas</div>';
+    resultCard.prepend(badges);
+
+    // 4. Kartu Info Kelengkapan, Syarat, Dion, WA & Dealer Honda Bandung
+    var card = document.createElement('div');
+    card.className = 'live-info-card';
+    card.innerHTML = [
+      '<div class="live-included-title">Termasuk Unit:</div>',
+      '<div class="live-included-list">',
+      '  <span class="live-included-chip">✓ Unit</span>',
+      '  <span class="live-included-chip">✓ Helm</span>',
+      '  <span class="live-included-chip">✓ Jas Hujan</span>',
+      '  <span class="live-included-chip">✓ Toolkit</span>',
+      '  <span class="live-included-chip">✓ Cairan Ban</span>',
+      '  <span class="live-included-chip">✓ Cover Plat</span>',
+      '</div>',
+      '<div class="live-syarat">Syarat: Foto KTP &amp; KK</div>',
+      '<div class="live-divider"></div>',
+      '<div class="live-dealer-bottom">',
+      '  <span class="name">Dion</span> · 0851-5507-0692',
+      '  <span class="dealer-sub">Dealer Honda Bandung</span>',
+      '</div>'
+    ].join('\n');
+    var meta = resultCard.querySelector('.result-meta');
+    if (meta) meta.after(card); else resultCard.appendChild(card);
+
+    // 5. Teks Per Hari / Info Tunai
+    var resultVal = document.getElementById('resultValue');
+    if (resultVal && !document.querySelector('.live-per-day')) {
+      var perDay = document.createElement('div');
+      perDay.className = 'live-per-day';
+      perDay.id = 'live-per-day';
+      resultVal.after(perDay);
     }
 
-    if (typeof window.togglePromoMode === 'function') {
-      window.togglePromoMode();
-      return;
+    // 6. Teks Watermark Dealer
+    if (!document.querySelector('.live-dealer-text')) {
+      var dealerText = document.createElement('div');
+      dealerText.className = 'live-dealer-text';
+      dealerText.textContent = 'Dealer Honda Bandung';
+      resultCard.appendChild(dealerText);
     }
 
-    if (typeof window.showHondaLiveEvent === 'function') {
-      window.showHondaLiveEvent({
-        type: 'live_event',
-        event: 'join',
-        label: 'Info Promo Honda Bandung Aktif'
-      });
+    // 7. WADAH TOMBOL BAWAH (Rincian + tempat skrip Promo & Suara)
+    var actionsRow = resultCard.querySelector('.live-bottom-actions');
+    if (!actionsRow) {
+      actionsRow = document.createElement('div');
+      actionsRow.className = 'live-bottom-actions';
+      resultCard.appendChild(actionsRow);
     }
-  }
 
-  function ensureRincianModal() {
-    var modal = document.getElementById('honda-rincian-modal');
-    if (modal) return modal;
+    if (!actionsRow.querySelector('[data-live-rincian="1"]')) {
+      var popupBtn = document.createElement('div');
+      popupBtn.className = 'live-btn';
+      popupBtn.setAttribute('data-live-rincian', '1');
+      popupBtn.innerHTML = '📋 Rincian';
+      popupBtn.onclick = openPopup;
+      actionsRow.prepend(popupBtn);
+    }
 
-    modal = document.createElement('div');
-    modal.id = 'honda-rincian-modal';
-    modal.innerHTML =
-      '<div class="hrm-card">' +
-        '<div class="hrm-head">' +
-          '<span>Rincian Simulasi</span>' +
-          '<button type="button" class="hrm-close" id="hondaRincianClose">Tutup</button>' +
-        '</div>' +
-        '<div class="hrm-body" id="hondaRincianBody"></div>' +
-      '</div>';
+    // 8. Modal Pop-up Rincian Kesimpulan
+    var modal = document.createElement('div');
+    modal.className = 'live-popup-modal';
+    modal.id = 'liveModal';
+    modal.innerHTML = [
+      '<div class="live-popup-content">',
+      '  <button class="popup-close" onclick="document.getElementById(\'liveModal\').classList.remove(\'show\')">✕</button>',
+      '  <div class="popup-grid">',
+      '    <div class="popup-left">',
+      '      <div class="popup-brand">Dealer Honda Bandung</div>',
+      '      <div class="popup-motor" id="popup-motor">New BeAT CBS</div>',
+      '      <div class="popup-cicilan">',
+      '        <div id="popup-cicilan-title" style="font-size:12px;color:#666;margin-bottom:4px;font-weight:700;">CICILAN PER BULAN</div>',
+      '        <div id="popup-cicilan-val">Rp 0</div>',
+      '      </div>',
+      '      <div class="popup-rows">',
+      '        <div class="popup-row"><span>Harga OTR</span><strong id="popup-otr">Rp 0</strong></div>',
+      '        <div class="popup-row"><span>Uang Muka (DP)</span><strong id="popup-dp">Rp 0</strong></div>',
+      '        <div class="popup-row"><span>Tenor</span><strong id="popup-tenor">0 bln</strong></div>',
+      '      </div>',
+      '    </div>',
+      '    <div class="popup-right">',
+      '      <div class="popup-syarat-box">',
+      '        <div class="popup-syarat-title">KELENGKAPAN:</div>',
+      '        <div class="popup-syarat-list" style="margin-bottom:8px;">Unit, Helm, Jas Hujan, Toolkit, Cairan Ban, Cover Plat.</div>',
+      '        <div class="popup-syarat-title">SYARAT PENGAJUAN:</div>',
+      '        <div class="popup-syarat-list">Foto KTP &amp; Kartu Keluarga (KK)</div>',
+      '      </div>',
+      '      <div class="popup-wa">',
+      '        <span>Klik Link di Bio untuk Chat</span>',
+      '        Dion · 0851-5507-0692 · Dealer Honda Bandung',
+      '      </div>',
+      '    </div>',
+      '  </div>',
+      '</div>'
+    ].join('\n');
 
     modal.addEventListener('click', function (e) {
-      if (e.target === modal || e.target.id === 'hondaRincianClose') {
-        modal.style.display = 'none';
-      }
+      if (e.target === modal) modal.classList.remove('show');
     });
 
     document.body.appendChild(modal);
-    return modal;
+    return true;
   }
 
-  function buildSummaryText() {
-    var resultCard = document.querySelector('.result');
-    var cardText = resultCard ? resultCard.innerText.replace(/\n{2,}/g, '\n').trim() : '';
-    var lines = [];
-    if (cardText) lines.push(cardText);
-    lines.push('Sales: ' + SALES_NAME + ' (' + DEALER_NAME + ')');
-    lines.push('WA: ' + WA_NUMBER);
-    return lines.join('\n');
+  function openPopup() {
+    var motorEl = document.getElementById('motorName');
+    var otrEl = document.getElementById('motorPrice');
+    var dpElement = document.getElementById('resultDp');
+    var tenorEl = document.getElementById('resultTenor');
+    var resultTextEl = document.getElementById('resultValue');
+    var modalEl = document.getElementById('liveModal');
+    if (!motorEl || !otrEl || !dpElement || !tenorEl || !resultTextEl || !modalEl) return;
+
+    var motor = motorEl.textContent;
+    var otr = otrEl.textContent.replace('OTR ', '');
+    var dpText = dpElement.innerText || dpElement.textContent;
+    var matches = dpText.match(/Rp\s*[\d.]+/g);
+    var dp = matches ? matches[matches.length - 1] : dpText;
+    var tenor = tenorEl.textContent;
+    var resultText = resultTextEl.textContent;
+    var isCash = resultText.indexOf('CASH') !== -1;
+    var cicilan = resultText.replace('/bln', '').replace(' CASH', '');
+
+    document.getElementById('popup-motor').textContent = motor;
+    document.getElementById('popup-otr').textContent = otr;
+    document.getElementById('popup-dp').textContent = isCash ? 'TUNAI / CASH' : dp;
+    document.getElementById('popup-tenor').textContent = isCash ? '-' : tenor;
+
+    var titleEl = document.getElementById('popup-cicilan-title');
+    if (titleEl) titleEl.textContent = isCash ? 'HARGA PEMBELIAN CASH (OTR)' : 'CICILAN PER BULAN';
+    document.getElementById('popup-cicilan-val').textContent = cicilan;
+
+    modalEl.classList.add('show');
   }
 
-  function triggerRincianAction() {
-    var rincianBtn =
-      document.getElementById('rincianBtn') ||
-      document.getElementById('btnRincian') ||
-      document.querySelector('[data-action="rincian"], .rincian-btn, .btn-rincian');
-
-    if (rincianBtn && typeof rincianBtn.click === 'function') {
-      rincianBtn.click();
-      return;
-    }
-
-    if (typeof window.openRincianModal === 'function') {
-      window.openRincianModal();
-      return;
-    }
-
-    var modal = ensureRincianModal();
-    var body = document.getElementById('honda-rincian-body') || document.getElementById('hondaRincianBody');
-    if (body) {
-      body.textContent = buildSummaryText();
-    }
-    modal.style.display = 'flex';
-  }
-
-  function triggerSuaraAction(btnSuara) {
-    var voiceBtn =
-      document.getElementById('voiceBtn') ||
-      document.getElementById('btnVoice') ||
-      document.getElementById('micBtn') ||
-      document.querySelector('[data-action="voice"], .voice-btn, .btn-voice');
-
-    if (voiceBtn && typeof voiceBtn.click === 'function') {
-      voiceBtn.click();
-    } else if (typeof window.toggleVoiceControl === 'function') {
-      window.toggleVoiceControl();
-    }
-
-    var text = buildSummaryText();
-    if ('speechSynthesis' in window && text) {
-      try {
-        window.speechSynthesis.cancel();
-        var utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'id-ID';
-        window.speechSynthesis.speak(utter);
-      } catch (e) {}
-    }
-
-    if (btnSuara) {
-      btnSuara.classList.toggle('is-active');
-      setTimeout(function () {
-        btnSuara.classList.remove('is-active');
-      }, 2200);
-    }
-  }
-
-  function ensureQuickDock() {
-    if (document.getElementById('honda-quick-dock')) return;
-
-    var dock = document.createElement('div');
-    dock.id = 'honda-quick-dock';
-
-    var btnPromo = document.createElement('button');
-    btnPromo.type = 'button';
-    btnPromo.className = 'hq-btn is-promo';
-    btnPromo.textContent = 'Promo';
-    btnPromo.addEventListener('click', triggerPromoAction);
-
-    var btnRincian = document.createElement('button');
-    btnRincian.type = 'button';
-    btnRincian.className = 'hq-btn';
-    btnRincian.textContent = 'Rincian';
-    btnRincian.addEventListener('click', triggerRincianAction);
-
-    var btnSuara = document.createElement('button');
-    btnSuara.type = 'button';
-    btnSuara.className = 'hq-btn';
-    btnSuara.textContent = 'Suara';
-    btnSuara.addEventListener('click', function () {
-      triggerSuaraAction(btnSuara);
+  if (!build()) {
+    var obs = new MutationObserver(function () {
+      if (build()) obs.disconnect();
     });
-
-    dock.appendChild(btnPromo);
-    dock.appendChild(btnRincian);
-    dock.appendChild(btnSuara);
-    document.body.appendChild(dock);
+    obs.observe(document.body, { childList: true, subtree: true });
   }
 
-  function renderInsideResult() {
-    if (isRendering) return;
-    var resultCard = document.querySelector('.result');
-
-    isRendering = true;
-    try {
-      injectStyle();
-      ensureQuickDock();
-      hideOldWaOnly();
-
-      if (resultCard) {
-        var box = document.getElementById('honda-sales-inside-card');
-        if (!box) {
-          box = document.createElement('div');
-          box.id = 'honda-sales-inside-card';
-          box.innerHTML =
-            '<div class="hsc-left">' +
-              '<div class="hsc-name">' + SALES_NAME + '</div>' +
-              '<div class="hsc-dealer">' + DEALER_NAME + '</div>' +
-            '</div>' +
-            '<div class="hsc-wa">WA ' + WA_NUMBER + '</div>';
-        }
-
-        if (box.parentElement !== resultCard) {
-          resultCard.appendChild(box);
-        }
+  setInterval(function () {
+    var resultVal = document.getElementById('resultValue');
+    var perDay = document.getElementById('live-per-day');
+    if (resultVal && perDay) {
+      if (resultVal.textContent.indexOf('CASH') !== -1) {
+        perDay.textContent = 'Pembelian Tunai (OTR Bandung)';
+        return;
       }
-    } finally {
-      isRendering = false;
+      var cicilan = parseInt(resultVal.textContent.replace(/[^0-9]/g, ''), 10);
+      if (cicilan) perDay.textContent = 'Setara Rp ' + Math.round(cicilan / 30).toLocaleString('id-ID') + ' / hari';
     }
-  }
-
-  function startAssist() {
-    renderInsideResult();
-    var target = document.body || document.documentElement;
-    if (!target) return;
-    new MutationObserver(function () {
-      renderInsideResult();
-    }).observe(target, { childList: true, subtree: true });
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', startAssist);
-  } else {
-    startAssist();
-  }
+  }, 500);
 })();
