@@ -1,5 +1,5 @@
 /* =========================================================
-   virtual-host.js — Asisten Sales Elegan & Layout Presisi (1/4)
+   virtual-host.js — Asisten Sales & Layout Ergonomis (1/4)
    ========================================================= */
 (function () {
   'use strict';
@@ -121,7 +121,7 @@
       '@keyframes vhSparkPop { 0% { transform: translateY(3px) scale(0.6); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-14px) scale(1.1); opacity: 0; } }',
       '@keyframes vhBubbleSlide { 0% { opacity: 0; transform: translateX(6px) scale(0.96); } 100% { opacity: 1; transform: translateX(0) scale(1); } }',
 
-      /* Posisi karakter & balon teks di jalur atas panel merah (tidak menutupi CICILAN PER BULAN) */
+      /* Posisi karakter & balon teks di jalur atas panel merah */
       '#honda-virtual-host {',
       '  position: fixed;',
       '  top: 16px;',
@@ -181,16 +181,14 @@
       '#honda-virtual-host.is-reacting .vh-bubble { background: rgba(110, 6, 16, 0.88); border-color: rgba(124, 242, 176, 0.55); }',
       '#honda-virtual-host.is-mad .vh-bubble { background: rgba(65, 5, 10, 0.94); border-color: rgba(255, 180, 90, 0.65); color: #FFE8D6; }',
 
-      /* Grid Utama: Kunci bagian atas & bawah panel kiri dan merah agar sejajar rata */
-      '.vh-ios-main-grid {',
-      '  align-items: stretch !important;',
-      '}',
+      /* Grid Utama & Kolom Kiri */
+      '.vh-ios-main-grid { align-items: stretch !important; }',
       '.vh-ios-left-col {',
       '  display: flex !important;',
       '  flex-direction: column !important;',
       '  justify-content: flex-start !important;',
-      '  gap: 8px !important;',
-      '  padding-bottom: 48px !important;',
+      '  gap: 7px !important;',
+      '  padding-bottom: 58px !important;',
       '}',
       '.vh-ios-card {',
       '  border-radius: 20px !important;',
@@ -202,64 +200,105 @@
       '  margin: 0 !important;',
       '}',
 
-      /* Kartu Motor Ergonomis: rapikan ruang kosong & cegah teks keluar */
+      /* Kartu Motor Ergonomis: ikon kiri, judul + OTR bertumpuk rapi di tengah, panah kanan */
       '.vh-ios-motor-card {',
       '  padding: 10px 14px !important;',
       '  display: flex !important;',
-      '  align-items: center !important;',
+      '  flex-direction: column !important;',
+      '  justify-content: center !important;',
       '}',
-      '.vh-ios-motor-inner {',
+      '.vh-ios-motor-reset {',
+      '  height: auto !important;',
+      '  min-height: 0 !important;',
+      '  padding: 0 !important;',
+      '  margin: 0 !important;',
       '  width: 100% !important;',
+      '  background: transparent !important;',
+      '  border: none !important;',
+      '  box-shadow: none !important;',
+      '}',
+      '.vh-ios-motor-row {',
       '  display: flex !important;',
+      '  flex-direction: row !important;',
       '  align-items: center !important;',
       '  justify-content: space-between !important;',
-      '  gap: 10px !important;',
-      '  margin: 0 !important;',
+      '  gap: 11px !important;',
+      '  width: 100% !important;',
+      '  height: auto !important;',
+      '  min-height: 0 !important;',
       '  padding: 0 !important;',
+      '  margin: 0 !important;',
       '  background: transparent !important;',
-      '  box-shadow: none !important;',
       '  border: none !important;',
+      '  box-shadow: none !important;',
       '}',
-      '.vh-ios-motor-text-wrap {',
+      '.vh-ios-motor-icon {',
+      '  flex: 0 0 40px !important;',
+      '  width: 40px !important;',
+      '  height: 40px !important;',
+      '  border-radius: 12px !important;',
+      '  display: flex !important;',
+      '  align-items: center !important;',
+      '  justify-content: center !important;',
+      '  margin: 0 !important;',
+      '}',
+      '.vh-ios-motor-text-col {',
       '  flex: 1 1 auto !important;',
       '  min-width: 0 !important;',
-      '  overflow: hidden !important;',
+      '  display: flex !important;',
+      '  flex-direction: column !important;',
+      '  align-items: flex-start !important;',
+      '  justify-content: center !important;',
+      '  gap: 2px !important;',
+      '  background: transparent !important;',
+      '  border: none !important;',
+      '  box-shadow: none !important;',
+      '  padding: 0 !important;',
+      '  margin: 0 !important;',
       '}',
       '#motorName {',
+      '  display: block !important;',
+      '  width: 100% !important;',
+      '  text-align: left !important;',
       '  font-size: 13.5px !important;',
       '  font-weight: 800 !important;',
+      '  color: #0F172A !important;',
       '  line-height: 1.25 !important;',
       '  white-space: nowrap !important;',
       '  overflow: hidden !important;',
       '  text-overflow: ellipsis !important;',
-      '  display: block !important;',
-      '}',
-
-      /* Kartu Tenor Rapat */
-      '.vh-ios-tenor-card {',
-      '  padding: 9px 14px !important;',
-      '}',
-      '.vh-ios-tenor-card > div {',
       '  margin: 0 !important;',
-      '  padding: 0 !important;',
       '}',
-      '.vh-ios-tenor-card button {',
-      '  height: 33px !important;',
-      '  min-height: 33px !important;',
-      '  border-radius: 11px !important;',
-      '  font-size: 12px !important;',
+      '.vh-ios-motor-otr {',
+      '  display: block !important;',
+      '  width: 100% !important;',
+      '  text-align: left !important;',
+      '  font-size: 11px !important;',
+      '  font-weight: 600 !important;',
+      '  color: #64748B !important;',
+      '  line-height: 1.2 !important;',
+      '  white-space: nowrap !important;',
+      '  margin: 0 !important;',
+      '}',
+      '.vh-ios-motor-arrow {',
+      '  flex: 0 0 28px !important;',
+      '  width: 28px !important;',
+      '  height: 28px !important;',
+      '  border-radius: 999px !important;',
+      '  display: flex !important;',
+      '  align-items: center !important;',
+      '  justify-content: center !important;',
+      '  margin: 0 !important;',
       '}',
 
-      /* Kartu Slider DP & Cicilan Ringkas */
-      '.vh-ios-slider-card {',
-      '  padding: 10px 15px !important;',
-      '}',
-      '.vh-ios-slider-card input[type="range"] {',
-      '  margin-top: 6px !important;',
-      '  margin-bottom: 4px !important;',
-      '}',
+      /* Kartu Tenor & Slider Ringkas */
+      '.vh-ios-tenor-card { padding: 8px 14px !important; }',
+      '.vh-ios-tenor-card > div { margin: 0 !important; padding: 0 !important; }',
+      '.vh-ios-tenor-card button { height: 32px !important; min-height: 32px !important; border-radius: 11px !important; font-size: 12px !important; }',
+      '.vh-ios-slider-card { padding: 9px 14px !important; }',
+      '.vh-ios-slider-card input[type="range"] { margin-top: 5px !important; margin-bottom: 3px !important; }',
 
-      /* Panel Merah Kanan: sejajar dari atas, beri ruang host di top, hasil cicilan di tengah */
+      /* Panel Merah Kanan */
       '.vh-ios-result-panel {',
       '  align-self: stretch !important;',
       '  margin-top: 0 !important;',
@@ -277,99 +316,22 @@
       '  align-items: center !important;',
       '  justify-content: center !important;',
       '}',
+      '.vh-ios-inner-white { border-radius: 20px !important; padding: 13px 15px !important; box-shadow: 0 8px 22px rgba(120, 0, 12, 0.14) !important; }',
+      '.vh-ios-benefit-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 5px !important; }',
+      '.vh-ios-benefit-pill { border-radius: 9px !important; background: #F4F6F9 !important; color: #1E293B !important; font-size: 10px !important; font-weight: 700 !important; padding: 4px 7px !important; margin: 0 !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }',
+      '.vh-ios-syarat-pill { display: block !important; width: 100% !important; text-align: center !important; border-radius: 9px !important; background: rgba(230, 0, 18, 0.07) !important; color: #B91C1C !important; font-weight: 700 !important; font-size: 10px !important; padding: 5px 8px !important; margin-top: 6px !important; }',
+      '.vh-ios-dealer-col { border-left: 1px solid #E2E8F0 !important; padding-left: 13px !important; display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 4px !important; }',
+      '.vh-ios-dealer-tag { border-radius: 7px !important; background: rgba(230, 0, 18, 0.08) !important; color: #D90012 !important; font-size: 8.8px !important; font-weight: 800 !important; letter-spacing: 0.4px !important; padding: 3px 7px !important; width: fit-content !important; }',
+      '.vh-ios-sales-name { font-size: 15px !important; font-weight: 800 !important; color: #0F172A !important; line-height: 1.2 !important; }',
+      '.vh-ios-sales-name::after { content: " · Sales Consultant"; font-size: 10px; font-weight: 600; color: #64748B; }',
+      '.vh-ios-wa-pill { border-radius: 9px !important; background: #ECFDF5 !important; border: 1px solid #A7F3D0 !important; color: #065F46 !important; font-size: 10.5px !important; font-weight: 800 !important; padding: 4px 9px !important; width: fit-content !important; }',
+      '.vh-ios-action-row { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; padding-right: 0 !important; }',
+      '.vh-ios-action-btn { width: 100% !important; height: 41px !important; border-radius: 14px !important; font-weight: 800 !important; }',
 
-      /* Kartu Putih Kelengkapan & Dealer Dion */
-      '.vh-ios-inner-white {',
-      '  border-radius: 20px !important;',
-      '  padding: 13px 15px !important;',
-      '  box-shadow: 0 8px 22px rgba(120, 0, 12, 0.14) !important;',
-      '}',
-      '.vh-ios-benefit-grid {',
-      '  display: grid !important;',
-      '  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;',
-      '  gap: 5px !important;',
-      '}',
-      '.vh-ios-benefit-pill {',
-      '  border-radius: 9px !important;',
-      '  background: #F4F6F9 !important;',
-      '  color: #1E293B !important;',
-      '  font-size: 10px !important;',
-      '  font-weight: 700 !important;',
-      '  padding: 4px 7px !important;',
-      '  margin: 0 !important;',
-      '  white-space: nowrap !important;',
-      '  overflow: hidden !important;',
-      '  text-overflow: ellipsis !important;',
-      '}',
-      '.vh-ios-syarat-pill {',
-      '  display: block !important;',
-      '  width: 100% !important;',
-      '  text-align: center !important;',
-      '  border-radius: 9px !important;',
-      '  background: rgba(230, 0, 18, 0.07) !important;',
-      '  color: #B91C1C !important;',
-      '  font-weight: 700 !important;',
-      '  font-size: 10px !important;',
-      '  padding: 5px 8px !important;',
-      '  margin-top: 6px !important;',
-      '}',
-      '.vh-ios-dealer-col {',
-      '  border-left: 1px solid #E2E8F0 !important;',
-      '  padding-left: 13px !important;',
-      '  display: flex !important;',
-      '  flex-direction: column !important;',
-      '  justify-content: center !important;',
-      '  gap: 4px !important;',
-      '}',
-      '.vh-ios-dealer-tag {',
-      '  border-radius: 7px !important;',
-      '  background: rgba(230, 0, 18, 0.08) !important;',
-      '  color: #D90012 !important;',
-      '  font-size: 8.8px !important;',
-      '  font-weight: 800 !important;',
-      '  letter-spacing: 0.4px !important;',
-      '  padding: 3px 7px !important;',
-      '  width: fit-content !important;',
-      '}',
-      '.vh-ios-sales-name {',
-      '  font-size: 15px !important;',
-      '  font-weight: 800 !important;',
-      '  color: #0F172A !important;',
-      '  line-height: 1.2 !important;',
-      '}',
-      '.vh-ios-sales-name::after {',
-      '  content: " · Sales Consultant";',
-      '  font-size: 10px;',
-      '  font-weight: 600;',
-      '  color: #64748B;',
-      '}',
-      '.vh-ios-wa-pill {',
-      '  border-radius: 9px !important;',
-      '  background: #ECFDF5 !important;',
-      '  border: 1px solid #A7F3D0 !important;',
-      '  color: #065F46 !important;',
-      '  font-size: 10.5px !important;',
-      '  font-weight: 800 !important;',
-      '  padding: 4px 9px !important;',
-      '  width: fit-content !important;',
-      '}',
-
-      /* Tombol Bawah Normal Simetris + Posisi Bar Live Aman di Kiri Bawah */
-      '.vh-ios-action-row {',
-      '  display: grid !important;',
-      '  grid-template-columns: 1fr 1fr !important;',
-      '  gap: 10px !important;',
-      '  padding-right: 0 !important;',
-      '}',
-      '.vh-ios-action-btn {',
-      '  width: 100% !important;',
-      '  height: 41px !important;',
-      '  border-radius: 14px !important;',
-      '  font-weight: 800 !important;',
-      '}',
+      /* Bar Live Bawah: ruang lega & digeser sedikit ke kanan agar seimbang */
       '#honda-ws-control-bar {',
-      '  bottom: 11px !important;',
-      '  left: 20px !important;',
+      '  bottom: 12px !important;',
+      '  left: 48px !important;',
       '}'
     ].join('\n');
     document.head.appendChild(style);
@@ -458,6 +420,34 @@
     ].join('\n');
   }
 
+  function normalizeMotorCardLayout(motorCard, motorName) {
+    motorCard.classList.add('vh-ios-motor-card');
+
+    var textCol = motorName.parentElement;
+    if (!textCol) return;
+
+    textCol.classList.add('vh-ios-motor-text-col');
+    for (var i = 0; i < textCol.children.length; i++) {
+      if (textCol.children[i] !== motorName) {
+        textCol.children[i].classList.add('vh-ios-motor-otr');
+      }
+    }
+
+    var rowWrap = textCol.parentElement;
+    if (rowWrap && rowWrap !== motorCard) {
+      rowWrap.classList.add('vh-ios-motor-row');
+      if (rowWrap.children.length >= 2) {
+        rowWrap.children[0].classList.add('vh-ios-motor-icon');
+        rowWrap.children[rowWrap.children.length - 1].classList.add('vh-ios-motor-arrow');
+      }
+      var cur = rowWrap.parentElement;
+      while (cur && cur !== motorCard) {
+        cur.classList.add('vh-ios-motor-reset');
+        cur = cur.parentElement;
+      }
+    }
+  }
+
   function applyIosLayoutPolish() {
     var motorName = document.getElementById('motorName');
     var resVal = document.getElementById('resultValue');
@@ -466,7 +456,7 @@
 
     if (motorName) {
       var motorCard = motorName.closest('.card, section, article, div');
-      if (motorCard && motorCard.parentElement && motorCard.parentElement.children.length < 3) {
+      while (motorCard && motorCard.parentElement && motorCard.parentElement.children.length < 4) {
         motorCard = motorCard.parentElement;
       }
       if (motorCard && motorCard.parentElement) {
@@ -480,13 +470,7 @@
           var txt = (childCard.textContent || '').trim();
 
           if (childCard.contains(motorName)) {
-            childCard.classList.add('vh-ios-motor-card');
-            if (childCard.children.length === 1 && childCard.children[0].tagName === 'DIV') {
-              childCard.children[0].classList.add('vh-ios-motor-inner');
-            }
-            if (motorName.parentElement) {
-              motorName.parentElement.classList.add('vh-ios-motor-text-wrap');
-            }
+            normalizeMotorCardLayout(childCard, motorName);
           } else if (txt.indexOf('11') !== -1 && txt.indexOf('35') !== -1 && txt.indexOf('UANG MUKA') === -1) {
             childCard.classList.add('vh-ios-tenor-card');
           } else if (childCard.querySelector('input[type="range"]')) {
