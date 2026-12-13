@@ -1,5 +1,5 @@
 /* =========================================================
-   voice-control.js — VERSI FINAL (Dynamic Island Frosted Glass Collapse)
+   voice-control.js — VERSI FINAL (Dynamic Island Frosted Glass + Kamus Lengkap)
    ========================================================= */
 (function () {
   'use strict';
@@ -48,7 +48,7 @@
   var MOTOR_MAP = [
     { keys: ['smartkey'], name: 'New BeAT CBS ISS DELUXE SMARTKEY' },
     { keys: ['street'], name: 'New BeAT Street' },
-    { keys: ['deluxe'], name: 'New BeAT CBS ISS DELUXE' },
+    { keys: ['deluxe', 'beat iss'], name: 'New BeAT CBS ISS DELUXE' },
     { keys: ['beat'], name: 'New BeAT CBS' },
 
     { keys: ['stylo abs se', 'stylo se', 'stylo burgundy', 'burgundy'], name: 'New Stylo 160 ABS SE' },
@@ -69,7 +69,7 @@
     { keys: ['vario 125', 'vario'], name: 'All New Vario 125 CBS' },
 
     { keys: ['prestige', 'stylish'], name: 'SCOOPY Prestige & Stylish' },
-    { keys: ['scoopy'], name: 'SCOOPY Energetic & Fashion' },
+    { keys: ['scoopy', 'fashion', 'energetic'], name: 'SCOOPY Energetic & Fashion' },
 
     { keys: ['genio white', 'genio putih', 'genio red blue'], name: 'GENIO CBS White & White Red Blue' },
     { keys: ['genio iss'], name: 'GENIO CBS ISS' },
@@ -462,5 +462,4 @@
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  else init();
-})();
+  e
