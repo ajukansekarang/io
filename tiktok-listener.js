@@ -1,5 +1,5 @@
 /* =========================================================
-   tiktok-listener.js — Auto Sim Parser + Tombol ON/OFF (1/2)
+   tiktok-listener.js — Auto Sim Eksekusi Nyata + ON/OFF (1/2)
    ========================================================= */
 (function () {
   'use strict';
@@ -82,7 +82,9 @@
       'box-shadow:0 4px 14px rgba(0,0,0,0.25);',
       'transition:transform 0.15s ease, background 0.2s ease;'
     ].join('');
-    toggleBtn.addEventListener('click', function () {
+    toggleBtn.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
       setAutoSimEnabled(!autoSimEnabled);
     });
 
@@ -117,7 +119,7 @@
         btn.style.color = '#FFFFFF';
       } else {
         btn.textContent = 'Auto Hitung: OFF';
-        btn.style.background = 'rgba(24,24,27,0.88)';
+        btn.style.background = 'rgba(24,24,27,0.9)';
         btn.style.color = '#FFB4BC';
       }
     }
@@ -140,176 +142,259 @@
       .trim();
   }
 
-  function parseDpRupiah(norm) {
-    var mJt = norm.match(/\bdp\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(jt|juta)?\b/) ||
-                norm.match(/\b(\d+(?:\.\d+)?)\s*(jt|juta)\b/);
+  function parseMoneyAmount(segment) {
+    var mJt = segment.match(/(\d+(?:\.\d+)?)\s*(jt|juta)\b/);
     if (mJt) {
-      var valJt = parseFloat(mJt[1]);
-      if (!isNaN(valJt) && valJt > 0) {
-        return Math.round(valJt >= 1000 ? valJt : valJt * 1000000);
-      }
+      var vJt = parseFloat(mJt[1]);
+      if (!isNaN(vJt) && vJt > 0) return Math.round(vJt * 1000000);
     }
-
-    var mRb = norm.match(/\bdp\s*[:=]?\s*(\d+(?:\.\d+)?)\s*(rb|ribu|k)\b/) ||
-                norm.match(/\b(\d{2,4})\s*(rb|ribu|k)\b/);
+    var mRb = segment.match(/(\d+(?:\.\d+)?)\s*(rb|ribu|k)\b/);
     if (mRb) {
-      var valRb = parseFloat(mRb[1]);
-      if (!isNaN(valRb) && valRb > 0) {
-        return Math.round(valRb * 1000);
-      }
+      var vRb = parseFloat(mRb[1]);
+      if (!isNaN(vRb) && vRb > 0) return Math.round(vRb * 1000);
     }
-
-    var mRaw = norm.match(/\bdp\s*[:=]?\s*rp?\s*(\d[\d.]{4,})\b/);
+    var mRaw = segment.match(/rp?\s*(\d[\d.]{4,})\b/);
     if (mRaw) {
-      var rawNum = parseInt(mRaw[1].replace(/\./g, ''), 10);
-      if (!isNaN(rawNum) && rawNum > 0) return rawNum;
+      var vRaw = parseInt(mRaw[1].replace(/\./g, ''), 10);
+      if (!isNaN(vRaw) && vRaw > 0) return vRaw;
     }
-
     return null;
   }
 
-  function parseTenorBulan(norm) {
+  function parseQueryIntent(norm) {
+    var intent = {
+      motorTokens: [],
+      variantTokens: [],
+      dp: null,
+      dpMin: false,
+      cicilan: null,
+      tenor: null,
+      hasSimIntent: false
+    };
+
+    var motorMap = [
+      { re: /\badv\b|\badeve\b/, key: 'adv' },
+      { re: /\bstylo\b|\bstaylo\b|\bstilo\b/, key: 'stylo' },
+      { re: /\bpcx\b/, key: 'pcx' },
+      { re: /\bvario\b/, key: 'vario' },
+      { re: /\bscoopy\b|\bskupi\b/, key: 'scoopy' },
+      { re: /\bgenio\b/, key: 'genio' },
+      { re: /\bbeat\b|\bbit\b/, key: 'beat' }
+    ];
+
+    for (var i = 0; i < motorMap.length; i++) {
+      if (motorMap[i].re.test(norm)) {
+        intent.motorTokens.push(motorMap[i].key);
+        intent.hasSimIntent = true;
+      }
+    }
+
+    if (/\b160\b/.test(norm)) intent.variantTokens.push('160');
+    if (/\b125\b/.test(norm)) intent.variantTokens.push('125');
+    if (/\ba\s*b\s*e\s*s\b|\babs\b/.test(norm)) intent.variantTokens.push('abs');
+    if (/\bc\s*e\s*b\s*e\s*s\b|\bcbs\b/.test(norm)) intent.variantTokens.push('cbs');
+    if (/\broadsync\b|\broadsing\b/.test(norm)) intent.variantTokens.push('roadsync');
+    if (/\bdeluxe\b|\bdelux\b/.test(norm)) intent.variantTokens.push('deluxe');
+    if (/\bprestige\b|\bprestis\b/.test(norm)) intent.variantTokens.push('prestige');
+    if (/\bstylish\b|\bstailis\b/.test(norm)) intent.variantTokens.push('stylish');
+    if (/\bstreet\b/.test(norm)) intent.variantTokens.push('street');
+
+    if (/\bdp\s*(minim|minimal|terendah|paling kecil|kecil)\b/.test(norm)) {
+      intent.dpMin = true;
+      intent.hasSimIntent = true;
+    }
+
+    var mCicil = norm.match(/\b(?:cicilan|angsuran|perbulan|per bulan|sebulan)\s*[:=]?\s*(?:rp?\s*)?(\d+(?:\.\d+)?\s*(?:jt|juta|rb|ribu|k)|[\d.]{5,})/);
+    if (mCicil) {
+      var cVal = parseMoneyAmount(mCicil[1]);
+      if (cVal) {
+        intent.cicilan = cVal;
+        intent.hasSimIntent = true;
+      }
+    }
+
+    var mDp = norm.match(/\b(?:dp|uang muka)\s*[:=]?\s*(?:rp?\s*)?(\d+(?:\.\d+)?\s*(?:jt|juta|rb|ribu|k)|[\d.]{5,})/);
+    if (mDp) {
+      var dVal = parseMoneyAmount(mDp[1]);
+      if (dVal) {
+        intent.dp = dVal;
+        intent.hasSimIntent = true;
+      }
+    } else if (!intent.cicilan) {
+      var anyMoney = parseMoneyAmount(norm);
+      if (anyMoney && anyMoney >= 300000) {
+        if (anyMoney < 1400000 && /\bcicil|\bangsur/.test(norm)) {
+          intent.cicilan = anyMoney;
+        } else {
+          intent.dp = anyMoney;
+        }
+        intent.hasSimIntent = true;
+      }
+    }
+
     var validTenors = [11, 17, 23, 29, 35, 47];
-    var mTenor = norm.match(/\b(tenor|thn|tahun|bln|bulan)\s*[:=]?\s*(\d{1,2})\b/) ||
-                   norm.match(/\b(11|17|23|29|35|47)\s*(bln|bulan|x|kali)?\b/);
-    if (!mTenor) return null;
-
-    var raw = parseInt(mTenor[2] || mTenor[1], 10);
-    if (mTenor[1] === 'thn' || mTenor[1] === 'tahun') {
-      raw = raw * 12;
-    }
-    if (validTenors.indexOf(raw) !== -1) return raw;
-
-    var closest = validTenors[0];
-    var minDiff = Math.abs(raw - closest);
-    for (var i = 1; i < validTenors.length; i++) {
-      var diff = Math.abs(raw - validTenors[i]);
-      if (diff < minDiff) {
-        minDiff = diff;
-        closest = validTenors[i];
-      }
-    }
-    return closest;
-  }
-
-  function matchMotorOption(norm) {
-    var select =
-      document.getElementById('motorSelect') ||
-      document.getElementById('motorType') ||
-      document.getElementById('unitSelect') ||
-      document.querySelector('select[name*="motor"], select[id*="motor"]');
-
-    var keywords = [];
-    if (/\badv\b|\badeve\b/.test(norm)) keywords.push('adv');
-    if (/\bstylo\b|\bstaylo\b|\bstilo\b/.test(norm)) keywords.push('stylo');
-    if (/\bpcx\b/.test(norm)) keywords.push('pcx');
-    if (/\bvario\b/.test(norm)) keywords.push('vario');
-    if (/\bscoopy\b|\bskupi\b/.test(norm)) keywords.push('scoopy');
-    if (/\bgenio\b/.test(norm)) keywords.push('genio');
-    if (/\bbeat\b|\bbit\b/.test(norm)) keywords.push('beat');
-
-    var wantAbs = /\ba\s*b\s*e\s*s\b|\babs\b/.test(norm);
-    var wantCbs = /\bc\s*e\s*b\s*e\s*s\b|\bcbs\b/.test(norm);
-    var wantDeluxe = /\bdeluxe\b|\bplus\b|\bpro\b|\bprestige\b|\bstylish\b/.test(norm);
-
-    if (select && select.options && select.options.length > 0) {
-      var bestIdx = -1;
-      var bestScore = -1;
-
-      for (var i = 0; i < select.options.length; i++) {
-        var optText = normalizeText(select.options[i].textContent || select.options[i].value);
-        var score = 0;
-        for (var k = 0; k < keywords.length; k++) {
-          if (optText.indexOf(keywords[k]) !== -1) score += 10;
-        }
-        if (wantAbs && optText.indexOf('abs') !== -1) score += 4;
-        if (wantCbs && optText.indexOf('cbs') !== -1) score += 4;
-        if (wantDeluxe && (optText.indexOf('deluxe') !== -1 || optText.indexOf('plus') !== -1 || optText.indexOf('prestige') !== -1 || optText.indexOf('stylish') !== -1)) {
-          score += 3;
-        }
-        if (score > bestScore && score > 0) {
-          bestScore = score;
-          bestIdx = i;
-        }
-      }
-
-      if (bestIdx !== -1 && select.selectedIndex !== bestIdx) {
-        select.selectedIndex = bestIdx;
-        select.dispatchEvent(new Event('change', { bubbles: true }));
-        select.dispatchEvent(new Event('input', { bubbles: true }));
-        return true;
-      }
-    }
-
-    if (keywords.length > 0) {
-      var clickables = document.querySelectorAll('button, [role="option"], .motor-item, .unit-item, .model-card, li');
-      for (var j = 0; j < clickables.length; j++) {
-        var el = clickables[j];
-        if (el.closest('#honda-virtual-host, #honda-ws-control-bar, #liveModal')) continue;
-        var txt = normalizeText(el.textContent);
-        if (txt.length > 0 && txt.length < 90 && txt.indexOf(keywords[0]) !== -1) {
-          if (!wantAbs || txt.indexOf('abs') !== -1) {
-            el.click();
-            return true;
+    var mTenor = norm.match(/\b(?:tenor|thn|tahun|bln|bulan)\s*[:=]?\s*(\d{1,2})\b/) ||
+                   norm.match(/\b(11|17|23|29|35|47)\s*(?:bln|bulan|x|kali)?\b/);
+    if (mTenor) {
+      var rawT = parseInt(mTenor[1], 10);
+      if (/\b(thn|tahun)\b/.test(mTenor[0])) rawT = rawT * 12;
+      if (rawT > 0) {
+        var bestT = validTenors[0];
+        var minD = Math.abs(rawT - bestT);
+        for (var t = 1; t < validTenors.length; t++) {
+          var d = Math.abs(rawT - validTenors[t]);
+          if (d < minD) {
+            minD = d;
+            bestT = validTenors[t];
           }
         }
+        intent.tenor = bestT;
+        intent.hasSimIntent = true;
       }
     }
-    return false;
+
+    return intent;
   }
 
-  function applyDpAndTenor(dpVal, tenorVal) {
+  function setNativeRangeValue(slider, targetVal, useMin) {
+    if (!slider) return false;
+    var min = parseFloat(slider.min);
+    var max = parseFloat(slider.max);
+    var step = parseFloat(slider.step) || 1;
+    if (isNaN(min)) min = 0;
+    if (isNaN(max)) max = targetVal || 0;
+
+    var scaled = useMin ? min : targetVal;
+    if (!useMin) {
+      if (max > 0 && max < 1000 && targetVal >= 100000) {
+        scaled = targetVal / 1000000;
+      } else if (max >= 1000 && max < 100000 && targetVal >= 100000) {
+        scaled = targetVal / 1000;
+      }
+    }
+
+    var clamped = Math.min(Math.max(scaled, min), max);
+    if (step > 0 && !useMin) {
+      clamped = Math.round((clamped - min) / step) * step + min;
+      clamped = Math.min(Math.max(clamped, min), max);
+    }
+
+    var desc = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value');
+    if (desc && desc.set) {
+      desc.set.call(slider, String(clamped));
+    } else {
+      slider.value = String(clamped);
+    }
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+    slider.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  }
+
+  function findBestMotorOptionElement(motorTokens, variantTokens) {
+    var motorNameEl = document.getElementById('motorName');
+    var triggerCard = motorNameEl ? motorNameEl.closest('button, [role="button"], .card, .motor-card, div') : null;
+    var candidates = document.querySelectorAll('button, [role="option"], [data-motor], [data-model], .motor-item, .unit-item, .model-item, li, div');
+    var bestEl = null;
+    var bestScore = 0;
+
+    for (var i = 0; i < candidates.length; i++) {
+      var el = candidates[i];
+      if (el === motorNameEl || el === triggerCard) continue;
+      if (motorNameEl && el.contains(motorNameEl)) continue;
+      if (el.closest('#honda-virtual-host, #honda-ws-control-bar, #liveModal, .result')) continue;
+
+      var txt = normalizeText(el.textContent);
+      if (!txt || txt.length > 95) continue;
+      if (txt.indexOf(motorTokens[0]) === -1) continue;
+
+      var score = 10;
+      for (var v = 0; v < variantTokens.length; v++) {
+        if (txt.indexOf(variantTokens[v]) !== -1) score += 5;
+      }
+      if (el.children.length <= 4) score += 2;
+
+      if (score > bestScore) {
+        bestScore = score;
+        bestEl = el;
+      }
+    }
+    return bestEl;
+  }
+
+  function applyMotorSelection(intent, onDone) {
+    if (!intent.motorTokens.length) {
+      onDone(false);
+      return;
+    }
+
+    var currentMotor = normalizeText((document.getElementById('motorName') && document.getElementById('motorName').textContent) || '');
+    var alreadySame = currentMotor.indexOf(intent.motorTokens[0]) !== -1;
+    if (alreadySame && intent.variantTokens.length > 0) {
+      for (var v = 0; v < intent.variantTokens.length; v++) {
+        if (currentMotor.indexOf(intent.variantTokens[v]) === -1) {
+          alreadySame = false;
+          break;
+        }
+      }
+    }
+    if (alreadySame) {
+      onDone(false);
+      return;
+    }
+
+    var directOption = findBestMotorOptionElement(intent.motorTokens, intent.variantTokens);
+    if (directOption) {
+      directOption.click();
+      setTimeout(function () { onDone(true); }, 90);
+      return;
+    }
+
+    var motorNameEl = document.getElementById('motorName');
+    var trigger = motorNameEl ? (motorNameEl.closest('button, [role="button"], .card, .motor-selector') || motorNameEl.parentElement) : null;
+    if (trigger && typeof trigger.click === 'function') {
+      trigger.click();
+      setTimeout(function () {
+        var modalOption = findBestMotorOptionElement(intent.motorTokens, intent.variantTokens);
+        if (modalOption) {
+          modalOption.click();
+          setTimeout(function () { onDone(true); }, 90);
+        } else {
+          onDone(false);
+        }
+      }, 90);
+      return;
+    }
+
+    onDone(false);
+  }
+
+  function applySlidersAndTenor(intent) {
     var changed = false;
 
-    if (dpVal !== null) {
-      var dpInput =
-        document.getElementById('dpInput') ||
-        document.getElementById('dpSlider') ||
-        document.getElementById('uangMuka') ||
-        document.querySelector('input[id*="dp"], input[name*="dp"]');
-
-      if (dpInput) {
-        var minVal = parseFloat(dpInput.min || '0');
-        var maxVal = parseFloat(dpInput.max || '999999999');
-        var clamped = Math.min(Math.max(dpVal, minVal), maxVal);
-        if (String(dpInput.value) !== String(clamped)) {
-          dpInput.value = clamped;
-          dpInput.dispatchEvent(new Event('input', { bubbles: true }));
-          dpInput.dispatchEvent(new Event('change', { bubbles: true }));
-          changed = true;
-        }
-      }
-    }
-
-    if (tenorVal !== null) {
-      var tenorSelect =
-        document.getElementById('tenorSelect') ||
-        document.querySelector('select[id*="tenor"], select[name*="tenor"]');
-
-      if (tenorSelect) {
-        for (var i = 0; i < tenorSelect.options.length; i++) {
-          if (parseInt(tenorSelect.options[i].value, 10) === tenorVal) {
-            if (tenorSelect.selectedIndex !== i) {
-              tenorSelect.selectedIndex = i;
-              tenorSelect.dispatchEvent(new Event('change', { bubbles: true }));
-              changed = true;
-            }
-            break;
-          }
-        }
-      }
-
-      var tenorBtns = document.querySelectorAll('[data-tenor], .tenor-btn, .tenor-chip, button');
-      for (var b = 0; b < tenorBtns.length; b++) {
-        var btn = tenorBtns[b];
-        if (btn.closest('#honda-virtual-host, #honda-ws-control-bar, #liveModal')) continue;
-        var dt = btn.getAttribute('data-tenor');
-        var bTxt = (btn.textContent || '').trim();
-        if ((dt && parseInt(dt, 10) === tenorVal) || bTxt === String(tenorVal) || bTxt === tenorVal + ' bln') {
-          btn.click();
+    if (intent.tenor !== null) {
+      var btns = document.querySelectorAll('[data-tenor], .tenor-btn, .tenor-chip, button');
+      for (var i = 0; i < btns.length; i++) {
+        var b = btns[i];
+        if (b.closest('#honda-virtual-host, #honda-ws-control-bar, #liveModal, .result')) continue;
+        var dt = b.getAttribute('data-tenor');
+        var t = (b.textContent || '').trim();
+        if ((dt && parseInt(dt, 10) === intent.tenor) || t === String(intent.tenor) || t === intent.tenor + ' bln') {
+          b.click();
           changed = true;
           break;
         }
+      }
+    }
+
+    var ranges = document.querySelectorAll('input[type="range"]');
+    if (ranges.length > 0 && (intent.dp !== null || intent.dpMin)) {
+      if (setNativeRangeValue(ranges[0], intent.dp, intent.dpMin)) {
+        changed = true;
+      }
+    }
+    if (ranges.length > 1 && intent.cicilan !== null) {
+      if (setNativeRangeValue(ranges[1], intent.cicilan, false)) {
+        changed = true;
       }
     }
 
@@ -320,66 +405,26 @@
     if (!autoSimEnabled) return;
 
     var norm = normalizeText(text);
-    var dpVal = parseDpRupiah(norm);
-    var tenorVal = parseTenorBulan(norm);
-    var motorChanged = matchMotorOption(norm);
-    var paramChanged = applyDpAndTenor(dpVal, tenorVal);
+    var intent = parseQueryIntent(norm);
+    if (!intent.hasSimIntent) return;
 
-    var fnNames = [
-      'handleIncomingSimChat',
-      'processSimulationQuery',
-      'parseLiveComment',
-      'applyLiveComment',
-      'handleLiveChat',
-      'runChatSimulation',
-      'applyVoiceOrChatText'
-    ];
+    applyMotorSelection(intent, function (motorChanged) {
+      var paramChanged = applySlidersAndTenor(intent);
 
-    for (var i = 0; i < fnNames.length; i++) {
-      var fn = window[fnNames[i]];
-      if (typeof fn === 'function') {
-        try { fn(text, user); } catch (e1) {
-          try { fn(user, text); } catch (e2) {}
+      var fnNames = ['handleIncomingSimChat', 'processSimulationQuery', 'parseLiveComment', 'applyLiveComment'];
+      for (var i = 0; i < fnNames.length; i++) {
+        var fn = window[fnNames[i]];
+        if (typeof fn === 'function') {
+          try { fn(text, user); } catch (e) {}
         }
       }
-    }
 
-    if (!motorChanged && !paramChanged) {
-      var input =
-        document.getElementById('liveChatInput') ||
-        document.getElementById('simQueryInput') ||
-        document.getElementById('chatInput') ||
-        document.getElementById('voiceInput') ||
-        document.querySelector('input[data-sim-input], input[type="search"], input[type="text"]');
-
-      if (input) {
-        input.value = text;
-        input.dispatchEvent(new Event('input', { bubbles: true }));
-        input.dispatchEvent(new Event('change', { bubbles: true }));
-        input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
-        input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
-      }
-    }
-
-    if (typeof window.recalculate === 'function') {
-      try { window.recalculate(); } catch (eR) {}
-    }
-
-    try {
-      document.dispatchEvent(new CustomEvent('honda:live-chat', {
-        detail: { user: user || 'penonton', comment: text, autoApplied: motorChanged || paramChanged }
-      }));
-      window.dispatchEvent(new CustomEvent('honda:live-chat', {
-        detail: { user: user || 'penonton', comment: text, autoApplied: motorChanged || paramChanged }
-      }));
-    } catch (eEv) {}
-  }
-
-  function applySimulationChat(payload) {
-    if (!payload || !payload.comment) return;
-    var text = String(payload.comment).trim();
-    if (!text) return;
-    dispatchCommentToSim(text, payload.user || 'penonton');
+      try {
+        window.dispatchEvent(new CustomEvent('honda:live-chat', {
+          detail: { user: user || 'penonton', comment: text, autoApplied: motorChanged || paramChanged }
+        }));
+      } catch (eEv) {}
+    });
   }
 
   function handleServerMessage(raw) {
@@ -405,9 +450,11 @@
       return;
     }
 
-    if (msg.type === 'chat') {
-      triggerSimPopupOnce(msg.user, msg.comment);
-      applySimulationChat(msg);
+    if (msg.type === 'chat' && msg.comment) {
+      var cleanComment = String(msg.comment).trim();
+      if (!cleanComment) return;
+      triggerSimPopupOnce(msg.user, cleanComment);
+      dispatchCommentToSim(cleanComment, msg.user || 'penonton');
     }
   }
 
@@ -427,18 +474,9 @@
       return;
     }
 
-    ws.onopen = function () {
-      renderStatusBar();
-    };
-
-    ws.onmessage = function (event) {
-      handleServerMessage(event.data);
-    };
-
-    ws.onerror = function () {
-      renderStatusBar();
-    };
-
+    ws.onopen = function () { renderStatusBar(); };
+    ws.onmessage = function (event) { handleServerMessage(event.data); };
+    ws.onerror = function () { renderStatusBar(); };
     ws.onclose = function () {
       isLiveConnected = false;
       renderStatusBar();
@@ -447,6 +485,9 @@
   }
 
   window.setHondaAutoSim = setAutoSimEnabled;
+  window.testHondaSimChat = function (sampleText) {
+    dispatchCommentToSim(sampleText || 'beat cbs dp 2jt tenor 35', 'tester');
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
