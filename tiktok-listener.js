@@ -1,5 +1,5 @@
 /* =========================================================
-   tiktok-listener.js — RINGAN & AMAN UNTUK TOMBOL (1/2)
+   tiktok-listener.js — TOMBOL RINCIAN AMAN (1/2)
    ========================================================= */
 (function () {
   'use strict';
@@ -195,8 +195,6 @@
     }
     renderButton();
   });
-
-  document.addEventListener('click', scheduleOtrFix, true);
 
   renderButton();
   connectWS();
