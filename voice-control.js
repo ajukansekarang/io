@@ -1,5 +1,5 @@
 /* =========================================================
-   voice-control.js — VERSI FINAL (Fonetik ID-EN + Terhubung ke Live Chat)
+   voice-control.js — VERSI FINAL (Frosted Glass Blur + Terhubung ke Live Chat)
    ========================================================= */
 (function () {
   'use strict';
@@ -15,6 +15,7 @@
 
   var isListening = false;
   var micBtn;
+  var toastTimer = null;
   var AVAILABLE_TENORS = [11, 17, 23, 27, 29, 33, 35];
 
   function normalizePhonetic(text) {
@@ -92,13 +93,39 @@
       '#voice-btn-float svg { width: 16px; height: 16px; fill: currentColor; }' +
       '#voice-btn-float.listening { animation: pulseMic 1s infinite; background: #E60012 !important; color: #FFF !important; border-color: #E60012 !important; }' +
       '@keyframes pulseMic { 0% { box-shadow: 0 0 0 0 rgba(29,168,81,0.7); } 70% { box-shadow: 0 0 0 15px rgba(29,168,81,0); } 100% { box-shadow: 0 0 0 0 rgba(29,168,81,0); } }' +
-      '#voice-toast { position: fixed; bottom: 150px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.92); color: #FFF; padding: 16px 24px; border-radius: 16px; font-size: 14px; font-weight: 600; text-align: center; z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.3s; box-shadow: 0 4px 12px rgba(0,0,0,0.3); line-height: 1.5; min-width: 280px; border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(10px); }' +
-      '#voice-toast.show { opacity: 1; }' +
-      '#voice-toast h4 { font-size: 16px; color: #E60012; margin-bottom: 6px; font-weight: 800; text-transform: uppercase; }' +
-      '#voice-toast .row { display: flex; justify-content: space-between; margin-bottom: 4px; }' +
-      '#voice-toast .row span { color: #AAA; font-size: 12px; }' +
-      '#voice-toast .row strong { font-size: 14px; font-weight: 800; }' +
-      '#voice-toast hr { border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 8px 0; }';
+      /* Frosted Glass Blur Transparan di Tengah Atas */
+      '#voice-toast {' +
+      '  position: fixed;' +
+      '  top: 12px;' +
+      '  left: 50%;' +
+      '  transform: translateX(-50%) scale(0.94);' +
+      '  background: rgba(255, 255, 255, 0.78);' +
+      '  color: #111827;' +
+      '  padding: 10px 20px;' +
+      '  border-radius: 22px;' +
+      '  font-size: 12px;' +
+      '  font-weight: 600;' +
+      '  text-align: center;' +
+      '  z-index: 9999;' +
+      '  opacity: 0;' +
+      '  pointer-events: none;' +
+      '  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);' +
+      '  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.9);' +
+      '  line-height: 1.4;' +
+      '  min-width: 240px;' +
+      '  max-width: 90vw;' +
+      '  border: 1px solid rgba(255, 255, 255, 0.85);' +
+      '  backdrop-filter: blur(18px) saturate(160%);' +
+      '  -webkit-backdrop-filter: blur(18px) saturate(160%);' +
+      '}' +
+      '#voice-toast.has-chat-notif { top: 76px; }' +
+      '#voice-toast.show { opacity: 1; transform: translateX(-50%) scale(1); }' +
+      '#voice-toast h4 { font-size: 12px; color: #E60012; margin: 0 0 5px 0; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; }' +
+      '#voice-toast .island-grid { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; }' +
+      '#voice-toast .row { display: flex; flex-direction: column; align-items: center; margin: 0; }' +
+      '#voice-toast .row span { color: #6B7280; font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }' +
+      '#voice-toast .row strong { font-size: 12.5px; font-weight: 800; color: #111827; }' +
+      '#voice-toast .divider-v { width: 1px; height: 22px; background: rgba(17, 24, 39, 0.12); }';
     document.head.appendChild(style);
   }
 
@@ -109,9 +136,17 @@
       toast.id = 'voice-toast';
       document.body.appendChild(toast);
     }
+    var chatNotif = document.getElementById('tiktok-asker-badge');
+    if (chatNotif && chatNotif.classList.contains('ios-notif-show')) {
+      toast.classList.add('has-chat-notif');
+    } else {
+      toast.classList.remove('has-chat-notif');
+    }
+
     toast.innerHTML = msg;
     toast.classList.add('show');
-    setTimeout(function () { toast.classList.remove('show'); }, 5000);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 4500);
   }
 
   function normalizeAngka(text) {
@@ -260,7 +295,7 @@
   }
 
   function processCommand(text) {
-    showToast('🎤 Mendengar: "' + text + '"');
+    showToast('🎤 "' + text + '"');
 
     var targetMotor = detectMotor(text);
     var tenor = parseTenor(text);
@@ -333,27 +368,26 @@
         var rowFinal = data[String(finalDp)];
         var finalCicilan = rowFinal ? (rowFinal[String(actualTenor)] || 0) : 0;
 
-        var html = '<h4>' + targetMotor + '</h4>';
+        var html = '<h4>' + targetMotor + '</h4><div class="island-grid">';
         if (isReverse) {
-          html += '<div class="row"><span>Target Cicilan</span><strong>' + formatRp(cicilanTarget) + '</strong></div>';
-          html += '<div class="row"><span>Tenor</span><strong>' + actualTenor + ' bln</strong></div><hr>';
-          html += '<div class="row"><span>DP Terdekat</span><strong style="color:#31D977; font-size:16px;">' + formatRp(finalDp) + '</strong></div>';
-          html += '<div class="row"><span>Cicilan Aktual</span><strong>' + formatRp(finalCicilan) + '</strong></div>';
+          html += '<div class="row"><span>Target Cicilan</span><strong>' + formatRp(cicilanTarget) + '</strong></div><div class="divider-v"></div>';
+          html += '<div class="row"><span>DP Terdekat</span><strong style="color:#059669;">' + formatRp(finalDp) + '</strong></div><div class="divider-v"></div>';
+          html += '<div class="row"><span>Cicilan (' + actualTenor + ' bln)</span><strong>' + formatRp(finalCicilan) + '</strong></div>';
         } else if (dpTarget) {
-          html += '<div class="row"><span>Target DP</span><strong>' + formatRp(dpTarget) + '</strong></div>';
-          html += '<div class="row"><span>Tenor</span><strong>' + actualTenor + ' bln</strong></div><hr>';
-          html += '<div class="row"><span>Cicilan</span><strong style="color:#E60012; font-size:16px;">' + formatRp(finalCicilan) + '</strong></div>';
+          html += '<div class="row"><span>Target DP</span><strong>' + formatRp(dpTarget) + '</strong></div><div class="divider-v"></div>';
+          html += '<div class="row"><span>Tenor</span><strong>' + actualTenor + ' bln</strong></div><div class="divider-v"></div>';
+          html += '<div class="row"><span>Cicilan</span><strong style="color:#E60012;">' + formatRp(finalCicilan) + '</strong></div>';
         } else {
-          html += '<div class="row"><span>Tenor</span><strong>' + actualTenor + ' bln</strong></div>';
+          html += '<div class="row"><span>Tenor</span><strong>' + actualTenor + ' bln</strong></div><div class="divider-v"></div>';
           html += '<div class="row"><span>Status</span><strong>Siap diatur</strong></div>';
         }
+        html += '</div>';
 
         showToast(html);
       }, 500);
     }, 500);
   }
 
-  // Ekspos ke global agar tiktok-listener.js bisa memanggilnya kapan saja
   window.runHondaVoiceCommand = processCommand;
 
   function init() {
@@ -387,7 +421,7 @@
       recognition.onstart = function () {
         isListening = true;
         micBtn.classList.add('listening');
-        showToast('🎤 Silakan bicara...<br>(Misal: "PCX ABS cicilan 1,5 juta 2 tahun")');
+        showToast('🎤 Silakan bicara... (Misal: "PCX ABS cicilan 1,5 juta 2 tahun")');
       };
       recognition.onend = function () {
         isListening = false;
