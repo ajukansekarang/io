@@ -1,5 +1,5 @@
 /* =========================================================
-   tiktok-listener.js — Listener WebSocket TikTok Live (1/2)
+   tiktok-listener.js — Listener WS + Pemicu Simulasi (1/2)
    ========================================================= */
 (function () {
   'use strict';
@@ -67,33 +67,72 @@
     lastSimPopupAt = now;
     window.showHondaSimChat(user, comment);
   }
-  function applySimulationChat(payload) {
-    if (!payload || !payload.comment) return;
+  function dispatchCommentToSim(text, user) {
+    var fnNames = [
+      'handleIncomingSimChat',
+      'processSimulationQuery',
+      'parseLiveComment',
+      'applyLiveComment',
+      'handleLiveChat',
+      'runChatSimulation',
+      'applyVoiceOrChatText'
+    ];
 
-    var text = String(payload.comment).trim();
-    if (!text) return;
-
-    if (typeof window.handleIncomingSimChat === 'function') {
-      window.handleIncomingSimChat(payload.user || 'penonton', text);
-      return;
-    }
-
-    if (typeof window.processSimulationQuery === 'function') {
-      window.processSimulationQuery(text, payload.user || 'penonton');
-      return;
+    for (var i = 0; i < fnNames.length; i++) {
+      var fn = window[fnNames[i]];
+      if (typeof fn === 'function') {
+        try {
+          fn(text, user);
+        } catch (e1) {
+          try { fn(user, text); } catch (e2) {}
+        }
+      }
     }
 
     var input =
       document.getElementById('liveChatInput') ||
       document.getElementById('simQueryInput') ||
-      document.querySelector('input[type="search"], input[type="text"]');
+      document.getElementById('chatInput') ||
+      document.getElementById('voiceInput') ||
+      document.querySelector('input[data-sim-input], input[type="search"], input[type="text"]');
 
     if (input) {
       input.value = text;
       input.dispatchEvent(new Event('input', { bubbles: true }));
       input.dispatchEvent(new Event('change', { bubbles: true }));
-      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
+      input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true }));
+
+      var form = input.closest('form');
+      if (form && typeof form.requestSubmit === 'function') {
+        try { form.requestSubmit(); } catch (eForm) {}
+      }
     }
+
+    var submitBtn =
+      document.getElementById('simSubmitBtn') ||
+      document.getElementById('liveChatSubmit') ||
+      document.querySelector('[data-sim-submit], .sim-submit-btn');
+
+    if (submitBtn && typeof submitBtn.click === 'function') {
+      try { submitBtn.click(); } catch (eBtn) {}
+    }
+
+    try {
+      document.dispatchEvent(new CustomEvent('honda:live-chat', {
+        detail: { user: user || 'penonton', comment: text }
+      }));
+      window.dispatchEvent(new CustomEvent('honda:live-chat', {
+        detail: { user: user || 'penonton', comment: text }
+      }));
+    } catch (eEv) {}
+  }
+
+  function applySimulationChat(payload) {
+    if (!payload || !payload.comment) return;
+    var text = String(payload.comment).trim();
+    if (!text) return;
+    dispatchCommentToSim(text, payload.user || 'penonton');
   }
 
   function handleServerMessage(raw) {
