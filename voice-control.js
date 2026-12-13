@@ -1,16 +1,17 @@
 /* =========================================================
-   voice-control.js — VERSI FINAL (Fonetik ID-EN + Anti-Tertukar CBS/ABS)
+   voice-control.js — VERSI FINAL (Fonetik ID-EN + Terhubung ke Live Chat)
    ========================================================= */
 (function () {
   'use strict';
 
-  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) return;
-
   var SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  var recognition = new SpeechRecognition();
-  recognition.lang = 'id-ID';
-  recognition.interimResults = false;
-  recognition.maxAlternatives = 1;
+  var recognition = null;
+  if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang = 'id-ID';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+  }
 
   var isListening = false;
   var micBtn;
@@ -138,6 +139,7 @@
     res = res.replace(/(\d+)\s*juta/g, function (_, p1) { return (parseInt(p1, 10) * 1000000).toString(); });
     return res;
   }
+
   function resolveDataKey(mappedName, cleanSpeech) {
     if (!window.DATA_MOTOR || window.DATA_MOTOR[mappedName]) return mappedName;
 
@@ -258,8 +260,6 @@
   }
 
   function processCommand(text) {
-     window.runHondaVoiceCommand = processCommand;
-     
     showToast('🎤 Mendengar: "' + text + '"');
 
     var targetMotor = detectMotor(text);
@@ -353,6 +353,9 @@
     }, 500);
   }
 
+  // Ekspos ke global agar tiktok-listener.js bisa memanggilnya kapan saja
+  window.runHondaVoiceCommand = processCommand;
+
   function init() {
     injectStyles();
 
@@ -372,24 +375,30 @@
     actionsRow.appendChild(micBtn);
 
     micBtn.addEventListener('click', function () {
+      if (!recognition) {
+        showToast('❌ Fitur suara tidak didukung di browser ini');
+        return;
+      }
       if (isListening) { recognition.stop(); return; }
       try { recognition.start(); } catch (e) { showToast('❌ Error: ' + e.message); }
     });
 
-    recognition.onstart = function () {
-      isListening = true;
-      micBtn.classList.add('listening');
-      showToast('🎤 Silakan bicara...<br>(Misal: "PCX ABS cicilan 1,5 juta 2 tahun")');
-    };
-    recognition.onend = function () {
-      isListening = false;
-      micBtn.classList.remove('listening');
-    };
-    recognition.onresult = function (event) {
-      var text = event.results[0][0].transcript.toLowerCase();
-      processCommand(text);
-    };
-    recognition.onerror = function (event) { showToast('❌ Gagal: ' + event.error); };
+    if (recognition) {
+      recognition.onstart = function () {
+        isListening = true;
+        micBtn.classList.add('listening');
+        showToast('🎤 Silakan bicara...<br>(Misal: "PCX ABS cicilan 1,5 juta 2 tahun")');
+      };
+      recognition.onend = function () {
+        isListening = false;
+        micBtn.classList.remove('listening');
+      };
+      recognition.onresult = function (event) {
+        var text = event.results[0][0].transcript.toLowerCase();
+        processCommand(text);
+      };
+      recognition.onerror = function (event) { showToast('❌ Gagal: ' + event.error); };
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
