@@ -575,6 +575,11 @@
   // PINTU UTAMA LIVE SIMULATION UNTUK CHAT & SUARA
   window.setLiveSimulation = function(motorName, tenorBulan, dpTarget, cicilanTarget, isCashRequest) {
     if (!DATA[motorName]) return false;
+
+    if (typeof window.forceResetPromo === 'function') {
+      window.forceResetPromo();
+    }
+
     state.motorName = motorName;
     state.isCash = !!isCashRequest;
     if (state.isCash) {
@@ -713,6 +718,11 @@
   buildTenorChips(); updateUI();
 })();
 </script>
+<script src="voice-dictionary.js"></script>
+<script src="immersive.js"></script>
+<script src="live-assist.js"></script>
+<script src="promo-rules.js"></script>
+<script src="promo-control.js"></script>
 <script src="voice-control.js"></script>
 <script src="tiktok-listener.js"></script>
 </body>
