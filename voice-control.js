@@ -1,6 +1,6 @@
 /* =========================================================
    voice-control.js — VERSI FINAL (BAGIAN 1 OF 2)
-   (Tanpa Pop-up Pilih Motor + Transisi Dynamic Island + Min DP 15% OTR)
+   (Sinkronisasi Penuh Tipe Motor + OTR + Slider + Min DP 15% OTR)
    ========================================================= */
 (function () {
   'use strict';
@@ -120,6 +120,16 @@
       '#voice-btn-float svg { width: 16px; height: 16px; fill: currentColor; }',
       '#voice-btn-float.listening { animation: pulseMic 1s infinite; background: #E60012 !important; color: #FFF !important; border-color: #E60012 !important; }',
       '@keyframes pulseMic { 0% { box-shadow: 0 0 0 0 rgba(29,168,81,0.7); } 70% { box-shadow: 0 0 0 15px rgba(29,168,81,0); } 100% { box-shadow: 0 0 0 0 rgba(29,168,81,0); } }',
+
+      /* Sembunyikan visual modal sheet hanya selama pemilihan otomatis berjalan */
+      'body.silent-motor-pick #motorSheet,',
+      'body.silent-motor-pick #sheetBackdrop,',
+      'body.silent-motor-pick .motor-sheet,',
+      'body.silent-motor-pick .sheet-backdrop,',
+      'body.silent-motor-pick .modal-backdrop,',
+      'body.silent-motor-pick .bottom-sheet,',
+      'body.silent-motor-pick .overlay { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; transition: none !important; }',
+
       '#dpSlider, #cicilanSlider { transition: all 0.15s ease-out; }',
       '#voice-toast {',
       '  position: fixed;',
@@ -370,7 +380,7 @@
 
     if (startIdx === targetIdx) {
       slider.value = targetIdx;
-      slider.dispatchEvent(new Event('input'));
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
       if (onFinish) onFinish();
       return;
     }
@@ -387,7 +397,7 @@
 
       if (currentIdx !== lastSentIdx) {
         slider.value = currentIdx;
-        slider.dispatchEvent(new Event('input'));
+        slider.dispatchEvent(new Event('input', { bubbles: true }));
         lastSentIdx = currentIdx;
       }
 
@@ -395,7 +405,7 @@
         sliderAnimFrame = requestAnimationFrame(step);
       } else {
         slider.value = targetIdx;
-        slider.dispatchEvent(new Event('input'));
+        slider.dispatchEvent(new Event('input', { bubbles: true }));
         sliderAnimFrame = null;
         if (onFinish) onFinish();
       }
@@ -404,17 +414,55 @@
     sliderAnimFrame = requestAnimationFrame(step);
   }
 
-  function selectMotorSilently(targetMotor) {
-    // Klik item motor secara langsung di DOM tanpa memunculkan modal pop-up "Pilih Motor"
-    var item = document.querySelector('.motor-item[data-name="' + targetMotor + '"]');
-    if (item) {
-      item.click();
+  function findMotorElement(targetMotor) {
+    // 1. Cari langsung berdasarkan atribut data-name atau data-motor
+    var exact = document.querySelector('.motor-item[data-name="' + targetMotor + '"]') ||
+                document.querySelector('[data-motor="' + targetMotor + '"]');
+    if (exact) return exact;
+
+    // 2. Cari di semua elemen .motor-item berdasarkan kecocokan teks nama motor
+    var targetLow = targetMotor.toLowerCase().trim();
+    var items = document.querySelectorAll('.motor-item');
+    for (var i = 0; i < items.length; i++) {
+      var dName = (items[i].getAttribute('data-name') || '').toLowerCase().trim();
+      if (dName === targetLow) return items[i];
+      var txt = (items[i].textContent || '').toLowerCase();
+      if (txt.indexOf(targetLow) !== -1) return items[i];
     }
-    // Pastikan sheet/backdrop tertutup rapat jika sebelumnya sempat terbuka
-    var sheet = document.getElementById('motorSheet') || document.querySelector('.motor-sheet, .modal-sheet');
-    var backdrop = document.getElementById('sheetBackdrop') || document.querySelector('.sheet-backdrop, .modal-backdrop');
-    if (sheet) sheet.classList.remove('open', 'show', 'active');
-    if (backdrop) backdrop.classList.remove('open', 'show', 'active');
+    return null;
+  }
+
+  function selectMotorWithHiddenSheet(targetMotor, callback) {
+    document.body.classList.add('silent-motor-pick');
+
+    // Reset kotak pencarian di dalam modal jika ada filter tersisa dari klik manual
+    var searchInput = document.querySelector('#motorSearch, #searchMotor, input[placeholder*="Cari motor" i]');
+    if (searchInput && searchInput.value) {
+      searchInput.value = '';
+      searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    var picker = document.getElementById('openPicker');
+    if (picker) picker.click();
+
+    setTimeout(function () {
+      var item = findMotorElement(targetMotor);
+      if (item) {
+        item.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+      }
+
+      setTimeout(function () {
+        // Pastikan modal tertutup bersih jika masih terbuka
+        var closeBtn = document.querySelector('#closePicker, .close-sheet, .modal-close');
+        var sheet = document.getElementById('motorSheet') || document.querySelector('.motor-sheet');
+        if (sheet && (sheet.classList.contains('open') || sheet.classList.contains('show'))) {
+          if (closeBtn) closeBtn.click();
+          sheet.classList.remove('open', 'show', 'active');
+        }
+        document.body.classList.remove('silent-motor-pick');
+        if (callback) callback();
+      }, 150);
+    }, 180);
   }
 
   function processCommand(text) {
@@ -444,11 +492,9 @@
       return;
     }
 
-    // Tahap 1: Tampilkan indikator menghitung di Dynamic Island sambil mengganti motor secara senyap
     showToast('<div class="calc-pulse"><span class="calc-dot"></span><span>Menghitung ' + targetMotor + '...</span></div>');
-    selectMotorSilently(targetMotor);
 
-    setTimeout(function () {
+    selectMotorWithHiddenSheet(targetMotor, function () {
       var actualTenor = tenor || 35;
       if (tenor) {
         var chip = document.querySelector('.tenor-chip[data-tenor="' + tenor + '"]');
@@ -501,7 +547,6 @@
       var finalCicilan = rowFinal ? (rowFinal[String(actualTenor)] || 0) : 0;
       var dpPercent = otr > 0 ? Math.round((finalDp / otr) * 100) : 15;
 
-      // Tahap 2: Geser slider & putar angka cicilan secara bertahap, lalu tampilkan ringkasan hasil
       var slider = document.getElementById('dpSlider');
       animateSliderTo(slider, bestIdx, function () {
         var html = '<h4>' + targetMotor + '</h4><div class="island-grid">';
@@ -518,7 +563,7 @@
 
         showToast(html);
       });
-    }, 280);
+    });
   }
 
   window.runHondaVoiceCommand = processCommand;
