@@ -1,5 +1,6 @@
 /* =========================================================
-   voice-control.js — VERSI FINAL (Dynamic Island Frosted Glass + Kamus Lengkap)
+   voice-control.js — VERSI FINAL
+   (Kunci Min DP 15% OTR + Target Cicilan Naik DP + Animasi Slider & Angka)
    ========================================================= */
 (function () {
   'use strict';
@@ -16,6 +17,7 @@
   var isListening = false;
   var micBtn;
   var toastTimer = null;
+  var sliderAnimFrame = null;
   var AVAILABLE_TENORS = [11, 17, 23, 27, 29, 33, 35];
 
   function normalizePhonetic(text) {
@@ -94,7 +96,10 @@
       '#voice-btn-float.listening { animation: pulseMic 1s infinite; background: #E60012 !important; color: #FFF !important; border-color: #E60012 !important; }' +
       '@keyframes pulseMic { 0% { box-shadow: 0 0 0 0 rgba(29,168,81,0.7); } 70% { box-shadow: 0 0 0 15px rgba(29,168,81,0); } 100% { box-shadow: 0 0 0 0 rgba(29,168,81,0); } }' +
 
-      /* Dynamic Island Frosted Glass: Membesar saat muncul, Mengecil & Membulat ke titik tengah atas saat menutup */
+      /* Animasi halus pada thumb & track slider bawaan */
+      '#dpSlider, #cicilanSlider { transition: all 0.15s ease-out; }' +
+
+      /* Dynamic Island Frosted Glass */
       '#voice-toast {' +
       '  position: fixed;' +
       '  top: 12px;' +
@@ -172,7 +177,7 @@
     toast.innerHTML = '<div class="toast-inner">' + msg + '</div>';
     toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 4500);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 5000);
   }
 
   function normalizeAngka(text) {
@@ -320,12 +325,58 @@
     return 'Rp ' + Math.round(n).toLocaleString('id-ID');
   }
 
-  function processCommand(text) {
-    showToast('🎤 "' + text + '"');
+  // Animasi slider bergeser halus + memicu kalkulasi angka cicilan naik/turun secara bertahap
+  function animateSliderTo(slider, targetIdx, onFinish) {
+    if (!slider) {
+      if (onFinish) onFinish();
+      return;
+    }
+    if (sliderAnimFrame) cancelAnimationFrame(sliderAnimFrame);
 
+    var startIdx = parseInt(slider.value, 10);
+    if (isNaN(startIdx)) startIdx = 0;
+
+    if (startIdx === targetIdx) {
+      slider.value = targetIdx;
+      slider.dispatchEvent(new Event('input'));
+      if (onFinish) onFinish();
+      return;
+    }
+
+    var duration = 650; // 0.65 detik animasi slide & rolling angka
+    var startTime = performance.now();
+    var lastSentIdx = startIdx;
+
+    function step(now) {
+      var elapsed = now - startTime;
+      var progress = Math.min(elapsed / duration, 1);
+      // Kurva ease-out cubic agar meluncur cepat di awal lalu melambat halus di titik tujuan
+      var eased = 1 - Math.pow(1 - progress, 3);
+      var currentIdx = Math.round(startIdx + (targetIdx - startIdx) * eased);
+
+      if (currentIdx !== lastSentIdx) {
+        slider.value = currentIdx;
+        slider.dispatchEvent(new Event('input'));
+        lastSentIdx = currentIdx;
+      }
+
+      if (progress < 1) {
+        sliderAnimFrame = requestAnimationFrame(step);
+      } else {
+        slider.value = targetIdx;
+        slider.dispatchEvent(new Event('input'));
+        sliderAnimFrame = null;
+        if (onFinish) onFinish();
+      }
+    }
+
+    sliderAnimFrame = requestAnimationFrame(step);
+  }
+
+  function processCommand(text) {
     var targetMotor = detectMotor(text);
     var tenor = parseTenor(text);
-    var cicilanTarget = parseNominal(text, ['cicilan', 'angsuran', 'per bulan', 'sebulan']);
+    var cicilanTarget = parseNominal(text, ['cicilan', 'angsuran', 'per bulan', 'sebulan', 'maksimal', 'budget']);
     var dpTarget = parseNominal(text, ['dp', 'uang muka']);
 
     if (!cicilanTarget && !dpTarget) {
@@ -363,103 +414,61 @@
           if (chip) chip.click();
         }
 
-        var data = window.DATA_MOTOR[targetMotor].tabel;
-        var opts = Object.keys(data).map(Number).sort(function (a, b) { return a - b; });
-        var bestIdx = Math.floor(opts.length / 2);
-        var isReverse = cicilanTarget !== null && !dpTarget;
+        var motorObj = window.DATA_MOTOR[targetMotor];
+        var data = motorObj.tabel;
+        var otr = Number(motorObj.otr) || 0;
+        var minDp15 = Math.ceil(otr * 0.15); // Batas minimum DP terkunci di 15% dari OTR
 
-        if (isReverse) {
-          var bestDiff = Infinity;
-          for (var i = 0; i < opts.length; i++) {
-            var row = data[String(opts[i])];
-            var c = row ? (row[String(actualTenor)] || 0) : 0;
-            var diff = Math.abs(c - cicilanTarget);
-            if (diff < bestDiff) { bestDiff = diff; bestIdx = i; }
-          }
-        } else if (dpTarget) {
-          var bestDiff2 = Infinity;
-          for (var j = 0; j < opts.length; j++) {
-            var diff2 = Math.abs(opts[j] - dpTarget);
-            if (diff2 < bestDiff2) { bestDiff2 = diff2; bestIdx = j; }
+        var opts = Object.keys(data).map(Number).sort(function (a, b) { return a - b; });
+
+        // Cari indeks paling rendah yang memenuhi syarat DP >= 15% OTR
+        var minAllowedIdx = 0;
+        for (var m = 0; m < opts.length; m++) {
+          if (opts[m] >= minDp15) {
+            minAllowedIdx = m;
+            break;
           }
         }
 
-        var slider = document.getElementById('dpSlider');
-        if (slider) {
-          slider.value = bestIdx;
-          slider.dispatchEvent(new Event('input'));
+        var bestIdx = minAllowedIdx;
+        var isReverse = cicilanTarget !== null && !dpTarget;
+
+        if (isReverse) {
+          // Mode Target Cicilan: DP otomatis naik mencari cicilan yang paling mendekati target (minimal 15% OTR)
+          var bestDiff = Infinity;
+          for (var i = minAllowedIdx; i < opts.length; i++) {
+            var row = data[String(opts[i])];
+            var c = row ? (row[String(actualTenor)] || 0) : 0;
+            var diff = Math.abs(c - cicilanTarget);
+            if (diff < bestDiff) {
+              bestDiff = diff;
+              bestIdx = i;
+            }
+          }
+        } else if (dpTarget) {
+          // Mode Target DP: Jika permintaan di bawah 15% OTR, paksa terkunci di minAllowedIdx (15%)
+          var effectiveDp = Math.max(dpTarget, minDp15);
+          var bestDiff2 = Infinity;
+          for (var j = minAllowedIdx; j < opts.length; j++) {
+            var diff2 = Math.abs(opts[j] - effectiveDp);
+            if (diff2 < bestDiff2) {
+              bestDiff2 = diff2;
+              bestIdx = j;
+            }
+          }
         }
 
         var finalDp = opts[bestIdx];
         var rowFinal = data[String(finalDp)];
         var finalCicilan = rowFinal ? (rowFinal[String(actualTenor)] || 0) : 0;
+        var dpPercent = otr > 0 ? Math.round((finalDp / otr) * 100) : 15;
 
-        var html = '<h4>' + targetMotor + '</h4><div class="island-grid">';
-        if (isReverse) {
-          html += '<div class="row"><span>Target Cicilan</span><strong>' + formatRp(cicilanTarget) + '</strong></div><div class="divider-v"></div>';
-          html += '<div class="row"><span>DP Terdekat</span><strong style="color:#059669;">' + formatRp(finalDp) + '</strong></div><div class="divider-v"></div>';
-          html += '<div class="row"><span>Cicilan (' + actualTenor + ' bln)</span><strong>' + formatRp(finalCicilan) + '</strong></div>';
-        } else if (dpTarget) {
-          html += '<div class="row"><span>Target DP</span><strong>' + formatRp(dpTarget) + '</strong></div><div class="divider-v"></div>';
-          html += '<div class="row"><span>Tenor</span><strong>' + actualTenor + ' bln</strong></div><div class="divider-v"></div>';
-          html += '<div class="row"><span>Cicilan</span><strong style="color:#E60012;">' + formatRp(finalCicilan) + '</strong></div>';
-        } else {
-          html += '<div class="row"><span>Tenor</span><strong>' + actualTenor + ' bln</strong></div><div class="divider-v"></div>';
-          html += '<div class="row"><span>Status</span><strong>Siap diatur</strong></div>';
-        }
-        html += '</div>';
-
-        showToast(html);
-      }, 500);
-    }, 500);
-  }
-
-  window.runHondaVoiceCommand = processCommand;
-
-  function init() {
-    injectStyles();
-
-    var actionsRow = document.querySelector('.live-bottom-actions');
-    if (!actionsRow) { setTimeout(init, 500); return; }
-    if (document.getElementById('voice-btn-float')) return;
-
-    micBtn = document.createElement('div');
-    micBtn.id = 'voice-btn-float';
-    micBtn.className = 'live-btn';
-    micBtn.title = 'Perintah Suara';
-    micBtn.innerHTML =
-      '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">' +
-      '<path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>' +
-      '</svg><span>Suara</span>';
-
-    actionsRow.appendChild(micBtn);
-
-    micBtn.addEventListener('click', function () {
-      if (!recognition) {
-        showToast('❌ Fitur suara tidak didukung di browser ini');
-        return;
-      }
-      if (isListening) { recognition.stop(); return; }
-      try { recognition.start(); } catch (e) { showToast('❌ Error: ' + e.message); }
-    });
-
-    if (recognition) {
-      recognition.onstart = function () {
-        isListening = true;
-        micBtn.classList.add('listening');
-        showToast('🎤 Silakan bicara... (Misal: "PCX ABS cicilan 1,5 juta 2 tahun")');
-      };
-      recognition.onend = function () {
-        isListening = false;
-        micBtn.classList.remove('listening');
-      };
-      recognition.onresult = function (event) {
-        var text = event.results[0][0].transcript.toLowerCase();
-        processCommand(text);
-      };
-      recognition.onerror = function (event) { showToast('❌ Gagal: ' + event.error); };
-    }
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
-  e
+        var slider = document.getElementById('dpSlider');
+        animateSliderTo(slider, bestIdx, function () {
+          var html = '<h4>' + targetMotor + '</h4><div class="island-grid">';
+          if (isReverse) {
+            html += '<div class="row"><span>Target Cicilan</span><strong>' + formatRp(cicilanTarget) + '</strong></div><div class="divider-v"></div>';
+            html += '<div class="row"><span>DP Naik (' + dpPercent + '%)</span><strong style="color:#059669;">' + formatRp(finalDp) + '</strong></div><div class="divider-v"></div>';
+            html += '<div class="row"><span>Cicilan (' + actualTenor + ' bln)</span><strong>' + formatRp(finalCicilan) + '</strong></div>';
+          } else {
+            html += '<div class="row"><span>DP (' + dpPercent + '% Min 15%)</span><strong>' + formatRp(finalDp) + '</strong></div><div class="di
