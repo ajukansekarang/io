@@ -1,5 +1,5 @@
 /* =========================================================
-   tiktok-listener.js — Auto Hitung Komentar Lebih Kuat (1/2)
+   tiktok-listener.js — Mesin NLU Live Chat & Reverse Sim (1/4)
    ========================================================= */
 (function () {
   'use strict';
@@ -7,7 +7,10 @@
   var WS_URL = 'ws://127.0.0.1:8080';
   var RECONNECT_MS = 4000;
   var SIM_POPUP_DEDUP_MS = 2000;
+  var CONTEXT_TTL_MS = 30000;
+  var EXEC_COOLDOWN_MS = 1200;
   var AUTO_SIM_KEY = 'honda_live_auto_sim_enabled';
+  var MIN_DP_RATIO = 0.15;
 
   var ws = null;
   var reconnectTimer = null;
@@ -15,6 +18,18 @@
   var autoSimEnabled = true;
   var lastSimPopupKey = '';
   var lastSimPopupAt = 0;
+  var lastExecAt = 0;
+  var queuedDispatchTimer = null;
+
+  var userContextMap = {};
+  var globalContext = {
+    motorTokens: [],
+    variantTokens: [],
+    tenor: null,
+    dp: null,
+    cicilan: null,
+    updatedAt: 0
+  };
 
   try {
     var saved = localStorage.getItem(AUTO_SIM_KEY);
@@ -31,7 +46,12 @@
 
   function setAutoSimEnabled(val) {
     autoSimEnabled = !!val;
-    try { localStorage.setItem(AUTO_SIM_KEY, autoSimEnabled ? '1' : '0'); } catch (e) {}
+    if (!autoSimEnabled) {
+      clearTimeout(queuedDispatchTimer);
+    }
+    try {
+      localStorage.setItem(AUTO_SIM_KEY, autoSimEnabled ? '1' : '0');
+    } catch (e) {}
     renderStatusBar();
     emitAutoSimState();
   }
@@ -52,7 +72,7 @@
       'gap:6px;',
       'padding:4px;',
       'border-radius:999px;',
-      'background:rgba(15,23,42,0.84);',
+      'background:rgba(15,23,42,0.86);',
       'backdrop-filter:blur(16px);',
       '-webkit-backdrop-filter:blur(16px);',
       'border:1px solid rgba(255,255,255,0.18);',
@@ -141,34 +161,122 @@
     return String(str || '')
       .toLowerCase()
       .replace(/,/g, '.')
-      .replace(/(\d)(jt|juta|rb|ribu|k)\b/g, '$1 $2')
+      .replace(/\b(setahun|sataun)\s+setengah\b/g, '1.5 tahun')
+      .replace(/\bsatu\s+setengah\s+(?:thn|tahun)\b/g, '1.5 tahun')
+      .replace(/\bdua\s+setengah\s+(?:thn|tahun)\b/g, '2.5 tahun')
+      .replace(/\btiga\s+setengah\s+(?:thn|tahun)\b/g, '3.5 tahun')
+      .replace(/\bsetahun\b|\bsataun\b/g, '1 tahun')
+      .replace(/\bsetengah\s+(?:thn|tahun)\b/g, '0.5 tahun')
+      .replace(/\bsatu\b|\bsiji\b|\bhiji\b/g, '1')
+      .replace(/\bdua\b/g, '2')
+      .replace(/\btiga\b|\btilu\b/g, '3')
+      .replace(/\bempat\b|\bopat\b/g, '4')
+      .replace(/\blima\b/g, '5')
+      .replace(/\benam\b|\bgenep\b/g, '6')
+      .replace(/\b(\d)(jt|juta|rb|ribu|k)\b/g, '$1 $2')
       .replace(/\s+/g, ' ')
       .trim();
   }
 
   function parseMoneyAmount(segment) {
+    if (!segment) return null;
+
     var mJt = segment.match(/(\d+(?:\.\d+)?)\s*(jt|juta)\b/);
     if (mJt) {
       var vJt = parseFloat(mJt[1]);
       if (!isNaN(vJt) && vJt > 0) return Math.round(vJt * 1000000);
     }
+
     var mRb = segment.match(/(\d+(?:\.\d+)?)\s*(rb|ribu|k)\b/);
     if (mRb) {
       var vRb = parseFloat(mRb[1]);
       if (!isNaN(vRb) && vRb > 0) return Math.round(vRb * 1000);
     }
+
     var mRaw = segment.match(/rp?\s*(\d[\d.]{4,})\b/);
     if (mRaw) {
       var vRaw = parseInt(mRaw[1].replace(/\./g, ''), 10);
       if (!isNaN(vRaw) && vRaw > 0) return vRaw;
     }
+
     var mPlain = segment.match(/\b(\d{3,4})\b/);
     if (mPlain) {
       var n = parseInt(mPlain[1], 10);
-      if (n !== 11 && n !== 17 && n !== 23 && n !== 29 && n !== 35 && n !== 47 && n !== 125 && n !== 160) {
-        if (n >= 300 && n <= 3500) return n * 1000;
+      var reserved = [11, 12, 17, 18, 23, 24, 29, 35, 36, 47, 48, 110, 125, 150, 160];
+      if (reserved.indexOf(n) === -1 && n >= 300 && n <= 4500) {
+        return n * 1000;
       }
     }
+
+    return null;
+  }
+
+  function getAvailableTenorsFromDom() {
+    var found = [];
+    var btns = document.querySelectorAll('[data-tenor], .tenor-btn, .tenor-chip, button');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (b.closest('#honda-virtual-host, #honda-ws-control-bar, #liveModal, .result')) continue;
+      var raw = b.getAttribute('data-tenor') || (b.textContent || '').trim();
+      var m = String(raw).match(/^(\d{1,2})\s*(?:bln|bulan)?$/i);
+      if (m) {
+        var val = parseInt(m[1], 10);
+        if (val >= 6 && val <= 60 && found.indexOf(val) === -1) {
+          found.push(val);
+        }
+      }
+    }
+    if (found.length >= 2) {
+      found.sort(function (a, b) { return a - b; });
+      return found;
+    }
+    return [11, 17, 23, 29, 35];
+  }
+
+  function snapToAvailableTenor(targetMonths) {
+    var list = getAvailableTenorsFromDom();
+    var best = list[0];
+    var minDiff = Math.abs(targetMonths - best);
+    for (var i = 1; i < list.length; i++) {
+      var diff = Math.abs(targetMonths - list[i]);
+      if (diff < minDiff) {
+        minDiff = diff;
+        best = list[i];
+      }
+    }
+    return best;
+  }
+
+  function parseTenorFromText(norm) {
+    var mYear = norm.match(/\b(\d+(?:\.\d+)?)\s*(?:thn|tahun)\b/);
+    if (mYear) {
+      var yrs = parseFloat(mYear[1]);
+      if (!isNaN(yrs) && yrs > 0 && yrs <= 6) {
+        return snapToAvailableTenor(Math.round(yrs * 12));
+      }
+    }
+
+    var mExplicit = norm.match(/\b(?:tenor|jangka|lama)\b[^\d]{0,8}(\d{1,2})\b/);
+    if (mExplicit) {
+      var tExp = parseInt(mExplicit[1], 10);
+      if (tExp > 0 && tExp <= 60) {
+        return snapToAvailableTenor(tExp <= 5 ? tExp * 12 : tExp);
+      }
+    }
+
+    var mUnit = norm.match(/\b(\d{1,2})\s*(?:bln|bulan|x|kali)\b/);
+    if (mUnit) {
+      var tUnit = parseInt(mUnit[1], 10);
+      if (tUnit >= 6 && tUnit <= 60) {
+        return snapToAvailableTenor(tUnit);
+      }
+    }
+
+    var mBare = norm.match(/\b(11|17|23|29|35|47)\b/);
+    if (mBare) {
+      return snapToAvailableTenor(parseInt(mBare[1], 10));
+    }
+
     return null;
   }
 
@@ -178,19 +286,21 @@
       variantTokens: [],
       dp: null,
       dpMin: false,
+      askDp: false,
       cicilan: null,
       tenor: null,
+      isFollowUpFragment: false,
       hasSimIntent: false
     };
 
     var motorMap = [
       { re: /\badv\b|\badeve\b|\badp\b/, key: 'adv' },
-      { re: /\bstylo\b|\bstaylo\b|\bstilo\b/, key: 'stylo' },
-      { re: /\bpcx\b|\bpisex\b/, key: 'pcx' },
-      { re: /\bvario\b/, key: 'vario' },
-      { re: /\bscoopy\b|\bskupi\b|\bskopi\b/, key: 'scoopy' },
-      { re: /\bgenio\b|\bjenio\b/, key: 'genio' },
-      { re: /\bbeat\b|\bbit\b|\bbet\b/, key: 'beat' }
+      { re: /\bstylo\b|\bstaylo\b|\bstilo\b|\bstailo\b/, key: 'stylo' },
+      { re: /\bpcx\b|\bpisex\b|\bpicek\b/, key: 'pcx' },
+      { re: /\bvario\b|\bfario\b/, key: 'vario' },
+      { re: /\bscoopy\b|\bskupi\b|\bskopi\b|\bscupi\b/, key: 'scoopy' },
+      { re: /\bgenio\b|\bjenio\b|\bgeniyo\b/, key: 'genio' },
+      { re: /\bbeat\b|\bbit\b|\bbet\b|\bbiat\b/, key: 'beat' }
     ];
 
     for (var i = 0; i < motorMap.length; i++) {
@@ -208,33 +318,42 @@
     if (/\bdeluxe\b|\bdelux\b/.test(norm)) intent.variantTokens.push('deluxe');
     if (/\bprestige\b|\bprestis\b/.test(norm)) intent.variantTokens.push('prestige');
     if (/\bstylish\b|\bstailis\b/.test(norm)) intent.variantTokens.push('stylish');
+    if (/\bfashion\b/.test(norm)) intent.variantTokens.push('fashion');
+    if (/\benergetic\b/.test(norm)) intent.variantTokens.push('energetic');
     if (/\bstreet\b/.test(norm)) intent.variantTokens.push('street');
 
-    if (/\bdp\s*(minim|minimal|terendah|paling kecil|kecil)\b/.test(norm)) {
+    if (/\bdp\s*(minim|minimal|terendah|paling kecil|kecil|15\s*%|15\s*persen)\b/.test(norm)) {
       intent.dpMin = true;
       intent.hasSimIntent = true;
     }
 
-    var mCicil = norm.match(/\b(?:cicilan|angsuran|perbulan|per bulan|sebulan)\b[^\d]{0,8}(\d+(?:\.\d+)?\s*(?:jt|juta|rb|ribu|k)?|[\d.]{5,})/);
+    if (/\bdp\s*(berapa|sabaraha|brp|nya berapa)?\b/.test(norm) || /\b(berapa|sabaraha|brp)\s*dp\b/.test(norm) || /\buang muka\s*(berapa|sabaraha|brp)\b/.test(norm)) {
+      intent.askDp = true;
+      intent.hasSimIntent = true;
+    }
+
+    var mCicil = norm.match(/\b(?:cicilan|cicil|nyicil|angsuran|perbulan|per bulan|sebulan|budget)\b[^\d]{0,10}(\d+(?:\.\d+)?\s*(?:jt|juta|rb|ribu|k)?|[\d.]{5,})/);
     if (mCicil) {
       var cVal = parseMoneyAmount(mCicil[1]);
-      if (cVal) {
+      if (cVal && cVal >= 250000) {
         intent.cicilan = cVal;
         intent.hasSimIntent = true;
       }
+    } else if (/\b(?:cicilan|angsuran|perbulan|per bulan)\s*(?:berapa|sabaraha|brp)?\b/.test(norm)) {
+      intent.hasSimIntent = true;
     }
 
-    var mDp = norm.match(/\b(?:dp|uang muka)\b[^\d]{0,8}(\d+(?:\.\d+)?\s*(?:jt|juta|rb|ribu|k)?|[\d.]{5,})/);
+    var mDp = norm.match(/\b(?:dp|uang muka)\b[^\d]{0,10}(\d+(?:\.\d+)?\s*(?:jt|juta|rb|ribu|k)?|[\d.]{5,})/);
     if (mDp) {
       var dVal = parseMoneyAmount(mDp[1]);
-      if (dVal) {
+      if (dVal && dVal >= 100000) {
         intent.dp = dVal;
         intent.hasSimIntent = true;
       }
     } else if (!intent.cicilan) {
       var anyMoney = parseMoneyAmount(norm);
       if (anyMoney && anyMoney >= 300000) {
-        if (anyMoney < 1400000 && /\bcicil|\bangsur/.test(norm)) {
+        if (anyMoney < 1400000 && !/\bdp\b/.test(norm)) {
           intent.cicilan = anyMoney;
         } else {
           intent.dp = anyMoney;
@@ -243,61 +362,193 @@
       }
     }
 
-    var validTenors = [11, 17, 23, 29, 35, 47];
-    var mTenor = norm.match(/\b(?:tenor|thn|tahun|bln|bulan)\b[^\d]{0,6}(\d{1,2})\b/) ||
-                   norm.match(/\b(11|17|23|29|35|47)\s*(?:bln|bulan|x|kali)?\b/);
-    if (mTenor) {
-      var rawT = parseInt(mTenor[1], 10);
-      if (/\b(thn|tahun)\b/.test(mTenor[0])) rawT = rawT * 12;
-      if (rawT > 0) {
-        var bestT = validTenors[0];
-        var minD = Math.abs(rawT - bestT);
-        for (var t = 1; t < validTenors.length; t++) {
-          var d = Math.abs(rawT - validTenors[t]);
-          if (d < minD) {
-            minD = d;
-            bestT = validTenors[t];
-          }
-        }
-        intent.tenor = bestT;
-        intent.hasSimIntent = true;
-      }
+    var parsedTenor = parseTenorFromText(norm);
+    if (parsedTenor !== null) {
+      intent.tenor = parsedTenor;
+      intent.hasSimIntent = true;
+    }
+
+    if (intent.hasSimIntent && intent.motorTokens.length === 0) {
+      intent.isFollowUpFragment = true;
     }
 
     return intent;
   }
 
-  function setNativeRangeValue(slider, targetVal, useMin) {
-    if (!slider) return false;
-    var min = parseFloat(slider.min);
-    var max = parseFloat(slider.max);
-    var step = parseFloat(slider.step) || 1;
-    if (isNaN(min)) min = 0;
-    if (isNaN(max)) max = targetVal || 0;
+  function mergeWithSplitChatContext(intent, user) {
+    var now = Date.now();
+    var uKey = String(user || 'penonton').trim().toLowerCase();
+    var uCtx = userContextMap[uKey];
+    var hasFreshUserCtx = uCtx && (now - uCtx.updatedAt) <= CONTEXT_TTL_MS;
+    var hasFreshGlobalCtx = (now - globalContext.updatedAt) <= CONTEXT_TTL_MS;
 
-    var scaled = useMin ? min : targetVal;
-    if (!useMin) {
-      if (max > 0 && max < 1000 && targetVal >= 100000) {
-        scaled = targetVal / 1000000;
-      } else if (max >= 1000 && max < 100000 && targetVal >= 100000) {
-        scaled = targetVal / 1000;
+    if (intent.motorTokens.length > 0) {
+      var snapMotor = {
+        motorTokens: intent.motorTokens.slice(),
+        variantTokens: intent.variantTokens.slice(),
+        tenor: intent.tenor,
+        dp: intent.dp,
+        cicilan: intent.cicilan,
+        updatedAt: now
+      };
+      userContextMap[uKey] = snapMotor;
+      globalContext = Object.assign({}, snapMotor);
+    } else if (intent.isFollowUpFragment) {
+      var sourceCtx = (hasFreshUserCtx && uCtx.motorTokens.length > 0)
+        ? uCtx
+        : ((hasFreshGlobalCtx && globalContext.motorTokens.length > 0) ? globalContext : null);
+
+      if (sourceCtx) {
+        intent.motorTokens = sourceCtx.motorTokens.slice();
+        intent.variantTokens = sourceCtx.variantTokens.slice();
+        if (intent.tenor === null && sourceCtx.tenor !== null) {
+          intent.tenor = sourceCtx.tenor;
+        }
+        sourceCtx.updatedAt = now;
+        globalContext.updatedAt = now;
       }
     }
 
+    if ((intent.askDp || intent.dpMin) && intent.dp === null && intent.cicilan === null) {
+      intent.dpMin = true;
+    }
+
+    if (intent.hasSimIntent) {
+      if (!userContextMap[uKey]) {
+        userContextMap[uKey] = { motorTokens: [], variantTokens: [], tenor: null, dp: null, cicilan: null, updatedAt: now };
+      }
+      if (intent.tenor !== null) userContextMap[uKey].tenor = intent.tenor;
+      if (intent.dp !== null) userContextMap[uKey].dp = intent.dp;
+      if (intent.cicilan !== null) userContextMap[uKey].cicilan = intent.cicilan;
+      userContextMap[uKey].updatedAt = now;
+      globalContext.updatedAt = now;
+    }
+
+    return intent;
+  }
+  function readActiveOtrRupiah() {
+    var motorNameEl = document.getElementById('motorName');
+    var card = motorNameEl ? motorNameEl.closest('.card, section, article, div') : null;
+    var scopes = [card, card ? card.parentElement : null, document.body];
+
+    for (var s = 0; s < scopes.length; s++) {
+      var sc = scopes[s];
+      if (!sc) continue;
+      var txt = String(sc.textContent || '');
+      var m = txt.match(/otr\s*(?:rp\.?\s*)?(\d{2,3}(?:[.,]\d{3}){1,2})/i);
+      if (m && m[1]) {
+        var digits = m[1].replace(/[.,]/g, '');
+        var val = parseInt(digits, 10);
+        if (!isNaN(val) && val >= 10000000 && val <= 200000000) {
+          return val;
+        }
+      }
+    }
+    return null;
+  }
+
+  function getMinDp15Rupiah() {
+    var otr = readActiveOtrRupiah();
+    if (!otr) return 0;
+    return Math.round(otr * MIN_DP_RATIO);
+  }
+
+  function scaleRupiahToSlider(slider, rupiahVal) {
+    var min = parseFloat(slider.min);
+    var max = parseFloat(slider.max);
+    if (isNaN(min)) min = 0;
+    if (isNaN(max)) max = rupiahVal || 0;
+
+    if (max > 0 && max < 1000 && rupiahVal >= 100000) {
+      return rupiahVal / 1000000;
+    }
+    if (max >= 1000 && max < 100000 && rupiahVal >= 100000) {
+      return rupiahVal / 1000;
+    }
+    return rupiahVal;
+  }
+
+  function sliderValueToRupiah(slider, rawVal) {
+    var max = parseFloat(slider.max);
+    var v = parseFloat(rawVal);
+    if (isNaN(v)) return 0;
+    if (max > 0 && max < 1000) return Math.round(v * 1000000);
+    if (max >= 1000 && max < 100000) return Math.round(v * 1000);
+    return Math.round(v);
+  }
+
+  function writeNativeRange(slider, targetSliderVal) {
+    var desc = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value');
+    if (desc && desc.set) {
+      desc.set.call(slider, String(targetSliderVal));
+    } else {
+      slider.value = String(targetSliderVal);
+    }
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+    slider.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+
+  function setDpSliderSafe15(dpSlider, requestedDpRp, forceMin15) {
+    if (!dpSlider) return false;
+    var min = parseFloat(dpSlider.min);
+    var max = parseFloat(dpSlider.max);
+    var step = parseFloat(dpSlider.step) || 1;
+    if (isNaN(min)) min = 0;
+    if (isNaN(max)) max = 0;
+
+    var min15Rp = getMinDp15Rupiah();
+    var floorSlider = min;
+    if (min15Rp > 0) {
+      var scaledFloor = scaleRupiahToSlider(dpSlider, min15Rp);
+      if (scaledFloor > floorSlider) floorSlider = scaledFloor;
+    }
+
+    var target = floorSlider;
+    if (!forceMin15 && requestedDpRp !== null && requestedDpRp > 0) {
+      var scaledReq = scaleRupiahToSlider(dpSlider, requestedDpRp);
+      target = scaledReq < floorSlider ? floorSlider : scaledReq;
+    }
+
+    var clamped = Math.min(Math.max(target, floorSlider), max);
+    if (step > 0) {
+      clamped = Math.round((clamped - min) / step) * step + min;
+      if (clamped < floorSlider) {
+        clamped = Math.ceil((floorSlider - min) / step) * step + min;
+      }
+      clamped = Math.min(Math.max(clamped, floorSlider), max);
+    }
+
+    writeNativeRange(dpSlider, clamped);
+    return true;
+  }
+
+  function setInstallmentSliderReverse(cicilanSlider, dpSlider, targetCicilanRp) {
+    if (!cicilanSlider || !targetCicilanRp) return false;
+    var min = parseFloat(cicilanSlider.min);
+    var max = parseFloat(cicilanSlider.max);
+    var step = parseFloat(cicilanSlider.step) || 1;
+    if (isNaN(min)) min = 0;
+    if (isNaN(max)) max = 0;
+
+    var scaled = scaleRupiahToSlider(cicilanSlider, targetCicilanRp);
     var clamped = Math.min(Math.max(scaled, min), max);
-    if (step > 0 && !useMin) {
+    if (step > 0) {
       clamped = Math.round((clamped - min) / step) * step + min;
       clamped = Math.min(Math.max(clamped, min), max);
     }
 
-    var desc = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value');
-    if (desc && desc.set) {
-      desc.set.call(slider, String(clamped));
-    } else {
-      slider.value = String(clamped);
+    writeNativeRange(cicilanSlider, clamped);
+
+    if (dpSlider) {
+      setTimeout(function () {
+        var min15Rp = getMinDp15Rupiah();
+        var currentDpRp = sliderValueToRupiah(dpSlider, dpSlider.value);
+        if (min15Rp > 0 && currentDpRp < min15Rp) {
+          setDpSliderSafe15(dpSlider, min15Rp, true);
+        }
+      }, 65);
     }
-    slider.dispatchEvent(new Event('input', { bubbles: true }));
-    slider.dispatchEvent(new Event('change', { bubbles: true }));
+
     return true;
   }
 
@@ -320,7 +571,7 @@
 
       var score = 10;
       for (var v = 0; v < variantTokens.length; v++) {
-        if (txt.indexOf(variantTokens[v]) !== -1) score += 5;
+        if (txt.indexOf(variantTokens[v]) !== -1) score += 6;
       }
       if (el.children.length <= 4) score += 2;
 
@@ -352,7 +603,7 @@
             sel.selectedIndex = o;
             sel.dispatchEvent(new Event('input', { bubbles: true }));
             sel.dispatchEvent(new Event('change', { bubbles: true }));
-            setTimeout(function () { onDone(true); }, 100);
+            setTimeout(function () { onDone(true); }, 110);
             return;
           }
         }
@@ -377,7 +628,7 @@
     var directOption = findBestMotorOptionElement(intent.motorTokens, intent.variantTokens);
     if (directOption) {
       directOption.click();
-      setTimeout(function () { onDone(true); }, 100);
+      setTimeout(function () { onDone(true); }, 110);
       return;
     }
 
@@ -389,18 +640,18 @@
         var modalOption = findBestMotorOptionElement(intent.motorTokens, intent.variantTokens);
         if (modalOption) {
           modalOption.click();
-          setTimeout(function () { onDone(true); }, 100);
+          setTimeout(function () { onDone(true); }, 110);
         } else {
           onDone(false);
         }
-      }, 100);
+      }, 110);
       return;
     }
 
     onDone(false);
   }
 
-  function applySlidersAndTenor(intent) {
+  function applyTenorAndSliders(intent, motorChanged, onComplete) {
     var changed = false;
 
     if (intent.tenor !== null) {
@@ -418,48 +669,76 @@
       }
     }
 
-    var ranges = document.querySelectorAll('input[type="range"]');
-    if (ranges.length > 0 && (intent.dp !== null || intent.dpMin)) {
-      if (setNativeRangeValue(ranges[0], intent.dp, intent.dpMin)) {
-        changed = true;
-      }
-    }
-    if (ranges.length > 1 && intent.cicilan !== null) {
-      if (setNativeRangeValue(ranges[1], intent.cicilan, false)) {
-        changed = true;
-      }
-    }
+    setTimeout(function () {
+      var ranges = document.querySelectorAll('input[type="range"]');
+      var dpSlider = ranges.length > 0 ? ranges[0] : null;
+      var cicilanSlider = ranges.length > 1 ? ranges[1] : null;
 
-    return changed;
+      if (intent.cicilan !== null && cicilanSlider) {
+        if (setInstallmentSliderReverse(cicilanSlider, dpSlider, intent.cicilan)) {
+          changed = true;
+        }
+      } else if (dpSlider && (intent.dp !== null || intent.dpMin || intent.askDp || motorChanged)) {
+        var forceMin = intent.dpMin || intent.askDp || (motorChanged && intent.dp === null);
+        if (setDpSliderSafe15(dpSlider, intent.dp, forceMin)) {
+          changed = true;
+        }
+      }
+
+      if (typeof onComplete === 'function') onComplete(changed);
+    }, intent.tenor !== null ? 70 : 15);
+  }
+  function executeSimPipeline(text, user, intent) {
+    if (!autoSimEnabled) return;
+    lastExecAt = Date.now();
+
+    applyMotorSelection(intent, function (motorChanged) {
+      applyTenorAndSliders(intent, motorChanged, function (paramChanged) {
+        var fnNames = [
+          'handleIncomingSimChat', 'processSimulationQuery', 'parseLiveComment', 'applyLiveComment',
+          'updateSimulation', 'hitungSimulasi', 'calculateInstallment', 'recalculate'
+        ];
+        for (var i = 0; i < fnNames.length; i++) {
+          var fn = window[fnNames[i]];
+          if (typeof fn === 'function') {
+            try { fn(text, user); } catch (e) {}
+          }
+        }
+
+        try {
+          window.dispatchEvent(new CustomEvent('honda:live-chat', {
+            detail: {
+              user: user || 'penonton',
+              comment: text,
+              intent: intent,
+              autoApplied: motorChanged || paramChanged
+            }
+          }));
+        } catch (eEv) {}
+      });
+    });
   }
 
   function dispatchCommentToSim(text, user) {
     if (!autoSimEnabled) return;
 
     var norm = normalizeText(text);
-    var intent = parseQueryIntent(norm);
+    var parsed = parseQueryIntent(norm);
+    var intent = mergeWithSplitChatContext(parsed, user);
     if (!intent.hasSimIntent) return;
 
-    applyMotorSelection(intent, function (motorChanged) {
-      var paramChanged = applySlidersAndTenor(intent);
+    var now = Date.now();
+    var elapsed = now - lastExecAt;
 
-      var fnNames = [
-        'handleIncomingSimChat', 'processSimulationQuery', 'parseLiveComment', 'applyLiveComment',
-        'updateSimulation', 'hitungSimulasi', 'calculateInstallment', 'recalculate'
-      ];
-      for (var i = 0; i < fnNames.length; i++) {
-        var fn = window[fnNames[i]];
-        if (typeof fn === 'function') {
-          try { fn(text, user); } catch (e) {}
-        }
-      }
-
-      try {
-        window.dispatchEvent(new CustomEvent('honda:live-chat', {
-          detail: { user: user || 'penonton', comment: text, intent: intent, autoApplied: motorChanged || paramChanged }
-        }));
-      } catch (eEv) {}
-    });
+    if (elapsed >= EXEC_COOLDOWN_MS) {
+      clearTimeout(queuedDispatchTimer);
+      executeSimPipeline(text, user, intent);
+    } else {
+      clearTimeout(queuedDispatchTimer);
+      queuedDispatchTimer = setTimeout(function () {
+        executeSimPipeline(text, user, intent);
+      }, EXEC_COOLDOWN_MS - elapsed);
+    }
   }
 
   function handleServerMessage(raw) {
@@ -520,8 +799,8 @@
   }
 
   window.setHondaAutoSim = setAutoSimEnabled;
-  window.testHondaSimChat = function (sampleText) {
-    dispatchCommentToSim(sampleText || 'beat cbs dp 2jt tenor 35', 'tester');
+  window.testHondaSimChat = function (sampleText, sampleUser) {
+    dispatchCommentToSim(sampleText || 'beat dp berapa', sampleUser || 'tester');
   };
 
   if (document.readyState === 'loading') {
