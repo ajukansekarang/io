@@ -6,7 +6,7 @@
   'use strict';
 
   function build() {
-    // 1. Bersihkan elemen lama agar tidak dobel (tanpa merusak tombol dari skrip lain jika sudah terpasang)
+    // 1. Bersihkan elemen lama agar tidak dobel (pertahankan .live-bottom-actions)
     document.querySelectorAll('.live-info-card, .live-result-badges, .live-qr-container, .live-popup-modal, .live-dealer-text').forEach(function (el) {
       el.remove();
     });
@@ -27,25 +27,28 @@
 
         '.live-per-day { font-size: 16px; font-weight: 800; color: #FFF !important; text-shadow: 0 2px 4px rgba(0,0,0,0.4); margin-top: 4px; display: block; margin-bottom: 12px; }',
 
-        '.live-info-card { margin-top: 16px; padding: 16px; background: rgba(255,255,255,0.95); border-radius: 16px; color: #1A1A1A; z-index: 5; position: relative; border: 1px solid rgba(0,0,0,0.1); text-align: center; }',
-        '[data-theme="dark"] .live-info-card { background: rgba(28,28,30,0.95); color: #FFF; border-color: #333; }',
+        '.live-info-card { margin-top: 16px; padding: 16px; background: rgba(255,255,255,0.96); border-radius: 16px; color: #1A1A1A; z-index: 5; position: relative; border: 1px solid rgba(0,0,0,0.1); text-align: center; }',
+        '[data-theme="dark"] .live-info-card { background: rgba(28,28,30,0.96); color: #FFF; border-color: #333; }',
 
         '.live-included-title { font-size: 12px; font-weight: 800; color: #6B6B6B; margin-bottom: 8px; text-transform: uppercase; }',
         '[data-theme="dark"] .live-included-title { color: #A0A0A0; }',
 
         '.live-included-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 12px; }',
-        '.live-included-chip { font-size: 12px; font-weight: 700; background: #E5E5EA; color: #1A1A1A; padding: 4px 10px; border-radius: 6px; }',
+        '.live-included-chip { font-size: 12px; font-weight: 700; background: #E5E5EA; color: #1A1A1A; padding: 4px 10px; border-radius: 6px; white-space: nowrap; }',
         '[data-theme="dark"] .live-included-chip { background: #2C2C2E; color: #FFF; }',
 
-        '.live-syarat { font-size: 12px; font-weight: 700; color: #E60012; background: rgba(230,0,18,0.1); padding: 6px; border-radius: 8px; margin-bottom: 12px; }',
+        '.live-syarat { font-size: 12px; font-weight: 700; color: #E60012; background: rgba(230,0,18,0.1); padding: 6px 10px; border-radius: 8px; margin-bottom: 12px; display: inline-block; }',
 
         '.live-divider { border-top: 1px dashed #CCC; margin: 12px 0; }',
         '[data-theme="dark"] .live-divider { border-top-color: #444; }',
 
-        '.live-dealer-bottom { font-size: 14px; font-weight: 800; color: #1A1A1A; line-height: 1.35; }',
+        '.live-dealer-bottom { font-size: 15px; font-weight: 800; color: #1A1A1A; line-height: 1.35; }',
         '[data-theme="dark"] .live-dealer-bottom { color: #FFF; }',
-        '.live-dealer-bottom .name { color: #E60012; }',
-        '.live-dealer-bottom .dealer-sub { display: block; font-size: 12px; font-weight: 700; opacity: 0.85; margin-top: 2px; }',
+        '.live-dealer-bottom .dealer-badge { display: inline-block; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.6px; color: #E60012; background: rgba(230,0,18,0.1); padding: 3px 8px; border-radius: 999px; margin-bottom: 4px; }',
+        '.live-dealer-bottom .name { color: #1A1A1A; font-size: 16px; font-weight: 900; }',
+        '[data-theme="dark"] .live-dealer-bottom .name { color: #FFF; }',
+        '.live-dealer-bottom .wa-num { display: inline-block; margin-top: 4px; font-size: 15px; font-weight: 900; color: #E60012; background: rgba(230,0,18,0.08); border: 1px solid rgba(230,0,18,0.22); padding: 4px 10px; border-radius: 8px; }',
+        '[data-theme="dark"] .live-dealer-bottom .wa-num { color: #FF4D5C; background: rgba(255,31,50,0.14); border-color: rgba(255,77,92,0.35); }',
 
         '.live-dealer-text { position: absolute; bottom: 80px; left: 0; right: 0; text-align: center; font-size: 14px; font-weight: 900; color: rgba(255,255,255,0.25); text-transform: uppercase; letter-spacing: 2px; pointer-events: none; }',
 
@@ -92,21 +95,24 @@
 
         /* === LANDSCAPE === */
         '@media (orientation: landscape) {',
-        '  .result { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; padding: 24px 24px 16px 24px !important; }',
+        '  .result { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; padding: 20px 22px 14px 22px !important; }',
         '  .result > .result-label, .result > .result-value, .result > .live-per-day { text-align: center; width: 100%; }',
         '  .result > .result-meta { justify-content: center; gap: 32px; width: 100%; margin-bottom: 8px; }',
-        '  .live-badge { font-size: 10px; padding: 4px 8px; top: 16px; right: 16px; }',
+        '  .live-badge { font-size: 10px; padding: 4px 8px; top: 14px; right: 14px; }',
         '  .live-per-day { font-size: 14px; margin-bottom: 8px; }',
-        '  .live-info-card { width: 100%; max-width: 600px; margin-top: 0 !important; padding: 8px 12px !important; display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important; flex-wrap: wrap !important; border-radius: 12px !important; margin-bottom: 10px !important; }',
+        '  .live-info-card { width: 100%; max-width: 640px; margin-top: 0 !important; padding: 10px 14px !important; display: grid !important; grid-template-columns: 1.15fr 1fr !important; gap: 10px 14px !important; align-items: center !important; text-align: left !important; border-radius: 14px !important; margin-bottom: 8px !important; }',
         '  .live-included-title { display: none !important; }',
-        '  .live-included-list { display: flex !important; gap: 4px !important; margin-bottom: 0 !important; justify-content: flex-start !important; flex: 1; }',
-        '  .live-included-chip { font-size: 9px !important; padding: 2px 6px !important; }',
-        '  .live-syarat { font-size: 9px !important; padding: 2px 6px !important; margin-bottom: 0 !important; margin-right: 8px; }',
+        '  .live-included-list { display: flex !important; flex-wrap: wrap !important; gap: 5px !important; margin-bottom: 0 !important; justify-content: flex-start !important; grid-column: 1; grid-row: 1; }',
+        '  .live-included-chip { font-size: 10px !important; padding: 3px 7px !important; }',
+        '  .live-syarat { font-size: 10.5px !important; padding: 4px 8px !important; margin-bottom: 0 !important; grid-column: 1; grid-row: 2; justify-self: start; }',
         '  .live-divider { display: none !important; }',
-        '  .live-dealer-bottom { font-size: 10px !important; margin-left: auto; text-align: right; }',
-        '  .live-dealer-bottom .dealer-sub { display: inline; font-size: 10px; margin-left: 4px; }',
+        '  .live-dealer-bottom { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding-left: 12px; border-left: 1.5px dashed rgba(230,0,18,0.28); }',
+        '  [data-theme="dark"] .live-dealer-bottom { border-left-color: rgba(255,255,255,0.2); }',
+        '  .live-dealer-bottom .dealer-badge { font-size: 10px; padding: 2px 7px; margin-bottom: 3px; }',
+        '  .live-dealer-bottom .name { font-size: 14px; }',
+        '  .live-dealer-bottom .wa-num { font-size: 13.5px; padding: 3px 8px; margin-top: 4px; }',
         '  .live-dealer-text { display: none; }',
-        '  .live-bottom-actions { margin-top: 0 !important; padding-top: 0 !important; border-top: none !important; max-width: 600px; }',
+        '  .live-bottom-actions { margin-top: 0 !important; padding-top: 0 !important; border-top: none !important; max-width: 640px; }',
         '  .live-btn { padding: 8px !important; font-size: 11px !important; }',
         '  .live-popup-content { max-width: 90vw; width: 800px; padding: 20px 24px; max-height: 95vh; overflow: hidden; }',
         '  .popup-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: center; }',
@@ -128,7 +134,7 @@
     badges.innerHTML = '<div class="live-badge">🔥 Kuota Terbatas</div>';
     resultCard.prepend(badges);
 
-    // 4. Kartu Info Kelengkapan, Syarat, Dion, WA & Dealer Honda Bandung
+    // 4. Kartu Info Kelengkapan, Syarat, Dealer Honda Bandung, Dion & WA
     var card = document.createElement('div');
     card.className = 'live-info-card';
     card.innerHTML = [
@@ -144,8 +150,9 @@
       '<div class="live-syarat">Syarat: Foto KTP &amp; KK</div>',
       '<div class="live-divider"></div>',
       '<div class="live-dealer-bottom">',
-      '  <span class="name">Dion</span> · 0851-5507-0692',
-      '  <span class="dealer-sub">Dealer Honda Bandung</span>',
+      '  <span class="dealer-badge">Dealer Honda Bandung</span>',
+      '  <span class="name">Dion</span>',
+      '  <span class="wa-num">WA 0851-5507-0692</span>',
       '</div>'
     ].join('\n');
     var meta = resultCard.querySelector('.result-meta');
