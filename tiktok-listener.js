@@ -23,16 +23,18 @@
   var recentHistory = {};
   var lastActiveMotor = 'beat cbs';
 
-  var MOTOR_REGEX = /\b(beat|bit|deluxe|deluk|street|stylo|staylo|stilo|pcx|vario|varyo|scoopy|skupi|scopi|prestige|prestis|stylish|adv|genio|supra|revo|cbr|cb|forza|sonic|burgundy|burgundi|evo|roadsync|roadsing|rodsig|smartkey)\b/i;
-  var INTENT_REGEX = /\b(dp|uang muka|cicilan|angsuran|kredit|tenor|spill|spil|itung|hitung|simulasi|berapa|brp|piro|info|juta|jt|ribu|rb|tahun|thn|bulan|bln|setahun|sejuta|satengah|setengah|tilu|dua|opat|lima|kalau|klo|klw|\d+)\b/i;
+  var MOTOR_REGEX = /\b(beat|bit|deluxe|deluk|dlx|street|stylo|staylo|stilo|pcx|vario|varyo|scoopy|skupi|scopi|prestige|prestis|stylish|fashion|energetic|adv|genio|supra|revo|cbr|cb|forza|sonic|burgundy|burgundi|evo|roadsync|roadsing|rodsig|smartkey|iss)\b/i;
+  var INTENT_REGEX = /\b(dp|uang muka|cicilan|angsuran|kredit|tenor|spill|spil|itung|hitung|simulasi|berapa|brp|piro|sabaraha|sabraha|info|minim|minimal|terkecil|juta|jt|ribu|rb|k|tahun|thn|th|bulan|bln|setahun|sejuta|satengah|setengah|tilu|dua|opat|lima|kalau|klo|klw|\d+)\b/i;
   var IGNORE_REGEX = /\b(alamat|dimana|di mana|lokasi|showroom|dealer|tukar tambah|tt\b|nmax|aerox|lexi|fazzio|filano|gear|ready|indent|inden|ktp luar|bi checking|slik|galbay|cod|ongkir|bunga|oli|servis|service|sparepart)\b/i;
 
   function cleanAndNormalizeText(raw) {
     var t = ' ' + raw.toLowerCase().replace(/[^\w\s.,/-]/g, ' ') + ' ';
 
+    // 1. Rapikan typo & varian motor
     t = t
       .replace(/\b(bit)\b/g, 'beat')
       .replace(/\b(deluk|dlx)\b/g, 'deluxe')
+      .replace(/\b(beat\s+iss)\b/g, 'beat deluxe')
       .replace(/\b(staylo|stilo)\b/g, 'stylo')
       .replace(/\b(burgundi)\b/g, 'burgundy')
       .replace(/\b(varyo)\b/g, 'vario')
@@ -45,7 +47,10 @@
       .replace(/\b(vario125)\b/g, 'vario 125')
       .replace(/\b(stylo160)\b/g, 'stylo 160');
 
+    // 2. Bahasa Sunda & gaul
     t = t
+      .replace(/\b(sabaraha|sabraha|piro|brp)\b/g, 'berapa')
+      .replace(/\b(nu)\b/g, 'yang')
       .replace(/\b(sejuta)\b/g, '1jt')
       .replace(/\b(satengah|setengah)\b/g, 'setengah')
       .replace(/\b(tilu)\b/g, '3')
@@ -55,7 +60,12 @@
       .replace(/\b(salapan)\b/g, '9')
       .replace(/\b(sapuluh)\b/g, '10');
 
+    // 3. DP Minimal / Terkecil -> arahkan ke 500rb (kalkulator otomatis memilih DP terendah di data.js)
+    t = t.replace(/\b(dp\s*(?:minim|minimal|paling\s*kecil|terkecil|rendah)|minim\s*dp|minimal\s*dp)\b/g, 'dp 500rb');
+
+    // 4. Normalisasi pecahan uang & satuan "k" (contoh: 800k, 1.5, 2,5, 2jt5, 2500)
     t = t
+      .replace(/(\d+)\s*k\b/g, '$1rb')
       .replace(/(\d+)[.,](\d+)\s*(jt|juta)/g, '$1.$2jt')
       .replace(/(\d+)\s*(jt|juta)\s*(\d{1,3})\b/g, function (_, j, __, r) {
         return j + '.' + r.charAt(0) + 'jt';
@@ -63,24 +73,26 @@
       .replace(/(\d+)\s*(jt|juta)\s*setengah\b/g, '$1.5jt')
       .replace(/\bsetengah\s*(jt|juta)\b/g, '500rb')
       .replace(/\b(dp|cicilan|angsuran)\s*(\d+)[.,](\d+)\b/g, '$1 $2.$3jt')
+      .replace(/\b(\d+)[.,](\d+)\b(?!\s*(jt|juta|rb|ribu|thn|th|tahun|bln|bulan))/g, '$1.$2jt')
       .replace(/\b(dp|cicilan|angsuran)\s*(\d{4})\b/g, function (_, label, num) {
         return label + ' ' + (parseInt(num, 10) / 1000) + 'jt';
       })
-      .replace(/\b(dp)\s*(\d{1,2})\b(?!\s*(jt|juta|rb|ribu|thn|tahun|bln|bulan|%))/g, '$1 $2jt');
+      .replace(/\b(dp)\s*(\d{1,2})\b(?!\s*(jt|juta|rb|ribu|thn|th|tahun|bln|bulan|x|%))/g, '$1 $2jt');
 
+    // 5. Normalisasi Tenor (tahun, bulan, maupun format 35x / 36x)
     t = t
-      .replace(/\b(setahun|1\s*thn|1\s*tahun)\b/g, '11 bulan')
-      .replace(/\b(1[.,]5\s*thn|1[.,]5\s*tahun|setahun\s*setengah)\b/g, '17 bulan')
-      .replace(/\b(2\s*thn|2\s*tahun)\b/g, '23 bulan')
-      .replace(/\b(2[.,]5\s*thn|2[.,]5\s*tahun)\b/g, '29 bulan')
-      .replace(/\b(3\s*thn|3\s*tahun)\b/g, '35 bulan')
-      .replace(/\b(11|12|17|18|23|24|29|30|35|36)\s*(bln|bulan)\b/g, '$1 bulan');
+      .replace(/\b(setahun|1\s*thn|1\s*th|1\s*tahun)\b/g, '11 bulan')
+      .replace(/\b(1[.,]5\s*thn|1[.,]5\s*th|1[.,]5\s*tahun|setahun\s*setengah)\b/g, '17 bulan')
+      .replace(/\b(2\s*thn|2\s*th|2\s*tahun)\b/g, '23 bulan')
+      .replace(/\b(2[.,]5\s*thn|2[.,]5\s*th|2[.,]5\s*tahun)\b/g, '29 bulan')
+      .replace(/\b(3\s*thn|3\s*th|3\s*tahun)\b/g, '35 bulan')
+      .replace(/\b(11|12|17|18|23|24|29|30|35|36)\s*(bln|bulan|x|kali)\b/g, '$1 bulan');
 
     return t.replace(/\s+/g, ' ').trim();
   }
 
   function extractMotorContext(text) {
-    var motorMatch = text.match(/\b((?:new\s+)?(?:beat|stylo|pcx|vario|scoopy|adv|genio|supra|revo|cbr|cb|forza|sonic)(?:\s+(?:125|150|160|250|cbs|iss|abs|deluxe|street|prestige|stylish|burgundy|evo|roadsync|smartkey))*)\b/i);
+    var motorMatch = text.match(/\b((?:new\s+)?(?:beat|stylo|pcx|vario|scoopy|adv|genio|supra|revo|cbr|cb|forza|sonic)(?:\s+(?:125|150|160|250|cbs|iss|abs|deluxe|street|prestige|stylish|fashion|energetic|burgundy|evo|roadsync|smartkey))*)\b/i);
     if (motorMatch && motorMatch[1]) {
       lastActiveMotor = motorMatch[1].trim();
     }
@@ -225,7 +237,6 @@
       '  box-shadow: 0 0 6px #31D977;',
       '}',
 
-      /* Notifikasi Gaya iOS Banner dengan Animasi Pegas (Spring Scale & Slide) */
       '#tiktok-asker-badge {',
       '  position: fixed;',
       '  top: 12px;',
@@ -373,10 +384,8 @@
     isProcessing = true;
     var item = chatQueue.shift();
 
-    // Tahap 1 (0.0s): Munculkan notif iOS terlebih dahulu agar penonton terbaca pertanyaannya
     showIOSChatNotif(item.user, item.rawComment);
 
-    // Tahap 2 (1.2s): Setelah notif iOS terbaca, barulah kalkulator motor & cicilan bergerak
     clearTimeout(commandDelayTimer);
     commandDelayTimer = setTimeout(function () {
       if (!isEnabled || Date.now() < holdUntil) return;
@@ -385,7 +394,6 @@
       }
     }, COMMAND_DELAY_MS);
 
-    // Tahap 3 (8.0s): Lanjut ke antrean komentar berikutnya
     clearTimeout(queueTimer);
     queueTimer = setTimeout(function () {
       isProcessing = false;
