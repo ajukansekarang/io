@@ -1,6 +1,6 @@
 /* =========================================================
    voice-control.js — VERSI FINAL (BAGIAN 1 OF 2)
-   (Pintu Utama Simulasi Kredit & Cash + Bahasa Tenor Alami)
+   (Terhubung ke VOICE_DICTIONARY + live-assist.js + Cash/Kredit)
    ========================================================= */
 (function () {
   'use strict';
@@ -21,6 +21,24 @@
 
   function normalizePhonetic(text) {
     var clean = (' ' + text.toLowerCase() + ' ')
+      .replace(/[.,?!]/g, ' ')
+      .replace(/\s+/g, ' ');
+
+    // 1. Terapkan kamus eksternal window.VOICE_DICTIONARY jika dimuat
+    if (window.VOICE_DICTIONARY && typeof window.VOICE_DICTIONARY === 'object') {
+      var dictKeys = Object.keys(window.VOICE_DICTIONARY).sort(function (a, b) {
+        return b.length - a.length; // Prioritaskan frasa yang lebih panjang dulu
+      });
+      for (var i = 0; i < dictKeys.length; i++) {
+        var wrongWord = dictKeys[i].toLowerCase().trim();
+        var rightWord = window.VOICE_DICTIONARY[dictKeys[i]].toLowerCase().trim();
+        var escaped = wrongWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        clean = clean.replace(new RegExp('\\b' + escaped + '\\b', 'g'), ' ' + rightWord + ' ');
+      }
+    }
+
+    // 2. Normalisasi tambahan varian & bahasa percakapan
+    clean = clean
       .replace(/\b(ce\s*be\s*es|cebes|cebs|sebes)\b/g, ' cbs ')
       .replace(/\b(a\s*be\s*es|abes|a\s*bs)\b/g, ' abs ')
       .replace(/\b(es\s*e|ese|spesial\s*edition|special\s*edition|spesial\s*edisi)\b/g, ' se ')
@@ -30,19 +48,8 @@
       .replace(/\b(deluks|delux|deluk)\b/g, ' deluxe ')
       .replace(/\b(setrit|strit|striet)\b/g, ' street ')
       .replace(/\b(prestise|prestij|prestis)\b/g, ' prestige ')
-      .replace(/\b(stailis|stylis)\b/g, ' stylish ')
-      .replace(/\b(staylo|stailo|stilo|stailow|tailo)\b/g, ' stylo ')
-      .replace(/\b(bit|biit|bat|bead)\b/g, ' beat ')
-      .replace(/\b(skupi|skopy|scopy|skupy)\b/g, ' scoopy ')
-      .replace(/\b(geniyo|geniow)\b/g, ' genio ')
-      .replace(/\b(varyo|bario|baryo)\b/g, ' vario ')
-      .replace(/\b(pecs|pece|p\s*c\s*x|pesi\s*x)\b/g, ' pcx ')
-      .replace(/\b(adf|ad\s*ef|a\s*d\s*v|ade\s*v|adve|adi\s*v|a\s*de\s*ve)\b/g, ' adv ')
-      .replace(/\b(rebo)\b/g, ' revo ')
-      .replace(/\b(suprax)\b/g, ' supra x ')
-      .replace(/\b(sonik)\b/g, ' sonic ')
-      .replace(/\b(ciber|c\s*b\s*r)\b/g, ' cbr ')
-      .replace(/\b(forsa)\b/g, ' forza ');
+      .replace(/\b(stailis|stylis)\b/g, ' stylish ');
+
     return clean.replace(/\s+/g, ' ').trim();
   }
 
@@ -84,6 +91,8 @@
     { keys: ['sonic'], name: 'NEW SONIC 150 Standar MMC' },
     { keys: ['cbr'], name: 'CBR 150 R STD - BK' },
     { keys: ['cb 150', 'cb150', 'cb'], name: 'CB 150 X SE' },
+    { keys: ['crf'], name: 'CRF 150L' },
+    { keys: ['monkey'], name: 'MONKEY' },
     { keys: ['forza'], name: 'FORZA' }
   ];
 
@@ -91,33 +100,19 @@
     var style = document.createElement('style');
     style.textContent = [
       '#voice-btn-float { display: flex; align-items: center; justify-content: center; gap: 6px; }',
-      '#voice-btn-float svg { width: 16px; height: 16px; fill: currentColor; }',
+      '#voice-btn-float svg { width: 15px; height: 15px; fill: currentColor; }',
       '#voice-btn-float.listening { animation: pulseMic 1s infinite; background: #E60012 !important; color: #FFF !important; border-color: #E60012 !important; }',
       '@keyframes pulseMic { 0% { box-shadow: 0 0 0 0 rgba(29,168,81,0.7); } 70% { box-shadow: 0 0 0 15px rgba(29,168,81,0); } 100% { box-shadow: 0 0 0 0 rgba(29,168,81,0); } }',
       '#voice-toast {',
-      '  position: fixed;',
-      '  top: 12px;',
-      '  left: 50%;',
-      '  transform-origin: 50% 0%;',
+      '  position: fixed; top: 12px; left: 50%; transform-origin: 50% 0%;',
       '  transform: translate(-50%, -18px) scale(0.18, 0.32);',
-      '  background: rgba(255, 255, 255, 0.84);',
-      '  color: #111827;',
-      '  padding: 10px 20px;',
-      '  border-radius: 50px;',
-      '  font-size: 12px;',
-      '  font-weight: 600;',
-      '  text-align: center;',
-      '  z-index: 9999;',
-      '  opacity: 0;',
-      '  overflow: hidden;',
-      '  pointer-events: none;',
+      '  background: rgba(255, 255, 255, 0.88); color: #111827;',
+      '  padding: 10px 20px; border-radius: 50px; font-size: 12px; font-weight: 600;',
+      '  text-align: center; z-index: 9999; opacity: 0; overflow: hidden; pointer-events: none;',
       '  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);',
-      '  line-height: 1.4;',
-      '  min-width: 240px;',
-      '  max-width: 90vw;',
+      '  line-height: 1.4; min-width: 240px; max-width: 90vw;',
       '  border: 1px solid rgba(255, 255, 255, 0.9);',
-      '  backdrop-filter: blur(20px) saturate(180%);',
-      '  -webkit-backdrop-filter: blur(20px) saturate(180%);',
+      '  backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);',
       '  transition: transform 0.42s cubic-bezier(0.32, 0.72, 0, 1), border-radius 0.38s cubic-bezier(0.32, 0.72, 0, 1), top 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease 0.14s;',
       '}',
       '#voice-toast .toast-inner { opacity: 0; transform: scale(0.92); transition: opacity 0.14s ease, transform 0.22s ease; }',
@@ -312,12 +307,17 @@
       return;
     }
 
+    if (!window.DATA_MOTOR || !window.DATA_MOTOR[targetMotor]) {
+      showToast('❌ Motor ' + targetMotor + ' belum ada di data.js');
+      return;
+    }
+
     showToast('<div class="calc-pulse"><span class="calc-dot"></span><span>Menghitung ' + targetMotor + '...</span></div>');
 
     if (isCashRequest) {
       if (window.setLiveSimulation) {
         window.setLiveSimulation(targetMotor, null, null, null, true);
-        var otr = (window.DATA_MOTOR && window.DATA_MOTOR[targetMotor]) ? window.DATA_MOTOR[targetMotor].harga : 0;
+        var otr = window.DATA_MOTOR[targetMotor].harga || 0;
         showToast('<h4>' + targetMotor + '</h4><div class="island-grid"><div class="row"><span>Pembelian</span><strong>CASH / TUNAI</strong></div><div class="divider-v"></div><div class="row"><span>Harga OTR</span><strong style="color:#E60012;">' + formatRp(otr) + '</strong></div></div>');
       }
       return;
@@ -403,27 +403,23 @@
   function init() {
     injectStyles();
 
-    var header = document.querySelector('.header');
-    if (!header) { setTimeout(init, 500); return; }
+    var actionsRow = document.querySelector('.live-bottom-actions');
+    if (!actionsRow) { setTimeout(init, 500); return; }
     if (document.getElementById('voice-btn-float')) return;
 
-    micBtn = document.createElement('button');
+    micBtn = document.createElement('div');
     micBtn.id = 'voice-btn-float';
-    micBtn.className = 'theme-toggle';
-    micBtn.style.borderRadius = '20px';
-    micBtn.style.padding = '0 12px';
-    micBtn.style.width = 'auto';
-    micBtn.style.fontSize = '12px';
-    micBtn.style.fontWeight = '700';
+    micBtn.className = 'live-btn';
     micBtn.title = 'Perintah Suara';
     micBtn.innerHTML =
-      '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="width:16px;height:16px;margin-right:4px;">' +
+      '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">' +
       '<path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>' +
       '</svg><span>Suara</span>';
 
-    header.appendChild(micBtn);
+    actionsRow.appendChild(micBtn);
 
     micBtn.addEventListener('click', function () {
+      if (typeof window.holdTikTokListener === 'function') window.holdTikTokListener();
       if (!recognition) {
         showToast('❌ Fitur suara tidak didukung di browser ini');
         return;
