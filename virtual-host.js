@@ -1,23 +1,31 @@
 /* =========================================================
-   virtual-host.js — Asisten Sales Hidup Berkarakter (1/4)
+   virtual-host.js — Asisten Sales Variatif & Ekspresif (1/4)
    ========================================================= */
 (function () {
   'use strict';
 
   var IDLE_SCRIPTS = [
-    { mood: 'pitch', text: 'BeAT CBS mah aman, enteng & gampil! Mau cek DP berapa?' },
+    { mood: 'pitch', text: 'BeAT CBS mah aman pisan, enteng & irit! Mau cek DP sabaraha?' },
     { mood: 'sunda', text: 'Mangga di-cek heula kang/teh, gampil pisan prosessna di Bandung!' },
     { mood: 'pitch', text: 'Inget ya, Stylo mah sok inden rada lami. Nu ready ge aya!' },
     { mood: 'sunda', text: 'Ulah isin naroskeun cicilan, sok ketik motor & DP di komen!' },
-    { mood: 'groove', text: 'Area Bandung Raya proses dibantu sampai beres, santuy!' },
-    { mood: 'sunda', text: 'Hayu digeser DP atawa tenorna, milari nu pas sareng dompet!' }
+    { mood: 'groove', text: 'Area Bandung Raya proses dibantu nepi beres, santuy!' },
+    { mood: 'sunda', text: 'Hayu digeser DP atawa tenorna, milari nu pas sareng dompet!' },
+    { mood: 'pitch', text: 'Butuh motor harian kencang? Vario 160 atawa PCX 160 ge siap dihitung!' },
+    { mood: 'sunda', text: 'Nu nuju nonton di Bandung, sok absen heula ti daerah mana?' },
+    { mood: 'groove', text: 'Cukup siapkeun foto KTP & KK, urang bantu cek simulasi heula!' },
+    { mood: 'sunda', text: 'Mun cicilanna kirang pas, cobi ubah tenorna jadi 35 atanapi 47 bln!' },
+    { mood: 'pitch', text: 'Scoopy mah gaya klasik pisan, cocok keur ngampus atawa jalan sore!' },
+    { mood: 'sunda', text: 'Sok komenna kang/teh, tong cicing wae bisi kaburu seep kuotana!' }
   ];
 
   var MAD_LINES = [
     'Ehh kumaha sih?! DP sakitu mah hese asup atuh mang 😅',
     'Aduh ampun, ulah ngaco kitu atuh! Cek DP realistis heula yeuh!',
     'Cik atuh kang/teh, mun kieu carana mah salesna ge mumet 😤',
-    'Waduh... ulah menta aneh-aneh, nu pasti-pasti wae di Bandung!'
+    'Waduh... ulah menta aneh-aneh, nu pasti-pasti wae di Bandung!',
+    'Astaghfirullah, DP sakitu mah teu kabagean unit atuh kang/teh 💢',
+    'Ulah heureuy wae atuh mang, bisi disangka bot yeuh 😂😤'
   ];
 
   var MAD_KEYWORDS = [
@@ -25,13 +33,80 @@
     'php', 'ngaco', 'canda', 'mahal pisan', 'gak masuk', 'ga masuk', '100rb', '200rb'
   ];
 
+  var MOTOR_LINES = {
+    beat: [
+      'BeAT mah juara irit & lincah! Cek cicilanna: {val}',
+      'Siap! BeAT mah gampil pisan prosessna di Bandung · {val}',
+      'Pilihan pas keur harian, BeAT {val} — DPna tos cocok?'
+    ],
+    scoopy: [
+      'Scoopy mah tampil beda & kece! Hitunganna {val}',
+      'Cakep tuh Scoopy! Simulasi ayeuna {val}, kumaha kang/teh?'
+    ],
+    vario: [
+      'Vario mah gagah & bertenaga! Cicilan simulasi {val}',
+      'Gas Vario! Cek heula {val}, mun cocok langsung tanyakeun!'
+    ],
+    pcx: [
+      'PCX mah nyaman pisan keur touring & harian! {val}',
+      'Kelas premium santuy, PCX simulasi ayeuna {val}!'
+    ],
+    stylo: [
+      'Stylo retro modern! Inget ya sok inden rada lami · {val}',
+      'Stylo mah loba nu ngincer, cek heula {val} sareng tenorna!'
+    ],
+    adv: [
+      'ADV siap segala medan Bandung! Simulasi ayeuna {val}',
+      'Gagah pisan ADV mah, cek {val} — pas teu jeung rencana?'
+    ],
+    genio: [
+      'Genio simpel & enteng! Hitunganna {val}',
+      'Cocok keur mobilitas santai, Genio ayeuna {val}!'
+    ]
+  };
+
+  var EVENT_LINES = {
+    join: [
+      'Wilujeng sumping {user}! Mangga cek simulasi cicilanna',
+      'Hatur nuhun tos gabung {user}! Hayu tanyakeun motorna'
+    ],
+    like: [
+      'Nuhun tap-tap layarna {user}! Mantap pisan 👏',
+      'Like-na nambah deui ti {user}, hatur nuhun kang/teh!'
+    ],
+    follow: [
+      'Nuhun tos follow {user}! Ulah hilap cek promo cicilanna',
+      'Hatur nuhun follow-na {user}, mugia lancar urusanna!'
+    ],
+    share: [
+      'Wah nuhun tos di-share {user}! Makin rame yeuh!'
+    ]
+  };
+
   var idleIndex = 0;
   var madIndex = 0;
+  var motorLineCursor = 0;
+  var eventLineCursor = 0;
   var idleTimer = null;
   var reactTimer = null;
   var lastSimSnapshot = '';
   var isBooted = false;
 
+  function pickVaried(arr, cursorRefName) {
+    if (!arr || !arr.length) return '';
+    if (cursorRefName === 'motor') {
+      var mOut = arr[motorLineCursor % arr.length];
+      motorLineCursor += 1;
+      return mOut;
+    }
+    if (cursorRefName === 'event') {
+      var eOut = arr[eventLineCursor % arr.length];
+      eventLineCursor += 1;
+      return eOut;
+    }
+    var idx = Math.floor(Math.random() * arr.length);
+    return arr[idx];
+  }
   function injectHostStyle() {
     if (document.getElementById('honda-virtual-host-style')) return;
     var style = document.createElement('style');
@@ -376,7 +451,7 @@
 
   function triggerMadReaction(customText) {
     var host = ensureHostEl();
-    var line = customText || MAD_LINES[madIndex % MAD_LINES.length];
+    var line = customText || pickVaried(MAD_LINES, 'mad');
     madIndex += 1;
 
     setFxIcons(true);
@@ -428,14 +503,29 @@
     if (dpNum && dpNum < 700000) {
       return { mad: true, text: 'Aduh ' + dp + ' mah sakedik teuing mang! Sok naikkeun deui 😅' };
     }
-    if (mLow.indexOf('stylo') !== -1) {
-      return { mad: false, text: 'Stylo mah sok inden rada lami, ' + val + '! Minat nu mana?' };
+
+    var matchedKey = null;
+    var keys = ['beat', 'scoopy', 'vario', 'pcx', 'stylo', 'adv', 'genio'];
+    for (var i = 0; i < keys.length; i++) {
+      if (mLow.indexOf(keys[i]) !== -1) {
+        matchedKey = keys[i];
+        break;
+      }
     }
-    if (mLow.indexOf('beat') !== -1) {
-      return { mad: false, text: 'BeAT mah gampil pisan! ' + val + ' · Proses Bandung aman!' };
+
+    if (matchedKey && MOTOR_LINES[matchedKey]) {
+      var tpl = pickVaried(MOTOR_LINES[matchedKey], 'motor');
+      return { mad: false, text: tpl.replace(/\{val\}/g, val) };
     }
-    return { mad: false, text: 'Sip! ' + (motor ? motor + ' · ' : '') + val };
+
+    var genericReplies = [
+      'Sip! Hitungan ayeuna ' + (motor ? motor + ' · ' : '') + val,
+      'Tos di-update mang! ' + (motor ? motor + ' jadi ' : '') + val,
+      'Mantap, cek heula ' + val + ' — pas teu jeung budget?'
+    ];
+    return { mad: false, text: pickVaried(genericReplies, 'motor') };
   }
+
   function startIdleCycle() {
     clearInterval(idleTimer);
     idleTimer = setInterval(function () {
@@ -443,7 +533,7 @@
       if (host && (host.classList.contains('is-reacting') || host.classList.contains('is-mad'))) return;
       idleIndex = (idleIndex + 1) % IDLE_SCRIPTS.length;
       setBubbleText(IDLE_SCRIPTS[idleIndex].text);
-    }, 5200);
+    }, 5000);
   }
 
   function startBlinkLoop() {
@@ -494,6 +584,15 @@
   }
 
   function hookExternalSignals() {
+    window.addEventListener('honda:auto-sim-toggle', function (e) {
+      var on = !!(e && e.detail && e.detail.enabled);
+      if (on) {
+        reactVirtualHost('Auto Hitung ON! Komentar cicilan langsung dihitung 🚀');
+      } else {
+        setBubbleText('Auto Hitung OFF — fokus baca komen & event heula ya');
+      }
+    });
+
     window.addEventListener('honda:host-mad', function (e) {
       var msg = e && e.detail && e.detail.text;
       triggerMadReaction(msg);
@@ -504,11 +603,34 @@
       if (!d || !d.comment) return;
       var c = String(d.comment).trim();
       if (detectMadText(c)) {
-        triggerMadReaction('Ehh "' + c.slice(0, 26) + '" mah ulah ngaco atuh kang 😤');
+        triggerMadReaction('Ehh "' + c.slice(0, 24) + '" mah ulah ngaco atuh kang 😤');
       } else if (c.toLowerCase().indexOf('stylo') !== -1) {
-        reactVirtualHost('Stylo sok inden rada lami, cek heula: "' + c.slice(0, 24) + '"');
+        reactVirtualHost('Stylo sok inden rada lami, cek heula: "' + c.slice(0, 22) + '"');
       } else {
-        reactVirtualHost('Mangga, cek simulasi: "' + c.slice(0, 28) + '"');
+        var chatReplies = [
+          'Mangga, cek simulasi: "' + c.slice(0, 26) + '"',
+          'Siap kang/teh! "' + c.slice(0, 26) + '"',
+          'Nanya "' + c.slice(0, 24) + '"? Gas di-cek!'
+        ];
+        reactVirtualHost(pickVaried(chatReplies, 'chat'));
+      }
+    });
+
+    window.addEventListener('honda:live-event', function (e) {
+      var ev = e && e.detail;
+      if (!ev) return;
+      var kind = String(ev.event || ev.type || '').toLowerCase();
+      var u = String(ev.user || 'penonton').trim();
+      var pool = null;
+      if (kind.indexOf('join') !== -1) pool = EVENT_LINES.join;
+      else if (kind.indexOf('like') !== -1) pool = EVENT_LINES.like;
+      else if (kind.indexOf('follow') !== -1) pool = EVENT_LINES.follow;
+      else if (kind.indexOf('share') !== -1) pool = EVENT_LINES.share;
+
+      if (pool) {
+        reactVirtualHost(pickVaried(pool, 'event').replace(/\{user\}/g, u));
+      } else if (ev.label) {
+        reactVirtualHost('Hatur nuhun! ' + String(ev.label).slice(0, 32));
       }
     });
 
@@ -518,9 +640,9 @@
       if (data.type === 'chat' && data.comment) {
         var c = String(data.comment).trim();
         if (detectMadText(c)) {
-          triggerMadReaction('Aduh "' + c.slice(0, 26) + '" mah hese mang 😤');
+          triggerMadReaction('Aduh "' + c.slice(0, 24) + '" mah hese mang 😤');
         } else {
-          reactVirtualHost('Siap! "' + c.slice(0, 30) + '"');
+          reactVirtualHost('Siap! "' + c.slice(0, 28) + '"');
         }
       } else if (data.type === 'live_event' && data.label) {
         reactVirtualHost('Hatur nuhun! ' + String(data.label).slice(0, 34));
