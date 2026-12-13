@@ -1,5 +1,5 @@
 /* =========================================================
-   tiktok-listener.js — Auto Hitung Komentar + Bar iOS (1/2)
+   tiktok-listener.js — Auto Hitung Komentar Lebih Kuat (1/2)
    ========================================================= */
 (function () {
   'use strict';
@@ -44,19 +44,19 @@
     bar.id = 'honda-ws-control-bar';
     bar.style.cssText = [
       'position:fixed;',
-      'bottom:14px;',
-      'left:20px;',
+      'bottom:12px;',
+      'left:48px;',
       'z-index:9997;',
       'display:inline-flex;',
       'align-items:center;',
       'gap:6px;',
       'padding:4px;',
       'border-radius:999px;',
-      'background:rgba(15,23,42,0.82);',
+      'background:rgba(15,23,42,0.84);',
       'backdrop-filter:blur(16px);',
       '-webkit-backdrop-filter:blur(16px);',
       'border:1px solid rgba(255,255,255,0.18);',
-      'box-shadow:0 8px 22px rgba(15,23,42,0.2);'
+      'box-shadow:0 8px 22px rgba(15,23,42,0.22);'
     ].join('');
 
     var chip = document.createElement('div');
@@ -141,6 +141,7 @@
     return String(str || '')
       .toLowerCase()
       .replace(/,/g, '.')
+      .replace(/(\d)(jt|juta|rb|ribu|k)\b/g, '$1 $2')
       .replace(/\s+/g, ' ')
       .trim();
   }
@@ -161,6 +162,13 @@
       var vRaw = parseInt(mRaw[1].replace(/\./g, ''), 10);
       if (!isNaN(vRaw) && vRaw > 0) return vRaw;
     }
+    var mPlain = segment.match(/\b(\d{3,4})\b/);
+    if (mPlain) {
+      var n = parseInt(mPlain[1], 10);
+      if (n !== 11 && n !== 17 && n !== 23 && n !== 29 && n !== 35 && n !== 47 && n !== 125 && n !== 160) {
+        if (n >= 300 && n <= 3500) return n * 1000;
+      }
+    }
     return null;
   }
 
@@ -176,13 +184,13 @@
     };
 
     var motorMap = [
-      { re: /\badv\b|\badeve\b/, key: 'adv' },
+      { re: /\badv\b|\badeve\b|\badp\b/, key: 'adv' },
       { re: /\bstylo\b|\bstaylo\b|\bstilo\b/, key: 'stylo' },
-      { re: /\bpcx\b/, key: 'pcx' },
+      { re: /\bpcx\b|\bpisex\b/, key: 'pcx' },
       { re: /\bvario\b/, key: 'vario' },
-      { re: /\bscoopy\b|\bskupi\b/, key: 'scoopy' },
-      { re: /\bgenio\b/, key: 'genio' },
-      { re: /\bbeat\b|\bbit\b/, key: 'beat' }
+      { re: /\bscoopy\b|\bskupi\b|\bskopi\b/, key: 'scoopy' },
+      { re: /\bgenio\b|\bjenio\b/, key: 'genio' },
+      { re: /\bbeat\b|\bbit\b|\bbet\b/, key: 'beat' }
     ];
 
     for (var i = 0; i < motorMap.length; i++) {
@@ -207,7 +215,7 @@
       intent.hasSimIntent = true;
     }
 
-    var mCicil = norm.match(/\b(?:cicilan|angsuran|perbulan|per bulan|sebulan)\s*[:=]?\s*(?:rp?\s*)?(\d+(?:\.\d+)?\s*(?:jt|juta|rb|ribu|k)|[\d.]{5,})/);
+    var mCicil = norm.match(/\b(?:cicilan|angsuran|perbulan|per bulan|sebulan)\b[^\d]{0,8}(\d+(?:\.\d+)?\s*(?:jt|juta|rb|ribu|k)?|[\d.]{5,})/);
     if (mCicil) {
       var cVal = parseMoneyAmount(mCicil[1]);
       if (cVal) {
@@ -216,7 +224,7 @@
       }
     }
 
-    var mDp = norm.match(/\b(?:dp|uang muka)\s*[:=]?\s*(?:rp?\s*)?(\d+(?:\.\d+)?\s*(?:jt|juta|rb|ribu|k)|[\d.]{5,})/);
+    var mDp = norm.match(/\b(?:dp|uang muka)\b[^\d]{0,8}(\d+(?:\.\d+)?\s*(?:jt|juta|rb|ribu|k)?|[\d.]{5,})/);
     if (mDp) {
       var dVal = parseMoneyAmount(mDp[1]);
       if (dVal) {
@@ -236,7 +244,7 @@
     }
 
     var validTenors = [11, 17, 23, 29, 35, 47];
-    var mTenor = norm.match(/\b(?:tenor|thn|tahun|bln|bulan)\s*[:=]?\s*(\d{1,2})\b/) ||
+    var mTenor = norm.match(/\b(?:tenor|thn|tahun|bln|bulan)\b[^\d]{0,6}(\d{1,2})\b/) ||
                    norm.match(/\b(11|17|23|29|35|47)\s*(?:bln|bulan|x|kali)?\b/);
     if (mTenor) {
       var rawT = parseInt(mTenor[1], 10);
@@ -330,6 +338,27 @@
       return;
     }
 
+    var selects = document.querySelectorAll('select');
+    for (var s = 0; s < selects.length; s++) {
+      var sel = selects[s];
+      for (var o = 0; o < sel.options.length; o++) {
+        var optTxt = normalizeText(sel.options[o].textContent || sel.options[o].value);
+        if (optTxt.indexOf(intent.motorTokens[0]) !== -1) {
+          var vOk = true;
+          for (var vt = 0; vt < intent.variantTokens.length; vt++) {
+            if (optTxt.indexOf(intent.variantTokens[vt]) === -1) vOk = false;
+          }
+          if (vOk || intent.variantTokens.length === 0) {
+            sel.selectedIndex = o;
+            sel.dispatchEvent(new Event('input', { bubbles: true }));
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+            setTimeout(function () { onDone(true); }, 100);
+            return;
+          }
+        }
+      }
+    }
+
     var currentMotor = normalizeText((document.getElementById('motorName') && document.getElementById('motorName').textContent) || '');
     var alreadySame = currentMotor.indexOf(intent.motorTokens[0]) !== -1;
     if (alreadySame && intent.variantTokens.length > 0) {
@@ -414,7 +443,10 @@
     applyMotorSelection(intent, function (motorChanged) {
       var paramChanged = applySlidersAndTenor(intent);
 
-      var fnNames = ['handleIncomingSimChat', 'processSimulationQuery', 'parseLiveComment', 'applyLiveComment'];
+      var fnNames = [
+        'handleIncomingSimChat', 'processSimulationQuery', 'parseLiveComment', 'applyLiveComment',
+        'updateSimulation', 'hitungSimulasi', 'calculateInstallment', 'recalculate'
+      ];
       for (var i = 0; i < fnNames.length; i++) {
         var fn = window[fnNames[i]];
         if (typeof fn === 'function') {
@@ -424,7 +456,7 @@
 
       try {
         window.dispatchEvent(new CustomEvent('honda:live-chat', {
-          detail: { user: user || 'penonton', comment: text, autoApplied: motorChanged || paramChanged }
+          detail: { user: user || 'penonton', comment: text, intent: intent, autoApplied: motorChanged || paramChanged }
         }));
       } catch (eEv) {}
     });
