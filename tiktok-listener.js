@@ -3,7 +3,7 @@
 
   var WS_URL = 'ws://127.0.0.1:8080';
   var COMMAND_DELAY_MS = 2800;        // Jeda 2.8 detik: waktu natural host membaca chat sebelum layar berubah
-  var NOTIF_DURATION_MS = 4500;       // Notif chat iOS bertahan 4.5 detik (menemani jeda baca + awal perubahan)
+  var NOTIF_DURATION_MS = 4500;       // Notif chat iOS bertahan 4.5 detik
   var DISPLAY_DURATION_MS = 10000;    // Total siklus 10 detik per pertanyaan agar angka cicilan terbaca santai
   var VOICE_OVERRIDE_HOLD_MS = 10000; // Kunci layar 10 detik setelah sales pakai Voice Control
   var MANUAL_TOUCH_HOLD_MS = 8000;    // Kunci layar 8 detik jika sales geser slider/tenor manual
@@ -24,7 +24,7 @@
   var lastActiveMotor = 'beat cbs';
 
   var MOTOR_REGEX = /\b(beat|bit|deluxe|deluk|dlx|street|stylo|staylo|stilo|pcx|vario|varyo|scoopy|skupi|scopi|prestige|prestis|stylish|fashion|energetic|adv|genio|supra|revo|cbr|cb|forza|sonic|burgundy|burgundi|evo|roadsync|roadsing|rodsig|smartkey|iss)\b/i;
-  var INTENT_REGEX = /\b(dp|uang muka|cicilan|angsuran|kredit|tenor|spill|spil|itung|hitung|simulasi|berapa|brp|piro|sabaraha|sabraha|info|minim|minimal|terkecil|juta|jt|ribu|rb|k|tahun|thn|th|bulan|bln|setahun|sejuta|satengah|setengah|tilu|dua|opat|lima|kalau|klo|klw|\d+)\b/i;
+  var INTENT_REGEX = /\b(dp|uang muka|cicilan|angsuran|kredit|tenor|spill|spil|itung|hitung|simulasi|berapa|brp|piro|sabaraha|sabraha|info|minim|minimal|terkecil|pengen|ingin|mau|cari|budget|juta|jt|ribu|rb|k|tahun|thn|th|bulan|bln|setahun|sejuta|satengah|setengah|tilu|dua|opat|lima|kalau|klo|klw|\d+)\b/i;
   var IGNORE_REGEX = /\b(alamat|dimana|di mana|lokasi|showroom|dealer|tukar tambah|tt\b|nmax|aerox|lexi|fazzio|filano|gear|ready|indent|inden|ktp luar|bi checking|slik|galbay|cod|ongkir|bunga|oli|servis|service|sparepart)\b/i;
 
   function cleanAndNormalizeText(raw) {
@@ -60,7 +60,7 @@
       .replace(/\b(salapan)\b/g, '9')
       .replace(/\b(sapuluh)\b/g, '10');
 
-    // 3. DP Minimal / Terkecil -> arahkan ke 500rb (kalkulator otomatis memilih DP terendah di data.js)
+    // 3. DP Minimal / Terkecil -> diarahkan ke 500rb (voice-control.js akan mengunci di batas minimum 15% OTR)
     t = t.replace(/\b(dp\s*(?:minim|minimal|paling\s*kecil|terkecil|rendah)|minim\s*dp|minimal\s*dp)\b/g, 'dp 500rb');
 
     // 4. Normalisasi pecahan uang & satuan "k"
@@ -103,7 +103,7 @@
 
     var text = cleanAndNormalizeText(rawComment);
     var hasMotor = MOTOR_REGEX.test(text);
-    var isFollowUp = /\b(kalau|klo|klw|gimana|gmn|coba|ganti|ubah)\b/i.test(text) && /\b(dp|cicilan|angsuran|bulan|jt|rb)\b/i.test(text);
+    var isFollowUp = /\b(kalau|klo|klw|gimana|gmn|coba|ganti|ubah|pengen|ingin|mau)\b/i.test(text) && /\b(dp|cicilan|angsuran|bulan|jt|rb)\b/i.test(text);
 
     if (!hasMotor && !isFollowUp) return null;
     if (!INTENT_REGEX.test(text)) return null;
@@ -114,12 +114,17 @@
       extractMotorContext(text);
     }
 
+    // Deteksi khusus: Penonton minta target cicilan (contoh: "pengen cicilan 1jt", "cicilan 900rb dp berapa", "angsuran 1.2jt")
+    var isAskingInstallmentTarget = /\b(cicilan|angsuran|per\s*bulan|sebulan|budget)\s*(?:maksimal|max|sekitar|di|angka)?\s*(\d+(?:\.\d+)?)\s*(jt|juta|rb|ribu)\b/i.test(text);
     var hasMoney = /\b(\d+(?:\.\d+)?)\s*(jt|juta|rb|ribu)\b/i.test(text);
-    var isAskingInstallmentTarget = /\b(cicilan|angsuran)\s*(\d+(?:\.\d+)?)\s*(jt|juta|rb|ribu)\b/i.test(text);
 
-    if (!hasMoney) {
-      text = text + ' dp 3jt';
-    } else if (!isAskingInstallmentTarget && !/\bdp\b/i.test(text)) {
+    if (isAskingInstallmentTarget) {
+      // Hapus kata "dp berapa" agar tidak dianggap target DP, biarkan voice-control.js menaikkan DP secara otomatis
+      text = text.replace(/\bdp\s*(berapa|piro|kecil|minim|minimal)?\b/gi, '').replace(/\s+/g, ' ').trim();
+    } else if (!hasMoney) {
+      // Jika tidak sebut nominal sama sekali -> default DP 15% (dikunci oleh voice-control.js)
+      text = text + ' dp 500rb';
+    } else if (!/\bdp\b/i.test(text)) {
       text = text.replace(/\b(\d+(?:\.\d+)?\s*(?:jt|juta|rb|ribu))\b/i, 'dp $1');
     }
 
@@ -384,10 +389,8 @@
     isProcessing = true;
     var item = chatQueue.shift();
 
-    // Detik 0.0s: Notif iOS turun agar host sempat membaca pertanyaannya
     showIOSChatNotif(item.user, item.rawComment);
 
-    // Detik 2.8s: Layar simulasi & Dynamic Island berubah mengikuti ucapan host
     clearTimeout(commandDelayTimer);
     commandDelayTimer = setTimeout(function () {
       if (!isEnabled || Date.now() < holdUntil) return;
@@ -396,7 +399,6 @@
       }
     }, COMMAND_DELAY_MS);
 
-    // Detik 10.0s: Selesai 1 siklus penuh, siap lanjut ke penanya berikutnya
     clearTimeout(queueTimer);
     queueTimer = setTimeout(function () {
       isProcessing = false;
