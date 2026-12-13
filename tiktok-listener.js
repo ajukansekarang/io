@@ -1,5 +1,5 @@
 /* =========================================================
-   tiktok-listener.js — Auto Sim Eksekusi Nyata + ON/OFF (1/2)
+   tiktok-listener.js — Auto Hitung Komentar + Bar iOS (1/2)
    ========================================================= */
 (function () {
   'use strict';
@@ -45,27 +45,31 @@
     bar.style.cssText = [
       'position:fixed;',
       'bottom:14px;',
-      'left:14px;',
+      'left:20px;',
       'z-index:9997;',
-      'display:flex;',
+      'display:inline-flex;',
       'align-items:center;',
-      'gap:6px;'
+      'gap:6px;',
+      'padding:4px;',
+      'border-radius:999px;',
+      'background:rgba(15,23,42,0.82);',
+      'backdrop-filter:blur(16px);',
+      '-webkit-backdrop-filter:blur(16px);',
+      'border:1px solid rgba(255,255,255,0.18);',
+      'box-shadow:0 8px 22px rgba(15,23,42,0.2);'
     ].join('');
 
     var chip = document.createElement('div');
     chip.id = 'honda-ws-status-chip';
     chip.style.cssText = [
-      'padding:6px 11px;',
+      'padding:5px 11px;',
       'border-radius:999px;',
       'font-size:11px;',
-      'font-weight:800;',
+      'font-weight:700;',
       'letter-spacing:0.2px;',
-      'background:rgba(24,24,27,0.84);',
-      'backdrop-filter:blur(10px);',
-      '-webkit-backdrop-filter:blur(10px);',
-      'color:#FFFFFF;',
-      'border:1px solid rgba(255,255,255,0.2);',
-      'box-shadow:0 4px 14px rgba(0,0,0,0.25);',
+      'background:rgba(255,255,255,0.09);',
+      'color:#F8FAFC;',
+      'border:1px solid rgba(255,255,255,0.14);',
       'pointer-events:none;'
     ].join('');
 
@@ -73,13 +77,12 @@
     toggleBtn.type = 'button';
     toggleBtn.id = 'honda-auto-sim-btn';
     toggleBtn.style.cssText = [
-      'padding:6px 11px;',
+      'padding:5px 12px;',
       'border-radius:999px;',
       'font-size:11px;',
-      'font-weight:900;',
+      'font-weight:800;',
       'cursor:pointer;',
-      'border:1px solid rgba(255,255,255,0.25);',
-      'box-shadow:0 4px 14px rgba(0,0,0,0.25);',
+      'border:none;',
       'transition:transform 0.15s ease, background 0.2s ease;'
     ].join('');
     toggleBtn.addEventListener('click', function (e) {
@@ -102,25 +105,25 @@
     if (chip) {
       if (!ws || ws.readyState !== 1) {
         chip.textContent = 'WS Off';
-        chip.style.borderColor = 'rgba(230,0,18,0.65)';
+        chip.style.borderColor = 'rgba(248,113,113,0.5)';
       } else if (isLiveConnected) {
         chip.textContent = 'Live Aktif';
-        chip.style.borderColor = '#1DA851';
+        chip.style.borderColor = 'rgba(52,211,153,0.6)';
       } else {
         chip.textContent = 'Menunggu Live...';
-        chip.style.borderColor = '#E60012';
+        chip.style.borderColor = 'rgba(255,255,255,0.2)';
       }
     }
 
     if (btn) {
       if (autoSimEnabled) {
         btn.textContent = 'Auto Hitung: ON';
-        btn.style.background = '#1DA851';
+        btn.style.background = '#16A34A';
         btn.style.color = '#FFFFFF';
       } else {
         btn.textContent = 'Auto Hitung: OFF';
-        btn.style.background = 'rgba(24,24,27,0.9)';
-        btn.style.color = '#FFB4BC';
+        btn.style.background = 'rgba(255,255,255,0.12)';
+        btn.style.color = '#FDA4AF';
       }
     }
   }
@@ -345,7 +348,7 @@
     var directOption = findBestMotorOptionElement(intent.motorTokens, intent.variantTokens);
     if (directOption) {
       directOption.click();
-      setTimeout(function () { onDone(true); }, 90);
+      setTimeout(function () { onDone(true); }, 100);
       return;
     }
 
@@ -357,11 +360,11 @@
         var modalOption = findBestMotorOptionElement(intent.motorTokens, intent.variantTokens);
         if (modalOption) {
           modalOption.click();
-          setTimeout(function () { onDone(true); }, 90);
+          setTimeout(function () { onDone(true); }, 100);
         } else {
           onDone(false);
         }
-      }, 90);
+      }, 100);
       return;
     }
 
