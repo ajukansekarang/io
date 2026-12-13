@@ -1,69 +1,45 @@
 /* =========================================================
-   live-assist.js — VERSI FINAL UTUH (BAGIAN 1 OF 2)
-   (Dukungan Mode Cash/OTR + Modal Rincian + Wadah Tombol Bawah)
+   live-assist.js — CARD RINCIAN & TOMBOL AMAN (BAGIAN 1/2)
    ========================================================= */
 (function () {
   'use strict';
 
   function build() {
-    // 1. Bersihkan elemen lama agar tidak dobel
-    document.querySelectorAll('.live-info-card, .live-result-badges, .live-qr-container, .live-popup-modal, .live-bottom-actions, .live-dealer-text').forEach(function (el) {
-      el.remove();
-    });
-
     var resultCard = document.querySelector('.result');
     if (!resultCard) return false;
 
-    // 2. Suntik CSS
+    document.querySelectorAll('.live-info-card, .live-result-badges, .live-qr-container, .live-dealer-text').forEach(function (el) {
+      el.remove();
+    });
+
     if (!document.getElementById('live-force-style')) {
       var style = document.createElement('style');
       style.id = 'live-force-style';
       style.textContent = [
         '.cta-bar, #promo-badge { display: none !important; }',
-
         '.live-result-badges { position: absolute; top: 20px; right: 20px; z-index: 10; pointer-events: none; }',
         '.live-badge { background: #FFF; color: #E60012; font-size: 13px; font-weight: 900; padding: 6px 12px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2); letter-spacing: 0.05em; text-transform: uppercase; }',
         '[data-theme="dark"] .live-badge { background: #1C1C1E; color: #FF1F32; }',
-
         '.live-per-day { font-size: 16px; font-weight: 800; color: #FFF !important; text-shadow: 0 2px 4px rgba(0,0,0,0.4); margin-top: 4px; display: block; margin-bottom: 12px; }',
-
         '.live-info-card { margin-top: 16px; padding: 16px; background: rgba(255,255,255,0.95); border-radius: 16px; color: #1A1A1A; z-index: 5; position: relative; border: 1px solid rgba(0,0,0,0.1); text-align: center; }',
         '[data-theme="dark"] .live-info-card { background: rgba(28,28,30,0.95); color: #FFF; border-color: #333; }',
-
         '.live-included-title { font-size: 12px; font-weight: 800; color: #6B6B6B; margin-bottom: 8px; text-transform: uppercase; }',
         '[data-theme="dark"] .live-included-title { color: #A0A0A0; }',
-
         '.live-included-list { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 12px; }',
         '.live-included-chip { font-size: 12px; font-weight: 700; background: #E5E5EA; color: #1A1A1A; padding: 4px 10px; border-radius: 6px; }',
         '[data-theme="dark"] .live-included-chip { background: #2C2C2E; color: #FFF; }',
-
         '.live-syarat { font-size: 12px; font-weight: 700; color: #E60012; background: rgba(230,0,18,0.1); padding: 6px; border-radius: 8px; margin-bottom: 12px; }',
-
         '.live-divider { border-top: 1px dashed #CCC; margin: 12px 0; }',
         '[data-theme="dark"] .live-divider { border-top-color: #444; }',
-
         '.live-dealer-bottom { font-size: 15px; font-weight: 800; color: #1A1A1A; }',
         '[data-theme="dark"] .live-dealer-bottom { color: #FFF; }',
         '.live-dealer-bottom .name { color: #E60012; }',
-
         '.live-dealer-text { position: absolute; bottom: 80px; left: 0; right: 0; text-align: center; font-size: 14px; font-weight: 900; color: rgba(255,255,255,0.25); text-transform: uppercase; letter-spacing: 2px; pointer-events: none; }',
-
-        /* === WADAH TOMBOL DI BAGIAN BAWAH === */
-        '.live-bottom-actions {',
-        '  display: flex; gap: 8px; width: 100%; margin-top: 16px; padding-top: 12px;',
-        '  border-top: 1px dashed rgba(255,255,255,0.2); position: relative; z-index: 20;',
-        '}',
-        '.live-btn {',
-        '  flex: 1; background: #FFF; color: #E60012; border: 2px solid #E60012;',
-        '  border-radius: 12px; padding: 10px 4px; font-size: 12px; font-weight: 800;',
-        '  display: flex; align-items: center; justify-content: center; gap: 6px;',
-        '  cursor: pointer; transition: transform 0.2s;',
-        '}',
+        '.live-bottom-actions { display: flex; gap: 8px; width: 100%; margin-top: 16px; padding-top: 12px; border-top: 1px dashed rgba(255,255,255,0.2); position: relative; z-index: 25; }',
+        '.live-btn { flex: 1; background: #FFF; color: #E60012; border: 2px solid #E60012; border-radius: 12px; padding: 10px 4px; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: transform 0.2s; user-select: none; }',
         '.live-btn:active { transform: scale(0.95); }',
         '[data-theme="dark"] .live-btn { background: #1C1C1E; color: #FF1F32; border-color: #FF1F32; }',
-
-        /* === MODAL POP-UP === */
-        '.live-popup-modal { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; padding: 20px; }',
+        '.live-popup-modal { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.25s; padding: 20px; }',
         '.live-popup-modal.show { opacity: 1; pointer-events: auto; }',
         '.live-popup-content { background: #FFF; width: 100%; max-width: 400px; border-radius: 20px; padding: 24px; color: #1A1A1A; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.3); border: 2px solid #E60012; max-height: 90vh; overflow-y: auto; }',
         '[data-theme="dark"] .live-popup-content { background: #1C1C1E; color: #FFF; border-color: #333; }',
@@ -88,8 +64,6 @@
         '[data-theme="dark"] .popup-syarat-list { color: #FFF; }',
         '.popup-wa { margin-top: 12px; font-size: 15px; font-weight: 900; color: #1DA851; background: rgba(29,168,81,0.1); padding: 12px; border-radius: 12px; text-align: center; }',
         '.popup-wa span { display: block; font-size: 11px; font-weight: 700; color: #1DA851; margin-bottom: 4px; text-transform: uppercase; }',
-
-        /* === LANDSCAPE === */
         '@media (orientation: landscape) {',
         '  .result { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; padding: 24px 24px 16px 24px !important; }',
         '  .result > .result-label, .result > .result-value, .result > .live-per-day { text-align: center; width: 100%; }',
@@ -119,14 +93,11 @@
       ].join('\n');
       document.head.appendChild(style);
     }
-    /* === SAMBUNGAN BAGIAN 2 OF 2 === */
-    // 3. Badge "Kuota Terbatas"
     var badges = document.createElement('div');
     badges.className = 'live-result-badges';
     badges.innerHTML = '<div class="live-badge">🔥 Kuota Terbatas</div>';
     resultCard.prepend(badges);
 
-    // 4. Kartu Info Kelengkapan & Syarat
     var card = document.createElement('div');
     card.className = 'live-info-card';
     card.innerHTML = [
@@ -148,16 +119,14 @@
     var meta = resultCard.querySelector('.result-meta');
     if (meta) meta.after(card); else resultCard.appendChild(card);
 
-    // 5. Teks Per Hari / Info Tunai
     var resultVal = document.getElementById('resultValue');
-    if (resultVal && !document.querySelector('.live-per-day')) {
+    if (resultVal && !document.getElementById('live-per-day')) {
       var perDay = document.createElement('div');
       perDay.className = 'live-per-day';
       perDay.id = 'live-per-day';
       resultVal.after(perDay);
     }
 
-    // 6. Teks Watermark Dealer
     if (!document.querySelector('.live-dealer-text')) {
       var dealerText = document.createElement('div');
       dealerText.className = 'live-dealer-text';
@@ -165,25 +134,35 @@
       resultCard.appendChild(dealerText);
     }
 
-    // 7. WADAH TOMBOL BAWAH (Rincian + Promo + Suara)
-    var actionsRow = document.createElement('div');
-    actionsRow.className = 'live-bottom-actions';
+    var actionsRow = document.querySelector('.live-bottom-actions');
+    if (!actionsRow) {
+      actionsRow = document.createElement('div');
+      actionsRow.className = 'live-bottom-actions';
+      resultCard.appendChild(actionsRow);
+    }
 
-    var popupBtn = document.createElement('div');
-    popupBtn.className = 'live-btn';
-    popupBtn.innerHTML = '📋 Rincian';
-    popupBtn.onclick = openPopup;
-    actionsRow.appendChild(popupBtn);
+    var popupBtn = document.getElementById('live-rincian-btn');
+    if (!popupBtn) {
+      popupBtn = document.createElement('div');
+      popupBtn.id = 'live-rincian-btn';
+      popupBtn.className = 'live-btn';
+      popupBtn.innerHTML = '📋 Rincian';
+      popupBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        openPopup();
+      });
+      actionsRow.prepend(popupBtn);
+    }
 
-    resultCard.appendChild(actionsRow);
+    var existingModal = document.getElementById('liveModal');
+    if (existingModal) existingModal.remove();
 
-    // 8. Modal Pop-up Rincian Kesimpulan
     var modal = document.createElement('div');
     modal.className = 'live-popup-modal';
     modal.id = 'liveModal';
     modal.innerHTML = [
       '<div class="live-popup-content">',
-      '  <button class="popup-close" onclick="document.getElementById(\'liveModal\').classList.remove(\'show\')">✕</button>',
+      '  <button type="button" class="popup-close" id="liveModalClose">✕</button>',
       '  <div class="popup-grid">',
       '    <div class="popup-left">',
       '      <div class="popup-brand">Dealer Honda Bandung</div>',
@@ -214,6 +193,13 @@
       '</div>'
     ].join('\n');
 
+    var closeBtn = modal.querySelector('#liveModalClose');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function () {
+        modal.classList.remove('show');
+      });
+    }
+
     modal.addEventListener('click', function (e) {
       if (e.target === modal) modal.classList.remove('show');
     });
@@ -223,27 +209,43 @@
   }
 
   function openPopup() {
-    var motor = document.getElementById('motorName').textContent;
-    var otr = document.getElementById('motorPrice').textContent.replace('OTR ', '');
+    var modalEl = document.getElementById('liveModal');
+    if (!modalEl) return;
+
+    var motorEl = document.getElementById('motorName');
+    var otrEl = document.getElementById('motorPrice');
     var dpElement = document.getElementById('resultDp');
-    var dpText = dpElement.innerText || dpElement.textContent;
-    var matches = dpText.match(/Rp\s*[\d.]+/g);
-    var dp = matches ? matches[matches.length - 1] : dpText;
-    var tenor = document.getElementById('resultTenor').textContent;
-    var resultText = document.getElementById('resultValue').textContent;
+    var tenorEl = document.getElementById('resultTenor');
+    var resultValEl = document.getElementById('resultValue');
+
+    var motor = motorEl ? motorEl.textContent : 'Honda';
+    var otr = otrEl ? otrEl.textContent.replace(/^OTR\s*/i, '').trim() : 'Rp 0';
+    var dp = 'Rp 0';
+    if (dpElement) {
+      var dpText = dpElement.innerText || dpElement.textContent || '';
+      var matches = dpText.match(/Rp\s*[\d.]+/g);
+      dp = matches ? matches[matches.length - 1] : dpText;
+    }
+    var tenor = tenorEl ? tenorEl.textContent : '-';
+    var resultText = resultValEl ? resultValEl.textContent : '';
     var isCash = resultText.indexOf('CASH') !== -1;
-    var cicilan = resultText.replace('/bln', '').replace(' CASH', '');
+    var cicilan = resultText.replace('/bln', '').replace(' CASH', '').trim() || 'Rp 0';
 
-    document.getElementById('popup-motor').textContent = motor;
-    document.getElementById('popup-otr').textContent = otr;
-    document.getElementById('popup-dp').textContent = isCash ? 'TUNAI / CASH' : dp;
-    document.getElementById('popup-tenor').textContent = isCash ? '-' : tenor;
+    var pMotor = document.getElementById('popup-motor');
+    var pOtr = document.getElementById('popup-otr');
+    var pDp = document.getElementById('popup-dp');
+    var pTenor = document.getElementById('popup-tenor');
+    var pTitle = document.getElementById('popup-cicilan-title');
+    var pVal = document.getElementById('popup-cicilan-val');
 
-    var titleEl = document.getElementById('popup-cicilan-title');
-    if (titleEl) titleEl.textContent = isCash ? 'HARGA PEMBELIAN CASH (OTR)' : 'CICILAN PER BULAN';
-    document.getElementById('popup-cicilan-val').textContent = cicilan;
+    if (pMotor) pMotor.textContent = motor;
+    if (pOtr) pOtr.textContent = otr;
+    if (pDp) pDp.textContent = isCash ? 'TUNAI / CASH' : dp;
+    if (pTenor) pTenor.textContent = isCash ? '-' : tenor;
+    if (pTitle) pTitle.textContent = isCash ? 'HARGA PEMBELIAN CASH (OTR)' : 'CICILAN PER BULAN';
+    if (pVal) pVal.textContent = cicilan;
 
-    document.getElementById('liveModal').classList.add('show');
+    modalEl.classList.add('show');
   }
 
   if (!build()) {
