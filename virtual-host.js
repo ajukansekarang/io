@@ -1,22 +1,22 @@
 /* =========================================================
-   virtual-host.js — Asisten Sales Variatif & UI iOS (1/4)
+   virtual-host.js — Asisten Sales Elegan & Layout Presisi (1/4)
    ========================================================= */
 (function () {
   'use strict';
 
   var IDLE_SCRIPTS = [
-    { mood: 'pitch', text: 'BeAT CBS mah aman pisan, enteng & irit! Mau cek DP sabaraha?' },
-    { mood: 'sunda', text: 'Mangga di-cek heula kang/teh, gampil pisan prosessna di Bandung!' },
+    { mood: 'pitch', text: 'BeAT CBS mah aman pisan, enteng & irit! Cek DP sabaraha?' },
+    { mood: 'sunda', text: 'Mangga di-cek heula kang/teh, gampil prosessna di Bandung!' },
     { mood: 'pitch', text: 'Inget ya, Stylo mah sok inden rada lami. Nu ready ge aya!' },
-    { mood: 'sunda', text: 'Ulah isin naroskeun cicilan, sok ketik motor & DP di komen!' },
+    { mood: 'sunda', text: 'Ulah isin naroskeun cicilan, ketik motor & DP di komen!' },
     { mood: 'groove', text: 'Area Bandung Raya proses dibantu nepi beres, santuy!' },
-    { mood: 'sunda', text: 'Hayu digeser DP atawa tenorna, milari nu pas sareng dompet!' },
-    { mood: 'pitch', text: 'Butuh motor harian kencang? Vario 160 atawa PCX 160 ge siap dihitung!' },
+    { mood: 'sunda', text: 'Hayu digeser DP atawa tenorna, milari nu pas sareng budget!' },
+    { mood: 'pitch', text: 'Butuh motor harian bertenaga? Vario 160 & PCX 160 siap cek!' },
     { mood: 'sunda', text: 'Nu nuju nonton di Bandung, sok absen heula ti daerah mana?' },
-    { mood: 'groove', text: 'Cukup siapkeun foto KTP & KK, urang bantu cek simulasi heula!' },
-    { mood: 'sunda', text: 'Mun cicilanna kirang pas, cobi ubah tenorna jadi 35 atanapi 47 bln!' },
-    { mood: 'pitch', text: 'Scoopy mah gaya klasik pisan, cocok keur ngampus atawa jalan sore!' },
-    { mood: 'sunda', text: 'Sok komenna kang/teh, tong cicing wae bisi kaburu seep kuotana!' }
+    { mood: 'groove', text: 'Cukup siapkeun foto KTP & KK, urang bantu simulasi heula!' },
+    { mood: 'sunda', text: 'Mun cicilan kirang pas, cobi pilih tenor 35 atanapi 47 bln!' },
+    { mood: 'pitch', text: 'Scoopy mah gaya klasik pisan, cocok keur ngampus & jalan sore!' },
+    { mood: 'sunda', text: 'Sok komenna kang/teh, urang hitungkeun langsung di layar!' }
   ];
 
   var MAD_LINES = [
@@ -35,20 +35,20 @@
 
   var MOTOR_LINES = {
     beat: [
-      'BeAT mah juara irit & lincah! Cek cicilanna: {val}',
-      'Siap! BeAT mah gampil pisan prosessna di Bandung · {val}',
+      'BeAT mah juara irit & lincah! Cicilanna: {val}',
+      'Siap! BeAT gampil pisan prosessna di Bandung · {val}',
       'Pilihan pas keur harian, BeAT {val} — DPna tos cocok?'
     ],
     scoopy: [
-      'Scoopy mah tampil beda & kece! Hitunganna {val}',
+      'Scoopy tampil beda & kece! Hitunganna {val}',
       'Cakep tuh Scoopy! Simulasi ayeuna {val}, kumaha kang/teh?'
     ],
     vario: [
-      'Vario mah gagah & bertenaga! Cicilan simulasi {val}',
+      'Vario gagah & bertenaga! Cicilan simulasi {val}',
       'Gas Vario! Cek heula {val}, mun cocok langsung tanyakeun!'
     ],
     pcx: [
-      'PCX mah nyaman pisan keur touring & harian! {val}',
+      'PCX nyaman pisan keur touring & harian! {val}',
       'Kelas premium santuy, PCX simulasi ayeuna {val}!'
     ],
     stylo: [
@@ -111,21 +111,20 @@
     style.id = 'honda-virtual-host-style';
     style.textContent = [
       '.live-result-badges, .live-badge { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }',
-      '@keyframes vhBodyIdle { 0%, 100% { transform: translateY(0px) scaleY(1); } 50% { transform: translateY(-3px) scaleY(1.02); } }',
-      '@keyframes vhBodyCheer { 0%, 100% { transform: translateY(0px) scale(1); } 25% { transform: translateY(-10px) scale(1.05, 0.96); } 55% { transform: translateY(-2px) scale(0.98, 1.04); } 80% { transform: translateY(-6px) scale(1.02, 0.98); } }',
-      '@keyframes vhHeadTalk { 0%, 100% { transform: rotate(0deg) translateY(0px); } 24% { transform: rotate(-4.5deg) translateY(-1px); } 50% { transform: rotate(2deg) translateY(0.5px); } 76% { transform: rotate(4.5deg) translateY(-1px); } }',
-      '@keyframes vhHeadMad { 0%, 100% { transform: rotate(0deg) translateX(0px); } 18% { transform: rotate(-9deg) translateX(-2.5px); } 36% { transform: rotate(9deg) translateX(2.5px); } 54% { transform: rotate(-7deg) translateX(-2px); } 72% { transform: rotate(7deg) translateX(2px); } }',
-      '@keyframes vhArmWaveLeft { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-22deg); } 65% { transform: rotate(8deg); } }',
-      '@keyframes vhArmWaveRight { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(18deg); } 65% { transform: rotate(-10deg); } }',
-      '@keyframes vhArmMadLeft { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(16deg); } }',
-      '@keyframes vhArmMadRight { 0%, 100% { transform: rotate(12deg); } 50% { transform: rotate(-16deg); } }',
-      '@keyframes vhPadGlow { 0%, 100% { transform: scaleX(0.95); opacity: 0.72; } 50% { transform: scaleX(1.06); opacity: 1; } }',
-      '@keyframes vhShockRing { 0% { transform: scale(0.75); opacity: 0.9; } 100% { transform: scale(1.42); opacity: 0; } }',
-      '@keyframes vhSparkPop { 0% { transform: translateY(4px) scale(0.5); opacity: 0; } 38% { opacity: 1; } 100% { transform: translateY(-18px) scale(1.15); opacity: 0; } }',
-      '@keyframes vhBubbleSlide { 0% { opacity: 0; transform: translateX(8px) scale(0.94); } 100% { opacity: 1; transform: translateX(0) scale(1); } }',
+      '@keyframes vhBodyIdle { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-2.5px); } }',
+      '@keyframes vhBodyCheer { 0%, 100% { transform: translateY(0px) scale(1); } 30% { transform: translateY(-7px) scale(1.04, 0.97); } 65% { transform: translateY(-1px) scale(0.99, 1.02); } }',
+      '@keyframes vhHeadTalk { 0%, 100% { transform: rotate(0deg); } 28% { transform: rotate(-3.5deg); } 72% { transform: rotate(3.5deg); } }',
+      '@keyframes vhHeadMad { 0%, 100% { transform: rotate(0deg) translateX(0px); } 20% { transform: rotate(-8deg) translateX(-2px); } 40% { transform: rotate(8deg) translateX(2px); } 60% { transform: rotate(-6deg) translateX(-1.5px); } 80% { transform: rotate(6deg) translateX(1.5px); } }',
+      '@keyframes vhArmWaveLeft { 0%, 100% { transform: rotate(0deg); } 35% { transform: rotate(-18deg); } 70% { transform: rotate(6deg); } }',
+      '@keyframes vhArmWaveRight { 0%, 100% { transform: rotate(0deg); } 35% { transform: rotate(14deg); } 70% { transform: rotate(-8deg); } }',
+      '@keyframes vhPadGlow { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }',
+      '@keyframes vhSparkPop { 0% { transform: translateY(3px) scale(0.6); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-14px) scale(1.1); opacity: 0; } }',
+      '@keyframes vhBubbleSlide { 0% { opacity: 0; transform: translateX(6px) scale(0.96); } 100% { opacity: 1; transform: translateX(0) scale(1); } }',
+
+      /* Posisi karakter & balon teks di jalur atas panel merah (tidak menutupi CICILAN PER BULAN) */
       '#honda-virtual-host {',
       '  position: fixed;',
-      '  top: 20px;',
+      '  top: 16px;',
       '  right: 26px;',
       '  z-index: 9995;',
       '  display: flex;',
@@ -137,92 +136,153 @@
       '}',
       '#honda-virtual-host .vh-character-box {',
       '  position: relative;',
-      '  width: 78px;',
-      '  height: 82px;',
+      '  width: 64px;',
+      '  height: 68px;',
       '  flex-shrink: 0;',
-      '  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.32));',
+      '  filter: drop-shadow(0 6px 12px rgba(90, 0, 10, 0.28));',
       '}',
-      '#honda-virtual-host .vh-ring { position: absolute; inset: 10px; border-radius: 50%; border: 2px solid rgba(124, 242, 176, 0.85); opacity: 0; }',
-      '#honda-virtual-host.is-reacting .vh-ring { animation: vhShockRing 0.85s ease-out infinite; }',
-      '#honda-virtual-host.is-mad .vh-ring { border-color: rgba(255, 130, 60, 0.92); animation: vhShockRing 0.65s ease-out infinite; }',
       '#honda-virtual-host .vh-svg { width: 100%; height: 100%; display: block; overflow: visible; }',
-      '#honda-virtual-host .vh-body-part { transform-box: fill-box; transform-origin: center bottom; animation: vhBodyIdle 2.5s ease-in-out infinite; }',
-      '#honda-virtual-host .vh-head-part { transform-box: fill-box; transform-origin: center bottom; animation: vhHeadTalk 3.1s ease-in-out infinite; }',
-      '#honda-virtual-host .vh-arm-l { transform-box: fill-box; transform-origin: right top; animation: vhArmWaveLeft 2.4s ease-in-out infinite; }',
-      '#honda-virtual-host .vh-arm-r { transform-box: fill-box; transform-origin: left top; animation: vhArmWaveRight 2.6s ease-in-out infinite; }',
+      '#honda-virtual-host .vh-body-part { transform-box: fill-box; transform-origin: center bottom; animation: vhBodyIdle 2.6s ease-in-out infinite; }',
+      '#honda-virtual-host .vh-head-part { transform-box: fill-box; transform-origin: center bottom; animation: vhHeadTalk 3.2s ease-in-out infinite; }',
+      '#honda-virtual-host .vh-arm-l { transform-box: fill-box; transform-origin: right top; animation: vhArmWaveLeft 2.5s ease-in-out infinite; }',
+      '#honda-virtual-host .vh-arm-r { transform-box: fill-box; transform-origin: left top; animation: vhArmWaveRight 2.7s ease-in-out infinite; }',
       '#honda-virtual-host .vh-pad-part { transform-box: fill-box; transform-origin: center; animation: vhPadGlow 2.2s ease-in-out infinite; }',
-      '#honda-virtual-host.is-reacting .vh-body-part { animation: vhBodyCheer 0.72s cubic-bezier(0.22, 1, 0.36, 1) infinite; }',
-      '#honda-virtual-host.is-reacting .vh-head-part { animation: vhHeadTalk 0.62s ease-in-out infinite; }',
+      '#honda-virtual-host.is-reacting .vh-body-part { animation: vhBodyCheer 0.75s ease-out infinite; }',
       '#honda-virtual-host.is-mad .vh-head-part { animation: vhHeadMad 0.36s ease-in-out infinite; }',
-      '#honda-virtual-host.is-mad .vh-arm-l { animation: vhArmMadLeft 0.34s ease-in-out infinite; }',
-      '#honda-virtual-host.is-mad .vh-arm-r { animation: vhArmMadRight 0.34s ease-in-out infinite; }',
       '#honda-virtual-host .vh-eye-normal { transition: opacity 0.1s ease; }',
-      '#honda-virtual-host .vh-eye-blink { opacity: 0; transition: opacity 0.08s ease; }',
-      '#honda-virtual-host .vh-eye-happy { opacity: 0; transition: opacity 0.1s ease; }',
-      '#honda-virtual-host .vh-eye-mad { opacity: 0; transition: opacity 0.1s ease; }',
+      '#honda-virtual-host .vh-eye-blink, #honda-virtual-host .vh-eye-happy, #honda-virtual-host .vh-eye-mad { opacity: 0; transition: opacity 0.1s ease; }',
       '#honda-virtual-host.is-blinking .vh-eye-normal { opacity: 0; }',
       '#honda-virtual-host.is-blinking .vh-eye-blink { opacity: 1; }',
       '#honda-virtual-host.is-reacting .vh-eye-normal, #honda-virtual-host.is-reacting .vh-eye-blink { opacity: 0; }',
       '#honda-virtual-host.is-reacting .vh-eye-happy { opacity: 1; }',
       '#honda-virtual-host.is-mad .vh-eye-normal, #honda-virtual-host.is-mad .vh-eye-blink, #honda-virtual-host.is-mad .vh-eye-happy { opacity: 0; }',
       '#honda-virtual-host.is-mad .vh-eye-mad { opacity: 1; }',
-      '#honda-virtual-host .vh-fx { position: absolute; font-size: 12px; line-height: 1; opacity: 0; }',
-      '#honda-virtual-host .vh-fx.f1 { top: 2px; left: 4px; }',
-      '#honda-virtual-host .vh-fx.f2 { top: 10px; right: 2px; }',
-      '#honda-virtual-host .vh-fx.f3 { bottom: 24px; left: 0px; }',
+      '#honda-virtual-host .vh-fx { position: absolute; font-size: 11px; line-height: 1; opacity: 0; }',
+      '#honda-virtual-host .vh-fx.f1 { top: 0px; left: 2px; }',
+      '#honda-virtual-host .vh-fx.f2 { top: 8px; right: 0px; }',
+      '#honda-virtual-host .vh-fx.f3 { bottom: 20px; left: -2px; }',
       '#honda-virtual-host.is-reacting .vh-fx, #honda-virtual-host.is-mad .vh-fx { animation: vhSparkPop 0.9s ease-out infinite; }',
-      '#honda-virtual-host.is-reacting .vh-fx.f2, #honda-virtual-host.is-mad .vh-fx.f2 { animation-delay: 0.2s; }',
-      '#honda-virtual-host.is-reacting .vh-fx.f3, #honda-virtual-host.is-mad .vh-fx.f3 { animation-delay: 0.4s; }',
       '#honda-virtual-host .vh-bubble {',
-      '  max-width: min(192px, 30vw);',
-      '  padding: 6px 10px;',
+      '  max-width: min(235px, 31vw);',
+      '  padding: 6px 11px;',
       '  border-radius: 14px;',
-      '  border-top-right-radius: 5px;',
-      '  background: rgba(15, 23, 42, 0.88);',
+      '  border-top-right-radius: 4px;',
+      '  background: rgba(24, 10, 14, 0.78);',
       '  backdrop-filter: blur(14px);',
       '  -webkit-backdrop-filter: blur(14px);',
       '  color: #FFFFFF;',
-      '  border: 1px solid rgba(255, 255, 255, 0.2);',
-      '  border-right: 3px solid #FF2A3B;',
-      '  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);',
+      '  border: 1px solid rgba(255, 255, 255, 0.24);',
+      '  box-shadow: 0 6px 16px rgba(90, 0, 10, 0.2);',
       '  font-size: 10px;',
       '  font-weight: 700;',
-      '  line-height: 1.32;',
+      '  line-height: 1.28;',
       '  animation: vhBubbleSlide 0.24s ease-out;',
       '}',
-      '#honda-virtual-host.is-reacting .vh-bubble { background: rgba(125, 8, 18, 0.94); border-right-color: #7CF2B0; }',
-      '#honda-virtual-host.is-mad .vh-bubble { background: rgba(68, 6, 12, 0.96); border-color: rgba(255, 130, 80, 0.58); border-right-color: #FFAE00; color: #FFE7D6; }',
-      '@media (orientation: landscape) {',
-      '  #honda-virtual-host { top: 18px; right: 26px; gap: 6px; }',
-      '  #honda-virtual-host .vh-character-box { width: 70px; height: 74px; }',
-      '  #honda-virtual-host .vh-bubble { max-width: 175px; padding: 5px 9px; font-size: 9.8px; }',
+      '#honda-virtual-host.is-reacting .vh-bubble { background: rgba(110, 6, 16, 0.88); border-color: rgba(124, 242, 176, 0.55); }',
+      '#honda-virtual-host.is-mad .vh-bubble { background: rgba(65, 5, 10, 0.94); border-color: rgba(255, 180, 90, 0.65); color: #FFE8D6; }',
+
+      /* Grid Utama: Kunci bagian atas & bawah panel kiri dan merah agar sejajar rata */
+      '.vh-ios-main-grid {',
+      '  align-items: stretch !important;',
       '}',
-      '/* === iOS UI Polish & Layout Alignment === */',
+      '.vh-ios-left-col {',
+      '  display: flex !important;',
+      '  flex-direction: column !important;',
+      '  justify-content: flex-start !important;',
+      '  gap: 8px !important;',
+      '  padding-bottom: 48px !important;',
+      '}',
       '.vh-ios-card {',
-      '  border-radius: 22px !important;',
-      '  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05) !important;',
+      '  border-radius: 20px !important;',
+      '  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05) !important;',
       '  border: 1px solid rgba(15, 23, 42, 0.05) !important;',
-      '}',
-      '.vh-ios-tenor-card {',
       '  height: auto !important;',
       '  min-height: 0 !important;',
-      '  padding-top: 13px !important;',
-      '  padding-bottom: 13px !important;',
+      '  flex: 0 0 auto !important;',
+      '  margin: 0 !important;',
       '}',
+
+      /* Kartu Motor Ergonomis: rapikan ruang kosong & cegah teks keluar */
+      '.vh-ios-motor-card {',
+      '  padding: 10px 14px !important;',
+      '  display: flex !important;',
+      '  align-items: center !important;',
+      '}',
+      '.vh-ios-motor-inner {',
+      '  width: 100% !important;',
+      '  display: flex !important;',
+      '  align-items: center !important;',
+      '  justify-content: space-between !important;',
+      '  gap: 10px !important;',
+      '  margin: 0 !important;',
+      '  padding: 0 !important;',
+      '  background: transparent !important;',
+      '  box-shadow: none !important;',
+      '  border: none !important;',
+      '}',
+      '.vh-ios-motor-text-wrap {',
+      '  flex: 1 1 auto !important;',
+      '  min-width: 0 !important;',
+      '  overflow: hidden !important;',
+      '}',
+      '#motorName {',
+      '  font-size: 13.5px !important;',
+      '  font-weight: 800 !important;',
+      '  line-height: 1.25 !important;',
+      '  white-space: nowrap !important;',
+      '  overflow: hidden !important;',
+      '  text-overflow: ellipsis !important;',
+      '  display: block !important;',
+      '}',
+
+      /* Kartu Tenor Rapat */
+      '.vh-ios-tenor-card {',
+      '  padding: 9px 14px !important;',
+      '}',
+      '.vh-ios-tenor-card > div {',
+      '  margin: 0 !important;',
+      '  padding: 0 !important;',
+      '}',
+      '.vh-ios-tenor-card button {',
+      '  height: 33px !important;',
+      '  min-height: 33px !important;',
+      '  border-radius: 11px !important;',
+      '  font-size: 12px !important;',
+      '}',
+
+      /* Kartu Slider DP & Cicilan Ringkas */
+      '.vh-ios-slider-card {',
+      '  padding: 10px 15px !important;',
+      '}',
+      '.vh-ios-slider-card input[type="range"] {',
+      '  margin-top: 6px !important;',
+      '  margin-bottom: 4px !important;',
+      '}',
+
+      /* Panel Merah Kanan: sejajar dari atas, beri ruang host di top, hasil cicilan di tengah */
       '.vh-ios-result-panel {',
-      '  border-radius: 28px !important;',
-      '  padding-top: 32px !important;',
-      '  padding-bottom: 20px !important;',
+      '  align-self: stretch !important;',
+      '  margin-top: 0 !important;',
+      '  border-radius: 26px !important;',
+      '  padding: 66px 22px 16px 22px !important;',
+      '  display: flex !important;',
+      '  flex-direction: column !important;',
       '  justify-content: space-between !important;',
       '}',
       '.vh-ios-cicilan-block {',
-      '  margin-top: 22px !important;',
-      '  margin-bottom: 8px !important;',
+      '  margin: auto 0 !important;',
+      '  text-align: center !important;',
+      '  display: flex !important;',
+      '  flex-direction: column !important;',
+      '  align-items: center !important;',
+      '  justify-content: center !important;',
       '}',
+
+      /* Kartu Putih Kelengkapan & Dealer Dion */
       '.vh-ios-inner-white {',
       '  border-radius: 20px !important;',
-      '  padding: 14px 16px !important;',
-      '  box-shadow: 0 10px 26px rgba(120, 0, 12, 0.14) !important;',
+      '  padding: 13px 15px !important;',
+      '  box-shadow: 0 8px 22px rgba(120, 0, 12, 0.14) !important;',
       '}',
       '.vh-ios-benefit-grid {',
       '  display: grid !important;',
@@ -230,12 +290,12 @@
       '  gap: 5px !important;',
       '}',
       '.vh-ios-benefit-pill {',
-      '  border-radius: 10px !important;',
+      '  border-radius: 9px !important;',
       '  background: #F4F6F9 !important;',
       '  color: #1E293B !important;',
-      '  font-size: 10.5px !important;',
+      '  font-size: 10px !important;',
       '  font-weight: 700 !important;',
-      '  padding: 5px 8px !important;',
+      '  padding: 4px 7px !important;',
       '  margin: 0 !important;',
       '  white-space: nowrap !important;',
       '  overflow: hidden !important;',
@@ -245,65 +305,71 @@
       '  display: block !important;',
       '  width: 100% !important;',
       '  text-align: center !important;',
-      '  border-radius: 10px !important;',
+      '  border-radius: 9px !important;',
       '  background: rgba(230, 0, 18, 0.07) !important;',
       '  color: #B91C1C !important;',
       '  font-weight: 700 !important;',
-      '  font-size: 10.5px !important;',
+      '  font-size: 10px !important;',
       '  padding: 5px 8px !important;',
       '  margin-top: 6px !important;',
       '}',
       '.vh-ios-dealer-col {',
       '  border-left: 1px solid #E2E8F0 !important;',
-      '  padding-left: 14px !important;',
+      '  padding-left: 13px !important;',
       '  display: flex !important;',
       '  flex-direction: column !important;',
       '  justify-content: center !important;',
-      '  gap: 5px !important;',
+      '  gap: 4px !important;',
       '}',
       '.vh-ios-dealer-tag {',
-      '  border-radius: 8px !important;',
+      '  border-radius: 7px !important;',
       '  background: rgba(230, 0, 18, 0.08) !important;',
       '  color: #D90012 !important;',
-      '  font-size: 9px !important;',
+      '  font-size: 8.8px !important;',
       '  font-weight: 800 !important;',
-      '  letter-spacing: 0.5px !important;',
-      '  padding: 4px 8px !important;',
+      '  letter-spacing: 0.4px !important;',
+      '  padding: 3px 7px !important;',
       '  width: fit-content !important;',
       '}',
       '.vh-ios-sales-name {',
-      '  font-size: 16px !important;',
+      '  font-size: 15px !important;',
       '  font-weight: 800 !important;',
       '  color: #0F172A !important;',
       '  line-height: 1.2 !important;',
       '}',
       '.vh-ios-sales-name::after {',
       '  content: " · Sales Consultant";',
-      '  font-size: 10.5px;',
+      '  font-size: 10px;',
       '  font-weight: 600;',
       '  color: #64748B;',
       '}',
       '.vh-ios-wa-pill {',
-      '  border-radius: 10px !important;',
+      '  border-radius: 9px !important;',
       '  background: #ECFDF5 !important;',
       '  border: 1px solid #A7F3D0 !important;',
       '  color: #065F46 !important;',
-      '  font-size: 11px !important;',
+      '  font-size: 10.5px !important;',
       '  font-weight: 800 !important;',
-      '  padding: 5px 10px !important;',
+      '  padding: 4px 9px !important;',
       '  width: fit-content !important;',
       '}',
+
+      /* Tombol Bawah Normal Simetris + Posisi Bar Live Aman di Kiri Bawah */
       '.vh-ios-action-row {',
       '  display: grid !important;',
       '  grid-template-columns: 1fr 1fr !important;',
-      '  gap: 12px !important;',
+      '  gap: 10px !important;',
       '  padding-right: 0 !important;',
       '}',
       '.vh-ios-action-btn {',
       '  width: 100% !important;',
-      '  height: 44px !important;',
-      '  border-radius: 15px !important;',
+      '  height: 41px !important;',
+      '  border-radius: 14px !important;',
       '  font-weight: 800 !important;',
+      '}',
+      '#honda-ws-control-bar {',
+      '  bottom: 11px !important;',
+      '  left: 20px !important;',
       '}'
     ].join('\n');
     document.head.appendChild(style);
@@ -313,85 +379,79 @@
       '<svg class="vh-svg" viewBox="0 0 120 124" xmlns="http://www.w3.org/2000/svg">',
       '  <defs>',
       '    <radialGradient id="vhSkin3D" cx="38%" cy="28%" r="70%">',
-      '      <stop offset="0%" stop-color="#FFE8D6"/>',
-      '      <stop offset="65%" stop-color="#F6C5A2"/>',
-      '      <stop offset="100%" stop-color="#D6946C"/>',
+      '      <stop offset="0%" stop-color="#FFEDE0"/>',
+      '      <stop offset="68%" stop-color="#F7C7A5"/>',
+      '      <stop offset="100%" stop-color="#DC9B74"/>',
       '    </radialGradient>',
       '    <linearGradient id="vhShirt3D" x1="0%" y1="0%" x2="100%" y2="100%">',
-      '      <stop offset="0%" stop-color="#FF3344"/>',
-      '      <stop offset="58%" stop-color="#E60012"/>',
-      '      <stop offset="100%" stop-color="#96000A"/>',
+      '      <stop offset="0%" stop-color="#FF4757"/>',
+      '      <stop offset="60%" stop-color="#E60012"/>',
+      '      <stop offset="100%" stop-color="#A3000D"/>',
       '    </linearGradient>',
       '    <linearGradient id="vhHair3D" x1="0%" y1="0%" x2="0%" y2="100%">',
-      '      <stop offset="0%" stop-color="#4A505C"/>',
-      '      <stop offset="55%" stop-color="#242730"/>',
-      '      <stop offset="100%" stop-color="#13151A"/>',
+      '      <stop offset="0%" stop-color="#3E4450"/>',
+      '      <stop offset="60%" stop-color="#22252E"/>',
+      '      <stop offset="100%" stop-color="#14161C"/>',
       '    </linearGradient>',
-      '    <radialGradient id="vhHolo3D" cx="50%" cy="35%" r="65%">',
-      '      <stop offset="0%" stop-color="#ECFDFF"/>',
-      '      <stop offset="55%" stop-color="#76EBFF"/>',
-      '      <stop offset="100%" stop-color="#1E90B5"/>',
+      '    <radialGradient id="vhGlow3D" cx="50%" cy="50%" r="50%">',
+      '      <stop offset="0%" stop-color="rgba(255,255,255,0.65)"/>',
+      '      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>',
       '    </radialGradient>',
       '  </defs>',
       '  <g class="vh-pad-part">',
-      '    <polygon points="36,99 84,99 95,112 25,112" fill="rgba(145,245,255,0.28)"/>',
-      '    <ellipse cx="60" cy="112" rx="34" ry="8.5" fill="#7D8998" stroke="#1E2228" stroke-width="2.4"/>',
-      '    <ellipse cx="60" cy="111" rx="25" ry="5" fill="url(#vhHolo3D)"/>',
+      '    <ellipse cx="60" cy="112" rx="32" ry="7" fill="url(#vhGlow3D)"/>',
+      '    <ellipse cx="60" cy="112" rx="24" ry="4.5" fill="rgba(255,255,255,0.35)"/>',
       '  </g>',
       '  <g class="vh-body-part">',
-      '    <rect x="46" y="89" width="10" height="16" rx="4.5" fill="#2A2E36" stroke="#191C22" stroke-width="2.2"/>',
-      '    <rect x="64" y="89" width="10" height="16" rx="4.5" fill="#2A2E36" stroke="#191C22" stroke-width="2.2"/>',
+      '    <rect x="47" y="89" width="9" height="16" rx="4.5" fill="#282C34" stroke="#1E2128" stroke-width="1.6"/>',
+      '    <rect x="64" y="89" width="9" height="16" rx="4.5" fill="#282C34" stroke="#1E2128" stroke-width="1.6"/>',
       '    <g class="vh-arm-l">',
-      '      <path d="M37 68 L19 54 L24 48 L41 63 Z" fill="url(#vhSkin3D)" stroke="#22252A" stroke-width="2.3" stroke-linejoin="round"/>',
-      '      <circle cx="19" cy="49" r="5.5" fill="url(#vhSkin3D)" stroke="#22252A" stroke-width="2.2"/>',
-      '      <rect x="17" y="43" width="4.2" height="5.8" rx="2" fill="url(#vhSkin3D)" stroke="#22252A" stroke-width="1.8"/>',
+      '      <path d="M37 68 L20 55 L24 49 L41 63 Z" fill="url(#vhSkin3D)" stroke="#2A2D34" stroke-width="1.7" stroke-linejoin="round"/>',
+      '      <circle cx="20" cy="50" r="5" fill="url(#vhSkin3D)" stroke="#2A2D34" stroke-width="1.6"/>',
       '    </g>',
       '    <g class="vh-arm-r">',
-      '      <path d="M83 68 L101 60 L98 53 L80 62 Z" fill="url(#vhSkin3D)" stroke="#22252A" stroke-width="2.3" stroke-linejoin="round"/>',
-      '      <ellipse cx="103" cy="56" rx="6" ry="4.3" fill="url(#vhSkin3D)" stroke="#22252A" stroke-width="2.2"/>',
+      '      <path d="M83 68 L100 60 L97 54 L80 62 Z" fill="url(#vhSkin3D)" stroke="#2A2D34" stroke-width="1.7" stroke-linejoin="round"/>',
+      '      <ellipse cx="101" cy="57" rx="5.5" ry="4" fill="url(#vhSkin3D)" stroke="#2A2D34" stroke-width="1.6"/>',
       '    </g>',
-      '    <path d="M36 65 Q60 61 84 65 L86 92 Q60 94 34 92 Z" fill="url(#vhShirt3D)" stroke="#22252A" stroke-width="2.6"/>',
-      '    <path d="M36 68 L44 68 L44 87 L35 86 Z" fill="#FFFFFF"/>',
-      '    <path d="M84 68 L76 68 L76 87 L85 86 Z" fill="#FFFFFF"/>',
-      '    <path d="M51 64 L60 72 L69 64" fill="none" stroke="#22252A" stroke-width="2.4" stroke-linejoin="round"/>',
-      '    <path d="M53 65 L49 83 M67 65 L71 83" stroke="#22252A" stroke-width="2" stroke-linecap="round"/>',
-      '    <rect x="67.5" y="80" width="7.8" height="11" rx="1.8" fill="#FFFFFF" stroke="#22252A" stroke-width="1.8"/>',
-      '    <line x1="69.5" y1="83.5" x2="73.5" y2="83.5" stroke="#E60012" stroke-width="1.6" stroke-linecap="round"/>',
+      '    <path d="M36 65 Q60 61 84 65 L86 92 Q60 94 34 92 Z" fill="url(#vhShirt3D)" stroke="#2A2D34" stroke-width="1.8"/>',
+      '    <path d="M36 68 L43 68 L43 87 L35 86 Z" fill="#FFFFFF" opacity="0.95"/>',
+      '    <path d="M84 68 L77 68 L77 87 L85 86 Z" fill="#FFFFFF" opacity="0.95"/>',
+      '    <path d="M51 64 L60 72 L69 64" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/>',
+      '    <rect x="68" y="80" width="7.5" height="10.5" rx="2" fill="#FFFFFF" stroke="#2A2D34" stroke-width="1.3"/>',
+      '    <line x1="70" y1="83.5" x2="73.5" y2="83.5" stroke="#E60012" stroke-width="1.5" stroke-linecap="round"/>',
       '    <g class="vh-head-part">',
-      '      <ellipse cx="60" cy="40" rx="25.5" ry="23.5" fill="url(#vhSkin3D)" stroke="#22252A" stroke-width="2.6"/>',
-      '      <circle cx="34.5" cy="42" r="4.8" fill="url(#vhSkin3D)" stroke="#22252A" stroke-width="2.2"/>',
-      '      <circle cx="85.5" cy="42" r="4.8" fill="url(#vhSkin3D)" stroke="#22252A" stroke-width="2.2"/>',
-      '      <path d="M34.5 35 Q37 13 61 12 Q84.5 13 85.5 35 Q78 24 68.5 22 Q62 27.5 54 21 Q44.5 26.5 34.5 35 Z" fill="url(#vhHair3D)" stroke="#15171C" stroke-width="2.5" stroke-linejoin="round"/>',
-      '      <ellipse cx="42" cy="47.5" rx="4.5" ry="2.6" fill="#FF8E9B" opacity="0.72"/>',
-      '      <ellipse cx="78" cy="47.5" rx="4.5" ry="2.6" fill="#FF8E9B" opacity="0.72"/>',
+      '      <ellipse cx="60" cy="40" rx="25" ry="23" fill="url(#vhSkin3D)" stroke="#2A2D34" stroke-width="1.8"/>',
+      '      <circle cx="35" cy="42" r="4.5" fill="url(#vhSkin3D)" stroke="#2A2D34" stroke-width="1.6"/>',
+      '      <circle cx="85" cy="42" r="4.5" fill="url(#vhSkin3D)" stroke="#2A2D34" stroke-width="1.6"/>',
+      '      <path d="M35 35 Q37.5 13 61 12 Q84 13 85 35 Q78 24 68.5 22 Q62 27.5 54 21 Q44.5 26.5 35 35 Z" fill="url(#vhHair3D)" stroke="#1E2028" stroke-width="1.8" stroke-linejoin="round"/>',
+      '      <ellipse cx="42.5" cy="47.5" rx="4.2" ry="2.3" fill="#FF9AA6" opacity="0.68"/>',
+      '      <ellipse cx="77.5" cy="47.5" rx="4.2" ry="2.3" fill="#FF9AA6" opacity="0.68"/>',
       '      <g class="vh-eye-normal">',
-      '        <path d="M40 35 Q43 32.2 47.5 32.7" fill="none" stroke="#22252A" stroke-width="2.2" stroke-linecap="round"/>',
-      '        <path d="M72.5 32.7 Q77 32.2 80 35" fill="none" stroke="#22252A" stroke-width="2.2" stroke-linecap="round"/>',
-      '        <circle cx="48.5" cy="41.5" r="5.1" fill="#231712"/>',
-      '        <circle cx="71.5" cy="41.5" r="5.1" fill="#231712"/>',
-      '        <circle cx="46.8" cy="39.7" r="1.9" fill="#FFFFFF"/>',
-      '        <circle cx="69.8" cy="39.7" r="1.9" fill="#FFFFFF"/>',
+      '        <path d="M40.5 35 Q43.5 32.5 47.5 33" fill="none" stroke="#2A2D34" stroke-width="1.8" stroke-linecap="round"/>',
+      '        <path d="M72.5 33 Q76.5 32.5 79.5 35" fill="none" stroke="#2A2D34" stroke-width="1.8" stroke-linecap="round"/>',
+      '        <circle cx="48.5" cy="41.5" r="4.8" fill="#231712"/>',
+      '        <circle cx="71.5" cy="41.5" r="4.8" fill="#231712"/>',
+      '        <circle cx="46.8" cy="39.8" r="1.8" fill="#FFFFFF"/>',
+      '        <circle cx="69.8" cy="39.8" r="1.8" fill="#FFFFFF"/>',
       '      </g>',
       '      <g class="vh-eye-blink">',
-      '        <line x1="43.5" y1="41.5" x2="53.5" y2="41.5" stroke="#231712" stroke-width="2.5" stroke-linecap="round"/>',
-      '        <line x1="66.5" y1="41.5" x2="76.5" y2="41.5" stroke="#231712" stroke-width="2.5" stroke-linecap="round"/>',
+      '        <line x1="44" y1="41.5" x2="53" y2="41.5" stroke="#231712" stroke-width="2.1" stroke-linecap="round"/>',
+      '        <line x1="67" y1="41.5" x2="76" y2="41.5" stroke="#231712" stroke-width="2.1" stroke-linecap="round"/>',
       '      </g>',
       '      <g class="vh-eye-happy">',
-      '        <path d="M43.5 43 Q48.5 36.2 53.5 43" fill="none" stroke="#231712" stroke-width="2.7" stroke-linecap="round"/>',
-      '        <path d="M66.5 43 Q71.5 36.2 76.5 43" fill="none" stroke="#231712" stroke-width="2.7" stroke-linecap="round"/>',
+      '        <path d="M44 43 Q48.5 36.5 53 43" fill="none" stroke="#231712" stroke-width="2.2" stroke-linecap="round"/>',
+      '        <path d="M67 43 Q71.5 36.5 76 43" fill="none" stroke="#231712" stroke-width="2.2" stroke-linecap="round"/>',
       '      </g>',
       '      <g class="vh-eye-mad">',
-      '        <line x1="42.5" y1="35" x2="53.5" y2="39.5" stroke="#231712" stroke-width="2.8" stroke-linecap="round"/>',
-      '        <line x1="77.5" y1="35" x2="66.5" y2="39.5" stroke="#231712" stroke-width="2.8" stroke-linecap="round"/>',
-      '        <circle cx="48.5" cy="42.5" r="4.3" fill="#231712"/>',
-      '        <circle cx="71.5" cy="42.5" r="4.3" fill="#231712"/>',
-      '        <circle cx="47.5" cy="41.3" r="1.4" fill="#FFFFFF"/>',
-      '        <circle cx="70.5" cy="41.3" r="1.4" fill="#FFFFFF"/>',
+      '        <line x1="43" y1="35" x2="53" y2="39.5" stroke="#231712" stroke-width="2.3" stroke-linecap="round"/>',
+      '        <line x1="77" y1="35" x2="67" y2="39.5" stroke="#231712" stroke-width="2.3" stroke-linecap="round"/>',
+      '        <circle cx="48.5" cy="42.5" r="4" fill="#231712"/>',
+      '        <circle cx="71.5" cy="42.5" r="4" fill="#231712"/>',
       '      </g>',
-      '      <path d="M54 51.5 Q60 59 66 51.5 Z" fill="#D94A68" stroke="#22252A" stroke-width="2"/>',
-      '      <circle cx="85.5" cy="42" r="5.3" fill="#373C45" stroke="#16181D" stroke-width="2"/>',
-      '      <path d="M83.5 46 L69.5 54" stroke="#262930" stroke-width="2.6" stroke-linecap="round"/>',
-      '      <circle cx="68.5" cy="54.5" r="3.1" fill="#373C45" stroke="#16181D" stroke-width="1.6"/>',
+      '      <path d="M54.5 51.5 Q60 58 65.5 51.5 Z" fill="#E05672" stroke="#2A2D34" stroke-width="1.5"/>',
+      '      <circle cx="85" cy="42" r="4.8" fill="#373C45" stroke="#1E2028" stroke-width="1.5"/>',
+      '      <path d="M83 46 L70 53.5" stroke="#2B2E36" stroke-width="2.1" stroke-linecap="round"/>',
+      '      <circle cx="69" cy="54" r="2.7" fill="#373C45" stroke="#1E2028" stroke-width="1.3"/>',
       '    </g>',
       '  </g>',
       '</svg>'
@@ -400,34 +460,58 @@
 
   function applyIosLayoutPolish() {
     var motorName = document.getElementById('motorName');
+    var resVal = document.getElementById('resultValue');
+    var leftContainer = null;
+    var resCard = null;
+
     if (motorName) {
       var motorCard = motorName.closest('.card, section, article, div');
+      if (motorCard && motorCard.parentElement && motorCard.parentElement.children.length < 3) {
+        motorCard = motorCard.parentElement;
+      }
       if (motorCard && motorCard.parentElement) {
-        var leftContainer = motorCard.parentElement;
-        leftContainer.style.paddingBottom = '54px';
+        leftContainer = motorCard.parentElement;
+        leftContainer.classList.add('vh-ios-left-col');
+
         for (var i = 0; i < leftContainer.children.length; i++) {
           var childCard = leftContainer.children[i];
-          if (childCard.tagName === 'DIV' || childCard.tagName === 'SECTION') {
-            childCard.classList.add('vh-ios-card');
-            var txt = (childCard.textContent || '').trim();
-            if (txt.indexOf('11') !== -1 && txt.indexOf('35') !== -1 && txt.indexOf('UANG MUKA') === -1) {
-              childCard.classList.add('vh-ios-tenor-card');
+          if (childCard.tagName !== 'DIV' && childCard.tagName !== 'SECTION') continue;
+          childCard.classList.add('vh-ios-card');
+          var txt = (childCard.textContent || '').trim();
+
+          if (childCard.contains(motorName)) {
+            childCard.classList.add('vh-ios-motor-card');
+            if (childCard.children.length === 1 && childCard.children[0].tagName === 'DIV') {
+              childCard.children[0].classList.add('vh-ios-motor-inner');
             }
+            if (motorName.parentElement) {
+              motorName.parentElement.classList.add('vh-ios-motor-text-wrap');
+            }
+          } else if (txt.indexOf('11') !== -1 && txt.indexOf('35') !== -1 && txt.indexOf('UANG MUKA') === -1) {
+            childCard.classList.add('vh-ios-tenor-card');
+          } else if (childCard.querySelector('input[type="range"]')) {
+            childCard.classList.add('vh-ios-slider-card');
           }
         }
       }
     }
 
-    var resVal = document.getElementById('resultValue');
     if (resVal) {
-      var resCard = resVal.closest('.result, section, article, div');
-      if (resCard && !resCard.classList.contains('vh-ios-result-panel')) {
+      resCard = resVal.closest('.result, section, article, div');
+      while (resCard && resCard.parentElement && !resCard.parentElement.contains(leftContainer)) {
+        resCard = resCard.parentElement;
+      }
+      if (resCard) {
         resCard.classList.add('vh-ios-result-panel');
       }
       var cicilanWrap = resVal.parentElement;
       if (cicilanWrap && cicilanWrap !== resCard) {
         cicilanWrap.classList.add('vh-ios-cicilan-block');
       }
+    }
+
+    if (leftContainer && resCard && leftContainer.parentElement === resCard.parentElement) {
+      leftContainer.parentElement.classList.add('vh-ios-main-grid');
     }
 
     var allNodes = document.querySelectorAll('div, span, p');
@@ -482,7 +566,6 @@
     host.className = 'mood-' + IDLE_SCRIPTS[0].mood;
     host.innerHTML =
       '<div class="vh-character-box">' +
-        '<div class="vh-ring"></div>' +
         createCharacterSvg() +
         '<span class="vh-fx f1" id="vhFx1">✨</span>' +
         '<span class="vh-fx f2" id="vhFx2">🔥</span>' +
