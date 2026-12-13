@@ -1,5 +1,5 @@
 /* =========================================================
-   tiktok-listener.js — LENGKAP + LANSKAP + FIX OTR (1/2)
+   tiktok-listener.js — RINGAN & AMAN UNTUK TOMBOL (1/2)
    ========================================================= */
 (function () {
   'use strict';
@@ -12,7 +12,7 @@
   var isPaused = false;
   var pauseTimer = null;
   var notifTimer = null;
-  var layoutObserver = null;
+  var fixTimer = null;
 
   function injectStyles() {
     if (document.getElementById('tiktok-listener-style')) return;
@@ -43,13 +43,9 @@
       '}',
       '#tiktok-asker-badge strong { color: #FF4D5A; font-weight: 800; }',
       '@media (orientation: landscape) {',
-      '  body { padding-bottom: 64px; }',
+      '  body { padding-bottom: 60px; }',
       '  #tiktok-live-toggle { right: 18px; bottom: 14px; padding: 8px 13px; font-size: 11px; }',
       '  #tiktok-asker-badge { top: 10px; max-width: 62vw; font-size: 11px; padding: 6px 13px; }',
-      '  .honda-landscape-pill-fix {',
-      '    position: static !important; transform: none !important;',
-      '    margin: 0 auto 10px auto !important; max-width: 100% !important;',
-      '  }',
       '}'
     ].join('\n');
     document.head.appendChild(style);
@@ -96,106 +92,44 @@
       btn.style.background = '#D97706';
     }
   }
-  function parseRupiahNumber(str) {
-    var digits = String(str || '').replace(/[^\d]/g, '');
-    return digits ? Number(digits) : 0;
-  }
-
-  function cleanDuplicateOtrInModal() {
-    var allEls = document.querySelectorAll('div, p, span, td, th, li, strong');
-    for (var i = 0; i < allEls.length; i++) {
-      var el = allEls[i];
-      if (!el || el.children.length > 3) continue;
+  function fixDuplicateOtrText() {
+    var nodes = document.querySelectorAll('div, p, span, td, th, li, strong');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (!el || el.children.length > 2) continue;
 
       var txt = (el.textContent || '').replace(/\s+/g, ' ').trim();
-      var matches = txt.match(/Rp\s*[\d.,]+/gi);
+      if (!/harga\s*otr/i.test(txt)) continue;
 
-      if (matches && matches.length >= 2 && /harga\s*otr/i.test(txt)) {
-        var vals = matches.map(function (m) {
-          return { raw: m.trim(), num: parseRupiahNumber(m) };
-        });
-        var chosen = vals[vals.length - 1];
+      var rpMatches = txt.match(/Rp\s*[\d.,]+/gi);
+      if (!rpMatches || rpMatches.length < 2) continue;
 
-        var childWithRp = [];
-        for (var c = 0; c < el.children.length; c++) {
-          var ch = el.children[c];
-          if (/Rp\s*[\d.,]+/i.test(ch.textContent || '')) {
-            childWithRp.push(ch);
-          }
-        }
+      var latestPrice = rpMatches[rpMatches.length - 1].trim();
 
-        if (childWithRp.length >= 2) {
-          for (var k = 0; k < childWithRp.length; k++) {
-            var cNum = parseRupiahNumber(childWithRp[k].textContent);
-            if (k < childWithRp.length - 1 && cNum !== chosen.num) {
-              childWithRp[k].style.display = 'none';
-            } else {
-              childWithRp[k].style.display = '';
-              childWithRp[k].textContent = chosen.raw;
-            }
+      if (el.children.length === 0) {
+        el.textContent = txt.replace(/(?:Rp\s*[\d.,]+\s*){2,}/i, latestPrice);
+      } else {
+        for (var j = 0; j < el.children.length; j++) {
+          var child = el.children[j];
+          var cTxt = (child.textContent || '').replace(/\s+/g, ' ').trim();
+          var cRp = cTxt.match(/Rp\s*[\d.,]+/gi);
+          if (cRp && cRp.length >= 2) {
+            child.textContent = latestPrice;
+          } else if (j < el.children.length - 1 && /Rp\s*[\d.,]+/i.test(cTxt)) {
+            child.style.display = 'none';
           }
         }
       }
     }
   }
 
-  function cleanAdjacentOtrValue() {
-    var labels = document.querySelectorAll('div, span, p, td, th, label');
-    for (var i = 0; i < labels.length; i++) {
-      var lbl = labels[i];
-      if (!lbl || lbl.children.length > 0) continue;
-      var t = (lbl.textContent || '').replace(/\s+/g, ' ').trim();
-      if (!/^harga\s*otr$/i.test(t)) continue;
-
-      var parent = lbl.parentElement;
-      if (!parent) continue;
-
-      for (var j = 0; j < parent.children.length; j++) {
-        var sib = parent.children[j];
-        if (sib === lbl) continue;
-        var sibText = (sib.textContent || '').replace(/\s+/g, ' ').trim();
-        var rpList = sibText.match(/Rp\s*[\d.,]+/gi);
-        if (rpList && rpList.length >= 2) {
-          sib.textContent = rpList[rpList.length - 1].trim();
-        }
-      }
-    }
-  }
-
-  function applyLandscapeCleanup() {
-    var isLandscape = window.innerWidth > window.innerHeight;
-    var candidates = document.querySelectorAll('div, span');
-    for (var i = 0; i < candidates.length; i++) {
-      var el = candidates[i];
-      if (!el || el.id === 'tiktok-live-toggle' || el.id === 'tiktok-asker-badge') continue;
-      if (el.closest && (el.closest('button') || el.closest('input'))) continue;
-
-      var cs = window.getComputedStyle(el);
-      var rect = el.getBoundingClientRect();
-      var looksLikeFloatingCenterPill =
-        isLandscape &&
-        (cs.position === 'fixed' || cs.position === 'absolute') &&
-        rect.width > 120 &&
-        rect.width < window.innerWidth * 0.65 &&
-        rect.height > 36 &&
-        rect.height < 130 &&
-        rect.top > window.innerHeight * 0.12 &&
-        rect.top < window.innerHeight * 0.65;
-
-      if (looksLikeFloatingCenterPill) {
-        el.classList.add('honda-landscape-pill-fix');
-      } else if (!isLandscape && el.classList.contains('honda-landscape-pill-fix')) {
-        el.classList.remove('honda-landscape-pill-fix');
-      }
-    }
-  }
-
-  function runUiSync() {
-    try {
-      applyLandscapeCleanup();
-      cleanAdjacentOtrValue();
-      cleanDuplicateOtrInModal();
-    } catch (e) {}
+  function scheduleOtrFix() {
+    clearTimeout(fixTimer);
+    fixTimer = setTimeout(function () {
+      try {
+        fixDuplicateOtrText();
+      } catch (e) {}
+    }, 120);
   }
 
   window.holdTikTokListener = function () {
@@ -217,7 +151,6 @@
 
     socket.onopen = function () {
       renderButton();
-      runUiSync();
     };
 
     socket.onmessage = function (ev) {
@@ -233,7 +166,7 @@
           renderButton();
           showAskerNotif(msg.user, msg.comment);
           window.runHondaVoiceCommand(msg.comment);
-          setTimeout(runUiSync, 120);
+          scheduleOtrFix();
         }
       } catch (e) {}
     };
@@ -263,20 +196,8 @@
     renderButton();
   });
 
-  window.addEventListener('resize', runUiSync);
-  window.addEventListener('click', function () {
-    setTimeout(runUiSync, 60);
-    setTimeout(runUiSync, 250);
-  });
-
-  if (document.body && typeof MutationObserver !== 'undefined') {
-    layoutObserver = new MutationObserver(function () {
-      runUiSync();
-    });
-    layoutObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
-  }
+  document.addEventListener('click', scheduleOtrFix, true);
 
   renderButton();
-  runUiSync();
   connectWS();
 })();
