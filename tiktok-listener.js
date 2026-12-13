@@ -6,9 +6,13 @@
 
   var WS_URL = 'ws://127.0.0.1:8080';
   var RECONNECT_MS = 4000;
+  var SIM_POPUP_DEDUP_MS = 2000;
+
   var ws = null;
   var reconnectTimer = null;
   var isLiveConnected = false;
+  var lastSimPopupKey = '';
+  var lastSimPopupAt = 0;
 
   function ensureStatusChip() {
     var chip = document.getElementById('honda-ws-status-chip');
@@ -26,9 +30,11 @@
       'font-size:11px;',
       'font-weight:800;',
       'letter-spacing:0.2px;',
-      'background:rgba(24,24,27,0.88);',
+      'background:rgba(24,24,27,0.82);',
+      'backdrop-filter:blur(10px);',
+      '-webkit-backdrop-filter:blur(10px);',
       'color:#FFFFFF;',
-      'border:1px solid rgba(255,255,255,0.18);',
+      'border:1px solid rgba(255,255,255,0.2);',
       'box-shadow:0 4px 14px rgba(0,0,0,0.25);',
       'pointer-events:none;'
     ].join('');
@@ -40,7 +46,7 @@
     var chip = ensureStatusChip();
     if (!ws || ws.readyState !== 1) {
       chip.textContent = 'WS Off';
-      chip.style.borderColor = 'rgba(230,0,18,0.6)';
+      chip.style.borderColor = 'rgba(230,0,18,0.65)';
       return;
     }
     if (isLiveConnected) {
@@ -50,6 +56,16 @@
       chip.textContent = 'Menunggu Live...';
       chip.style.borderColor = '#E60012';
     }
+  }
+
+  function triggerSimPopupOnce(user, comment) {
+    if (typeof window.showHondaSimChat !== 'function' || !comment) return;
+    var key = String(user || 'penonton').trim().toLowerCase() + '::' + String(comment).trim().toLowerCase();
+    var now = Date.now();
+    if (key === lastSimPopupKey && now - lastSimPopupAt < SIM_POPUP_DEDUP_MS) return;
+    lastSimPopupKey = key;
+    lastSimPopupAt = now;
+    window.showHondaSimChat(user, comment);
   }
   function applySimulationChat(payload) {
     if (!payload || !payload.comment) return;
@@ -101,6 +117,7 @@
     }
 
     if (msg.type === 'chat') {
+      triggerSimPopupOnce(msg.user, msg.comment);
       applySimulationChat(msg);
     }
   }
