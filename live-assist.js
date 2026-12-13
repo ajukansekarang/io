@@ -1,125 +1,115 @@
 /* =========================================================
-   live-assist.js — Tampilan Hasil, Tombol & Info Dealer WA (1/2)
+   live-assist.js — Info Dion, No WA & Dealer di Kartu Merah (1/2)
    ========================================================= */
 (function () {
   'use strict';
 
-  var DEALER_NAME = 'Honda Motor Bandung';
-  var WA_DISPLAY = '08xx-xxxx-xxxx';
-  var WA_LINK = 'https://wa.me/628xxxxxxxxxx';
+  var SALES_NAME = 'Dion';
+  var WA_NUMBER = '085155070692';
+  var DEALER_NAME = 'Dealer Honda Bandung';
+  var isRendering = false;
 
-  function injectAssistStyle() {
-    if (document.getElementById('honda-live-assist-style')) return;
+  function injectStyle() {
+    if (document.getElementById('honda-sales-card-style')) return;
     var style = document.createElement('style');
-    style.id = 'honda-live-assist-style';
+    style.id = 'honda-sales-card-style';
     style.textContent = [
-      '#honda-wa-highlight-bar {',
-      '  margin-top: 10px;',
-      '  padding: 12px 14px;',
-      '  border-radius: 15px;',
-      '  background: linear-gradient(135deg, rgba(22, 22, 26, 0.94), rgba(68, 12, 20, 0.94));',
-      '  backdrop-filter: blur(12px);',
-      '  -webkit-backdrop-filter: blur(12px);',
-      '  border: 1px solid rgba(255, 255, 255, 0.22);',
-      '  border-left: 4px solid #FF1F32;',
-      '  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24);',
-      '  color: #FFFFFF;',
+      '#honda-sales-inside-card {',
+      '  margin-top: 12px;',
+      '  padding-top: 10px;',
+      '  border-top: 1px solid rgba(255, 255, 255, 0.24);',
       '  display: flex;',
       '  align-items: center;',
       '  justify-content: space-between;',
-      '  gap: 10px;',
+      '  gap: 8px;',
       '  flex-wrap: wrap;',
-      '}',
-      '#honda-wa-highlight-bar .hwa-tag {',
-      '  font-size: 10px;',
-      '  font-weight: 800;',
-      '  letter-spacing: 0.6px;',
-      '  text-transform: uppercase;',
-      '  color: #FF7582;',
-      '}',
-      '#honda-wa-highlight-bar .hwa-dealer {',
-      '  font-size: 14px;',
-      '  font-weight: 900;',
-      '  line-height: 1.25;',
-      '  margin-top: 2px;',
       '  color: #FFFFFF;',
       '}',
-      '#honda-wa-highlight-bar .hwa-phone {',
-      '  font-size: 14px;',
-      '  font-weight: 900;',
-      '  line-height: 1.3;',
-      '  margin-top: 2px;',
-      '  color: #7CF2B0;',
+      '#honda-sales-inside-card .hsc-left {',
+      '  display: flex;',
+      '  flex-direction: column;',
+      '  gap: 2px;',
       '}',
-      '#honda-wa-highlight-bar .hwa-cta {',
-      '  display: inline-flex;',
-      '  align-items: center;',
-      '  gap: 6px;',
-      '  padding: 8px 13px;',
-      '  border-radius: 999px;',
-      '  background: #25D366;',
-      '  color: #111111;',
-      '  font-size: 12px;',
+      '#honda-sales-inside-card .hsc-name {',
+      '  font-size: 13px;',
       '  font-weight: 900;',
-      '  text-decoration: none;',
-      '  white-space: nowrap;',
-      '  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);',
+      '  letter-spacing: 0.2px;',
+      '  color: #FFFFFF;',
+      '}',
+      '#honda-sales-inside-card .hsc-dealer {',
+      '  font-size: 11px;',
+      '  font-weight: 700;',
+      '  color: rgba(255, 255, 255, 0.88);',
+      '}',
+      '#honda-sales-inside-card .hsc-wa {',
+      '  font-size: 12.5px;',
+      '  font-weight: 900;',
+      '  letter-spacing: 0.3px;',
+      '  color: #FFFFFF;',
+      '  background: rgba(0, 0, 0, 0.22);',
+      '  padding: 5px 10px;',
+      '  border-radius: 999px;',
+      '  border: 1px solid rgba(255, 255, 255, 0.22);',
+      '  user-select: all;',
       '}'
     ].join('\n');
     document.head.appendChild(style);
   }
-  function hideOldDuplicateWa() {
-    var candidates = document.querySelectorAll(
-      'a[href*="wa.me"], a[href*="api.whatsapp.com"], [class*="wa-"], [id*="wa-"], [class*="whatsapp"], [id*="whatsapp"]'
+  function hideOldWaOnly() {
+    var waEls = document.querySelectorAll(
+      'a[href*="wa.me"], a[href*="api.whatsapp.com"], [id*="waBtn"], [id*="wa-btn"], [class*="wa-btn"], [class*="waBtn"]'
     );
-    candidates.forEach(function (el) {
-      if (el.id === 'honda-wa-highlight-bar' || el.closest('#honda-wa-highlight-bar')) return;
+    waEls.forEach(function (el) {
+      if (el.id === 'honda-sales-inside-card' || el.closest('#honda-sales-inside-card')) return;
       if (el.closest('.live-bottom-actions')) return;
-      el.style.display = 'none';
+      if (el.style.display !== 'none') {
+        el.style.display = 'none';
+      }
     });
   }
 
-  function renderDealerBar() {
+  function renderInsideResult() {
+    if (isRendering) return;
     var resultCard = document.querySelector('.result');
-    if (!resultCard || !resultCard.parentNode) return;
+    if (!resultCard) return;
 
-    injectAssistStyle();
-    hideOldDuplicateWa();
+    isRendering = true;
+    try {
+      injectStyle();
+      hideOldWaOnly();
 
-    var bar = document.getElementById('honda-wa-highlight-bar');
-    if (!bar) {
-      bar = document.createElement('div');
-      bar.id = 'honda-wa-highlight-bar';
-      bar.innerHTML =
-        '<div>' +
-          '<div class="hwa-tag">Dealer Resmi & Kontak WA</div>' +
-          '<div class="hwa-dealer">' + DEALER_NAME + '</div>' +
-          '<div class="hwa-phone">WA: ' + WA_DISPLAY + '</div>' +
-        '</div>' +
-        '<a class="hwa-cta" href="' + WA_LINK + '" target="_blank" rel="noopener noreferrer">💬 Chat WA</a>';
-    }
+      var box = document.getElementById('honda-sales-inside-card');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'honda-sales-inside-card';
+        box.innerHTML =
+          '<div class="hsc-left">' +
+            '<div class="hsc-name">' + SALES_NAME + '</div>' +
+            '<div class="hsc-dealer">' + DEALER_NAME + '</div>' +
+          '</div>' +
+          '<div class="hsc-wa">WA ' + WA_NUMBER + '</div>';
+      }
 
-    var afterEl = document.querySelector('.live-bottom-actions');
-    var anchor = (afterEl && afterEl.parentNode === resultCard.parentNode) ? afterEl : resultCard;
-
-    if (bar.previousElementSibling !== anchor) {
-      anchor.insertAdjacentElement('afterend', bar);
+      if (box.parentElement !== resultCard) {
+        resultCard.appendChild(box);
+      }
+    } finally {
+      isRendering = false;
     }
   }
 
-  function initAssist() {
-    renderDealerBar();
-    var root = document.body || document.documentElement;
-    if (!root) return;
-    var observer = new MutationObserver(function () {
-      renderDealerBar();
-    });
-    observer.observe(root, { childList: true, subtree: true });
+  function startAssist() {
+    renderInsideResult();
+    var target = document.body || document.documentElement;
+    if (!target) return;
+    new MutationObserver(function () {
+      renderInsideResult();
+    }).observe(target, { childList: true, subtree: true });
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initAssist);
+    document.addEventListener('DOMContentLoaded', startAssist);
   } else {
-    initAssist();
+    startAssist();
   }
 })();
