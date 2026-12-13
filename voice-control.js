@@ -1,6 +1,6 @@
 /* =========================================================
    voice-control.js — VERSI FINAL (BAGIAN 1 OF 2)
-   (Sinkronisasi Penuh Tipe Motor + OTR + Slider + Min DP 15% OTR)
+   (Pintu Utama Simulasi Kredit & Cash + Bahasa Tenor Alami)
    ========================================================= */
 (function () {
   'use strict';
@@ -17,33 +17,7 @@
   var isListening = false;
   var micBtn;
   var toastTimer = null;
-  var sliderAnimFrame = null;
   var AVAILABLE_TENORS = [11, 17, 23, 27, 29, 33, 35];
-
-  var FALLBACK_OTR = {
-    'New BeAT CBS': 19675000,
-    'New BeAT Street': 20850000,
-    'New BeAT CBS ISS DELUXE': 20725000,
-    'New BeAT CBS ISS DELUXE SMARTKEY': 21300000,
-    'GENIO CBS': 20750000,
-    'GENIO CBS White & White Red Blue': 20950000,
-    'GENIO CBS ISS': 21375000,
-    'SCOOPY Energetic & Fashion': 23625000,
-    'SCOOPY Prestige & Stylish': 24500000,
-    'All New Vario 125 CBS': 24550000,
-    'All New Vario 125 CBS ISS': 26350000,
-    'VARIO EVO 160 CBS': 28500000,
-    'VARIO EVO 160 ABS': 31450000,
-    'New Stylo 160 CBS': 29175000,
-    'New Stylo 160 ABS': 32225000,
-    'New Stylo 160 ABS SE': 32525000,
-    'PCX 160 CBS': 34350000,
-    'PCX 160 ABS': 37850000,
-    'PCX 160 RoadSync': 40850000,
-    'ADV 160 CBS': 37250000,
-    'ADV 160 ABS': 40450000,
-    'ADV 160 RoadSync': 42450000
-  };
 
   function normalizePhonetic(text) {
     var clean = (' ' + text.toLowerCase() + ' ')
@@ -120,17 +94,6 @@
       '#voice-btn-float svg { width: 16px; height: 16px; fill: currentColor; }',
       '#voice-btn-float.listening { animation: pulseMic 1s infinite; background: #E60012 !important; color: #FFF !important; border-color: #E60012 !important; }',
       '@keyframes pulseMic { 0% { box-shadow: 0 0 0 0 rgba(29,168,81,0.7); } 70% { box-shadow: 0 0 0 15px rgba(29,168,81,0); } 100% { box-shadow: 0 0 0 0 rgba(29,168,81,0); } }',
-
-      /* Sembunyikan visual modal sheet hanya selama pemilihan otomatis berjalan */
-      'body.silent-motor-pick #motorSheet,',
-      'body.silent-motor-pick #sheetBackdrop,',
-      'body.silent-motor-pick .motor-sheet,',
-      'body.silent-motor-pick .sheet-backdrop,',
-      'body.silent-motor-pick .modal-backdrop,',
-      'body.silent-motor-pick .bottom-sheet,',
-      'body.silent-motor-pick .overlay { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; transition: none !important; }',
-
-      '#dpSlider, #cicilanSlider { transition: all 0.15s ease-out; }',
       '#voice-toast {',
       '  position: fixed;',
       '  top: 12px;',
@@ -194,41 +157,14 @@
     toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 5200);
   }
   /* === SAMBUNGAN BAGIAN 2 OF 2 === */
-  function getMotorOTR(motorName, motorObj) {
-    if (motorObj) {
-      var candidateKeys = ['otr', 'OTR', 'harga', 'hargaOtr', 'harga_otr', 'price'];
-      for (var i = 0; i < candidateKeys.length; i++) {
-        var val = motorObj[candidateKeys[i]];
-        if (typeof val === 'number' && val > 10000000) return val;
-        if (typeof val === 'string') {
-          var parsed = parseInt(val.replace(/[^\d]/g, ''), 10);
-          if (parsed > 10000000) return parsed;
-        }
-      }
-    }
-
-    var otrEls = document.querySelectorAll('#motorOtr, .motor-otr, [id*="otr" i], [class*="otr" i]');
-    for (var j = 0; j < otrEls.length; j++) {
-      var txt = (otrEls[j].textContent || '').replace(/[^\d]/g, '');
-      var domVal = parseInt(txt, 10);
-      if (domVal > 10000000 && domVal < 200000000) return domVal;
-    }
-
-    if (FALLBACK_OTR[motorName]) return FALLBACK_OTR[motorName];
-
-    if (motorObj && motorObj.tabel) {
-      var dps = Object.keys(motorObj.tabel).map(Number).sort(function (a, b) { return a - b; });
-      if (dps.length > 0) return Math.round(dps[dps.length - 1] * 2.1);
-    }
-    return 0;
-  }
-
   function normalizeAngka(text) {
     var res = text
-      .replace(/\bsetahun\b/g, '1 tahun')
+      .replace(/\bsetahun\b/g, '12 bulan')
       .replace(/\bsebulan\b/g, '1 bulan')
       .replace(/\bsetengah tahun\b/g, '6 bulan')
-      .replace(/\bsetengah\b/g, '0.5');
+      .replace(/\bsetengah\b/g, '0.5')
+      .replace(/\bdua tahun\b/g, '24 bulan')
+      .replace(/\btiga tahun\b/g, '36 bulan');
 
     var puluhan = { 'dua puluh': '20', 'tiga puluh': '30', 'empat puluh': '40' };
     var satuan = { 'satu': '1', 'dua': '2', 'tiga': '3', 'empat': '4', 'lima': '5', 'enam': '6', 'tujuh': '7', 'delapan': '8', 'sembilan': '9' };
@@ -251,7 +187,6 @@
 
   function resolveDataKey(mappedName, cleanSpeech) {
     if (!window.DATA_MOTOR || window.DATA_MOTOR[mappedName]) return mappedName;
-
     var keys = Object.keys(window.DATA_MOTOR);
     var targetLower = mappedName.toLowerCase();
 
@@ -321,7 +256,7 @@
       if (mTahun) t = parseInt(mTahun[1], 10) * 12;
     }
     if (!t) {
-      var mBulan = cleanText.match(/(\d+)\s*(bulan|bln)/);
+      var mBulan = cleanText.match(/(\d+)\s*(bulan|bln|x)/i);
       if (mBulan) t = parseInt(mBulan[1], 10);
     }
     if (!t) {
@@ -368,105 +303,26 @@
     return 'Rp ' + Math.round(n).toLocaleString('id-ID');
   }
 
-  function animateSliderTo(slider, targetIdx, onFinish) {
-    if (!slider) {
-      if (onFinish) onFinish();
-      return;
-    }
-    if (sliderAnimFrame) cancelAnimationFrame(sliderAnimFrame);
-
-    var startIdx = parseInt(slider.value, 10);
-    if (isNaN(startIdx)) startIdx = 0;
-
-    if (startIdx === targetIdx) {
-      slider.value = targetIdx;
-      slider.dispatchEvent(new Event('input', { bubbles: true }));
-      if (onFinish) onFinish();
-      return;
-    }
-
-    var duration = 700;
-    var startTime = performance.now();
-    var lastSentIdx = startIdx;
-
-    function step(now) {
-      var elapsed = now - startTime;
-      var progress = Math.min(elapsed / duration, 1);
-      var eased = 1 - Math.pow(1 - progress, 3);
-      var currentIdx = Math.round(startIdx + (targetIdx - startIdx) * eased);
-
-      if (currentIdx !== lastSentIdx) {
-        slider.value = currentIdx;
-        slider.dispatchEvent(new Event('input', { bubbles: true }));
-        lastSentIdx = currentIdx;
-      }
-
-      if (progress < 1) {
-        sliderAnimFrame = requestAnimationFrame(step);
-      } else {
-        slider.value = targetIdx;
-        slider.dispatchEvent(new Event('input', { bubbles: true }));
-        sliderAnimFrame = null;
-        if (onFinish) onFinish();
-      }
-    }
-
-    sliderAnimFrame = requestAnimationFrame(step);
-  }
-
-  function findMotorElement(targetMotor) {
-    // 1. Cari langsung berdasarkan atribut data-name atau data-motor
-    var exact = document.querySelector('.motor-item[data-name="' + targetMotor + '"]') ||
-                document.querySelector('[data-motor="' + targetMotor + '"]');
-    if (exact) return exact;
-
-    // 2. Cari di semua elemen .motor-item berdasarkan kecocokan teks nama motor
-    var targetLow = targetMotor.toLowerCase().trim();
-    var items = document.querySelectorAll('.motor-item');
-    for (var i = 0; i < items.length; i++) {
-      var dName = (items[i].getAttribute('data-name') || '').toLowerCase().trim();
-      if (dName === targetLow) return items[i];
-      var txt = (items[i].textContent || '').toLowerCase();
-      if (txt.indexOf(targetLow) !== -1) return items[i];
-    }
-    return null;
-  }
-
-  function selectMotorWithHiddenSheet(targetMotor, callback) {
-    document.body.classList.add('silent-motor-pick');
-
-    // Reset kotak pencarian di dalam modal jika ada filter tersisa dari klik manual
-    var searchInput = document.querySelector('#motorSearch, #searchMotor, input[placeholder*="Cari motor" i]');
-    if (searchInput && searchInput.value) {
-      searchInput.value = '';
-      searchInput.dispatchEvent(new Event('input', { bubbles: true }));
-    }
-
-    var picker = document.getElementById('openPicker');
-    if (picker) picker.click();
-
-    setTimeout(function () {
-      var item = findMotorElement(targetMotor);
-      if (item) {
-        item.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
-      }
-
-      setTimeout(function () {
-        // Pastikan modal tertutup bersih jika masih terbuka
-        var closeBtn = document.querySelector('#closePicker, .close-sheet, .modal-close');
-        var sheet = document.getElementById('motorSheet') || document.querySelector('.motor-sheet');
-        if (sheet && (sheet.classList.contains('open') || sheet.classList.contains('show'))) {
-          if (closeBtn) closeBtn.click();
-          sheet.classList.remove('open', 'show', 'active');
-        }
-        document.body.classList.remove('silent-motor-pick');
-        if (callback) callback();
-      }, 150);
-    }, 180);
-  }
-
   function processCommand(text) {
     var targetMotor = detectMotor(text);
+    var isCashRequest = /\b(cash|tunai|kontan|otr)\b/i.test(text);
+
+    if (!targetMotor) {
+      showToast('❌ Motor tidak dikenali. Coba sebut (Beat, Vario Evo, Stylo, PCX, ADV)');
+      return;
+    }
+
+    showToast('<div class="calc-pulse"><span class="calc-dot"></span><span>Menghitung ' + targetMotor + '...</span></div>');
+
+    if (isCashRequest) {
+      if (window.setLiveSimulation) {
+        window.setLiveSimulation(targetMotor, null, null, null, true);
+        var otr = (window.DATA_MOTOR && window.DATA_MOTOR[targetMotor]) ? window.DATA_MOTOR[targetMotor].harga : 0;
+        showToast('<h4>' + targetMotor + '</h4><div class="island-grid"><div class="row"><span>Pembelian</span><strong>CASH / TUNAI</strong></div><div class="divider-v"></div><div class="row"><span>Harga OTR</span><strong style="color:#E60012;">' + formatRp(otr) + '</strong></div></div>');
+      }
+      return;
+    }
+
     var tenor = parseTenor(text);
     var cicilanTarget = parseNominal(text, ['cicilan', 'angsuran', 'per bulan', 'sebulan', 'maksimal', 'budget']);
     var dpTarget = parseNominal(text, ['dp', 'uang muka']);
@@ -482,73 +338,49 @@
       }
     }
 
-    if (!targetMotor) {
-      showToast('❌ Motor tidak dikenali. Coba sebut (Beat, Vario Evo, Stylo, PCX, ADV)');
-      return;
-    }
+    var actualTenor = tenor || 35;
 
-    if (!window.DATA_MOTOR || !window.DATA_MOTOR[targetMotor]) {
-      showToast('❌ Motor ' + targetMotor + ' belum ada di data.js');
-      return;
-    }
+    if (window.setLiveSimulation) {
+      window.setLiveSimulation(targetMotor, actualTenor, dpTarget, cicilanTarget, false);
 
-    showToast('<div class="calc-pulse"><span class="calc-dot"></span><span>Menghitung ' + targetMotor + '...</span></div>');
+      setTimeout(function () {
+        var motorObj = window.DATA_MOTOR[targetMotor];
+        var data = motorObj.tabel;
+        var otr = Number(motorObj.harga) || Number(motorObj.otr) || 0;
+        var minDp15 = Math.ceil(otr * 0.15);
 
-    selectMotorWithHiddenSheet(targetMotor, function () {
-      var actualTenor = tenor || 35;
-      if (tenor) {
-        var chip = document.querySelector('.tenor-chip[data-tenor="' + tenor + '"]');
-        if (chip) chip.click();
-      }
+        var opts = Object.keys(data).map(Number).sort(function (a, b) { return a - b; });
 
-      var motorObj = window.DATA_MOTOR[targetMotor];
-      var data = motorObj.tabel;
-      var otr = getMotorOTR(targetMotor, motorObj);
-      var minDp15 = Math.ceil(otr * 0.15);
-
-      var opts = Object.keys(data).map(Number).sort(function (a, b) { return a - b; });
-
-      var minAllowedIdx = 0;
-      for (var m = 0; m < opts.length; m++) {
-        if (opts[m] >= minDp15) {
-          minAllowedIdx = m;
-          break;
+        var minAllowedIdx = 0;
+        for (var m = 0; m < opts.length; m++) {
+          if (opts[m] >= minDp15) { minAllowedIdx = m; break; }
         }
-      }
 
-      var bestIdx = minAllowedIdx;
-      var isReverse = cicilanTarget !== null && !dpTarget;
+        var bestIdx = minAllowedIdx;
+        var isReverse = cicilanTarget !== null && !dpTarget;
 
-      if (isReverse) {
-        var bestDiff = Infinity;
-        for (var i = minAllowedIdx; i < opts.length; i++) {
-          var row = data[String(opts[i])];
-          var c = row ? (row[String(actualTenor)] || 0) : 0;
-          var diff = Math.abs(c - cicilanTarget);
-          if (diff < bestDiff) {
-            bestDiff = diff;
-            bestIdx = i;
+        if (isReverse) {
+          var bestDiff = Infinity;
+          for (var i = minAllowedIdx; i < opts.length; i++) {
+            var row = data[String(opts[i])];
+            var c = row ? (row[String(actualTenor)] || 0) : 0;
+            var diff = Math.abs(c - cicilanTarget);
+            if (diff < bestDiff) { bestDiff = diff; bestIdx = i; }
+          }
+        } else if (dpTarget) {
+          var effectiveDp = Math.max(dpTarget, minDp15);
+          var bestDiff2 = Infinity;
+          for (var j = minAllowedIdx; j < opts.length; j++) {
+            var diff2 = Math.abs(opts[j] - effectiveDp);
+            if (diff2 < bestDiff2) { bestDiff2 = diff2; bestIdx = j; }
           }
         }
-      } else if (dpTarget) {
-        var effectiveDp = Math.max(dpTarget, minDp15);
-        var bestDiff2 = Infinity;
-        for (var j = minAllowedIdx; j < opts.length; j++) {
-          var diff2 = Math.abs(opts[j] - effectiveDp);
-          if (diff2 < bestDiff2) {
-            bestDiff2 = diff2;
-            bestIdx = j;
-          }
-        }
-      }
 
-      var finalDp = opts[bestIdx];
-      var rowFinal = data[String(finalDp)];
-      var finalCicilan = rowFinal ? (rowFinal[String(actualTenor)] || 0) : 0;
-      var dpPercent = otr > 0 ? Math.round((finalDp / otr) * 100) : 15;
+        var finalDp = opts[bestIdx];
+        var rowFinal = data[String(finalDp)];
+        var finalCicilan = rowFinal ? (rowFinal[String(actualTenor)] || 0) : 0;
+        var dpPercent = otr > 0 ? Math.round((finalDp / otr) * 100) : 15;
 
-      var slider = document.getElementById('dpSlider');
-      animateSliderTo(slider, bestIdx, function () {
         var html = '<h4>' + targetMotor + '</h4><div class="island-grid">';
         if (isReverse) {
           html += '<div class="row"><span>Target Cicilan</span><strong>' + formatRp(cicilanTarget) + '</strong></div><div class="divider-v"></div>';
@@ -562,8 +394,8 @@
         html += '</div>';
 
         showToast(html);
-      });
-    });
+      }, 700);
+    }
   }
 
   window.runHondaVoiceCommand = processCommand;
@@ -571,20 +403,25 @@
   function init() {
     injectStyles();
 
-    var actionsRow = document.querySelector('.live-bottom-actions');
-    if (!actionsRow) { setTimeout(init, 500); return; }
+    var header = document.querySelector('.header');
+    if (!header) { setTimeout(init, 500); return; }
     if (document.getElementById('voice-btn-float')) return;
 
-    micBtn = document.createElement('div');
+    micBtn = document.createElement('button');
     micBtn.id = 'voice-btn-float';
-    micBtn.className = 'live-btn';
+    micBtn.className = 'theme-toggle';
+    micBtn.style.borderRadius = '20px';
+    micBtn.style.padding = '0 12px';
+    micBtn.style.width = 'auto';
+    micBtn.style.fontSize = '12px';
+    micBtn.style.fontWeight = '700';
     micBtn.title = 'Perintah Suara';
     micBtn.innerHTML =
-      '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">' +
+      '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" style="width:16px;height:16px;margin-right:4px;">' +
       '<path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>' +
       '</svg><span>Suara</span>';
 
-    actionsRow.appendChild(micBtn);
+    header.appendChild(micBtn);
 
     micBtn.addEventListener('click', function () {
       if (!recognition) {
