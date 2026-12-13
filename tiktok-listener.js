@@ -2,14 +2,14 @@
   'use strict';
 
   var WS_URL = 'ws://127.0.0.1:8080';
-  var COMMAND_DELAY_MS = 1200;        // Jeda 1.2 detik: notif iOS muncul dulu, baru kalkulator berubah
-  var NOTIF_DURATION_MS = 3500;       // Notif chat iOS bertahan 3.5 detik lalu naik halus
-  var DISPLAY_DURATION_MS = 8000;     // Total durasi per siklus pertanyaan sebelum lanjut antrean
+  var COMMAND_DELAY_MS = 2800;        // Jeda 2.8 detik: waktu natural host membaca chat sebelum layar berubah
+  var NOTIF_DURATION_MS = 4500;       // Notif chat iOS bertahan 4.5 detik (menemani jeda baca + awal perubahan)
+  var DISPLAY_DURATION_MS = 10000;    // Total siklus 10 detik per pertanyaan agar angka cicilan terbaca santai
   var VOICE_OVERRIDE_HOLD_MS = 10000; // Kunci layar 10 detik setelah sales pakai Voice Control
   var MANUAL_TOUCH_HOLD_MS = 8000;    // Kunci layar 8 detik jika sales geser slider/tenor manual
-  var DUPLICATE_COOLDOWN_MS = 25000;  // Tolak pertanyaan kembar selama 25 detik
-  var USER_COOLDOWN_MS = 10000;       // Jeda minimal antar komentar dari user yang sama
-  var MAX_QUEUE = 4;                  // Maksimal 4 antrean pertanyaan terbaru
+  var DUPLICATE_COOLDOWN_MS = 35000;  // Tolak pertanyaan kembar selama 35 detik
+  var USER_COOLDOWN_MS = 15000;       // Jeda 15 detik antar komentar dari user yang sama
+  var MAX_QUEUE = 3;                  // Maksimal 3 antrean pertanyaan terbaru agar selalu real-time
 
   var isEnabled = false;
   var ws = null;
@@ -63,7 +63,7 @@
     // 3. DP Minimal / Terkecil -> arahkan ke 500rb (kalkulator otomatis memilih DP terendah di data.js)
     t = t.replace(/\b(dp\s*(?:minim|minimal|paling\s*kecil|terkecil|rendah)|minim\s*dp|minimal\s*dp)\b/g, 'dp 500rb');
 
-    // 4. Normalisasi pecahan uang & satuan "k" (contoh: 800k, 1.5, 2,5, 2jt5, 2500)
+    // 4. Normalisasi pecahan uang & satuan "k"
     t = t
       .replace(/(\d+)\s*k\b/g, '$1rb')
       .replace(/(\d+)[.,](\d+)\s*(jt|juta)/g, '$1.$2jt')
@@ -79,7 +79,7 @@
       })
       .replace(/\b(dp)\s*(\d{1,2})\b(?!\s*(jt|juta|rb|ribu|thn|th|tahun|bln|bulan|x|%))/g, '$1 $2jt');
 
-    // 5. Normalisasi Tenor (tahun, bulan, maupun format 35x / 36x)
+    // 5. Normalisasi Tenor
     t = t
       .replace(/\b(setahun|1\s*thn|1\s*th|1\s*tahun)\b/g, '11 bulan')
       .replace(/\b(1[.,]5\s*thn|1[.,]5\s*th|1[.,]5\s*tahun|setahun\s*setengah)\b/g, '17 bulan')
@@ -384,8 +384,10 @@
     isProcessing = true;
     var item = chatQueue.shift();
 
+    // Detik 0.0s: Notif iOS turun agar host sempat membaca pertanyaannya
     showIOSChatNotif(item.user, item.rawComment);
 
+    // Detik 2.8s: Layar simulasi & Dynamic Island berubah mengikuti ucapan host
     clearTimeout(commandDelayTimer);
     commandDelayTimer = setTimeout(function () {
       if (!isEnabled || Date.now() < holdUntil) return;
@@ -394,6 +396,7 @@
       }
     }, COMMAND_DELAY_MS);
 
+    // Detik 10.0s: Selesai 1 siklus penuh, siap lanjut ke penanya berikutnya
     clearTimeout(queueTimer);
     queueTimer = setTimeout(function () {
       isProcessing = false;
