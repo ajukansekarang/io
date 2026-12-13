@@ -19,6 +19,31 @@
   var sliderAnimFrame = null;
   var AVAILABLE_TENORS = [11, 17, 23, 27, 29, 33, 35];
 
+  var FALLBACK_OTR = {
+    'New BeAT CBS': 20025000,
+    'New BeAT Street': 20850000,
+    'New BeAT CBS ISS DELUXE': 20975000,
+    'New BeAT CBS ISS DELUXE SMARTKEY': 21525000,
+    'GENIO CBS': 20750000,
+    'GENIO CBS White & White Red Blue': 20950000,
+    'GENIO CBS ISS': 21375000,
+    'SCOOPY Energetic & Fashion': 23625000,
+    'SCOOPY Prestige & Stylish': 24500000,
+    'All New Vario 125 CBS': 24550000,
+    'All New Vario 125 CBS ISS': 26350000,
+    'VARIO EVO 160 CBS': 28500000,
+    'VARIO EVO 160 ABS': 31450000,
+    'New Stylo 160 CBS': 29175000,
+    'New Stylo 160 ABS': 32225000,
+    'New Stylo 160 ABS SE': 32525000,
+    'PCX 160 CBS': 34350000,
+    'PCX 160 ABS': 37850000,
+    'PCX 160 RoadSync': 40850000,
+    'ADV 160 CBS': 37250000,
+    'ADV 160 ABS': 40450000,
+    'ADV 160 RoadSync': 42450000
+  };
+
   function normalizePhonetic(text) {
     var clean = (' ' + text.toLowerCase() + ' ')
       .replace(/\b(ce\s*be\s*es|cebes|cebs|sebes)\b/g, ' cbs ')
@@ -155,6 +180,39 @@
     toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 5000);
   }
   /* === SAMBUNGAN BAGIAN 2 OF 2 === */
+  function getMotorOTR(motorName, motorObj) {
+    // 1. Cek properti angka di data.js (otr, harga, price, dll)
+    if (motorObj) {
+      var candidateKeys = ['otr', 'OTR', 'harga', 'hargaOtr', 'harga_otr', 'price'];
+      for (var i = 0; i < candidateKeys.length; i++) {
+        var val = motorObj[candidateKeys[i]];
+        if (typeof val === 'number' && val > 10000000) return val;
+        if (typeof val === 'string') {
+          var parsed = parseInt(val.replace(/[^\d]/g, ''), 10);
+          if (parsed > 10000000) return parsed;
+        }
+      }
+    }
+
+    // 2. Baca langsung dari teks harga OTR yang tampil di layar kalkulator
+    var otrEls = document.querySelectorAll('#motorOtr, .motor-otr, [id*="otr" i], [class*="otr" i]');
+    for (var j = 0; j < otrEls.length; j++) {
+      var txt = (otrEls[j].textContent || '').replace(/[^\d]/g, '');
+      var domVal = parseInt(txt, 10);
+      if (domVal > 10000000 && domVal < 200000000) return domVal;
+    }
+
+    // 3. Gunakan tabel referensi OTR resmi jika belum ada di data.js
+    if (FALLBACK_OTR[motorName]) return FALLBACK_OTR[motorName];
+
+    // 4. Estimasi dari DP tertinggi di tabel (biasanya DP maksimal ~45-50% OTR)
+    if (motorObj && motorObj.tabel) {
+      var dps = Object.keys(motorObj.tabel).map(Number).sort(function (a, b) { return a - b; });
+      if (dps.length > 0) return Math.round(dps[dps.length - 1] * 2.1);
+    }
+    return 0;
+  }
+
   function normalizeAngka(text) {
     var res = text
       .replace(/\bsetahun\b/g, '1 tahun')
@@ -389,7 +447,7 @@
 
         var motorObj = window.DATA_MOTOR[targetMotor];
         var data = motorObj.tabel;
-        var otr = Number(motorObj.otr) || 0;
+        var otr = getMotorOTR(targetMotor, motorObj);
         var minDp15 = Math.ceil(otr * 0.15);
 
         var opts = Object.keys(data).map(Number).sort(function (a, b) { return a - b; });
@@ -441,7 +499,7 @@
             html += '<div class="row"><span>DP Naik (' + dpPercent + '%)</span><strong style="color:#059669;">' + formatRp(finalDp) + '</strong></div><div class="divider-v"></div>';
             html += '<div class="row"><span>Cicilan (' + actualTenor + ' bln)</span><strong>' + formatRp(finalCicilan) + '</strong></div>';
           } else {
-            html += '<div class="row"><span>DP (' + dpPercent + '% Min 15%)</span><strong>' + formatRp(finalDp) + '</strong></div><div class="divider-v"></div>';
+            html += '<div class="row"><span>DP (' + dpPercent + '% • Min 15%)</span><strong>' + formatRp(finalDp) + '</strong></div><div class="divider-v"></div>';
             html += '<div class="row"><span>Tenor</span><strong>' + actualTenor + ' bln</strong></div><div class="divider-v"></div>';
             html += '<div class="row"><span>Cicilan</span><strong style="color:#E60012;">' + formatRp(finalCicilan) + '</strong></div>';
           }
