@@ -1,5 +1,6 @@
 /* =========================================================
    voice-control.js — VERSI FINAL (BAGIAN 1 OF 2)
+   (Tanpa Pop-up Pilih Motor + Transisi Dynamic Island + Min DP 15% OTR)
    ========================================================= */
 (function () {
   'use strict';
@@ -20,10 +21,10 @@
   var AVAILABLE_TENORS = [11, 17, 23, 27, 29, 33, 35];
 
   var FALLBACK_OTR = {
-    'New BeAT CBS': 20025000,
+    'New BeAT CBS': 19675000,
     'New BeAT Street': 20850000,
-    'New BeAT CBS ISS DELUXE': 20975000,
-    'New BeAT CBS ISS DELUXE SMARTKEY': 21525000,
+    'New BeAT CBS ISS DELUXE': 20725000,
+    'New BeAT CBS ISS DELUXE SMARTKEY': 21300000,
     'GENIO CBS': 20750000,
     'GENIO CBS White & White Red Blue': 20950000,
     'GENIO CBS ISS': 21375000,
@@ -126,7 +127,7 @@
       '  left: 50%;',
       '  transform-origin: 50% 0%;',
       '  transform: translate(-50%, -18px) scale(0.18, 0.32);',
-      '  background: rgba(255, 255, 255, 0.82);',
+      '  background: rgba(255, 255, 255, 0.84);',
       '  color: #111827;',
       '  padding: 10px 20px;',
       '  border-radius: 50px;',
@@ -155,7 +156,10 @@
       '#voice-toast .row { display: flex; flex-direction: column; align-items: center; margin: 0; }',
       '#voice-toast .row span { color: #6B7280; font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }',
       '#voice-toast .row strong { font-size: 12.5px; font-weight: 800; color: #111827; }',
-      '#voice-toast .divider-v { width: 1px; height: 22px; background: rgba(17, 24, 39, 0.12); }'
+      '#voice-toast .divider-v { width: 1px; height: 22px; background: rgba(17, 24, 39, 0.12); }',
+      '#voice-toast .calc-pulse { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: #111827; font-size: 12px; }',
+      '#voice-toast .calc-dot { width: 8px; height: 8px; border-radius: 50%; background: #E60012; animation: pulseDot 0.7s infinite alternate; }',
+      '@keyframes pulseDot { from { transform: scale(0.75); opacity: 0.5; } to { transform: scale(1.2); opacity: 1; } }'
     ].join('\n');
     document.head.appendChild(style);
   }
@@ -177,11 +181,10 @@
     toast.innerHTML = '<div class="toast-inner">' + msg + '</div>';
     toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 5000);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 5200);
   }
   /* === SAMBUNGAN BAGIAN 2 OF 2 === */
   function getMotorOTR(motorName, motorObj) {
-    // 1. Cek properti angka di data.js (otr, harga, price, dll)
     if (motorObj) {
       var candidateKeys = ['otr', 'OTR', 'harga', 'hargaOtr', 'harga_otr', 'price'];
       for (var i = 0; i < candidateKeys.length; i++) {
@@ -194,7 +197,6 @@
       }
     }
 
-    // 2. Baca langsung dari teks harga OTR yang tampil di layar kalkulator
     var otrEls = document.querySelectorAll('#motorOtr, .motor-otr, [id*="otr" i], [class*="otr" i]');
     for (var j = 0; j < otrEls.length; j++) {
       var txt = (otrEls[j].textContent || '').replace(/[^\d]/g, '');
@@ -202,10 +204,8 @@
       if (domVal > 10000000 && domVal < 200000000) return domVal;
     }
 
-    // 3. Gunakan tabel referensi OTR resmi jika belum ada di data.js
     if (FALLBACK_OTR[motorName]) return FALLBACK_OTR[motorName];
 
-    // 4. Estimasi dari DP tertinggi di tabel (biasanya DP maksimal ~45-50% OTR)
     if (motorObj && motorObj.tabel) {
       var dps = Object.keys(motorObj.tabel).map(Number).sort(function (a, b) { return a - b; });
       if (dps.length > 0) return Math.round(dps[dps.length - 1] * 2.1);
@@ -375,7 +375,7 @@
       return;
     }
 
-    var duration = 650;
+    var duration = 700;
     var startTime = performance.now();
     var lastSentIdx = startIdx;
 
@@ -402,6 +402,19 @@
     }
 
     sliderAnimFrame = requestAnimationFrame(step);
+  }
+
+  function selectMotorSilently(targetMotor) {
+    // Klik item motor secara langsung di DOM tanpa memunculkan modal pop-up "Pilih Motor"
+    var item = document.querySelector('.motor-item[data-name="' + targetMotor + '"]');
+    if (item) {
+      item.click();
+    }
+    // Pastikan sheet/backdrop tertutup rapat jika sebelumnya sempat terbuka
+    var sheet = document.getElementById('motorSheet') || document.querySelector('.motor-sheet, .modal-sheet');
+    var backdrop = document.getElementById('sheetBackdrop') || document.querySelector('.sheet-backdrop, .modal-backdrop');
+    if (sheet) sheet.classList.remove('open', 'show', 'active');
+    if (backdrop) backdrop.classList.remove('open', 'show', 'active');
   }
 
   function processCommand(text) {
@@ -431,84 +444,81 @@
       return;
     }
 
-    var picker = document.getElementById('openPicker');
-    if (picker) picker.click();
+    // Tahap 1: Tampilkan indikator menghitung di Dynamic Island sambil mengganti motor secara senyap
+    showToast('<div class="calc-pulse"><span class="calc-dot"></span><span>Menghitung ' + targetMotor + '...</span></div>');
+    selectMotorSilently(targetMotor);
 
     setTimeout(function () {
-      var item = document.querySelector('.motor-item[data-name="' + targetMotor + '"]');
-      if (item) item.click();
+      var actualTenor = tenor || 35;
+      if (tenor) {
+        var chip = document.querySelector('.tenor-chip[data-tenor="' + tenor + '"]');
+        if (chip) chip.click();
+      }
 
-      setTimeout(function () {
-        var actualTenor = tenor || 35;
-        if (tenor) {
-          var chip = document.querySelector('.tenor-chip[data-tenor="' + tenor + '"]');
-          if (chip) chip.click();
+      var motorObj = window.DATA_MOTOR[targetMotor];
+      var data = motorObj.tabel;
+      var otr = getMotorOTR(targetMotor, motorObj);
+      var minDp15 = Math.ceil(otr * 0.15);
+
+      var opts = Object.keys(data).map(Number).sort(function (a, b) { return a - b; });
+
+      var minAllowedIdx = 0;
+      for (var m = 0; m < opts.length; m++) {
+        if (opts[m] >= minDp15) {
+          minAllowedIdx = m;
+          break;
         }
+      }
 
-        var motorObj = window.DATA_MOTOR[targetMotor];
-        var data = motorObj.tabel;
-        var otr = getMotorOTR(targetMotor, motorObj);
-        var minDp15 = Math.ceil(otr * 0.15);
+      var bestIdx = minAllowedIdx;
+      var isReverse = cicilanTarget !== null && !dpTarget;
 
-        var opts = Object.keys(data).map(Number).sort(function (a, b) { return a - b; });
-
-        var minAllowedIdx = 0;
-        for (var m = 0; m < opts.length; m++) {
-          if (opts[m] >= minDp15) {
-            minAllowedIdx = m;
-            break;
+      if (isReverse) {
+        var bestDiff = Infinity;
+        for (var i = minAllowedIdx; i < opts.length; i++) {
+          var row = data[String(opts[i])];
+          var c = row ? (row[String(actualTenor)] || 0) : 0;
+          var diff = Math.abs(c - cicilanTarget);
+          if (diff < bestDiff) {
+            bestDiff = diff;
+            bestIdx = i;
           }
         }
+      } else if (dpTarget) {
+        var effectiveDp = Math.max(dpTarget, minDp15);
+        var bestDiff2 = Infinity;
+        for (var j = minAllowedIdx; j < opts.length; j++) {
+          var diff2 = Math.abs(opts[j] - effectiveDp);
+          if (diff2 < bestDiff2) {
+            bestDiff2 = diff2;
+            bestIdx = j;
+          }
+        }
+      }
 
-        var bestIdx = minAllowedIdx;
-        var isReverse = cicilanTarget !== null && !dpTarget;
+      var finalDp = opts[bestIdx];
+      var rowFinal = data[String(finalDp)];
+      var finalCicilan = rowFinal ? (rowFinal[String(actualTenor)] || 0) : 0;
+      var dpPercent = otr > 0 ? Math.round((finalDp / otr) * 100) : 15;
 
+      // Tahap 2: Geser slider & putar angka cicilan secara bertahap, lalu tampilkan ringkasan hasil
+      var slider = document.getElementById('dpSlider');
+      animateSliderTo(slider, bestIdx, function () {
+        var html = '<h4>' + targetMotor + '</h4><div class="island-grid">';
         if (isReverse) {
-          var bestDiff = Infinity;
-          for (var i = minAllowedIdx; i < opts.length; i++) {
-            var row = data[String(opts[i])];
-            var c = row ? (row[String(actualTenor)] || 0) : 0;
-            var diff = Math.abs(c - cicilanTarget);
-            if (diff < bestDiff) {
-              bestDiff = diff;
-              bestIdx = i;
-            }
-          }
-        } else if (dpTarget) {
-          var effectiveDp = Math.max(dpTarget, minDp15);
-          var bestDiff2 = Infinity;
-          for (var j = minAllowedIdx; j < opts.length; j++) {
-            var diff2 = Math.abs(opts[j] - effectiveDp);
-            if (diff2 < bestDiff2) {
-              bestDiff2 = diff2;
-              bestIdx = j;
-            }
-          }
+          html += '<div class="row"><span>Target Cicilan</span><strong>' + formatRp(cicilanTarget) + '</strong></div><div class="divider-v"></div>';
+          html += '<div class="row"><span>DP Naik (' + dpPercent + '%)</span><strong style="color:#059669;">' + formatRp(finalDp) + '</strong></div><div class="divider-v"></div>';
+          html += '<div class="row"><span>Cicilan (' + actualTenor + ' bln)</span><strong>' + formatRp(finalCicilan) + '</strong></div>';
+        } else {
+          html += '<div class="row"><span>DP (' + dpPercent + '% • Min 15%)</span><strong>' + formatRp(finalDp) + '</strong></div><div class="divider-v"></div>';
+          html += '<div class="row"><span>Tenor</span><strong>' + actualTenor + ' bln</strong></div><div class="divider-v"></div>';
+          html += '<div class="row"><span>Cicilan</span><strong style="color:#E60012;">' + formatRp(finalCicilan) + '</strong></div>';
         }
+        html += '</div>';
 
-        var finalDp = opts[bestIdx];
-        var rowFinal = data[String(finalDp)];
-        var finalCicilan = rowFinal ? (rowFinal[String(actualTenor)] || 0) : 0;
-        var dpPercent = otr > 0 ? Math.round((finalDp / otr) * 100) : 15;
-
-        var slider = document.getElementById('dpSlider');
-        animateSliderTo(slider, bestIdx, function () {
-          var html = '<h4>' + targetMotor + '</h4><div class="island-grid">';
-          if (isReverse) {
-            html += '<div class="row"><span>Target Cicilan</span><strong>' + formatRp(cicilanTarget) + '</strong></div><div class="divider-v"></div>';
-            html += '<div class="row"><span>DP Naik (' + dpPercent + '%)</span><strong style="color:#059669;">' + formatRp(finalDp) + '</strong></div><div class="divider-v"></div>';
-            html += '<div class="row"><span>Cicilan (' + actualTenor + ' bln)</span><strong>' + formatRp(finalCicilan) + '</strong></div>';
-          } else {
-            html += '<div class="row"><span>DP (' + dpPercent + '% • Min 15%)</span><strong>' + formatRp(finalDp) + '</strong></div><div class="divider-v"></div>';
-            html += '<div class="row"><span>Tenor</span><strong>' + actualTenor + ' bln</strong></div><div class="divider-v"></div>';
-            html += '<div class="row"><span>Cicilan</span><strong style="color:#E60012;">' + formatRp(finalCicilan) + '</strong></div>';
-          }
-          html += '</div>';
-
-          showToast(html);
-        });
-      }, 420);
-    }, 420);
+        showToast(html);
+      });
+    }, 280);
   }
 
   window.runHondaVoiceCommand = processCommand;
