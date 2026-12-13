@@ -1,5 +1,5 @@
 /* =========================================================
-   virtual-host.js — Karakter Sales Hidup & Variatif (1/4)
+   virtual-host.js — Asisten Sales Variatif & UI iOS (1/4)
    ========================================================= */
 (function () {
   'use strict';
@@ -111,103 +111,41 @@
     style.id = 'honda-virtual-host-style';
     style.textContent = [
       '.live-result-badges, .live-badge { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }',
-      '@keyframes vhBodyIdle {',
-      '  0%, 100% { transform: translateY(0px) scaleY(1); }',
-      '  50% { transform: translateY(-3px) scaleY(1.02); }',
-      '}',
-      '@keyframes vhBodyCheer {',
-      '  0%, 100% { transform: translateY(0px) scale(1); }',
-      '  25% { transform: translateY(-10px) scale(1.05, 0.96); }',
-      '  55% { transform: translateY(-2px) scale(0.98, 1.04); }',
-      '  80% { transform: translateY(-6px) scale(1.02, 0.98); }',
-      '}',
-      '@keyframes vhHeadTalk {',
-      '  0%, 100% { transform: rotate(0deg) translateY(0px); }',
-      '  24% { transform: rotate(-4.5deg) translateY(-1px); }',
-      '  50% { transform: rotate(2deg) translateY(0.5px); }',
-      '  76% { transform: rotate(4.5deg) translateY(-1px); }',
-      '}',
-      '@keyframes vhHeadMad {',
-      '  0%, 100% { transform: rotate(0deg) translateX(0px); }',
-      '  18% { transform: rotate(-9deg) translateX(-2.5px); }',
-      '  36% { transform: rotate(9deg) translateX(2.5px); }',
-      '  54% { transform: rotate(-7deg) translateX(-2px); }',
-      '  72% { transform: rotate(7deg) translateX(2px); }',
-      '}',
-      '@keyframes vhArmWaveLeft {',
-      '  0%, 100% { transform: rotate(0deg); }',
-      '  30% { transform: rotate(-22deg); }',
-      '  65% { transform: rotate(8deg); }',
-      '}',
-      '@keyframes vhArmWaveRight {',
-      '  0%, 100% { transform: rotate(0deg); }',
-      '  30% { transform: rotate(18deg); }',
-      '  65% { transform: rotate(-10deg); }',
-      '}',
-      '@keyframes vhArmMadLeft {',
-      '  0%, 100% { transform: rotate(-12deg); }',
-      '  50% { transform: rotate(16deg); }',
-      '}',
-      '@keyframes vhArmMadRight {',
-      '  0%, 100% { transform: rotate(12deg); }',
-      '  50% { transform: rotate(-16deg); }',
-      '}',
-      '@keyframes vhPadGlow {',
-      '  0%, 100% { transform: scaleX(0.95); opacity: 0.72; }',
-      '  50% { transform: scaleX(1.06); opacity: 1; }',
-      '}',
-      '@keyframes vhShockRing {',
-      '  0% { transform: scale(0.75); opacity: 0.9; }',
-      '  100% { transform: scale(1.42); opacity: 0; }',
-      '}',
-      '@keyframes vhSparkPop {',
-      '  0% { transform: translateY(4px) scale(0.5); opacity: 0; }',
-      '  38% { opacity: 1; }',
-      '  100% { transform: translateY(-18px) scale(1.15); opacity: 0; }',
-      '}',
-      '@keyframes vhBubbleSlide {',
-      '  0% { opacity: 0; transform: translateX(8px) scale(0.94); }',
-      '  100% { opacity: 1; transform: translateX(0) scale(1); }',
-      '}',
+      '@keyframes vhBodyIdle { 0%, 100% { transform: translateY(0px) scaleY(1); } 50% { transform: translateY(-3px) scaleY(1.02); } }',
+      '@keyframes vhBodyCheer { 0%, 100% { transform: translateY(0px) scale(1); } 25% { transform: translateY(-10px) scale(1.05, 0.96); } 55% { transform: translateY(-2px) scale(0.98, 1.04); } 80% { transform: translateY(-6px) scale(1.02, 0.98); } }',
+      '@keyframes vhHeadTalk { 0%, 100% { transform: rotate(0deg) translateY(0px); } 24% { transform: rotate(-4.5deg) translateY(-1px); } 50% { transform: rotate(2deg) translateY(0.5px); } 76% { transform: rotate(4.5deg) translateY(-1px); } }',
+      '@keyframes vhHeadMad { 0%, 100% { transform: rotate(0deg) translateX(0px); } 18% { transform: rotate(-9deg) translateX(-2.5px); } 36% { transform: rotate(9deg) translateX(2.5px); } 54% { transform: rotate(-7deg) translateX(-2px); } 72% { transform: rotate(7deg) translateX(2px); } }',
+      '@keyframes vhArmWaveLeft { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(-22deg); } 65% { transform: rotate(8deg); } }',
+      '@keyframes vhArmWaveRight { 0%, 100% { transform: rotate(0deg); } 30% { transform: rotate(18deg); } 65% { transform: rotate(-10deg); } }',
+      '@keyframes vhArmMadLeft { 0%, 100% { transform: rotate(-12deg); } 50% { transform: rotate(16deg); } }',
+      '@keyframes vhArmMadRight { 0%, 100% { transform: rotate(12deg); } 50% { transform: rotate(-16deg); } }',
+      '@keyframes vhPadGlow { 0%, 100% { transform: scaleX(0.95); opacity: 0.72; } 50% { transform: scaleX(1.06); opacity: 1; } }',
+      '@keyframes vhShockRing { 0% { transform: scale(0.75); opacity: 0.9; } 100% { transform: scale(1.42); opacity: 0; } }',
+      '@keyframes vhSparkPop { 0% { transform: translateY(4px) scale(0.5); opacity: 0; } 38% { opacity: 1; } 100% { transform: translateY(-18px) scale(1.15); opacity: 0; } }',
+      '@keyframes vhBubbleSlide { 0% { opacity: 0; transform: translateX(8px) scale(0.94); } 100% { opacity: 1; transform: translateX(0) scale(1); } }',
       '#honda-virtual-host {',
       '  position: fixed;',
-      '  top: 10px;',
-      '  right: 30px;',
+      '  top: 20px;',
+      '  right: 26px;',
       '  z-index: 9995;',
       '  display: flex;',
       '  flex-direction: row-reverse;',
       '  align-items: center;',
-      '  gap: 7px;',
+      '  gap: 8px;',
       '  pointer-events: none;',
       '  user-select: none;',
       '}',
       '#honda-virtual-host .vh-character-box {',
       '  position: relative;',
-      '  width: 88px;',
-      '  height: 92px;',
+      '  width: 78px;',
+      '  height: 82px;',
       '  flex-shrink: 0;',
-      '  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.34));',
+      '  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.32));',
       '}',
-      '#honda-virtual-host .vh-ring {',
-      '  position: absolute;',
-      '  inset: 10px;',
-      '  border-radius: 50%;',
-      '  border: 2px solid rgba(124, 242, 176, 0.85);',
-      '  opacity: 0;',
-      '}',
-      '#honda-virtual-host.is-reacting .vh-ring {',
-      '  animation: vhShockRing 0.85s ease-out infinite;',
-      '}',
-      '#honda-virtual-host.is-mad .vh-ring {',
-      '  border-color: rgba(255, 130, 60, 0.92);',
-      '  animation: vhShockRing 0.65s ease-out infinite;',
-      '}',
-      '#honda-virtual-host .vh-svg {',
-      '  width: 100%;',
-      '  height: 100%;',
-      '  display: block;',
-      '  overflow: visible;',
-      '}',
+      '#honda-virtual-host .vh-ring { position: absolute; inset: 10px; border-radius: 50%; border: 2px solid rgba(124, 242, 176, 0.85); opacity: 0; }',
+      '#honda-virtual-host.is-reacting .vh-ring { animation: vhShockRing 0.85s ease-out infinite; }',
+      '#honda-virtual-host.is-mad .vh-ring { border-color: rgba(255, 130, 60, 0.92); animation: vhShockRing 0.65s ease-out infinite; }',
+      '#honda-virtual-host .vh-svg { width: 100%; height: 100%; display: block; overflow: visible; }',
       '#honda-virtual-host .vh-body-part { transform-box: fill-box; transform-origin: center bottom; animation: vhBodyIdle 2.5s ease-in-out infinite; }',
       '#honda-virtual-host .vh-head-part { transform-box: fill-box; transform-origin: center bottom; animation: vhHeadTalk 3.1s ease-in-out infinite; }',
       '#honda-virtual-host .vh-arm-l { transform-box: fill-box; transform-origin: right top; animation: vhArmWaveLeft 2.4s ease-in-out infinite; }',
@@ -236,29 +174,136 @@
       '#honda-virtual-host.is-reacting .vh-fx.f2, #honda-virtual-host.is-mad .vh-fx.f2 { animation-delay: 0.2s; }',
       '#honda-virtual-host.is-reacting .vh-fx.f3, #honda-virtual-host.is-mad .vh-fx.f3 { animation-delay: 0.4s; }',
       '#honda-virtual-host .vh-bubble {',
-      '  max-width: min(210px, 32vw);',
+      '  max-width: min(192px, 30vw);',
       '  padding: 6px 10px;',
-      '  border-radius: 12px;',
-      '  border-top-right-radius: 4px;',
-      '  background: rgba(18, 18, 22, 0.9);',
-      '  backdrop-filter: blur(12px);',
-      '  -webkit-backdrop-filter: blur(12px);',
+      '  border-radius: 14px;',
+      '  border-top-right-radius: 5px;',
+      '  background: rgba(15, 23, 42, 0.88);',
+      '  backdrop-filter: blur(14px);',
+      '  -webkit-backdrop-filter: blur(14px);',
       '  color: #FFFFFF;',
-      '  border: 1px solid rgba(255, 255, 255, 0.22);',
+      '  border: 1px solid rgba(255, 255, 255, 0.2);',
       '  border-right: 3px solid #FF2A3B;',
-      '  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.26);',
-      '  font-size: 10.5px;',
-      '  font-weight: 800;',
-      '  line-height: 1.3;',
+      '  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);',
+      '  font-size: 10px;',
+      '  font-weight: 700;',
+      '  line-height: 1.32;',
       '  animation: vhBubbleSlide 0.24s ease-out;',
       '}',
       '#honda-virtual-host.is-reacting .vh-bubble { background: rgba(125, 8, 18, 0.94); border-right-color: #7CF2B0; }',
       '#honda-virtual-host.is-mad .vh-bubble { background: rgba(68, 6, 12, 0.96); border-color: rgba(255, 130, 80, 0.58); border-right-color: #FFAE00; color: #FFE7D6; }',
       '@media (orientation: landscape) {',
-      '  #honda-virtual-host { top: 8px; right: 36px; gap: 6px; }',
-      '  #honda-virtual-host .vh-character-box { width: 76px; height: 80px; }',
-      '  #honda-virtual-host .vh-bubble { max-width: 185px; padding: 5px 9px; font-size: 10px; }',
-      '  .live-bottom-actions { padding-right: 44px !important; }',
+      '  #honda-virtual-host { top: 18px; right: 26px; gap: 6px; }',
+      '  #honda-virtual-host .vh-character-box { width: 70px; height: 74px; }',
+      '  #honda-virtual-host .vh-bubble { max-width: 175px; padding: 5px 9px; font-size: 9.8px; }',
+      '}',
+      '/* === iOS UI Polish & Layout Alignment === */',
+      '.vh-ios-card {',
+      '  border-radius: 22px !important;',
+      '  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05) !important;',
+      '  border: 1px solid rgba(15, 23, 42, 0.05) !important;',
+      '}',
+      '.vh-ios-tenor-card {',
+      '  height: auto !important;',
+      '  min-height: 0 !important;',
+      '  padding-top: 13px !important;',
+      '  padding-bottom: 13px !important;',
+      '}',
+      '.vh-ios-result-panel {',
+      '  border-radius: 28px !important;',
+      '  padding-top: 32px !important;',
+      '  padding-bottom: 20px !important;',
+      '  justify-content: space-between !important;',
+      '}',
+      '.vh-ios-cicilan-block {',
+      '  margin-top: 22px !important;',
+      '  margin-bottom: 8px !important;',
+      '}',
+      '.vh-ios-inner-white {',
+      '  border-radius: 20px !important;',
+      '  padding: 14px 16px !important;',
+      '  box-shadow: 0 10px 26px rgba(120, 0, 12, 0.14) !important;',
+      '}',
+      '.vh-ios-benefit-grid {',
+      '  display: grid !important;',
+      '  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;',
+      '  gap: 5px !important;',
+      '}',
+      '.vh-ios-benefit-pill {',
+      '  border-radius: 10px !important;',
+      '  background: #F4F6F9 !important;',
+      '  color: #1E293B !important;',
+      '  font-size: 10.5px !important;',
+      '  font-weight: 700 !important;',
+      '  padding: 5px 8px !important;',
+      '  margin: 0 !important;',
+      '  white-space: nowrap !important;',
+      '  overflow: hidden !important;',
+      '  text-overflow: ellipsis !important;',
+      '}',
+      '.vh-ios-syarat-pill {',
+      '  display: block !important;',
+      '  width: 100% !important;',
+      '  text-align: center !important;',
+      '  border-radius: 10px !important;',
+      '  background: rgba(230, 0, 18, 0.07) !important;',
+      '  color: #B91C1C !important;',
+      '  font-weight: 700 !important;',
+      '  font-size: 10.5px !important;',
+      '  padding: 5px 8px !important;',
+      '  margin-top: 6px !important;',
+      '}',
+      '.vh-ios-dealer-col {',
+      '  border-left: 1px solid #E2E8F0 !important;',
+      '  padding-left: 14px !important;',
+      '  display: flex !important;',
+      '  flex-direction: column !important;',
+      '  justify-content: center !important;',
+      '  gap: 5px !important;',
+      '}',
+      '.vh-ios-dealer-tag {',
+      '  border-radius: 8px !important;',
+      '  background: rgba(230, 0, 18, 0.08) !important;',
+      '  color: #D90012 !important;',
+      '  font-size: 9px !important;',
+      '  font-weight: 800 !important;',
+      '  letter-spacing: 0.5px !important;',
+      '  padding: 4px 8px !important;',
+      '  width: fit-content !important;',
+      '}',
+      '.vh-ios-sales-name {',
+      '  font-size: 16px !important;',
+      '  font-weight: 800 !important;',
+      '  color: #0F172A !important;',
+      '  line-height: 1.2 !important;',
+      '}',
+      '.vh-ios-sales-name::after {',
+      '  content: " · Sales Consultant";',
+      '  font-size: 10.5px;',
+      '  font-weight: 600;',
+      '  color: #64748B;',
+      '}',
+      '.vh-ios-wa-pill {',
+      '  border-radius: 10px !important;',
+      '  background: #ECFDF5 !important;',
+      '  border: 1px solid #A7F3D0 !important;',
+      '  color: #065F46 !important;',
+      '  font-size: 11px !important;',
+      '  font-weight: 800 !important;',
+      '  padding: 5px 10px !important;',
+      '  width: fit-content !important;',
+      '}',
+      '.vh-ios-action-row {',
+      '  display: grid !important;',
+      '  grid-template-columns: 1fr 1fr !important;',
+      '  gap: 12px !important;',
+      '  padding-right: 0 !important;',
+      '}',
+      '.vh-ios-action-btn {',
+      '  width: 100% !important;',
+      '  height: 44px !important;',
+      '  border-radius: 15px !important;',
+      '  font-weight: 800 !important;',
       '}'
     ].join('\n');
     document.head.appendChild(style);
@@ -351,6 +396,81 @@
       '  </g>',
       '</svg>'
     ].join('\n');
+  }
+
+  function applyIosLayoutPolish() {
+    var motorName = document.getElementById('motorName');
+    if (motorName) {
+      var motorCard = motorName.closest('.card, section, article, div');
+      if (motorCard && motorCard.parentElement) {
+        var leftContainer = motorCard.parentElement;
+        leftContainer.style.paddingBottom = '54px';
+        for (var i = 0; i < leftContainer.children.length; i++) {
+          var childCard = leftContainer.children[i];
+          if (childCard.tagName === 'DIV' || childCard.tagName === 'SECTION') {
+            childCard.classList.add('vh-ios-card');
+            var txt = (childCard.textContent || '').trim();
+            if (txt.indexOf('11') !== -1 && txt.indexOf('35') !== -1 && txt.indexOf('UANG MUKA') === -1) {
+              childCard.classList.add('vh-ios-tenor-card');
+            }
+          }
+        }
+      }
+    }
+
+    var resVal = document.getElementById('resultValue');
+    if (resVal) {
+      var resCard = resVal.closest('.result, section, article, div');
+      if (resCard && !resCard.classList.contains('vh-ios-result-panel')) {
+        resCard.classList.add('vh-ios-result-panel');
+      }
+      var cicilanWrap = resVal.parentElement;
+      if (cicilanWrap && cicilanWrap !== resCard) {
+        cicilanWrap.classList.add('vh-ios-cicilan-block');
+      }
+    }
+
+    var allNodes = document.querySelectorAll('div, span, p');
+    for (var j = 0; j < allNodes.length; j++) {
+      var el = allNodes[j];
+      if (el.closest('#honda-virtual-host, #honda-ws-control-bar')) continue;
+      var t = (el.textContent || '').trim();
+
+      if (t === 'DEALER HONDA BANDUNG' && el.children.length === 0) {
+        el.classList.add('vh-ios-dealer-tag');
+        var dealerCol = el.parentElement;
+        if (dealerCol) {
+          dealerCol.classList.add('vh-ios-dealer-col');
+          var whiteBox = dealerCol.parentElement;
+          if (whiteBox) whiteBox.classList.add('vh-ios-inner-white');
+        }
+      } else if (t === 'Dion' && el.children.length === 0) {
+        el.classList.add('vh-ios-sales-name');
+      } else if (t.indexOf('WA 0851') === 0 && el.children.length === 0) {
+        el.classList.add('vh-ios-wa-pill');
+      } else if (t.indexOf('Syarat:') === 0 && el.children.length === 0) {
+        el.classList.add('vh-ios-syarat-pill');
+        var benCol = el.parentElement;
+        if (benCol && benCol.children.length > 0 && benCol.children[0].children.length >= 4) {
+          var gridWrap = benCol.children[0];
+          gridWrap.classList.add('vh-ios-benefit-grid');
+          for (var k = 0; k < gridWrap.children.length; k++) {
+            gridWrap.children[k].classList.add('vh-ios-benefit-pill');
+          }
+        }
+      }
+    }
+
+    var btns = document.querySelectorAll('button');
+    for (var b = 0; b < btns.length; b++) {
+      var bt = (btns[b].textContent || '').trim();
+      if (bt.indexOf('Rincian') !== -1 || bt.indexOf('Suara') !== -1) {
+        btns[b].classList.add('vh-ios-action-btn');
+        if (btns[b].parentElement) {
+          btns[b].parentElement.classList.add('vh-ios-action-row');
+        }
+      }
+    }
   }
   function ensureHostEl() {
     injectHostStyle();
@@ -605,6 +725,8 @@
     if (isBooted) return;
     isBooted = true;
     ensureHostEl();
+    applyIosLayoutPolish();
+    setTimeout(applyIosLayoutPolish, 400);
     startIdleCycle();
     startBlinkLoop();
     watchSimulationChanges();
