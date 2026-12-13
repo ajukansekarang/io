@@ -1,10 +1,30 @@
 /* =========================================================
-   virtual-host.js — Asisten Sales Sunda, Pitching & Kesal (1/2)
+   virtual-host.js — Asisten Sales Hidup Tanpa Broken Image (1/2)
    ========================================================= */
 (function () {
   'use strict';
 
-  var SALES_IMG_URL = 'https://ai.studio/assets/watermarked_img_8090547668369801510.png';
+  var PRIMARY_IMG_SRC = './sales-host.png';
+  var FALLBACK_IMG_SRC = 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">' +
+      '<rect width="120" height="120" rx="24" fill="#FFF8F8"/>' +
+      '<ellipse cx="60" cy="103" rx="34" ry="8" fill="#8CD8F8" opacity="0.55"/>' +
+      '<rect x="47" y="82" width="10" height="16" rx="4" fill="#2E323B"/>' +
+      '<rect x="63" y="82" width="10" height="16" rx="4" fill="#2E323B"/>' +
+      '<path d="M36 60 Q60 56 84 60 L86 85 Q60 88 34 85 Z" fill="#E60012" stroke="#222" stroke-width="3"/>' +
+      '<path d="M36 64 L43 64 L43 81 L35 80 Z" fill="#FFF"/>' +
+      '<path d="M84 64 L77 64 L77 81 L85 80 Z" fill="#FFF"/>' +
+      '<path d="M51 59 L60 67 L69 59" fill="none" stroke="#222" stroke-width="2.5"/>' +
+      '<rect x="67" y="75" width="8" height="10" rx="2" fill="#FFF" stroke="#222" stroke-width="2"/>' +
+      '<ellipse cx="60" cy="37" rx="27" ry="25" fill="#F7C7A3" stroke="#222" stroke-width="3"/>' +
+      '<path d="M33 32 Q36 10 61 9 Q85 10 87 32 Q79 22 69 20 Q62 26 54 19 Q44 25 33 32 Z" fill="#25282F" stroke="#181A1F" stroke-width="2.6"/>' +
+      '<circle cx="48" cy="39" r="5" fill="#231712"/><circle cx="72" cy="39" r="5" fill="#231712"/>' +
+      '<circle cx="46.3" cy="37.3" r="1.8" fill="#FFF"/><circle cx="70.3" cy="37.3" r="1.8" fill="#FFF"/>' +
+      '<path d="M53 49 Q60 57 67 49 Z" fill="#D94A68" stroke="#222" stroke-width="2"/>' +
+      '<circle cx="87" cy="39" r="5.5" fill="#373C45" stroke="#181A1F" stroke-width="2"/>' +
+      '<path d="M85 43 L70 51" stroke="#25282F" stroke-width="2.6" stroke-linecap="round"/>' +
+    '</svg>'
+  );
 
   var IDLE_SCRIPTS = [
     { mood: 'pitch', text: 'BeAT CBS mah aman, enteng & gampil! Mau cek DP berapa?' },
@@ -154,7 +174,7 @@
       '  object-position: top center;',
       '  border-radius: 19px;',
       '  display: block;',
-      '  background: #FFFFFF;',
+      '  background: #FFF8F8;',
       '}',
       '#honda-virtual-host.is-mad .vh-img {',
       '  filter: saturate(1.25) contrast(1.08);',
@@ -225,13 +245,22 @@
       '<div class="vh-stage">' +
         '<div class="vh-aura"></div>' +
         '<div class="vh-card-frame">' +
-          '<img class="vh-img" src="' + SALES_IMG_URL + '" alt="Asisten Sales Honda">' +
+          '<img class="vh-img" id="vhSalesImg" src="' + PRIMARY_IMG_SRC + '" alt="Asisten Sales Honda">' +
         '</div>' +
         '<span class="vh-spark s1" id="vhSpark1">✨</span>' +
         '<span class="vh-spark s2" id="vhSpark2">🔥</span>' +
         '<span class="vh-spark s3" id="vhSpark3">💬</span>' +
       '</div>' +
       '<div class="vh-bubble" id="vhBubbleText">' + IDLE_SCRIPTS[0].text + '</div>';
+
+    var imgEl = host.querySelector('#vhSalesImg');
+    if (imgEl) {
+      imgEl.onerror = function () {
+        if (imgEl.dataset.fbApplied) return;
+        imgEl.dataset.fbApplied = '1';
+        imgEl.src = FALLBACK_IMG_SRC;
+      };
+    }
 
     document.body.appendChild(host);
     return host;
