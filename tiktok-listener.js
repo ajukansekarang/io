@@ -1,5 +1,5 @@
 /* =========================================================
-   tiktok-listener.js (1/4) — Auto Dock Action Bar & Portrait Organizer
+   tiktok-listener.js (1/5) — Setup & Safe DOM Organizer
    ========================================================= */
 (function () {
   'use strict';
@@ -22,7 +22,7 @@
 
   var activeSimGuard = null;
   var guardInstalled = false;
-  var domSyncScheduled = false;
+  var isOrganizing = false;
 
   var userContextMap = {};
   var globalContext = {
@@ -38,7 +38,15 @@
     return window.innerHeight > window.innerWidth && window.innerWidth <= 768;
   }
 
+  function appendIfNotLast(parent, child) {
+    if (!parent || !child) return;
+    if (child.parentNode !== parent || parent.lastElementChild !== child) {
+      parent.appendChild(child);
+    }
+  }
+
   function organizePortraitDOM() {
+    if (isOrganizing) return;
     var stack = document.querySelector('.main .stack');
     var picker = document.getElementById('openPicker');
     var resultCard = document.getElementById('resultCard');
@@ -48,86 +56,93 @@
 
     if (!stack || !picker || !resultCard) return;
 
-    var dpCard = dpSlider ? dpSlider.closest('.card') : null;
-    var cicilanCard = cicilanSlider ? cicilanSlider.closest('.card') : null;
-    var tenorCard = tenorChips ? tenorChips.closest('.card') : null;
+    isOrganizing = true;
+    try {
+      var dpCard = dpSlider ? dpSlider.closest('.card') : null;
+      var cicilanCard = cicilanSlider ? cicilanSlider.closest('.card') : null;
+      var tenorCard = tenorChips ? tenorChips.closest('.card') : null;
 
-    if (dpCard) dpCard.classList.add('h-dp-card');
-    if (cicilanCard) cicilanCard.classList.add('h-cicilan-card');
-    if (tenorCard) tenorCard.classList.add('h-tenor-card');
-
-    /* Tandai kotak putih kelengkapan & dealer di dalam #resultCard */
-    var innerDivs = resultCard.querySelectorAll('div');
-    for (var i = 0; i < innerDivs.length; i++) {
-      var d = innerDivs[i];
-      if (d.parentElement !== resultCard) continue;
-      var txt = (d.textContent || '').toUpperCase();
-      if (txt.indexOf('TERMASUK UNIT') !== -1 || txt.indexOf('WA 0851') !== -1) {
-        d.classList.add('h-bonus-dealer-box');
-      } else if (txt.trim() === 'DEALER HONDA BANDUNG') {
-        d.classList.add('h-ghost-dealer-footer');
+      if (dpCard && !dpCard.classList.contains('h-dp-card')) {
+        dpCard.classList.add('h-dp-card');
       }
-    }
-
-    /* Wadah bar tersendiri untuk tombol Cek Promo, Rincian & Suara */
-    var actionDock = document.getElementById('honda-portrait-action-dock');
-    if (!actionDock) {
-      actionDock = document.createElement('div');
-      actionDock.id = 'honda-portrait-action-dock';
-    }
-
-    var allBtns = document.querySelectorAll('#resultCard button, #honda-portrait-action-dock button');
-    var actionBtns = [];
-    for (var b = 0; b < allBtns.length; b++) {
-      var bt = (allBtns[b].textContent || '').toLowerCase();
-      if (bt.indexOf('promo') !== -1 || bt.indexOf('rincian') !== -1 || bt.indexOf('suara') !== -1) {
-        actionBtns.push(allBtns[b]);
+      if (cicilanCard && !cicilanCard.classList.contains('h-cicilan-card')) {
+        cicilanCard.classList.add('h-cicilan-card');
       }
-    }
+      if (tenorCard && !tenorCard.classList.contains('h-tenor-card')) {
+        tenorCard.classList.add('h-tenor-card');
+      }
 
-    if (isPortraitMobile()) {
-      for (var k = 0; k < actionBtns.length; k++) {
-        var oldParent = actionBtns[k].parentElement;
-        if (oldParent !== actionDock) {
-          actionDock.appendChild(actionBtns[k]);
-        }
-        if (oldParent && oldParent !== resultCard && oldParent !== actionDock && oldParent.children.length === 0) {
-          oldParent.style.display = 'none';
+      var innerDivs = resultCard.querySelectorAll('div');
+      for (var i = 0; i < innerDivs.length; i++) {
+        var d = innerDivs[i];
+        if (d.parentElement !== resultCard) continue;
+        var txt = (d.textContent || '').toUpperCase();
+        if (txt.indexOf('TERMASUK UNIT') !== -1 || txt.indexOf('WA 0851') !== -1) {
+          d.classList.add('h-bonus-dealer-box');
+        } else if (txt.trim() === 'DEALER HONDA BANDUNG') {
+          d.classList.add('h-ghost-dealer-footer');
         }
       }
 
-      /* Urutan Portrait: 1. Tipe Motor -> 2. Hasil Cicilan -> 3. DP & Cicilan -> 4. Tenor -> 5. Bar Promo/Rincian/Suara */
-      if (picker.parentNode === stack) stack.appendChild(picker);
-      if (resultCard.parentNode === stack) stack.appendChild(resultCard);
-      if (dpCard && dpCard.parentNode === stack) stack.appendChild(dpCard);
-      if (cicilanCard && cicilanCard.parentNode === stack) stack.appendChild(cicilanCard);
-      if (tenorCard && tenorCard.parentNode === stack) stack.appendChild(tenorCard);
-      if (actionDock.children.length > 0) stack.appendChild(actionDock);
-    } else {
-      /* Mode Landscape: kembalikan tombol ke tempat aslinya di dalam #resultCard */
-      if (actionDock.children.length > 0) {
-        var origRow = resultCard.querySelector('.h-orig-action-row');
-        if (!origRow) {
-          origRow = document.createElement('div');
-          origRow.className = 'h-orig-action-row';
-          origRow.style.cssText = 'display:flex;gap:10px;width:100%;margin-top:8px;';
-          resultCard.appendChild(origRow);
-        }
-        origRow.style.display = 'flex';
-        while (actionDock.firstChild) {
-          origRow.appendChild(actionDock.firstChild);
+      var actionDock = document.getElementById('honda-portrait-action-dock');
+      if (!actionDock) {
+        actionDock = document.createElement('div');
+        actionDock.id = 'honda-portrait-action-dock';
+      }
+
+      var allBtns = document.querySelectorAll('#resultCard button, #honda-portrait-action-dock button');
+      var actionBtns = [];
+      for (var b = 0; b < allBtns.length; b++) {
+        var bt = (allBtns[b].textContent || '').toLowerCase();
+        if (bt.indexOf('promo') !== -1 || bt.indexOf('rincian') !== -1 || bt.indexOf('suara') !== -1) {
+          actionBtns.push(allBtns[b]);
         }
       }
-      if (actionDock.parentNode) actionDock.parentNode.removeChild(actionDock);
-      if (picker.parentNode === stack) stack.appendChild(picker);
-      if (dpCard && dpCard.parentNode === stack) stack.appendChild(dpCard);
-      if (cicilanCard && cicilanCard.parentNode === stack) stack.appendChild(cicilanCard);
-      if (tenorCard && tenorCard.parentNode === stack) stack.appendChild(tenorCard);
-      if (resultCard.parentNode === stack) stack.appendChild(resultCard);
+
+      if (isPortraitMobile()) {
+        for (var k = 0; k < actionBtns.length; k++) {
+          var oldParent = actionBtns[k].parentElement;
+          if (oldParent !== actionDock) {
+            actionDock.appendChild(actionBtns[k]);
+          }
+          if (oldParent && oldParent !== resultCard && oldParent !== actionDock && oldParent.children.length === 0) {
+            oldParent.style.display = 'none';
+          }
+        }
+
+        appendIfNotLast(stack, picker);
+        appendIfNotLast(stack, resultCard);
+        if (dpCard) appendIfNotLast(stack, dpCard);
+        if (cicilanCard) appendIfNotLast(stack, cicilanCard);
+        if (tenorCard) appendIfNotLast(stack, tenorCard);
+        if (actionDock.children.length > 0) appendIfNotLast(stack, actionDock);
+      } else {
+        if (actionDock.children.length > 0) {
+          var origRow = resultCard.querySelector('.h-orig-action-row');
+          if (!origRow) {
+            origRow = document.createElement('div');
+            origRow.className = 'h-orig-action-row';
+            origRow.style.cssText = 'display:flex;gap:10px;width:100%;margin-top:8px;';
+            resultCard.appendChild(origRow);
+          }
+          origRow.style.display = 'flex';
+          while (actionDock.firstChild) {
+            origRow.appendChild(actionDock.firstChild);
+          }
+        }
+        if (actionDock.parentNode) actionDock.parentNode.removeChild(actionDock);
+        appendIfNotLast(stack, picker);
+        if (dpCard) appendIfNotLast(stack, dpCard);
+        if (cicilanCard) appendIfNotLast(stack, cicilanCard);
+        if (tenorCard) appendIfNotLast(stack, tenorCard);
+        appendIfNotLast(stack, resultCard);
+      }
+    } finally {
+      isOrganizing = false;
     }
   }
   /* =========================================================
-     tiktok-listener.js (2/4) — Strict Portrait CSS (Landscape Untouched)
+     tiktok-listener.js (2/5) — Safe Portrait CSS (Landscape Untouched)
      ========================================================= */
 
   function injectPortraitSafeLayoutStyles() {
@@ -137,13 +152,13 @@
     style.textContent = [
       '@media (orientation: portrait) and (max-width: 768px) {',
       '  html, body {',
+      '    min-height: 100vh !important;',
       '    height: 100dvh !important;',
-      '    max-height: 100dvh !important;',
       '    overflow: hidden !important;',
       '    padding-bottom: 0 !important;',
       '  }',
       '  .header {',
-      '    padding: max(10px, env(safe-area-inset-top)) 14px 8px !important;',
+      '    padding: 10px 14px 8px !important;',
       '    min-height: 50px !important;',
       '    display: flex !important;',
       '    align-items: center !important;',
@@ -154,7 +169,7 @@
       '  .brand-text span { font-size: 10px !important; margin-top: 1px !important; display: block !important; }',
       '  .theme-toggle {',
       '    position: fixed !important;',
-      '    top: max(12px, env(safe-area-inset-top)) !important;',
+      '    top: 11px !important;',
       '    right: 96px !important;',
       '    width: 30px !important;',
       '    height: 30px !important;',
@@ -168,21 +183,21 @@
       '  .theme-toggle svg { width: 15px !important; height: 15px !important; }',
       '  .main {',
       '    max-width: 100% !important;',
-      '    height: calc(100dvh - 52px - env(safe-area-inset-top)) !important;',
-      '    padding: 6px 12px max(12px, env(safe-area-inset-bottom)) !important;',
+      '    height: calc(100vh - 52px) !important;',
+      '    height: calc(100dvh - 52px) !important;',
+      '    padding: 6px 12px 12px !important;',
       '    display: flex !important;',
       '    flex-direction: column !important;',
       '  }',
       '  .stack {',
       '    flex: 1 !important;',
-      '    height: 100% !important;',
+      '    min-height: 0 !important;',
       '    display: grid !important;',
       '    grid-template-columns: 1fr 1fr !important;',
       '    grid-template-rows: auto auto auto auto auto !important;',
       '    gap: 8px !important;',
       '    align-content: space-between !important;',
       '  }',
-      '  /* 1. Tipe Motor di atas dengan ruang bawah rapi untuk indikator live */',
       '  #openPicker {',
       '    grid-column: 1 / -1 !important;',
       '    grid-row: 1 !important;',
@@ -196,7 +211,6 @@
       '  .picker-name { font-size: 13.5px !important; }',
       '  .picker-price { font-size: 10.5px !important; margin-top: 1px !important; }',
       '  .picker-arrow { width: 22px !important; height: 22px !important; }',
-      '  /* 2. Hasil Cicilan Compact (tidak memanjang merah kosong) */',
       '  #resultCard {',
       '    grid-column: 1 / -1 !important;',
       '    grid-row: 2 !important;',
@@ -209,7 +223,7 @@
       '    text-align: center !important;',
       '  }',
       '  .result-label { font-size: 9.5px !important; letter-spacing: 0.8px !important; margin-bottom: 2px !important; text-align: center !important; width: 100% !important; }',
-      '  .result-value { font-size: clamp(28px, 8.2vw, 35px) !important; line-height: 1.05 !important; text-align: center !important; width: 100% !important; }',
+      '  .result-value { font-size: 32px !important; line-height: 1.05 !important; text-align: center !important; width: 100% !important; }',
       '  .result-value small { font-size: 13.5px !important; }',
       '  .result-sub, #resultSub { font-size: 11.5px !important; text-align: center !important; margin-top: 2px !important; }',
       '  .result-meta {',
@@ -233,7 +247,6 @@
       '    line-height: 1.2 !important;',
       '  }',
       '  #resultCard .h-ghost-dealer-footer { display: none !important; }',
-      '  /* 3. Slider DP & Cicilan di tengah-bawah */',
       '  .h-dp-card { grid-column: 1 !important; grid-row: 3 !important; padding: 9px 10px !important; border-radius: 14px !important; }',
       '  .h-cicilan-card { grid-column: 2 !important; grid-row: 3 !important; padding: 9px 10px !important; border-radius: 14px !important; }',
       '  .h-dp-card .card-head, .h-cicilan-card .card-head { flex-direction: column !important; align-items: flex-start !important; gap: 1px !important; margin-bottom: 4px !important; }',
@@ -244,13 +257,11 @@
       '  .h-dp-card .slider::-webkit-slider-runnable-track, .h-cicilan-card .slider::-webkit-slider-runnable-track { height: 5px !important; }',
       '  .h-dp-card .slider::-webkit-slider-thumb, .h-cicilan-card .slider::-webkit-slider-thumb { width: 17px !important; height: 17px !important; margin-top: -6px !important; }',
       '  .h-dp-card .range-labels, .h-cicilan-card .range-labels { font-size: 8.5px !important; margin-top: 2px !important; }',
-      '  /* 4. Pilihan Tenor */',
       '  .h-tenor-card { grid-column: 1 / -1 !important; grid-row: 4 !important; padding: 7px 9px !important; border-radius: 14px !important; }',
       '  .h-tenor-card .tenor-title { display: none !important; }',
       '  .h-tenor-card .tenor-chips { display: flex !important; gap: 5px !important; }',
       '  .h-tenor-card .tenor-chip { flex: 1 !important; padding: 6px 2px !important; border-radius: 10px !important; font-size: 11.5px !important; }',
       '  .h-tenor-card .tenor-chip span { font-size: 8px !important; }',
-      '  /* 5. Wadah Bar Tersendiri di PALING BAWAH (di bawah Tenor) untuk Promo, Rincian & Suara */',
       '  #honda-portrait-action-dock {',
       '    grid-column: 1 / -1 !important;',
       '    grid-row: 5 !important;',
@@ -268,7 +279,7 @@
       '    height: 34px !important;',
       '    padding: 0 8px !important;',
       '    border-radius: 10px !important;',
-      '    background: var(--surface-2, rgba(120, 120, 128, 0.08)) !important;',
+      '    background: rgba(120, 120, 128, 0.08) !important;',
       '    color: var(--text) !important;',
       '    border: 1px solid var(--border) !important;',
       '    font-size: 11.5px !important;',
@@ -284,7 +295,7 @@
     document.head.appendChild(style);
   }
   /* =========================================================
-     tiktok-listener.js (3/4) — Exact Inside-Card Positioning
+     tiktok-listener.js (3/5) — Inside-Card Live Status & Toggle
      ========================================================= */
 
   function clearSimGuard() { activeSimGuard = null; }
@@ -344,7 +355,6 @@
     var leftCard = cicilanSlider ? cicilanSlider.closest('.card') : null;
     var rightPanel = document.getElementById('resultCard');
 
-    /* --- MODE PORTRAIT: Pas di dalam bagian bawah kartu Tipe Motor (#openPicker) --- */
     if (isPortraitMobile() && pickerCard) {
       if (dotsPill) {
         if (dotsPill.parentNode !== pickerCard) pickerCard.appendChild(dotsPill);
@@ -365,7 +375,6 @@
       return;
     }
 
-    /* --- MODE LANDSCAPE: Pas di dalam pojok kartu masing-masing (tidak keluar kartu) --- */
     if (dotsPill) {
       if (dotsPill.parentNode !== document.body) document.body.appendChild(dotsPill);
       dotsPill.style.position = 'fixed';
@@ -450,13 +459,19 @@
     });
 
     if (!wsReady && dRed) {
-      dRed.style.opacity = '1'; dRed.style.transform = 'scale(1.16)'; dRed.style.boxShadow = '0 0 7px rgba(255,59,48,0.75)';
+      dRed.style.opacity = '1';
+      dRed.style.transform = 'scale(1.16)';
+      dRed.style.boxShadow = '0 0 7px rgba(255,59,48,0.75)';
       if (dotsPill) dotsPill.title = 'WS Off';
     } else if (isLiveConnected && dGreen) {
-      dGreen.style.opacity = '1'; dGreen.style.transform = 'scale(1.16)'; dGreen.style.boxShadow = '0 0 7px rgba(52,199,89,0.75)';
+      dGreen.style.opacity = '1';
+      dGreen.style.transform = 'scale(1.16)';
+      dGreen.style.boxShadow = '0 0 7px rgba(52,199,89,0.75)';
       if (dotsPill) dotsPill.title = 'Live Aktif';
     } else if (dYellow) {
-      dYellow.style.opacity = '1'; dYellow.style.transform = 'scale(1.16)'; dYellow.style.boxShadow = '0 0 7px rgba(255,204,0,0.85)';
+      dYellow.style.opacity = '1';
+      dYellow.style.transform = 'scale(1.16)';
+      dYellow.style.boxShadow = '0 0 7px rgba(255,204,0,0.85)';
       if (dotsPill) dotsPill.title = 'Menunggu Live...';
     }
 
@@ -477,25 +492,38 @@
     lastSimPopupAt = now;
     window.showHondaSimChat(user, comment);
   }
+  /* =========================================================
+     tiktok-listener.js (4/5) — Text Normalizer & Number Parser
+     ========================================================= */
 
   function normalizeText(str) {
     var s = String(str || '').toLowerCase();
     s = s.replace(/(\d),(\d)/g, '$1.$2').replace(/[^a-z0-9.\s%]/g, ' ');
     s = s
-      .replace(/adeve|adp/g, 'adv').replace(/staylo|stilo|stailo/g, 'stylo')
-      .replace(/pisex|picek/g, 'pcx').replace(/fario/g, 'vario')
-      .replace(/skupi|skopi|scupi/g, 'scoopy').replace(/jenio|geniyo/g, 'genio')
-      .replace(/biat/g, 'beat').replace(/delux\b|dlx/g, 'deluxe')
-      .replace(/prestis/g, 'prestige').replace(/stailis/g, 'stylish')
-      .replace(/roadsing/g, 'roadsync').replace(/angsrn|angs\b/g, 'angsuran')
-      .replace(/ccl\b/g, 'cicil').replace(/tnr\b/g, 'tenor')
-      .replace(/sbrh|sabaraha/g, 'berapa').replace(/stgh/g, 'setengah');
+      .replace(/adeve|adp/g, 'adv')
+      .replace(/staylo|stilo|stailo/g, 'stylo')
+      .replace(/pisex|picek/g, 'pcx')
+      .replace(/fario/g, 'vario')
+      .replace(/skupi|skopi|scupi/g, 'scoopy')
+      .replace(/jenio|geniyo/g, 'genio')
+      .replace(/biat/g, 'beat')
+      .replace(/delux\b|dlx/g, 'deluxe')
+      .replace(/prestis/g, 'prestige')
+      .replace(/stailis/g, 'stylish')
+      .replace(/roadsing/g, 'roadsync')
+      .replace(/angsrn|angs\b/g, 'angsuran')
+      .replace(/ccl\b/g, 'cicil')
+      .replace(/tnr\b/g, 'tenor')
+      .replace(/sbrh|sabaraha/g, 'berapa')
+      .replace(/stgh/g, 'setengah');
 
     s = s.replace(/(beat|vario|scoopy|genio|stylo|pcx|adv|cbr|crf|sonic|supra|revo|forza|verza|deluxe|street|prestige|stylish|fashion|energetic|roadsync|cbs|abs|iss|uangmuka|cicilan|cicil|nyicil|angsuran|perbulan|sebulan|budget|tenor|jangka|minimal|minim|terendah|berapa|cash|tunai|otr|juta|ribu|tahun|bulan|persen)/g, ' $1 ');
     s = s.replace(/(^|[^a-z])dp/g, '$1 dp ').replace(/dp(\d|min|brp|berapa|nya|awal|kecil|ringan|besar)/g, 'dp $1');
     s = s.replace(/([a-z])(\d)/g, '$1 $2').replace(/(\d)([a-z])/g, '$1 $2');
     s = s
-      .replace(/(\d+)\s*(?:jt|juta)\s*(\d{3})\b/g, function (_, j, r) { return (parseInt(j, 10) + parseInt(r, 10) / 1000) + ' jt'; })
+      .replace(/(\d+)\s*(?:jt|juta)\s*(\d{3})\b/g, function (_, j, r) {
+        return (parseInt(j, 10) + parseInt(r, 10) / 1000) + ' jt';
+      })
       .replace(/(\d+)\s*(jt|juta)\s*setengah\b/g, '$1.5 $2')
       .replace(/(\d+)\s*(thn|tahun)\s*setengah\b/g, '$1.5 tahun')
       .replace(/\b(setahun|sataun)\s+setengah\b/g, '1.5 tahun')
@@ -504,15 +532,15 @@
       .replace(/\btiga\s+setengah\s+(?:thn|tahun)\b/g, '3.5 tahun')
       .replace(/\bsetahun\b|\bsataun\b/g, '1 tahun')
       .replace(/\bsetengah\s+(?:thn|tahun)\b/g, '0.5 tahun')
-      .replace(/\bsatu\b|\bsiji\b|\bhiji\b/g, '1').replace(/\bdua\b/g, '2')
-      .replace(/\btiga\b|\btilu\b/g, '3').replace(/\bempat\b|\bopat\b/g, '4')
-      .replace(/\blima\b/g, '5').replace(/\benam\b|\bgenep\b/g, '6')
+      .replace(/\bsatu\b|\bsiji\b|\bhiji\b/g, '1')
+      .replace(/\bdua\b/g, '2')
+      .replace(/\btiga\b|\btilu\b/g, '3')
+      .replace(/\bempat\b|\bopat\b/g, '4')
+      .replace(/\blima\b/g, '5')
+      .replace(/\benam\b|\bgenep\b/g, '6')
       .replace(/\s+/g, ' ').trim();
     return s;
   }
-  /* =========================================================
-     tiktok-listener.js (4/4) — Query Parser, Observer & Boot
-     ========================================================= */
 
   function parseMoneyAmount(segment, allowBareDecimalDp) {
     if (!segment) return null;
@@ -567,22 +595,39 @@
     if (mBare) return parseInt(mBare[1], 10);
     return null;
   }
+  /* =========================================================
+     tiktok-listener.js (5/5) — Intent Engine, WebSocket & Boot
+     ========================================================= */
 
   function parseQueryIntent(norm, hasActiveContext) {
     var intent = {
-      motorTokens: [], variantTokens: [], dp: null, dpMin: false,
-      askDp: false, cicilan: null, tenor: null, isCash: false,
-      isFollowUpFragment: false, hasSimIntent: false
+      motorTokens: [],
+      variantTokens: [],
+      dp: null,
+      dpMin: false,
+      askDp: false,
+      cicilan: null,
+      tenor: null,
+      isCash: false,
+      isFollowUpFragment: false,
+      hasSimIntent: false
     };
 
     var motorMap = [
-      { re: /\badv\b/, key: 'adv' }, { re: /\bstylo\b/, key: 'stylo' },
-      { re: /\bpcx\b/, key: 'pcx' }, { re: /\bvario\b/, key: 'vario' },
-      { re: /\bscoopy\b/, key: 'scoopy' }, { re: /\bgenio\b/, key: 'genio' },
-      { re: /\bbeat\b|\bbit\b|\bbet\b/, key: 'beat' }, { re: /\bcbr\b/, key: 'cbr' },
-      { re: /\bcrf\b/, key: 'crf' }, { re: /\bcb\s*150\b|\bverza\b/, key: 'cb' },
-      { re: /\bsonic\b/, key: 'sonic' }, { re: /\bsupra\b|\bgtr\b/, key: 'supra' },
-      { re: /\brevo\b/, key: 'revo' }, { re: /\bforza\b/, key: 'forza' },
+      { re: /\badv\b/, key: 'adv' },
+      { re: /\bstylo\b/, key: 'stylo' },
+      { re: /\bpcx\b/, key: 'pcx' },
+      { re: /\bvario\b/, key: 'vario' },
+      { re: /\bscoopy\b/, key: 'scoopy' },
+      { re: /\bgenio\b/, key: 'genio' },
+      { re: /\bbeat\b|\bbit\b|\bbet\b/, key: 'beat' },
+      { re: /\bcbr\b/, key: 'cbr' },
+      { re: /\bcrf\b/, key: 'crf' },
+      { re: /\bcb\s*150\b|\bverza\b/, key: 'cb' },
+      { re: /\bsonic\b/, key: 'sonic' },
+      { re: /\bsupra\b|\bgtr\b/, key: 'supra' },
+      { re: /\brevo\b/, key: 'revo' },
+      { re: /\bforza\b/, key: 'forza' },
       { re: /\bem\s*1\b|\bicon\b|\bcuv\b/, key: 'em1' }
     ];
 
@@ -600,14 +645,26 @@
       }
     });
 
-    if (/\b(cash|tunai|otr)\b/.test(norm)) { intent.isCash = true; intent.hasSimIntent = true; }
-    if (/\bdp\s*(minim|minimal|terendah|paling kecil|kecil|ringan|15\s*%|15\s*persen)\b/.test(norm)) { intent.dpMin = true; intent.hasSimIntent = true; }
-    if (/\bdp\s*(berapa|brp|nya berapa)?\b/.test(norm) || /\b(berapa|brp)\s*dp\b/.test(norm) || /\buang muka\s*(berapa|brp)\b/.test(norm)) { intent.askDp = true; intent.hasSimIntent = true; }
+    if (/\b(cash|tunai|otr)\b/.test(norm)) {
+      intent.isCash = true;
+      intent.hasSimIntent = true;
+    }
+    if (/\bdp\s*(minim|minimal|terendah|paling kecil|kecil|ringan|15\s*%|15\s*persen)\b/.test(norm)) {
+      intent.dpMin = true;
+      intent.hasSimIntent = true;
+    }
+    if (/\bdp\s*(berapa|brp|nya berapa)?\b/.test(norm) || /\b(berapa|brp)\s*dp\b/.test(norm) || /\buang muka\s*(berapa|brp)\b/.test(norm)) {
+      intent.askDp = true;
+      intent.hasSimIntent = true;
+    }
 
     var mCicil = norm.match(/\b(?:cicilan|cicil|nyicil|angsuran|perbulan|per bulan|sebulan|budget)\b[^\d]{0,10}(\d+(?:\.\d+)?\s*(?:jt|juta|rb|ribu|k)?|[\d.]{5,})/);
     if (mCicil) {
       var cVal = parseMoneyAmount(mCicil[1], false);
-      if (cVal && cVal >= 250000) { intent.cicilan = cVal; intent.hasSimIntent = true; }
+      if (cVal && cVal >= 250000) {
+        intent.cicilan = cVal;
+        intent.hasSimIntent = true;
+      }
     } else if (/\b(?:cicilan|angsuran|perbulan|per bulan)\s*(?:berapa|brp)?\b/.test(norm)) {
       intent.hasSimIntent = true;
     }
@@ -615,7 +672,10 @@
     var mDp = norm.match(/\b(?:dp|uang muka)\b[^\d]{0,10}(\d+(?:\.\d+)?\s*(?:jt|juta|rb|ribu|k)?|[\d.]{5,})/);
     if (mDp) {
       var dVal = parseMoneyAmount(mDp[1], true);
-      if (dVal && dVal >= 100000) { intent.dp = dVal; intent.hasSimIntent = true; }
+      if (dVal && dVal >= 100000) {
+        intent.dp = dVal;
+        intent.hasSimIntent = true;
+      }
     } else if (!intent.cicilan) {
       var anyMoney = parseMoneyAmount(norm, hasActiveContext);
       if (anyMoney && anyMoney >= 300000) {
@@ -626,8 +686,13 @@
     }
 
     var parsedTenor = parseTenorFromText(norm);
-    if (parsedTenor !== null) { intent.tenor = parsedTenor; intent.hasSimIntent = true; }
-    if (intent.hasSimIntent && intent.motorTokens.length === 0) intent.isFollowUpFragment = true;
+    if (parsedTenor !== null) {
+      intent.tenor = parsedTenor;
+      intent.hasSimIntent = true;
+    }
+    if (intent.hasSimIntent && intent.motorTokens.length === 0) {
+      intent.isFollowUpFragment = true;
+    }
     return intent;
   }
 
@@ -649,8 +714,12 @@
 
     if (intent.motorTokens.length > 0) {
       var snapMotor = {
-        motorTokens: intent.motorTokens.slice(), variantTokens: intent.variantTokens.slice(),
-        tenor: intent.tenor, dp: intent.dp, cicilan: intent.cicilan, updatedAt: now
+        motorTokens: intent.motorTokens.slice(),
+        variantTokens: intent.variantTokens.slice(),
+        tenor: intent.tenor,
+        dp: intent.dp,
+        cicilan: intent.cicilan,
+        updatedAt: now
       };
       userContextMap[uKey] = snapMotor;
       globalContext = Object.assign({}, snapMotor);
@@ -665,7 +734,9 @@
           intent.variantTokens = sourceCtx.variantTokens.slice();
         } else if (intent.variantTokens.length > 0 && sourceCtx.variantTokens.length > 0) {
           for (var i = 0; i < sourceCtx.variantTokens.length; i++) {
-            if (intent.variantTokens.indexOf(sourceCtx.variantTokens[i]) === -1) intent.variantTokens.push(sourceCtx.variantTokens[i]);
+            if (intent.variantTokens.indexOf(sourceCtx.variantTokens[i]) === -1) {
+              intent.variantTokens.push(sourceCtx.variantTokens[i]);
+            }
           }
         }
         if (intent.tenor === null && sourceCtx.tenor !== null) intent.tenor = sourceCtx.tenor;
@@ -674,15 +745,21 @@
           else if (sourceCtx.cicilan !== null) intent.cicilan = sourceCtx.cicilan;
         }
         var updatedSnap = {
-          motorTokens: intent.motorTokens.slice(), variantTokens: intent.variantTokens.slice(),
-          tenor: intent.tenor, dp: intent.dpMin ? null : intent.dp, cicilan: intent.dpMin ? null : intent.cicilan, updatedAt: now
+          motorTokens: intent.motorTokens.slice(),
+          variantTokens: intent.variantTokens.slice(),
+          tenor: intent.tenor,
+          dp: intent.dpMin ? null : intent.dp,
+          cicilan: intent.dpMin ? null : intent.cicilan,
+          updatedAt: now
         };
         userContextMap[uKey] = updatedSnap;
         globalContext = Object.assign({}, updatedSnap);
       }
     }
 
-    if ((intent.askDp || intent.dpMin) && intent.dp === null && intent.cicilan === null) intent.dpMin = true;
+    if ((intent.askDp || intent.dpMin) && intent.dp === null && intent.cicilan === null) {
+      intent.dpMin = true;
+    }
     return intent;
   }
 
@@ -696,7 +773,9 @@
     var keys = getAllMotorKeys();
     var activeEl = document.getElementById('motorName');
     var activeName = activeEl ? activeEl.textContent.trim() : '';
-    if (!motorTokens || !motorTokens.length) return (activeName && keys.indexOf(activeName) !== -1) ? activeName : (keys[0] || activeName || null);
+    if (!motorTokens || !motorTokens.length) {
+      return (activeName && keys.indexOf(activeName) !== -1) ? activeName : (keys[0] || activeName || null);
+    }
 
     var baseToken = motorTokens[0];
     var bestKey = null;
@@ -710,8 +789,13 @@
       for (var v = 0; v < variantTokens.length; v++) {
         score += (kNorm.indexOf(variantTokens[v]) !== -1) ? 14 : -5;
       }
-      if (variantTokens.length === 0 && /\b(deluxe|street|abs|roadsync|prestige|stylish)\b/.test(kNorm)) score -= 3;
-      if (score > bestScore) { bestScore = score; bestKey = k; }
+      if (variantTokens.length === 0 && /\b(deluxe|street|abs|roadsync|prestige|stylish)\b/.test(kNorm)) {
+        score -= 3;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestKey = k;
+      }
     }
     return bestKey || activeName || keys[0] || null;
   }
@@ -738,19 +822,31 @@
 
     if (resolvedMotor) {
       activeSimGuard = {
-        motorName: resolvedMotor, tenorBulan: targetTenor, dpTarget: dpTarget,
-        cicilanTarget: cicilanTarget, isCashRequest: isCashRequest, expiresAt: Date.now() + GUARD_TTL_MS
+        motorName: resolvedMotor,
+        tenorBulan: targetTenor,
+        dpTarget: dpTarget,
+        cicilanTarget: cicilanTarget,
+        isCashRequest: isCashRequest,
+        expiresAt: Date.now() + GUARD_TTL_MS
       };
     }
 
     var applied = false;
     if (resolvedMotor && typeof window.setLiveSimulation === 'function') {
-      try { applied = !!window.setLiveSimulation(resolvedMotor, targetTenor, dpTarget, cicilanTarget, isCashRequest); } catch (err) {}
+      try {
+        applied = !!window.setLiveSimulation(resolvedMotor, targetTenor, dpTarget, cicilanTarget, isCashRequest);
+      } catch (err) {}
     }
 
     try {
       window.dispatchEvent(new CustomEvent('honda:live-chat', {
-        detail: { user: user || 'penonton', comment: text, motorName: resolvedMotor, intent: intent, autoApplied: applied }
+        detail: {
+          user: user || 'penonton',
+          comment: text,
+          motorName: resolvedMotor,
+          intent: intent,
+          autoApplied: applied
+        }
       }));
     } catch (eEv) {}
   }
@@ -770,7 +866,9 @@
       executeSimPipeline(text, user, intent);
     } else {
       clearTimeout(queuedDispatchTimer);
-      queuedDispatchTimer = setTimeout(function () { executeSimPipeline(text, user, intent); }, EXEC_COOLDOWN_MS - elapsed);
+      queuedDispatchTimer = setTimeout(function () {
+        executeSimPipeline(text, user, intent);
+      }, EXEC_COOLDOWN_MS - elapsed);
     }
   }
 
@@ -781,7 +879,9 @@
 
     if (msg.type === 'live_event' && typeof window.showHondaLiveEvent === 'function') {
       window.showHondaLiveEvent(msg);
-      try { window.dispatchEvent(new CustomEvent('honda:live-event', { detail: msg })); } catch (e) {}
+      try {
+        window.dispatchEvent(new CustomEvent('honda:live-event', { detail: msg }));
+      } catch (e) {}
       return;
     }
     if (msg.type === 'status') {
@@ -805,24 +905,35 @@
   function connectWS() {
     clearTimeout(reconnectTimer);
     renderStatusBar();
-    try { ws = new WebSocket(WS_URL); } catch (e) { scheduleReconnect(); return; }
+    try {
+      ws = new WebSocket(WS_URL);
+    } catch (e) {
+      scheduleReconnect();
+      return;
+    }
     ws.onopen = function () { renderStatusBar(); };
     ws.onmessage = function (event) { handleServerMessage(event.data); };
     ws.onerror = function () { renderStatusBar(); };
-    ws.onclose = function () { isLiveConnected = false; renderStatusBar(); scheduleReconnect(); };
+    ws.onclose = function () {
+      isLiveConnected = false;
+      renderStatusBar();
+      scheduleReconnect();
+    };
   }
 
   function watchDomForLateButtons() {
     if (typeof MutationObserver !== 'function') return;
+    var timer = null;
     var obs = new MutationObserver(function () {
-      if (domSyncScheduled) return;
-      domSyncScheduled = true;
-      requestAnimationFrame(function () {
-        domSyncScheduled = false;
+      if (isOrganizing) return;
+      clearTimeout(timer);
+      timer = setTimeout(function () {
         positionFloatingControls();
-      });
+      }, 120);
     });
-    if (document.body) obs.observe(document.body, { childList: true, subtree: true });
+    if (document.body) {
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
   }
 
   window.setHondaAutoSim = setAutoSimEnabled;
@@ -845,8 +956,11 @@
   }
 
   injectPortraitSafeLayoutStyles();
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
 
   window.addEventListener('load', function () {
     positionFloatingControls();
