@@ -1,5 +1,5 @@
 /* =========================================================
-   tiktok-listener.js (1/5) — Setup & Safe DOM Organizer
+   tiktok-listener.js (1/6) — Setup & Safe DOM Organizer
    ========================================================= */
 (function () {
   'use strict';
@@ -23,6 +23,8 @@
   var activeSimGuard = null;
   var guardInstalled = false;
   var isOrganizing = false;
+  var lastAppliedMode = '';
+  var lockRaf = null;
 
   var userContextMap = {};
   var globalContext = {
@@ -142,7 +144,7 @@
     }
   }
   /* =========================================================
-     tiktok-listener.js (2/5) — Safe Portrait CSS (Landscape Untouched)
+     tiktok-listener.js (2/6) — Safe Portrait CSS (Landscape Untouched)
      ========================================================= */
 
   function injectPortraitSafeLayoutStyles() {
@@ -295,7 +297,7 @@
     document.head.appendChild(style);
   }
   /* =========================================================
-     tiktok-listener.js (3/5) — Inside-Card Live Status & Toggle
+     tiktok-listener.js (3/6) — Status Bar & Anti-Flicker Guard
      ========================================================= */
 
   function clearSimGuard() { activeSimGuard = null; }
@@ -410,6 +412,20 @@
     }
   }
 
+  function safeSyncLayoutOnce(force) {
+    var mode = isPortraitMobile() ? 'portrait' : 'landscape';
+    if (!force && mode === lastAppliedMode) {
+      return;
+    }
+    lastAppliedMode = mode;
+
+    if (lockRaf) cancelAnimationFrame(lockRaf);
+    lockRaf = requestAnimationFrame(function () {
+      organizePortraitDOM();
+      positionFloatingControls();
+    });
+  }
+
   function ensureStatusBar() {
     var dotsPill = document.getElementById('honda-ws-dots-pill');
     if (!dotsPill) {
@@ -493,7 +509,7 @@
     window.showHondaSimChat(user, comment);
   }
   /* =========================================================
-     tiktok-listener.js (4/5) — Text Normalizer & Number Parser
+     tiktok-listener.js (4/6) — Text Normalizer & Number Parser
      ========================================================= */
 
   function normalizeText(str) {
@@ -596,7 +612,7 @@
     return null;
   }
   /* =========================================================
-     tiktok-listener.js (5/5) — Intent Engine, WebSocket & Boot
+     tiktok-listener.js (5/6) — Intent Parser & Split Context
      ========================================================= */
 
   function parseQueryIntent(norm, hasActiveContext) {
@@ -762,6 +778,9 @@
     }
     return intent;
   }
+  /* =========================================================
+     tiktok-listener.js (6/6) — Simulator Execution, WS & Boot
+     ========================================================= */
 
   function getAllMotorKeys() {
     if (window.DATA_MOTOR && typeof window.DATA_MOTOR === 'object') return Object.keys(window.DATA_MOTOR);
@@ -921,37 +940,27 @@
     };
   }
 
-  function watchDomForLateButtons() {
-    if (typeof MutationObserver !== 'function') return;
-    var timer = null;
-    var obs = new MutationObserver(function () {
-      if (isOrganizing) return;
-      clearTimeout(timer);
-      timer = setTimeout(function () {
-        positionFloatingControls();
-      }, 120);
-    });
-    if (document.body) {
-      obs.observe(document.body, { childList: true, subtree: true });
-    }
-  }
-
   window.setHondaAutoSim = setAutoSimEnabled;
   window.testHondaSimChat = function (sampleText, sampleUser) {
     dispatchCommentToSim(sampleText || 'pcx cbs dp 10jt cicilan 3tahun', sampleUser || 'tester');
   };
 
-  window.addEventListener('resize', positionFloatingControls);
+  window.addEventListener('orientationchange', function () {
+    setTimeout(function () { safeSyncLayoutOnce(true); }, 180);
+  });
+
+  window.addEventListener('resize', function () {
+    safeSyncLayoutOnce(false);
+  });
 
   function boot() {
     injectPortraitSafeLayoutStyles();
-    organizePortraitDOM();
+    safeSyncLayoutOnce(true);
     installSetLiveSimulationGuard();
     bindManualInteractionRelease();
     renderStatusBar();
-    watchDomForLateButtons();
-    setTimeout(positionFloatingControls, 250);
-    setTimeout(positionFloatingControls, 900);
+    setTimeout(function () { safeSyncLayoutOnce(true); }, 300);
+    setTimeout(function () { safeSyncLayoutOnce(true); }, 950);
     connectWS();
   }
 
@@ -963,7 +972,7 @@
   }
 
   window.addEventListener('load', function () {
-    positionFloatingControls();
-    setTimeout(positionFloatingControls, 400);
+    safeSyncLayoutOnce(true);
+    setTimeout(function () { safeSyncLayoutOnce(true); }, 450);
   });
 })();
