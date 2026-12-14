@@ -7,7 +7,7 @@
   <style>
     :root {
       --bg: #F1F5F9;
-      --surface: rgba(255, 255, 255, 0.92);
+      --surface: rgba(255, 255, 255, 0.94);
       --surface-solid: #FFFFFF;
       --text-1: #0F172A;
       --text-2: #475569;
@@ -22,7 +22,7 @@
 
     :root[data-theme="dark"] {
       --bg: #0B0B0E;
-      --surface: rgba(28, 28, 32, 0.92);
+      --surface: rgba(28, 28, 32, 0.94);
       --surface-solid: #1C1C1E;
       --text-1: #F8FAFC;
       --text-2: #CBD5E1;
@@ -114,10 +114,8 @@
       display: grid;
       place-items: center;
       cursor: pointer;
-      transition: transform 0.15s ease;
     }
 
-    .theme-toggle:active { transform: scale(0.92); }
     .theme-toggle svg { width: 16px; height: 16px; fill: currentColor; }
 
     .main {
@@ -143,7 +141,6 @@
       box-shadow: var(--shadow);
     }
 
-    /* Picker Card */
     #openPicker {
       grid-column: 1;
       grid-row: 1;
@@ -151,11 +148,7 @@
       align-items: center;
       gap: 12px;
       cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.2s ease;
     }
-
-    #openPicker:hover { border-color: var(--accent); }
-    #openPicker:active { transform: scale(0.985); }
 
     .picker-emoji {
       width: 42px;
@@ -207,7 +200,6 @@
       flex-shrink: 0;
     }
 
-    /* Sliders */
     .h-dp-card { grid-column: 1; grid-row: 2; }
     .h-cicilan-card { grid-column: 1; grid-row: 3; }
     .h-tenor-card { grid-column: 1; grid-row: 4; }
@@ -263,10 +255,7 @@
       border: 3px solid #FFF;
       box-shadow: 0 3px 10px rgba(230, 0, 18, 0.45);
       cursor: pointer;
-      transition: transform 0.12s ease;
     }
-
-    .slider::-webkit-slider-thumb:active { transform: scale(1.15); }
 
     .range-labels {
       display: flex;
@@ -277,7 +266,6 @@
       margin-top: 2px;
     }
 
-    /* Tenor Chips */
     .tenor-title {
       font-size: 11px;
       font-weight: 800;
@@ -303,7 +291,6 @@
       font-weight: 900;
       color: var(--text-1);
       cursor: pointer;
-      transition: all 0.16s ease;
     }
 
     .tenor-chip span {
@@ -323,7 +310,6 @@
 
     .tenor-chip.is-active span { color: rgba(255, 255, 255, 0.88); }
 
-    /* Result Card */
     #resultCard.result {
       grid-column: 2;
       grid-row: 1 / 5;
@@ -389,7 +375,6 @@
       margin-top: 2px;
     }
 
-    /* Motor Picker Modal */
     .picker-modal {
       position: fixed;
       inset: 0;
@@ -468,7 +453,6 @@
       align-items: center;
       gap: 10px;
       cursor: pointer;
-      transition: border-color 0.15s ease, background 0.15s ease;
     }
 
     .motor-item:hover, .motor-item.is-selected {
@@ -476,17 +460,8 @@
       background: rgba(230, 0, 18, 0.07);
     }
 
-    .motor-item strong {
-      font-size: 13px;
-      font-weight: 800;
-    }
-
-    .motor-item span {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--accent);
-      white-space: nowrap;
-    }
+    .motor-item strong { font-size: 13px; font-weight: 800; }
+    .motor-item span { font-size: 12px; font-weight: 800; color: var(--accent); white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -508,7 +483,6 @@
 
   <main class="main">
     <div class="stack">
-      <!-- 1. PILIH UNIT MOTOR -->
       <div class="card" id="openPicker">
         <div class="picker-emoji">🏍️</div>
         <div class="picker-info">
@@ -519,7 +493,6 @@
         <div class="picker-arrow">▾</div>
       </div>
 
-      <!-- 2. SLIDER UANG MUKA (DP) -->
       <div class="card h-dp-card">
         <div class="card-head">
           <div>
@@ -535,7 +508,6 @@
         </div>
       </div>
 
-      <!-- 3. SLIDER TARGET CICILAN (REVERSE) -->
       <div class="card h-cicilan-card">
         <div class="card-head">
           <div>
@@ -551,13 +523,11 @@
         </div>
       </div>
 
-      <!-- 4. PILIHAN TENOR -->
       <div class="card h-tenor-card">
         <div class="tenor-title">Pilih Jangka Waktu (Tenor)</div>
         <div class="tenor-chips" id="tenorChips"></div>
       </div>
 
-      <!-- 5. HASIL SIMULASI -->
       <div class="result" id="resultCard">
         <div class="result-label" id="resultLabel">ESTIMASI CICILAN PER BULAN</div>
         <div class="result-value" id="resultValue">Rp 0<small>/bln</small></div>
@@ -575,7 +545,6 @@
     </div>
   </main>
 
-  <!-- MODAL PILIH MOTOR -->
   <div class="picker-modal" id="pickerModal">
     <div class="picker-sheet">
       <div class="picker-sheet-head">
@@ -586,10 +555,7 @@
     </div>
   </div>
 
-  <!-- 1. DATABASE MOTOR -->
   <script src="data.js"></script>
-
-  <!-- 2. ENGINE KALKULATOR INTI -->
   <script>
     (function () {
       'use strict';
@@ -726,8 +692,6 @@
 
         state.dpIdx = Math.max(state.minAllowedIdx, Math.min(parseInt(dpSlider.value, 10) || state.minAllowedIdx, state.dpOpts.length - 1));
         dpSlider.value = String(state.dpIdx);
-
-        // Reverse slider: semakin ke kanan cicilan makin ringan (DP makin besar)
         cicilanSlider.value = String(state.dpIdx);
 
         var currentDp = state.dpOpts[state.dpIdx] || 0;
@@ -752,7 +716,6 @@
         document.getElementById('resultTenor').textContent = state.tenor + ' bln';
       }
 
-      // API Global untuk Voice Control & TikTok Live Listener
       window.setLiveSimulation = function (motorName, tenorBulan, dpTarget, cicilanTarget, isCashRequest) {
         var db = getDB();
         var targetMotor = (motorName && db[motorName]) ? motorName : state.motorName;
@@ -867,12 +830,10 @@
         root.setAttribute('data-theme', next);
       });
 
-      // Boot awal
       selectMotor(null, false);
     })();
   </script>
 
-  <!-- 3. MODUL EKSTENSI TERPADU (URUTAN WAJIB SESUAI DEPENDENSI) -->
   <script src="voice-dictionary.js"></script>
   <script src="voice-rules.js"></script>
   <script src="live-assist.js"></script>

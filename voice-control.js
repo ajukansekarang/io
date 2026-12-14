@@ -26,10 +26,9 @@
     var style = document.createElement('style');
     style.id = 'voice-control-style';
     style.textContent = [
-      '#voice-btn-float { display: flex !important; align-items: center; justify-content: center; gap: 5px; }',
       '#voice-btn-float svg { width: 14px; height: 14px; fill: currentColor; flex-shrink: 0; }',
-      '#voice-btn-float.listening { animation: pulseMic 1s infinite; background: #E60012 !important; color: #FFF !important; border-color: #E60012 !important; }',
-      '@keyframes pulseMic { 0% { box-shadow: 0 0 0 0 rgba(230,0,18,0.65); } 70% { box-shadow: 0 0 0 12px rgba(230,0,18,0); } 100% { box-shadow: 0 0 0 0 rgba(230,0,18,0); } }',
+      '#voice-btn-float.listening { animation: pulseMic 1s infinite; background: #DC2626 !important; color: #FFF !important; border-color: #DC2626 !important; }',
+      '@keyframes pulseMic { 0% { box-shadow: 0 0 0 0 rgba(220,38,38,0.65); } 70% { box-shadow: 0 0 0 12px rgba(220,38,38,0); } 100% { box-shadow: 0 0 0 0 rgba(220,38,38,0); } }',
       '#voice-toast {',
       '  position: fixed; top: 14px; left: 50%; transform-origin: 50% 0%;',
       '  transform: translate(-50%, -18px) scale(0.9);',
@@ -153,7 +152,7 @@
         }
         html += '</div>';
         showToast(html);
-      }, 680);
+      }, 450);
     }
   }
 
@@ -163,23 +162,25 @@
     injectStyles();
     var actionsRow = document.querySelector('.live-bottom-actions');
     if (!actionsRow) {
-      setTimeout(init, 250);
+      setTimeout(init, 200);
       return;
     }
-    if (document.getElementById('voice-btn-float')) return;
 
-    micBtn = document.createElement('div');
-    micBtn.id = 'voice-btn-float';
-    micBtn.className = 'live-btn';
-    micBtn.title = 'Perintah Suara';
-    micBtn.innerHTML =
-      '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">' +
-      '<path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>' +
-      '</svg><span>Suara</span>';
+    micBtn = document.getElementById('voice-btn-float');
+    if (!micBtn) {
+      micBtn = document.createElement('button');
+      micBtn.type = 'button';
+      micBtn.id = 'voice-btn-float';
+      micBtn.className = 'live-btn';
+      micBtn.title = 'Perintah Suara';
+      micBtn.innerHTML =
+        '<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">' +
+        '<path d="M12 14c1.66 0 2.99-1.34 2.99-3L15 5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/>' +
+        '</svg><span>Suara</span>';
+      actionsRow.appendChild(micBtn);
+    }
 
-    actionsRow.appendChild(micBtn);
-
-    micBtn.addEventListener('click', function () {
+    micBtn.onclick = function () {
       if (!recognition) {
         showToast('❌ Fitur suara tidak didukung di browser ini');
         return;
@@ -193,7 +194,7 @@
       } catch (e) {
         showToast('❌ Error mikrofon: ' + e.message);
       }
-    });
+    };
 
     if (recognition) {
       recognition.onstart = function () {
@@ -215,6 +216,7 @@
     }
   }
 
+  window.addEventListener('honda:actions-ready', init);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();
