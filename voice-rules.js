@@ -128,30 +128,30 @@ window.VOICE_RULES = (function () {
       .replace(/dp(\d|min|berapa|nya|awal|kecil|ringan|besar)/g, 'dp $1')
       .replace(/([a-z])(\d)/g, '$1 $2')
       .replace(/(\d)([a-z])/g, '$1 $2')
-      .replace(/(setahun)\s+setengah/g, '1.5 tahun')
-      .replace(/(\d+(?:\.\d+)?)\s*(?:thn|tahun)\s*setengah/g, function (_, y) {
+      .replace(/\b(setahun)\s+setengah\b/g, '1.5 tahun')
+      .replace(/\b(\d+(?:\.\d+)?)\s*(?:thn|tahun)\s*setengah\b/g, function (_, y) {
         return (parseFloat(y) + 0.5) + ' tahun';
       })
-      .replace(/setahun/g, '1 tahun')
-      .replace(/sebulan/g, '1 bulan')
-      .replace(/setengah\s+(?:thn|tahun)/g, '0.5 tahun')
-      .replace(/(\d+)\s*(?:jt|juta)\s*(\d{3})/g, function (_, j, r) {
+      .replace(/\bsetahun\b/g, '1 tahun')
+      .replace(/\bsebulan\b/g, '1 bulan')
+      .replace(/\bsetengah\s+(?:thn|tahun)\b/g, '0.5 tahun')
+      .replace(/\b(\d+)\s*(?:jt|juta)\s*(\d{3})\b/g, function (_, j, r) {
         return (parseInt(j, 10) + parseInt(r, 10) / 1000) + ' juta';
       })
-      .replace(/(\d+(?:\.\d+)?)\s*(jt|jeti)/g, '$1 juta')
-      .replace(/(\d+(?:\.\d+)?)\s*(rb|rebu|k)/g, '$1 ribu')
-      .replace(/satu/g, '1')
-      .replace(/dua/g, '2')
-      .replace(/tiga/g, '3')
-      .replace(/empat/g, '4')
-      .replace(/lima/g, '5')
-      .replace(/enam/g, '6')
-      .replace(/tujuh/g, '7')
-      .replace(/delapan/g, '8')
-      .replace(/sembilan/g, '9')
-      .replace(/sepuluh/g, '10')
-      .replace(/sebelas/g, '11')
-      .replace(/dua belas/g, '12')
+      .replace(/\b(\d+(?:\.\d+)?)\s*(jt|jeti)\b/g, '$1 juta')
+      .replace(/\b(\d+(?:\.\d+)?)\s*(rb|rebu|k)\b/g, '$1 ribu')
+      .replace(/\bsatu\b/g, '1')
+      .replace(/\bdua\b/g, '2')
+      .replace(/\btiga\b/g, '3')
+      .replace(/\bempat\b/g, '4')
+      .replace(/\blima\b/g, '5')
+      .replace(/\benam\b/g, '6')
+      .replace(/\btujuh\b/g, '7')
+      .replace(/\bdelapan\b/g, '8')
+      .replace(/\bsembilan\b/g, '9')
+      .replace(/\bsepuluh\b/g, '10')
+      .replace(/\bsebelas\b/g, '11')
+      .replace(/\bdua belas\b/g, '12')
       .replace(/\s+/g, ' ')
       .trim();
 
@@ -169,10 +169,10 @@ window.VOICE_RULES = (function () {
       if (keys[i].toLowerCase() === targetLow) return keys[i];
     }
 
-    var wantABS = /abs/.test(normSpeech);
-    var wantCBS = /cbs/.test(normSpeech);
-    var wantSE = /(se|burgundy)/.test(normSpeech);
-    var wantRoadSync = /roadsync/.test(normSpeech);
+    var wantABS = /\babs\b/.test(normSpeech);
+    var wantCBS = /\bcbs\b/.test(normSpeech);
+    var wantSE = /\b(se|burgundy)\b/.test(normSpeech);
+    var wantRoadSync = /\broadsync\b/.test(normSpeech);
 
     var tokens = targetLow.split(/\s+/).filter(function (w) {
       return ['new', 'all', 'honda', 'std', 'fi', 'mmc'].indexOf(w) === -1;
@@ -218,11 +218,11 @@ window.VOICE_RULES = (function () {
     var norm = normalizeText(text);
     var rawMonths = null;
 
-    var mTB = norm.match(/(\d+)\s*(?:tahun|thn)\s*(\d+)\s*(?:bulan|bln)/);
+    var mTB = norm.match(/\b(\d+)\s*(?:tahun|thn)\s*(\d+)\s*(?:bulan|bln)\b/);
     if (mTB) rawMonths = (parseInt(mTB[1], 10) * 12) + parseInt(mTB[2], 10);
 
     if (!rawMonths) {
-      var mYear = norm.match(/(\d+(?:\.\d+)?)\s*(?:tahun|thn)/);
+      var mYear = norm.match(/\b(\d+(?:\.\d+)?)\s*(?:tahun|thn)\b/);
       if (mYear) {
         var yrs = parseFloat(mYear[1]);
         if (!isNaN(yrs) && yrs > 0 && yrs <= 6) rawMonths = Math.round(yrs * 12);
@@ -230,7 +230,7 @@ window.VOICE_RULES = (function () {
     }
 
     if (!rawMonths) {
-      var mMonth = norm.match(/(\d{1,2})\s*(?:bulan|bln|x|kali)/);
+      var mMonth = norm.match(/\b(\d{1,2})\s*(?:bulan|bln|x|kali)\b/);
       if (mMonth) {
         var mVal = parseInt(mMonth[1], 10);
         if (mVal >= 6 && mVal <= 60) rawMonths = mVal;
@@ -238,7 +238,7 @@ window.VOICE_RULES = (function () {
     }
 
     if (!rawMonths) {
-      var mExp = norm.match(/(?:tenor|jangka|lama)[^\d]{0,8}(\d{1,2})/);
+      var mExp = norm.match(/\b(?:tenor|jangka|lama)\b[^\d]{0,8}(\d{1,2})\b/);
       if (mExp) {
         var eVal = parseInt(mExp[1], 10);
         if (eVal > 0 && eVal <= 60) rawMonths = eVal <= 5 ? eVal * 12 : eVal;
@@ -246,8 +246,8 @@ window.VOICE_RULES = (function () {
     }
 
     if (!rawMonths) {
-      var noMoney = norm.replace(/\d+(?:\.\d+)?\s*(?:juta|ribu|ratus)/g, '');
-      var mBare = noMoney.match(/(11|17|23|27|29|33|35|47)/);
+      var noMoney = norm.replace(/\b\d+(?:\.\d+)?\s*(?:juta|ribu|ratus)\b/g, '');
+      var mBare = noMoney.match(/\b(11|17|23|27|29|33|35|47)\b/);
       if (mBare) rawMonths = parseInt(mBare[1], 10);
     }
 
@@ -261,19 +261,19 @@ window.VOICE_RULES = (function () {
 
   function parseMoneySegment(seg, allowBareDecimalMillion) {
     if (!seg) return null;
-    var mJt = seg.match(/(\d+(?:\.\d+)?)\s*juta/);
+    var mJt = seg.match(/(\d+(?:\.\d+)?)\s*juta\b/);
     if (mJt) return Math.round(parseFloat(mJt[1]) * 1000000);
 
-    var mRb = seg.match(/(\d+(?:\.\d+)?)\s*ribu/);
+    var mRb = seg.match(/(\d+(?:\.\d+)?)\s*ribu\b/);
     if (mRb) return Math.round(parseFloat(mRb[1]) * 1000);
 
-    var mRt = seg.match(/(\d+(?:\.\d+)?)\s*ratus/);
+    var mRt = seg.match(/(\d+(?:\.\d+)?)\s*ratus\b/);
     if (mRt) return Math.round(parseFloat(mRt[1]) * 100000);
 
-    var mRaw = seg.match(/(\d{6,9})/);
+    var mRaw = seg.match(/\b(\d{6,9})\b/);
     if (mRaw) return parseInt(mRaw[1], 10);
 
-    var mThree = seg.match(/(\d{3,4})/);
+    var mThree = seg.match(/\b(\d{3,4})\b/);
     if (mThree) {
       var n = parseInt(mThree[1], 10);
       var reserved = [110, 125, 150, 160, 250];
@@ -281,7 +281,7 @@ window.VOICE_RULES = (function () {
     }
 
     if (allowBareDecimalMillion) {
-      var mDec = seg.match(/(\d{1,2}\.\d)/);
+      var mDec = seg.match(/\b(\d{1,2}\.\d)\b/);
       if (mDec) {
         var f = parseFloat(mDec[1]);
         if (f >= 1 && f <= 30) return Math.round(f * 1000000);
@@ -293,20 +293,20 @@ window.VOICE_RULES = (function () {
   function parseQuery(text, hasActiveContext) {
     var norm = normalizeText(text);
     var motorName = detectMotor(norm);
-    var isCash = /(cash|tunai|kontan|otr)/.test(norm);
-    var dpMin = /dp\s*(minim|minimal|terendah|paling kecil|kecil|ringan|15\s*%|15\s*persen)/.test(norm);
-    var askDp = /dp\s*(berapa|nya berapa)?/.test(norm) || /berapa\s*dp/.test(norm) || /uang muka\s*berapa/.test(norm);
+    var isCash = /\b(cash|tunai|kontan|otr)\b/.test(norm);
+    var dpMin = /\bdp\s*(minim|minimal|terendah|paling kecil|kecil|ringan|15\s*%|15\s*persen)\b/.test(norm);
+    var askDp = /\bdp\s*(berapa|nya berapa)?\b/.test(norm) || /\bberapa\s*dp\b/.test(norm) || /\buang muka\s*berapa\b/.test(norm);
 
     var dp = null;
     var cicilan = null;
 
-    var mCicil = norm.match(/(?:cicilan|cicil|nyicil|angsuran|per\s*bulan|sebulan|budget|maksimal)[^\d]{0,12}(\d+(?:\.\d+)?\s*(?:juta|ribu|ratus)?|\d{6,9})/);
+    var mCicil = norm.match(/\b(?:cicilan|cicil|nyicil|angsuran|per\s*bulan|sebulan|budget|maksimal)\b[^\d]{0,12}(\d+(?:\.\d+)?\s*(?:juta|ribu|ratus)?|\d{6,9})/);
     if (mCicil) {
       var cVal = parseMoneySegment(mCicil[1], false);
       if (cVal && cVal >= 250000) cicilan = cVal;
     }
 
-    var mDp = norm.match(/(?:dp|uang muka)[^\d]{0,12}(\d+(?:\.\d+)?\s*(?:juta|ribu|ratus)?|\d{6,9})/);
+    var mDp = norm.match(/\b(?:dp|uang muka)\b[^\d]{0,12}(\d+(?:\.\d+)?\s*(?:juta|ribu|ratus)?|\d{6,9})/);
     if (mDp) {
       var dVal = parseMoneySegment(mDp[1], true);
       if (dVal && dVal >= 100000) dp = dVal;
@@ -315,7 +315,7 @@ window.VOICE_RULES = (function () {
     if (dp === null && cicilan === null) {
       var anyVal = parseMoneySegment(norm, !!hasActiveContext);
       if (anyVal && anyVal >= 300000) {
-        if (anyVal < 1450000 && !/dp/.test(norm)) cicilan = anyVal;
+        if (anyVal < 1450000 && !/\bdp\b/.test(norm)) cicilan = anyVal;
         else dp = anyVal;
       }
     }
@@ -329,7 +329,7 @@ window.VOICE_RULES = (function () {
       dp !== null ||
       cicilan !== null ||
       tenor !== null ||
-      /(cicilan|angsuran|kredit|simulasi)/.test(norm)
+      /\b(cicilan|angsuran|kredit|simulasi)\b/.test(norm)
     );
 
     return {
