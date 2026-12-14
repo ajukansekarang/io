@@ -1,5 +1,5 @@
 /* =========================================================
-   tiktok-listener.js — Smart Unglue & Split-Chat Sync
+   tiktok-listener.js — 15% Min Floor Guard & Smart Parser
    ========================================================= */
 (function () {
   'use strict';
@@ -7,8 +7,9 @@
   var WS_URL = 'ws://127.0.0.1:8080';
   var RECONNECT_MS = 4000;
   var SIM_POPUP_DEDUP_MS = 2000;
-  var CONTEXT_TTL_MS = 45000; // Memori chat terpisah bertahan 45 detik
+  var CONTEXT_TTL_MS = 45000;
   var EXEC_COOLDOWN_MS = 700;
+  var GUARD_TTL_MS = 950;
 
   var ws = null;
   var reconnectTimer = null;
@@ -18,6 +19,10 @@
   var lastSimPopupAt = 0;
   var lastExecAt = 0;
   var queuedDispatchTimer = null;
+
+  // Penjaga agar modul lain tidak menimpa DP/Cicilan kembali ke 15% saat auto-chat berjalan
+  var activeSimGuard = null;
+  var guardInstalled = false;
 
   var userContextMap = {};
   var globalContext = {
@@ -29,6 +34,47 @@
     updatedAt: 0
   };
 
+  function clearSimGuard() {
+    activeSimGuard = null;
+  }
+
+  function installSetLiveSimulationGuard() {
+    if (guardInstalled) return;
+    if (typeof window.setLiveSimulation !== 'function') return;
+
+    var origSetLiveSim = window.setLiveSimulation;
+    window.setLiveSimulation = function (motorName, tenorBulan, dpTarget, cicilanTarget, isCashRequest) {
+      var now = Date.now();
+      if (activeSimGuard && now <= activeSimGuard.expiresAt) {
+        // Jika skrip lain memanggil ulang setLiveSimulation tanpa membawa DP/cicilan, pertahankan parameter dari chat
+        if (
+          dpTarget == null &&
+          cicilanTarget == null &&
+          !isCashRequest &&
+          (!motorName || motorName === activeSimGuard.motorName)
+        ) {
+          motorName = activeSimGuard.motorName;
+          tenorBulan = activeSimGuard.tenorBulan;
+          dpTarget = activeSimGuard.dpTarget;
+          cicilanTarget = activeSimGuard.cicilanTarget;
+          isCashRequest = activeSimGuard.isCashRequest;
+        }
+      }
+      return origSetLiveSim.call(this, motorName, tenorBulan, dpTarget, cicilanTarget, isCashRequest);
+    };
+    guardInstalled = true;
+  }
+
+  function bindManualInteractionRelease() {
+    ['pointerdown', 'touchstart'].forEach(function (evName) {
+      document.addEventListener(evName, function (e) {
+        if (e.target && e.target.closest('#dpSlider, #cicilanSlider, #tenorChips, #motorList, #openPicker')) {
+          clearSimGuard();
+        }
+      }, { passive: true });
+    });
+  }
+
   function emitAutoSimState() {
     try {
       window.dispatchEvent(new CustomEvent('honda:auto-sim-toggle', {
@@ -39,7 +85,10 @@
 
   function setAutoSimEnabled(val) {
     autoSimEnabled = !!val;
-    if (!autoSimEnabled) clearTimeout(queuedDispatchTimer);
+    if (!autoSimEnabled) {
+      clearTimeout(queuedDispatchTimer);
+      clearSimGuard();
+    }
     renderStatusBar();
     emitAutoSimState();
   }
@@ -175,19 +224,12 @@
     window.showHondaSimChat(user, comment);
   }
 
-  /* =========================================================
-     NORMALIZER & PEMECAH KATA MENEMPEL (DE-GLUE ENGINE)
-     Contoh: "beatdeluxedp3,5jttenor35" -> "beat deluxe dp 3.5 jt tenor 35"
-     ========================================================= */
   function normalizeText(str) {
     var s = String(str || '').toLowerCase();
 
-    // Ubah koma desimal di antara angka jadi titik (3,5 -> 3.5)
     s = s.replace(/(\d),(\d)/g, '$1.$2');
-    // Bersihkan simbol aneh selain huruf, angka, titik, spasi, dan %
     s = s.replace(/[^a-z0-9.\s%]/g, ' ');
 
-    // Koreksi typo & ejaan fonetik umum sebelum pemecahan kata
     s = s
       .replace(/adeve|adp/g, 'adv')
       .replace(/staylo|stilo|stailo/g, 'stylo')
@@ -206,24 +248,23 @@
       .replace(/sbrh|sabaraha/g, 'berapa')
       .replace(/stgh/g, 'setengah');
 
-    // Sisipkan spasi di sekitar kata kunci domain walau menempel tanpa spasi
     s = s.replace(
       /(beat|vario|scoopy|genio|stylo|pcx|adv|cbr|crf|sonic|supra|revo|forza|verza|deluxe|street|prestige|stylish|fashion|energetic|roadsync|cbs|abs|iss|uangmuka|cicilan|cicil|nyicil|angsuran|perbulan|sebulan|budget|tenor|jangka|minimal|minim|terendah|berapa|cash|tunai|otr|juta|ribu|tahun|bulan|persen)/g,
       ' $1 '
     );
 
-    // Pisahkan "dp" jika menempel di awal kata atau sebelum angka/kata tanya
     s = s
       .replace(/(^|[^a-z])dp/g, '$1 dp ')
       .replace(/dp(\d|min|brp|berapa|nya|awal|kecil|ringan|besar)/g, 'dp $1');
 
-    // Pisahkan batas huruf-angka dan angka-huruf (vario160 -> vario 160, 3jt -> 3 jt, 35bln -> 35 bln)
     s = s
       .replace(/([a-z])(\d)/g, '$1 $2')
       .replace(/(\d)([a-z])/g, '$1 $2');
 
-    // Konversi frasa bilangan Indonesia/Sunda & "setengah"
     s = s
+      .replace(/(\d+)\s*(?:jt|juta)\s*(\d{3})\b/g, function (_, j, r) {
+        return (parseInt(j, 10) + parseInt(r, 10) / 1000) + ' jt';
+      })
       .replace(/(\d+)\s*(jt|juta)\s*setengah\b/g, '$1.5 $2')
       .replace(/(\d+)\s*(thn|tahun)\s*setengah\b/g, '$1.5 tahun')
       .replace(/\b(setahun|sataun)\s+setengah\b/g, '1.5 tahun')
@@ -243,7 +284,6 @@
 
     return s;
   }
-
   function parseMoneyAmount(segment, allowBareDecimalDp) {
     if (!segment) return null;
 
@@ -265,7 +305,6 @@
       if (!isNaN(vRaw) && vRaw > 0) return vRaw;
     }
 
-    // Angka ribuan tanpa satuan (misal "dp 3000" -> 3.000.000, "cicil 850" -> 850.000)
     var mPlain = segment.match(/\b(\d{3,4})\b/);
     if (mPlain) {
       var n = parseInt(mPlain[1], 10);
@@ -275,7 +314,6 @@
       }
     }
 
-    // Angka desimal jutaan tanpa satuan pada chat lanjutan (misal "kalau 3.5" -> 3.500.000)
     if (allowBareDecimalDp) {
       var mDec = segment.match(/\b(\d{1,2}\.\d)\b/);
       if (mDec) {
@@ -311,6 +349,7 @@
 
     return null;
   }
+
   function parseQueryIntent(norm, hasActiveContext) {
     var intent = {
       motorTokens: [],
@@ -427,9 +466,6 @@
     return intent;
   }
 
-  /* =========================================================
-     MEMORI KONTEKS CHAT TERPISAH (PER AKUN & GLOBAL)
-     ========================================================= */
   function hasAnyFreshContext(user) {
     var now = Date.now();
     var uKey = String(user || 'penonton').trim().toLowerCase();
@@ -446,7 +482,6 @@
     var hasFreshUserCtx = uCtx && (now - uCtx.updatedAt) <= CONTEXT_TTL_MS;
     var hasFreshGlobalCtx = (now - globalContext.updatedAt) <= CONTEXT_TTL_MS;
 
-    // 1. Jika penonton menyebut motor baru, simpan sebagai state motor baru user tersebut
     if (intent.motorTokens.length > 0) {
       var snapMotor = {
         motorTokens: intent.motorTokens.slice(),
@@ -461,7 +496,6 @@
       return intent;
     }
 
-    // 2. Jika chat lanjutan (hanya menyebut varian / DP / cicilan / tenor tanpa menyebut nama motor)
     if (intent.isFollowUpFragment) {
       var sourceCtx = (hasFreshUserCtx && uCtx.motorTokens.length > 0)
         ? uCtx
@@ -470,7 +504,6 @@
       if (sourceCtx) {
         intent.motorTokens = sourceCtx.motorTokens.slice();
 
-        // Gabungkan varian lama jika chat lanjutan tidak mengganti varian (misal "beat" lalu "deluxe")
         if (intent.variantTokens.length === 0 && sourceCtx.variantTokens.length > 0) {
           intent.variantTokens = sourceCtx.variantTokens.slice();
         } else if (intent.variantTokens.length > 0 && sourceCtx.variantTokens.length > 0) {
@@ -482,18 +515,15 @@
           }
         }
 
-        // Pertahankan tenor sebelumnya jika chat lanjutan cuma ubah DP/cicilan
         if (intent.tenor === null && sourceCtx.tenor !== null) {
           intent.tenor = sourceCtx.tenor;
         }
 
-        // Pertahankan DP / cicilan sebelumnya jika chat lanjutan cuma ubah tenor atau varian
         if (intent.dp === null && intent.cicilan === null && !intent.dpMin && !intent.askDp) {
           if (sourceCtx.dp !== null) intent.dp = sourceCtx.dp;
           else if (sourceCtx.cicilan !== null) intent.cicilan = sourceCtx.cicilan;
         }
 
-        // Perbarui memori user & global agar chat ke-3 dan ke-4 tetap nyambung
         var updatedSnap = {
           motorTokens: intent.motorTokens.slice(),
           variantTokens: intent.variantTokens.slice(),
@@ -580,13 +610,26 @@
 
   function executeSimPipeline(text, user, intent) {
     if (!autoSimEnabled) return;
+    installSetLiveSimulationGuard();
     lastExecAt = Date.now();
 
     var resolvedMotor = resolveMotorKeyFromData(intent.motorTokens, intent.variantTokens);
     var targetTenor = intent.tenor !== null ? intent.tenor : getActiveTenorFromDom();
+    // Jika dpTarget < 15% OTR atau null, setLiveSimulation di index.html otomatis menahan di minimal 15% OTR
     var dpTarget = intent.dp !== null ? intent.dp : null;
     var cicilanTarget = (intent.cicilan !== null && dpTarget === null) ? intent.cicilan : null;
     var isCashRequest = !!intent.isCash;
+
+    if (resolvedMotor) {
+      activeSimGuard = {
+        motorName: resolvedMotor,
+        tenorBulan: targetTenor,
+        dpTarget: dpTarget,
+        cicilanTarget: cicilanTarget,
+        isCashRequest: isCashRequest,
+        expiresAt: Date.now() + GUARD_TTL_MS
+      };
+    }
 
     var applied = false;
     if (resolvedMotor && typeof window.setLiveSimulation === 'function') {
@@ -698,20 +741,22 @@
 
   window.setHondaAutoSim = setAutoSimEnabled;
   window.testHondaSimChat = function (sampleText, sampleUser) {
-    dispatchCommentToSim(sampleText || 'beatdeluxedp3,5jttenor35', sampleUser || 'tester');
+    dispatchCommentToSim(sampleText || 'pcx cbs dp 10jt cicilan 3tahun', sampleUser || 'tester');
   };
 
   window.addEventListener('resize', positionFloatingControls);
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', function () {
-      renderStatusBar();
-      setTimeout(positionFloatingControls, 300);
-      connectWS();
-    });
-  } else {
+  function boot() {
+    installSetLiveSimulationGuard();
+    bindManualInteractionRelease();
     renderStatusBar();
     setTimeout(positionFloatingControls, 300);
     connectWS();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
   }
 })();
