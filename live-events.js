@@ -1,11 +1,11 @@
 /* =========================================================
-   live-events.js — Picker-Matched Chat Card & Top Junction Pill
+   live-events.js — Top-Edge Slide Event Pill & Picker-Matched Chat
    ========================================================= */
 (function () {
   'use strict';
 
   var CHAT_DURATION_MS = 2600;  // Durasi kartu komentar di area Tipe Motor (2.6 detik)
-  var EVENT_DURATION_MS = 1850; // Durasi notif join/follow/like/share di atas (1.85 detik)
+  var EVENT_DURATION_MS = 1850; // Durasi notif join/follow/like/share dari atas (1.85 detik)
 
   var chatHideTimer = null;
   var eventHideTimer = null;
@@ -109,33 +109,34 @@
       '  overflow: hidden;',
       '}',
 
-      /* --- 2. NOTIF JOIN / FOLLOW / LIKE / SHARE (POSISI LINGKARAN ORANYE ATAS) --- */
+      /* --- 2. NOTIF JOIN / FOLLOW / LIKE / SHARE (MUNCUR DARI ATAS LAYAR) --- */
       '#honda-ios-event-pill {',
       '  position: fixed;',
+      '  top: calc(4px + env(safe-area-inset-top));',
       '  margin: 0;',
       '  max-width: min(76vw, 290px);',
       '  z-index: 2147483647;',
       '  display: inline-flex;',
       '  align-items: center;',
       '  gap: 8px;',
-      '  padding: 7px 14px 7px 8px;',
+      '  padding: 6px 14px 6px 8px;',
       '  border-radius: 999px;',
-      '  background: rgba(255, 255, 255, 0.90);',
+      '  background: rgba(255, 255, 255, 0.92);',
       '  backdrop-filter: blur(22px) saturate(185%);',
       '  -webkit-backdrop-filter: blur(22px) saturate(185%);',
-      '  border: 0.5px solid rgba(0, 0, 0, 0.09);',
-      '  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.07);',
+      '  border: 0.5px solid rgba(0, 0, 0, 0.10);',
+      '  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08);',
       '  color: #111827;',
       '  pointer-events: none;',
       '  box-sizing: border-box;',
       '  opacity: 0;',
-      '  transform: translate3d(-50%, -8px, 0) scale(0.92);',
-      '  transition: opacity 0.22s ease, transform 0.30s cubic-bezier(0.22, 1, 0.36, 1);',
+      '  transform: translate3d(-50%, -140%, 0) scale(0.95);',
+      '  transition: opacity 0.20s ease, transform 0.30s cubic-bezier(0.22, 1, 0.36, 1);',
       '}',
       ':root[data-theme="dark"] #honda-ios-event-pill {',
       '  background: rgba(28, 28, 30, 0.92);',
       '  border: 0.5px solid rgba(255, 255, 255, 0.15);',
-      '  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.52);',
+      '  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);',
       '  color: #F9FAFB;',
       '}',
       '#honda-ios-event-pill.is-visible {',
@@ -201,34 +202,27 @@
     card.style.height = '72px';
   }
 
-  function positionEventPillTopJunction(pill) {
+  /* Tempel di tepi atas layar sejajar area pertemuan atas (lingkaran oranye) */
+  function positionEventPillTopEdge(pill) {
     var picker = document.getElementById('openPicker');
     var resCard = document.getElementById('resultCard');
     var vw = window.innerWidth;
     var vh = window.innerHeight;
     var isLandscape = vw > vh && vh <= 600;
 
+    pill.style.top = 'calc(4px + env(safe-area-inset-top))';
+
     if (isLandscape && picker && resCard) {
       var pRect = picker.getBoundingClientRect();
       var rRect = resCard.getBoundingClientRect();
       if (pRect.width > 60 && rRect.width > 60) {
         var junctionX = Math.round(((pRect.right + rRect.left) / 2) - 18);
-        var junctionY = Math.max(10, Math.round(pRect.top + 10));
         pill.style.left = junctionX + 'px';
-        pill.style.top = junctionY + 'px';
         return;
       }
     }
 
-    var topY = 24;
-    if (picker) {
-      var rect = picker.getBoundingClientRect();
-      if (rect.top >= 0) {
-        topY = Math.max(10, Math.round(rect.top + 8));
-      }
-    }
     pill.style.left = Math.round(vw / 2) + 'px';
-    pill.style.top = topY + 'px';
   }
   function getOrCreateChatToast() {
     injectIosOverlayStyles();
@@ -350,7 +344,7 @@
     iconEl.style.background = meta.bg;
     textEl.innerHTML = meta.html;
 
-    positionEventPillTopJunction(pill);
+    positionEventPillTopEdge(pill);
 
     clearTimeout(eventHideTimer);
     pill.classList.remove('is-visible');
@@ -375,7 +369,7 @@
     }
     var pill = document.getElementById('honda-ios-event-pill');
     if (pill && pill.classList.contains('is-visible')) {
-      positionEventPillTopJunction(pill);
+      positionEventPillTopEdge(pill);
     }
   });
 
