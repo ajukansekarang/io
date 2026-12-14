@@ -1,137 +1,178 @@
 /* =========================================================
-   promo-control.js — Kontrol Tombol & Panel Promo (Baca PROMO_RULES)
+   promo-control.js — Mesin Eksekusi Promo (Clean Reset)
    ========================================================= */
 (function () {
-  "use strict";
+  'use strict';
 
-  var promoBtn = null;
-  var promoPanel = null;
+  var isPromoActive = false;
 
-  function formatRp(num) {
-    var n = Math.round(Number(num) || 0);
-    return "Rp " + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  function formatRp(n) {
+    return 'Rp ' + Math.round(n || 0).toLocaleString('id-ID');
   }
 
-  function getActivePromoData() {
-    var rules = window.PROMO_RULES;
-    var state = (typeof window.getSimulationState === "function") ? window.getSimulationState() : null;
-    if (!rules || !state || !state.motor) return null;
-
-    var motorPromo = rules[state.motor];
-    if (!motorPromo) return null;
-
-    var minDp = Number(motorPromo.triggerDpMin) || 3000000;
-    if (Number(state.dp || 0) < minDp) return null;
-
-    var tenorKey = String(state.tenor || "35");
-    var tenorDetail = (motorPromo.promos && motorPromo.promos[tenorKey]) ? motorPromo.promos[tenorKey] : null;
-
-    return {
-      state: state,
-      motorPromo: motorPromo,
-      tenorDetail: tenorDetail
-    };
-  }
-
-  function ensureUI() {
-    var dock = document.getElementById("liveBottomActions");
-    if (dock && !document.getElementById("promo-btn-float")) {
-      promoBtn = document.createElement("button");
-      promoBtn.type = "button";
-      promoBtn.id = "promo-btn-float";
-      promoBtn.className = "pill-btn";
-      promoBtn.style.display = "none";
-      promoBtn.style.background = "linear-gradient(135deg, rgba(230,0,18,0.48), rgba(255,193,7,0.28))";
-      promoBtn.style.borderColor = "rgba(255, 210, 77, 0.6)";
-      promoBtn.textContent = "🎁 Cek Promo";
-      promoBtn.addEventListener("click", togglePromoPanel);
-      dock.appendChild(promoBtn);
-    }
-
-    if (!document.getElementById("promo-info-panel")) {
-      promoPanel = document.createElement("div");
-      promoPanel.id = "promo-info-panel";
-      promoPanel.style.cssText = [
-        "display:none",
-        "position:fixed",
-        "left:50%",
-        "bottom:72px",
-        "transform:translateX(-50%)",
-        "width:min(92vw, 410px)",
-        "z-index:2147483640",
-        "background:rgba(20, 24, 32, 0.96)",
-        "backdrop-filter:blur(20px)",
-        "-webkit-backdrop-filter:blur(20px)",
-        "border:1px solid rgba(255,210,77,0.35)",
-        "border-radius:18px",
-        "padding:14px 16px",
-        "color:#fff",
-        "box-shadow:0 16px 38px rgba(0,0,0,0.6)"
-      ].join(";");
-      document.body.appendChild(promoPanel);
-    }
-  }
-
-  function renderPanelContent(info) {
-    if (!promoPanel || !info) return;
-    var td = info.tenorDetail || {};
-    var subDp = Number(td.subsidiDp) || 0;
-    var discCicil = Number(td.diskonCicilan) || 0;
-    var cashDisc = Number(info.motorPromo.cashDiscount) || 0;
-    var bayarDp = Math.max(0, Number(info.state.dp || 0) - subDp);
-    var cicilanPromo = Math.max(0, Number(info.state.installment || 0) - discCicil);
-
-    promoPanel.innerHTML =
-      '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">' +
-        '<strong style="font-size:13.5px;color:#ffd166;">🎁 PROMO AKTIF • ' + info.state.motor + '</strong>' +
-        '<button type="button" id="promo-close-btn" style="background:none;border:none;color:#fff;font-size:15px;cursor:pointer;">✕</button>' +
-      '</div>' +
-      '<div style="font-size:12px;line-height:1.5;color:rgba(255,255,255,0.9);">' +
-        '• Tenor <strong>' + info.state.tenor + ' Bulan</strong><br>' +
-        '• Subsidi DP: <strong>' + formatRp(subDp) + '</strong> (Cukup Bayar DP: <strong>' + formatRp(bayarDp) + '</strong>)<br>' +
-        (discCicil > 0 ? '• Potongan Cicilan: <strong>' + formatRp(discCicil) + '/bln</strong> → Jadi <strong>' + formatRp(cicilanPromo) + '/bln</strong><br>' : '') +
-        '• Diskon Pembelian Cash: <strong>' + formatRp(cashDisc) + '</strong>' +
-      '</div>';
-
-    var closeBtn = document.getElementById("promo-close-btn");
-    if (closeBtn) {
-      closeBtn.onclick = function () { promoPanel.style.display = "none"; };
-    }
-  }
-
-  function togglePromoPanel() {
-    if (!promoPanel) return;
-    var info = getActivePromoData();
-    if (!info) {
-      promoPanel.style.display = "none";
-      return;
-    }
-    renderPanelContent(info);
-    promoPanel.style.display = (promoPanel.style.display === "block") ? "none" : "block";
+  function injectStyles() {
+    if (document.getElementById('promo-control-style')) return;
+    var style = document.createElement('style');
+    style.id = 'promo-control-style';
+    style.textContent = [
+      '#promo-btn-float { display: none; }',
+      '#promo-btn-float.active { background: #E60012 !important; color: #FFF !important; }',
+      '[data-theme="dark"] #promo-btn-float.active { background: #FF1F32 !important; }'
+    ].join('\n');
+    document.head.appendChild(style);
   }
 
   function checkPromoEligibility() {
-    ensureUI();
-    if (!promoBtn) return;
+    var motorEl = document.getElementById('motorName');
+    var btn = document.getElementById('promo-btn-float');
+    if (!motorEl || !btn || !window.PROMO_RULES || !window.DATA_MOTOR) return;
 
-    var info = getActivePromoData();
-    if (info) {
-      promoBtn.style.display = "inline-flex";
-      if (promoPanel && promoPanel.style.display === "block") {
-        renderPanelContent(info);
-      }
-    } else {
-      promoBtn.style.display = "none";
-      if (promoPanel) promoPanel.style.display = "none";
+    var motorName = motorEl.textContent.trim();
+    var rule = window.PROMO_RULES[motorName];
+    if (!rule || !window.DATA_MOTOR[motorName]) {
+      if (!isPromoActive) btn.style.display = 'none';
+      return;
+    }
+
+    var slider = document.getElementById('dpSlider');
+    if (!slider) return;
+
+    var opts = Object.keys(window.DATA_MOTOR[motorName].tabel)
+      .map(Number)
+      .sort(function (a, b) { return a - b; });
+    var trueDp = opts[parseInt(slider.value, 10)] || 0;
+
+    if (trueDp >= rule.triggerDpMin && !isPromoActive) {
+      btn.style.display = 'flex';
+      btn.innerHTML = '🔥 Cek Promo';
+    } else if (!isPromoActive) {
+      btn.style.display = 'none';
     }
   }
 
-  window.checkPromoEligibility = checkPromoEligibility;
-  window.addEventListener("honda:simulation-updated", checkPromoEligibility);
+  function resetPromoUI() {
+    isPromoActive = false;
+    window.__isPromoActive = false;
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", checkPromoEligibility);
-  } else {
-    checkPromoEligibility();
+    var btn = document.getElementById('promo-btn-float');
+    if (btn) {
+      btn.classList.remove('active');
+      btn.innerHTML = '🔥 Cek Promo';
+    }
+
+    var badge = document.getElementById('promo-badge');
+    if (badge) badge.remove();
+
+    var slider = document.getElementById('dpSlider');
+    if (slider) slider.dispatchEvent(new Event('input'));
   }
+
+  window.forceResetPromo = function () {
+    if (isPromoActive) resetPromoUI();
+    setTimeout(checkPromoEligibility, 150);
+  };
+
+  function togglePromo() {
+    var motorEl = document.getElementById('motorName');
+    var tenorEl = document.querySelector('.tenor-chip.is-active');
+    var btn = document.getElementById('promo-btn-float');
+
+    if (!motorEl || !tenorEl || !window.PROMO_RULES || !window.DATA_MOTOR) return;
+    var motorName = motorEl.textContent.trim();
+    var rule = window.PROMO_RULES[motorName];
+    if (!rule) return;
+
+    var tenor = parseInt(tenorEl.dataset.tenor, 10);
+    var slider = document.getElementById('dpSlider');
+    var opts = Object.keys(window.DATA_MOTOR[motorName].tabel)
+      .map(Number)
+      .sort(function (a, b) { return a - b; });
+    var trueDp = opts[parseInt(slider.value, 10)];
+
+    if (!isPromoActive) {
+      var promo = rule.promos && rule.promos[tenor];
+      if (!promo) {
+        alert('Tidak ada promo untuk tenor ' + tenor + ' bulan pada motor ini.');
+        return;
+      }
+
+      isPromoActive = true;
+      window.__isPromoActive = true;
+      if (btn) {
+        btn.classList.add('active');
+        btn.innerHTML = '🔥 Promo Aktif';
+      }
+
+      var newDp = Math.max(0, trueDp - promo.subsidiDp);
+      var trueCicilan = window.DATA_MOTOR[motorName].tabel[trueDp][tenor];
+      var newCicilan = Math.max(0, trueCicilan - (promo.diskonCicilan || 0));
+
+      var dpValueEl = document.getElementById('dpValue');
+      var dpResultEl = document.getElementById('resultDp');
+      var resultValue = document.getElementById('resultValue');
+      var cicilanSmall = document.getElementById('cicilanValueSmall');
+      var motorPrice = document.getElementById('motorPrice');
+
+      if (dpValueEl) {
+        dpValueEl.innerHTML =
+          '<span style="text-decoration:line-through;color:var(--text-3);font-size:13px;font-weight:600;margin-right:4px;">' +
+          formatRp(trueDp) +
+          '</span><span style="color:#E60012;font-weight:900;">' +
+          formatRp(newDp) +
+          '</span>';
+      }
+      if (dpResultEl) {
+        dpResultEl.innerHTML =
+          '<span style="text-decoration:line-through;opacity:0.75;font-size:10px;display:block;">' +
+          formatRp(trueDp) +
+          '</span>' +
+          formatRp(newDp);
+      }
+      if (resultValue) resultValue.innerHTML = formatRp(newCicilan) + '<small>/bln</small>';
+      if (cicilanSmall) cicilanSmall.textContent = formatRp(newCicilan);
+
+      if (rule.cashDiscount && motorPrice) {
+        var originalOtr = window.DATA_MOTOR[motorName].harga;
+        motorPrice.textContent = 'OTR ' + formatRp(originalOtr - rule.cashDiscount);
+      }
+    } else {
+      resetPromoUI();
+      setTimeout(checkPromoEligibility, 100);
+    }
+  }
+
+  function init() {
+    injectStyles();
+    var actionsRow = document.querySelector('.live-bottom-actions');
+    if (!actionsRow) {
+      setTimeout(init, 300);
+      return;
+    }
+    if (document.getElementById('promo-btn-float')) return;
+
+    var btn = document.createElement('div');
+    btn.id = 'promo-btn-float';
+    btn.className = 'live-btn';
+    btn.onclick = togglePromo;
+    actionsRow.insertBefore(btn, actionsRow.firstChild);
+
+    document.addEventListener('input', function (e) {
+      if (e.target && e.target.id === 'dpSlider') {
+        if (isPromoActive) resetPromoUI();
+        setTimeout(checkPromoEligibility, 120);
+      }
+    });
+
+    document.addEventListener('click', function (e) {
+      if (e.target && e.target.closest && (e.target.closest('.tenor-chip') || e.target.closest('.motor-item'))) {
+        if (isPromoActive) resetPromoUI();
+        setTimeout(checkPromoEligibility, 250);
+      }
+    });
+
+    setTimeout(checkPromoEligibility, 800);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
 })();
