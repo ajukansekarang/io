@@ -1,998 +1,1527 @@
-/* ==========================================================================
-   parallax-overlay.js — Honda Bandung Live Parallax Frosted Glass UI (1/8)
-   ========================================================================== */
+/**
+ * parallax-overlay.js (Synced Edition)
+ * Frosted Glass Mobile Landscape Overlay untuk Simulasi Kredit Motor Honda Bandung
+ * Terintegrasi 2 arah dengan: data.js (DATA_MOTOR), index.html (setLiveSimulation),
+ * tiktok-listener, voice-control, promo-rules, promo-control, virtual-host, & live-events.
+ */
 (function () {
   'use strict';
 
-  var MOTOR_CATALOG = [
-    { id: 'beat-cbs', keywords: ['beat cbs', 'beat'], title: 'New BeAT CBS', shortName: 'BeAT CBS', bgWord: 'BeAT CBS', imgFile: 'assets/beat-cbs.png', defaultOtr: 19675000, primaryColor: '#E60012', accentColor: '#1E293B' },
-    { id: 'beat-deluxe', keywords: ['beat deluxe', 'deluxe', 'street'], title: 'New BeAT Deluxe', shortName: 'BeAT Deluxe', bgWord: 'DELUXE', imgFile: 'assets/beat-deluxe.png', defaultOtr: 20550000, primaryColor: '#1F2937', accentColor: '#E60012' },
-    { id: 'scoopy', keywords: ['scoopy', 'prestige', 'stylish', 'fashion', 'energetic'], title: 'New Scoopy Prestige', shortName: 'Scoopy', bgWord: 'SCOOPY', imgFile: 'assets/scoopy.png', defaultOtr: 23450000, primaryColor: '#F5EFE6', accentColor: '#8B5E3C' },
-    { id: 'vario-125', keywords: ['vario 125'], title: 'New Vario 125 CBS-ISS', shortName: 'Vario 125', bgWord: 'VARIO 125', imgFile: 'assets/vario-125.png', defaultOtr: 24650000, primaryColor: '#1E293B', accentColor: '#E60012' },
-    { id: 'vario-160', keywords: ['vario 160', 'vario'], title: 'New Vario 160 ABS', shortName: 'Vario 160', bgWord: 'VARIO 160', imgFile: 'assets/vario-160.png', defaultOtr: 28500000, primaryColor: '#18181B', accentColor: '#DC2626' },
-    { id: 'stylo-160', keywords: ['stylo 160', 'stylo'], title: 'New Stylo 160 ABS', shortName: 'Stylo 160', bgWord: 'STYLO 160', imgFile: 'assets/stylo-160.png', defaultOtr: 29250000, primaryColor: '#991B1B', accentColor: '#D4AF37' },
-    { id: 'pcx-160', keywords: ['pcx 160', 'pcx', 'roadsync'], title: 'New PCX 160 ABS', shortName: 'PCX 160', bgWord: 'PCX 160', imgFile: 'assets/pcx-160.png', defaultOtr: 34200000, primaryColor: '#0F172A', accentColor: '#38BDF8' },
-    { id: 'adv-160', keywords: ['adv 160', 'adv'], title: 'New ADV 160 ABS', shortName: 'ADV 160', bgWord: 'ADV 160', imgFile: 'assets/adv-160.png', defaultOtr: 37400000, primaryColor: '#7C2D12', accentColor: '#EA580C' },
-    { id: 'genio', keywords: ['genio'], title: 'New Genio CBS-ISS', shortName: 'Genio', bgWord: 'GENIO', imgFile: 'assets/genio.png', defaultOtr: 20250000, primaryColor: '#0284C7', accentColor: '#0F172A' }
-  ];
+  if (window.__PLX_OVERLAY_INITIALIZED__) return;
+  window.__PLX_OVERLAY_INITIALIZED__ = true;
 
-  var TENOR_LIST = [11, 17, 23, 29, 35];
-  var TENOR_FACTORS = { 11: 0.1082, 17: 0.0756, 23: 0.0598, 29: 0.0512, 35: 0.0487 };
-
-  var state = {
-    motorIndex: 0,
-    otr: 19675000,
-    dp: 3000000,
-    tenor: 35,
-    cicilan: 812000,
-    autoSim: true,
-    wsStatus: 'yellow',
-    chatUser: '@andi_bdg',
-    chatText: 'beat cbs dp 3jt tenor 35',
-    hostText: 'BeAT CBS mah aman pisan, enteng & irit! DP tos 3jt!',
-    hostMood: 'idle',
-    activePopover: null,
-    isHolding: false,
-    manualLockUntil: 0,
-    lastMotorId: 'beat-cbs'
+  // =========================================================================
+  // 1. KONFIGURASI & STATE UTAMA
+  // =========================================================================
+  const TENOR_DEFAULT_LIST = [11, 17, 23, 29, 35];
+  const TENOR_FALLBACK_FACTORS = {
+    11: 0.112,
+    17: 0.081,
+    23: 0.066,
+    29: 0.057,
+    35: 0.051
   };
 
-  function normStr(s) {
-    return String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const STATE = {
+    motorKey: '',
+    otr: 19675000,
+    minDp: 3000000,
+    maxDp: 15000000,
+    dp: 3000000,
+    tenor: 35,
+    availableTenors: [...TENOR_DEFAULT_LIST],
+    cicilan: 0,
+    dockMode: 'dp', // 'dp' | 'cicilan'
+    promoApplied: false,
+    promo: {
+      eligible: false,
+      title: '',
+      subsidiDp: 0,
+      diskonCicilan: 0,
+      dpBayar: 3000000,
+      cicilanPromo: 0,
+      notes: ''
+    },
+    isSyncingFromEngine: false,
+    overlayHidden: false
+  };
+
+  let origSetLiveSimulation = null;
+  let origForceResetPromo = null;
+
+  // =========================================================================
+  // 2. HELPER FORMAT & PENCOCOKAN UNIT (DATA_MOTOR)
+  // =========================================================================
+  function formatRupiah(num) {
+    const n = Math.max(0, Math.round(Number(num) || 0));
+    return 'Rp ' + n.toLocaleString('id-ID');
   }
 
-  function formatRp(num) {
-    var n = Math.max(0, Math.round(Number(num) || 0));
-    return 'Rp ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-  }
-
-  function formatShortJt(num) {
-    var n = Math.max(0, Math.round(Number(num) || 0));
+  function formatJutaRingkas(num) {
+    const n = Math.max(0, Math.round(Number(num) || 0));
     if (n >= 1000000) {
-      var jt = (n / 1000000).toFixed(1).replace(/\.0$/, '').replace('.', ',');
-      return 'Rp ' + jt + 'jt';
+      const jt = n / 1000000;
+      return 'Rp ' + (Number.isInteger(jt) ? jt : jt.toFixed(2).replace(/\.?0+$/, '')) + ' jt';
     }
-    return 'Rp ' + Math.round(n / 1000) + 'rb';
+    return 'Rp ' + (n / 1000).toFixed(0) + ' rb';
   }
 
-  function calcMinDp15(otrVal) {
-    var otr = Number(otrVal) || 19675000;
-    return Math.ceil((otr * 0.15) / 100000) * 100000;
+  function normalizeTokens(str) {
+    return String(str || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .split(/\s+/)
+      .filter((w) => w && !['new', 'all', 'honda', 'motor', 'tipe', 'type'].includes(w));
   }
 
-  function calcMaxDp(otrVal) {
-    var otr = Number(otrVal) || 19675000;
-    return Math.floor((otr * 0.75) / 100000) * 100000;
+  function getMotorCatalog() {
+    const db = window.DATA_MOTOR;
+    if (!db || typeof db !== 'object') return {};
+    return db;
   }
 
-  function estimateInstallment(otrVal, dpVal, tenorVal) {
-    var minDp = calcMinDp15(otrVal);
-    var safeDp = Math.max(minDp, Number(dpVal) || minDp);
-    var principal = Math.max(1000000, (Number(otrVal) || 19675000) - safeDp);
-    var factor = TENOR_FACTORS[tenorVal] || (1 / tenorVal) * 1.48;
+  function getMotorKeys() {
+    return Object.keys(getMotorCatalog());
+  }
+  function resolveMotorKey(query) {
+    const keys = getMotorKeys();
+    if (!keys.length) return query || 'New BeAT CBS';
+    if (!query) return keys[0];
+
+    // 1. Exact match
+    if (Object.prototype.hasOwnProperty.call(getMotorCatalog(), query)) {
+      return query;
+    }
+
+    // 2. Case-insensitive exact match
+    const qLower = String(query).trim().toLowerCase();
+    const exactCI = keys.find((k) => k.toLowerCase() === qLower);
+    if (exactCI) return exactCI;
+
+    // 3. Token-based fuzzy match (memperbaiki "beat deluxe" -> "New BeAT CBS ISS DELUXE")
+    const qTokens = normalizeTokens(query);
+    if (!qTokens.length) return keys[0];
+
+    let bestKey = keys[0];
+    let bestScore = -1;
+
+    for (const key of keys) {
+      const kLower = key.toLowerCase();
+      const kTokens = normalizeTokens(key);
+      let matched = 0;
+
+      for (const qt of qTokens) {
+        if (kTokens.includes(qt) || kLower.includes(qt)) {
+          matched += 1;
+        }
+      }
+
+      // Skor berdasarkan proporsi token query yang cocok + bonus kesamaan panjang token
+      const recall = matched / qTokens.length;
+      const precision = matched / Math.max(1, kTokens.length);
+      const score = recall * 10 + precision;
+
+      if (matched > 0 && score > bestScore) {
+        bestScore = score;
+        bestKey = key;
+      }
+    }
+
+    return bestScore > 0 ? bestKey : keys[0];
+  }
+
+  function getMotorEntry(motorKey) {
+    const db = getMotorCatalog();
+    const resolved = resolveMotorKey(motorKey);
+    const entry = db[resolved];
+
+    if (!entry || typeof entry !== 'object') {
+      const fallbackOtr = 19675000;
+      const fallbackMinDp = Math.ceil((fallbackOtr * 0.15) / 50000) * 50000;
+      return {
+        key: resolved,
+        otr: fallbackOtr,
+        minDp: fallbackMinDp,
+        maxDp: Math.round(fallbackOtr * 0.75),
+        tabel: null,
+        dpKeys: [],
+        tenors: [...TENOR_DEFAULT_LIST]
+      };
+    }
+
+    const otr = Number(entry.harga || entry.otr || entry.price || 19675000);
+    const tabel = entry.tabel || entry.cicilan || entry.angsuran || null;
+    const minDpRule = Math.ceil((otr * 0.15) / 50000) * 50000;
+
+    let dpKeys = [];
+    let tenors = [...TENOR_DEFAULT_LIST];
+
+    if (tabel && typeof tabel === 'object') {
+      dpKeys = Object.keys(tabel)
+        .map((k) => Number(String(k).replace(/[^\d]/g, '')))
+        .filter((n) => !isNaN(n) && n > 0)
+        .sort((a, b) => a - b);
+
+      if (dpKeys.length > 0) {
+        const firstRow = tabel[dpKeys[0]] || tabel[String(dpKeys[0])];
+        if (firstRow && typeof firstRow === 'object') {
+          const parsedTenors = Object.keys(firstRow)
+            .map((t) => Number(String(t).replace(/[^\d]/g, '')))
+            .filter((n) => !isNaN(n) && n > 0)
+            .sort((a, b) => a - b);
+          if (parsedTenors.length > 0) {
+            tenors = parsedTenors;
+          }
+        }
+      }
+    }
+
+    const minDp = dpKeys.length > 0 ? Math.max(minDpRule, dpKeys[0]) : minDpRule;
+    const maxDp = Math.max(
+      minDp + 1000000,
+      dpKeys.length > 0 ? Math.max(dpKeys[dpKeys.length - 1], Math.round(otr * 0.75)) : Math.round(otr * 0.75)
+    );
+
+    return {
+      key: resolved,
+      otr,
+      minDp,
+      maxDp,
+      tabel,
+      dpKeys,
+      tenors
+    };
+  }
+
+  function lookupRowInstallment(tabel, dpKey, tenor) {
+    if (!tabel) return 0;
+    const row = tabel[dpKey] || tabel[String(dpKey)];
+    if (!row || typeof row !== 'object') return 0;
+    return Number(row[tenor] || row[String(tenor)] || 0);
+  }
+
+  function calculateInstallment(motorKey, dp, tenor) {
+    const info = getMotorEntry(motorKey);
+    const safeDp = Math.max(info.minDp, Math.round(Number(dp) || info.minDp));
+    const safeTenor = info.tenors.includes(Number(tenor))
+      ? Number(tenor)
+      : info.tenors[info.tenors.length - 1] || 35;
+
+    if (info.tabel && info.dpKeys.length > 0) {
+      const keys = info.dpKeys;
+
+      // Exact DP key match di tabel FIFGROUP
+      if (keys.includes(safeDp)) {
+        const exactVal = lookupRowInstallment(info.tabel, safeDp, safeTenor);
+        if (exactVal > 0) return exactVal;
+      }
+
+      // Di bawah baris DP pertama namun sudah >= 15% OTR
+      if (safeDp <= keys[0]) {
+        const c0 = lookupRowInstallment(info.tabel, keys[0], safeTenor);
+        if (keys.length >= 2) {
+          const c1 = lookupRowInstallment(info.tabel, keys[1], safeTenor);
+          const slope = (c1 - c0) / (keys[1] - keys[0]);
+          const est = c0 + slope * (safeDp - keys[0]);
+          return Math.max(100000, Math.round(est / 1000) * 1000);
+        }
+        return c0;
+      }
+
+      // Di atas baris DP terakhir
+      if (safeDp >= keys[keys.length - 1]) {
+        const lastIdx = keys.length - 1;
+        const cLast = lookupRowInstallment(info.tabel, keys[lastIdx], safeTenor);
+        if (keys.length >= 2) {
+          const cPrev = lookupRowInstallment(info.tabel, keys[lastIdx - 1], safeTenor);
+          const slope = (cLast - cPrev) / (keys[lastIdx] - keys[lastIdx - 1]);
+          const est = cLast + slope * (safeDp - keys[lastIdx]);
+          return Math.max(100000, Math.round(est / 1000) * 1000);
+        }
+        return cLast;
+      }
+
+      // Interpolasi linear presisi di antara 2 baris DP tabel FIFGROUP
+      for (let i = 0; i < keys.length - 1; i++) {
+        const dLow = keys[i];
+        const dHigh = keys[i + 1];
+        if (safeDp >= dLow && safeDp <= dHigh) {
+          const cLow = lookupRowInstallment(info.tabel, dLow, safeTenor);
+          const cHigh = lookupRowInstallment(info.tabel, dHigh, safeTenor);
+          if (cLow > 0 && cHigh > 0) {
+            const ratio = (safeDp - dLow) / (dHigh - dLow);
+            const interpolated = cLow + ratio * (cHigh - cLow);
+            return Math.round(interpolated / 1000) * 1000;
+          }
+        }
+      }
+    }
+
+    // Fallback formula jika DATA_MOTOR belum dimuat
+    const principal = Math.max(1000000, info.otr - safeDp);
+    const factor = TENOR_FALLBACK_FACTORS[safeTenor] || 0.052;
     return Math.round((principal * factor) / 1000) * 1000;
   }
 
-  function estimateDpFromInstallment(otrVal, targetCicilan, tenorVal) {
-    var minDp = calcMinDp15(otrVal);
-    var maxDp = calcMaxDp(otrVal);
-    var factor = TENOR_FACTORS[tenorVal] || (1 / tenorVal) * 1.48;
-    var principal = (Number(targetCicilan) || 812000) / factor;
-    var rawDp = (Number(otrVal) || 19675000) - principal;
-    var rounded = Math.round(rawDp / 100000) * 100000;
-    return Math.min(Math.max(rounded, minDp), maxDp);
-  }
+  function reverseCalculateDpFromCicilan(motorKey, targetCicilan, tenor) {
+    const info = getMotorEntry(motorKey);
+    const target = Math.max(200000, Number(targetCicilan) || 800000);
+    const safeTenor = info.tenors.includes(Number(tenor))
+      ? Number(tenor)
+      : info.tenors[info.tenors.length - 1] || 35;
 
-  function findCatalogIndexByText(rawText) {
-    var low = normStr(rawText);
-    if (!low) return -1;
-    var bestIdx = -1;
-    var bestLen = 0;
-    for (var i = 0; i < MOTOR_CATALOG.length; i++) {
-      var item = MOTOR_CATALOG[i];
-      for (var k = 0; k < item.keywords.length; k++) {
-        var kw = item.keywords[k];
-        if (low.indexOf(kw) !== -1 && kw.length > bestLen) {
-          bestLen = kw.length;
-          bestIdx = i;
+    // Scan kelipatan Rp 100.000 dari minDp ke maxDp untuk mencari DP paling pas
+    let bestDp = info.minDp;
+    for (let candidateDp = info.minDp; candidateDp <= info.maxDp; candidateDp += 100000) {
+      const inst = calculateInstallment(info.key, candidateDp, safeTenor);
+      bestDp = candidateDp;
+      if (inst <= target) {
+        break;
+      }
+    }
+    return bestDp;
+  }
+  // =========================================================================
+  // 3. EVALUATOR PROMO (TERHUBUNG KE window.PROMO_RULES)
+  // =========================================================================
+  function evaluatePromoState() {
+    const rulesSource = window.PROMO_RULES;
+    const motorLower = String(STATE.motorKey || '').toLowerCase();
+    const tenor = Number(STATE.tenor);
+    const dp = Number(STATE.dp);
+
+    let matchedRule = null;
+
+    if (Array.isArray(rulesSource)) {
+      matchedRule = rulesSource.find((r) => {
+        if (!r || r.active === false) return false;
+        const targetName = String(r.motor || r.unit || r.model || '').toLowerCase();
+        const nameMatch =
+          targetName === motorLower ||
+          (targetName && motorLower.includes(targetName)) ||
+          (targetName && resolveMotorKey(targetName).toLowerCase() === motorLower);
+        const minDpReq = Number(r.minDp || r.dpMin || 0);
+        return nameMatch && dp >= minDpReq;
+      });
+    } else if (rulesSource && typeof rulesSource === 'object') {
+      // Cek direct key atau normalized key
+      for (const [k, r] of Object.entries(rulesSource)) {
+        if (!r || typeof r !== 'object' || r.active === false) continue;
+        const kLower = k.toLowerCase();
+        const nameMatch =
+          kLower === motorLower ||
+          motorLower.includes(kLower) ||
+          resolveMotorKey(k).toLowerCase() === motorLower;
+        const minDpReq = Number(r.minDp || r.dpMin || 0);
+        if (nameMatch && dp >= minDpReq) {
+          matchedRule = { title: r.title || r.nama || `Promo ${k}`, ...r };
+          break;
         }
       }
     }
-    return bestIdx;
-  }
-  function injectStyles() {
-    if (document.getElementById('hpo-master-style')) return;
-    var css = [
-      '#honda-virtual-host, #honda-ws-dots-pill, #honda-auto-sim-btn { opacity: 0 !important; pointer-events: none !important; }',
-      '#hpo-root {',
-      '  position: fixed; inset: 0; z-index: 9990; width: 100vw; height: 100dvh; max-height: 100vh; overflow: hidden;',
-      '  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;',
-      '  background: radial-gradient(circle at 28% 46%, #FFFFFF 0%, #F1F5F9 56%, #E2E8F0 100%);',
-      '  color: #0F172A; user-select: none; -webkit-user-select: none; touch-action: manipulation;',
-      '}',
-      '#hpo-safe-frame {',
-      '  position: relative; width: 100%; height: 100%; box-sizing: border-box;',
-      '  padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));',
-      '  display: grid; grid-template-columns: 1fr; grid-template-rows: 1fr auto; gap: 8px;',
-      '}',
-      '#hpo-stage { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 24px; }',
-      '#hpo-layer-rings {',
-      '  position: absolute; left: 25%; top: 48%; width: min(52vw, 440px); height: min(52vw, 440px);',
-      '  transform: translate(-50%, -50%); border-radius: 50%; border: 1.5px solid rgba(148, 163, 184, 0.22);',
-      '  box-shadow: inset 0 0 0 42px rgba(255, 255, 255, 0.35), 0 0 0 44px rgba(148, 163, 184, 0.10);',
-      '  pointer-events: none; transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);',
-      '}',
-      '#hpo-layer-bgword {',
-      '  position: absolute; left: 4%; top: 17%; font-size: clamp(50px, 8.8vw, 108px); font-weight: 900;',
-      '  letter-spacing: -2px; line-height: 0.95; color: rgba(100, 116, 139, 0.24); white-space: nowrap;',
-      '  pointer-events: none; will-change: transform, opacity;',
-      '  transition: transform 0.58s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;',
-      '}',
-      '#hpo-bike-viewport {',
-      '  position: absolute; left: 1.5%; top: 13%; width: 53%; height: 82%;',
-      '  display: flex; align-items: center; justify-content: center; pointer-events: none;',
-      '}',
-      '.hpo-bike-slot { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; will-change: transform, opacity; }',
-      '.hpo-bike-media { width: 92%; max-width: 380px; max-height: 82%; object-fit: contain; filter: drop-shadow(0 18px 20px rgba(15, 23, 42, 0.22)); animation: hpoBikeFloat 3.4s ease-in-out infinite; }',
-      '.hpo-bike-shadow { width: 64%; height: 14px; margin-top: -8px; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.26) 0%, rgba(15, 23, 42, 0) 72%); }',
-      '@keyframes hpoBikeFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }',
-      '@keyframes hpoSlideInNext { 0% { opacity: 0; transform: translate3d(90px, 0, 0) scale(0.92); } 100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }',
-      '@keyframes hpoSlideOutNext { 0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } 100% { opacity: 0; transform: translate3d(-110px, 0, 0) scale(0.92); } }',
-      '@keyframes hpoSlideInPrev { 0% { opacity: 0; transform: translate3d(-90px, 0, 0) scale(0.92); } 100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }',
-      '@keyframes hpoSlideOutPrev { 0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } 100% { opacity: 0; transform: translate3d(110px, 0, 0) scale(0.92); } }',
-      '#hpo-top-hud { position: absolute; top: 4px; left: 4px; z-index: 6; display: flex; align-items: center; gap: 8px; max-width: 47%; }',
-      '.hpo-glass-pill { background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(18px) saturate(160%); -webkit-backdrop-filter: blur(18px) saturate(160%); border: 1px solid rgba(255, 255, 255, 0.92); box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07); border-radius: 999px; }',
-      '#hpo-unit-badge { display: inline-flex; align-items: center; gap: 7px; padding: 6px 13px; font-size: clamp(10.5px, 1.45vw, 12.5px); font-weight: 800; color: #0F172A; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: transform 0.15s ease; }',
-      '#hpo-unit-badge:active { transform: scale(0.97); }',
-      '.hpo-wing-mark { width: 18px; height: 18px; border-radius: 6px; background: #E60012; color: #FFFFFF; font-size: 10px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }',
-      '#hpo-live-pill { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; font-size: 11px; font-weight: 800; color: #334155; cursor: pointer; flex-shrink: 0; }',
-      '#hpo-live-pill:active { transform: scale(0.96); }',
-      '.hpo-dot { width: 8px; height: 8px; border-radius: 50%; opacity: 0.28; transition: all 0.22s ease; }',
-      '.hpo-dot.red { background: #FF3B30; }',
-      '.hpo-dot.yellow { background: #FFCC00; }',
-      '.hpo-dot.green { background: #34C759; }',
-      '.hpo-dot.active { opacity: 1; transform: scale(1.18); box-shadow: 0 0 7px currentColor; }',
-      '#hpo-right-column { position: absolute; top: 2px; right: 2px; bottom: 2px; width: min(51%, 520px); z-index: 8; display: flex; flex-direction: column; justify-content: space-between; gap: 7px; }',
-      '#hpo-result-card {',
-      '  position: relative; flex: 1; min-height: 0; border-radius: 26px;',
-      '  background: linear-gradient(145deg, rgba(255, 255, 255, 0.80) 0%, rgba(248, 250, 252, 0.72) 100%);',
-      '  backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%);',
-      '  border: 1.2px solid rgba(255, 255, 255, 0.95);',
-      '  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.9);',
-      '  padding: 11px 14px; display: flex; flex-direction: column; justify-content: space-between;',
-      '  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);',
-      '}',
-      '#hpo-result-card.is-bumping { transform: translateX(-4px) scale(1.008); }',
-      '.hpo-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; min-height: 46px; }',
-      '#hpo-chat-chip { display: inline-flex; align-items: center; gap: 5px; max-width: 54%; padding: 5px 10px; border-radius: 13px; background: rgba(30, 41, 59, 0.82); backdrop-filter: blur(10px); color: #F8FAFC; font-size: clamp(9.5px, 1.25vw, 11px); font-weight: 600; line-height: 1.25; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12); }',
-      '#hpo-chat-user { color: #93C5FD; font-weight: 800; flex-shrink: 0; }',
-      '#hpo-chat-msg { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
-      '#hpo-vhost-wrap { display: flex; flex-direction: row-reverse; align-items: center; gap: 6px; max-width: 56%; margin-top: -2px; }',
-      '#hpo-vhost-avatar { width: 46px; height: 48px; flex-shrink: 0; filter: drop-shadow(0 4px 8px rgba(15, 23, 42, 0.18)); animation: hpoHostIdle 2.6s ease-in-out infinite; }',
-      '@keyframes hpoHostIdle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }',
-      '#hpo-vhost-bubble { padding: 5px 9px; border-radius: 12px; border-top-right-radius: 4px; background: rgba(30, 41, 59, 0.86); color: #FFFFFF; font-size: clamp(9px, 1.18vw, 10.2px); font-weight: 700; line-height: 1.24; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12); }',
-      '#hpo-vhost-wrap.is-mad #hpo-vhost-bubble { background: rgba(153, 27, 27, 0.92); color: #FEF2F2; }',
-      '.hpo-hero-price { margin: 1px 0; }',
-      '.hpo-hero-label { font-size: 9.5px; font-weight: 800; letter-spacing: 0.8px; color: #64748B; text-transform: uppercase; }',
-      '.hpo-hero-row { display: flex; align-items: baseline; gap: 4px; }',
-      '#hpo-cicilan-big { font-size: clamp(28px, 4.5vw, 42px); font-weight: 900; letter-spacing: -1px; line-height: 1.02; color: #0F172A; }',
-      '.hpo-per-bln { font-size: clamp(13px, 1.8vw, 17px); font-weight: 800; color: #E60012; }',
-      '#hpo-daily-sub { font-size: clamp(10.5px, 1.35vw, 12px); font-weight: 600; color: #475569; margin-top: 1px; }',
-      '.hpo-dealer-strip { background: rgba(255, 255, 255, 0.86); border: 1px solid rgba(226, 232, 240, 0.9); border-radius: 16px; padding: 7px 10px; display: flex; flex-direction: column; gap: 3px; }',
-      '.hpo-dealer-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }',
-      '.hpo-dealer-left { display: flex; flex-direction: column; gap: 2px; }',
-      '.hpo-dealer-badge { display: inline-block; width: fit-content; padding: 2px 7px; border-radius: 6px; background: #E60012; color: #FFFFFF; font-size: 8px; font-weight: 800; letter-spacing: 0.4px; }',
-      '.hpo-sales-line { font-size: clamp(11px, 1.45vw, 13px); font-weight: 800; color: #0F172A; }',
-      '.hpo-sales-line span { font-weight: 600; color: #64748B; font-size: 10.5px; }',
-      '#hpo-wa-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 999px; background: #22C55E; color: #FFFFFF; font-size: clamp(9.5px, 1.25vw, 11px); font-weight: 800; cursor: pointer; border: none; box-shadow: 0 3px 10px rgba(34, 197, 94, 0.28); }',
-      '#hpo-wa-pill:active { transform: scale(0.96); }',
-      '.hpo-syarat-line { font-size: clamp(9px, 1.15vw, 10.2px); font-weight: 600; color: #475569; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
-      '#hpo-mid-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }',
-      '.hpo-mid-btn { height: 34px; border-radius: 999px; background: rgba(255, 255, 255, 0.84); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.96); box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06); font-size: clamp(9.8px, 1.25vw, 11.2px); font-weight: 800; color: #1E293B; display: inline-flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer; padding: 0 6px; white-space: nowrap; transition: transform 0.14s ease, background 0.2s ease; }',
-      '.hpo-mid-btn:active { transform: scale(0.95); }',
-      '.hpo-mid-btn.is-speaking { background: #EFF6FF; border-color: #93C5FD; color: #1D4ED8; }',
-      '.hpo-auto-dot { width: 8px; height: 8px; border-radius: 50%; background: #34C759; box-shadow: 0 0 6px rgba(52, 199, 89, 0.75); flex-shrink: 0; }',
-      '#hpo-btn-auto.is-off .hpo-auto-dot { background: #94A3B8; box-shadow: none; }',
-      '#hpo-bottom-dock { position: relative; z-index: 12; display: grid; grid-template-columns: 1.05fr 1.05fr 1.05fr 0.85fr; gap: 8px; padding: 4px 2px 0 2px; }',
-      '.hpo-dock-pill { position: relative; height: 40px; border-radius: 999px; background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(20px) saturate(170%); -webkit-backdrop-filter: blur(20px) saturate(170%); border: 1.2px solid rgba(255, 255, 255, 0.98); box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08); display: flex; align-items: center; justify-content: center; font-size: clamp(11px, 1.42vw, 13px); font-weight: 800; color: #0F172A; cursor: pointer; overflow: hidden; transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease; }',
-      '.hpo-dock-pill:active, .hpo-dock-pill.is-active { transform: scale(0.97); border-color: #E60012; box-shadow: 0 8px 22px rgba(230, 0, 18, 0.16); }',
-      '.hpo-motor-dock { justify-content: space-between; padding: 0 4px; }',
-      '.hpo-arrow-zone { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 900; color: #475569; background: rgba(241, 245, 249, 0.8); flex-shrink: 0; }',
-      '.hpo-arrow-zone:active { background: #E2E8F0; color: #0F172A; }',
-      '.hpo-motor-center-label { flex: 1; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }'
-    ].join('\n');
 
-    var styleEl = document.createElement('style');
-    styleEl.id = 'hpo-master-style';
-    styleEl.textContent = css;
-    document.head.appendChild(styleEl);
-  }
-  function injectModalAndPopoverStyles() {
-    if (document.getElementById('hpo-popup-style')) return;
-    var css = [
-      '#hpo-blur-backdrop { position: fixed; inset: 0; z-index: 9998; background: rgba(15, 23, 42, 0.24); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }',
-      '#hpo-blur-backdrop.is-open { opacity: 1; pointer-events: auto; }',
-      '#hpo-popover { position: fixed; bottom: 62px; left: 50%; transform: translateX(-50%) scale(0.88) translateY(14px); transform-origin: bottom center; z-index: 9999; width: min(92vw, 560px); border-radius: 24px; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(26px) saturate(180%); -webkit-backdrop-filter: blur(26px) saturate(180%); border: 1.5px solid #FFFFFF; box-shadow: 0 20px 48px rgba(15, 23, 42, 0.22); padding: 14px 16px; opacity: 0; pointer-events: none; transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease; }',
-      '#hpo-popover.is-open { opacity: 1; pointer-events: auto; transform: translateX(-50%) scale(1) translateY(0); }',
-      '.hpo-pop-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }',
-      '.hpo-pop-title { font-size: 12px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: 0.5px; }',
-      '.hpo-pop-done { padding: 5px 13px; border-radius: 999px; background: #E60012; color: #FFFFFF; font-size: 11px; font-weight: 800; border: none; cursor: pointer; }',
-      '.hpo-pop-bigval { font-size: 24px; font-weight: 900; color: #0F172A; margin-bottom: 2px; }',
-      '.hpo-pop-subinfo { font-size: 11.5px; font-weight: 700; color: #E60012; margin-bottom: 10px; }',
-      '.hpo-ios-slider { width: 100%; height: 8px; border-radius: 999px; accent-color: #E60012; cursor: pointer; margin: 6px 0; }',
-      '.hpo-slider-bounds { display: flex; justify-content: space-between; font-size: 10.5px; font-weight: 700; color: #64748B; }',
-      '.hpo-chip-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }',
-      '.hpo-preset-chip { padding: 6px 11px; border-radius: 999px; background: #F1F5F9; border: 1px solid #CBD5E1; font-size: 11px; font-weight: 800; color: #1E293B; cursor: pointer; }',
-      '.hpo-preset-chip.active { background: #E60012; border-color: #E60012; color: #FFFFFF; }',
-      '.hpo-motor-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; max-height: 44dvh; overflow-y: auto; }',
-      '.hpo-motor-option { padding: 8px 9px; border-radius: 14px; background: #F8FAFC; border: 1.5px solid #E2E8F0; text-align: left; cursor: pointer; transition: all 0.14s ease; }',
-      '.hpo-motor-option.active { background: #FEF2F2; border-color: #E60012; box-shadow: 0 4px 12px rgba(230, 0, 18, 0.14); }',
-      '.hpo-motor-option-name { font-size: 11.5px; font-weight: 800; color: #0F172A; }',
-      '.hpo-motor-option-otr { font-size: 10px; font-weight: 600; color: #64748B; }',
-      '.hpo-tenor-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }',
-      '.hpo-tenor-cell { padding: 10px 4px; border-radius: 14px; background: #F1F5F9; border: 1.5px solid #E2E8F0; text-align: center; font-size: 13px; font-weight: 900; color: #0F172A; cursor: pointer; }',
-      '.hpo-tenor-cell.active { background: #E60012; border-color: #E60012; color: #FFFFFF; }',
-      '.hpo-full-modal { position: fixed; inset: 0; z-index: 10030; background: rgba(241, 245, 249, 0.78); backdrop-filter: blur(26px) saturate(180%); -webkit-backdrop-filter: blur(26px) saturate(180%); padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); box-sizing: border-box; display: none; flex-direction: column; gap: 10px; overflow-y: auto; }',
-      '.hpo-full-modal.is-open { display: flex; }',
-      '.hpo-fm-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }',
-      '.hpo-fm-title { font-size: clamp(16px, 2.2vw, 20px); font-weight: 900; color: #0F172A; }',
-      '.hpo-fm-close { padding: 7px 15px; border-radius: 999px; background: #0F172A; color: #FFFFFF; font-size: 12px; font-weight: 800; border: none; cursor: pointer; }',
-      '.hpo-fm-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 12px; flex: 1; min-height: 0; }',
-      '.hpo-fm-card { background: rgba(255, 255, 255, 0.88); border: 1px solid #FFFFFF; border-radius: 22px; padding: 13px 15px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06); display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }',
-      '.hpo-kv-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; border-bottom: 1px dashed #E2E8F0; font-size: 12px; }',
-      '.hpo-kv-row span { color: #64748B; font-weight: 600; }',
-      '.hpo-kv-row strong { color: #0F172A; font-weight: 800; }',
-      '.hpo-tenor-table-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 11px; border-radius: 13px; background: #F8FAFC; border: 1.5px solid #E2E8F0; margin-bottom: 5px; cursor: pointer; font-size: 12px; font-weight: 800; }',
-      '.hpo-tenor-table-row.active { background: #FEF2F2; border-color: #E60012; color: #E60012; }',
-      '#hpo-toast { position: fixed; top: 14px; left: 50%; transform: translateX(-50%) translateY(-20px); z-index: 10050; padding: 7px 15px; border-radius: 999px; background: rgba(15, 23, 42, 0.90); color: #FFFFFF; font-size: 11.5px; font-weight: 700; opacity: 0; pointer-events: none; transition: all 0.22s ease; }',
-      '#hpo-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }'
-    ].join('\n');
+    if (!matchedRule) {
+      STATE.promoApplied = false;
+      STATE.promo = {
+        eligible: false,
+        title: '',
+        subsidiDp: 0,
+        diskonCicilan: 0,
+        dpBayar: dp,
+        cicilanPromo: STATE.cicilan,
+        notes: ''
+      };
+      return;
+    }
 
-    var styleEl = document.createElement('style');
-    styleEl.id = 'hpo-popup-style';
-    styleEl.textContent = css;
-    document.head.appendChild(styleEl);
-  }
-  function buildFallbackBikeSvg(spec) {
-    var body = spec.primaryColor || '#E60012';
-    var acc = spec.accentColor || '#1E293B';
-    var svg = [
-      '<svg viewBox="0 0 420 270" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">',
-      '  <defs><linearGradient id="gBody_' + spec.id + '" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="' + body + '"/><stop offset="100%" stop-color="' + acc + '"/></linearGradient></defs>',
-      '  <circle cx="105" cy="204" r="44" fill="#1E293B" stroke="#0F172A" stroke-width="6"/><circle cx="105" cy="204" r="24" fill="#CBD5E1"/><circle cx="105" cy="204" r="10" fill="#475569"/>',
-      '  <circle cx="315" cy="204" r="44" fill="#1E293B" stroke="#0F172A" stroke-width="6"/><circle cx="315" cy="204" r="24" fill="#CBD5E1"/><circle cx="315" cy="204" r="10" fill="#475569"/>',
-      '  <rect x="92" y="188" width="95" height="16" rx="8" fill="#334155"/>',
-      '  <path d="M84 146 Q140 124 212 162 L268 160 L282 108 L244 92 L228 152 L176 150 L152 114 L78 126 Z" fill="url(#gBody_' + spec.id + ')" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round"/>',
-      '  <path d="M88 122 Q132 104 184 124 L172 135 Q128 124 84 132 Z" fill="#1E293B"/>',
-      '  <path d="M258 94 L298 118 L314 166 L266 164 Z" fill="' + body + '" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round"/>',
-      '  <polygon points="295,122 311,134 296,144" fill="#38BDF8"/>',
-      '  <rect x="242" y="76" width="38" height="14" rx="7" fill="' + body + '" stroke="#0F172A" stroke-width="2"/>',
-      '  <line x1="252" y1="76" x2="236" y2="54" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="232" cy="52" rx="11" ry="6" fill="#0F172A"/>',
-      '  <line x1="268" y1="76" x2="284" y2="54" stroke="#334155" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="288" cy="52" rx="11" ry="6" fill="#0F172A"/>',
-      '  <line x1="286" y1="154" x2="315" y2="204" stroke="#64748B" stroke-width="7" stroke-linecap="round"/>',
-      '</svg>'
-    ].join('');
-    return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
-  }
+    // Ekstrak subsidi DP (bisa angka langsung atau map per tenor)
+    let subsidiDp = 0;
+    if (typeof matchedRule.subsidiDp === 'number') {
+      subsidiDp = matchedRule.subsidiDp;
+    } else if (matchedRule.subsidiDp && typeof matchedRule.subsidiDp === 'object') {
+      subsidiDp = Number(matchedRule.subsidiDp[tenor] || matchedRule.subsidiDp[String(tenor)] || 0);
+    }
 
-  function buildVirtualHostMiniSvg() {
-    return [
-      '<svg viewBox="0 0 120 124" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">',
-      '  <rect x="47" y="89" width="9" height="16" rx="4.5" fill="#1E293B"/><rect x="64" y="89" width="9" height="16" rx="4.5" fill="#1E293B"/>',
-      '  <path d="M36 65 Q60 61 84 65 L86 92 Q60 94 34 92 Z" fill="#E60012" stroke="#1E293B" stroke-width="2"/>',
-      '  <path d="M36 68 L44 68 L44 87 L35 86 Z" fill="#FFFFFF"/><path d="M84 68 L76 68 L76 87 L85 86 Z" fill="#FFFFFF"/>',
-      '  <ellipse cx="60" cy="40" rx="25" ry="23" fill="#FAD2B8" stroke="#1E293B" stroke-width="2"/>',
-      '  <path d="M35 35 Q37.5 13 61 12 Q84 13 85 35 Q78 24 68.5 22 Q62 27.5 54 21 Q44.5 26.5 35 35 Z" fill="#1E293B"/>',
-      '  <circle cx="48.5" cy="41.5" r="4.5" fill="#0F172A"/><circle cx="71.5" cy="41.5" r="4.5" fill="#0F172A"/>',
-      '  <circle cx="47" cy="40" r="1.6" fill="#FFFFFF"/><circle cx="70" cy="40" r="1.6" fill="#FFFFFF"/>',
-      '  <path d="M54 51 Q60 57 66 51 Z" fill="#E11D48"/><circle cx="85" cy="42" r="4.8" fill="#334155"/>',
-      '  <path d="M83 46 L70 53.5" stroke="#1E293B" stroke-width="2.2" stroke-linecap="round"/>',
-      '</svg>'
-    ].join('');
-  }
+    // Ekstrak diskon cicilan (bisa angka langsung atau map per tenor)
+    let diskonCicilan = 0;
+    if (typeof matchedRule.diskonCicilan === 'number') {
+      diskonCicilan = matchedRule.diskonCicilan;
+    } else if (matchedRule.diskonCicilan && typeof matchedRule.diskonCicilan === 'object') {
+      diskonCicilan = Number(matchedRule.diskonCicilan[tenor] || matchedRule.diskonCicilan[String(tenor)] || 0);
+    }
 
-  function showToast(msg) {
-    var t = document.getElementById('hpo-toast');
-    if (!t) return;
-    t.textContent = msg;
-    t.classList.add('show');
-    clearTimeout(t._timer);
-    t._timer = setTimeout(function () { t.classList.remove('show'); }, 2200);
-  }
+    const dpBayar = Math.max(0, dp - subsidiDp);
+    const cicilanPromo = Math.max(0, STATE.cicilan - diskonCicilan);
 
-  function loadBikeImageWithFallback(imgEl, spec) {
-    if (!imgEl || !spec) return;
-    imgEl.onerror = function () {
-      imgEl.onerror = null;
-      imgEl.src = buildFallbackBikeSvg(spec);
+    STATE.promo = {
+      eligible: subsidiDp > 0 || diskonCicilan > 0,
+      title: matchedRule.title || matchedRule.nama || `Promo Spesial ${STATE.motorKey}`,
+      subsidiDp,
+      diskonCicilan,
+      dpBayar,
+      cicilanPromo,
+      notes: matchedRule.keterangan || matchedRule.syarat || 'Berlaku untuk pengajuan area Bandung Raya (S&K berlaku).'
     };
-    imgEl.src = spec.imgFile;
+
+    if (!STATE.promo.eligible) {
+      STATE.promoApplied = false;
+    }
   }
 
-  function buildOverlayDom() {
-    if (document.getElementById('hpo-root')) return;
-    injectStyles();
-    injectModalAndPopoverStyles();
+  // =========================================================================
+  // 4. SINKRONISASI 2 ARAH DENGAN ENGINE UTAMA (index.html / tiktok / voice)
+  // =========================================================================
+  function recalculateAndRender(pushToEngine) {
+    const info = getMotorEntry(STATE.motorKey);
+    STATE.motorKey = info.key;
+    STATE.otr = info.otr;
+    STATE.minDp = info.minDp;
+    STATE.maxDp = info.maxDp;
+    STATE.availableTenors = info.tenors;
 
-    var initSpec = MOTOR_CATALOG[state.motorIndex];
-    var root = document.createElement('div');
-    root.id = 'hpo-root';
-    root.innerHTML = [
-      '<div id="hpo-safe-frame">',
-      '  <div id="hpo-stage">',
-      '    <div id="hpo-layer-rings"></div>',
-      '    <div id="hpo-layer-bgword">' + initSpec.bgWord + '</div>',
-      '    <div id="hpo-bike-viewport">',
-      '      <div class="hpo-bike-slot" id="hpo-active-bike-slot">',
-      '        <img class="hpo-bike-media" id="hpo-bike-img" alt="' + initSpec.title + '" />',
-      '        <div class="hpo-bike-shadow"></div>',
-      '      </div>',
-      '    </div>',
-      '    <div id="hpo-top-hud">',
-      '      <div class="hpo-glass-pill" id="hpo-unit-badge"><span class="hpo-wing-mark">H</span><span id="hpo-unit-badge-text">' + initSpec.title + ' · OTR ' + formatRp(state.otr) + '</span></div>',
-      '      <div class="hpo-glass-pill" id="hpo-live-pill"><span class="hpo-dot red" id="hpo-dot-r"></span><span class="hpo-dot yellow active" id="hpo-dot-y"></span><span class="hpo-dot green" id="hpo-dot-g"></span><span id="hpo-live-label">Live</span></div>',
-      '    </div>',
-      '    <div id="hpo-right-column">',
-      '      <div id="hpo-result-card">',
-      '        <div class="hpo-card-top">',
-      '          <div id="hpo-chat-chip"><span id="hpo-chat-user">@andi_bdg:</span><span id="hpo-chat-msg">beat cbs dp 3jt tenor 35</span></div>',
-      '          <div id="hpo-vhost-wrap"><div id="hpo-vhost-avatar">' + buildVirtualHostMiniSvg() + '</div><div id="hpo-vhost-bubble">BeAT CBS mah aman pisan, enteng &amp; irit! DP tos 3jt!</div></div>',
-      '        </div>',
-      '        <div class="hpo-hero-price">',
-      '          <div class="hpo-hero-label">CICILAN PER BULAN</div>',
-      '          <div class="hpo-hero-row"><span id="hpo-cicilan-big">' + formatRp(state.cicilan) + '</span><span class="hpo-per-bln">/bln</span></div>',
-      '          <div id="hpo-daily-sub">Setara Rp 27.067 / hari</div>',
-      '        </div>',
-      '        <div class="hpo-dealer-strip">',
-      '          <div class="hpo-dealer-top">',
-      '            <div class="hpo-dealer-left"><span class="hpo-dealer-badge">DEALER HONDA BANDUNG</span><div class="hpo-sales-line">Dion <span>· Sales Consultant</span></div></div>',
-      '            <button type="button" id="hpo-wa-pill">WA 0851-5507-0692</button>',
-      '          </div>',
-      '          <div class="hpo-syarat-line">Syarat: Foto KTP &amp; KK · Unit · Helm · Jas Hujan · Toolkit</div>',
-      '        </div>',
-      '      </div>',
-      '      <div id="hpo-mid-actions">',
-      '        <button type="button" class="hpo-mid-btn" id="hpo-btn-promo">🔥 Cek Promo</button>',
-      '        <button type="button" class="hpo-mid-btn" id="hpo-btn-rincian">📄 Rincian</button>',
-      '        <button type="button" class="hpo-mid-btn" id="hpo-btn-suara">🎙️ Suara</button>',
-      '        <button type="button" class="hpo-mid-btn" id="hpo-btn-auto"><span class="hpo-auto-dot"></span><span id="hpo-auto-text">Auto: ON</span></button>',
-      '      </div>',
-      '    </div>',
-      '  </div>',
-      '  <div id="hpo-bottom-dock">',
-      '    <div class="hpo-dock-pill hpo-motor-dock" id="hpo-dock-motor" role="button" tabindex="0"><span class="hpo-arrow-zone" id="hpo-motor-prev">‹</span><span class="hpo-motor-center-label" id="hpo-dock-motor-label">BeAT CBS</span><span class="hpo-arrow-zone" id="hpo-motor-next">›</span></div>',
-      '    <div class="hpo-dock-pill" id="hpo-dock-dp" role="button" tabindex="0">DP: Rp 3.000.000</div>',
-      '    <div class="hpo-dock-pill" id="hpo-dock-cicilan" role="button" tabindex="0">Cicilan: Rp 812.000</div>',
-      '    <div class="hpo-dock-pill" id="hpo-dock-tenor" role="button" tabindex="0">Tenor: 35 bln</div>',
-      '  </div>',
-      '</div>',
-      '<div id="hpo-blur-backdrop"></div>',
-      '<div id="hpo-popover"></div>',
-      '<div class="hpo-full-modal" id="hpo-rincian-modal"></div>',
-      '<div class="hpo-full-modal" id="hpo-promo-modal"></div>',
-      '<div class="hpo-full-modal" id="hpo-livetest-modal"></div>',
-      '<div id="hpo-toast"></div>'
-    ].join('\n');
+    if (!STATE.availableTenors.includes(Number(STATE.tenor))) {
+      STATE.tenor = STATE.availableTenors[STATE.availableTenors.length - 1] || 35;
+    }
+
+    STATE.dp = Math.min(STATE.maxDp, Math.max(STATE.minDp, Math.round(STATE.dp / 50000) * 50000));
+    STATE.cicilan = calculateInstallment(STATE.motorKey, STATE.dp, STATE.tenor);
+
+    evaluatePromoState();
+    renderOverlayUI();
+
+    if (pushToEngine && !STATE.isSyncingFromEngine) {
+      syncToExternalEngine();
+    }
+  }
+
+  function syncToExternalEngine() {
+    STATE.isSyncingFromEngine = true;
+    try {
+      if (typeof origSetLiveSimulation === 'function') {
+        origSetLiveSimulation(STATE.motorKey, STATE.dp, STATE.tenor);
+      } else if (typeof window.setLiveSimulation === 'function' && !window.setLiveSimulation.__isPlxWrapper) {
+        window.setLiveSimulation(STATE.motorKey, STATE.dp, STATE.tenor);
+      }
+
+      // Sinkronkan kontrol form standar di index.html jika ada
+      const motorSel = document.querySelector('#motor, #select-motor, select[name="motor"]');
+      if (motorSel) {
+        const opt = Array.from(motorSel.options).find(
+          (o) => o.value === STATE.motorKey || o.text.trim() === STATE.motorKey
+        );
+        if (opt && motorSel.value !== opt.value) {
+          motorSel.value = opt.value;
+          motorSel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+
+      const dpInput = document.querySelector('#dp, #input-dp, input[name="dp"]');
+      if (dpInput && Number(dpInput.value) !== STATE.dp) {
+        dpInput.value = STATE.dp;
+        dpInput.dispatchEvent(new Event('input', { bubbles: true }));
+        dpInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
+      const tenorSel = document.querySelector('#tenor, #select-tenor, select[name="tenor"]');
+      if (tenorSel && Number(tenorSel.value) !== STATE.tenor) {
+        tenorSel.value = String(STATE.tenor);
+        tenorSel.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+
+      // Sinkronkan status promo ke promo-control.js
+      if (STATE.promoApplied && typeof window.applyPromo === 'function') {
+        window.applyPromo();
+      } else if (!STATE.promoApplied && typeof origForceResetPromo === 'function') {
+        origForceResetPromo();
+      }
+
+      window.dispatchEvent(
+        new CustomEvent('plx:simulationChanged', {
+          detail: {
+            motor: STATE.motorKey,
+            otr: STATE.otr,
+            dp: STATE.dp,
+            tenor: STATE.tenor,
+            cicilan: STATE.cicilan,
+            promoApplied: STATE.promoApplied,
+            promo: { ...STATE.promo }
+          }
+        })
+      );
+    } finally {
+      STATE.isSyncingFromEngine = false;
+    }
+  }
+  function syncFromExternalEngine(payload) {
+    if (STATE.isSyncingFromEngine) return;
+    STATE.isSyncingFromEngine = true;
+    try {
+      if (payload && payload.motor) {
+        STATE.motorKey = resolveMotorKey(payload.motor);
+      }
+      const info = getMotorEntry(STATE.motorKey);
+      STATE.motorKey = info.key;
+      STATE.otr = info.otr;
+      STATE.minDp = info.minDp;
+      STATE.maxDp = info.maxDp;
+      STATE.availableTenors = info.tenors;
+
+      if (payload && payload.tenor) {
+        const t = Number(payload.tenor);
+        if (STATE.availableTenors.includes(t)) {
+          STATE.tenor = t;
+        }
+      }
+
+      if (payload && payload.targetCicilan) {
+        STATE.dp = reverseCalculateDpFromCicilan(STATE.motorKey, payload.targetCicilan, STATE.tenor);
+      } else if (payload && payload.dp !== undefined && payload.dp !== null) {
+        const rawDp = Number(String(payload.dp).replace(/[^\d]/g, ''));
+        if (!isNaN(rawDp) && rawDp > 0) {
+          STATE.dp = Math.max(STATE.minDp, rawDp);
+        }
+      }
+
+      STATE.promoApplied = false;
+      recalculateAndRender(false);
+    } finally {
+      STATE.isSyncingFromEngine = false;
+    }
+  }
+
+  function installEngineHooks() {
+    // 1. Hook window.setLiveSimulation (dipanggil oleh tiktok-listener, voice-control, dll)
+    if (typeof window.setLiveSimulation === 'function' && !window.setLiveSimulation.__isPlxWrapper) {
+      origSetLiveSimulation = window.setLiveSimulation;
+      const wrappedSetLiveSim = function (motor, dp, tenor, ...rest) {
+        const res = origSetLiveSimulation.apply(this, [motor, dp, tenor, ...rest]);
+        syncFromExternalEngine({ motor, dp, tenor });
+        return res;
+      };
+      wrappedSetLiveSim.__isPlxWrapper = true;
+      window.setLiveSimulation = wrappedSetLiveSim;
+    }
+
+    // 2. Hook window.forceResetPromo
+    if (typeof window.forceResetPromo === 'function' && !window.forceResetPromo.__isPlxWrapper) {
+      origForceResetPromo = window.forceResetPromo;
+      const wrappedResetPromo = function (...args) {
+        const res = origForceResetPromo.apply(this, args);
+        if (!STATE.isSyncingFromEngine) {
+          STATE.promoApplied = false;
+          renderOverlayUI();
+        }
+        return res;
+      };
+      wrappedResetPromo.__isPlxWrapper = true;
+      window.forceResetPromo = wrappedResetPromo;
+    }
+
+    // 3. Dengarkan perubahan manual pada form DOM index.html jika diklik langsung
+    const motorSel = document.querySelector('#motor, #select-motor, select[name="motor"]');
+    if (motorSel && !motorSel.__plxBound) {
+      motorSel.__plxBound = true;
+      motorSel.addEventListener('change', () => {
+        if (!STATE.isSyncingFromEngine) {
+          syncFromExternalEngine({ motor: motorSel.value });
+        }
+      });
+    }
+
+    const dpInput = document.querySelector('#dp, #input-dp, input[name="dp"]');
+    if (dpInput && !dpInput.__plxBound) {
+      dpInput.__plxBound = true;
+      dpInput.addEventListener('change', () => {
+        if (!STATE.isSyncingFromEngine) {
+          syncFromExternalEngine({ dp: dpInput.value });
+        }
+      });
+    }
+
+    const tenorSel = document.querySelector('#tenor, #select-tenor, select[name="tenor"]');
+    if (tenorSel && !tenorSel.__plxBound) {
+      tenorSel.__plxBound = true;
+      tenorSel.addEventListener('change', () => {
+        if (!STATE.isSyncingFromEngine) {
+          syncFromExternalEngine({ tenor: tenorSel.value });
+        }
+      });
+    }
+  }
+  // =========================================================================
+  // 5. STYLING (iOS FROSTED GLASS, LANDSCAPE SAFE-AREA CURVED SCREEN)
+  // =========================================================================
+  function injectStyles() {
+    if (document.getElementById('plx-overlay-styles')) return;
+    const style = document.createElement('style');
+    style.id = 'plx-overlay-styles';
+    style.textContent = `
+      /* Pastikan notifikasi live-events & virtual-host tetap tampil di atas background overlay */
+      #live-events-container, .live-toast-container, #virtual-host-container, .virtual-host-wrapper {
+        z-index: 9996 !important;
+      }
+
+      #plx-root {
+        position: fixed;
+        inset: 0;
+        z-index: 9990;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: max(10px, env(safe-area-inset-top, 10px))
+                 max(18px, env(safe-area-inset-right, 18px))
+                 max(10px, env(safe-area-inset-bottom, 10px))
+                 max(18px, env(safe-area-inset-left, 18px));
+        background: radial-gradient(circle at 22% 35%, rgba(220, 38, 38, 0.22), rgba(10, 12, 18, 0.86) 62%),
+                    linear-gradient(135deg, rgba(14, 17, 26, 0.88), rgba(8, 10, 15, 0.94));
+        backdrop-filter: blur(18px) saturate(155%);
+        -webkit-backdrop-filter: blur(18px) saturate(155%);
+        color: #f8fafc;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+        user-select: none;
+        -webkit-user-select: none;
+        overflow: hidden;
+        transition: opacity 0.25s ease, transform 0.25s ease;
+      }
+
+      #plx-root.plx-hidden {
+        opacity: 0;
+        pointer-events: none;
+        transform: scale(0.98);
+      }
+
+      /* Floating restore button saat overlay disembunyikan */
+      #plx-restore-btn {
+        position: fixed;
+        top: max(10px, env(safe-area-inset-top, 10px));
+        right: max(18px, env(safe-area-inset-right, 18px));
+        z-index: 9998;
+        background: rgba(15, 23, 42, 0.72);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #f8fafc;
+        border-radius: 999px;
+        padding: 6px 12px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        display: none;
+      }
+
+      .plx-glass {
+        background: rgba(255, 255, 255, 0.07);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-radius: 20px;
+      }
+
+      /* Top Bar */
+      .plx-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-height: 36px;
+      }
+
+      .plx-unit-trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.18s ease, transform 0.12s ease;
+      }
+
+      .plx-unit-trigger:active {
+        transform: scale(0.97);
+      }
+
+      .plx-dot-live {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #ef4444;
+        box-shadow: 0 0 8px #ef4444;
+      }
+
+      .plx-top-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .plx-mini-pill {
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #e2e8f0;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      /* Main Grid (Landscape 2 Kolom) */
+      .plx-main {
+        display: grid;
+        grid-template-columns: 0.92fr 1.08fr;
+        gap: 12px;
+        flex: 1;
+        margin: 8px 0;
+        min-height: 0;
+      }
+
+      /* Kolom Kiri: Visual Parallax Unit */
+      .plx-stage-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 14px 16px;
+        overflow: hidden;
+        transform-style: preserve-3d;
+        transition: transform 0.15s ease-out;
+      }
+
+      .plx-stage-glow {
+        position: absolute;
+        width: 170px;
+        height: 170px;
+        right: -20px;
+        bottom: -20px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(239, 68, 68, 0.35), transparent 70%);
+        pointer-events: none;
+      }
+
+      .plx-otr-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        width: fit-content;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        font-size: 11px;
+        color: #cbd5e1;
+      }
+
+      .plx-motor-hero {
+        margin: auto 0;
+      }
+
+      .plx-motor-brand {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: #f87171;
+        font-weight: 700;
+      }
+
+      .plx-motor-title {
+        font-size: clamp(17px, 2.3vw, 22px);
+        font-weight: 800;
+        line-height: 1.18;
+        margin: 2px 0 4px;
+        color: #ffffff;
+      }
+
+      .plx-motor-otr {
+        font-size: 13px;
+        font-weight: 600;
+        color: #94a3b8;
+      }
+
+      .plx-stage-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 11px;
+        color: #94a3b8;
+      }
+
+      /* Kolom Kanan: Kartu Hasil Kredit */
+      .plx-result-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 13px 16px;
+      }
+
+      .plx-metrics {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .plx-metric-box {
+        background: rgba(15, 23, 42, 0.45);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 14px;
+        padding: 9px 12px;
+      }
+
+      .plx-metric-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #94a3b8;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .plx-strike {
+        font-size: 11px;
+        color: #94a3b8;
+        text-decoration: line-through;
+        margin-top: 2px;
+        display: none;
+      }
+
+      .plx-strike.visible {
+        display: block;
+      }
+
+      .plx-metric-val {
+        font-size: clamp(16px, 2.1vw, 21px);
+        font-weight: 800;
+        color: #ffffff;
+        font-variant-numeric: tabular-nums;
+        margin-top: 2px;
+      }
+
+      .plx-metric-val.highlight {
+        color: #4ade80;
+      }
+
+      .plx-metric-sub {
+        font-size: 10px;
+        color: #cbd5e1;
+        margin-top: 2px;
+      }
+      /* Tenor Pills */
+      .plx-tenor-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin: 8px 0;
+      }
+
+      .plx-tenor-pill {
+        flex: 1;
+        padding: 6px 4px;
+        border-radius: 11px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: #cbd5e1;
+        font-size: 11px;
+        font-weight: 700;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .plx-tenor-pill.active {
+        background: rgba(239, 68, 68, 0.85);
+        border-color: rgba(254, 202, 202, 0.5);
+        color: #ffffff;
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+      }
+
+      /* Action Row */
+      .plx-card-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .plx-btn {
+        flex: 1;
+        padding: 7px 10px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.08);
+        color: #f8fafc;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        text-align: center;
+      }
+
+      .plx-btn-promo {
+        display: none;
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.28), rgba(239, 68, 68, 0.35));
+        border-color: rgba(251, 191, 36, 0.55);
+        color: #fde68a;
+      }
+
+      .plx-btn-promo.eligible {
+        display: block;
+      }
+
+      .plx-btn-promo.applied {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(5, 150, 105, 0.45));
+        border-color: rgba(110, 231, 183, 0.6);
+        color: #a7f3d0;
+      }
+
+      /* Bottom Gesture Slider Dock */
+      .plx-dock {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 14px;
+        border-radius: 18px;
+      }
+
+      .plx-mode-switch {
+        display: inline-flex;
+        background: rgba(15, 23, 42, 0.6);
+        border-radius: 12px;
+        padding: 3px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .plx-mode-btn {
+        padding: 5px 10px;
+        border-radius: 9px;
+        border: none;
+        background: transparent;
+        color: #94a3b8;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .plx-mode-btn.active {
+        background: rgba(255, 255, 255, 0.16);
+        color: #ffffff;
+      }
+
+      .plx-slider-wrap {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .plx-range {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 8px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.16);
+        outline: none;
+      }
+
+      .plx-range::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: #ffffff;
+        border: 3px solid #ef4444;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+        cursor: pointer;
+      }
+
+      .plx-step-btns {
+        display: flex;
+        gap: 5px;
+      }
+
+      .plx-step-btn {
+        width: 30px;
+        height: 30px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+        font-size: 14px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      /* Modal Popover */
+      .plx-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 9995;
+        background: rgba(5, 8, 15, 0.72);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+
+      .plx-modal-backdrop.open {
+        display: flex;
+      }
+
+      .plx-modal-card {
+        width: min(440px, 92vw);
+        max-height: 84vh;
+        overflow-y: auto;
+        padding: 16px 18px;
+        border-radius: 22px;
+        background: rgba(20, 26, 40, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #f8fafc;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      }
+
+      .plx-modal-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+
+      .plx-modal-title {
+        font-size: 15px;
+        font-weight: 800;
+      }
+
+      .plx-modal-close {
+        background: rgba(255, 255, 255, 0.1);
+        border: none;
+        color: #fff;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        font-size: 14px;
+        cursor: pointer;
+      }
+
+      .plx-unit-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .plx-unit-item {
+        text-align: left;
+        padding: 10px 12px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        color: #f8fafc;
+        cursor: pointer;
+      }
+
+      .plx-unit-item.active {
+        background: rgba(239, 68, 68, 0.25);
+        border-color: #ef4444;
+      }
+
+      .plx-detail-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 7px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        font-size: 12px;
+      }
+
+      .plx-chat-input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: rgba(15, 23, 42, 0.8);
+        color: #fff;
+        font-size: 13px;
+        margin-bottom: 10px;
+      }
+    `;
+    document.head.appendChild(style);
+  }
+
+  // =========================================================================
+  // 6. KONSTRUKSI DOM OVERLAY
+  // =========================================================================
+  function buildDOM() {
+    if (document.getElementById('plx-root')) return;
+    injectStyles();
+
+    const restoreBtn = document.createElement('button');
+    restoreBtn.id = 'plx-restore-btn';
+    restoreBtn.textContent = '✨ Overlay';
+    restoreBtn.onclick = () => toggleOverlayVisibility(false);
+    document.body.appendChild(restoreBtn);
+
+    const root = document.createElement('div');
+    root.id = 'plx-root';
+    root.innerHTML = `
+      <!-- Top Bar -->
+      <div class="plx-topbar">
+        <button type="button" class="plx-unit-trigger" id="plx-btn-unit">
+          <span class="plx-dot-live"></span>
+          <span id="plx-top-motor-name">New BeAT CBS</span>
+          <span style="opacity:0.7;font-size:11px;">▾</span>
+        </button>
+        <div class="plx-top-actions">
+          <button type="button" class="plx-mini-pill" id="plx-btn-chat-sim">💬 Tes Chat</button>
+          <button type="button" class="plx-mini-pill" id="plx-btn-hide">👁️ UI Asli</button>
+        </div>
+      </div>
+
+      <!-- Main 2-Column Landscape Area -->
+      <div class="plx-main">
+        <!-- Kiri: Kartu Unit Parallax -->
+        <div class="plx-glass plx-stage-card" id="plx-stage-card">
+          <div class="plx-stage-glow"></div>
+          <div class="plx-otr-tag">
+            <span>OTR Bandung</span>
+            <strong id="plx-otr-val" style="color:#fff;">Rp 19.675.000</strong>
+          </div>
+          <div class="plx-motor-hero">
+            <div class="plx-motor-brand">HONDA • FIFGROUP</div>
+            <div class="plx-motor-title" id="plx-hero-title">New BeAT CBS</div>
+            <div class="plx-motor-otr" id="plx-mindp-hint">DP Min 15%: Rp 3.000.000</div>
+          </div>
+          <div class="plx-stage-footer">
+            <span>Geser bar bawah untuk atur DP</span>
+            <span id="plx-dp-percent-badge" style="color:#f87171;font-weight:700;">15.2% OTR</span>
+          </div>
+        </div>
+
+        <!-- Kanan: Kartu Hasil Kredit -->
+        <div class="plx-glass plx-result-card">
+          <div class="plx-metrics">
+            <div class="plx-metric-box">
+              <div class="plx-metric-label">
+                <span>Uang Muka (DP)</span>
+                <span id="plx-promo-tag" style="color:#fbbf24;font-weight:800;"></span>
+              </div>
+              <div class="plx-strike" id="plx-dp-strike">Rp 3.000.000</div>
+              <div class="plx-metric-val" id="plx-dp-val">Rp 3.000.000</div>
+              <div class="plx-metric-sub" id="plx-dp-sub">DP Awal</div>
+            </div>
+
+            <div class="plx-metric-box">
+              <div class="plx-metric-label">
+                <span>Angsuran / Bln</span>
+                <span id="plx-tenor-badge" style="color:#f87171;font-weight:800;">35x</span>
+              </div>
+              <div class="plx-strike" id="plx-cicilan-strike">Rp 850.000</div>
+              <div class="plx-metric-val highlight" id="plx-cicilan-val">Rp 850.000</div>
+              <div class="plx-metric-sub" id="plx-cicilan-sub">Tabel Resmi FIFGROUP</div>
+            </div>
+          </div>
+
+          <div class="plx-tenor-row" id="plx-tenor-row"></div>
+
+          <div class="plx-card-actions">
+            <button type="button" class="plx-btn" id="plx-btn-detail">📊 Rincian</button>
+            <button type="button" class="plx-btn plx-btn-promo" id="plx-btn-promo">🔥 Cek Promo</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Gesture Dock -->
+      <div class="plx-glass plx-dock">
+        <div class="plx-mode-switch">
+          <button type="button" class="plx-mode-btn active" id="plx-mode-dp">Atur DP</button>
+          <button type="button" class="plx-mode-btn" id="plx-mode-cicilan">Target Cicilan</button>
+        </div>
+        <div class="plx-slider-wrap">
+          <input type="range" class="plx-range" id="plx-slider" min="3000000" max="15000000" step="100000" value="3000000" />
+        </div>
+        <div class="plx-step-btns">
+          <button type="button" class="plx-step-btn" id="plx-step-minus">−</button>
+          <button type="button" class="plx-step-btn" id="plx-step-plus">+</button>
+        </div>
+      </div>
+
+      <!-- Modal Dinamis -->
+      <div class="plx-modal-backdrop" id="plx-modal">
+        <div class="plx-modal-card">
+          <div class="plx-modal-head">
+            <div class="plx-modal-title" id="plx-modal-title">Judul</div>
+            <button type="button" class="plx-modal-close" id="plx-modal-close">✕</button>
+          </div>
+          <div id="plx-modal-body"></div>
+        </div>
+      </div>
+    `;
 
     document.body.appendChild(root);
-    loadBikeImageWithFallback(document.getElementById('hpo-bike-img'), initSpec);
-  }
-  function animateStageTransition(spec, direction) {
-    var viewport = document.getElementById('hpo-bike-viewport');
-    var oldSlot = document.getElementById('hpo-active-bike-slot');
-    var bgWord = document.getElementById('hpo-layer-bgword');
-    var rings = document.getElementById('hpo-layer-rings');
-    var card = document.getElementById('hpo-result-card');
-
-    if (card) {
-      card.classList.add('is-bumping');
-      setTimeout(function () { card.classList.remove('is-bumping'); }, 260);
-    }
-    if (bgWord) {
-      var shift = direction === 'prev' ? 24 : -24;
-      bgWord.style.opacity = '0.25';
-      bgWord.style.transform = 'translate3d(' + shift + 'px, 0, 0)';
-      setTimeout(function () {
-        bgWord.textContent = spec.bgWord;
-        bgWord.style.transform = 'translate3d(0, 0, 0)';
-        bgWord.style.opacity = '1';
-      }, 140);
-    }
-    if (rings) {
-      rings.style.transform = direction === 'prev' ? 'translate(-48%, -50%) scale(1.03)' : 'translate(-52%, -50%) scale(1.03)';
-      setTimeout(function () { rings.style.transform = 'translate(-50%, -50%) scale(1)'; }, 360);
-    }
-    if (!viewport || !oldSlot) return;
-
-    var outAnim = direction === 'prev' ? 'hpoSlideOutPrev' : 'hpoSlideOutNext';
-    var inAnim = direction === 'prev' ? 'hpoSlideInPrev' : 'hpoSlideInNext';
-
-    oldSlot.id = '';
-    oldSlot.style.animation = outAnim + ' 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards';
-    setTimeout(function () { if (oldSlot && oldSlot.parentNode) oldSlot.parentNode.removeChild(oldSlot); }, 350);
-
-    var newSlot = document.createElement('div');
-    newSlot.className = 'hpo-bike-slot';
-    newSlot.id = 'hpo-active-bike-slot';
-    newSlot.style.animation = inAnim + ' 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards';
-
-    var img = document.createElement('img');
-    img.className = 'hpo-bike-media';
-    img.id = 'hpo-bike-img';
-    img.alt = spec.title;
-    loadBikeImageWithFallback(img, spec);
-
-    var sh = document.createElement('div');
-    sh.className = 'hpo-bike-shadow';
-    newSlot.appendChild(img);
-    newSlot.appendChild(sh);
-    viewport.appendChild(newSlot);
+    bindEvents();
   }
 
-  function getEngineSliders() {
-    var ranges = document.querySelectorAll('input[type="range"]');
-    var dpSlider = null;
-    var cicilSlider = null;
-    for (var i = 0; i < ranges.length; i++) {
-      var r = ranges[i];
-      if (r.closest('#hpo-root, #hpo-popover, #hpo-rincian-modal, #hpo-promo-modal, #hpo-livetest-modal')) continue;
-      if (!dpSlider) dpSlider = r;
-      else if (!cicilSlider) cicilSlider = r;
-    }
-    return { dpSlider: dpSlider, cicilSlider: cicilSlider };
+  function toggleOverlayVisibility(hide) {
+    STATE.overlayHidden = hide;
+    const root = document.getElementById('plx-root');
+    const restoreBtn = document.getElementById('plx-restore-btn');
+    if (root) root.classList.toggle('plx-hidden', hide);
+    if (restoreBtn) restoreBtn.style.display = hide ? 'block' : 'none';
   }
+  // =========================================================================
+  // 7. RENDER UI & MODAL
+  // =========================================================================
+  function renderOverlayUI() {
+    const root = document.getElementById('plx-root');
+    if (!root) return;
 
-  function writeNativeSlider(slider, rupiahVal) {
-    if (!slider) return;
-    var min = parseFloat(slider.min) || 0;
-    var max = parseFloat(slider.max) || rupiahVal;
-    var step = parseFloat(slider.step) || 1;
-    var target = rupiahVal;
-    if (max > 0 && max < 1000 && rupiahVal >= 100000) target = rupiahVal / 1000000;
-    else if (max >= 1000 && max < 100000 && rupiahVal >= 100000) target = rupiahVal / 1000;
+    const showPromo = STATE.promo.eligible && STATE.promoApplied;
+    const activeDp = showPromo ? STATE.promo.dpBayar : STATE.dp;
+    const activeCicilan = showPromo ? STATE.promo.cicilanPromo : STATE.cicilan;
+    const dpPct = ((STATE.dp / Math.max(1, STATE.otr)) * 100).toFixed(1);
 
-    var clamped = Math.min(Math.max(target, min), max);
-    if (step > 0) clamped = Math.round((clamped - min) / step) * step + min;
+    document.getElementById('plx-top-motor-name').textContent = STATE.motorKey;
+    document.getElementById('plx-hero-title').textContent = STATE.motorKey;
+    document.getElementById('plx-otr-val').textContent = formatRupiah(STATE.otr);
+    document.getElementById('plx-mindp-hint').textContent = `DP Min 15%: ${formatRupiah(STATE.minDp)}`;
+    document.getElementById('plx-dp-percent-badge').textContent = `${dpPct}% OTR`;
 
-    var desc = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value');
-    if (desc && desc.set) desc.set.call(slider, String(clamped));
-    else slider.value = String(clamped);
+    // DP Box
+    const dpStrike = document.getElementById('plx-dp-strike');
+    dpStrike.textContent = formatRupiah(STATE.dp);
+    dpStrike.classList.toggle('visible', showPromo && STATE.promo.subsidiDp > 0);
+    document.getElementById('plx-dp-val').textContent = formatRupiah(activeDp);
+    document.getElementById('plx-dp-sub').textContent =
+      showPromo && STATE.promo.subsidiDp > 0
+        ? `Hemat DP ${formatRupiah(STATE.promo.subsidiDp)}`
+        : `DP ${dpPct}% dari OTR`;
 
-    slider.dispatchEvent(new Event('input', { bubbles: true }));
-    slider.dispatchEvent(new Event('change', { bubbles: true }));
-  }
+    // Cicilan Box
+    const cicilanStrike = document.getElementById('plx-cicilan-strike');
+    cicilanStrike.textContent = formatRupiah(STATE.cicilan);
+    cicilanStrike.classList.toggle('visible', showPromo && STATE.promo.diskonCicilan > 0);
+    document.getElementById('plx-cicilan-val').textContent = formatRupiah(activeCicilan);
+    document.getElementById('plx-tenor-badge').textContent = `${STATE.tenor}x`;
+    document.getElementById('plx-cicilan-sub').textContent =
+      showPromo && STATE.promo.diskonCicilan > 0
+        ? `Diskon ${formatRupiah(STATE.promo.diskonCicilan)}/bln`
+        : 'Tabel Resmi FIFGROUP';
 
-  function pushMotorToEngine(spec) {
-    var motorNameEl = document.getElementById('motorName');
-    var triggerCard = motorNameEl ? motorNameEl.closest('button, [role="button"], .vh-ios-card, .card, div') : null;
-    var candidates = document.querySelectorAll('button, [role="option"], [data-motor], [data-model], .motor-item, .unit-item, li, div');
-    var kw = spec.keywords[0];
+    // Promo Tag & Button
+    document.getElementById('plx-promo-tag').textContent = STATE.promo.eligible
+      ? showPromo
+        ? 'PROMO AKTIF'
+        : 'ADA PROMO'
+      : '';
 
-    function tryClickMatch() {
-      for (var i = 0; i < candidates.length; i++) {
-        var el = candidates[i];
-        if (el === motorNameEl || el === triggerCard) continue;
-        if (el.closest('#hpo-root, #hpo-popover, #hpo-rincian-modal, #hpo-promo-modal, #hpo-livetest-modal, #honda-virtual-host')) continue;
-        var t = normStr(el.textContent);
-        if (t && t.length < 90 && t.indexOf(kw) !== -1 && el.children.length <= 4) {
-          el.click();
-          return true;
-        }
-      }
-      return false;
-    }
+    const promoBtn = document.getElementById('plx-btn-promo');
+    promoBtn.classList.toggle('eligible', STATE.promo.eligible);
+    promoBtn.classList.toggle('applied', showPromo);
+    promoBtn.textContent = showPromo ? '✅ Promo Aktif (Detail)' : '🔥 Cek Promo';
 
-    if (!tryClickMatch() && triggerCard && typeof triggerCard.click === 'function') {
-      triggerCard.click();
-      setTimeout(tryClickMatch, 90);
-    }
-  }
+    // Tenor Pills
+    const tenorRow = document.getElementById('plx-tenor-row');
+    tenorRow.innerHTML = STATE.availableTenors
+      .map(
+        (t) =>
+          `<button type="button" class="plx-tenor-pill ${Number(t) === Number(STATE.tenor) ? 'active' : ''}" data-tenor="${t}">${t} Bln</button>`
+      )
+      .join('');
 
-  function pushTenorToEngine(tenorVal) {
-    var btns = document.querySelectorAll('[data-tenor], .tenor-btn, .tenor-chip, button');
-    for (var i = 0; i < btns.length; i++) {
-      var b = btns[i];
-      if (b.closest('#hpo-root, #hpo-popover, #hpo-rincian-modal, #hpo-promo-modal, #hpo-livetest-modal, #honda-virtual-host')) continue;
-      var dt = b.getAttribute('data-tenor');
-      var tx = (b.textContent || '').trim();
-      if ((dt && parseInt(dt, 10) === tenorVal) || tx === String(tenorVal) || tx === tenorVal + ' bln') {
-        b.click();
-        return;
-      }
-    }
-  }
-
-  function applyMotorChoice(idx, direction) {
-    var safeIdx = ((idx % MOTOR_CATALOG.length) + MOTOR_CATALOG.length) % MOTOR_CATALOG.length;
-    var spec = MOTOR_CATALOG[safeIdx];
-    var changedUnit = spec.id !== state.lastMotorId;
-
-    state.motorIndex = safeIdx;
-    state.lastMotorId = spec.id;
-    state.otr = spec.defaultOtr;
-    state.dp = calcMinDp15(state.otr);
-    state.cicilan = estimateInstallment(state.otr, state.dp, state.tenor);
-    state.manualLockUntil = Date.now() + 1400;
-
-    if (changedUnit) animateStageTransition(spec, direction || 'next');
-    pushMotorToEngine(spec);
-    setTimeout(function () {
-      var sl = getEngineSliders();
-      writeNativeSlider(sl.dpSlider, state.dp);
-    }, 120);
-    refreshOverlayView();
-  }
-
-  function applyDpChoice(newDpRp) {
-    var minDp = calcMinDp15(state.otr);
-    var maxDp = calcMaxDp(state.otr);
-    state.dp = Math.min(Math.max(Math.round(newDpRp / 100000) * 100000, minDp), maxDp);
-    state.cicilan = estimateInstallment(state.otr, state.dp, state.tenor);
-    state.manualLockUntil = Date.now() + 900;
-
-    var sl = getEngineSliders();
-    writeNativeSlider(sl.dpSlider, state.dp);
-    refreshOverlayView();
-  }
-
-  function applyCicilanReverseChoice(targetCicilanRp) {
-    var derivedDp = estimateDpFromInstallment(state.otr, targetCicilanRp, state.tenor);
-    state.dp = derivedDp;
-    state.cicilan = estimateInstallment(state.otr, derivedDp, state.tenor);
-    state.manualLockUntil = Date.now() + 900;
-
-    var sl = getEngineSliders();
-    if (sl.cicilSlider) writeNativeSlider(sl.cicilSlider, state.cicilan);
-    if (sl.dpSlider) writeNativeSlider(sl.dpSlider, state.dp);
-    refreshOverlayView();
-  }
-
-  function applyTenorChoice(newTenor) {
-    state.tenor = Number(newTenor) || 35;
-    state.cicilan = estimateInstallment(state.otr, state.dp, state.tenor);
-    state.manualLockUntil = Date.now() + 900;
-    pushTenorToEngine(state.tenor);
-    refreshOverlayView();
-  }
-
-  function refreshOverlayView() {
-    var spec = MOTOR_CATALOG[state.motorIndex] || MOTOR_CATALOG[0];
-    var badgeTxt = document.getElementById('hpo-unit-badge-text');
-    if (badgeTxt) badgeTxt.textContent = spec.title + ' · OTR ' + formatRp(state.otr);
-
-    var cicilanBig = document.getElementById('hpo-cicilan-big');
-    if (cicilanBig) cicilanBig.textContent = formatRp(state.cicilan);
-
-    var dailySub = document.getElementById('hpo-daily-sub');
-    if (dailySub) dailySub.textContent = 'Setara ' + formatRp(Math.round(state.cicilan / 30)) + ' / hari';
-
-    var dockMotor = document.getElementById('hpo-dock-motor-label');
-    if (dockMotor) dockMotor.textContent = spec.shortName;
-
-    var dockDp = document.getElementById('hpo-dock-dp');
-    if (dockDp) dockDp.textContent = 'DP: ' + formatRp(state.dp);
-
-    var dockCicil = document.getElementById('hpo-dock-cicilan');
-    if (dockCicil) dockCicil.textContent = 'Cicilan: ' + formatRp(state.cicilan);
-
-    var dockTenor = document.getElementById('hpo-dock-tenor');
-    if (dockTenor) dockTenor.textContent = 'Tenor: ' + state.tenor + ' bln';
-
-    var autoBtn = document.getElementById('hpo-btn-auto');
-    var autoTxt = document.getElementById('hpo-auto-text');
-    if (autoBtn && autoTxt) {
-      autoBtn.classList.toggle('is-off', !state.autoSim);
-      autoTxt.textContent = state.autoSim ? 'Auto: ON' : 'Auto: OFF';
-    }
-
-    var chatUserEl = document.getElementById('hpo-chat-user');
-    var chatMsgEl = document.getElementById('hpo-chat-msg');
-    if (chatUserEl) chatUserEl.textContent = state.chatUser + ':';
-    if (chatMsgEl) chatMsgEl.textContent = state.chatText;
-
-    var hostBubble = document.getElementById('hpo-vhost-bubble');
-    var hostWrap = document.getElementById('hpo-vhost-wrap');
-    if (hostBubble) hostBubble.textContent = state.hostText;
-    if (hostWrap) hostWrap.classList.toggle('is-mad', state.hostMood === 'mad');
-
-    var dR = document.getElementById('hpo-dot-r');
-    var dY = document.getElementById('hpo-dot-y');
-    var dG = document.getElementById('hpo-dot-g');
-    if (dR && dY && dG) {
-      dR.classList.toggle('active', state.wsStatus === 'red');
-      dY.classList.toggle('active', state.wsStatus === 'yellow');
-      dG.classList.toggle('active', state.wsStatus === 'green');
-    }
-  }
-  function closePopover() {
-    var pop = document.getElementById('hpo-popover');
-    var bd = document.getElementById('hpo-blur-backdrop');
-    if (pop) pop.classList.remove('is-open');
-    if (bd) bd.classList.remove('is-open');
-    state.activePopover = null;
-    state.isHolding = false;
-    var pills = document.querySelectorAll('.hpo-dock-pill');
-    for (var i = 0; i < pills.length; i++) pills[i].classList.remove('is-active');
-  }
-
-  function openPopover(mode, anchorEl) {
-    var pop = document.getElementById('hpo-popover');
-    var bd = document.getElementById('hpo-blur-backdrop');
-    if (!pop || !bd) return;
-
-    state.activePopover = mode;
-    var pills = document.querySelectorAll('.hpo-dock-pill');
-    for (var i = 0; i < pills.length; i++) pills[i].classList.remove('is-active');
-    if (anchorEl) anchorEl.classList.add('is-active');
-
-    var spec = MOTOR_CATALOG[state.motorIndex] || MOTOR_CATALOG[0];
-    var minDp = calcMinDp15(state.otr);
-    var maxDp = calcMaxDp(state.otr);
-
-    if (mode === 'motor') {
-      var cardsHtml = MOTOR_CATALOG.map(function (m, idx) {
-        var act = idx === state.motorIndex ? ' active' : '';
-        return '<button type="button" class="hpo-motor-option' + act + '" data-midx="' + idx + '"><div class="hpo-motor-option-name">' + m.shortName + '</div><div class="hpo-motor-option-otr">OTR ' + formatRp(m.defaultOtr) + '</div></button>';
-      }).join('');
-      pop.innerHTML = '<div class="hpo-pop-header"><span class="hpo-pop-title">Pilih Unit Honda (Tahan &amp; Geser / Ketuk)</span><button type="button" class="hpo-pop-done" id="hpo-pop-close-btn">Selesai</button></div><div class="hpo-motor-strip" id="hpo-pop-motor-list">' + cardsHtml + '</div>';
-      var optBtns = pop.querySelectorAll('.hpo-motor-option');
-      for (var o = 0; o < optBtns.length; o++) {
-        optBtns[o].addEventListener('click', function () {
-          var chosen = parseInt(this.getAttribute('data-midx'), 10);
-          applyMotorChoice(chosen, chosen < state.motorIndex ? 'prev' : 'next');
-          closePopover();
-        });
-      }
-    } else if (mode === 'dp') {
-      pop.innerHTML = '<div class="hpo-pop-header"><span class="hpo-pop-title">Atur Uang Muka (DP) · Min 15% OTR</span><button type="button" class="hpo-pop-done" id="hpo-pop-close-btn">Selesai</button></div><div class="hpo-pop-bigval" id="hpo-pop-dp-val">' + formatRp(state.dp) + '</div><div class="hpo-pop-subinfo" id="hpo-pop-dp-cicil">Estimasi Cicilan: ' + formatRp(state.cicilan) + ' /bln (' + state.tenor + ' bln)</div><input type="range" class="hpo-ios-slider" id="hpo-pop-dp-range" min="' + minDp + '" max="' + maxDp + '" step="100000" value="' + state.dp + '" /><div class="hpo-slider-bounds"><span>Min 15%: ' + formatShortJt(minDp) + '</span><span>Max: ' + formatShortJt(maxDp) + '</span></div><div class="hpo-chip-row"><button type="button" class="hpo-preset-chip" data-dp-set="' + minDp + '">Min 15% (' + formatShortJt(minDp) + ')</button><button type="button" class="hpo-preset-chip" data-dp-add="500000">+500rb</button><button type="button" class="hpo-preset-chip" data-dp-add="1000000">+1jt</button><button type="button" class="hpo-preset-chip" data-dp-set="5000000">DP 5jt</button><button type="button" class="hpo-preset-chip" data-dp-set="10000000">DP 10jt</button></div>';
-      var dpRange = document.getElementById('hpo-pop-dp-range');
-      if (dpRange) {
-        dpRange.addEventListener('input', function () {
-          applyDpChoice(parseInt(this.value, 10));
-          var vEl = document.getElementById('hpo-pop-dp-val');
-          var cEl = document.getElementById('hpo-pop-dp-cicil');
-          if (vEl) vEl.textContent = formatRp(state.dp);
-          if (cEl) cEl.textContent = 'Estimasi Cicilan: ' + formatRp(state.cicilan) + ' /bln (' + state.tenor + ' bln)';
-        });
-      }
-      var presetBtns = pop.querySelectorAll('.hpo-preset-chip');
-      for (var p = 0; p < presetBtns.length; p++) {
-        presetBtns[p].addEventListener('click', function () {
-          var setVal = this.getAttribute('data-dp-set');
-          var addVal = this.getAttribute('data-dp-add');
-          applyDpChoice(setVal ? parseInt(setVal, 10) : (state.dp + parseInt(addVal, 10)));
-          if (dpRange) dpRange.value = String(state.dp);
-          var vEl = document.getElementById('hpo-pop-dp-val');
-          var cEl = document.getElementById('hpo-pop-dp-cicil');
-          if (vEl) vEl.textContent = formatRp(state.dp);
-          if (cEl) cEl.textContent = 'Estimasi Cicilan: ' + formatRp(state.cicilan) + ' /bln (' + state.tenor + ' bln)';
-        });
-      }
-    } else if (mode === 'cicilan') {
-      var minCicil = estimateInstallment(state.otr, maxDp, state.tenor);
-      var maxCicil = estimateInstallment(state.otr, minDp, state.tenor);
-      pop.innerHTML = '<div class="hpo-pop-header"><span class="hpo-pop-title">Cari DP dari Target Cicilan / Bulan</span><button type="button" class="hpo-pop-done" id="hpo-pop-close-btn">Selesai</button></div><div class="hpo-pop-bigval" id="hpo-pop-cicil-val">' + formatRp(state.cicilan) + ' /bln</div><div class="hpo-pop-subinfo" id="hpo-pop-cicil-dp">DP Dibutuhkan: ' + formatRp(state.dp) + ' (Min 15%: ' + formatRp(minDp) + ')</div><input type="range" class="hpo-ios-slider" id="hpo-pop-cicil-range" min="' + minCicil + '" max="' + maxCicil + '" step="10000" value="' + state.cicilan + '" /><div class="hpo-slider-bounds"><span>Ringan: ' + formatShortJt(minCicil) + '</span><span>DP Min 15%: ' + formatShortJt(maxCicil) + '</span></div>';
-      var cRange = document.getElementById('hpo-pop-cicil-range');
-      if (cRange) {
-        cRange.addEventListener('input', function () {
-          applyCicilanReverseChoice(parseInt(this.value, 10));
-          var vEl = document.getElementById('hpo-pop-cicil-val');
-          var dEl = document.getElementById('hpo-pop-cicil-dp');
-          if (vEl) vEl.textContent = formatRp(state.cicilan) + ' /bln';
-          if (dEl) dEl.textContent = 'DP Dibutuhkan: ' + formatRp(state.dp) + ' (Min 15%: ' + formatRp(minDp) + ')';
-        });
-      }
-    } else if (mode === 'tenor') {
-      var tHtml = TENOR_LIST.map(function (tVal) {
-        var act = tVal === state.tenor ? ' active' : '';
-        return '<button type="button" class="hpo-tenor-cell' + act + '" data-tval="' + tVal + '">' + tVal + ' bln</button>';
-      }).join('');
-      pop.innerHTML = '<div class="hpo-pop-header"><span class="hpo-pop-title">Pilih Tenor Angsuran (' + spec.shortName + ')</span><button type="button" class="hpo-pop-done" id="hpo-pop-close-btn">Selesai</button></div><div class="hpo-tenor-grid" id="hpo-pop-tenor-grid">' + tHtml + '</div>';
-      var tCells = pop.querySelectorAll('.hpo-tenor-cell');
-      for (var tc = 0; tc < tCells.length; tc++) {
-        tCells[tc].addEventListener('click', function () {
-          applyTenorChoice(parseInt(this.getAttribute('data-tval'), 10));
-          closePopover();
-        });
-      }
-    }
-
-    var doneBtn = document.getElementById('hpo-pop-close-btn');
-    if (doneBtn) doneBtn.addEventListener('click', closePopover);
-    bd.classList.add('is-open');
-    pop.classList.add('is-open');
-  }
-
-  function attachHoldAndSlideGesture(btnEl, mode) {
-    if (!btnEl) return;
-    var holdTimer = null;
-    var startX = 0;
-    var startDp = 0;
-    var startCicil = 0;
-    var didHoldSlide = false;
-
-    btnEl.addEventListener('pointerdown', function (e) {
-      if (e.target && e.target.closest('.hpo-arrow-zone')) return;
-      startX = e.clientX;
-      startDp = state.dp;
-      startCicil = state.cicilan;
-      didHoldSlide = false;
-      clearTimeout(holdTimer);
-      holdTimer = setTimeout(function () {
-        state.isHolding = true;
-        didHoldSlide = true;
-        openPopover(mode, btnEl);
-      }, 170);
+    tenorRow.querySelectorAll('.plx-tenor-pill').forEach((btn) => {
+      btn.onclick = () => {
+        STATE.tenor = Number(btn.getAttribute('data-tenor'));
+        recalculateAndRender(true);
+      };
     });
 
-    window.addEventListener('pointermove', function (e) {
-      if (!state.isHolding || state.activePopover !== mode) return;
-      var dx = e.clientX - startX;
-
-      if (mode === 'motor') {
-        var stepIdx = Math.round(dx / 42);
-        var targetIdx = ((state.motorIndex + stepIdx) % MOTOR_CATALOG.length + MOTOR_CATALOG.length) % MOTOR_CATALOG.length;
-        var opts = document.querySelectorAll('#hpo-pop-motor-list .hpo-motor-option');
-        for (var i = 0; i < opts.length; i++) opts[i].classList.toggle('active', i === targetIdx);
-        btnEl._pendingMotorIdx = targetIdx;
-      } else if (mode === 'dp') {
-        applyDpChoice(startDp + Math.round(dx / 12) * 100000);
-        var rDp = document.getElementById('hpo-pop-dp-range');
-        var vDp = document.getElementById('hpo-pop-dp-val');
-        var cDp = document.getElementById('hpo-pop-dp-cicil');
-        if (rDp) rDp.value = String(state.dp);
-        if (vDp) vDp.textContent = formatRp(state.dp);
-        if (cDp) cDp.textContent = 'Estimasi Cicilan: ' + formatRp(state.cicilan) + ' /bln (' + state.tenor + ' bln)';
-      } else if (mode === 'cicilan') {
-        applyCicilanReverseChoice(startCicil + Math.round(dx / 10) * 15000);
-        var rC = document.getElementById('hpo-pop-cicil-range');
-        var vC = document.getElementById('hpo-pop-cicil-val');
-        var dC = document.getElementById('hpo-pop-cicil-dp');
-        if (rC) rC.value = String(state.cicilan);
-        if (vC) vC.textContent = formatRp(state.cicilan) + ' /bln';
-        if (dC) dC.textContent = 'DP Dibutuhkan: ' + formatRp(state.dp);
-      } else if (mode === 'tenor') {
-        var curPos = TENOR_LIST.indexOf(state.tenor);
-        if (curPos < 0) curPos = 4;
-        var nextPos = Math.min(Math.max(curPos + Math.round(dx / 44), 0), TENOR_LIST.length - 1);
-        var chosenT = TENOR_LIST[nextPos];
-        if (chosenT !== state.tenor) applyTenorChoice(chosenT);
-        var cells = document.querySelectorAll('#hpo-pop-tenor-grid .hpo-tenor-cell');
-        for (var j = 0; j < cells.length; j++) cells[j].classList.toggle('active', parseInt(cells[j].getAttribute('data-tval'), 10) === state.tenor);
-      }
-    });
-
-    window.addEventListener('pointerup', function () {
-      clearTimeout(holdTimer);
-      if (state.isHolding && state.activePopover === mode) {
-        if (mode === 'motor' && typeof btnEl._pendingMotorIdx === 'number') {
-          applyMotorChoice(btnEl._pendingMotorIdx, btnEl._pendingMotorIdx < state.motorIndex ? 'prev' : 'next');
-          btnEl._pendingMotorIdx = undefined;
-        }
-        closePopover();
-      }
-    });
-
-    btnEl.addEventListener('click', function (e) {
-      if (e.target && e.target.closest('.hpo-arrow-zone')) return;
-      if (didHoldSlide) { didHoldSlide = false; return; }
-      if (state.activePopover === mode) closePopover();
-      else openPopover(mode, btnEl);
-    });
-  }
-  function openRincianModal() {
-    closePopover();
-    var modal = document.getElementById('hpo-rincian-modal');
-    if (!modal) return;
-    var spec = MOTOR_CATALOG[state.motorIndex] || MOTOR_CATALOG[0];
-    var minDp = calcMinDp15(state.otr);
-    var dpPct = ((state.dp / state.otr) * 100).toFixed(1).replace('.0', '');
-    var pokok = Math.max(0, state.otr - state.dp);
-
-    var tenorRows = TENOR_LIST.map(function (tVal) {
-      var est = estimateInstallment(state.otr, state.dp, tVal);
-      var act = tVal === state.tenor ? ' active' : '';
-      return '<div class="hpo-tenor-table-row' + act + '" data-pick-tenor="' + tVal + '"><span>Tenor ' + tVal + ' Bulan</span><strong>' + formatRp(est) + ' /bln</strong></div>';
-    }).join('');
-
-    modal.innerHTML = '<div class="hpo-fm-head"><div class="hpo-fm-title">📄 Rincian Simulasi Kredit · ' + spec.title + '</div><button type="button" class="hpo-fm-close" id="hpo-rincian-close">✕ Tutup</button></div><div class="hpo-fm-grid"><div class="hpo-fm-card"><div><div class="hpo-kv-row"><span>Unit Motor</span><strong>' + spec.title + '</strong></div><div class="hpo-kv-row"><span>Harga OTR Bandung</span><strong>' + formatRp(state.otr) + '</strong></div><div class="hpo-kv-row"><span>Uang Muka (DP · ' + dpPct + '%)</span><strong>' + formatRp(state.dp) + '</strong></div><div class="hpo-kv-row"><span>Minimal DP Sistem (15%)</span><strong>' + formatRp(minDp) + '</strong></div><div class="hpo-kv-row"><span>Pokok Pembiayaan</span><strong>' + formatRp(pokok) + '</strong></div><div class="hpo-kv-row"><span>Angsuran Terpilih (' + state.tenor + ' bln)</span><strong style="color:#E60012;font-size:15px;">' + formatRp(state.cicilan) + ' /bln</strong></div></div><div style="font-size:11px;color:#475569;font-weight:700;">Bonus: ✓ Unit · ✓ Helm · ✓ Jas Hujan · ✓ Toolkit · ✓ Cairan Ban · ✓ Cover Plat<br/>Syarat: Foto KTP &amp; KK · Dealer Honda Bandung (Dion · WA 0851-5507-0692)</div></div><div class="hpo-fm-card"><div style="font-size:12px;font-weight:800;color:#0F172A;margin-bottom:4px;">Perbandingan Semua Tenor (Ketuk untuk Ganti)</div><div>' + tenorRows + '</div></div></div>';
-    modal.classList.add('is-open');
-    document.getElementById('hpo-rincian-close').addEventListener('click', function () { modal.classList.remove('is-open'); });
-
-    var rows = modal.querySelectorAll('.hpo-tenor-table-row');
-    for (var i = 0; i < rows.length; i++) {
-      rows[i].addEventListener('click', function () {
-        var tChosen = parseInt(this.getAttribute('data-pick-tenor'), 10);
-        applyTenorChoice(tChosen);
-        modal.classList.remove('is-open');
-        showToast('Tenor diubah ke ' + tChosen + ' bln');
-      });
+    // Slider Dock Sync
+    const slider = document.getElementById('plx-slider');
+    if (STATE.dockMode === 'dp') {
+      slider.min = String(STATE.minDp);
+      slider.max = String(STATE.maxDp);
+      slider.step = '100000';
+      slider.value = String(STATE.dp);
+    } else {
+      const maxInst = calculateInstallment(STATE.motorKey, STATE.minDp, STATE.tenor);
+      const minInst = calculateInstallment(STATE.motorKey, STATE.maxDp, STATE.tenor);
+      slider.min = String(Math.min(minInst, maxInst));
+      slider.max = String(Math.max(minInst, maxInst));
+      slider.step = '25000';
+      slider.value = String(STATE.cicilan);
     }
   }
 
+  function openModal(title, htmlContent) {
+    document.getElementById('plx-modal-title').textContent = title;
+    document.getElementById('plx-modal-body').innerHTML = htmlContent;
+    document.getElementById('plx-modal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('plx-modal').classList.remove('open');
+  }
+
+  function openUnitModal() {
+    const keys = getMotorKeys();
+    const list = keys.length ? keys : ['New BeAT CBS', 'New BeAT CBS ISS DELUXE', 'New Stylo 160 ABS'];
+    const html = `
+      <div class="plx-unit-grid">
+        ${list
+          .map((k) => {
+            const entry = getMotorEntry(k);
+            const isActive = k === STATE.motorKey;
+            return `
+              <button type="button" class="plx-unit-item ${isActive ? 'active' : ''}" data-unit="${k.replace(/"/g, '&quot;')}">
+                <div style="font-size:12px;font-weight:800;margin-bottom:2px;">${k}</div>
+                <div style="font-size:11px;color:#94a3b8;">OTR ${formatJutaRingkas(entry.otr)} • DP Min ${formatJutaRingkas(entry.minDp)}</div>
+              </button>
+            `;
+          })
+          .join('')}
+      </div>
+    `;
+    openModal('Pilih Unit Motor Honda', html);
+    document.querySelectorAll('.plx-unit-item').forEach((btn) => {
+      btn.onclick = () => {
+        STATE.motorKey = btn.getAttribute('data-unit');
+        STATE.promoApplied = false;
+        const info = getMotorEntry(STATE.motorKey);
+        STATE.dp = info.minDp;
+        recalculateAndRender(true);
+        closeModal();
+      };
+    });
+  }
+
+  function openDetailModal() {
+    const tenorsHtml = STATE.availableTenors
+      .map((t) => {
+        const inst = calculateInstallment(STATE.motorKey, STATE.dp, t);
+        const highlight = Number(t) === Number(STATE.tenor) ? 'color:#4ade80;font-weight:800;' : '';
+        return `
+          <div class="plx-detail-row" style="${highlight}">
+            <span>Tenor ${t} Bulan</span>
+            <span>${formatRupiah(inst)} / bln</span>
+          </div>
+        `;
+      })
+      .join('');
+
+    const html = `
+      <div class="plx-detail-row"><span>Unit Motor</span><strong>${STATE.motorKey}</strong></div>
+      <div class="plx-detail-row"><span>Harga OTR Bandung</span><strong>${formatRupiah(STATE.otr)}</strong></div>
+      <div class="plx-detail-row"><span>DP Minimal (15%)</span><span>${formatRupiah(STATE.minDp)}</span></div>
+      <div class="plx-detail-row"><span>DP Pilihan</span><strong>${formatRupiah(STATE.dp)}</strong></div>
+      <div style="margin:10px 0 4px;font-size:11px;color:#94a3b8;font-weight:700;">PERBANDINGAN SEMUA TENOR</div>
+      ${tenorsHtml}
+    `;
+    openModal('Rincian Simulasi Kredit', html);
+  }
   function openPromoModal() {
-    closePopover();
-    var btns = document.querySelectorAll('button');
-    for (var i = 0; i < btns.length; i++) {
-      var b = btns[i];
-      if (b.closest('#hpo-root, #hpo-rincian-modal, #hpo-promo-modal, #hpo-livetest-modal')) continue;
-      if (normStr(b.textContent).indexOf('cek promo') !== -1) { try { b.click(); } catch (e) {} break; }
+    if (!STATE.promo.eligible) {
+      openModal(
+        'Info Promo',
+        `<p style="font-size:13px;color:#cbd5e1;line-height:1.5;">Belum ada promo aktif untuk kombinasi <strong>${STATE.motorKey}</strong> dengan DP <strong>${formatRupiah(STATE.dp)}</strong>.</p>`
+      );
+      return;
     }
-    var modal = document.getElementById('hpo-promo-modal');
-    if (!modal) return;
-    var spec = MOTOR_CATALOG[state.motorIndex] || MOTOR_CATALOG[0];
-    modal.innerHTML = '<div class="hpo-fm-head"><div class="hpo-fm-title">🔥 Info Promo &amp; Subsidi Bandung Raya · ' + spec.title + '</div><button type="button" class="hpo-fm-close" id="hpo-promo-close">✕ Tutup</button></div><div class="hpo-fm-card"><div class="hpo-kv-row"><span>Hitungan Simulasi Standar (DP Min 15%)</span><strong>' + formatRp(calcMinDp15(state.otr)) + '</strong></div><div class="hpo-kv-row"><span>Program Potongan Tenor / Subsidi DP</span><strong>Tersedia (S&amp;K Berlaku)</strong></div><div class="hpo-kv-row"><span>Free Kelengkapan Pengiriman</span><strong>Helm, Jaket/Jas Hujan, Toolkit, Cairan Ban, Cover Plat</strong></div><div class="hpo-kv-row"><span>Konsultasi Hitungan Nett</span><strong>WA 0851-5507-0692 (Dion · Honda Bandung)</strong></div><p style="font-size:11.5px;color:#475569;margin:4px 0 0 0;font-weight:600;">Catatan: Layar simulasi utama menampilkan DP murni sistem minimal 15% OTR. Potongan subsidi langsung dihitung saat pengajuan berkas KTP &amp; KK.</p></div>';
-    modal.classList.add('is-open');
-    document.getElementById('hpo-promo-close').addEventListener('click', function () { modal.classList.remove('is-open'); });
+
+    const totalHemat = STATE.promo.subsidiDp + STATE.promo.diskonCicilan * STATE.tenor;
+    const html = `
+      <div style="padding:10px 12px;border-radius:14px;background:rgba(245,158,11,0.14);border:1px solid rgba(251,191,36,0.35);margin-bottom:10px;">
+        <div style="font-size:13px;font-weight:800;color:#fde68a;">${STATE.promo.title}</div>
+        <div style="font-size:11px;color:#cbd5e1;margin-top:4px;">${STATE.promo.notes}</div>
+      </div>
+      <div class="plx-detail-row"><span>DP Awal</span><span>${formatRupiah(STATE.dp)}</span></div>
+      <div class="plx-detail-row"><span>Subsidi Potongan DP</span><strong style="color:#4ade80;">- ${formatRupiah(STATE.promo.subsidiDp)}</strong></div>
+      <div class="plx-detail-row"><span>DP Cukup Bayar</span><strong>${formatRupiah(STATE.promo.dpBayar)}</strong></div>
+      <div class="plx-detail-row"><span>Angsuran Normal (${STATE.tenor}x)</span><span>${formatRupiah(STATE.cicilan)}</span></div>
+      <div class="plx-detail-row"><span>Diskon Angsuran / Bln</span><strong style="color:#4ade80;">- ${formatRupiah(STATE.promo.diskonCicilan)}</strong></div>
+      <div class="plx-detail-row"><span>Angsuran Promo</span><strong style="color:#4ade80;">${formatRupiah(STATE.promo.cicilanPromo)} / bln</strong></div>
+      <div class="plx-detail-row"><span>Estimasi Total Hemat</span><strong style="color:#fbbf24;">${formatRupiah(totalHemat)}</strong></div>
+      <button type="button" id="plx-toggle-promo-apply" style="width:100%;margin-top:12px;padding:10px;border-radius:12px;border:none;background:${STATE.promoApplied ? '#475569' : '#16a34a'};color:#fff;font-weight:800;font-size:13px;cursor:pointer;">
+        ${STATE.promoApplied ? 'Nonaktifkan Tampilan Promo' : 'Terapkan Promo ke Layar Live'}
+      </button>
+    `;
+    openModal('Detail Promo Resmi', html);
+    document.getElementById('plx-toggle-promo-apply').onclick = () => {
+      STATE.promoApplied = !STATE.promoApplied;
+      renderOverlayUI();
+      syncToExternalEngine();
+      closeModal();
+    };
   }
 
-  function triggerVoiceAnnouncement() {
-    var btns = document.querySelectorAll('button');
-    for (var i = 0; i < btns.length; i++) {
-      var b = btns[i];
-      if (b.closest('#hpo-root, #hpo-rincian-modal, #hpo-promo-modal, #hpo-livetest-modal')) continue;
-      if (normStr(b.textContent).indexOf('suara') !== -1) { try { b.click(); } catch (e) {} break; }
-    }
-    var suaraBtn = document.getElementById('hpo-btn-suara');
-    if (suaraBtn) {
-      suaraBtn.classList.add('is-speaking');
-      setTimeout(function () { suaraBtn.classList.remove('is-speaking'); }, 2400);
-    }
-    var spec = MOTOR_CATALOG[state.motorIndex] || MOTOR_CATALOG[0];
-    var speechText = 'Simulasi ' + spec.title + ', uang muka ' + formatRp(state.dp) + ', tenor ' + state.tenor + ' bulan, cicilan ' + formatRp(state.cicilan) + ' per bulan.';
-    showToast('🎙️ ' + speechText);
-    if ('speechSynthesis' in window) {
-      try {
-        window.speechSynthesis.cancel();
-        var utter = new SpeechSynthesisUtterance(speechText);
-        utter.lang = 'id-ID';
-        utter.rate = 1.04;
-        window.speechSynthesis.speak(utter);
-      } catch (eSpeech) {}
-    }
-  }
+  function openChatSimModal() {
+    const html = `
+      <p style="font-size:12px;color:#94a3b8;margin-top:0;">Uji parser chat penonton (contoh: <em>"beat deluxe dp 3jt tenor 35"</em> atau <em>"stylo cicilan 900rb"</em>):</p>
+      <input type="text" class="plx-chat-input" id="plx-test-chat-input" placeholder="Ketik simulasi komentar penonton..." />
+      <button type="button" id="plx-run-test-chat" style="width:100%;padding:10px;border-radius:12px;border:none;background:#ef4444;color:#fff;font-weight:800;font-size:13px;cursor:pointer;">
+        Jalankan Simulasi
+      </button>
+    `;
+    openModal('Tes Simulasi Chat', html);
+    const input = document.getElementById('plx-test-chat-input');
+    const runBtn = document.getElementById('plx-run-test-chat');
+    const execute = () => {
+      const text = input.value.trim();
+      if (!text) return;
 
-  function openLiveTestModal() {
-    var modal = document.getElementById('hpo-livetest-modal');
-    if (!modal) return;
-    var samples = ['beat cbs dp 3jt tenor 35', 'beat cbs dp 1jt', 'vario 160 dp 4jt tenor 29', 'stylo dp berapa', 'cicilan 900rb tenor 35'];
-    var sampleHtml = samples.map(function (s) { return '<button type="button" class="hpo-preset-chip" data-sim-sample="' + s + '">💬 "' + s + '"</button>'; }).join('');
-    var fileListHtml = MOTOR_CATALOG.map(function (m) { return '<span style="padding:3px 8px;border-radius:8px;background:#F1F5F9;font-size:10.5px;font-weight:700;">' + m.imgFile + '</span>'; }).join(' ');
+      // Jika parser tiktok-listener atau voice-rules tersedia, gunakan langsung
+      if (typeof window.handleTikTokComment === 'function') {
+        window.handleTikTokComment({ uniqueId: 'Tester_Live', comment: text });
+      } else {
+        // Parser ringkas bawaan untuk pengujian cepat
+        const resolvedUnit = resolveMotorKey(text);
+        const tenorMatch = text.match(/\b(11|17|23|29|35)\b/);
+        const jtMatch = text.match(/(\d+(?:[.,]\d+)?)\s*(?:jt|juta)/i);
+        const rbMatch = text.match(/(\d+(?:[.,]\d+)?)\s*(?:rb|ribu)/i);
+        const isCicilan = /cicil|angsur/i.test(text);
 
-    modal.innerHTML = '<div class="hpo-fm-head"><div class="hpo-fm-title">🟢 Simulasi Chat Live &amp; Daftar File PNG Motor</div><button type="button" class="hpo-fm-close" id="hpo-livetest-close">✕ Tutup</button></div><div class="hpo-fm-card"><div style="font-size:12px;font-weight:800;color:#0F172A;">Ketuk Contoh Komentar untuk Uji Mesin:</div><div class="hpo-chip-row">' + sampleHtml + '</div><div style="font-size:12px;font-weight:800;color:#0F172A;margin-top:8px;">Daftar Nama File PNG Transparan (Folder assets/):</div><div style="display:flex;flex-wrap:wrap;gap:5px;">' + fileListHtml + '</div></div>';
-    modal.classList.add('is-open');
-    document.getElementById('hpo-livetest-close').addEventListener('click', function () { modal.classList.remove('is-open'); });
+        const nextTenor = tenorMatch ? Number(tenorMatch[1]) : STATE.tenor;
+        let nominal = 0;
+        if (jtMatch) nominal = Math.round(parseFloat(jtMatch[1].replace(',', '.')) * 1000000);
+        else if (rbMatch) nominal = Math.round(parseFloat(rbMatch[1].replace(',', '.')) * 1000);
 
-    var sBtns = modal.querySelectorAll('[data-sim-sample]');
-    for (var i = 0; i < sBtns.length; i++) {
-      sBtns[i].addEventListener('click', function () {
-        var q = this.getAttribute('data-sim-sample');
-        modal.classList.remove('is-open');
-        state.chatUser = '@tester_bdg';
-        state.chatText = q;
-        refreshOverlayView();
-        if (typeof window.testHondaSimChat === 'function') window.testHondaSimChat(q, 'tester_bdg');
-      });
-    }
-  }
-
-  function syncFromUnderlyingEngine() {
-    var redDot = document.getElementById('honda-dot-red');
-    var greenDot = document.getElementById('honda-dot-green');
-    if (redDot && parseFloat(redDot.style.opacity || '0') > 0.7) state.wsStatus = 'red';
-    else if (greenDot && parseFloat(greenDot.style.opacity || '0') > 0.7) state.wsStatus = 'green';
-    else state.wsStatus = 'yellow';
-
-    var autoBtn = document.getElementById('honda-auto-sim-btn');
-    if (autoBtn) state.autoSim = (autoBtn.textContent || '').trim().toUpperCase() === 'ON';
-
-    var vhBubble = document.getElementById('vhBubbleText');
-    var vhWrap = document.getElementById('honda-virtual-host');
-    if (vhBubble && vhBubble.textContent) state.hostText = vhBubble.textContent.trim();
-    if (vhWrap) state.hostMood = vhWrap.classList.contains('is-mad') ? 'mad' : 'idle';
-
-    if (Date.now() < state.manualLockUntil || state.isHolding) { refreshOverlayView(); return; }
-
-    var motorEl = document.getElementById('motorName');
-    if (motorEl && motorEl.textContent) {
-      var foundIdx = findCatalogIndexByText(motorEl.textContent);
-      if (foundIdx !== -1 && foundIdx !== state.motorIndex) {
-        var dir = foundIdx < state.motorIndex ? 'prev' : 'next';
-        state.motorIndex = foundIdx;
-        state.lastMotorId = MOTOR_CATALOG[foundIdx].id;
-        state.otr = MOTOR_CATALOG[foundIdx].defaultOtr;
-        animateStageTransition(MOTOR_CATALOG[foundIdx], dir);
+        if (isCicilan && nominal > 0) {
+          syncFromExternalEngine({ motor: resolvedUnit, tenor: nextTenor, targetCicilan: nominal });
+        } else {
+          syncFromExternalEngine({ motor: resolvedUnit, tenor: nextTenor, dp: nominal || undefined });
+        }
+        syncToExternalEngine();
       }
-    }
-
-    var resDpEl = document.getElementById('resultDp');
-    if (resDpEl && resDpEl.textContent) {
-      var rawDp = parseInt(resDpEl.textContent.replace(/[^0-9]/g, ''), 10);
-      if (rawDp >= 500000) state.dp = Math.max(calcMinDp15(state.otr), rawDp);
-    }
-
-    var resTenorEl = document.getElementById('resultTenor');
-    if (resTenorEl && resTenorEl.textContent) {
-      var rawT = parseInt(resTenorEl.textContent.replace(/[^0-9]/g, ''), 10);
-      if (rawT >= 6 && rawT <= 60) state.tenor = rawT;
-    }
-
-    var resValEl = document.getElementById('resultValue');
-    if (resValEl && resValEl.textContent) {
-      var rawC = parseInt(resValEl.textContent.replace(/[^0-9]/g, ''), 10);
-      if (rawC >= 200000) state.cicilan = rawC;
-    }
-    refreshOverlayView();
+      closeModal();
+    };
+    runBtn.onclick = execute;
+    input.onkeydown = (e) => {
+      if (e.key === 'Enter') execute();
+    };
+    setTimeout(() => input.focus(), 50);
   }
 
-  function bindAllControls() {
-    var bd = document.getElementById('hpo-blur-backdrop');
-    if (bd) bd.addEventListener('click', closePopover);
+  // =========================================================================
+  // 8. EVENT BINDINGS & GESTURE PARALLAX
+  // =========================================================================
+  function bindEvents() {
+    document.getElementById('plx-btn-unit').onclick = openUnitModal;
+    document.getElementById('plx-btn-detail').onclick = openDetailModal;
+    document.getElementById('plx-btn-promo').onclick = openPromoModal;
+    document.getElementById('plx-btn-chat-sim').onclick = openChatSimModal;
+    document.getElementById('plx-btn-hide').onclick = () => toggleOverlayVisibility(true);
+    document.getElementById('plx-modal-close').onclick = closeModal;
+    document.getElementById('plx-modal').onclick = (e) => {
+      if (e.target.id === 'plx-modal') closeModal();
+    };
 
-    var unitBadge = document.getElementById('hpo-unit-badge');
-    if (unitBadge) unitBadge.addEventListener('click', function () { openPopover('motor', document.getElementById('hpo-dock-motor')); });
+    const modeDpBtn = document.getElementById('plx-mode-dp');
+    const modeCicilanBtn = document.getElementById('plx-mode-cicilan');
+    modeDpBtn.onclick = () => {
+      STATE.dockMode = 'dp';
+      modeDpBtn.classList.add('active');
+      modeCicilanBtn.classList.remove('active');
+      renderOverlayUI();
+    };
+    modeCicilanBtn.onclick = () => {
+      STATE.dockMode = 'cicilan';
+      modeCicilanBtn.classList.add('active');
+      modeDpBtn.classList.remove('active');
+      renderOverlayUI();
+    };
 
-    var livePill = document.getElementById('hpo-live-pill');
-    if (livePill) livePill.addEventListener('click', openLiveTestModal);
+    const slider = document.getElementById('plx-slider');
+    slider.oninput = () => {
+      const val = Number(slider.value);
+      if (STATE.dockMode === 'dp') {
+        STATE.dp = val;
+      } else {
+        STATE.dp = reverseCalculateDpFromCicilan(STATE.motorKey, val, STATE.tenor);
+      }
+      recalculateAndRender(true);
+    };
 
-    var prevArrow = document.getElementById('hpo-motor-prev');
-    var nextArrow = document.getElementById('hpo-motor-next');
-    if (prevArrow) prevArrow.addEventListener('click', function (e) { e.stopPropagation(); applyMotorChoice(state.motorIndex - 1, 'prev'); });
-    if (nextArrow) nextArrow.addEventListener('click', function (e) { e.stopPropagation(); applyMotorChoice(state.motorIndex + 1, 'next'); });
+    document.getElementById('plx-step-minus').onclick = () => {
+      if (STATE.dockMode === 'dp') {
+        STATE.dp = Math.max(STATE.minDp, STATE.dp - 100000);
+      } else {
+        // Menurunkan target cicilan = menaikkan DP
+        STATE.dp = Math.min(STATE.maxDp, STATE.dp + 100000);
+      }
+      recalculateAndRender(true);
+    };
 
-    attachHoldAndSlideGesture(document.getElementById('hpo-dock-motor'), 'motor');
-    attachHoldAndSlideGesture(document.getElementById('hpo-dock-dp'), 'dp');
-    attachHoldAndSlideGesture(document.getElementById('hpo-dock-cicilan'), 'cicilan');
-    attachHoldAndSlideGesture(document.getElementById('hpo-dock-tenor'), 'tenor');
+    document.getElementById('plx-step-plus').onclick = () => {
+      if (STATE.dockMode === 'dp') {
+        STATE.dp = Math.min(STATE.maxDp, STATE.dp + 100000);
+      } else {
+        // Menaikkan target cicilan = menurunkan DP
+        STATE.dp = Math.max(STATE.minDp, STATE.dp - 100000);
+      }
+      recalculateAndRender(true);
+    };
 
-    var btnPromo = document.getElementById('hpo-btn-promo');
-    if (btnPromo) btnPromo.addEventListener('click', openPromoModal);
+    // Efek tilt parallax ringan pada kartu unit kiri saat disentuh
+    const stageCard = document.getElementById('plx-stage-card');
+    stageCard.addEventListener('touchmove', (e) => {
+      const touch = e.touches[0];
+      if (!touch) return;
+      const rect = stageCard.getBoundingClientRect();
+      const nx = ((touch.clientX - rect.left) / rect.width - 0.5) * 8;
+      const ny = ((touch.clientY - rect.top) / rect.height - 0.5) * -8;
+      stageCard.style.transform = `perspective(700px) rotateY(${nx.toFixed(1)}deg) rotateX(${ny.toFixed(1)}deg)`;
+    }, { passive: true });
 
-    var btnRincian = document.getElementById('hpo-btn-rincian');
-    if (btnRincian) btnRincian.addEventListener('click', openRincianModal);
-
-    var btnSuara = document.getElementById('hpo-btn-suara');
-    if (btnSuara) btnSuara.addEventListener('click', triggerVoiceAnnouncement);
-
-    var btnAuto = document.getElementById('hpo-btn-auto');
-    if (btnAuto) {
-      btnAuto.addEventListener('click', function () {
-        state.autoSim = !state.autoSim;
-        if (typeof window.setHondaAutoSim === 'function') window.setHondaAutoSim(state.autoSim);
-        refreshOverlayView();
-        showToast(state.autoSim ? 'Auto Hitung: ON' : 'Auto Hitung: OFF');
-      });
-    }
-
-    var waPill = document.getElementById('hpo-wa-pill');
-    if (waPill) {
-      waPill.addEventListener('click', function () {
-        var waNum = '0851-5507-0692';
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(waNum).catch(function () {});
-        showToast('Nomor WA disalin: ' + waNum);
-      });
-    }
-
-    window.addEventListener('honda:live-chat', function (e) {
-      var d = e && e.detail;
-      if (!d) return;
-      if (d.user) state.chatUser = '@' + String(d.user).replace(/^@/, '');
-      if (d.comment) state.chatText = String(d.comment);
-      refreshOverlayView();
+    stageCard.addEventListener('touchend', () => {
+      stageCard.style.transform = 'perspective(700px) rotateY(0deg) rotateX(0deg)';
     });
-
-    setInterval(syncFromUnderlyingEngine, 300);
   }
 
-  function bootParallaxOverlay() {
-    buildOverlayDom();
-    bindAllControls();
-    syncFromUnderlyingEngine();
+  // =========================================================================
+  // 9. INISIALISASI & RETRY SYNC DATA_MOTOR
+  // =========================================================================
+  function bootstrap() {
+    buildDOM();
+    installEngineHooks();
+
+    const keys = getMotorKeys();
+    if (keys.length > 0 && !STATE.motorKey) {
+      STATE.motorKey = resolveMotorKey('New BeAT CBS');
+    } else if (!STATE.motorKey) {
+      STATE.motorKey = 'New BeAT CBS';
+    }
+
+    const info = getMotorEntry(STATE.motorKey);
+    STATE.dp = info.minDp;
+    recalculateAndRender(false);
+
+    // Pastikan jika data.js atau skrip lain selesai dimuat belakangan, hook tetap terpasang
+    let attempts = 0;
+    const poll = setInterval(() => {
+      attempts += 1;
+      installEngineHooks();
+      if (getMotorKeys().length > 0) {
+        recalculateAndRender(false);
+      }
+      if (attempts >= 10) clearInterval(poll);
+    }, 400);
   }
+
+  // Ekspos API publik agar mudah dipanggil dari konsol atau modul lain
+  window.PARALLAX_OVERLAY = {
+    syncFromEngine: syncFromExternalEngine,
+    getState: () => ({ ...STATE }),
+    show: () => toggleOverlayVisibility(false),
+    hide: () => toggleOverlayVisibility(true)
+  };
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bootParallaxOverlay);
+    document.addEventListener('DOMContentLoaded', bootstrap);
   } else {
-    bootParallaxOverlay();
+    bootstrap();
   }
 })();
