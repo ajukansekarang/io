@@ -1,652 +1,335 @@
 /* =========================================================
-   virtual-host.js — Asisten Sales & Tenor Presisi (1/4)
+   virtual-host.js (1/2) — Dynamic Island Living Eyes Assistant
    ========================================================= */
 (function () {
   'use strict';
 
-  var IDLE_SCRIPTS = [
-    { mood: 'pitch', text: 'BeAT CBS mah aman pisan, enteng & irit! Cek DP sabaraha?' },
-    { mood: 'sunda', text: 'Mangga di-cek heula kang/teh, gampil prosessna di Bandung!' },
-    { mood: 'pitch', text: 'Inget ya, Stylo mah sok inden rada lami. Nu ready ge aya!' },
-    { mood: 'sunda', text: 'Ulah isin naroskeun cicilan, ketik motor & DP di komen!' },
-    { mood: 'groove', text: 'Area Bandung Raya proses dibantu nepi beres, santuy!' },
-    { mood: 'sunda', text: 'Hayu digeser DP atawa tenorna, milari nu pas sareng budget!' },
-    { mood: 'pitch', text: 'Butuh motor harian bertenaga? Vario 160 & PCX 160 siap cek!' },
-    { mood: 'sunda', text: 'Nu nuju nonton di Bandung, sok absen heula ti daerah mana?' },
-    { mood: 'groove', text: 'Cukup siapkeun foto KTP & KK, urang bantu simulasi heula!' },
-    { mood: 'sunda', text: 'Mun cicilan kirang pas, cobi pilih tenor 35 atanapi 47 bln!' },
-    { mood: 'pitch', text: 'Scoopy mah gaya klasik pisan, cocok keur ngampus & jalan sore!' },
-    { mood: 'sunda', text: 'Sok komenna kang/teh, urang hitungkeun langsung di layar!' }
-  ];
+  var reactionTimer = null;
+  var lookInterval = null;
+  var blinkInterval = null;
+  var currentMode = 'idle';
 
-  var MAD_LINES = [
-    'Ehh kumaha sih?! DP sakitu mah hese asup atuh mang 😅',
-    'Aduh ampun, ulah ngaco kitu atuh! Cek DP realistis heula yeuh!',
-    'Cik atuh kang/teh, mun kieu carana mah salesna ge mumet 😤',
-    'Waduh... ulah menta aneh-aneh, nu pasti-pasti wae di Bandung!',
-    'Astaghfirullah, DP sakitu mah teu kabagean unit atuh kang/teh 💢',
-    'Ulah heureuy wae atuh mang, bisi disangka bot yeuh 😂😤'
-  ];
-
-  var MAD_KEYWORDS = [
-    'dp 0', 'dp0', 'nol rupiah', 'gratis', 'murah pisan', 'bohong', 'tipu',
-    'php', 'ngaco', 'canda', 'mahal pisan', 'gak masuk', 'ga masuk', '100rb', '200rb'
-  ];
-
-  var MOTOR_LINES = {
-    beat: [
-      'BeAT mah juara irit & lincah! Cicilanna: {val}',
-      'Siap! BeAT gampil pisan prosessna di Bandung · {val}',
-      'Pilihan pas keur harian, BeAT {val} — DPna tos cocok?'
-    ],
-    scoopy: [
-      'Scoopy tampil beda & kece! Hitunganna {val}',
-      'Cakep tuh Scoopy! Simulasi ayeuna {val}, kumaha kang/teh?'
-    ],
-    vario: [
-      'Vario gagah & bertenaga! Cicilan simulasi {val}',
-      'Gas Vario! Cek heula {val}, mun cocok langsung tanyakeun!'
-    ],
-    pcx: [
-      'PCX nyaman pisan keur touring & harian! {val}',
-      'Kelas premium santuy, PCX simulasi ayeuna {val}!'
-    ],
-    stylo: [
-      'Stylo retro modern! Inget ya sok inden rada lami · {val}',
-      'Stylo mah loba nu ngincer, cek heula {val} sareng tenorna!'
-    ],
-    adv: [
-      'ADV siap segala medan Bandung! Simulasi ayeuna {val}',
-      'Gagah pisan ADV mah, cek {val} — pas teu jeung rencana?'
-    ],
-    genio: [
-      'Genio simpel & enteng! Hitunganna {val}',
-      'Cocok keur mobilitas santai, Genio ayeuna {val}!'
-    ]
+  var ASSISTANT_DATA = {
+    idle: {
+      capsuleW: 86,
+      capsuleH: 30,
+      lookX: 0,
+      lookY: 0,
+      eyeScaleY: 1,
+      pupilScale: 1,
+      badge: ''
+    },
+    reading: {
+      capsuleW: 104,
+      capsuleH: 32,
+      lookX: -3.2,
+      lookY: -0.6,
+      eyeScaleY: 1.14,
+      pupilScale: 1.18,
+      badge: 'BACA'
+    },
+    simulating: {
+      capsuleW: 98,
+      capsuleH: 32,
+      lookX: 2.2,
+      lookY: 0.8,
+      eyeScaleY: 1.08,
+      pupilScale: 0.92,
+      badge: 'HITUNG'
+    },
+    floor15: {
+      capsuleW: 106,
+      capsuleH: 32,
+      lookX: 0,
+      lookY: -1.2,
+      eyeScaleY: 1.2,
+      pupilScale: 1.12,
+      badge: 'MIN 15%'
+    },
+    event: {
+      capsuleW: 94,
+      capsuleH: 31,
+      lookX: 0,
+      lookY: -1.4,
+      eyeScaleY: 0.86,
+      pupilScale: 1.15,
+      badge: 'LIVE'
+    }
   };
 
-  var EVENT_LINES = {
-    join: [
-      'Wilujeng sumping {user}! Mangga cek simulasi cicilanna',
-      'Hatur nuhun tos gabung {user}! Hayu tanyakeun motorna'
-    ],
-    like: [
-      'Nuhun tap-tap layarna {user}! Mantap pisan 👏',
-      'Like-na nambah deui ti {user}, hatur nuhun kang/teh!'
-    ],
-    follow: [
-      'Nuhun tos follow {user}! Ulah hilap cek promo cicilanna',
-      'Hatur nuhun follow-na {user}, mugia lancar urusanna!'
-    ],
-    share: [
-      'Wah nuhun tos di-share {user}! Makin rame yeuh!'
-    ]
-  };
-
-  var idleIndex = 0;
-  var motorLineCursor = 0;
-  var eventLineCursor = 0;
-  var idleTimer = null;
-  var reactTimer = null;
-  var lastSimSnapshot = '';
-  var isBooted = false;
-
-  function pickVaried(arr, cursorRefName) {
-    if (!arr || !arr.length) return '';
-    if (cursorRefName === 'motor') {
-      var mOut = arr[motorLineCursor % arr.length];
-      motorLineCursor += 1;
-      return mOut;
-    }
-    if (cursorRefName === 'event') {
-      var eOut = arr[eventLineCursor % arr.length];
-      eventLineCursor += 1;
-      return eOut;
-    }
-    return arr[Math.floor(Math.random() * arr.length)];
-  }
-  function injectHostStyle() {
-    if (document.getElementById('honda-virtual-host-style')) return;
+  function injectDynamicIslandStyles() {
+    if (document.getElementById('honda-dynamic-island-styles')) return;
     var style = document.createElement('style');
-    style.id = 'honda-virtual-host-style';
+    style.id = 'honda-dynamic-island-styles';
     style.textContent = [
-      '.live-result-badges, .live-badge { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }',
-      '@keyframes vhBodyIdle { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-2.5px); } }',
-      '@keyframes vhBodyCheer { 0%, 100% { transform: translateY(0px) scale(1); } 30% { transform: translateY(-7px) scale(1.04, 0.97); } 65% { transform: translateY(-1px) scale(0.99, 1.02); } }',
-      '@keyframes vhHeadTalk { 0%, 100% { transform: rotate(0deg); } 28% { transform: rotate(-3.5deg); } 72% { transform: rotate(3.5deg); } }',
-      '@keyframes vhHeadMad { 0%, 100% { transform: rotate(0deg) translateX(0px); } 20% { transform: rotate(-8deg) translateX(-2px); } 40% { transform: rotate(8deg) translateX(2px); } 60% { transform: rotate(-6deg) translateX(-1.5px); } 80% { transform: rotate(6deg) translateX(1.5px); } }',
-      '@keyframes vhArmWaveLeft { 0%, 100% { transform: rotate(0deg); } 35% { transform: rotate(-18deg); } 70% { transform: rotate(6deg); } }',
-      '@keyframes vhArmWaveRight { 0%, 100% { transform: rotate(0deg); } 35% { transform: rotate(14deg); } 70% { transform: rotate(-8deg); } }',
-      '@keyframes vhPadGlow { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }',
-      '@keyframes vhSparkPop { 0% { transform: translateY(3px) scale(0.6); opacity: 0; } 40% { opacity: 1; } 100% { transform: translateY(-14px) scale(1.1); opacity: 0; } }',
-      '@keyframes vhBubbleSlide { 0% { opacity: 0; transform: translateX(6px) scale(0.96); } 100% { opacity: 1; transform: translateX(0) scale(1); } }',
-
-      /* Virtual Host di pojok kanan atas tanpa menabrak tulisan CICILAN PER BULAN */
-      '#honda-virtual-host {',
+      '#honda-dynamic-island-host {',
       '  position: fixed;',
-      '  top: 14px;',
-      '  right: 22px;',
-      '  z-index: 9995;',
-      '  display: flex;',
-      '  flex-direction: row-reverse;',
+      '  top: 12px;',
+      '  right: 14px;',
+      '  z-index: 2147483640;',
+      '  width: var(--di-w, 86px);',
+      '  height: var(--di-h, 30px);',
+      '  border-radius: 999px;',
+      '  background: radial-gradient(circle at 28% 18%, rgba(255,255,255,0.16), rgba(18,19,24,0.97) 52%, #090A0D 100%);',
+      '  border: 1px solid rgba(255, 255, 255, 0.16);',
+      '  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36), inset 0 1px 1px rgba(255, 255, 255, 0.24);',
+      '  display: inline-flex;',
       '  align-items: center;',
-      '  gap: 7px;',
+      '  justify-content: center;',
+      '  gap: 6px;',
+      '  padding: 0 10px;',
+      '  box-sizing: border-box;',
       '  pointer-events: none;',
       '  user-select: none;',
+      '  transition: width 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), height 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.28s ease, box-shadow 0.28s ease;',
+      '  will-change: width, height, transform;',
       '}',
-      '#honda-virtual-host .vh-character-box {',
+      '#honda-dynamic-island-host::after {',
+      '  content: "";',
+      '  position: absolute;',
+      '  inset: 1px;',
+      '  border-radius: 999px;',
+      '  background: linear-gradient(180deg, rgba(255,255,255,0.13) 0%, rgba(255,255,255,0) 58%);',
+      '  pointer-events: none;',
+      '}',
+      '#honda-dynamic-island-host.is-active-react {',
+      '  box-shadow: 0 10px 26px rgba(230, 0, 18, 0.28), 0 0 0 1.5px rgba(255, 69, 58, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.28);',
+      '}',
+      '.di-eyes-wrap {',
+      '  display: inline-flex;',
+      '  align-items: center;',
+      '  justify-content: center;',
+      '  gap: 7px;',
+      '}',
+      '.di-eye {',
       '  position: relative;',
-      '  width: 56px;',
-      '  height: 60px;',
+      '  width: 11px;',
+      '  height: 14px;',
+      '  border-radius: 999px;',
+      '  background: radial-gradient(circle at 50% 45%, #FFFDF7 65%, #FDE8C8 100%);',
+      '  box-shadow: 0 0 8px rgba(255, 244, 214, 0.45);',
+      '  overflow: hidden;',
+      '  transform: scaleY(var(--eye-sy, 1));',
+      '  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);',
+      '  will-change: transform;',
+      '}',
+      '.di-eye.is-blinking {',
+      '  transform: scaleY(0.08) !important;',
+      '}',
+      '.di-pupil {',
+      '  position: absolute;',
+      '  top: 50%;',
+      '  left: 50%;',
+      '  width: 5.2px;',
+      '  height: 6.4px;',
+      '  border-radius: 999px;',
+      '  background: #101116;',
+      '  transform: translate3d(calc(-50% + var(--look-x, 0px)), calc(-50% + var(--look-y, 0px)), 0) scale(var(--pupil-s, 1));',
+      '  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);',
+      '  will-change: transform;',
+      '}',
+      '.di-pupil::after {',
+      '  content: "";',
+      '  position: absolute;',
+      '  top: 1px;',
+      '  right: 0.8px;',
+      '  width: 1.8px;',
+      '  height: 1.8px;',
+      '  border-radius: 50%;',
+      '  background: #FFFFFF;',
+      '}',
+      '.di-status-dot {',
+      '  width: 5px;',
+      '  height: 5px;',
+      '  border-radius: 50%;',
+      '  background: #34C759;',
+      '  box-shadow: 0 0 6px rgba(52, 199, 89, 0.8);',
       '  flex-shrink: 0;',
-      '  filter: drop-shadow(0 5px 10px rgba(90, 0, 10, 0.28));',
+      '  transition: background 0.25s ease, box-shadow 0.25s ease;',
       '}',
-      '#honda-virtual-host .vh-svg { width: 100%; height: 100%; display: block; overflow: visible; }',
-      '#honda-virtual-host .vh-body-part { transform-box: fill-box; transform-origin: center bottom; animation: vhBodyIdle 2.6s ease-in-out infinite; }',
-      '#honda-virtual-host .vh-head-part { transform-box: fill-box; transform-origin: center bottom; animation: vhHeadTalk 3.2s ease-in-out infinite; }',
-      '#honda-virtual-host .vh-arm-l { transform-box: fill-box; transform-origin: right top; animation: vhArmWaveLeft 2.5s ease-in-out infinite; }',
-      '#honda-virtual-host .vh-arm-r { transform-box: fill-box; transform-origin: left top; animation: vhArmWaveRight 2.7s ease-in-out infinite; }',
-      '#honda-virtual-host .vh-pad-part { transform-box: fill-box; transform-origin: center; animation: vhPadGlow 2.2s ease-in-out infinite; }',
-      '#honda-virtual-host.is-reacting .vh-body-part { animation: vhBodyCheer 0.75s ease-out infinite; }',
-      '#honda-virtual-host.is-mad .vh-head-part { animation: vhHeadMad 0.36s ease-in-out infinite; }',
-      '#honda-virtual-host .vh-eye-normal { transition: opacity 0.1s ease; }',
-      '#honda-virtual-host .vh-eye-blink, #honda-virtual-host .vh-eye-happy, #honda-virtual-host .vh-eye-mad { opacity: 0; transition: opacity 0.1s ease; }',
-      '#honda-virtual-host.is-blinking .vh-eye-normal { opacity: 0; }',
-      '#honda-virtual-host.is-blinking .vh-eye-blink { opacity: 1; }',
-      '#honda-virtual-host.is-reacting .vh-eye-normal, #honda-virtual-host.is-reacting .vh-eye-blink { opacity: 0; }',
-      '#honda-virtual-host.is-reacting .vh-eye-happy { opacity: 1; }',
-      '#honda-virtual-host.is-mad .vh-eye-normal, #honda-virtual-host.is-mad .vh-eye-blink, #honda-virtual-host.is-mad .vh-eye-happy { opacity: 0; }',
-      '#honda-virtual-host.is-mad .vh-eye-mad { opacity: 1; }',
-      '#honda-virtual-host .vh-fx { position: absolute; font-size: 10px; line-height: 1; opacity: 0; }',
-      '#honda-virtual-host .vh-fx.f1 { top: 0px; left: 2px; }',
-      '#honda-virtual-host .vh-fx.f2 { top: 8px; right: 0px; }',
-      '#honda-virtual-host .vh-fx.f3 { bottom: 18px; left: -2px; }',
-      '#honda-virtual-host.is-reacting .vh-fx, #honda-virtual-host.is-mad .vh-fx { animation: vhSparkPop 0.9s ease-out infinite; }',
-      '#honda-virtual-host .vh-bubble {',
-      '  max-width: min(215px, 29vw);',
-      '  padding: 5px 10px;',
-      '  border-radius: 14px;',
-      '  border-top-right-radius: 4px;',
-      '  background: rgba(24, 10, 14, 0.8);',
-      '  backdrop-filter: blur(14px);',
-      '  -webkit-backdrop-filter: blur(14px);',
-      '  color: #FFFFFF;',
-      '  border: 1px solid rgba(255, 255, 255, 0.24);',
-      '  box-shadow: 0 5px 14px rgba(90, 0, 10, 0.2);',
-      '  font-size: 9.8px;',
-      '  font-weight: 700;',
-      '  line-height: 1.26;',
-      '  animation: vhBubbleSlide 0.24s ease-out;',
+      '.di-status-dot.is-warn {',
+      '  background: #FFCC00;',
+      '  box-shadow: 0 0 7px rgba(255, 204, 0, 0.85);',
       '}',
-      '#honda-virtual-host.is-reacting .vh-bubble { background: rgba(110, 6, 16, 0.88); border-color: rgba(124, 242, 176, 0.55); }',
-      '#honda-virtual-host.is-mad .vh-bubble { background: rgba(65, 5, 10, 0.94); border-color: rgba(255, 180, 90, 0.65); color: #FFE8D6; }',
-
-      /* Lengkungan sudut ala iOS & perataan vertikal baris tenor di tengah kartunya */
-      '.vh-ios-card {',
-      '  border-radius: 20px !important;',
-      '  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05) !important;',
-      '}',
-      '.vh-ios-tenor-box {',
-      '  display: flex !important;',
-      '  flex-direction: column !important;',
-      '  justify-content: center !important;',
-      '  align-items: stretch !important;',
-      '}',
-      '.vh-ios-tenor-row {',
-      '  margin-top: auto !important;',
-      '  margin-bottom: auto !important;',
-      '  padding-top: 6px !important;',
-      '  padding-bottom: 6px !important;',
-      '  align-items: center !important;',
-      '}',
-      '.vh-ios-tenor-row button {',
-      '  margin-top: 0 !important;',
-      '  margin-bottom: 0 !important;',
-      '  align-self: center !important;',
-      '}',
-      '.vh-ios-result-panel { border-radius: 26px !important; }',
-      '.vh-ios-inner-white { border-radius: 18px !important; box-shadow: 0 6px 18px rgba(120, 0, 12, 0.14) !important; }',
-      '.vh-ios-benefit-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 5px !important; }',
-      '.vh-ios-benefit-pill { border-radius: 9px !important; background: #F4F6F9 !important; color: #1E293B !important; font-size: 10px !important; font-weight: 700 !important; padding: 4px 7px !important; margin: 0 !important; }',
-      '.vh-ios-syarat-pill { display: block !important; width: 100% !important; text-align: center !important; border-radius: 9px !important; background: rgba(230, 0, 18, 0.07) !important; color: #B91C1C !important; font-weight: 700 !important; font-size: 10px !important; padding: 5px 8px !important; margin-top: 6px !important; }',
-      '.vh-ios-dealer-col { border-left: 1px solid #E2E8F0 !important; padding-left: 12px !important; display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 4px !important; }',
-      '.vh-ios-dealer-tag { border-radius: 7px !important; background: rgba(230, 0, 18, 0.08) !important; color: #D90012 !important; font-size: 8.8px !important; font-weight: 800 !important; letter-spacing: 0.4px !important; padding: 3px 7px !important; width: fit-content !important; }',
-      '.vh-ios-sales-name { font-size: 15px !important; font-weight: 800 !important; color: #0F172A !important; line-height: 1.2 !important; }',
-      '.vh-ios-sales-name::after { content: " · Sales Consultant"; font-size: 10px; font-weight: 600; color: #64748B; }',
-      '.vh-ios-wa-pill { border-radius: 9px !important; background: #ECFDF5 !important; border: 1px solid #A7F3D0 !important; color: #065F46 !important; font-size: 10.5px !important; font-weight: 800 !important; padding: 4px 9px !important; width: fit-content !important; }',
-      '.vh-ios-action-row { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 10px !important; padding-right: 0 !important; }',
-      '.vh-ios-action-btn { width: 100% !important; height: 40px !important; border-radius: 14px !important; font-weight: 800 !important; }',
-
-      /* Bar Live Bawah: ruang lega & geser sedikit ke kanan */
-      '#honda-ws-control-bar { bottom: 12px !important; left: 48px !important; }'
+      '.di-status-dot.is-alert {',
+      '  background: #FF453A;',
+      '  box-shadow: 0 0 7px rgba(255, 69, 58, 0.85);',
+      '}'
     ].join('\n');
     document.head.appendChild(style);
   }
-  function createCharacterSvg() {
-    return [
-      '<svg class="vh-svg" viewBox="0 0 120 124" xmlns="http://www.w3.org/2000/svg">',
-      '  <defs>',
-      '    <radialGradient id="vhSkin3D" cx="38%" cy="28%" r="70%">',
-      '      <stop offset="0%" stop-color="#FFEDE0"/>',
-      '      <stop offset="68%" stop-color="#F7C7A5"/>',
-      '      <stop offset="100%" stop-color="#DC9B74"/>',
-      '    </radialGradient>',
-      '    <linearGradient id="vhShirt3D" x1="0%" y1="0%" x2="100%" y2="100%">',
-      '      <stop offset="0%" stop-color="#FF4757"/>',
-      '      <stop offset="60%" stop-color="#E60012"/>',
-      '      <stop offset="100%" stop-color="#A3000D"/>',
-      '    </linearGradient>',
-      '    <linearGradient id="vhHair3D" x1="0%" y1="0%" x2="0%" y2="100%">',
-      '      <stop offset="0%" stop-color="#3E4450"/>',
-      '      <stop offset="60%" stop-color="#22252E"/>',
-      '      <stop offset="100%" stop-color="#14161C"/>',
-      '    </linearGradient>',
-      '    <radialGradient id="vhGlow3D" cx="50%" cy="50%" r="50%">',
-      '      <stop offset="0%" stop-color="rgba(255,255,255,0.65)"/>',
-      '      <stop offset="100%" stop-color="rgba(255,255,255,0)"/>',
-      '    </radialGradient>',
-      '  </defs>',
-      '  <g class="vh-pad-part">',
-      '    <ellipse cx="60" cy="112" rx="32" ry="7" fill="url(#vhGlow3D)"/>',
-      '    <ellipse cx="60" cy="112" rx="24" ry="4.5" fill="rgba(255,255,255,0.35)"/>',
-      '  </g>',
-      '  <g class="vh-body-part">',
-      '    <rect x="47" y="89" width="9" height="16" rx="4.5" fill="#282C34" stroke="#1E2128" stroke-width="1.6"/>',
-      '    <rect x="64" y="89" width="9" height="16" rx="4.5" fill="#282C34" stroke="#1E2128" stroke-width="1.6"/>',
-      '    <g class="vh-arm-l">',
-      '      <path d="M37 68 L20 55 L24 49 L41 63 Z" fill="url(#vhSkin3D)" stroke="#2A2D34" stroke-width="1.7" stroke-linejoin="round"/>',
-      '      <circle cx="20" cy="50" r="5" fill="url(#vhSkin3D)" stroke="#2A2D34" stroke-width="1.6"/>',
-      '    </g>',
-      '    <g class="vh-arm-r">',
-      '      <path d="M83 68 L100 60 L97 54 L80 62 Z" fill="url(#vhSkin3D)" stroke="#2A2D34" stroke-width="1.7" stroke-linejoin="round"/>',
-      '      <ellipse cx="101" cy="57" rx="5.5" ry="4" fill="url(#vhSkin3D)" stroke="#2A2D34" stroke-width="1.6"/>',
-      '    </g>',
-      '    <path d="M36 65 Q60 61 84 65 L86 92 Q60 94 34 92 Z" fill="url(#vhShirt3D)" stroke="#2A2D34" stroke-width="1.8"/>',
-      '    <path d="M36 68 L43 68 L43 87 L35 86 Z" fill="#FFFFFF" opacity="0.95"/>',
-      '    <path d="M84 68 L77 68 L77 87 L85 86 Z" fill="#FFFFFF" opacity="0.95"/>',
-      '    <path d="M51 64 L60 72 L69 64" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/>',
-      '    <rect x="68" y="80" width="7.5" height="10.5" rx="2" fill="#FFFFFF" stroke="#2A2D34" stroke-width="1.3"/>',
-      '    <line x1="70" y1="83.5" x2="73.5" y2="83.5" stroke="#E60012" stroke-width="1.5" stroke-linecap="round"/>',
-      '    <g class="vh-head-part">',
-      '      <ellipse cx="60" cy="40" rx="25" ry="23" fill="url(#vhSkin3D)" stroke="#2A2D34" stroke-width="1.8"/>',
-      '      <circle cx="35" cy="42" r="4.5" fill="url(#vhSkin3D)" stroke="#2A2D34" stroke-width="1.6"/>',
-      '      <circle cx="85" cy="42" r="4.5" fill="url(#vhSkin3D)" stroke="#2A2D34" stroke-width="1.6"/>',
-      '      <path d="M35 35 Q37.5 13 61 12 Q84 13 85 35 Q78 24 68.5 22 Q62 27.5 54 21 Q44.5 26.5 35 35 Z" fill="url(#vhHair3D)" stroke="#1E2028" stroke-width="1.8" stroke-linejoin="round"/>',
-      '      <ellipse cx="42.5" cy="47.5" rx="4.2" ry="2.3" fill="#FF9AA6" opacity="0.68"/>',
-      '      <ellipse cx="77.5" cy="47.5" rx="4.2" ry="2.3" fill="#FF9AA6" opacity="0.68"/>',
-      '      <g class="vh-eye-normal">',
-      '        <path d="M40.5 35 Q43.5 32.5 47.5 33" fill="none" stroke="#2A2D34" stroke-width="1.8" stroke-linecap="round"/>',
-      '        <path d="M72.5 33 Q76.5 32.5 79.5 35" fill="none" stroke="#2A2D34" stroke-width="1.8" stroke-linecap="round"/>',
-      '        <circle cx="48.5" cy="41.5" r="4.8" fill="#231712"/>',
-      '        <circle cx="71.5" cy="41.5" r="4.8" fill="#231712"/>',
-      '        <circle cx="46.8" cy="39.8" r="1.8" fill="#FFFFFF"/>',
-      '        <circle cx="69.8" cy="39.8" r="1.8" fill="#FFFFFF"/>',
-      '      </g>',
-      '      <g class="vh-eye-blink">',
-      '        <line x1="44" y1="41.5" x2="53" y2="41.5" stroke="#231712" stroke-width="2.1" stroke-linecap="round"/>',
-      '        <line x1="67" y1="41.5" x2="76" y2="41.5" stroke="#231712" stroke-width="2.1" stroke-linecap="round"/>',
-      '      </g>',
-      '      <g class="vh-eye-happy">',
-      '        <path d="M44 43 Q48.5 36.5 53 43" fill="none" stroke="#231712" stroke-width="2.2" stroke-linecap="round"/>',
-      '        <path d="M67 43 Q71.5 36.5 76 43" fill="none" stroke="#231712" stroke-width="2.2" stroke-linecap="round"/>',
-      '      </g>',
-      '      <g class="vh-eye-mad">',
-      '        <line x1="43" y1="35" x2="53" y2="39.5" stroke="#231712" stroke-width="2.3" stroke-linecap="round"/>',
-      '        <line x1="77" y1="35" x2="67" y2="39.5" stroke="#231712" stroke-width="2.3" stroke-linecap="round"/>',
-      '        <circle cx="48.5" cy="42.5" r="4" fill="#231712"/>',
-      '        <circle cx="71.5" cy="42.5" r="4" fill="#231712"/>',
-      '      </g>',
-      '      <path d="M54.5 51.5 Q60 58 65.5 51.5 Z" fill="#E05672" stroke="#2A2D34" stroke-width="1.5"/>',
-      '      <circle cx="85" cy="42" r="4.8" fill="#373C45" stroke="#1E2028" stroke-width="1.5"/>',
-      '      <path d="M83 46 L70 53.5" stroke="#2B2E36" stroke-width="2.1" stroke-linecap="round"/>',
-      '      <circle cx="69" cy="54" r="2.7" fill="#373C45" stroke="#1E2028" stroke-width="1.3"/>',
-      '    </g>',
-      '  </g>',
-      '</svg>'
-    ].join('\n');
-  }
 
-  function applyIosLayoutPolish() {
-    var motorName = document.getElementById('motorName');
-    var resVal = document.getElementById('resultValue');
-
-    if (motorName) {
-      var leftCol = motorName.parentElement;
-      while (leftCol && leftCol.parentElement && leftCol.parentElement.children.length < 4) {
-        leftCol = leftCol.parentElement;
-      }
-      if (leftCol && leftCol.parentElement) {
-        var parentGroup = leftCol.parentElement;
-        for (var i = 0; i < parentGroup.children.length; i++) {
-          var child = parentGroup.children[i];
-          if (child.tagName === 'DIV' || child.tagName === 'SECTION') {
-            child.classList.add('vh-ios-card');
-            var cText = (child.textContent || '').trim();
-            if (cText.indexOf('11') !== -1 && cText.indexOf('17') !== -1 && cText.indexOf('35') !== -1 && !child.querySelector('input[type="range"]')) {
-              child.classList.add('vh-ios-tenor-box');
-              for (var r = 0; r < child.children.length; r++) {
-                if (child.children[r].querySelector('button')) {
-                  child.children[r].classList.add('vh-ios-tenor-row');
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-
-    if (resVal) {
-      var resCard = resVal.closest('.result, section, article, div');
-      if (resCard && !resCard.classList.contains('vh-ios-card')) {
-        resCard.classList.add('vh-ios-result-panel');
-      }
-    }
-
-    var allNodes = document.querySelectorAll('div, span, p');
-    for (var j = 0; j < allNodes.length; j++) {
-      var el = allNodes[j];
-      if (el.closest('#honda-virtual-host, #honda-ws-control-bar')) continue;
-      var t = (el.textContent || '').trim();
-
-      if (t === 'DEALER HONDA BANDUNG' && el.children.length === 0) {
-        el.classList.add('vh-ios-dealer-tag');
-        var dealerCol = el.parentElement;
-        if (dealerCol) {
-          dealerCol.classList.add('vh-ios-dealer-col');
-          var whiteBox = dealerCol.parentElement;
-          if (whiteBox) whiteBox.classList.add('vh-ios-inner-white');
-        }
-      } else if (t === 'Dion' && el.children.length === 0) {
-        el.classList.add('vh-ios-sales-name');
-      } else if (t.indexOf('WA 0851') === 0 && el.children.length === 0) {
-        el.classList.add('vh-ios-wa-pill');
-      } else if (t.indexOf('Syarat:') === 0 && el.children.length === 0) {
-        el.classList.add('vh-ios-syarat-pill');
-        var benCol = el.parentElement;
-        if (benCol && benCol.children.length > 0 && benCol.children[0].children.length >= 4) {
-          var gridWrap = benCol.children[0];
-          gridWrap.classList.add('vh-ios-benefit-grid');
-          for (var k = 0; k < gridWrap.children.length; k++) {
-            gridWrap.children[k].classList.add('vh-ios-benefit-pill');
-          }
-        }
-      }
-    }
-
-    var btns = document.querySelectorAll('button');
-    for (var b = 0; b < btns.length; b++) {
-      var bt = (btns[b].textContent || '').trim();
-      if (bt.indexOf('Rincian') !== -1 || bt.indexOf('Suara') !== -1) {
-        btns[b].classList.add('vh-ios-action-btn');
-        if (btns[b].parentElement) {
-          btns[b].parentElement.classList.add('vh-ios-action-row');
+  /* Sembunyikan avatar/overlay virtual host lama agar tidak tumpang tindih */
+  function hideLegacyVirtualHostElements() {
+    var selectors = [
+      '#honda-virtual-host',
+      '#virtual-host',
+      '#vh-container',
+      '#vh-avatar',
+      '.vh-widget',
+      '.vh-floating'
+    ];
+    for (var i = 0; i < selectors.length; i++) {
+      var nodes = document.querySelectorAll(selectors[i]);
+      for (var j = 0; j < nodes.length; j++) {
+        var el = nodes[j];
+        if (el.id !== 'honda-dynamic-island-host') {
+          el.style.setProperty('display', 'none', 'important');
         }
       }
     }
   }
-  function ensureHostEl() {
-    injectHostStyle();
-    var host = document.getElementById('honda-virtual-host');
-    if (host) return host;
+  function positionDynamicIsland(host) {
+    var resCard = document.getElementById('resultCard');
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    var isLandscape = vw > vh && vh <= 600;
 
-    host = document.createElement('div');
-    host.id = 'honda-virtual-host';
-    host.className = 'mood-' + IDLE_SCRIPTS[0].mood;
-    host.innerHTML =
-      '<div class="vh-character-box">' +
-        createCharacterSvg() +
-        '<span class="vh-fx f1" id="vhFx1">✨</span>' +
-        '<span class="vh-fx f2" id="vhFx2">🔥</span>' +
-        '<span class="vh-fx f3" id="vhFx3">💬</span>' +
-      '</div>' +
-      '<div class="vh-bubble" id="vhBubbleText">' + IDLE_SCRIPTS[0].text + '</div>';
+    if (isLandscape && resCard) {
+      var r = resCard.getBoundingClientRect();
+      if (r.width > 100 && r.height > 80) {
+        host.style.top = Math.max(10, Math.round(r.top + 10)) + 'px';
+        host.style.right = Math.max(12, Math.round(vw - r.right + 12)) + 'px';
+        host.style.left = 'auto';
+        return;
+      }
+    }
 
-    document.body.appendChild(host);
+    host.style.top = '12px';
+    host.style.right = '14px';
+    host.style.left = 'auto';
+  }
+
+  function getOrCreateDynamicIsland() {
+    injectDynamicIslandStyles();
+    hideLegacyVirtualHostElements();
+
+    var host = document.getElementById('honda-dynamic-island-host');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'honda-dynamic-island-host';
+      host.setAttribute('aria-label', 'Asisten Kapsul');
+      host.innerHTML = [
+        '<span class="di-eyes-wrap">',
+        '  <span class="di-eye" id="diEyeLeft"><span class="di-pupil" id="diPupilLeft"></span></span>',
+        '  <span class="di-eye" id="diEyeRight"><span class="di-pupil" id="diPupilRight"></span></span>',
+        '</span>',
+        '<span class="di-status-dot" id="diStatusDot"></span>'
+      ].join('');
+      (document.documentElement || document.body).appendChild(host);
+    }
+
+    positionDynamicIsland(host);
+    applyModeState(currentMode);
     return host;
   }
 
-  function setFxIcons(isMad) {
-    var f1 = document.getElementById('vhFx1');
-    var f2 = document.getElementById('vhFx2');
-    var f3 = document.getElementById('vhFx3');
-    if (!f1 || !f2 || !f3) return;
-    if (isMad) {
-      f1.textContent = '💢';
-      f2.textContent = '😤';
-      f3.textContent = '⚡';
-    } else {
-      f1.textContent = '✨';
-      f2.textContent = '🔥';
-      f3.textContent = '💬';
+  function applyModeState(mode) {
+    var host = document.getElementById('honda-dynamic-island-host');
+    if (!host) return;
+    var cfg = ASSISTANT_DATA[mode] || ASSISTANT_DATA.idle;
+
+    host.style.setProperty('--di-w', cfg.capsuleW + 'px');
+    host.style.setProperty('--di-h', cfg.capsuleH + 'px');
+    host.style.setProperty('--eye-sy', String(cfg.eyeScaleY));
+    host.style.setProperty('--pupil-s', String(cfg.pupilScale));
+    host.style.setProperty('--look-x', cfg.lookX + 'px');
+    host.style.setProperty('--look-y', cfg.lookY + 'px');
+
+    var dot = document.getElementById('diStatusDot');
+    if (dot) {
+      dot.classList.remove('is-warn', 'is-alert');
+      if (mode === 'floor15') dot.classList.add('is-alert');
+      else if (mode === 'reading' || mode === 'simulating') dot.classList.add('is-warn');
+    }
+
+    if (mode !== 'idle') host.classList.add('is-active-react');
+    else host.classList.remove('is-active-react');
+  }
+
+  function triggerAssistantMode(mode, durationMs) {
+    currentMode = mode || 'idle';
+    getOrCreateDynamicIsland();
+    applyModeState(currentMode);
+
+    clearTimeout(reactionTimer);
+    if (currentMode !== 'idle') {
+      reactionTimer = setTimeout(function () {
+        currentMode = 'idle';
+        applyModeState('idle');
+      }, durationMs || 2200);
     }
   }
 
-  function setBubbleText(text) {
-    var host = ensureHostEl();
-    var bubble = document.getElementById('vhBubbleText');
-    if (!bubble || !text) return;
-    bubble.style.animation = 'none';
-    void bubble.offsetWidth;
-    bubble.textContent = text;
-    bubble.style.animation = 'vhBubbleSlide 0.24s ease-out';
-    host.style.display = 'flex';
+  function blinkEyesOnce() {
+    var leftEye = document.getElementById('diEyeLeft');
+    var rightEye = document.getElementById('diEyeRight');
+    if (!leftEye || !rightEye) return;
+
+    leftEye.classList.add('is-blinking');
+    rightEye.classList.add('is-blinking');
+    setTimeout(function () {
+      leftEye.classList.remove('is-blinking');
+      rightEye.classList.remove('is-blinking');
+    }, 145);
   }
 
-  function triggerMadReaction(customText) {
-    var host = ensureHostEl();
-    var line = customText || pickVaried(MAD_LINES, 'mad');
+  function startLivingLoops() {
+    clearInterval(blinkInterval);
+    clearInterval(lookInterval);
 
-    setFxIcons(true);
-    setBubbleText(line);
-    host.classList.remove('is-reacting');
-    host.classList.remove('is-mad');
-    void host.offsetWidth;
-    host.classList.add('is-mad');
-
-    clearTimeout(reactTimer);
-    reactTimer = setTimeout(function () {
-      host.classList.remove('is-mad');
-      setFxIcons(false);
-      startIdleCycle();
-    }, 4200);
-  }
-
-  function reactVirtualHost(message) {
-    var host = ensureHostEl();
-    setFxIcons(false);
-    if (message) setBubbleText(message);
-
-    host.classList.remove('is-mad');
-    host.classList.remove('is-reacting');
-    void host.offsetWidth;
-    host.classList.add('is-reacting');
-
-    clearTimeout(reactTimer);
-    reactTimer = setTimeout(function () {
-      host.classList.remove('is-reacting');
-      startIdleCycle();
-    }, 3600);
-  }
-
-  function detectMadText(rawText) {
-    var low = String(rawText || '').toLowerCase();
-    for (var i = 0; i < MAD_KEYWORDS.length; i++) {
-      if (low.indexOf(MAD_KEYWORDS[i]) !== -1) {
-        return true;
-      }
-    }
-    return false;
-  }
-
-  function craftSmartSimMessage(motor, val, dp) {
-    var mLow = String(motor || '').toLowerCase();
-    var dpNum = parseInt(String(dp || '').replace(/[^0-9]/g, ''), 10);
-
-    if (dpNum && dpNum < 700000) {
-      return { mad: true, text: 'Aduh ' + dp + ' mah sakedik teuing mang! Sok naikkeun deui 😅' };
-    }
-
-    var matchedKey = null;
-    var keys = ['beat', 'scoopy', 'vario', 'pcx', 'stylo', 'adv', 'genio'];
-    for (var i = 0; i < keys.length; i++) {
-      if (mLow.indexOf(keys[i]) !== -1) {
-        matchedKey = keys[i];
-        break;
-      }
-    }
-
-    if (matchedKey && MOTOR_LINES[matchedKey]) {
-      var tpl = pickVaried(MOTOR_LINES[matchedKey], 'motor');
-      return { mad: false, text: tpl.replace(/\{val\}/g, val) };
-    }
-
-    var genericReplies = [
-      'Sip! Hitungan ayeuna ' + (motor ? motor + ' · ' : '') + val,
-      'Tos di-update mang! ' + (motor ? motor + ' jadi ' : '') + val,
-      'Mantap, cek heula ' + val + ' — pas teu jeung budget?'
-    ];
-    return { mad: false, text: pickVaried(genericReplies, 'motor') };
-  }
-
-  function startIdleCycle() {
-    clearInterval(idleTimer);
-    idleTimer = setInterval(function () {
-      var host = document.getElementById('honda-virtual-host');
-      if (host && (host.classList.contains('is-reacting') || host.classList.contains('is-mad'))) return;
-      idleIndex = (idleIndex + 1) % IDLE_SCRIPTS.length;
-      setBubbleText(IDLE_SCRIPTS[idleIndex].text);
-    }, 5000);
-  }
-
-  function startBlinkLoop() {
-    setInterval(function () {
-      var host = document.getElementById('honda-virtual-host');
-      if (!host || host.classList.contains('is-reacting') || host.classList.contains('is-mad')) return;
-      host.classList.add('is-blinking');
-      setTimeout(function () {
-        if (host) host.classList.remove('is-blinking');
-      }, 170);
+    // Kedip alami tiap 3.4 detik
+    blinkInterval = setInterval(function () {
+      if (currentMode === 'idle') blinkEyesOnce();
     }, 3400);
+
+    // Melirik santai saat idle
+    var lookFrames = [
+      { x: 0, y: 0 },
+      { x: -2.4, y: -0.4 },
+      { x: 0, y: 0 },
+      { x: 2.4, y: 0.4 },
+      { x: 0, y: 0.6 }
+    ];
+    var idx = 0;
+    lookInterval = setInterval(function () {
+      if (currentMode !== 'idle') return;
+      idx = (idx + 1) % lookFrames.length;
+      var host = document.getElementById('honda-dynamic-island-host');
+      if (host) {
+        host.style.setProperty('--look-x', lookFrames[idx].x + 'px');
+        host.style.setProperty('--look-y', lookFrames[idx].y + 'px');
+      }
+    }, 2200);
   }
 
-  function readSimSnapshot() {
-    var motor = (document.getElementById('motorName') && document.getElementById('motorName').textContent) || '';
-    var val = (document.getElementById('resultValue') && document.getElementById('resultValue').textContent) || '';
-    var dp = (document.getElementById('resultDp') && document.getElementById('resultDp').textContent) || '';
-    var tenor = (document.getElementById('resultTenor') && document.getElementById('resultTenor').textContent) || '';
-    return {
-      key: [motor.trim(), val.trim(), dp.trim(), tenor.trim()].join('|'),
-      motor: motor.trim(),
-      val: val.trim(),
-      dp: dp.trim()
-    };
+  window.addEventListener('honda:assistant-reaction', function (ev) {
+    var d = ev && ev.detail;
+    if (!d || !d.mode) return;
+    if (d.mode === 'reading') triggerAssistantMode('reading', 2400);
+    else if (d.mode === 'floor15') triggerAssistantMode('floor15', 2600);
+    else if (d.mode === 'simulating') triggerAssistantMode('simulating', 2200);
+    else if (d.mode === 'event') triggerAssistantMode('event', 1800);
+  });
+
+  window.addEventListener('resize', function () {
+    var host = getOrCreateDynamicIsland();
+    positionDynamicIsland(host);
+  });
+
+  function initVirtualHost() {
+    getOrCreateDynamicIsland();
+    startLivingLoops();
   }
 
-  function watchSimulationChanges() {
-    var snap = readSimSnapshot();
-    if (snap.key && snap.key !== '|||') {
-      lastSimSnapshot = snap.key;
-    }
-
-    setInterval(function () {
-      var next = readSimSnapshot();
-      if (!next.key || next.key === '|||') return;
-      if (lastSimSnapshot && next.key !== lastSimSnapshot) {
-        lastSimSnapshot = next.key;
-        var smart = craftSmartSimMessage(next.motor, next.val, next.dp);
-        if (smart.mad) {
-          triggerMadReaction(smart.text);
-        } else {
-          reactVirtualHost(smart.text);
-        }
-      } else if (!lastSimSnapshot) {
-        lastSimSnapshot = next.key;
-      }
-    }, 350);
-  }
-
-  function hookExternalSignals() {
-    window.addEventListener('honda:auto-sim-toggle', function (e) {
-      var on = !!(e && e.detail && e.detail.enabled);
-      if (on) {
-        reactVirtualHost('Auto Hitung ON! Komentar cicilan langsung dihitung 🚀');
-      } else {
-        setBubbleText('Auto Hitung OFF — fokus baca komen & event heula ya');
-      }
-    });
-
-    window.addEventListener('honda:host-mad', function (e) {
-      var msg = e && e.detail && e.detail.text;
-      triggerMadReaction(msg);
-    });
-
-    window.addEventListener('honda:live-chat', function (e) {
-      var d = e && e.detail;
-      if (!d || !d.comment) return;
-      var c = String(d.comment).trim();
-      if (detectMadText(c)) {
-        triggerMadReaction('Ehh "' + c.slice(0, 24) + '" mah ulah ngaco atuh kang 😤');
-      } else if (c.toLowerCase().indexOf('stylo') !== -1) {
-        reactVirtualHost('Stylo sok inden rada lami, cek heula: "' + c.slice(0, 22) + '"');
-      } else {
-        var chatReplies = [
-          'Mangga, cek simulasi: "' + c.slice(0, 26) + '"',
-          'Siap kang/teh! "' + c.slice(0, 26) + '"',
-          'Nanya "' + c.slice(0, 24) + '"? Gas di-cek!'
-        ];
-        reactVirtualHost(pickVaried(chatReplies, 'chat'));
-      }
-    });
-
-    window.addEventListener('honda:live-event', function (e) {
-      var ev = e && e.detail;
-      if (!ev) return;
-      var kind = String(ev.event || ev.type || '').toLowerCase();
-      var u = String(ev.user || 'penonton').trim();
-      var pool = null;
-      if (kind.indexOf('join') !== -1) pool = EVENT_LINES.join;
-      else if (kind.indexOf('like') !== -1) pool = EVENT_LINES.like;
-      else if (kind.indexOf('follow') !== -1) pool = EVENT_LINES.follow;
-      else if (kind.indexOf('share') !== -1) pool = EVENT_LINES.share;
-
-      if (pool) {
-        reactVirtualHost(pickVaried(pool, 'event').replace(/\{user\}/g, u));
-      } else if (ev.label) {
-        reactVirtualHost('Hatur nuhun! ' + String(ev.label).slice(0, 32));
-      }
-    });
-
-    window.addEventListener('message', function (e) {
-      var data = e && e.data;
-      if (!data) return;
-      if (data.type === 'chat' && data.comment) {
-        var c = String(data.comment).trim();
-        if (detectMadText(c)) {
-          triggerMadReaction('Aduh "' + c.slice(0, 24) + '" mah hese mang 😤');
-        } else {
-          reactVirtualHost('Siap! "' + c.slice(0, 28) + '"');
-        }
-      } else if (data.type === 'live_event' && data.label) {
-        reactVirtualHost('Hatur nuhun! ' + String(data.label).slice(0, 34));
-      }
-    });
-  }
-
-  function bootVirtualHost() {
-    if (isBooted) return;
-    isBooted = true;
-    ensureHostEl();
-    applyIosLayoutPolish();
-    setTimeout(applyIosLayoutPolish, 400);
-    startIdleCycle();
-    startBlinkLoop();
-    watchSimulationChanges();
-    hookExternalSignals();
-  }
-
+  initVirtualHost();
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', bootVirtualHost);
-  } else {
-    bootVirtualHost();
+    document.addEventListener('DOMContentLoaded', initVirtualHost);
   }
+  window.addEventListener('load', function () {
+    initVirtualHost();
+    setTimeout(hideLegacyVirtualHostElements, 400);
+  });
+
+  window.setDynamicIslandMode = triggerAssistantMode;
 })();
