@@ -1,11 +1,11 @@
 /* =========================================================
-   live-events.js — Picker-Matched Chat Card & True Center Event Pill
+   live-events.js — Picker-Matched Chat Card & Top-Center Event Pill
    ========================================================= */
 (function () {
   'use strict';
 
   var CHAT_DURATION_MS = 2600;  // Durasi kartu komentar di area Tipe Motor (2.6 detik)
-  var EVENT_DURATION_MS = 1850; // Durasi notif join/follow/like/share di tengah layar (1.85 detik)
+  var EVENT_DURATION_MS = 1850; // Durasi notif join/follow/like/share di lingkaran atas (1.85 detik)
 
   var chatHideTimer = null;
   var eventHideTimer = null;
@@ -16,19 +16,18 @@
     var style = document.createElement('style');
     style.id = 'honda-ios-popup-styles';
     style.textContent = [
-      /* Sembunyikan sisa elemen notif lama dari modul lain jika ada */
       '#honda-assistant-speech, .live-event-toast, .vh-event-toast { display: none !important; }',
 
       /* --- 1. KARTU KOMENTAR iOS (MENIMPA PAS UKURAN KARTU TIPE MOTOR) --- */
       '#honda-ios-chat-toast {',
       '  position: fixed;',
-      '  z-index: 2147483646;',
+      '  z-index: 2147483645;',
       '  display: flex;',
       '  align-items: center;',
       '  gap: 12px;',
       '  padding: 12px 16px;',
       '  border-radius: 18px;',
-      '  background: rgba(255, 255, 255, 0.94);',
+      '  background: rgba(255, 255, 255, 0.95);',
       '  backdrop-filter: blur(22px) saturate(185%);',
       '  -webkit-backdrop-filter: blur(22px) saturate(185%);',
       '  border: 1px solid rgba(230, 0, 18, 0.22);',
@@ -41,7 +40,7 @@
       '  transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);',
       '}',
       ':root[data-theme="dark"] #honda-ios-chat-toast {',
-      '  background: rgba(28, 28, 30, 0.94);',
+      '  background: rgba(28, 28, 30, 0.95);',
       '  border: 1px solid rgba(255, 69, 58, 0.32);',
       '  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);',
       '  color: #FFFFFF;',
@@ -110,53 +109,53 @@
       '  overflow: hidden;',
       '}',
 
-      /* --- 2. NOTIF JOIN / FOLLOW / LIKE / SHARE (PRESISI TENGAH LAYAR) --- */
+      /* --- 2. NOTIF JOIN / FOLLOW / LIKE / SHARE (POSISI LINGKARAN ATAS) --- */
       '#honda-ios-event-pill {',
       '  position: fixed;',
       '  margin: 0;',
-      '  max-width: min(82vw, 310px);',
+      '  max-width: min(76vw, 290px);',
       '  z-index: 2147483647;',
       '  display: inline-flex;',
       '  align-items: center;',
-      '  gap: 9px;',
-      '  padding: 8px 16px 8px 9px;',
+      '  gap: 8px;',
+      '  padding: 7px 14px 7px 8px;',
       '  border-radius: 999px;',
-      '  background: rgba(255, 255, 255, 0.88);',
+      '  background: rgba(255, 255, 255, 0.90);',
       '  backdrop-filter: blur(22px) saturate(185%);',
       '  -webkit-backdrop-filter: blur(22px) saturate(185%);',
       '  border: 0.5px solid rgba(0, 0, 0, 0.09);',
-      '  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18), 0 3px 10px rgba(15, 23, 42, 0.08);',
+      '  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16), 0 2px 8px rgba(15, 23, 42, 0.07);',
       '  color: #111827;',
       '  pointer-events: none;',
       '  box-sizing: border-box;',
       '  opacity: 0;',
-      '  transform: translate3d(-50%, -42%, 0) scale(0.90);',
+      '  transform: translate3d(-50%, -8px, 0) scale(0.92);',
       '  transition: opacity 0.22s ease, transform 0.30s cubic-bezier(0.22, 1, 0.36, 1);',
       '}',
       ':root[data-theme="dark"] #honda-ios-event-pill {',
-      '  background: rgba(28, 28, 30, 0.90);',
+      '  background: rgba(28, 28, 30, 0.92);',
       '  border: 0.5px solid rgba(255, 255, 255, 0.15);',
-      '  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);',
+      '  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.52);',
       '  color: #F9FAFB;',
       '}',
       '#honda-ios-event-pill.is-visible {',
       '  opacity: 1;',
-      '  transform: translate3d(-50%, -50%, 0) scale(1);',
+      '  transform: translate3d(-50%, 0, 0) scale(1);',
       '}',
       '.h-ev-icon {',
-      '  width: 24px;',
-      '  height: 24px;',
+      '  width: 22px;',
+      '  height: 22px;',
       '  border-radius: 50%;',
       '  flex-shrink: 0;',
       '  display: grid;',
       '  place-items: center;',
-      '  font-size: 11.5px;',
+      '  font-size: 11px;',
       '  font-weight: 800;',
       '  color: #FFFFFF;',
       '  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);',
       '}',
       '.h-ev-text {',
-      '  font-size: 12.5px;',
+      '  font-size: 12px;',
       '  font-weight: 600;',
       '  white-space: nowrap;',
       '  overflow: hidden;',
@@ -178,12 +177,10 @@
       .replace(/"/g, '&quot;');
   }
 
-  /* Tempelkan ke <html> agar bebas dari pengaruh transform animasi di <body> */
   function getRootMount() {
     return document.documentElement || document.body;
   }
 
-  /* Samakan posisi, lebar, tinggi, dan radius persis dengan kartu Tipe Motor (#openPicker) */
   function syncChatCardToPickerBounds(card) {
     var picker = document.getElementById('openPicker');
     if (picker) {
@@ -204,12 +201,38 @@
     card.style.height = '72px';
   }
 
-  /* Kunci koordinat titik tengah viewport secara eksplisit */
-  function centerEventPillOnViewport(pill) {
-    var cx = Math.round(window.innerWidth / 2);
-    var cy = Math.round(window.innerHeight / 2);
-    pill.style.left = cx + 'px';
-    pill.style.top = cy + 'px';
+  /* Posisikan kapsul event tepat di area lingkaran atas (pertemuan kolom kiri & kanan bagian atas) */
+  function positionEventPillTopJunction(pill) {
+    var picker = document.getElementById('openPicker');
+    var resCard = document.getElementById('resultCard');
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    var isLandscape = vw > vh && vh <= 600;
+
+    if (isLandscape && picker && resCard) {
+      var pRect = picker.getBoundingClientRect();
+      var rRect = resCard.getBoundingClientRect();
+      if (pRect.width > 60 && rRect.width > 60) {
+        // Titik tengah pertemuan antara kartu kiri (#openPicker) dan panel merah kanan (#resultCard)
+        var junctionX = Math.round((pRect.right + rRect.left) / 2);
+        // Sejajar celah bawah kartu Tipe Motor / atas pilihan Tenor (sekitar 85% tinggi #openPicker)
+        var junctionY = Math.max(12, Math.round(pRect.bottom - 14));
+        pill.style.left = junctionX + 'px';
+        pill.style.top = junctionY + 'px';
+        return;
+      }
+    }
+
+    // Mode Portrait atau fallback: tepat di tengah atas (sejajar bagian bawah kartu Tipe Motor)
+    var topY = 76;
+    if (picker) {
+      var rect = picker.getBoundingClientRect();
+      if (rect.height > 24) {
+        topY = Math.max(14, Math.round(rect.bottom - 12));
+      }
+    }
+    pill.style.left = Math.round(vw / 2) + 'px';
+    pill.style.top = topY + 'px';
   }
   function getOrCreateChatToast() {
     injectIosOverlayStyles();
@@ -251,9 +274,6 @@
     return el;
   }
 
-  /* =========================================================
-     1. POP-UP KOMENTAR iOS (MENIMPA KARTU TIPE MOTOR)
-     ========================================================= */
   function showIosSimChat(user, comment) {
     if (!comment) return;
     var card = getOrCreateChatToast();
@@ -276,9 +296,6 @@
     }, CHAT_DURATION_MS);
   }
 
-  /* =========================================================
-     2. NOTIF JOIN / FOLLOW / LIKE / SHARE (TENGAH-TENGAH LAYAR)
-     ========================================================= */
   function parseEventMeta(msg) {
     var rawType = String(
       (msg && (msg.eventType || msg.event || msg.action || msg.kind || msg.subType)) || 'join'
@@ -337,7 +354,7 @@
     iconEl.style.background = meta.bg;
     textEl.innerHTML = meta.html;
 
-    centerEventPillOnViewport(pill);
+    positionEventPillTopJunction(pill);
 
     clearTimeout(eventHideTimer);
     pill.classList.remove('is-visible');
@@ -362,7 +379,7 @@
     }
     var pill = document.getElementById('honda-ios-event-pill');
     if (pill && pill.classList.contains('is-visible')) {
-      centerEventPillOnViewport(pill);
+      positionEventPillTopJunction(pill);
     }
   });
 
