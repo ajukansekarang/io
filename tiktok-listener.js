@@ -1,5 +1,5 @@
 /* =========================================================
-   tiktok-listener.js — Mesin NLU Live Chat & Reverse Sim (1/4)
+   tiktok-listener.js — 3-Dot iOS Indicator & Auto Sim (1/3)
    ========================================================= */
 (function () {
   'use strict';
@@ -56,96 +56,182 @@
     emitAutoSimState();
   }
 
+  function findLeftCicilanSliderCard() {
+    var ranges = document.querySelectorAll('input[type="range"]');
+    var targetRange = ranges.length > 1 ? ranges[1] : (ranges[0] || null);
+    if (!targetRange) return null;
+    return targetRange.closest('.vh-ios-card, .card, section, article, div');
+  }
+
+  function findRightResultPanel() {
+    var resVal = document.getElementById('resultValue');
+    if (!resVal) return null;
+    return resVal.closest('.vh-ios-result-panel, .result, section, article, div');
+  }
+
+  function positionFloatingControls() {
+    var dotsPill = document.getElementById('honda-ws-dots-pill');
+    var simBtn = document.getElementById('honda-auto-sim-btn');
+
+    var leftCard = findLeftCicilanSliderCard();
+    if (dotsPill) {
+      if (leftCard) {
+        var lRect = leftCard.getBoundingClientRect();
+        if (lRect.width > 40 && lRect.height > 20) {
+          dotsPill.style.left = Math.max(8, Math.round(lRect.left + 12)) + 'px';
+          dotsPill.style.bottom = Math.max(6, Math.round(window.innerHeight - lRect.bottom + 6)) + 'px';
+        }
+      } else {
+        dotsPill.style.left = '24px';
+        dotsPill.style.bottom = '14px';
+      }
+    }
+
+    var rightPanel = findRightResultPanel();
+    if (simBtn) {
+      if (rightPanel) {
+        var rRect = rightPanel.getBoundingClientRect();
+        if (rRect.width > 60 && rRect.height > 60) {
+          simBtn.style.right = Math.max(10, Math.round(window.innerWidth - rRect.right + 14)) + 'px';
+          simBtn.style.bottom = Math.max(8, Math.round(window.innerHeight - rRect.bottom + 8)) + 'px';
+        }
+      } else {
+        simBtn.style.right = '22px';
+        simBtn.style.bottom = '14px';
+      }
+    }
+  }
+
   function ensureStatusBar() {
-    var bar = document.getElementById('honda-ws-control-bar');
-    if (bar) return bar;
+    var dotsPill = document.getElementById('honda-ws-dots-pill');
+    if (!dotsPill) {
+      dotsPill = document.createElement('div');
+      dotsPill.id = 'honda-ws-dots-pill';
+      dotsPill.style.cssText = [
+        'position:fixed;',
+        'bottom:14px;',
+        'left:24px;',
+        'z-index:9997;',
+        'display:inline-flex;',
+        'align-items:center;',
+        'gap:6px;',
+        'padding:5px 9px;',
+        'border-radius:999px;',
+        'background:rgba(15,23,42,0.82);',
+        'backdrop-filter:blur(14px);',
+        '-webkit-backdrop-filter:blur(14px);',
+        'border:1px solid rgba(255,255,255,0.2);',
+        'box-shadow:0 4px 12px rgba(15,23,42,0.2);',
+        'pointer-events:auto;'
+      ].join('');
 
-    bar = document.createElement('div');
-    bar.id = 'honda-ws-control-bar';
-    bar.style.cssText = [
-      'position:fixed;',
-      'bottom:12px;',
-      'left:48px;',
-      'z-index:9997;',
-      'display:inline-flex;',
-      'align-items:center;',
-      'gap:6px;',
-      'padding:4px;',
-      'border-radius:999px;',
-      'background:rgba(15,23,42,0.86);',
-      'backdrop-filter:blur(16px);',
-      '-webkit-backdrop-filter:blur(16px);',
-      'border:1px solid rgba(255,255,255,0.18);',
-      'box-shadow:0 8px 22px rgba(15,23,42,0.22);'
-    ].join('');
+      var dotRed = document.createElement('span');
+      dotRed.id = 'honda-dot-red';
+      dotRed.style.cssText = 'width:8px;height:8px;border-radius:50%;background:#FF5F56;transition:all 0.22s ease;';
 
-    var chip = document.createElement('div');
-    chip.id = 'honda-ws-status-chip';
-    chip.style.cssText = [
-      'padding:5px 11px;',
-      'border-radius:999px;',
-      'font-size:11px;',
-      'font-weight:700;',
-      'letter-spacing:0.2px;',
-      'background:rgba(255,255,255,0.09);',
-      'color:#F8FAFC;',
-      'border:1px solid rgba(255,255,255,0.14);',
-      'pointer-events:none;'
-    ].join('');
+      var dotYellow = document.createElement('span');
+      dotYellow.id = 'honda-dot-yellow';
+      dotYellow.style.cssText = 'width:8px;height:8px;border-radius:50%;background:#FFBD2E;transition:all 0.22s ease;';
 
-    var toggleBtn = document.createElement('button');
-    toggleBtn.type = 'button';
-    toggleBtn.id = 'honda-auto-sim-btn';
-    toggleBtn.style.cssText = [
-      'padding:5px 12px;',
-      'border-radius:999px;',
-      'font-size:11px;',
-      'font-weight:800;',
-      'cursor:pointer;',
-      'border:none;',
-      'transition:transform 0.15s ease, background 0.2s ease;'
-    ].join('');
-    toggleBtn.addEventListener('click', function (e) {
-      e.preventDefault();
-      e.stopPropagation();
-      setAutoSimEnabled(!autoSimEnabled);
-    });
+      var dotGreen = document.createElement('span');
+      dotGreen.id = 'honda-dot-green';
+      dotGreen.style.cssText = 'width:8px;height:8px;border-radius:50%;background:#27C93F;transition:all 0.22s ease;';
 
-    bar.appendChild(chip);
-    bar.appendChild(toggleBtn);
-    document.body.appendChild(bar);
-    return bar;
+      dotsPill.appendChild(dotRed);
+      dotsPill.appendChild(dotYellow);
+      dotsPill.appendChild(dotGreen);
+      document.body.appendChild(dotsPill);
+    }
+
+    var toggleBtn = document.getElementById('honda-auto-sim-btn');
+    if (!toggleBtn) {
+      toggleBtn = document.createElement('button');
+      toggleBtn.type = 'button';
+      toggleBtn.id = 'honda-auto-sim-btn';
+      toggleBtn.style.cssText = [
+        'position:fixed;',
+        'bottom:14px;',
+        'right:22px;',
+        'z-index:9997;',
+        'padding:5px 12px;',
+        'border-radius:999px;',
+        'font-size:10.5px;',
+        'font-weight:800;',
+        'letter-spacing:0.2px;',
+        'cursor:pointer;',
+        'border:1px solid rgba(255,255,255,0.24);',
+        'backdrop-filter:blur(14px);',
+        '-webkit-backdrop-filter:blur(14px);',
+        'box-shadow:0 6px 16px rgba(15,23,42,0.22);',
+        'transition:transform 0.15s ease, background 0.2s ease, color 0.2s ease;'
+      ].join('');
+      toggleBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        setAutoSimEnabled(!autoSimEnabled);
+      });
+      document.body.appendChild(toggleBtn);
+    }
+
+    positionFloatingControls();
   }
 
   function renderStatusBar() {
     ensureStatusBar();
-    var chip = document.getElementById('honda-ws-status-chip');
+    var dotsPill = document.getElementById('honda-ws-dots-pill');
+    var dRed = document.getElementById('honda-dot-red');
+    var dYellow = document.getElementById('honda-dot-yellow');
+    var dGreen = document.getElementById('honda-dot-green');
     var btn = document.getElementById('honda-auto-sim-btn');
 
-    if (chip) {
-      if (!ws || ws.readyState !== 1) {
-        chip.textContent = 'WS Off';
-        chip.style.borderColor = 'rgba(248,113,113,0.5)';
+    var wsReady = ws && ws.readyState === 1;
+
+    if (dRed && dYellow && dGreen) {
+      dRed.style.opacity = '0.25';
+      dRed.style.transform = 'scale(0.9)';
+      dRed.style.boxShadow = 'none';
+
+      dYellow.style.opacity = '0.25';
+      dYellow.style.transform = 'scale(0.9)';
+      dYellow.style.boxShadow = 'none';
+
+      dGreen.style.opacity = '0.25';
+      dGreen.style.transform = 'scale(0.9)';
+      dGreen.style.boxShadow = 'none';
+
+      if (!wsReady) {
+        dRed.style.opacity = '1';
+        dRed.style.transform = 'scale(1.18)';
+        dRed.style.boxShadow = '0 0 8px rgba(255,95,86,0.9)';
+        if (dotsPill) dotsPill.title = 'WS Off';
       } else if (isLiveConnected) {
-        chip.textContent = 'Live Aktif';
-        chip.style.borderColor = 'rgba(52,211,153,0.6)';
+        dGreen.style.opacity = '1';
+        dGreen.style.transform = 'scale(1.18)';
+        dGreen.style.boxShadow = '0 0 8px rgba(39,201,63,0.9)';
+        if (dotsPill) dotsPill.title = 'Live Aktif';
       } else {
-        chip.textContent = 'Menunggu Live...';
-        chip.style.borderColor = 'rgba(255,255,255,0.2)';
+        dYellow.style.opacity = '1';
+        dYellow.style.transform = 'scale(1.18)';
+        dYellow.style.boxShadow = '0 0 8px rgba(255,189,46,0.9)';
+        if (dotsPill) dotsPill.title = 'Menunggu Live...';
       }
     }
 
     if (btn) {
       if (autoSimEnabled) {
         btn.textContent = 'Auto Hitung: ON';
-        btn.style.background = '#16A34A';
+        btn.style.background = 'rgba(22, 163, 74, 0.94)';
         btn.style.color = '#FFFFFF';
+        btn.style.borderColor = 'rgba(134, 239, 172, 0.5)';
       } else {
         btn.textContent = 'Auto Hitung: OFF';
-        btn.style.background = 'rgba(255,255,255,0.12)';
+        btn.style.background = 'rgba(15, 23, 42, 0.84)';
         btn.style.color = '#FDA4AF';
+        btn.style.borderColor = 'rgba(255, 255, 255, 0.2)';
       }
     }
+
+    positionFloatingControls();
   }
 
   function triggerSimPopupOnce(user, comment) {
@@ -216,7 +302,7 @@
     var btns = document.querySelectorAll('[data-tenor], .tenor-btn, .tenor-chip, button');
     for (var i = 0; i < btns.length; i++) {
       var b = btns[i];
-      if (b.closest('#honda-virtual-host, #honda-ws-control-bar, #liveModal, .result')) continue;
+      if (b.closest('#honda-virtual-host, #honda-ws-dots-pill, #honda-auto-sim-btn, #liveModal, .result')) continue;
       var raw = b.getAttribute('data-tenor') || (b.textContent || '').trim();
       var m = String(raw).match(/^(\d{1,2})\s*(?:bln|bulan)?$/i);
       if (m) {
@@ -563,7 +649,7 @@
       var el = candidates[i];
       if (el === motorNameEl || el === triggerCard) continue;
       if (motorNameEl && el.contains(motorNameEl)) continue;
-      if (el.closest('#honda-virtual-host, #honda-ws-control-bar, #liveModal, .result')) continue;
+      if (el.closest('#honda-virtual-host, #honda-ws-dots-pill, #honda-auto-sim-btn, #liveModal, .result')) continue;
 
       var txt = normalizeText(el.textContent);
       if (!txt || txt.length > 95) continue;
@@ -658,7 +744,7 @@
       var btns = document.querySelectorAll('[data-tenor], .tenor-btn, .tenor-chip, button');
       for (var i = 0; i < btns.length; i++) {
         var b = btns[i];
-        if (b.closest('#honda-virtual-host, #honda-ws-control-bar, #liveModal, .result')) continue;
+        if (b.closest('#honda-virtual-host, #honda-ws-dots-pill, #honda-auto-sim-btn, #liveModal, .result')) continue;
         var dt = b.getAttribute('data-tenor');
         var t = (b.textContent || '').trim();
         if ((dt && parseInt(dt, 10) === intent.tenor) || t === String(intent.tenor) || t === intent.tenor + ' bln') {
@@ -688,6 +774,7 @@
       if (typeof onComplete === 'function') onComplete(changed);
     }, intent.tenor !== null ? 70 : 15);
   }
+
   function executeSimPipeline(text, user, intent) {
     if (!autoSimEnabled) return;
     lastExecAt = Date.now();
@@ -803,13 +890,17 @@
     dispatchCommentToSim(sampleText || 'beat dp berapa', sampleUser || 'tester');
   };
 
+  window.addEventListener('resize', positionFloatingControls);
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
       renderStatusBar();
+      setTimeout(positionFloatingControls, 350);
       connectWS();
     });
   } else {
     renderStatusBar();
+    setTimeout(positionFloatingControls, 350);
     connectWS();
   }
 })();
