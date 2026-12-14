@@ -1,32 +1,42 @@
+/* =========================================================
+   live-assist.js — Satu Pemilik Tata Letak Portrait & Landscape
+   ========================================================= */
 (function () {
   "use strict";
 
-  function applyLayoutMode() {
-    var isPortrait = window.innerHeight > window.innerWidth;
+  function syncResponsiveErgonomics() {
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    var isPortrait = vh > vw;
+    var container = document.querySelector(".container");
     var dock = document.getElementById("liveBottomActions");
-    var cardOutput = document.getElementById("cardOutput");
 
     document.body.classList.toggle("is-portrait-mode", isPortrait);
+    document.body.classList.toggle("is-landscape-mode", !isPortrait);
 
-    if (dock && cardOutput) {
+    if (container) {
       if (isPortrait) {
-        dock.style.position = "sticky";
-        dock.style.bottom = "8px";
-        dock.style.zIndex = "50";
+        container.style.paddingLeft = "calc(16px + env(safe-area-inset-left))";
+        container.style.paddingRight = "calc(16px + env(safe-area-inset-right))";
       } else {
-        dock.style.position = "static";
-        dock.style.bottom = "auto";
-        dock.style.zIndex = "auto";
+        container.style.paddingLeft = "calc(22px + env(safe-area-inset-left))";
+        container.style.paddingRight = "calc(22px + env(safe-area-inset-right))";
       }
+    }
+
+    if (dock) {
+      dock.style.display = "flex";
+      dock.style.justifyContent = "center";
+      dock.style.gap = "8px";
     }
   }
 
-  window.addEventListener("resize", applyLayoutMode);
-  window.addEventListener("orientationchange", applyLayoutMode);
+  window.addEventListener("resize", syncResponsiveErgonomics);
+  window.addEventListener("orientationchange", syncResponsiveErgonomics);
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", applyLayoutMode);
+    document.addEventListener("DOMContentLoaded", syncResponsiveErgonomics);
   } else {
-    applyLayoutMode();
+    syncResponsiveErgonomics();
   }
 })();

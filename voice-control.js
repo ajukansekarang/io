@@ -1,3 +1,6 @@
+/* =========================================================
+   voice-control.js — Kontrol Suara (Memakai VOICE_RULES)
+   ========================================================= */
 (function () {
   "use strict";
 
@@ -19,20 +22,20 @@
     dock.insertBefore(voiceBtn, dock.firstChild);
   }
 
-  function updateVoiceButtonState(active) {
+  function setButtonActive(active) {
     if (!voiceBtn) return;
-    voiceBtn.style.background = active ? "rgba(228, 5, 33, 0.55)" : "rgba(255, 255, 255, 0.09)";
+    voiceBtn.style.background = active ? "rgba(230, 0, 18, 0.55)" : "rgba(255, 255, 255, 0.09)";
     voiceBtn.style.borderColor = active ? "#ff5c72" : "rgba(255, 255, 255, 0.18)";
     voiceBtn.textContent = active ? "🛑 Mendengar..." : "🎤 Suara";
   }
 
-  function handleTranscript(transcript) {
-    if (!transcript) return;
-    var rules = window.VOICE_RULES;
-    if (!rules || typeof rules.parseInquiry !== "function") return;
-
-    var parsed = rules.parseInquiry(transcript);
+  function processTranscript(transcript) {
+    if (!transcript || !window.VOICE_RULES) return;
+    var parsed = window.VOICE_RULES.parseInquiry(transcript);
     if (parsed.motor || parsed.dp || parsed.tenor) {
+      if (typeof window.holdTikTokListener === "function") {
+        window.holdTikTokListener(3500);
+      }
       if (typeof window.setLiveSimulation === "function") {
         window.setLiveSimulation(parsed);
       }
@@ -43,11 +46,7 @@
   }
 
   function toggleVoice() {
-    if (!SpeechRecognition) {
-      alert("Browser/WebView ini belum mendukung SpeechRecognition.");
-      return;
-    }
-
+    if (!SpeechRecognition) return;
     if (!recognition) {
       recognition = new SpeechRecognition();
       recognition.lang = "id-ID";
@@ -56,23 +55,20 @@
 
       recognition.onstart = function () {
         isListening = true;
-        updateVoiceButtonState(true);
+        setButtonActive(true);
       };
-
       recognition.onend = function () {
         isListening = false;
-        updateVoiceButtonState(false);
+        setButtonActive(false);
       };
-
       recognition.onerror = function () {
         isListening = false;
-        updateVoiceButtonState(false);
+        setButtonActive(false);
       };
-
       recognition.onresult = function (event) {
         var idx = event.resultIndex;
         if (event.results && event.results[idx] && event.results[idx][0]) {
-          handleTranscript(event.results[idx][0].transcript);
+          processTranscript(event.results[idx][0].transcript);
         }
       };
     }

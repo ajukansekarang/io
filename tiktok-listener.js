@@ -1,57 +1,96 @@
+/* =========================================================
+   tiktok-listener.js — Antrean Chat & Event TikTok Live
+   ========================================================= */
 (function () {
   "use strict";
 
-  var queue = [];
-  var isBusy = false;
+  var chatQueue = [];
+  var isProcessing = false;
+  var holdUntil = 0;
   var manualHold = false;
 
-  function parseComment(commentText) {
-    var rules = window.VOICE_RULES;
-    if (!rules || typeof rules.parseInquiry !== "function") return null;
-    var res = rules.parseInquiry(commentText);
-    if (res.motor || res.dp || res.tenor) return res;
+  function isHoldActive() {
+    return manualHold || Date.now() < holdUntil;
+  }
+
+  function parseChat(text) {
+    if (!window.VOICE_RULES || typeof window.VOICE_RULES.parseInquiry !== "function") return null;
+    var intent = window.VOICE_RULES.parseInquiry(text);
+    if (intent.motor || intent.dp || intent.tenor) return intent;
     return null;
   }
 
-  function processNext() {
-    if (isBusy || manualHold || !queue.length) return;
-    var item = queue.shift();
-    isBusy = true;
-
-    if (typeof window.setLiveSimulation === "function") {
-      window.setLiveSimulation(item.parsed);
+  function drainQueue() {
+    if (isProcessing || !chatQueue.length) return;
+    if (isHoldActive()) {
+      setTimeout(drainQueue, 500);
+      return;
     }
 
-    window.dispatchEvent(new CustomEvent("honda:tiktok-sim-applied", {
-      detail: item
+    var item = chatQueue.shift();
+    isProcessing = true;
+
+    if (typeof window.setLiveSimulation === "function") {
+      window.setLiveSimulation(item.intent);
+    }
+
+    if (typeof window.showHondaSimChat === "function") {
+      window.showHondaSimChat(item.user, item.comment);
+    }
+
+    window.dispatchEvent(new CustomEvent("honda:live-chat", {
+      detail: {
+        user: item.user,
+        comment: item.comment,
+        motorName: item.intent.motor,
+        intent: item.intent
+      }
     }));
 
     setTimeout(function () {
-      isBusy = false;
-      processNext();
-    }, 1800);
+      isProcessing = false;
+      drainQueue();
+    }, 2200);
   }
 
-  function enqueueComment(user, text) {
-    var parsed = parseComment(text);
-    if (!parsed) return;
-    queue.push({
-      user: user || "Penonton",
-      text: text,
-      parsed: parsed
+  function handleIncomingChat(user, comment) {
+    var intent = parseChat(comment);
+    if (!intent) return;
+    chatQueue.push({
+      user: user || "penonton",
+      comment: String(comment || "").trim(),
+      intent: intent
     });
-    processNext();
+    drainQueue();
   }
 
-  window.pushTikTokChat = enqueueComment;
-  window.setTikTokQueueHold = function (hold) {
-    manualHold = Boolean(hold);
-    if (!manualHold) processNext();
+  function handleIncomingEvent(msg) {
+    if (!msg || typeof msg !== "object") return;
+    if (typeof window.showHondaLiveEvent === "function") {
+      window.showHondaLiveEvent(msg);
+    }
+  }
+
+  // Dipanggil oleh voice-control.js saat host sedang berbicara agar tidak bertabrakan
+  window.holdTikTokListener = function (ms) {
+    if (typeof ms === "boolean") {
+      manualHold = ms;
+      if (!manualHold) drainQueue();
+      return;
+    }
+    var dur = Number(ms) || 3000;
+    holdUntil = Math.max(holdUntil, Date.now() + dur);
   };
 
-  // Sinkronisasi event dari server/bridge TikTok Live jika tersedia
+  window.pushTikTokChat = handleIncomingChat;
+  window.pushTikTokEvent = handleIncomingEvent;
+
   window.addEventListener("tiktok:chat", function (e) {
     var d = e.detail || {};
-    enqueueComment(d.user || d.nickname, d.comment || d.message || "");
+    handleIncomingChat(d.user || d.nickname || d.uniqueId, d.comment || d.message || "");
+  });
+
+  window.addEventListener("tiktok:event", function (e) {
+    handleIncomingEvent(e.detail || {});
   });
 })();

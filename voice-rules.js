@@ -1,3 +1,6 @@
+/* =========================================================
+   voice-rules.js — Satu Sumber Kamus Motor, Tenor & Nominal DP
+   ========================================================= */
 (function () {
   "use strict";
 
@@ -25,7 +28,7 @@
     { match: /adv\s*160\s*cbs|adv/i, name: "ADV 160 CBS" }
   ];
 
-  function normalizeText(text) {
+  function cleanText(text) {
     return String(text || "")
       .toLowerCase()
       .replace(/rp\.?/gi, " ")
@@ -35,9 +38,9 @@
   }
 
   function detectMotor(text) {
-    var clean = normalizeText(text);
+    var normalized = cleanText(text);
     for (var i = 0; i < MOTOR_MAP.length; i++) {
-      if (MOTOR_MAP[i].match.test(clean)) {
+      if (MOTOR_MAP[i].match.test(normalized)) {
         return MOTOR_MAP[i].name;
       }
     }
@@ -45,41 +48,34 @@
   }
 
   function parseTenor(text) {
-    var clean = normalizeText(text);
-    var m = clean.match(/(?:tenor|angsuran|cicilan|waktu|selama)?\s*(11|17|23|29|35)\s*(?:bulan|bln|x|kali)?/i);
+    var normalized = cleanText(text);
+    var m = normalized.match(/(?:tenor|angsuran|cicilan|waktu|selama)?\s*(11|17|23|29|35)\s*(?:bulan|bln|x|kali)?/i);
     if (m) {
       var val = parseInt(m[1], 10);
       if (AVAILABLE_TENORS.indexOf(val) !== -1) return val;
     }
-    if (/satu\s*tahun|1\s*tahun/i.test(clean)) return 11;
-    if (/dua\s*tahun|2\s*tahun/i.test(clean)) return 23;
-    if (/tiga\s*tahun|3\s*tahun/i.test(clean)) return 35;
+    if (/satu\s*tahun|1\s*tahun/i.test(normalized)) return 11;
+    if (/dua\s*tahun|2\s*tahun/i.test(normalized)) return 23;
+    if (/tiga\s*tahun|3\s*tahun/i.test(normalized)) return 35;
     return null;
   }
 
   function parseNominal(text) {
-    var clean = normalizeText(text);
+    var normalized = cleanText(text);
 
-    // Contoh: "dp 2,5 jt", "dp 3 juta", "dp 2500"
-    var jutaMatch = clean.match(/(?:dp|uang\s*muka)?\s*(\d+(?:\.\d+)?)\s*(?:jt|juta)/i);
+    var jutaMatch = normalized.match(/(?:dp|uang\s*muka)?\s*(\d+(?:\.\d+)?)\s*(?:jt|juta)/i);
     if (jutaMatch) {
       var num = parseFloat(jutaMatch[1]);
-      if (!isNaN(num) && num > 0) {
-        return Math.round(num * 1000000);
-      }
+      if (!isNaN(num) && num > 0) return Math.round(num * 1000000);
     }
 
-    // Contoh: "dp 500 rb", "dp 750 ribu"
-    var rbMatch = clean.match(/(?:dp|uang\s*muka)?\s*(\d+(?:\.\d+)?)\s*(?:rb|ribu|k)/i);
+    var rbMatch = normalized.match(/(?:dp|uang\s*muka)?\s*(\d+(?:\.\d+)?)\s*(?:rb|ribu|k)/i);
     if (rbMatch) {
       var rNum = parseFloat(rbMatch[1]);
-      if (!isNaN(rNum) && rNum > 0) {
-        return Math.round(rNum * 1000);
-      }
+      if (!isNaN(rNum) && rNum > 0) return Math.round(rNum * 1000);
     }
 
-    // Angka penuh atau ribuan seperti 2500000 atau 2.500.000
-    var plainMatch = clean.match(/(?:dp|uang\s*muka)?\s*(\d[\d.]{2,})/i);
+    var plainMatch = normalized.match(/(?:dp|uang\s*muka)?\s*(\d[\d.]{2,})/i);
     if (plainMatch) {
       var digitsOnly = plainMatch[1].replace(/\./g, "");
       var parsed = parseInt(digitsOnly, 10);
@@ -104,7 +100,7 @@
   window.VOICE_RULES = {
     AVAILABLE_TENORS: AVAILABLE_TENORS,
     MOTOR_MAP: MOTOR_MAP,
-    normalizeText: normalizeText,
+    cleanText: cleanText,
     detectMotor: detectMotor,
     parseTenor: parseTenor,
     parseNominal: parseNominal,
