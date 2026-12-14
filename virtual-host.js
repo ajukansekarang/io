@@ -1,5 +1,5 @@
 /* =========================================================
-   virtual-host.js (1/2) — Dynamic Island Living Eyes Assistant + Quota Badge Cleaner
+   virtual-host.js (1/2) — Solid Black Cute Dynamic Island Eyes
    ========================================================= */
 (function () {
   'use strict';
@@ -11,49 +11,58 @@
 
   var ASSISTANT_DATA = {
     idle: {
-      capsuleW: 86,
+      capsuleW: 74,
       capsuleH: 30,
       lookX: 0,
-      lookY: 0,
+      lookY: 0.4,
+      eyeScaleX: 1,
       eyeScaleY: 1,
-      pupilScale: 1,
-      badge: ''
+      pupilScale: 1
     },
     reading: {
-      capsuleW: 104,
-      capsuleH: 32,
-      lookX: -3.2,
-      lookY: -0.6,
-      eyeScaleY: 1.14,
-      pupilScale: 1.18,
-      badge: 'BACA'
+      capsuleW: 86,
+      capsuleH: 31,
+      lookX: -2.5,
+      lookY: -0.4,
+      eyeScaleX: 1.04,
+      eyeScaleY: 0.92,
+      pupilScale: 1.08
     },
     simulating: {
-      capsuleW: 98,
-      capsuleH: 32,
-      lookX: 2.2,
+      capsuleW: 82,
+      capsuleH: 31,
+      lookX: 1.8,
       lookY: 0.8,
-      eyeScaleY: 1.08,
-      pupilScale: 0.92,
-      badge: 'HITUNG'
+      eyeScaleX: 0.96,
+      pupilScale: 0.95,
+      eyeScaleY: 0.94
     },
-    floor15: {
-      capsuleW: 106,
+    tada: {
+      capsuleW: 88,
       capsuleH: 32,
       lookX: 0,
       lookY: -1.2,
-      eyeScaleY: 1.2,
-      pupilScale: 1.12,
-      badge: 'MIN 15%'
+      eyeScaleX: 1.12,
+      eyeScaleY: 0.52,
+      pupilScale: 1.1
     },
-    event: {
-      capsuleW: 94,
+    floor15: {
+      capsuleW: 84,
       capsuleH: 31,
       lookX: 0,
-      lookY: -1.4,
-      eyeScaleY: 0.86,
-      pupilScale: 1.15,
-      badge: 'LIVE'
+      lookY: -0.6,
+      eyeScaleX: 1.06,
+      eyeScaleY: 1.04,
+      pupilScale: 1.05
+    },
+    event: {
+      capsuleW: 82,
+      capsuleH: 31,
+      lookX: 0,
+      lookY: -0.8,
+      eyeScaleX: 1.08,
+      eyeScaleY: 0.62,
+      pupilScale: 1.08
     }
   };
 
@@ -62,98 +71,109 @@
     var style = document.createElement('style');
     style.id = 'honda-dynamic-island-styles';
     style.textContent = [
+      '@keyframes diCuteBreath {',
+      '  0%, 100% { transform: translateY(0px) scale(1); }',
+      '  50% { transform: translateY(-1.5px) scale(1.02, 0.985); }',
+      '}',
+      '@keyframes diCuteCuriousTilt {',
+      '  0% { transform: rotate(0deg) scale(1); }',
+      '  40% { transform: rotate(-3.5deg) scale(1.04); }',
+      '  100% { transform: rotate(-2deg) scale(1.02); }',
+      '}',
+      '@keyframes diCuteHappyHop {',
+      '  0% { transform: translateY(0) scale(1); }',
+      '  26% { transform: translateY(-5px) scale(1.12, 0.9); }',
+      '  55% { transform: translateY(1px) scale(0.95, 1.06); }',
+      '  80% { transform: translateY(-2px) scale(1.03, 0.98); }',
+      '  100% { transform: translateY(0) scale(1); }',
+      '}',
       '#honda-dynamic-island-host {',
       '  position: fixed;',
       '  top: 12px;',
       '  right: 14px;',
       '  z-index: 2147483640;',
-      '  width: var(--di-w, 86px);',
+      '  width: var(--di-w, 74px);',
       '  height: var(--di-h, 30px);',
       '  border-radius: 999px;',
-      '  background: radial-gradient(circle at 28% 18%, rgba(255,255,255,0.16), rgba(18,19,24,0.97) 52%, #090A0D 100%);',
-      '  border: 1px solid rgba(255, 255, 255, 0.16);',
-      '  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36), inset 0 1px 1px rgba(255, 255, 255, 0.24);',
+      '  background: #0B0B0D;',
+      '  border: 1px solid rgba(255, 255, 255, 0.12);',
+      '  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.34);',
       '  display: inline-flex;',
       '  align-items: center;',
       '  justify-content: center;',
-      '  gap: 6px;',
       '  padding: 0 10px;',
       '  box-sizing: border-box;',
       '  pointer-events: none;',
       '  user-select: none;',
-      '  transition: width 0.36s cubic-bezier(0.34, 1.56, 0.64, 1), height 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), transform 0.28s ease, box-shadow 0.28s ease;',
+      '  animation: diCuteBreath 3.4s ease-in-out infinite;',
+      '  transition: width 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), height 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;',
       '  will-change: width, height, transform;',
       '}',
-      '#honda-dynamic-island-host::after {',
-      '  content: "";',
-      '  position: absolute;',
-      '  inset: 1px;',
-      '  border-radius: 999px;',
-      '  background: linear-gradient(180deg, rgba(255,255,255,0.13) 0%, rgba(255,255,255,0) 58%);',
-      '  pointer-events: none;',
+      '#honda-dynamic-island-host.is-reading-react {',
+      '  animation: diCuteCuriousTilt 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;',
       '}',
       '#honda-dynamic-island-host.is-active-react {',
-      '  box-shadow: 0 10px 26px rgba(230, 0, 18, 0.28), 0 0 0 1.5px rgba(255, 69, 58, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.28);',
+      '  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42), 0 0 0 1.5px rgba(255, 255, 255, 0.18);',
+      '}',
+      '#honda-dynamic-island-host.is-tada-react {',
+      '  animation: diCuteHappyHop 0.62s cubic-bezier(0.22, 1, 0.36, 1);',
+      '  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 0 1.5px rgba(255, 224, 102, 0.55);',
       '}',
       '.di-eyes-wrap {',
       '  display: inline-flex;',
       '  align-items: center;',
       '  justify-content: center;',
-      '  gap: 7px;',
+      '  gap: 9px;',
       '}',
       '.di-eye {',
       '  position: relative;',
-      '  width: 11px;',
-      '  height: 14px;',
-      '  border-radius: 999px;',
-      '  background: radial-gradient(circle at 50% 45%, #FFFDF7 65%, #FDE8C8 100%);',
-      '  box-shadow: 0 0 8px rgba(255, 244, 214, 0.45);',
+      '  width: 9.5px;',
+      '  height: 11.5px;',
+      '  border-radius: 50% 50% 46% 46%;',
+      '  background: #FFF9EE;',
       '  overflow: hidden;',
-      '  transform: scaleY(var(--eye-sy, 1));',
-      '  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);',
+      '  transform: scale(var(--eye-sx, 1), var(--eye-sy, 1));',
+      '  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-radius 0.2s ease, background 0.2s ease;',
       '  will-change: transform;',
       '}',
+      '#honda-dynamic-island-host.is-tada-react .di-eye {',
+      '  border-radius: 999px 999px 3px 3px;',
+      '  background: #FFE57F;',
+      '}',
       '.di-eye.is-blinking {',
-      '  transform: scaleY(0.08) !important;',
+      '  transform: scale(1.08, 0.08) !important;',
       '}',
       '.di-pupil {',
       '  position: absolute;',
-      '  top: 50%;',
+      '  top: 52%;',
       '  left: 50%;',
-      '  width: 5.2px;',
-      '  height: 6.4px;',
-      '  border-radius: 999px;',
-      '  background: #101116;',
-      '  transform: translate3d(calc(-50% + var(--look-x, 0px)), calc(-50% + var(--look-y, 0px)), 0) scale(var(--pupil-s, 1));',
-      '  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);',
+      '  width: 5.4px;',
+      '  height: 6.2px;',
+      '  border-radius: 50%;',
+      '  background: #141418;',
+      '  transform: translate3d(calc(-50% + var(--look-x, 0px)), calc(-50% + var(--look-y, 0.4px)), 0) scale(var(--pupil-s, 1));',
+      '  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);',
       '  will-change: transform;',
+      '}',
+      '.di-pupil::before {',
+      '  content: "";',
+      '  position: absolute;',
+      '  top: 0.9px;',
+      '  right: 0.9px;',
+      '  width: 2px;',
+      '  height: 2px;',
+      '  border-radius: 50%;',
+      '  background: #FFFFFF;',
       '}',
       '.di-pupil::after {',
       '  content: "";',
       '  position: absolute;',
-      '  top: 1px;',
-      '  right: 0.8px;',
-      '  width: 1.8px;',
-      '  height: 1.8px;',
+      '  bottom: 1.1px;',
+      '  left: 1.1px;',
+      '  width: 1px;',
+      '  height: 1px;',
       '  border-radius: 50%;',
-      '  background: #FFFFFF;',
-      '}',
-      '.di-status-dot {',
-      '  width: 5px;',
-      '  height: 5px;',
-      '  border-radius: 50%;',
-      '  background: #34C759;',
-      '  box-shadow: 0 0 6px rgba(52, 199, 89, 0.8);',
-      '  flex-shrink: 0;',
-      '  transition: background 0.25s ease, box-shadow 0.25s ease;',
-      '}',
-      '.di-status-dot.is-warn {',
-      '  background: #FFCC00;',
-      '  box-shadow: 0 0 7px rgba(255, 204, 0, 0.85);',
-      '}',
-      '.di-status-dot.is-alert {',
-      '  background: #FF453A;',
-      '  box-shadow: 0 0 7px rgba(255, 69, 58, 0.85);',
+      '  background: rgba(255, 255, 255, 0.85);',
       '}',
       '[data-honda-hidden-quota="1"] {',
       '  display: none !important;',
@@ -163,11 +183,10 @@
     ].join('\n');
     document.head.appendChild(style);
   }
-   /* =========================================================
-     virtual-host.js (2/2) — Cleaner, Position & Living Loops
+  /* =========================================================
+     virtual-host.js (2/2) — Cleaner, Position & Cute Loops
      ========================================================= */
 
-  /* Hapus pill "KUOTA TERBATAS" yang bertumpuk di belakang kapsul asisten */
   function removeQuotaBadgeFromResultCard() {
     var root = document.getElementById('resultCard') || document.body;
     if (!root) return;
@@ -186,7 +205,6 @@
     }
   }
 
-  /* Sembunyikan avatar/overlay virtual host lama agar tidak tumpang tindih */
   function hideLegacyVirtualHostElements() {
     var selectors = [
       '#honda-virtual-host',
@@ -242,8 +260,7 @@
         '<span class="di-eyes-wrap">',
         '  <span class="di-eye" id="diEyeLeft"><span class="di-pupil" id="diPupilLeft"></span></span>',
         '  <span class="di-eye" id="diEyeRight"><span class="di-pupil" id="diPupilRight"></span></span>',
-        '</span>',
-        '<span class="di-status-dot" id="diStatusDot"></span>'
+        '</span>'
       ].join('');
       (document.documentElement || document.body).appendChild(host);
     }
@@ -260,20 +277,22 @@
 
     host.style.setProperty('--di-w', cfg.capsuleW + 'px');
     host.style.setProperty('--di-h', cfg.capsuleH + 'px');
-    host.style.setProperty('--eye-sy', String(cfg.eyeScaleY));
-    host.style.setProperty('--pupil-s', String(cfg.pupilScale));
+    host.style.setProperty('--eye-sx', String(cfg.eyeScaleX || 1));
+    host.style.setProperty('--eye-sy', String(cfg.eyeScaleY || 1));
+    host.style.setProperty('--pupil-s', String(cfg.pupilScale || 1));
     host.style.setProperty('--look-x', cfg.lookX + 'px');
     host.style.setProperty('--look-y', cfg.lookY + 'px');
 
-    var dot = document.getElementById('diStatusDot');
-    if (dot) {
-      dot.classList.remove('is-warn', 'is-alert');
-      if (mode === 'floor15') dot.classList.add('is-alert');
-      else if (mode === 'reading' || mode === 'simulating') dot.classList.add('is-warn');
+    host.classList.remove('is-active-react', 'is-tada-react', 'is-reading-react');
+    if (mode === 'tada') {
+      void host.offsetWidth;
+      host.classList.add('is-tada-react');
+    } else if (mode === 'reading') {
+      void host.offsetWidth;
+      host.classList.add('is-reading-react', 'is-active-react');
+    } else if (mode !== 'idle') {
+      host.classList.add('is-active-react');
     }
-
-    if (mode !== 'idle') host.classList.add('is-active-react');
-    else host.classList.remove('is-active-react');
   }
 
   function triggerAssistantMode(mode, durationMs) {
@@ -290,7 +309,7 @@
     }
   }
 
-  function blinkEyesOnce() {
+  function blinkEyesOnce(doubleBlink) {
     var leftEye = document.getElementById('diEyeLeft');
     var rightEye = document.getElementById('diEyeRight');
     if (!leftEye || !rightEye) return;
@@ -300,34 +319,51 @@
     setTimeout(function () {
       leftEye.classList.remove('is-blinking');
       rightEye.classList.remove('is-blinking');
-    }, 145);
+
+      if (doubleBlink) {
+        setTimeout(function () {
+          leftEye.classList.add('is-blinking');
+          rightEye.classList.add('is-blinking');
+          setTimeout(function () {
+            leftEye.classList.remove('is-blinking');
+            rightEye.classList.remove('is-blinking');
+          }, 110);
+        }, 120);
+      }
+    }, 125);
   }
 
   function startLivingLoops() {
     clearInterval(blinkInterval);
     clearInterval(lookInterval);
 
+    var blinkCount = 0;
     blinkInterval = setInterval(function () {
-      if (currentMode === 'idle') blinkEyesOnce();
-    }, 3400);
+      if (currentMode !== 'idle') return;
+      blinkCount++;
+      blinkEyesOnce(blinkCount % 3 === 0);
+    }, 2800);
 
     var lookFrames = [
-      { x: 0, y: 0 },
-      { x: -2.4, y: -0.4 },
-      { x: 0, y: 0 },
-      { x: 2.4, y: 0.4 },
-      { x: 0, y: 0.6 }
+      { x: 0, y: 0.4, sx: 1, sy: 1 },
+      { x: -2.2, y: -0.3, sx: 1.03, sy: 0.96 },
+      { x: 0, y: 0.4, sx: 1, sy: 1 },
+      { x: 2.2, y: 0.3, sx: 1.03, sy: 0.96 },
+      { x: 0, y: 0.9, sx: 1.04, sy: 0.92 }
     ];
     var idx = 0;
     lookInterval = setInterval(function () {
       if (currentMode !== 'idle') return;
       idx = (idx + 1) % lookFrames.length;
+      var f = lookFrames[idx];
       var host = document.getElementById('honda-dynamic-island-host');
       if (host) {
-        host.style.setProperty('--look-x', lookFrames[idx].x + 'px');
-        host.style.setProperty('--look-y', lookFrames[idx].y + 'px');
+        host.style.setProperty('--look-x', f.x + 'px');
+        host.style.setProperty('--look-y', f.y + 'px');
+        host.style.setProperty('--eye-sx', String(f.sx));
+        host.style.setProperty('--eye-sy', String(f.sy));
       }
-    }, 2200);
+    }, 1750);
   }
 
   function watchAndCleanQuotaBadge() {
@@ -345,7 +381,8 @@
   window.addEventListener('honda:assistant-reaction', function (ev) {
     var d = ev && ev.detail;
     if (!d || !d.mode) return;
-    if (d.mode === 'reading') triggerAssistantMode('reading', 2400);
+    if (d.mode === 'tada') triggerAssistantMode('tada', 1700);
+    else if (d.mode === 'reading') triggerAssistantMode('reading', 2400);
     else if (d.mode === 'floor15') triggerAssistantMode('floor15', 2600);
     else if (d.mode === 'simulating') triggerAssistantMode('simulating', 2200);
     else if (d.mode === 'event') triggerAssistantMode('event', 1800);
