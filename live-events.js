@@ -1,11 +1,11 @@
 /* =========================================================
-   live-events.js — Top-Edge Slide Event Pill & Picker-Matched Chat
+   live-events.js — Water-Drop Top Event Pill & Picker Chat Card
    ========================================================= */
 (function () {
   'use strict';
 
   var CHAT_DURATION_MS = 2600;  // Durasi kartu komentar di area Tipe Motor (2.6 detik)
-  var EVENT_DURATION_MS = 1850; // Durasi notif join/follow/like/share dari atas (1.85 detik)
+  var EVENT_DURATION_MS = 1900; // Durasi water-drop notif event di atas (1.9 detik)
 
   var chatHideTimer = null;
   var eventHideTimer = null;
@@ -109,7 +109,34 @@
       '  overflow: hidden;',
       '}',
 
-      /* --- 2. NOTIF JOIN / FOLLOW / LIKE / SHARE (MUNCUR DARI ATAS LAYAR) --- */
+      /* --- 2. DYNAMIC WATER DROP EVENT PILL (MUNCUR DARI ATAS) --- */
+      '@keyframes hondaWaterDropIn {',
+      '  0% {',
+      '    opacity: 0;',
+      '    transform: translate3d(-50%, -18px, 0) scale(0.45, 0.72);',
+      '  }',
+      '  45% {',
+      '    opacity: 1;',
+      '    transform: translate3d(-50%, 3px, 0) scale(1.06, 0.94);',
+      '  }',
+      '  72% {',
+      '    transform: translate3d(-50%, -1px, 0) scale(0.98, 1.03);',
+      '  }',
+      '  100% {',
+      '    opacity: 1;',
+      '    transform: translate3d(-50%, 0, 0) scale(1, 1);',
+      '  }',
+      '}',
+      '@keyframes hondaWaterDropOut {',
+      '  0% {',
+      '    opacity: 1;',
+      '    transform: translate3d(-50%, 0, 0) scale(1, 1);',
+      '  }',
+      '  100% {',
+      '    opacity: 0;',
+      '    transform: translate3d(-50%, -12px, 0) scale(0.65, 0.8);',
+      '  }',
+      '}',
       '#honda-ios-event-pill {',
       '  position: fixed;',
       '  top: calc(4px + env(safe-area-inset-top));',
@@ -124,24 +151,25 @@
       '  background: rgba(255, 255, 255, 0.92);',
       '  backdrop-filter: blur(22px) saturate(185%);',
       '  -webkit-backdrop-filter: blur(22px) saturate(185%);',
-      '  border: 0.5px solid rgba(0, 0, 0, 0.10);',
-      '  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16), 0 2px 6px rgba(15, 23, 42, 0.08);',
+      '  border: 0.5px solid rgba(255, 255, 255, 0.75);',
+      '  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16), inset 0 1px 1px rgba(255, 255, 255, 0.9);',
       '  color: #111827;',
       '  pointer-events: none;',
       '  box-sizing: border-box;',
       '  opacity: 0;',
-      '  transform: translate3d(-50%, -140%, 0) scale(0.95);',
-      '  transition: opacity 0.20s ease, transform 0.30s cubic-bezier(0.22, 1, 0.36, 1);',
+      '  transform: translate3d(-50%, -18px, 0) scale(0.45, 0.72);',
       '}',
       ':root[data-theme="dark"] #honda-ios-event-pill {',
       '  background: rgba(28, 28, 30, 0.92);',
-      '  border: 0.5px solid rgba(255, 255, 255, 0.15);',
-      '  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);',
+      '  border: 0.5px solid rgba(255, 255, 255, 0.18);',
+      '  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.14);',
       '  color: #F9FAFB;',
       '}',
       '#honda-ios-event-pill.is-visible {',
-      '  opacity: 1;',
-      '  transform: translate3d(-50%, 0, 0) scale(1);',
+      '  animation: hondaWaterDropIn 0.46s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;',
+      '}',
+      '#honda-ios-event-pill.is-hiding {',
+      '  animation: hondaWaterDropOut 0.22s ease-in forwards;',
       '}',
       '.h-ev-icon {',
       '  width: 22px;',
@@ -202,7 +230,6 @@
     card.style.height = '72px';
   }
 
-  /* Tempel di tepi atas layar sejajar area pertemuan atas (lingkaran oranye) */
   function positionEventPillTopEdge(pill) {
     var picker = document.getElementById('openPicker');
     var resCard = document.getElementById('resultCard');
@@ -330,7 +357,7 @@
     if (!msg || typeof msg !== 'object') return;
     var meta = parseEventMeta(msg);
     var pill = getOrCreateEventPill();
-    var isCurrentlyShown = pill.classList.contains('is-visible');
+    var isCurrentlyShown = pill.classList.contains('is-visible') && !pill.classList.contains('is-hiding');
 
     if (isCurrentlyShown && meta.priority < currentEventPriority) {
       return;
@@ -347,13 +374,19 @@
     positionEventPillTopEdge(pill);
 
     clearTimeout(eventHideTimer);
-    pill.classList.remove('is-visible');
+    pill.classList.remove('is-visible', 'is-hiding');
     void pill.offsetWidth;
     pill.classList.add('is-visible');
 
     eventHideTimer = setTimeout(function () {
       pill.classList.remove('is-visible');
+      pill.classList.add('is-hiding');
       currentEventPriority = 0;
+      setTimeout(function () {
+        if (!pill.classList.contains('is-visible')) {
+          pill.classList.remove('is-hiding');
+        }
+      }, 240);
     }, EVENT_DURATION_MS);
   }
 
