@@ -1,5 +1,5 @@
 /* =========================================================
-   virtual-host.js (1/4) — Dynamic Island Eyes & Safe Pop-ups
+   virtual-host.js (1/3) — Always-On Dynamic Island Eyes
    ========================================================= */
 (function () {
   'use strict';
@@ -40,12 +40,8 @@
       '  100% { transform: translateY(0) scale(1); }',
       '}',
       '#honda-dynamic-island-host {',
-      '  position: absolute !important;',
-      '  top: 10px !important;',
-      '  right: 11px !important;',
-      '  left: auto !important;',
-      '  bottom: auto !important;',
-      '  z-index: 2147483640 !important;',
+      '  position: fixed !important;',
+      '  z-index: 2147483642 !important;',
       '  width: var(--di-w, 66px) !important;',
       '  min-width: var(--di-w, 66px) !important;',
       '  max-width: var(--di-w, 66px) !important;',
@@ -64,6 +60,8 @@
       '  box-sizing: border-box !important;',
       '  pointer-events: none !important;',
       '  user-select: none !important;',
+      '  opacity: 1 !important;',
+      '  visibility: visible !important;',
       '  animation: diCuteBreath 3.4s ease-in-out infinite;',
       '  transition: width 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), height 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;',
       '  will-change: width, height, transform;',
@@ -91,46 +89,29 @@
       '.di-pupil::before { content: ""; position: absolute; top: 0.8px; right: 0.8px; width: 1.8px; height: 1.8px; border-radius: 50%; background: #FFFFFF; }',
       '.di-pupil::after { content: ""; position: absolute; bottom: 1px; left: 1px; width: 0.9px; height: 0.9px; border-radius: 50%; background: rgba(255, 255, 255, 0.85); }',
       '[data-honda-hidden-quota="1"] { display: none !important; visibility: hidden !important; opacity: 0 !important; }',
-
       '@media (orientation: portrait) and (max-width: 768px) {',
       '  #honda-live-event-toast, .honda-live-event-pill, [id*="live-event"] {',
-      '    top: 10px !important;',
-      '    bottom: auto !important;',
-      '    left: 12px !important;',
-      '    right: 12px !important;',
-      '    max-width: calc(100vw - 24px) !important;',
-      '    margin: 0 auto !important;',
-      '    z-index: 2147483641 !important;',
+      '    top: 10px !important; bottom: auto !important; left: 12px !important; right: 12px !important;',
+      '    max-width: calc(100vw - 24px) !important; margin: 0 auto !important; z-index: 2147483641 !important;',
       '  }',
       '  #honda-sim-chat-toast, .honda-sim-chat-pill, [id*="sim-chat"] {',
-      '    top: auto !important;',
-      '    bottom: 12px !important;',
-      '    left: 12px !important;',
-      '    right: 12px !important;',
-      '    max-width: calc(100vw - 24px) !important;',
-      '    margin: 0 auto !important;',
-      '    z-index: 2147483641 !important;',
+      '    top: auto !important; bottom: 12px !important; left: 12px !important; right: 12px !important;',
+      '    max-width: calc(100vw - 24px) !important; margin: 0 auto !important; z-index: 2147483641 !important;',
       '  }',
       '}'
     ].join('\n');
     document.head.appendChild(style);
   }
-  /* === SAMBUNGAN BAGIAN 2 OF 4 === */
-
-  function isPortraitMobile() {
-    return window.innerHeight > window.innerWidth && window.innerWidth <= 768;
-  }
+  /* === SAMBUNGAN BAGIAN 2 OF 3 === */
 
   function removeQuotaBadgeFromResultCard() {
     var root = document.getElementById('resultCard') || document.body;
     if (!root) return;
-
     var nodes = root.querySelectorAll('div, span, p, button, a, label');
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
       if (el.id === 'resultCard' || el.id === 'honda-dynamic-island-host') continue;
       if (el.children.length > 3) continue;
-
       var txt = (el.textContent || '').replace(/\s+/g, ' ').trim().toUpperCase();
       if (txt.indexOf('KUOTA TERBATAS') !== -1 || txt.indexOf('KUOTA TER') !== -1) {
         el.setAttribute('data-honda-hidden-quota', '1');
@@ -140,20 +121,12 @@
   }
 
   function hideLegacyVirtualHostElements() {
-    var selectors = [
-      '#honda-virtual-host',
-      '#virtual-host',
-      '#vh-container',
-      '#vh-avatar',
-      '.vh-widget',
-      '.vh-floating'
-    ];
+    var selectors = ['#honda-virtual-host', '#virtual-host', '#vh-container', '#vh-avatar', '.vh-widget', '.vh-floating'];
     for (var i = 0; i < selectors.length; i++) {
       var nodes = document.querySelectorAll(selectors[i]);
       for (var j = 0; j < nodes.length; j++) {
-        var el = nodes[j];
-        if (el.id !== 'honda-dynamic-island-host') {
-          el.style.setProperty('display', 'none', 'important');
+        if (nodes[j].id !== 'honda-dynamic-island-host') {
+          nodes[j].style.setProperty('display', 'none', 'important');
         }
       }
     }
@@ -162,34 +135,22 @@
 
   function positionDynamicIsland(host) {
     if (!host) return;
-    var resCard = document.getElementById('resultCard');
-    var vw = window.innerWidth;
-    var vh = window.innerHeight;
-    var isLandscape = vw > vh && vh <= 600;
-
-    if (isPortraitMobile() && resCard) {
-      if (host.parentNode !== resCard) {
-        resCard.appendChild(host);
-      }
-      host.style.setProperty('position', 'absolute', 'important');
-      host.style.setProperty('top', '10px', 'important');
-      host.style.setProperty('right', '11px', 'important');
-      host.style.setProperty('left', 'auto', 'important');
-      host.style.setProperty('bottom', 'auto', 'important');
-      return;
-    }
-
     var rootHost = document.documentElement || document.body;
     if (host.parentNode !== rootHost) {
       rootHost.appendChild(host);
     }
-    host.style.setProperty('position', 'fixed', 'important');
 
-    if (isLandscape && resCard) {
+    var resCard = document.getElementById('resultCard') || document.querySelector('.result');
+    var vw = window.innerWidth;
+
+    host.style.setProperty('position', 'fixed', 'important');
+    host.style.setProperty('bottom', 'auto', 'important');
+
+    if (resCard) {
       var r = resCard.getBoundingClientRect();
       if (r.width > 100 && r.height > 80) {
         host.style.setProperty('top', Math.max(10, Math.round(r.top + 10)) + 'px', 'important');
-        host.style.setProperty('right', Math.max(12, Math.round(vw - r.right + 12)) + 'px', 'important');
+        host.style.setProperty('right', Math.max(12, Math.round(vw - r.right + 11)) + 'px', 'important');
         host.style.setProperty('left', 'auto', 'important');
         return;
       }
@@ -222,7 +183,7 @@
     applyModeState(currentMode);
     return host;
   }
-  /* === SAMBUNGAN BAGIAN 3 OF 4 === */
+  /* === SAMBUNGAN BAGIAN 3 OF 3 === */
 
   function applyModeState(mode) {
     var host = document.getElementById('honda-dynamic-island-host');
@@ -273,7 +234,6 @@
     setTimeout(function () {
       leftEye.classList.remove('is-blinking');
       rightEye.classList.remove('is-blinking');
-
       if (doubleBlink) {
         setTimeout(function () {
           leftEye.classList.add('is-blinking');
@@ -319,22 +279,10 @@
       }
     }, 1750);
   }
-  /* === SAMBUNGAN BAGIAN 4 OF 4 === */
 
-  function watchAndCleanQuotaBadge() {
-    removeQuotaBadgeFromResultCard();
-    if (typeof MutationObserver !== 'function') return;
-    var target = document.getElementById('resultCard') || document.body;
-    if (!target) return;
-
-    var observer = new MutationObserver(function () {
-      removeQuotaBadgeFromResultCard();
-      var host = document.getElementById('honda-dynamic-island-host');
-      if (host && isPortraitMobile() && target.id === 'resultCard' && host.parentNode !== target) {
-        positionDynamicIsland(host);
-      }
-    });
-    observer.observe(target, { childList: true, subtree: true });
+  function syncDynamicIslandLoop() {
+    var host = getOrCreateDynamicIsland();
+    positionDynamicIsland(host);
   }
 
   window.addEventListener('honda:assistant-reaction', function (ev) {
@@ -347,22 +295,15 @@
     else if (d.mode === 'event') triggerAssistantMode('event', 1800);
   });
 
-  window.addEventListener('resize', function () {
-    var host = getOrCreateDynamicIsland();
-    positionDynamicIsland(host);
-  });
-
+  window.addEventListener('resize', syncDynamicIslandLoop);
   window.addEventListener('orientationchange', function () {
-    setTimeout(function () {
-      var host = getOrCreateDynamicIsland();
-      positionDynamicIsland(host);
-    }, 220);
+    setTimeout(syncDynamicIslandLoop, 120);
+    setTimeout(syncDynamicIslandLoop, 360);
   });
 
   function initVirtualHost() {
-    getOrCreateDynamicIsland();
+    syncDynamicIslandLoop();
     startLivingLoops();
-    watchAndCleanQuotaBadge();
   }
 
   initVirtualHost();
@@ -371,9 +312,9 @@
   }
   window.addEventListener('load', function () {
     initVirtualHost();
-    setTimeout(hideLegacyVirtualHostElements, 400);
-    setTimeout(removeQuotaBadgeFromResultCard, 1200);
+    setTimeout(syncDynamicIslandLoop, 350);
   });
 
+  setInterval(syncDynamicIslandLoop, 600);
   window.setDynamicIslandMode = triggerAssistantMode;
 })();
