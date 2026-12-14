@@ -1,11 +1,11 @@
 /* =========================================================
-   live-events.js — Picker-Matched Chat Card & Top-Center Event Pill
+   live-events.js — Picker-Matched Chat Card & Top Junction Pill
    ========================================================= */
 (function () {
   'use strict';
 
   var CHAT_DURATION_MS = 2600;  // Durasi kartu komentar di area Tipe Motor (2.6 detik)
-  var EVENT_DURATION_MS = 1850; // Durasi notif join/follow/like/share di lingkaran atas (1.85 detik)
+  var EVENT_DURATION_MS = 1850; // Durasi notif join/follow/like/share di atas (1.85 detik)
 
   var chatHideTimer = null;
   var eventHideTimer = null;
@@ -109,7 +109,7 @@
       '  overflow: hidden;',
       '}',
 
-      /* --- 2. NOTIF JOIN / FOLLOW / LIKE / SHARE (POSISI LINGKARAN ATAS) --- */
+      /* --- 2. NOTIF JOIN / FOLLOW / LIKE / SHARE (POSISI LINGKARAN ORANYE ATAS) --- */
       '#honda-ios-event-pill {',
       '  position: fixed;',
       '  margin: 0;',
@@ -201,7 +201,6 @@
     card.style.height = '72px';
   }
 
-  /* Posisikan kapsul event tepat di area lingkaran atas (pertemuan kolom kiri & kanan bagian atas) */
   function positionEventPillTopJunction(pill) {
     var picker = document.getElementById('openPicker');
     var resCard = document.getElementById('resultCard');
@@ -213,22 +212,19 @@
       var pRect = picker.getBoundingClientRect();
       var rRect = resCard.getBoundingClientRect();
       if (pRect.width > 60 && rRect.width > 60) {
-        // Titik tengah pertemuan antara kartu kiri (#openPicker) dan panel merah kanan (#resultCard)
-        var junctionX = Math.round((pRect.right + rRect.left) / 2);
-        // Sejajar celah bawah kartu Tipe Motor / atas pilihan Tenor (sekitar 85% tinggi #openPicker)
-        var junctionY = Math.max(12, Math.round(pRect.bottom - 14));
+        var junctionX = Math.round(((pRect.right + rRect.left) / 2) - 18);
+        var junctionY = Math.max(10, Math.round(pRect.top + 10));
         pill.style.left = junctionX + 'px';
         pill.style.top = junctionY + 'px';
         return;
       }
     }
 
-    // Mode Portrait atau fallback: tepat di tengah atas (sejajar bagian bawah kartu Tipe Motor)
-    var topY = 76;
+    var topY = 24;
     if (picker) {
       var rect = picker.getBoundingClientRect();
-      if (rect.height > 24) {
-        topY = Math.max(14, Math.round(rect.bottom - 12));
+      if (rect.top >= 0) {
+        topY = Math.max(10, Math.round(rect.top + 8));
       }
     }
     pill.style.left = Math.round(vw / 2) + 'px';
