@@ -1,5 +1,5 @@
 /* =========================================================
-   tiktok-listener.js (1/6) — Setup & Zero-Flicker DOM Organizer
+   tiktok-listener.js (1/6) — Setup & Zero-Flicker Portrait Dock
    ========================================================= */
 (function () {
   'use strict';
@@ -22,7 +22,7 @@
 
   var activeSimGuard = null;
   var guardInstalled = false;
-  var isOrganizing = false;
+  var appliedPortraitState = null;
 
   var userContextMap = {};
   var globalContext = {
@@ -38,8 +38,99 @@
     return window.innerHeight > window.innerWidth && window.innerWidth <= 768;
   }
 
-  function organizePortraitDOM() {
-    if (isOrganizing) return;
+  function findOriginalActionButton(keyword) {
+    var btns = document.querySelectorAll('#resultCard button');
+    for (var i = 0; i < btns.length; i++) {
+      var txt = (btns[i].textContent || '').toLowerCase();
+      if (txt.indexOf(keyword) !== -1) return btns[i];
+    }
+    return null;
+  }
+
+  function ensurePortraitActionDock(stack) {
+    var dock = document.getElementById('honda-portrait-action-dock');
+    if (!dock) {
+      dock = document.createElement('div');
+      dock.id = 'honda-portrait-action-dock';
+
+      var items = [
+        { key: 'promo', label: '🔥 Cek Promo' },
+        { key: 'rincian', label: '📋 Rincian' },
+        { key: 'suara', label: '🎙️ Suara' }
+      ];
+
+      items.forEach(function (item) {
+        var btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = item.label;
+        btn.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          var targetBtn = findOriginalActionButton(item.key);
+          if (targetBtn) targetBtn.click();
+        });
+        dock.appendChild(btn);
+      });
+    }
+    if (stack && dock.parentNode !== stack) {
+      stack.appendChild(dock);
+    }
+    return dock;
+  }
+
+  function ensureLiveSafeBlurZones() {
+    if (!document.getElementById('honda-live-safe-top')) {
+      var topBlur = document.createElement('div');
+      topBlur.id = 'honda-live-safe-top';
+      document.body.appendChild(topBlur);
+    }
+    if (!document.getElementById('honda-live-safe-bottom')) {
+      var botBlur = document.createElement('div');
+      botBlur.id = 'honda-live-safe-bottom';
+      document.body.appendChild(botBlur);
+    }
+  }
+
+  function dockAssistantIntoHeader(headerEl) {
+    if (!headerEl) return;
+    var themeBtn = headerEl.querySelector('.theme-toggle');
+    var rightSlot = document.getElementById('honda-header-right-slot');
+    if (!rightSlot) {
+      rightSlot = document.createElement('div');
+      rightSlot.id = 'honda-header-right-slot';
+      headerEl.appendChild(rightSlot);
+    }
+    if (themeBtn && themeBtn.parentNode !== rightSlot) {
+      rightSlot.appendChild(themeBtn);
+    }
+
+    var allDivs = document.querySelectorAll('body > div, #honda-header-right-slot > div');
+    for (var i = 0; i < allDivs.length; i++) {
+      var el = allDivs[i];
+      if (!el.id && el.offsetWidth >= 56 && el.offsetWidth <= 120 && el.offsetHeight >= 24 && el.offsetHeight <= 46) {
+        if (isPortraitMobile()) {
+          if (el.parentNode !== rightSlot) rightSlot.appendChild(el);
+          el.style.position = 'relative';
+          el.style.top = 'auto';
+          el.style.right = 'auto';
+          el.style.bottom = 'auto';
+          el.style.left = 'auto';
+          el.style.margin = '0';
+        } else {
+          if (el.parentNode !== document.body) document.body.appendChild(el);
+          el.style.position = 'fixed';
+          el.style.top = '11px';
+          el.style.right = '14px';
+        }
+        break;
+      }
+    }
+  }
+
+  function applyLayoutOnce(force) {
+    var portrait = isPortraitMobile();
+    if (!force && appliedPortraitState === portrait) return;
+
     var mainEl = document.querySelector('.main');
     var headerEl = document.querySelector('.header');
     var stack = document.querySelector('.main .stack');
@@ -50,108 +141,48 @@
     var tenorChips = document.getElementById('tenorChips');
 
     if (!stack || !picker || !resultCard) return;
+    appliedPortraitState = portrait;
 
-    isOrganizing = true;
-    try {
-      /* Satukan header ke dalam .main saat portrait agar ikut merapat ke tengah */
-      if (isPortraitMobile()) {
-        if (headerEl && mainEl && headerEl.parentNode !== mainEl) {
-          mainEl.insertBefore(headerEl, stack);
-        }
-      } else {
-        if (headerEl && mainEl && headerEl.parentNode === mainEl) {
-          document.body.insertBefore(headerEl, mainEl);
-        }
+    ensureLiveSafeBlurZones();
+
+    var dpCard = dpSlider ? dpSlider.closest('.card') : null;
+    var cicilanCard = cicilanSlider ? cicilanSlider.closest('.card') : null;
+    var tenorCard = tenorChips ? tenorChips.closest('.card') : null;
+
+    if (dpCard) dpCard.classList.add('h-dp-card');
+    if (cicilanCard) cicilanCard.classList.add('h-cicilan-card');
+    if (tenorCard) tenorCard.classList.add('h-tenor-card');
+
+    if (portrait) {
+      if (headerEl && mainEl && headerEl.parentNode !== mainEl) {
+        mainEl.insertBefore(headerEl, stack);
       }
+      dockAssistantIntoHeader(headerEl);
 
-      var dpCard = dpSlider ? dpSlider.closest('.card') : null;
-      var cicilanCard = cicilanSlider ? cicilanSlider.closest('.card') : null;
-      var tenorCard = tenorChips ? tenorChips.closest('.card') : null;
-
-      if (dpCard && !dpCard.classList.contains('h-dp-card')) dpCard.classList.add('h-dp-card');
-      if (cicilanCard && !cicilanCard.classList.contains('h-cicilan-card')) cicilanCard.classList.add('h-cicilan-card');
-      if (tenorCard && !tenorCard.classList.contains('h-tenor-card')) tenorCard.classList.add('h-tenor-card');
-
-      /* Tandai kotak putih kelengkapan & hapus tulisan gelap dealer bawah */
-      var innerDivs = resultCard.querySelectorAll('div');
-      for (var i = 0; i < innerDivs.length; i++) {
-        var d = innerDivs[i];
-        if (d.parentElement !== resultCard) continue;
-        var txt = (d.textContent || '').toUpperCase();
-        if (txt.indexOf('TERMASUK UNIT') !== -1 || txt.indexOf('WA 0851') !== -1) {
-          d.classList.add('h-bonus-dealer-box');
-        } else if (txt.trim() === 'DEALER HONDA BANDUNG') {
-          d.classList.add('h-ghost-dealer-footer');
-        }
+      stack.appendChild(picker);
+      stack.appendChild(resultCard);
+      if (dpCard) stack.appendChild(dpCard);
+      if (cicilanCard) stack.appendChild(cicilanCard);
+      if (tenorCard) stack.appendChild(tenorCard);
+      ensurePortraitActionDock(stack);
+    } else {
+      if (headerEl && mainEl && headerEl.parentNode === mainEl) {
+        document.body.insertBefore(headerEl, mainEl);
       }
+      dockAssistantIntoHeader(headerEl);
 
-      /* Wadah bar tersendiri untuk Cek Promo, Rincian & Suara */
-      var actionDock = document.getElementById('honda-portrait-action-dock');
-      if (!actionDock) {
-        actionDock = document.createElement('div');
-        actionDock.id = 'honda-portrait-action-dock';
-      }
+      var dock = document.getElementById('honda-portrait-action-dock');
+      if (dock && dock.parentNode) dock.parentNode.removeChild(dock);
 
-      var allBtns = document.querySelectorAll('#resultCard button, #honda-portrait-action-dock button');
-      var actionBtns = [];
-      for (var b = 0; b < allBtns.length; b++) {
-        var bt = (allBtns[b].textContent || '').toLowerCase();
-        if (bt.indexOf('promo') !== -1 || bt.indexOf('rincian') !== -1 || bt.indexOf('suara') !== -1) {
-          actionBtns.push(allBtns[b]);
-        }
-      }
-
-      if (isPortraitMobile()) {
-        for (var k = 0; k < actionBtns.length; k++) {
-          var oldParent = actionBtns[k].parentElement;
-          if (oldParent !== actionDock) {
-            actionDock.appendChild(actionBtns[k]);
-          }
-          if (oldParent && oldParent !== resultCard && oldParent !== actionDock && oldParent.children.length === 0) {
-            oldParent.style.display = 'none';
-          }
-        }
-
-        var desiredOrder = [picker, resultCard, dpCard, cicilanCard, tenorCard];
-        if (actionBtns.length > 0 || actionDock.children.length > 0) {
-          desiredOrder.push(actionDock);
-        }
-        for (var idx = 0; idx < desiredOrder.length; idx++) {
-          var el = desiredOrder[idx];
-          if (el && stack.children[idx] !== el) {
-            stack.appendChild(el);
-          }
-        }
-      } else {
-        if (actionDock.children.length > 0) {
-          var origRow = resultCard.querySelector('.h-orig-action-row');
-          if (!origRow) {
-            origRow = document.createElement('div');
-            origRow.className = 'h-orig-action-row';
-            origRow.style.cssText = 'display:flex;gap:10px;width:100%;margin-top:8px;';
-            resultCard.appendChild(origRow);
-          }
-          origRow.style.display = 'flex';
-          while (actionDock.firstChild) {
-            origRow.appendChild(actionDock.firstChild);
-          }
-        }
-        if (actionDock.parentNode) actionDock.parentNode.removeChild(actionDock);
-
-        var landOrder = [picker, dpCard, cicilanCard, tenorCard, resultCard];
-        for (var lIdx = 0; lIdx < landOrder.length; lIdx++) {
-          var lEl = landOrder[lIdx];
-          if (lEl && stack.children[lIdx] !== lEl) {
-            stack.appendChild(lEl);
-          }
-        }
-      }
-    } finally {
-      isOrganizing = false;
+      stack.appendChild(picker);
+      if (dpCard) stack.appendChild(dpCard);
+      if (cicilanCard) stack.appendChild(cicilanCard);
+      if (tenorCard) stack.appendChild(tenorCard);
+      stack.appendChild(resultCard);
     }
   }
   /* =========================================================
-     tiktok-listener.js (2/6) — Center-Compact Portrait CSS
+     tiktok-listener.js (2/6) — Floating Blur & Compact Portrait CSS
      ========================================================= */
 
   function injectPortraitSafeLayoutStyles() {
@@ -159,6 +190,7 @@
     var style = document.createElement('style');
     style.id = 'honda-portrait-safe-layout';
     style.textContent = [
+      '#honda-live-safe-top, #honda-live-safe-bottom { display: none; }',
       '@media (orientation: portrait) and (max-width: 768px) {',
       '  html, body {',
       '    min-height: 100vh !important;',
@@ -166,50 +198,77 @@
       '    overflow: hidden !important;',
       '    padding: 0 !important;',
       '  }',
-      '  /* Seluruh konten merapat di tengah layar; atas & bawah bebas untuk UI TikTok Live */',
+      '  /* Zona aman atas & bawah efek kaca blur agar simulasi tampak mengambang */',
+      '  #honda-live-safe-top {',
+      '    display: block !important;',
+      '    position: fixed !important;',
+      '    top: 0 !important; left: 0 !important; right: 0 !important;',
+      '    height: 54px !important;',
+      '    background: linear-gradient(180deg, rgba(15, 23, 42, 0.14) 0%, rgba(15, 23, 42, 0.02) 100%) !important;',
+      '    backdrop-filter: blur(16px) saturate(140%) !important;',
+      '    -webkit-backdrop-filter: blur(16px) saturate(140%) !important;',
+      '    border-bottom: 1px solid rgba(255, 255, 255, 0.22) !important;',
+      '    pointer-events: none !important;',
+      '    z-index: 90 !important;',
+      '  }',
+      '  #honda-live-safe-bottom {',
+      '    display: block !important;',
+      '    position: fixed !important;',
+      '    bottom: 0 !important; left: 0 !important; right: 0 !important;',
+      '    height: 66px !important;',
+      '    background: linear-gradient(0deg, rgba(15, 23, 42, 0.16) 0%, rgba(15, 23, 42, 0.02) 100%) !important;',
+      '    backdrop-filter: blur(16px) saturate(140%) !important;',
+      '    -webkit-backdrop-filter: blur(16px) saturate(140%) !important;',
+      '    border-top: 1px solid rgba(255, 255, 255, 0.22) !important;',
+      '    pointer-events: none !important;',
+      '    z-index: 90 !important;',
+      '  }',
+      '  /* Seluruh konten simulasi mengambang rapat di tengah layar */',
       '  .main {',
       '    max-width: 100% !important;',
       '    height: 100dvh !important;',
-      '    padding: 46px 12px 58px !important;',
+      '    padding: 58px 12px 70px !important;',
       '    display: flex !important;',
       '    flex-direction: column !important;',
       '    justify-content: center !important;',
       '    gap: 6px !important;',
+      '    position: relative !important;',
+      '    z-index: 100 !important;',
       '  }',
-      '  /* Header ikut merapat tepat di atas kartu Tipe Motor */',
+      '  /* Header menyatu rapi dengan tombol tema & asisten mata di kanan */',
       '  .header {',
       '    width: 100% !important;',
-      '    padding: 4px 4px 4px !important;',
+      '    padding: 4px 10px !important;',
       '    min-height: 40px !important;',
+      '    border-radius: 14px !important;',
       '    display: flex !important;',
       '    align-items: center !important;',
       '    justify-content: space-between !important;',
-      '    background: transparent !important;',
-      '    border: none !important;',
-      '    box-shadow: none !important;',
+      '    background: var(--surface) !important;',
+      '    border: 1px solid var(--border-strong) !important;',
+      '    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08) !important;',
       '    position: relative !important;',
       '  }',
       '  .brand { gap: 8px !important; }',
-      '  .brand-logo { width: 30px !important; height: 30px !important; border-radius: 9px !important; font-size: 13px !important; }',
-      '  .brand-text strong { font-size: 13.5px !important; line-height: 1.15 !important; }',
+      '  .brand-logo { width: 28px !important; height: 28px !important; border-radius: 8px !important; font-size: 13px !important; }',
+      '  .brand-text strong { font-size: 13px !important; line-height: 1.1 !important; }',
       '  .brand-text span { font-size: 9.5px !important; margin-top: 1px !important; display: block !important; }',
-      '  /* Tombol Terang/Gelap iOS sejajar dengan baris Simulasi Kredit */',
+      '  #honda-header-right-slot {',
+      '    display: inline-flex !important;',
+      '    align-items: center !important;',
+      '    gap: 6px !important;',
+      '    flex-shrink: 0 !important;',
+      '  }',
       '  .theme-toggle {',
       '    position: relative !important;',
-      '    top: auto !important;',
-      '    right: 84px !important;',
-      '    width: 28px !important;',
-      '    height: 28px !important;',
+      '    top: auto !important; right: auto !important;',
+      '    width: 28px !important; height: 28px !important;',
       '    border-radius: 999px !important;',
       '    background: rgba(120, 120, 128, 0.14) !important;',
       '    border: 1px solid rgba(120, 120, 128, 0.22) !important;',
-      '    backdrop-filter: blur(14px) !important;',
-      '    -webkit-backdrop-filter: blur(14px) !important;',
-      '    z-index: 2147483639 !important;',
-      '    flex-shrink: 0 !important;',
       '  }',
       '  .theme-toggle svg { width: 14px !important; height: 14px !important; }',
-      '  /* Stack merapat kompak tanpa ruang kosong renggang */',
+      '  /* Grid utama kompak mengambang */',
       '  .stack {',
       '    flex: 0 0 auto !important;',
       '    width: 100% !important;',
@@ -218,60 +277,74 @@
       '    gap: 6px !important;',
       '    align-content: center !important;',
       '  }',
-      '  /* 1. Tipe Motor merapat tepat di atas Hasil Cicilan */',
       '  #openPicker {',
       '    grid-column: 1 / -1 !important;',
       '    grid-row: 1 !important;',
       '    position: relative !important;',
-      '    padding: 8px 11px 26px !important;',
+      '    padding: 8px 11px 25px !important;',
       '    border-radius: 14px !important;',
       '    gap: 9px !important;',
+      '    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08) !important;',
       '  }',
-      '  .picker-emoji { width: 34px !important; height: 34px !important; border-radius: 9px !important; font-size: 17px !important; }',
-      '  .picker-label { font-size: 8px !important; margin-bottom: 1px !important; }',
+      '  .picker-emoji { width: 32px !important; height: 32px !important; border-radius: 9px !important; font-size: 16px !important; }',
+      '  .picker-label { font-size: 8px !important; margin-bottom: 0 !important; }',
       '  .picker-name { font-size: 13px !important; }',
       '  .picker-price { font-size: 10px !important; margin-top: 1px !important; }',
       '  .picker-arrow { width: 20px !important; height: 20px !important; }',
-      '  /* 2. Hasil Cicilan Compact */',
+      '  /* Kartu Merah Hasil Cicilan: Angka Utama Besar, Kelengkapan Ringkas */',
       '  #resultCard {',
       '    grid-column: 1 / -1 !important;',
       '    grid-row: 2 !important;',
-      '    padding: 11px 13px !important;',
-      '    border-radius: 17px !important;',
+      '    padding: 13px 14px 11px !important;',
+      '    border-radius: 18px !important;',
       '    display: flex !important;',
       '    flex-direction: column !important;',
       '    align-items: center !important;',
       '    justify-content: center !important;',
       '    text-align: center !important;',
+      '    box-shadow: 0 12px 28px rgba(220, 38, 38, 0.24) !important;',
       '  }',
-      '  .result-label { font-size: 9px !important; letter-spacing: 0.8px !important; margin-bottom: 1px !important; text-align: center !important; width: 100% !important; }',
-      '  .result-value { font-size: 30px !important; line-height: 1.05 !important; text-align: center !important; width: 100% !important; }',
-      '  .result-value small { font-size: 13px !important; }',
-      '  .result-sub, #resultSub { font-size: 11px !important; text-align: center !important; margin-top: 2px !important; }',
+      '  .result-label { font-size: 9.5px !important; letter-spacing: 0.9px !important; margin-bottom: 2px !important; text-align: center !important; width: 100% !important; }',
+      '  .result-value { font-size: 34px !important; font-weight: 900 !important; line-height: 1.05 !important; text-align: center !important; width: 100% !important; }',
+      '  .result-value small { font-size: 14px !important; }',
+      '  .result-sub, #resultSub { font-size: 12px !important; text-align: center !important; margin-top: 2px !important; }',
       '  .result-meta {',
       '    width: 100% !important;',
-      '    margin-top: 6px !important;',
-      '    padding-top: 5px !important;',
+      '    margin-top: 8px !important;',
+      '    padding-top: 7px !important;',
       '    display: flex !important;',
       '    justify-content: space-around !important;',
       '    text-align: center !important;',
       '  }',
-      '  .result-meta strong { font-size: 11.5px !important; }',
-      '  .result-meta span { font-size: 8.5px !important; }',
-      '  #resultCard .h-bonus-dealer-box {',
+      '  .result-meta strong { font-size: 13px !important; }',
+      '  .result-meta span { font-size: 9px !important; }',
+      '  /* Perkecil kotak putih kelengkapan agar tidak mendominasi hasil cicilan */',
+      '  #resultCard > div:not(.result-meta) {',
       '    width: 100% !important;',
-      '    margin-top: 6px !important;',
+      '    margin-top: 7px !important;',
       '    padding: 5px 8px !important;',
-      '    border-radius: 11px !important;',
+      '    border-radius: 10px !important;',
       '  }',
-      '  #resultCard .h-bonus-dealer-box * {',
+      '  #resultCard > div:not(.result-meta) * {',
       '    font-size: 8.5px !important;',
-      '    line-height: 1.2 !important;',
+      '    line-height: 1.15 !important;',
+      '    padding-top: 1px !important;',
+      '    padding-bottom: 1px !important;',
+      '    margin-top: 1px !important;',
+      '    margin-bottom: 1px !important;',
       '  }',
-      '  #resultCard .h-ghost-dealer-footer { display: none !important; }',
-      '  /* 3. Slider DP & Cicilan merapat tepat di bawah Hasil Cicilan */',
-      '  .h-dp-card { grid-column: 1 !important; grid-row: 3 !important; padding: 8px 9px !important; border-radius: 13px !important; }',
-      '  .h-cicilan-card { grid-column: 2 !important; grid-row: 3 !important; padding: 8px 9px !important; border-radius: 13px !important; }',
+      '  /* Sembunyikan baris tombol asli & footer gelap di dalam kartu merah */',
+      '  #resultCard button, #resultCard > div:last-child:not(.result-meta) {',
+      '    display: none !important;',
+      '  }',
+      '  /* Slider DP & Cicilan merapat */',
+      '  .h-dp-card, .h-cicilan-card {',
+      '    padding: 8px 9px !important;',
+      '    border-radius: 13px !important;',
+      '    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06) !important;',
+      '  }',
+      '  .h-dp-card { grid-column: 1 !important; grid-row: 3 !important; }',
+      '  .h-cicilan-card { grid-column: 2 !important; grid-row: 3 !important; }',
       '  .h-dp-card .card-head, .h-cicilan-card .card-head { flex-direction: column !important; align-items: flex-start !important; gap: 1px !important; margin-bottom: 3px !important; }',
       '  .h-dp-card .card-label, .h-cicilan-card .card-label { font-size: 8px !important; }',
       '  .h-dp-card .card-sub, .h-cicilan-card .card-sub { display: none !important; }',
@@ -280,13 +353,19 @@
       '  .h-dp-card .slider::-webkit-slider-runnable-track, .h-cicilan-card .slider::-webkit-slider-runnable-track { height: 5px !important; }',
       '  .h-dp-card .slider::-webkit-slider-thumb, .h-cicilan-card .slider::-webkit-slider-thumb { width: 16px !important; height: 16px !important; margin-top: -5.5px !important; }',
       '  .h-dp-card .range-labels, .h-cicilan-card .range-labels { font-size: 8px !important; margin-top: 1px !important; }',
-      '  /* 4. Tenor merapat tepat di bawah Slider */',
-      '  .h-tenor-card { grid-column: 1 / -1 !important; grid-row: 4 !important; padding: 6px 8px !important; border-radius: 13px !important; }',
+      '  /* Tenor merapat */',
+      '  .h-tenor-card {',
+      '    grid-column: 1 / -1 !important;',
+      '    grid-row: 4 !important;',
+      '    padding: 6px 8px !important;',
+      '    border-radius: 13px !important;',
+      '    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06) !important;',
+      '  }',
       '  .h-tenor-card .tenor-title { display: none !important; }',
       '  .h-tenor-card .tenor-chips { display: flex !important; gap: 5px !important; }',
       '  .h-tenor-card .tenor-chip { flex: 1 !important; padding: 5px 2px !important; border-radius: 9px !important; font-size: 11px !important; }',
       '  .h-tenor-card .tenor-chip span { font-size: 7.5px !important; }',
-      '  /* 5. Bar Promo, Rincian & Suara kompak tepat di bawah Tenor */',
+      '  /* Wadah Bar Tombol Promo, Rincian & Suara di BAWAH Tenor */',
       '  #honda-portrait-action-dock {',
       '    grid-column: 1 / -1 !important;',
       '    grid-row: 5 !important;',
@@ -297,7 +376,7 @@
       '    border-radius: 13px !important;',
       '    background: var(--surface) !important;',
       '    border: 1px solid var(--border-strong) !important;',
-      '    box-shadow: var(--shadow-sm) !important;',
+      '    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08) !important;',
       '  }',
       '  #honda-portrait-action-dock button {',
       '    flex: 1 !important;',
@@ -307,12 +386,13 @@
       '    background: rgba(120, 120, 128, 0.08) !important;',
       '    color: var(--text) !important;',
       '    border: 1px solid var(--border) !important;',
-      '    font-size: 11px !important;',
+      '    font-size: 10.5px !important;',
       '    font-weight: 700 !important;',
       '    display: inline-flex !important;',
       '    align-items: center !important;',
       '    justify-content: center !important;',
       '    gap: 4px !important;',
+      '    cursor: pointer !important;',
       '  }',
       '  .disclaimer, #ctaBar { display: none !important; }',
       '}'
@@ -320,7 +400,7 @@
     document.head.appendChild(style);
   }
   /* =========================================================
-     tiktok-listener.js (3/6) — Status Bar & Header Pill Sync
+     tiktok-listener.js (3/6) — Status Bar & Live Indicator
      ========================================================= */
 
   function clearSimGuard() { activeSimGuard = null; }
@@ -370,31 +450,7 @@
     emitAutoSimState();
   }
 
-  function syncAssistantPillWithHeader() {
-    var headerEl = document.querySelector('.header');
-    var allDivs = document.querySelectorAll('body > div');
-    for (var i = 0; i < allDivs.length; i++) {
-      var el = allDivs[i];
-      if (!el.id && el.style && el.style.position === 'fixed' && el.offsetWidth >= 60 && el.offsetWidth <= 115 && el.offsetHeight >= 26 && el.offsetHeight <= 44) {
-        if (isPortraitMobile() && headerEl) {
-          var hRect = headerEl.getBoundingClientRect();
-          if (hRect.height > 20) {
-            el.style.top = Math.round(hRect.top + (hRect.height - el.offsetHeight) / 2) + 'px';
-            el.style.right = '14px';
-          }
-        } else {
-          el.style.top = '11px';
-          el.style.right = '14px';
-        }
-        break;
-      }
-    }
-  }
-
   function positionFloatingControls() {
-    organizePortraitDOM();
-    syncAssistantPillWithHeader();
-
     var dotsPill = document.getElementById('honda-ws-dots-pill');
     var simBtn = document.getElementById('honda-auto-sim-btn');
     var pickerCard = document.getElementById('openPicker');
@@ -921,23 +977,6 @@
     ws.onclose = function () { isLiveConnected = false; renderStatusBar(); scheduleReconnect(); };
   }
 
-  /* Pantau khusus sampai tombol Promo/Rincian/Suara terpasang di luar kartu merah, lalu berhenti (0% flicker) */
-  function waitAndDockActionButtons() {
-    var attempts = 0;
-    var iv = setInterval(function () {
-      attempts++;
-      var dock = document.getElementById('honda-portrait-action-dock');
-      var inResultBtns = document.querySelectorAll('#resultCard button');
-      if (inResultBtns.length > 0) {
-        organizePortraitDOM();
-        positionFloatingControls();
-      }
-      if ((dock && dock.children.length >= 3) || attempts >= 25) {
-        clearInterval(iv);
-      }
-    }, 200);
-  }
-
   window.setHondaAutoSim = setAutoSimEnabled;
   window.testHondaSimChat = function (sampleText, sampleUser) {
     dispatchCommentToSim(sampleText || 'pcx cbs dp 10jt cicilan 3tahun', sampleUser || 'tester');
@@ -945,26 +984,30 @@
 
   window.addEventListener('orientationchange', function () {
     setTimeout(function () {
-      organizePortraitDOM();
+      applyLayoutOnce(true);
       positionFloatingControls();
     }, 220);
   });
 
   window.addEventListener('resize', function () {
-    if (lockRaf) cancelAnimationFrame(lockRaf);
-    lockRaf = requestAnimationFrame(function () {
-      organizePortraitDOM();
+    var portrait = isPortraitMobile();
+    if (portrait !== appliedPortraitState) {
+      applyLayoutOnce(true);
       positionFloatingControls();
-    });
+    }
   });
 
   function boot() {
     injectPortraitSafeLayoutStyles();
-    organizePortraitDOM();
+    applyLayoutOnce(true);
     installSetLiveSimulationGuard();
     bindManualInteractionRelease();
     renderStatusBar();
-    waitAndDockActionButtons();
+    /* Sekali tangkap kapsul asisten mata yang dibuat virtual-host.js setelah load */
+    setTimeout(function () {
+      dockAssistantIntoHeader(document.querySelector('.header'));
+      positionFloatingControls();
+    }, 600);
     connectWS();
   }
 
@@ -976,8 +1019,8 @@
   }
 
   window.addEventListener('load', function () {
-    organizePortraitDOM();
+    applyLayoutOnce(true);
+    dockAssistantIntoHeader(document.querySelector('.header'));
     positionFloatingControls();
-    waitAndDockActionButtons();
   });
 })();
