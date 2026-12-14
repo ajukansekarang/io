@@ -1,11 +1,11 @@
 /* =========================================================
-   live-events.js — Compact Popups & Visual Price Tada
+   live-events.js — Compact Popups & Visual Price Tada (Portrait & Landscape)
    ========================================================= */
 (function () {
   'use strict';
 
-  var CHAT_DURATION_MS = 2700;
-  var EVENT_DURATION_MS = 1900;
+  var CHAT_DURATION_MS = 2800;
+  var EVENT_DURATION_MS = 2000;
 
   var chatHideTimer = null;
   var eventHideTimer = null;
@@ -64,43 +64,42 @@
       '}',
 
       '@keyframes hondaSpringIn {',
-      '  0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.88); }',
-      '  55% { opacity: 1; transform: translate3d(0, -4px, 0) scale(1.025); }',
-      '  78% { transform: translate3d(0, 1.5px, 0) scale(0.992); }',
+      '  0% { opacity: 0; transform: translate3d(0, 12px, 0) scale(0.9); }',
+      '  60% { opacity: 1; transform: translate3d(0, -3px, 0) scale(1.02); }',
       '  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }',
       '}',
       '@keyframes hondaSpringOut {',
       '  0% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }',
-      '  100% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.93); }',
+      '  100% { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.94); }',
       '}',
       '#honda-ios-chat-toast {',
-      '  position: fixed; z-index: 2147483645;',
-      '  display: flex; align-items: center; gap: 10px; padding: 8px 12px;',
-      '  border-radius: 15px; background: rgba(255, 255, 255, 0.97);',
+      '  position: fixed; z-index: 2147483646;',
+      '  display: flex; align-items: center; gap: 9px; padding: 7px 11px;',
+      '  border-radius: 14px; background: rgba(255, 255, 255, 0.97);',
       '  backdrop-filter: blur(22px) saturate(185%); -webkit-backdrop-filter: blur(22px) saturate(185%);',
-      '  border: 1px solid rgba(230, 0, 18, 0.24);',
-      '  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22), 0 2px 8px rgba(230, 0, 18, 0.12);',
+      '  border: 1px solid rgba(230, 0, 18, 0.28);',
+      '  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.24), 0 2px 8px rgba(230, 0, 18, 0.14);',
       '  color: #18181B; pointer-events: none; box-sizing: border-box;',
-      '  opacity: 0; transform: translate3d(0, 14px, 0) scale(0.88);',
+      '  opacity: 0; transform: translate3d(0, 12px, 0) scale(0.9);',
       '}',
       ':root[data-theme="dark"] #honda-ios-chat-toast {',
-      '  background: rgba(28, 28, 30, 0.97); border: 1px solid rgba(255, 69, 58, 0.34);',
-      '  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.58); color: #F4F4F5;',
+      '  background: rgba(28, 28, 30, 0.97); border: 1px solid rgba(255, 69, 58, 0.36);',
+      '  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.62); color: #F4F4F5;',
       '}',
-      '#honda-ios-chat-toast.is-visible { animation: hondaSpringIn 0.54s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }',
+      '#honda-ios-chat-toast.is-visible { animation: hondaSpringIn 0.48s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }',
       '#honda-ios-chat-toast.is-hiding { animation: hondaSpringOut 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards; }',
       '.h-chat-avatar {',
-      '  width: 32px; height: 32px; border-radius: 10px; flex-shrink: 0;',
-      '  display: grid; place-items: center; font-size: 13px; font-weight: 900; color: #FFFFFF;',
+      '  width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;',
+      '  display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #FFFFFF;',
       '  background: linear-gradient(135deg, #E60012 0%, #FF3B4E 100%);',
       '}',
       '.h-chat-body { flex: 1; min-width: 0; }',
-      '.h-chat-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 1px; }',
-      '.h-chat-user { font-size: 11px; font-weight: 800; color: #E60012; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+      '.h-chat-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 1px; }',
+      '.h-chat-user { font-size: 10.5px; font-weight: 800; color: #E60012; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
       ':root[data-theme="dark"] .h-chat-user { color: #FF6961; }',
-      '.h-chat-badge { font-size: 9px; font-weight: 700; padding: 1px 7px; border-radius: 999px; background: rgba(230, 0, 18, 0.11); color: #E60012; flex-shrink: 0; }',
+      '.h-chat-badge { font-size: 8.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: rgba(230, 0, 18, 0.11); color: #E60012; flex-shrink: 0; }',
       ':root[data-theme="dark"] .h-chat-badge { background: rgba(255, 69, 58, 0.22); color: #FF6961; }',
-      '.h-chat-msg { font-size: 12px; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }',
+      '.h-chat-msg { font-size: 11.5px; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }',
 
       '@keyframes hondaSquashStretchIn {',
       '  0% { opacity: 0; transform: translate3d(-50%, -14px, 0) scale(1.26, 0.62); }',
@@ -116,15 +115,15 @@
       '#honda-ios-event-pill {',
       '  position: fixed; top: 10px; margin: 0; max-width: min(74vw, 270px); z-index: 2147483647;',
       '  display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px 5px 7px;',
-      '  border-radius: 999px; background: rgba(255, 255, 255, 0.95);',
+      '  border-radius: 999px; background: rgba(255, 255, 255, 0.96);',
       '  backdrop-filter: blur(22px) saturate(185%); -webkit-backdrop-filter: blur(22px) saturate(185%);',
-      '  border: 0.5px solid rgba(255, 255, 255, 0.8); box-shadow: 0 10px 26px rgba(15, 23, 42, 0.18);',
+      '  border: 0.5px solid rgba(255, 255, 255, 0.85); box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22);',
       '  color: #111827; pointer-events: none; box-sizing: border-box;',
       '  opacity: 0; transform: translate3d(-50%, -14px, 0) scale(1.26, 0.62);',
       '}',
       ':root[data-theme="dark"] #honda-ios-event-pill {',
-      '  background: rgba(28, 28, 30, 0.95); border: 0.5px solid rgba(255, 255, 255, 0.18);',
-      '  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55); color: #F9FAFB;',
+      '  background: rgba(28, 28, 30, 0.96); border: 0.5px solid rgba(255, 255, 255, 0.2);',
+      '  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6); color: #F9FAFB;',
       '}',
       '#honda-ios-event-pill.is-visible { animation: hondaSquashStretchIn 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards; }',
       '#honda-ios-event-pill.is-hiding { animation: hondaSquashStretchOut 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards; }',
@@ -147,22 +146,24 @@
     var isPortrait = window.innerHeight > window.innerWidth && window.innerWidth <= 768;
     var dealerStrip = document.querySelector('.live-ios-dealer-strip');
 
+    // Mode Portrait HP: muncul tepat di atas strip WA bawah
     if (isPortrait) {
       card.style.left = '14px';
       card.style.right = '14px';
       card.style.width = 'calc(100vw - 28px)';
       card.style.top = 'auto';
-      card.style.bottom = '12px';
+      card.style.bottom = '54px';
       return;
     }
 
+    // Mode Landscape: sejajar rapi di atas dealer strip / bagian bawah panel hasil
     if (dealerStrip) {
       var r = dealerStrip.getBoundingClientRect();
       if (r.width > 120) {
         card.style.left = Math.round(r.left) + 'px';
-        card.style.top = Math.round(r.top - 10) + 'px';
+        card.style.top = 'auto';
+        card.style.bottom = Math.round(window.innerHeight - r.top + 8) + 'px';
         card.style.width = Math.round(r.width) + 'px';
-        card.style.bottom = 'auto';
         return;
       }
     }
@@ -180,17 +181,20 @@
     var vh = window.innerHeight;
     var isLandscape = vw > vh && vh <= 600;
 
+    // Mode Landscape: ditempatkan di celah atas tengah antara kolom kiri dan kartu merah agar tidak menutupi mata kapsul
     if (isLandscape && picker && resCard) {
-      pill.style.top = '6px';
+      pill.style.top = '8px';
       var pRect = picker.getBoundingClientRect();
       var rRect = resCard.getBoundingClientRect();
       if (pRect.width > 60 && rRect.width > 60) {
-        pill.style.left = Math.round((pRect.right + rRect.left) / 2) + 'px';
+        var midX = Math.round((pRect.right + rRect.left) / 2);
+        pill.style.left = Math.max(140, Math.min(vw - 140, midX)) + 'px';
         return;
       }
     }
 
-    pill.style.top = '10px';
+    // Mode Portrait: ditempatkan di tepi atas aman di bawah status bar HP
+    pill.style.top = '12px';
     pill.style.left = Math.round(vw / 2) + 'px';
   }
 
@@ -455,7 +459,11 @@
     triggerSimulationMotion(ev ? ev.detail : null);
   });
 
+  window.addEventListener('honda:layout-updated', syncActivePopupsOnResize);
   window.addEventListener('resize', syncActivePopupsOnResize);
+  window.addEventListener('orientationchange', function () {
+    setTimeout(syncActivePopupsOnResize, 220);
+  });
 
   function bindGlobalPopupHandlers() {
     ensureMotionAndPopupStyles();

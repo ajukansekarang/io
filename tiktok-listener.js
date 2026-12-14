@@ -1,5 +1,5 @@
 /* =========================================================
-   tiktok-listener.js — WebSocket TikTok Live & Portrait Layout
+   tiktok-listener.js — WebSocket TikTok Live, Indikator & Layout
    ========================================================= */
 (function () {
   'use strict';
@@ -35,6 +35,10 @@
 
   function isPortraitMobile() {
     return window.innerHeight > window.innerWidth && window.innerWidth <= 768;
+  }
+
+  function isLandscapeMode() {
+    return window.innerWidth > window.innerHeight;
   }
 
   function ensureLiveSafeBlurZones() {
@@ -102,6 +106,7 @@
       if (cicilanCard) stack.appendChild(cicilanCard);
       if (tenorCard) stack.appendChild(tenorCard);
     } else {
+      // Mode landscape: header disembunyikan agar start langsung dari Tipe Motor (#openPicker)
       if (headerEl && mainEl && headerEl.parentNode === mainEl) {
         document.body.insertBefore(headerEl, mainEl);
       }
@@ -123,6 +128,15 @@
     style.id = 'honda-portrait-safe-layout';
     style.textContent = [
       '#honda-live-safe-top, #honda-live-safe-bottom { display: none; }',
+
+      /* Mode Landscape: mulai langsung dari Tipe Motor tanpa header judul */
+      '@media (orientation: landscape) {',
+      '  body > .header, .main > .header { display: none !important; }',
+      '  html, body { padding-top: 8px !important; padding-bottom: 12px !important; }',
+      '  .main { padding-top: 0 !important; }',
+      '}',
+
+      /* Mode Portrait HP */
       '@media (orientation: portrait) and (max-width: 768px) {',
       '  html, body {',
       '    min-height: 100vh !important; height: 100dvh !important;',
@@ -174,7 +188,7 @@
       '  }',
       '  #openPicker {',
       '    grid-column: 1 / -1 !important; grid-row: 1 !important; position: relative !important;',
-      '    padding: 8px 11px 25px !important; border-radius: 14px !important; gap: 9px !important;',
+      '    padding: 8px 11px 26px !important; border-radius: 14px !important; gap: 9px !important;',
       '    box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08) !important;',
       '  }',
       '  .picker-emoji { width: 32px !important; height: 32px !important; border-radius: 9px !important; font-size: 16px !important; }',
@@ -184,28 +198,28 @@
       '  .picker-arrow { width: 20px !important; height: 20px !important; }',
       '  #resultCard {',
       '    grid-column: 1 / -1 !important; grid-row: 2 !important;',
-      '    padding: 13px 14px 11px !important; border-radius: 18px !important;',
+      '    padding: 12px 14px 10px !important; border-radius: 18px !important;',
       '    display: flex !important; flex-direction: column !important; align-items: center !important;',
       '    justify-content: center !important; text-align: center !important;',
       '    box-shadow: 0 12px 28px rgba(220, 38, 38, 0.24) !important;',
       '  }',
       '  .result-label { font-size: 9.5px !important; letter-spacing: 0.9px !important; margin-bottom: 2px !important; text-align: center !important; width: 100% !important; }',
-      '  .result-value { font-size: 34px !important; font-weight: 900 !important; line-height: 1.05 !important; text-align: center !important; width: 100% !important; }',
-      '  .result-value small { font-size: 14px !important; }',
+      '  .result-value { font-size: 32px !important; font-weight: 900 !important; line-height: 1.05 !important; text-align: center !important; width: 100% !important; }',
+      '  .result-value small { font-size: 13px !important; }',
       '  .result-meta {',
-      '    width: 100% !important; margin-top: 8px !important; padding-top: 7px !important;',
+      '    width: 100% !important; margin-top: 7px !important; padding-top: 6px !important;',
       '    display: flex !important; justify-content: space-around !important; text-align: center !important;',
       '  }',
-      '  .result-meta strong { font-size: 13px !important; }',
+      '  .result-meta strong { font-size: 12.5px !important; }',
       '  .result-meta span { font-size: 9px !important; }',
-      '  .h-dp-card, .h-cicilan-card { padding: 8px 9px !important; border-radius: 13px !important; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06) !important; }',
+      '  .h-dp-card, .h-cicilan-card { padding: 7px 9px !important; border-radius: 13px !important; box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06) !important; }',
       '  .h-dp-card { grid-column: 1 !important; grid-row: 3 !important; }',
       '  .h-cicilan-card { grid-column: 2 !important; grid-row: 3 !important; }',
-      '  .h-dp-card .card-head, .h-cicilan-card .card-head { flex-direction: column !important; align-items: flex-start !important; gap: 1px !important; margin-bottom: 3px !important; }',
+      '  .h-dp-card .card-head, .h-cicilan-card .card-head { flex-direction: column !important; align-items: flex-start !important; gap: 1px !important; margin-bottom: 2px !important; }',
       '  .h-dp-card .card-label, .h-cicilan-card .card-label { font-size: 8px !important; }',
       '  .h-dp-card .card-sub, .h-cicilan-card .card-sub { display: none !important; }',
-      '  .h-dp-card .card-value, .h-cicilan-card .card-value { font-size: 13px !important; text-align: left !important; }',
-      '  .h-dp-card .slider, .h-cicilan-card .slider { margin: 3px 0 !important; height: 5px !important; }',
+      '  .h-dp-card .card-value, .h-cicilan-card .card-value { font-size: 12.5px !important; text-align: left !important; }',
+      '  .h-dp-card .slider, .h-cicilan-card .slider { margin: 2px 0 !important; height: 5px !important; }',
       '  .h-dp-card .slider::-webkit-slider-runnable-track, .h-cicilan-card .slider::-webkit-slider-runnable-track { height: 5px !important; }',
       '  .h-dp-card .slider::-webkit-slider-thumb, .h-cicilan-card .slider::-webkit-slider-thumb { width: 16px !important; height: 16px !important; margin-top: -5.5px !important; }',
       '  .h-dp-card .range-labels, .h-cicilan-card .range-labels { font-size: 8px !important; margin-top: 1px !important; }',
@@ -271,6 +285,7 @@
     var leftCard = cicilanSlider ? cicilanSlider.closest('.card') : null;
     var rightPanel = document.getElementById('resultCard');
 
+    // 1. Mode Portrait HP: lampu & ON/OFF menempel di bagian bawah kartu Unit Pilihan (#openPicker)
     if (isPortraitMobile() && pickerCard) {
       if (dotsPill) {
         if (dotsPill.parentNode !== pickerCard) pickerCard.appendChild(dotsPill);
@@ -291,6 +306,7 @@
       return;
     }
 
+    // 2. Mode Landscape: lampu indikator di pojok kiri bawah kartu Target Cicilan, tombol ON/OFF di pojok kanan bawah kartu Merah (#resultCard)
     if (dotsPill) {
       if (dotsPill.parentNode !== document.body) document.body.appendChild(dotsPill);
       dotsPill.style.position = 'fixed';
@@ -573,6 +589,16 @@
     triggerSimPopupOnce(usr, txt);
     dispatchCommentToSim(txt, usr);
   };
+  window.testHondaLiveEvent = function (eventType, userName, count) {
+    if (typeof window.showHondaLiveEvent === 'function') {
+      window.showHondaLiveEvent({
+        type: 'live_event',
+        eventType: eventType || 'join',
+        user: userName || 'kang_bandung',
+        likeCount: count || 15
+      });
+    }
+  };
 
   window.addEventListener('orientationchange', function () {
     setTimeout(function () {
@@ -585,8 +611,8 @@
     var portrait = isPortraitMobile();
     if (portrait !== appliedPortraitState) {
       applyLayoutOnce(true);
-      positionFloatingControls();
     }
+    positionFloatingControls();
   });
 
   function boot() {

@@ -1,5 +1,5 @@
 /* =========================================================
-   live-assist.js — Kartu Kelengkapan, Dealer Strip & Modal Rincian
+   live-assist.js — Kartu Kelengkapan, Tombol Aksi & Modal Rincian
    ========================================================= */
 (function () {
   'use strict';
@@ -38,32 +38,32 @@
       style.id = 'live-force-style';
       style.textContent = [
         '.cta-bar, #promo-badge { display: none !important; }',
-        '.live-per-day { font-size: 14px; font-weight: 800; color: #FFF !important; text-shadow: 0 2px 4px rgba(0,0,0,0.3); margin-top: 3px; display: block; margin-bottom: 8px; }',
+        '.live-per-day { font-size: 13px; font-weight: 800; color: #FFF !important; text-shadow: 0 2px 4px rgba(0,0,0,0.3); margin-top: 2px; display: block; margin-bottom: 6px; }',
 
         '.live-info-card {',
-        '  width: 100%; max-width: 520px; margin-top: 8px; padding: 7px 10px;',
+        '  width: 100%; max-width: 520px; margin-top: 6px; padding: 6px 10px;',
         '  background: rgba(255,255,255,0.96); border-radius: 13px; color: #1A1A1A;',
         '  z-index: 5; position: relative; border: 1px solid rgba(0,0,0,0.08);',
-        '  display: flex; flex-direction: column; align-items: center; gap: 5px; box-sizing: border-box;',
+        '  display: flex; flex-direction: column; align-items: center; gap: 4px; box-sizing: border-box;',
         '}',
         '[data-theme="dark"] .live-info-card { background: rgba(28,28,30,0.96); color: #FFF; border-color: #333; }',
         '.live-included-list { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }',
-        '.live-included-chip { font-size: 10px; font-weight: 700; background: #F2F2F7; color: #1C1C1E; padding: 2.5px 7px; border-radius: 999px; white-space: nowrap; }',
+        '.live-included-chip { font-size: 9.5px; font-weight: 700; background: #F2F2F7; color: #1C1C1E; padding: 2px 7px; border-radius: 999px; white-space: nowrap; }',
         '[data-theme="dark"] .live-included-chip { background: #2C2C2E; color: #F2F2F7; }',
-        '.live-syarat { font-size: 10px; font-weight: 800; color: #E60012; background: rgba(230,0,18,0.09); padding: 2.5px 9px; border-radius: 999px; display: inline-block; }',
+        '.live-syarat { font-size: 9.5px; font-weight: 800; color: #E60012; background: rgba(230,0,18,0.09); padding: 2px 9px; border-radius: 999px; display: inline-block; }',
 
-        '.live-bottom-actions { display: flex; gap: 6px; width: 100%; max-width: 520px; margin-top: 10px; position: relative; z-index: 20; box-sizing: border-box; }',
+        '.live-bottom-actions { display: flex !important; gap: 6px; width: 100%; max-width: 520px; margin-top: 8px; position: relative; z-index: 25; box-sizing: border-box; }',
         '.live-btn {',
         '  flex: 1; background: #FFF; color: #E60012; border: 1.5px solid rgba(230,0,18,0.35);',
-        '  border-radius: 11px; padding: 7px 6px; font-size: 11px; font-weight: 800;',
-        '  display: flex; align-items: center; justify-content: center; gap: 5px;',
-        '  cursor: pointer; transition: transform 0.18s ease;',
+        '  border-radius: 11px; padding: 6px 6px; font-size: 11px; font-weight: 800;',
+        '  display: flex !important; align-items: center; justify-content: center; gap: 4px;',
+        '  cursor: pointer; transition: transform 0.18s ease; white-space: nowrap;',
         '}',
         '.live-btn:active { transform: scale(0.96); }',
         '[data-theme="dark"] .live-btn { background: #1C1C1E; color: #FF453A; border-color: rgba(255,69,58,0.4); }',
 
         '.live-ios-dealer-strip {',
-        '  width: 100%; max-width: 520px; margin-top: 8px; padding: 5px 8px 5px 12px;',
+        '  width: 100%; max-width: 520px; margin-top: 7px; padding: 5px 8px 5px 12px;',
         '  border-radius: 999px; background: rgba(255, 255, 255, 0.96) !important;',
         '  border: 1px solid rgba(15, 23, 42, 0.12); box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);',
         '  display: flex; align-items: center; justify-content: space-between; gap: 8px;',
@@ -101,25 +101,25 @@
 
         '@media (orientation: portrait) and (max-width: 768px) {',
         '  .live-per-day { font-size: 11px !important; margin-top: 2px !important; margin-bottom: 0 !important; }',
-        '  .live-info-card { margin-top: 7px !important; padding: 5px 8px !important; border-radius: 10px !important; gap: 4px !important; }',
-        '  .live-included-chip { font-size: 8.5px !important; padding: 2px 6px !important; }',
-        '  .live-syarat { font-size: 8.5px !important; padding: 2px 8px !important; }',
+        '  .live-info-card { margin-top: 6px !important; padding: 5px 8px !important; border-radius: 10px !important; gap: 3px !important; }',
+        '  .live-included-chip { font-size: 8.5px !important; padding: 1.5px 6px !important; }',
+        '  .live-syarat { font-size: 8.5px !important; padding: 1.5px 8px !important; }',
         '  .live-bottom-actions {',
         '    grid-column: 1 / -1 !important; grid-row: 5 !important;',
         '    margin-top: 0 !important; padding: 5px !important; border-radius: 13px !important;',
         '    background: var(--surface) !important; border: 1px solid var(--border-strong) !important;',
         '    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06) !important;',
         '  }',
-        '  .live-bottom-actions .live-btn { height: 29px !important; padding: 0 6px !important; border-radius: 9px !important; font-size: 10.5px !important; }',
+        '  .live-bottom-actions .live-btn { height: 28px !important; padding: 0 6px !important; border-radius: 9px !important; font-size: 10.5px !important; }',
         '  .live-ios-dealer-strip { grid-column: 1 / -1 !important; grid-row: 6 !important; margin-top: 0 !important; padding: 5px 8px 5px 12px !important; }',
         '  .ios-dealer-title { font-size: 10.5px !important; }',
         '  .ios-dealer-wa { font-size: 10px !important; padding: 3px 9px !important; }',
         '}',
 
         '@media (orientation: landscape) {',
-        '  .result { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; padding: 12px 24px 10px !important; border-radius: 20px !important; }',
+        '  .result { display: flex; flex-direction: column; justify-content: center; align-items: center; height: 100%; padding: 12px 22px 10px !important; border-radius: 20px !important; }',
         '  .result > .result-label, .result > .result-value, .result > .live-per-day { text-align: center; width: 100%; }',
-        '  .result > .result-meta { justify-content: center; gap: 24px; width: 100%; margin-bottom: 5px; }',
+        '  .result > .result-meta { justify-content: center; gap: 24px; width: 100%; margin-bottom: 4px; }',
         '  .live-per-day { font-size: 12px; margin-bottom: 4px; }',
         '  .live-info-card { margin-top: 0 !important; padding: 5px 10px !important; margin-bottom: 6px !important; }',
         '  .live-included-chip, .live-syarat { font-size: 9px !important; }',
@@ -229,6 +229,7 @@
 
     document.body.appendChild(modal);
     syncPortraitPlacement();
+    try { window.dispatchEvent(new CustomEvent('honda:actions-ready')); } catch (e) {}
     return true;
   }
 
