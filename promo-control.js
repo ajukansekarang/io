@@ -1,5 +1,5 @@
 /* =========================================================
-   promo-control.js — Mesin Eksekusi Promo (Selalu Tampil & Siap Pakai)
+   promo-control.js — Tombol & Logika Promo
    ========================================================= */
 (function () {
   'use strict';
@@ -15,9 +15,8 @@
     var style = document.createElement('style');
     style.id = 'promo-control-style';
     style.textContent = [
-      '#promo-btn-float { display: flex !important; align-items: center; justify-content: center; gap: 4px; }',
-      '#promo-btn-float.active { background: #E60012 !important; color: #FFF !important; border-color: #E60012 !important; }',
-      '[data-theme="dark"] #promo-btn-float.active { background: #FF1F32 !important; color: #FFF !important; }'
+      '#promo-btn-float.active { background: #DC2626 !important; color: #FFF !important; border-color: #DC2626 !important; }',
+      '[data-theme="dark"] #promo-btn-float.active { background: #FF453A !important; color: #FFF !important; }'
     ].join('\n');
     document.head.appendChild(style);
   }
@@ -64,7 +63,6 @@
       var rule = (window.PROMO_RULES && window.PROMO_RULES[motorName]) ? window.PROMO_RULES[motorName] : null;
       var promo = rule && rule.promos ? rule.promos[tenor] : null;
 
-      // Fallback promo ringan otomatis jika motor/tenor belum didefinisikan di PROMO_RULES
       var subsidiDp = promo ? (promo.subsidiDp || 0) : Math.round((motorObj.harga || 0) * 0.03);
       var diskonCicilan = promo ? (promo.diskonCicilan || 0) : 25000;
 
@@ -113,14 +111,17 @@
       setTimeout(init, 200);
       return;
     }
-    if (document.getElementById('promo-btn-float')) return;
 
-    var btn = document.createElement('div');
-    btn.id = 'promo-btn-float';
-    btn.className = 'live-btn';
-    btn.innerHTML = '🔥 Promo';
+    var btn = document.getElementById('promo-btn-float');
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'promo-btn-float';
+      btn.className = 'live-btn';
+      btn.innerHTML = '🔥 Promo';
+      actionsRow.insertBefore(btn, actionsRow.firstChild);
+    }
     btn.onclick = togglePromo;
-    actionsRow.insertBefore(btn, actionsRow.firstChild);
 
     document.addEventListener('input', function (e) {
       if (e.target && e.target.id === 'dpSlider') {
