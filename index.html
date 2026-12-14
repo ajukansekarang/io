@@ -1,847 +1,711 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="light">
+<html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Simulasi Kredit Honda Bandung · Dion</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#E60012">
+  <title>Simulasi Kredit Honda — Bandung</title>
+
+  <script>
+  /* Anti-FOUC */
+  (function(){
+    try {
+      var saved = localStorage.getItem('honda-theme');
+      var theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.setAttribute('data-theme', theme);
+    } catch(e){ document.documentElement.setAttribute('data-theme','light'); }
+  })();
+  </script>
+
   <style>
-    :root {
-      --bg: #F1F5F9;
-      --surface: rgba(255, 255, 255, 0.94);
-      --surface-solid: #FFFFFF;
-      --text-1: #0F172A;
-      --text-2: #475569;
-      --text-3: #94A3B8;
-      --border: rgba(15, 23, 42, 0.08);
-      --border-strong: rgba(15, 23, 42, 0.14);
-      --accent: #E60012;
-      --accent-dark: #B91C1C;
-      --chip-bg: #F8FAFC;
-      --shadow: 0 10px 28px rgba(15, 23, 42, 0.07);
+  :root,:root[data-theme="light"]{
+    --bg:#F5F5F7;--surface:#FFFFFF;--surface-2:#FAFAFA;
+    --text:#1A1A1A;--text-2:#6B6B6B;--text-3:#9A9A9A;
+    --border:rgba(0,0,0,0.06);--border-strong:rgba(0,0,0,0.10);
+    --accent:#E60012;--accent-2:#C40010;--accent-text:#FFFFFF;
+    --accent-soft:rgba(230,0,18,0.08);--accent-ring:rgba(230,0,18,0.18);
+    --fill:rgba(0,0,0,0.04);--fill-2:rgba(0,0,0,0.08);
+    --header-bg:rgba(245,245,247,0.85);
+    --shadow-sm:0 1px 2px rgba(0,0,0,0.04),0 2px 8px rgba(0,0,0,0.04);
+    --shadow-accent:0 6px 24px rgba(230,0,18,0.28);
+  }
+  :root[data-theme="dark"]{
+    --bg:#0A0A0A;--surface:#171717;--surface-2:#1F1F1F;
+    --text:#FFFFFF;--text-2:#B0B0B0;--text-3:#767676;
+    --border:rgba(255,255,255,0.08);--border-strong:rgba(255,255,255,0.14);
+    --accent:#E60012;--accent-2:#FF1F32;--accent-text:#FFFFFF;
+    --accent-soft:rgba(230,0,18,0.16);--accent-ring:rgba(230,0,18,0.30);
+    --fill:rgba(255,255,255,0.06);--fill-2:rgba(255,255,255,0.10);
+    --header-bg:rgba(10,10,10,0.85);
+    --shadow-sm:0 1px 2px rgba(0,0,0,0.3),0 2px 8px rgba(0,0,0,0.3);
+    --shadow-accent:0 6px 24px rgba(230,0,18,0.45);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+
+  html, body { 
+    width: 100%; 
+    max-width: 100vw; 
+    overflow-x: hidden !important; 
+  }
+
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:15px;line-height:1.45;letter-spacing:-0.01em;
+    color:var(--text);background:var(--bg);
+    -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+    padding-bottom:calc(96px + env(safe-area-inset-bottom));
+    transition:background .3s ease,color .3s ease;min-height:100vh;
+  }
+  button{font-family:inherit;border:none;background:none;cursor:pointer;color:inherit}
+  input{font-family:inherit}
+
+  .header{
+    position:sticky;top:0;z-index:20;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:calc(14px + env(safe-area-inset-top)) 20px 14px;
+    background:var(--header-bg);
+    backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);
+    border-bottom:0.5px solid var(--border);transition:background .3s ease;
+  }
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand-logo{
+    width:38px;height:38px;border-radius:11px;
+    background:var(--accent);color:var(--accent-text);
+    display:grid;place-items:center;flex-shrink:0;
+    font-weight:900;font-size:17px;letter-spacing:-0.04em;
+    box-shadow:var(--shadow-accent);
+  }
+  .brand-text strong{
+    display:block;font-size:15px;font-weight:800;letter-spacing:-0.02em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .brand-text span{display:block;font-size:11.5px;color:var(--text-2);margin-top:1px;font-weight:500}
+  .theme-toggle{
+    width:42px;height:42px;border-radius:50%;flex-shrink:0;
+    background:var(--fill);border:0.5px solid var(--border);
+    display:grid;place-items:center;
+    transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .15s;
+  }
+  .theme-toggle:active{transform:scale(.9)}
+  .theme-toggle svg{width:20px;height:20px;stroke:var(--text);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .theme-toggle .icon-sun{display:none}
+  .theme-toggle .icon-moon{display:block}
+  :root[data-theme="dark"] .theme-toggle .icon-sun{display:block}
+  :root[data-theme="dark"] .theme-toggle .icon-moon{display:none}
+
+  .main{max-width:480px; width: 100%; margin:0 auto; padding:20px}
+  .stack{display:grid;gap:14px; width: 100%;}
+
+  .card{
+    background:var(--surface);border:0.5px solid var(--border);
+    border-radius:18px;box-shadow:var(--shadow-sm);padding:18px;
+    transition:background .3s,border-color .3s; width: 100%; max-width: 100%;
+  }
+  .picker{
+    display:flex;align-items:center;gap:14px;width:100%;
+    background:var(--surface);border:0.5px solid var(--border);
+    border-radius:18px;box-shadow:var(--shadow-sm);padding:16px;text-align:left;
+    transition:transform .2s cubic-bezier(.34,1.56,.64,1),background .3s;
+  }
+  .picker:active{transform:scale(.98)}
+  .picker-emoji{
+    width:52px;height:52px;border-radius:14px;flex-shrink:0;
+    background:var(--accent-soft);color:var(--accent);
+    display:grid;place-items:center;font-size:24px;
+    transition: transform 0.3s ease;
+  }
+  .picker.changing .picker-emoji { transform: rotate(-12deg) scale(0.9); }
+  .picker-body{flex:1;min-width:0; transition: opacity 0.2s ease;}
+  .picker.changing .picker-body { opacity: 0.5; }
+  .picker-label{display:block;font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:2px}
+  .picker-name{display:block;font-size:16px;font-weight:800;letter-spacing:-0.02em;color:var(--text);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .picker-price{display:block;font-size:12.5px;color:var(--text-2);margin-top:2px;font-weight:600}
+  .picker-arrow{flex-shrink:0;width:28px;height:28px;border-radius:50%;background:var(--fill);color:var(--text-2);display:grid;place-items:center}
+
+  .card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+  .card-label{font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em}
+  .card-sub{font-size:11.5px;color:var(--text-2);margin-top:3px;font-weight:500}
+  .card-value{
+    font-size:22px;font-weight:800;color:var(--accent);
+    letter-spacing:-0.03em;line-height:1.1;font-variant-numeric:tabular-nums;text-align:right;
+    transition:transform .2s cubic-bezier(.34,1.56,.64,1);
+  }
+  .card-value.bump{transform:scale(1.06)}
+
+  .slider{
+    -webkit-appearance:none;appearance:none;
+    width:100%; max-width: 100%; height:8px;border-radius:4px;
+    background:var(--fill-2);outline:none;cursor:pointer;
+    margin:8px 0;touch-action:pan-y;
+  }
+  .slider::-webkit-slider-runnable-track{
+    height:8px;border-radius:4px;
+    background:linear-gradient(to right,var(--accent) 0%,var(--accent) var(--pct,0%),var(--fill-2) var(--pct,0%),var(--fill-2) 100%);
+  }
+  .slider::-moz-range-track{height:8px;border-radius:4px;background:var(--fill-2)}
+  .slider::-moz-range-progress{height:8px;border-radius:4px;background:var(--accent)}
+  .slider::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;
+    width:26px;height:26px;border-radius:50%;
+    background:#fff;border:2px solid var(--accent);
+    box-shadow:0 2px 6px rgba(0,0,0,0.15),0 0 0 3px var(--accent-ring);
+    margin-top:-9px;cursor:pointer;transition:transform .15s;
+  }
+  .slider:active::-webkit-slider-thumb{transform:scale(1.15)}
+  .slider::-moz-range-thumb{
+    width:24px;height:24px;border-radius:50%;
+    background:#fff;border:2px solid var(--accent);
+    box-shadow:0 2px 6px rgba(0,0,0,0.15),0 0 0 3px var(--accent-ring);cursor:pointer;
+  }
+  .range-labels{display:flex;justify-content:space-between;margin-top:6px;font-size:11.5px;color:var(--text-3);font-weight:600;font-variant-numeric:tabular-nums}
+  .tenor-title{display:block;font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px}
+  .tenor-chips{display:grid;grid-template-columns:repeat(5,1fr);gap:8px; width: 100%;}
+  .tenor-chip{
+    padding:12px 4px;border-radius:12px;background:var(--surface-2);
+    border:1.5px solid var(--border);font-size:14px;font-weight:700;color:var(--text-2);
+    transition:all .22s cubic-bezier(.4,0,.2,1);
+    display:flex;flex-direction:column;align-items:center;gap:1px;
+  }
+  .tenor-chip span{font-size:9.5px;font-weight:600;color:var(--text-3);opacity:.7}
+  .tenor-chip.is-active{
+    background:var(--accent);color:var(--accent-text);border-color:var(--accent);
+    box-shadow:0 4px 14px rgba(230,0,18,0.28);transform:scale(1.04);
+  }
+  .tenor-chip.is-active span{color:rgba(255,255,255,0.75);opacity:1}
+  .tenor-chip:active{transform:scale(.95)}
+  .result{
+    background:linear-gradient(135deg,var(--accent) 0%,var(--accent-2) 100%);
+    color:var(--accent-text);border-radius:22px;padding:24px;
+    box-shadow:var(--shadow-accent);position:relative;overflow:hidden; width: 100%; max-width: 100%;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .result.bump-result { transform: scale(1.02); }
+  .result::before{
+    content:"";position:absolute;top:-60%;right:-30%;
+    width:320px;height:320px;border-radius:50%;
+    background:radial-gradient(circle,rgba(255,255,255,0.18) 0%,transparent 65%);pointer-events:none;
+  }
+  .result-label{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;opacity:0.85;margin-bottom:6px}
+  .result-value{font-size:42px;font-weight:900;letter-spacing:-0.04em;line-height:1;font-variant-numeric:tabular-nums;position:relative;z-index:1}
+  .result-value small{font-size:16px;font-weight:700;opacity:0.85;margin-left:4px;letter-spacing:-0.01em}
+  .result-meta{
+    margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.22);
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    font-size:12.5px;font-weight:600;opacity:0.92;position:relative;z-index:1;
+  }
+  .result-meta div{display:flex;flex-direction:column;gap:1px}
+  .result-meta strong{font-size:13.5px;font-weight:800;letter-spacing:-0.01em}
+  .result-meta span{font-size:10.5px;font-weight:600;opacity:0.75;text-transform:uppercase;letter-spacing:0.04em}
+  .disclaimer{font-size:11.5px;color:var(--text-3);line-height:1.5;padding:4px 4px 0;text-align:center}
+  .disclaimer::before{content:"*";color:var(--accent);font-weight:800;margin-right:4px}
+
+  .cta-bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;width:100%;
+    padding:14px 20px calc(14px + env(safe-area-inset-bottom));
+    background:rgba(245,245,247,0.85);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-top:0.5px solid var(--border);
+    pointer-events:none;
+  }
+  :root[data-theme="dark"] .cta-bar{ background:rgba(10,10,10,0.85); }
+  .cta-btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;max-width:480px;margin:0 auto;
+    padding:16px 24px;border-radius:16px;
+    background:linear-gradient(180deg,#31D977 0%,#25D366 100%);
+    color:#fff;font-size:16px;font-weight:800;letter-spacing:-0.01em;
+    box-shadow:0 6px 24px rgba(37,211,102,0.35),0 2px 8px rgba(0,0,0,0.10);
+    pointer-events:auto;transition:transform .18s cubic-bezier(.34,1.56,.64,1);
+  }
+  .cta-btn:active{transform:scale(.97)}
+  .cta-btn svg{width:22px;height:22px}
+
+  .backdrop{
+    position:fixed;inset:0;z-index:90;background:rgba(0,0,0,0.45);
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+    opacity:0;pointer-events:none;transition:opacity .3s ease;
+  }
+  .backdrop.is-open{opacity:1;pointer-events:auto}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:100;
+    max-width:520px;margin:0 auto;background:var(--surface);
+    border-top-left-radius:26px;border-top-right-radius:26px;
+    box-shadow:0 -8px 40px rgba(0,0,0,0.15);
+    max-height:82vh;display:flex;flex-direction:column;
+    transform:translateY(100%);transition:transform .35s cubic-bezier(.34,1.56,.64,1);
+  }
+  .sheet.is-open{transform:translateY(0)}
+  .sheet-handle{width:40px;height:5px;border-radius:99px;background:var(--fill-2);margin:10px auto 6px;flex-shrink:0}
+  .sheet-head{padding:6px 22px 12px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .sheet-title{font-size:19px;font-weight:800;letter-spacing:-0.025em;color:var(--text)}
+  .sheet-close{
+    width:34px;height:34px;border-radius:50%;background:var(--fill);color:var(--text-2);
+    display:grid;place-items:center;flex-shrink:0;
+    transition:transform .18s cubic-bezier(.34,1.56,.64,1);
+  }
+  .sheet-close:active{transform:scale(.9)}
+  .sheet-search{
+    margin:0 22px 10px;flex-shrink:0;padding:12px 16px;border-radius:12px;
+    background:var(--fill);border:0.5px solid var(--border);
+    color:var(--text);font-size:15px;-webkit-appearance:none;appearance:none;
+  }
+  .sheet-search::placeholder{color:var(--text-3)}
+  .sheet-search:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+  .motor-list{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px calc(20px + env(safe-area-inset-bottom))}
+  .motor-item{display:flex;align-items:center;gap:14px;width:100%;padding:14px;border-radius:14px;text-align:left;transition:background .15s}
+  .motor-item:active{background:var(--fill)}
+  .motor-item.is-selected{background:var(--accent-soft)}
+  .motor-item.is-selected .motor-item-name{color:var(--accent)}
+  .motor-item-emoji{width:44px;height:44px;border-radius:12px;flex-shrink:0;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:20px}
+  .motor-item-body{flex:1;min-width:0}
+  .motor-item-name{display:block;font-size:15px;font-weight:700;letter-spacing:-0.015em;color:var(--text);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .motor-item-price{display:block;font-size:12.5px;color:var(--text-2);margin-top:2px;font-weight:600}
+  .motor-item-check{flex-shrink:0;width:24px;height:24px;color:var(--accent);opacity:0;transition:opacity .15s}
+  .motor-item.is-selected .motor-item-check{opacity:1}
+  .motor-empty{padding:40px 20px;text-align:center;color:var(--text-2);font-size:14px}
+
+  .error-box{
+    display:none;background:#FF3B30;color:#fff;padding:20px;border-radius:16px;margin-bottom:20px;
+    text-align:center;font-weight:600;box-shadow:0 4px 12px rgba(255,59,48,0.3);
+  }
+  .error-box strong{display:block;font-size:18px;margin-bottom:6px}
+  .error-box span{font-size:13px;opacity:0.9;line-height:1.5}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .anim-in{animation:fadeUp .5s cubic-bezier(.4,0,.2,1) both}
+  .anim-in.d1{animation-delay:.05s}
+  .anim-in.d2{animation-delay:.10s}
+  .anim-in.d3{animation-delay:.15s}
+  .anim-in.d4{animation-delay:.20s}
+  .anim-in.d5{animation-delay:.25s}
+  @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:0.01ms!important;transition-duration:0.01ms!important}}
+
+  /* ==================== LANDSCAPE MODE ==================== */
+  @media (orientation: landscape) and (max-height: 600px) {
+    body { overflow: hidden; padding-bottom: 0 !important; }
+    .header { display: none; }
+    .main { max-width: 100%; width: 100%; height: 100dvh; padding: 12px; margin: 0; }
+    .stack { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; height: 100%; }
+    .picker, .card { grid-column: 1; padding: 10px 14px; }
+    .card:nth-of-type(1) { grid-row: 2; }
+    .card:nth-of-type(2) { grid-row: 3; }
+    .card:nth-of-type(3) { grid-row: 4; }
+    .picker-label, .card-sub, .disclaimer, .tenor-title { display: none; }
+    .card-head { margin-bottom: 4px; }
+    .tenor-chips { gap: 4px; }
+    .tenor-chip { padding: 6px 2px; font-size: 11px; }
+    .tenor-chip span { display: none; }
+    .slider { margin: 4px 0; height: 4px; }
+    .slider::-webkit-slider-runnable-track { height: 4px; }
+    .slider::-webkit-slider-thumb { width: 16px; height: 16px; margin-top: -6px; }
+    .range-labels { font-size: 9px; margin-top: 0; }
+    .result {
+      grid-column: 2; grid-row: 1 / span 4; padding: 14px 18px 12px;
+      display: flex; flex-direction: column; justify-content: center; border-radius: 16px;
     }
-
-    :root[data-theme="dark"] {
-      --bg: #0B0B0E;
-      --surface: rgba(28, 28, 32, 0.94);
-      --surface-solid: #1C1C1E;
-      --text-1: #F8FAFC;
-      --text-2: #CBD5E1;
-      --text-3: #64748B;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --accent: #FF2D3E;
-      --accent-dark: #DC2626;
-      --chip-bg: #26262A;
-      --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    .result-value { font-size: 36px; margin-bottom: 8px; }
+    .result-label { font-size: 11px; }
+    .result-meta { padding-top: 8px; }
+    .cta-bar { display: none !important; }
+    .cta-btn {
+      background: #ffffff; color: #25D366; padding: 12px; font-size: 14px;
+      border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); border: none; font-weight: 800; width: 100%;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-    }
-
-    body {
-      background: var(--bg);
-      color: var(--text-1);
-      min-height: 100vh;
-      padding: 16px 24px 28px;
-      transition: background 0.25s ease, color 0.25s ease;
-    }
-
-    .header {
-      max-width: 1080px;
-      margin: 0 auto 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 16px;
-      background: var(--surface);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--border-strong);
-      border-radius: 18px;
-      box-shadow: var(--shadow);
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-    }
-
-    .brand-logo {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #E60012, #B91C1C);
-      color: #FFF;
-      font-weight: 900;
-      font-size: 16px;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 4px 12px rgba(230, 0, 18, 0.3);
-    }
-
-    .brand-text strong {
-      display: block;
-      font-size: 15px;
-      font-weight: 900;
-      letter-spacing: -0.2px;
-    }
-
-    .brand-text span {
-      font-size: 11px;
-      color: var(--text-2);
-      font-weight: 600;
-    }
-
-    #honda-header-right-slot {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .theme-toggle {
-      width: 34px;
-      height: 34px;
-      border-radius: 999px;
-      border: 1px solid var(--border-strong);
-      background: var(--chip-bg);
-      color: var(--text-1);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-    }
-
-    .theme-toggle svg { width: 16px; height: 16px; fill: currentColor; }
-
-    .main {
-      max-width: 1080px;
-      margin: 0 auto;
-    }
-
-    .stack {
-      display: grid;
-      grid-template-columns: 1fr 1.15fr;
-      grid-template-rows: auto auto auto auto;
-      gap: 12px;
-      align-items: stretch;
-    }
-
-    .card {
-      background: var(--surface);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid var(--border-strong);
-      border-radius: 18px;
-      padding: 14px 16px;
-      box-shadow: var(--shadow);
-    }
-
-    #openPicker {
-      grid-column: 1;
-      grid-row: 1;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-    }
-
-    .picker-emoji {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
-      background: rgba(230, 0, 18, 0.1);
-      display: grid;
-      place-items: center;
-      font-size: 21px;
-      flex-shrink: 0;
-    }
-
-    .picker-info { flex: 1; min-width: 0; }
-    .picker-label {
-      font-size: 10px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.7px;
-      color: var(--accent);
-      margin-bottom: 2px;
-    }
-
-    .picker-name {
-      font-size: 16px;
-      font-weight: 900;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .picker-price {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-2);
-      margin-top: 2px;
-    }
-
-    .picker-arrow {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: var(--chip-bg);
-      border: 1px solid var(--border);
-      display: grid;
-      place-items: center;
-      font-size: 12px;
-      font-weight: 900;
-      color: var(--text-2);
-      flex-shrink: 0;
-    }
-
-    .h-dp-card { grid-column: 1; grid-row: 2; }
-    .h-cicilan-card { grid-column: 1; grid-row: 3; }
-    .h-tenor-card { grid-column: 1; grid-row: 4; }
-
-    .card-head {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      margin-bottom: 8px;
-      gap: 8px;
-    }
-
-    .card-label {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--text-2);
-    }
-
-    .card-sub {
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--accent);
-      margin-left: 5px;
-    }
-
-    .card-value {
-      font-size: 16px;
-      font-weight: 900;
-      color: var(--text-1);
-    }
-
-    .slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(148, 163, 184, 0.28);
-      outline: none;
-      margin: 6px 0;
-      cursor: pointer;
-    }
-
-    .slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 20px;
-      height: 20px;
-      border-radius: 50%;
-      background: var(--accent);
-      border: 3px solid #FFF;
-      box-shadow: 0 3px 10px rgba(230, 0, 18, 0.45);
-      cursor: pointer;
-    }
-
-    .range-labels {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
-      font-weight: 700;
-      color: var(--text-3);
-      margin-top: 2px;
-    }
-
-    .tenor-title {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      color: var(--text-2);
-      margin-bottom: 8px;
-    }
-
-    .tenor-chips {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 7px;
-    }
-
-    .tenor-chip {
-      background: var(--chip-bg);
-      border: 1.5px solid var(--border-strong);
-      border-radius: 12px;
-      padding: 8px 4px;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 900;
-      color: var(--text-1);
-      cursor: pointer;
-    }
-
-    .tenor-chip span {
-      display: block;
-      font-size: 9px;
-      font-weight: 700;
-      color: var(--text-2);
-      margin-top: 1px;
-    }
-
-    .tenor-chip.is-active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #FFF;
-      box-shadow: 0 6px 16px rgba(230, 0, 18, 0.3);
-    }
-
-    .tenor-chip.is-active span { color: rgba(255, 255, 255, 0.88); }
-
-    #resultCard.result {
-      grid-column: 2;
-      grid-row: 1 / 5;
-      background: linear-gradient(145deg, #E60012 0%, #B91C1C 100%);
-      color: #FFF;
-      border-radius: 22px;
-      padding: 20px 22px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-      box-shadow: 0 18px 40px rgba(220, 38, 38, 0.28);
-    }
-
-    .result-label {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 1.2px;
-      text-transform: uppercase;
-      opacity: 0.9;
-      margin-bottom: 4px;
-    }
-
-    .result-value {
-      font-size: 42px;
-      font-weight: 900;
-      letter-spacing: -1px;
-      line-height: 1.08;
-    }
-
-    .result-value small {
-      font-size: 16px;
-      font-weight: 700;
-      opacity: 0.9;
-    }
-
-    .result-meta {
-      width: 100%;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(255, 255, 255, 0.22);
-      display: flex;
-      justify-content: space-around;
-      gap: 12px;
-    }
-
-    .result-meta div span {
-      display: block;
-      font-size: 10px;
-      font-weight: 700;
-      opacity: 0.82;
-      text-transform: uppercase;
-      letter-spacing: 0.4px;
-    }
-
-    .result-meta div strong {
-      display: block;
-      font-size: 15px;
-      font-weight: 900;
-      margin-top: 2px;
-    }
-
-    .picker-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 2147483640;
-      background: rgba(15, 23, 42, 0.65);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .picker-modal.open { display: flex; }
-
-    .picker-sheet {
-      background: var(--surface-solid);
-      color: var(--text-1);
-      width: 100%;
-      max-width: 460px;
-      max-height: 82vh;
-      border-radius: 22px;
-      border: 1px solid var(--border-strong);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .picker-sheet-head {
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .picker-search {
-      flex: 1;
-      padding: 9px 13px;
-      border-radius: 12px;
-      border: 1px solid var(--border-strong);
-      background: var(--chip-bg);
-      color: var(--text-1);
-      font-size: 13px;
-      font-weight: 600;
-      outline: none;
-    }
-
-    .picker-close-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: none;
-      background: var(--chip-bg);
-      color: var(--text-1);
-      font-weight: 900;
-      cursor: pointer;
-    }
-
-    .motor-list {
-      overflow-y: auto;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .motor-item {
-      padding: 11px 14px;
-      border-radius: 14px;
-      background: var(--chip-bg);
-      border: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      cursor: pointer;
-    }
-
-    .motor-item:hover, .motor-item.is-selected {
-      border-color: var(--accent);
-      background: rgba(230, 0, 18, 0.07);
-    }
-
-    .motor-item strong { font-size: 13px; font-weight: 800; }
-    .motor-item span { font-size: 12px; font-weight: 800; color: var(--accent); white-space: nowrap; }
+  }
   </style>
 </head>
 <body>
-
-  <header class="header">
-    <div class="brand">
-      <div class="brand-logo">H</div>
-      <div class="brand-text">
-        <strong>Simulasi Kredit Honda</strong>
-        <span>Area Bandung Raya · DP Mulai 15%</span>
-      </div>
-    </div>
-    <div id="honda-header-right-slot">
-      <button type="button" class="theme-toggle" id="themeToggle" title="Ganti Tema">
-        <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z"/></svg>
-      </button>
-    </div>
-  </header>
-
-  <main class="main">
-    <div class="stack">
-      <div class="card" id="openPicker">
-        <div class="picker-emoji">🏍️</div>
-        <div class="picker-info">
-          <div class="picker-label">Unit Pilihan</div>
-          <div class="picker-name" id="motorName">New BeAT CBS</div>
-          <div class="picker-price" id="motorPrice">OTR Rp 19.675.000</div>
-        </div>
-        <div class="picker-arrow">▾</div>
-      </div>
-
-      <div class="card h-dp-card">
-        <div class="card-head">
-          <div>
-            <span class="card-label">Uang Muka (DP)</span>
-            <span class="card-sub" id="dpPercentBadge">Min 15%</span>
-          </div>
-          <div class="card-value" id="dpValue">Rp 3.000.000</div>
-        </div>
-        <input type="range" class="slider" id="dpSlider" min="0" max="10" step="1" value="0" />
-        <div class="range-labels">
-          <span id="dpMinLabel">Min</span>
-          <span id="dpMaxLabel">Max</span>
-        </div>
-      </div>
-
-      <div class="card h-cicilan-card">
-        <div class="card-head">
-          <div>
-            <span class="card-label">Target Cicilan</span>
-            <span class="card-sub">Geser utk cari DP</span>
-          </div>
-          <div class="card-value" id="cicilanValueSmall">Rp 0</div>
-        </div>
-        <input type="range" class="slider" id="cicilanSlider" min="0" max="10" step="1" value="0" />
-        <div class="range-labels">
-          <span id="cicilanMinLabel">Ringan</span>
-          <span id="cicilanMaxLabel">Cepat Lunas</span>
-        </div>
-      </div>
-
-      <div class="card h-tenor-card">
-        <div class="tenor-title">Pilih Jangka Waktu (Tenor)</div>
-        <div class="tenor-chips" id="tenorChips"></div>
-      </div>
-
-      <div class="result" id="resultCard">
-        <div class="result-label" id="resultLabel">ESTIMASI CICILAN PER BULAN</div>
-        <div class="result-value" id="resultValue">Rp 0<small>/bln</small></div>
-        <div class="result-meta">
-          <div>
-            <span>Uang Muka (DP)</span>
-            <strong id="resultDp">Rp 0</strong>
-          </div>
-          <div>
-            <span>Tenor</span>
-            <strong id="resultTenor">35 bln</strong>
-          </div>
-        </div>
-      </div>
-    </div>
-  </main>
-
-  <div class="picker-modal" id="pickerModal">
-    <div class="picker-sheet">
-      <div class="picker-sheet-head">
-        <input type="text" class="picker-search" id="motorSearch" placeholder="Cari tipe motor (BeAT, Vario, PCX, Stylo, ADV)..." />
-        <button type="button" class="picker-close-btn" id="closePicker">✕</button>
-      </div>
-      <div class="motor-list" id="motorList"></div>
+<header class="header">
+  <div class="brand">
+    <div class="brand-logo">H</div>
+    <div class="brand-text">
+      <strong>Simulasi Kredit</strong>
+      <span>Honda Motor · Bandung</span>
     </div>
   </div>
+  <button class="theme-toggle" id="themeToggle" aria-label="Ganti tema">
+    <svg class="icon-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <svg class="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+  </button>
+</header>
 
-  <script src="data.js"></script>
-  <script>
-    (function () {
-      'use strict';
+<main class="main">
+  <div class="stack">
+    <div id="errorBox" class="error-box">
+      <strong>⚠️ Gagal Memuat Data</strong>
+      <span id="errorMsg">File data.js tidak ditemukan atau rusak.</span>
+      <br>
+      <button onclick="location.reload()" style="margin-top:12px;background:#fff;color:#FF3B30;padding:8px 16px;border-radius:8px;font-weight:bold;">Coba Lagi</button>
+    </div>
 
-      var FALLBACK_MOTOR = {
-        "New BeAT CBS": {
-          harga: 19675000,
-          tabel: {
-            "3000000": { "11": 1955000, "17": 1365000, "23": 1085000, "29": 925000, "35": 825000 },
-            "3500000": { "11": 1900000, "17": 1325000, "23": 1055000, "29": 898000, "35": 802000 },
-            "4000000": { "11": 1845000, "17": 1288000, "23": 1025000, "29": 872000, "35": 779000 }
-          }
-        }
-      };
+    <button class="picker anim-in d1" id="openPicker" type="button">
+      <div class="picker-emoji" id="motorEmoji">🛵</div>
+      <div class="picker-body">
+        <span class="picker-label">Motor dipilih</span>
+        <strong class="picker-name" id="motorName">Memuat...</strong>
+        <span class="picker-price" id="motorPrice">—</span>
+      </div>
+      <div class="picker-arrow">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </button>
 
-      function getDB() {
-        if (window.DATA_MOTOR && Object.keys(window.DATA_MOTOR).length > 0) return window.DATA_MOTOR;
-        try { if (typeof DATA_MOTOR !== 'undefined' && Object.keys(DATA_MOTOR).length > 0) return DATA_MOTOR; } catch (e) {}
-        return FALLBACK_MOTOR;
+    <div class="card anim-in d2">
+      <div class="card-head">
+        <div>
+          <div class="card-label">Uang Muka (DP)</div>
+          <div class="card-sub" id="dpPercent">—</div>
+        </div>
+        <div class="card-value" id="dpValue">—</div>
+      </div>
+      <input type="range" class="slider" id="dpSlider" min="0" max="100" value="0" step="1">
+      <div class="range-labels">
+        <span id="dpMinLabel">—</span>
+        <span id="dpMaxLabel">—</span>
+      </div>
+    </div>
+
+    <div class="card anim-in d2">
+      <div class="card-head">
+        <div>
+          <div class="card-label">Cicilan / Bulan</div>
+          <div class="card-sub">Geser untuk ubah DP</div>
+        </div>
+        <div class="card-value" id="cicilanValueSmall">—</div>
+      </div>
+      <input type="range" class="slider" id="cicilanSlider" min="0" max="100" value="0" step="1">
+      <div class="range-labels">
+        <span id="cicilanMinLabel">—</span>
+        <span id="cicilanMaxLabel">—</span>
+      </div>
+    </div>
+
+    <div class="card anim-in d3">
+      <span class="tenor-title">Pilih Tenor</span>
+      <div class="tenor-chips" id="tenorChips"></div>
+    </div>
+
+    <div class="result anim-in d4" id="resultCard">
+      <div class="result-label" id="resLabel">Cicilan per bulan</div>
+      <div class="result-value" id="resultValue">—<small>/bln</small></div>
+      <div class="result-meta" id="resMeta">
+        <div>
+          <strong id="resultDp">—</strong>
+          <span>DP</span>
+        </div>
+        <div>
+          <strong id="resultTenor">—</strong>
+          <span>Tenor</span>
+        </div>
+      </div>
+    </div>
+
+    <p class="disclaimer anim-in d5">
+      Angka dari pricelist FIFGROUP Bandung. Harga final &amp; persetujuan kredit dikonfirmasi via WhatsApp.
+    </p>
+  </div>
+</main>
+
+<div class="cta-bar" id="ctaBar" style="display:none;">
+  <button class="cta-btn" id="waBtn" type="button">
+    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 6.32A7.85 7.85 0 0 0 12.05 4a7.94 7.94 0 0 0-6.9 11.9L4 20l4.2-1.1a7.9 7.9 0 0 0 3.83.98h.01a7.94 7.94 0 0 0 5.56-13.56ZM12.05 18.5h-.01a6.6 6.6 0 0 1-3.36-.92l-.24-.14-2.5.65.67-2.43-.16-.25a6.58 6.58 0 0 1-1.01-3.51 6.6 6.6 0 0 1 6.6-6.6 6.56 6.56 0 0 1 4.66 1.93 6.6 6.6 0 0 1 1.93 4.68 6.6 6.6 0 0 1-6.6 6.59Z"/></svg>
+    <span>Ajukan via WhatsApp</span>
+  </button>
+</div>
+
+<div class="backdrop" id="backdrop"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <div class="sheet-title">Pilih Motor</div>
+    <button class="sheet-close" id="closePicker" aria-label="Tutup">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+  <input type="search" class="sheet-search" id="sheetSearch" placeholder="Cari motor... (Beat, Vario, PCX)">
+  <div class="motor-list" id="motorList"></div>
+</div>
+<script src="data.js"></script>
+<script>
+(function(){
+  'use strict';
+  function getData(){
+    if (window.DATA_MOTOR && typeof window.DATA_MOTOR === 'object') return window.DATA_MOTOR;
+    try { if (typeof DATA_MOTOR !== 'undefined' && DATA_MOTOR) return DATA_MOTOR; } catch(e){}
+    return null;
+  }
+  var DATA = getData();
+  if (!DATA || Object.keys(DATA).length === 0) {
+    document.getElementById('errorBox').style.display = 'block';
+    document.getElementById('errorMsg').innerHTML = 'File <b>data.js</b> tidak terbaca.';
+    return;
+  }
+  document.getElementById('errorBox').style.display = 'none';
+  document.getElementById('ctaBar').style.display = 'block';
+  var CONFIG = { phone: '6285155070692', salesName: 'Dion Prayoga', defaultDpPct: 15 };
+  function rp(n){ return 'Rp ' + Math.round(n||0).toLocaleString('id-ID'); }
+  function rpShort(n){
+    if (n >= 1000000) return 'Rp ' + (n/1000000).toFixed(n % 1000000 === 0 ? 0 : 1).replace('.',',') + 'jt';
+    if (n >= 1000) return 'Rp ' + Math.round(n/1000) + 'rb';
+    return 'Rp ' + n;
+  }
+  function getMotor(name){ return DATA[name] || null; }
+  function getMotorNames(){ return Object.keys(DATA); }
+  function getOtr(name){ var m = getMotor(name); return m ? (m.harga || m.otr || 0) : 0; }
+  function getDPOptions(name){ var m = getMotor(name); var tbl = m && (m.tabel || m.dp); if (!tbl) return []; return Object.keys(tbl).map(Number).sort(function(a,b){ return a-b; }); }
+  function getCicilan(name, dp, tenor){ var m = getMotor(name); var tbl = m && (m.tabel || m.dp); if (!tbl) return 0; var row = tbl[String(dp)]; if (!row) return 0; return row[String(tenor)] || 0; }
+  function getAvailableTenors(name){ var m = getMotor(name); var tbl = m && (m.tabel || m.dp); if (!tbl) return [11, 17, 23, 29, 35]; var keys = Object.keys(tbl); if (!keys.length) return [11, 17, 23, 29, 35]; var tenors = Object.keys(tbl[keys[0]]).map(Number).sort(function(a,b){ return a-b; }); return tenors.length ? tenors : [11, 17, 23, 29, 35]; }
+  function getDefaultDpIndex(name){
+    var opts = getDPOptions(name);
+    if (!opts.length) return 0;
+    var target = getOtr(name) * CONFIG.defaultDpPct / 100;
+    var best = 0, bestDiff = Infinity;
+    for (var i = 0; i < opts.length; i++) {
+      var diff = Math.abs(opts[i] - target);
+      if (diff < bestDiff) { bestDiff = diff; best = i; }
+    }
+    return best;
+  }
+  var state = { motorName: getMotorNames()[0], dpIndex: 0, tenor: 35, isCash: false };
+  state.dpIndex = getDefaultDpIndex(state.motorName);
+  var availableTenors = getAvailableTenors(state.motorName);
+  if (availableTenors.indexOf(state.tenor) === -1 && availableTenors.length) { state.tenor = availableTenors[availableTenors.length - 1]; }
+  try {
+    var saved = localStorage.getItem('honda-kalkulator');
+    if (saved) {
+      var p = JSON.parse(saved);
+      if (p.motorName && DATA[p.motorName]) { state.motorName = p.motorName; state.dpIndex = getDefaultDpIndex(state.motorName); }
+      if (typeof p.dpIndex === 'number') {
+        var maxIdx = getDPOptions(state.motorName).length - 1;
+        state.dpIndex = Math.max(0, Math.min(maxIdx, p.dpIndex));
       }
+      availableTenors = getAvailableTenors(state.motorName);
+      if (availableTenors.indexOf(p.tenor) !== -1) state.tenor = p.tenor;
+    }
+  } catch(e){}
+  function saveState(){
+    try { localStorage.setItem('honda-kalkulator', JSON.stringify({ motorName: state.motorName, dpIndex: state.dpIndex, tenor: state.tenor })); } catch(e){}
+  }
+  var dpSlider = document.getElementById('dpSlider');
+  var cicilanSlider = document.getElementById('cicilanSlider');
+  var dpValue = document.getElementById('dpValue');
+  var cicilanValueSmall = document.getElementById('cicilanValueSmall');
+  var dpMinLabel = document.getElementById('dpMinLabel');
+  var dpMaxLabel = document.getElementById('dpMaxLabel');
+  var cicilanMinLabel = document.getElementById('cicilanMinLabel');
+  var cicilanMaxLabel = document.getElementById('cicilanMaxLabel');
+  var lastCicilan = 0;
+  function updateUI(){
+    var motor = getMotor(state.motorName);
+    if (!motor) return;
+    var otr = motor.harga || motor.otr || 0;
+    var pickerBtn = document.getElementById('openPicker');
+    pickerBtn.classList.add('changing');
+    setTimeout(function(){ pickerBtn.classList.remove('changing'); }, 220);
+    document.getElementById('motorEmoji').textContent = '🛵';
+    document.getElementById('motorName').textContent = state.motorName;
+    document.getElementById('motorPrice').textContent = 'OTR ' + rp(otr);
 
-      var state = {
-        motorName: null,
-        dpOpts: [],
-        minAllowedIdx: 0,
-        dpIdx: 0,
-        tenor: 35,
-        isCash: false
-      };
+    if (state.isCash) {
+      document.getElementById('resLabel').textContent = 'Harga Pembelian CASH (OTR)';
+      document.getElementById('resultValue').innerHTML = rp(otr) + '<small> CASH</small>';
+      document.getElementById('resultDp').textContent = 'CASH';
+      document.getElementById('resultTenor').textContent = 'Tunai / OTR';
+      dpValue.textContent = 'Rp 0';
+      document.getElementById('dpPercent').textContent = 'Pembelian Cash';
+      cicilanValueSmall.textContent = 'Rp 0';
+      document.getElementById('resultCard').classList.add('bump-result');
+      setTimeout(function(){ document.getElementById('resultCard').classList.remove('bump-result'); }, 250);
+      return;
+    }
 
-      function formatRp(n) {
-        return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+    document.getElementById('resLabel').textContent = 'Cicilan per bulan';
+    var opts = getDPOptions(state.motorName);
+    if (!opts.length) return;
+    if (state.dpIndex >= opts.length) state.dpIndex = opts.length - 1;
+    if (state.dpIndex < 0) state.dpIndex = 0;
+    var dp = opts[state.dpIndex];
+    var cicilan = getCicilan(state.motorName, dp, state.tenor);
+    var dpPct = otr > 0 ? (dp / otr * 100) : 0;
+    dpValue.textContent = rp(dp);
+    document.getElementById('dpPercent').textContent = dpPct.toFixed(1) + '% dari OTR';
+    dpSlider.min = 0; dpSlider.max = opts.length - 1; dpSlider.value = state.dpIndex;
+    var dpPctPos = opts.length > 1 ? (state.dpIndex / (opts.length - 1)) * 100 : 0;
+    dpSlider.style.setProperty('--pct', dpPctPos + '%');
+    dpMinLabel.textContent = rpShort(opts[0]); dpMaxLabel.textContent = rpShort(opts[opts.length - 1]);
+    var cicilanAtMin = getCicilan(state.motorName, opts[0], state.tenor);
+    var cicilanAtMax = getCicilan(state.motorName, opts[opts.length - 1], state.tenor);
+    var cicilanLow = Math.min(cicilanAtMin, cicilanAtMax);
+    var cicilanHigh = Math.max(cicilanAtMin, cicilanAtMax);
+    var cPos = 0;
+    if (cicilanHigh !== cicilanLow) { cPos = (cicilan - cicilanLow) / (cicilanHigh - cicilanLow) * 100; cPos = Math.max(0, Math.min(100, cPos)); }
+    cicilanSlider.value = cPos; cicilanSlider.style.setProperty('--pct', cPos + '%');
+    cicilanMinLabel.textContent = rpShort(cicilanLow); cicilanMaxLabel.textContent = rpShort(cicilanHigh);
+    cicilanValueSmall.textContent = rp(cicilan);
+    if (cicilan !== lastCicilan) { dpValue.classList.add('bump'); document.getElementById('resultCard').classList.add('bump-result'); setTimeout(function(){ dpValue.classList.remove('bump'); document.getElementById('resultCard').classList.remove('bump-result'); }, 200); lastCicilan = cicilan; }
+    document.getElementById('resultValue').innerHTML = rp(cicilan) + '<small>/bln</small>';
+    document.getElementById('resultDp').textContent = rp(dp);
+    document.getElementById('resultTenor').textContent = state.tenor + ' bln';
+    var chips = document.querySelectorAll('.tenor-chip');
+    for (var i = 0; i < chips.length; i++) { chips[i].classList.toggle('is-active', Number(chips[i].dataset.tenor) === state.tenor); }
+    saveState();
+  }
+
+  // PINTU UTAMA LIVE SIMULATION UNTUK CHAT & SUARA
+  window.setLiveSimulation = function(motorName, tenorBulan, dpTarget, cicilanTarget, isCashRequest) {
+    if (!DATA[motorName]) return false;
+
+    if (typeof window.forceResetPromo === 'function') {
+      window.forceResetPromo();
+    }
+
+    state.motorName = motorName;
+    state.isCash = !!isCashRequest;
+    if (state.isCash) {
+      updateUI();
+      return true;
+    }
+    availableTenors = getAvailableTenors(motorName);
+    if (tenorBulan && availableTenors.indexOf(tenorBulan) !== -1) {
+      state.tenor = tenorBulan;
+    } else if (tenorBulan) {
+      var nearest = availableTenors.reduce(function(prev, curr){
+        return Math.abs(curr - tenorBulan) < Math.abs(prev - tenorBulan) ? curr : prev;
+      });
+      state.tenor = nearest;
+    }
+    buildTenorChips();
+    var opts = getDPOptions(motorName);
+    var otr = getOtr(motorName);
+    var minDp15 = Math.ceil(otr * 0.15);
+    var minAllowedIdx = 0;
+    for (var m = 0; m < opts.length; m++) {
+      if (opts[m] >= minDp15) { minAllowedIdx = m; break; }
+    }
+    var targetIdx = minAllowedIdx;
+    if (cicilanTarget && !dpTarget) {
+      var bestDiff = Infinity;
+      for (var i = minAllowedIdx; i < opts.length; i++) {
+        var c = getCicilan(motorName, opts[i], state.tenor);
+        var diff = Math.abs(c - cicilanTarget);
+        if (diff < bestDiff) { bestDiff = diff; targetIdx = i; }
       }
-
-      function getTenors(motorObj) {
-        if (!motorObj || !motorObj.tabel) return [11, 17, 23, 29, 35];
-        var firstDp = Object.keys(motorObj.tabel)[0];
-        if (!firstDp) return [11, 17, 23, 29, 35];
-        return Object.keys(motorObj.tabel[firstDp]).map(Number).filter(Boolean).sort(function (a, b) { return a - b; });
+    } else if (dpTarget) {
+      var effDp = Math.max(dpTarget, minDp15);
+      var bestDiff2 = Infinity;
+      for (var j = minAllowedIdx; j < opts.length; j++) {
+        var diff2 = Math.abs(opts[j] - effDp);
+        if (diff2 < bestDiff2) { bestDiff2 = diff2; targetIdx = j; }
       }
-
-      function renderTenorChips() {
-        var db = getDB();
-        var motorObj = db[state.motorName];
-        var tenors = getTenors(motorObj);
-        if (tenors.indexOf(state.tenor) === -1) {
-          state.tenor = tenors[tenors.length - 1] || 35;
-        }
-
-        var wrap = document.getElementById('tenorChips');
-        wrap.innerHTML = '';
-        tenors.forEach(function (t) {
-          var chip = document.createElement('button');
-          chip.type = 'button';
-          chip.className = 'tenor-chip' + (!state.isCash && t === state.tenor ? ' is-active' : '');
-          chip.dataset.tenor = String(t);
-          var thn = (t / 12).toFixed(1).replace('.0', '');
-          chip.innerHTML = t + '<span>' + thn + ' thn</span>';
-          chip.addEventListener('click', function () {
-            state.isCash = false;
-            state.tenor = t;
-            if (typeof window.forceResetPromo === 'function') window.forceResetPromo();
-            renderTenorChips();
-            updateCalculationUI();
-          });
-          wrap.appendChild(chip);
-        });
+    } else {
+      targetIdx = minAllowedIdx;
+    }
+    var slider = document.getElementById('dpSlider');
+    if (slider) {
+      var startIdx = parseInt(slider.value, 10) || 0;
+      var duration = 650, startTime = performance.now();
+      function step(now) {
+        var elapsed = now - startTime;
+        var progress = Math.min(elapsed / duration, 1);
+        var eased = 1 - Math.pow(1 - progress, 3);
+        state.dpIndex = Math.round(startIdx + (targetIdx - startIdx) * eased);
+        updateUI();
+        if (progress < 1) requestAnimationFrame(step);
+        else { state.dpIndex = targetIdx; updateUI(); }
       }
+      requestAnimationFrame(step);
+    } else {
+      state.dpIndex = targetIdx;
+      updateUI();
+    }
+    return true;
+  };
 
-      function selectMotor(motorName, keepParams) {
-        var db = getDB();
-        var keys = Object.keys(db);
-        if (!keys.length) return;
-        if (!motorName || !db[motorName]) motorName = keys[0];
-
-        state.motorName = motorName;
-        var motorObj = db[motorName];
-        var otr = Number(motorObj.harga) || 0;
-        var minDp15 = Math.ceil(otr * 0.15);
-
-        state.dpOpts = Object.keys(motorObj.tabel || {}).map(Number).sort(function (a, b) { return a - b; });
-        state.minAllowedIdx = 0;
-        for (var i = 0; i < state.dpOpts.length; i++) {
-          if (state.dpOpts[i] >= minDp15) {
-            state.minAllowedIdx = i;
-            break;
-          }
-        }
-
-        if (!keepParams) {
-          state.dpIdx = state.minAllowedIdx;
-          state.isCash = false;
-        } else {
-          state.dpIdx = Math.max(state.minAllowedIdx, Math.min(state.dpIdx, state.dpOpts.length - 1));
-        }
-
-        var dpSlider = document.getElementById('dpSlider');
-        dpSlider.min = String(state.minAllowedIdx);
-        dpSlider.max = String(Math.max(state.minAllowedIdx, state.dpOpts.length - 1));
-        dpSlider.value = String(state.dpIdx);
-
-        var cicilanSlider = document.getElementById('cicilanSlider');
-        cicilanSlider.min = String(state.minAllowedIdx);
-        cicilanSlider.max = String(Math.max(state.minAllowedIdx, state.dpOpts.length - 1));
-
-        document.getElementById('motorName').textContent = motorName;
-        document.getElementById('motorPrice').textContent = 'OTR ' + formatRp(otr);
-        document.getElementById('dpMinLabel').textContent = formatRp(state.dpOpts[state.minAllowedIdx] || 0);
-        document.getElementById('dpMaxLabel').textContent = formatRp(state.dpOpts[state.dpOpts.length - 1] || 0);
-
-        renderTenorChips();
-        updateCalculationUI();
-      }
-
-      function updateCalculationUI() {
-        var db = getDB();
-        var motorObj = db[state.motorName];
-        if (!motorObj) return;
-
-        var otr = Number(motorObj.harga) || 0;
-        var dpSlider = document.getElementById('dpSlider');
-        var cicilanSlider = document.getElementById('cicilanSlider');
-
-        if (state.isCash) {
-          document.getElementById('resultLabel').textContent = 'HARGA PEMBELIAN CASH (OTR)';
-          document.getElementById('resultValue').innerHTML = formatRp(otr) + '<small> CASH</small>';
-          document.getElementById('resultDp').textContent = 'TUNAI';
-          document.getElementById('resultTenor').textContent = '-';
-          document.getElementById('dpValue').textContent = 'TUNAI / CASH';
-          document.getElementById('dpPercentBadge').textContent = '100% OTR';
-          document.getElementById('cicilanValueSmall').textContent = 'Rp 0';
-          return;
-        }
-
-        state.dpIdx = Math.max(state.minAllowedIdx, Math.min(parseInt(dpSlider.value, 10) || state.minAllowedIdx, state.dpOpts.length - 1));
-        dpSlider.value = String(state.dpIdx);
-        cicilanSlider.value = String(state.dpIdx);
-
-        var currentDp = state.dpOpts[state.dpIdx] || 0;
-        var tenorMap = motorObj.tabel[String(currentDp)] || {};
-        var cicilan = tenorMap[String(state.tenor)] || 0;
-        var pct = otr > 0 ? Math.round((currentDp / otr) * 100) : 15;
-
-        var minDpVal = state.dpOpts[state.minAllowedIdx] || currentDp;
-        var maxDpVal = state.dpOpts[state.dpOpts.length - 1] || currentDp;
-        var cicilanMax = (motorObj.tabel[String(minDpVal)] && motorObj.tabel[String(minDpVal)][String(state.tenor)]) || cicilan;
-        var cicilanMin = (motorObj.tabel[String(maxDpVal)] && motorObj.tabel[String(maxDpVal)][String(state.tenor)]) || cicilan;
-
-        document.getElementById('dpValue').textContent = formatRp(currentDp);
-        document.getElementById('dpPercentBadge').textContent = pct + '% OTR';
-        document.getElementById('cicilanValueSmall').textContent = formatRp(cicilan);
-        document.getElementById('cicilanMinLabel').textContent = formatRp(cicilanMax);
-        document.getElementById('cicilanMaxLabel').textContent = formatRp(cicilanMin);
-
-        document.getElementById('resultLabel').textContent = 'ESTIMASI CICILAN PER BULAN';
-        document.getElementById('resultValue').innerHTML = formatRp(cicilan) + '<small>/bln</small>';
-        document.getElementById('resultDp').textContent = formatRp(currentDp);
-        document.getElementById('resultTenor').textContent = state.tenor + ' bln';
-      }
-
-      window.setLiveSimulation = function (motorName, tenorBulan, dpTarget, cicilanTarget, isCashRequest) {
-        var db = getDB();
-        var targetMotor = (motorName && db[motorName]) ? motorName : state.motorName;
-        if (!targetMotor || !db[targetMotor]) return false;
-
-        if (typeof window.forceResetPromo === 'function') window.forceResetPromo();
-
-        selectMotor(targetMotor, true);
-        var motorObj = db[targetMotor];
-        var otr = Number(motorObj.harga) || 0;
-        var minDp15 = Math.ceil(otr * 0.15);
-
-        if (isCashRequest) {
-          state.isCash = true;
-          renderTenorChips();
-          updateCalculationUI();
-          return true;
-        }
-
-        state.isCash = false;
-        var tenors = getTenors(motorObj);
-        if (tenorBulan) {
-          state.tenor = tenors.reduce(function (prev, curr) {
-            return Math.abs(curr - tenorBulan) < Math.abs(prev - tenorBulan) ? curr : prev;
-          });
-        }
-
-        var bestIdx = state.minAllowedIdx;
-        if (cicilanTarget !== null && cicilanTarget !== undefined && !dpTarget) {
-          var bestDiff = Infinity;
-          for (var i = state.minAllowedIdx; i < state.dpOpts.length; i++) {
-            var c = (motorObj.tabel[String(state.dpOpts[i])] && motorObj.tabel[String(state.dpOpts[i])][String(state.tenor)]) || 0;
-            var diff = Math.abs(c - cicilanTarget);
-            if (diff < bestDiff) {
-              bestDiff = diff;
-              bestIdx = i;
-            }
-          }
-        } else if (dpTarget !== null && dpTarget !== undefined) {
-          var effectiveDp = Math.max(Number(dpTarget) || 0, minDp15);
-          var bestDpDiff = Infinity;
-          for (var j = state.minAllowedIdx; j < state.dpOpts.length; j++) {
-            var dDiff = Math.abs(state.dpOpts[j] - effectiveDp);
-            if (dDiff < bestDpDiff) {
-              bestDpDiff = dDiff;
-              bestIdx = j;
-            }
-          }
-        }
-
-        state.dpIdx = bestIdx;
-        document.getElementById('dpSlider').value = String(bestIdx);
-        renderTenorChips();
-        updateCalculationUI();
-        return true;
-      };
-
-      function renderMotorList(filterText) {
-        var db = getDB();
-        var list = document.getElementById('motorList');
-        var q = String(filterText || '').toLowerCase().trim();
-        list.innerHTML = '';
-
-        Object.keys(db).forEach(function (name) {
-          if (q && name.toLowerCase().indexOf(q) === -1) return;
-          var item = document.createElement('div');
-          item.className = 'motor-item' + (name === state.motorName ? ' is-selected' : '');
-          item.innerHTML = '<strong>' + name + '</strong><span>' + formatRp(db[name].harga) + '</span>';
-          item.addEventListener('click', function () {
-            if (typeof window.forceResetPromo === 'function') window.forceResetPromo();
-            selectMotor(name, false);
-            document.getElementById('pickerModal').classList.remove('open');
-          });
-          list.appendChild(item);
-        });
-      }
-
-      document.getElementById('dpSlider').addEventListener('input', function () {
-        state.isCash = false;
-        state.dpIdx = parseInt(this.value, 10) || state.minAllowedIdx;
-        updateCalculationUI();
-      });
-
-      document.getElementById('cicilanSlider').addEventListener('input', function () {
-        state.isCash = false;
-        state.dpIdx = parseInt(this.value, 10) || state.minAllowedIdx;
-        document.getElementById('dpSlider').value = String(state.dpIdx);
-        updateCalculationUI();
-      });
-
-      document.getElementById('openPicker').addEventListener('click', function () {
-        renderMotorList('');
-        document.getElementById('motorSearch').value = '';
-        document.getElementById('pickerModal').classList.add('open');
-      });
-
-      document.getElementById('closePicker').addEventListener('click', function () {
-        document.getElementById('pickerModal').classList.remove('open');
-      });
-
-      document.getElementById('pickerModal').addEventListener('click', function (e) {
-        if (e.target === this) this.classList.remove('open');
-      });
-
-      document.getElementById('motorSearch').addEventListener('input', function () {
-        renderMotorList(this.value);
-      });
-
-      document.getElementById('themeToggle').addEventListener('click', function () {
-        var root = document.documentElement;
-        var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-        root.setAttribute('data-theme', next);
-      });
-
-      selectMotor(null, false);
-    })();
-  </script>
-
-  <script src="voice-dictionary.js"></script>
-  <script src="voice-rules.js"></script>
-  <script src="live-assist.js"></script>
-  <script src="live-events.js"></script>
-  <script src="promo-rules.js"></script>
-  <script src="promo-control.js"></script>
-  <script src="voice-control.js"></script>
-  <script src="tiktok-listener.js"></script>
-  <script src="virtual-host.js"></script>
+  dpSlider.addEventListener('input', function(e){ state.isCash = false; state.dpIndex = Number(e.target.value); updateUI(); });
+  cicilanSlider.addEventListener('input', function(e){
+    state.isCash = false;
+    var opts = getDPOptions(state.motorName);
+    if (opts.length <= 1) return;
+    var cicilanAtMin = getCicilan(state.motorName, opts[0], state.tenor);
+    var cicilanAtMax = getCicilan(state.motorName, opts[opts.length - 1], state.tenor);
+    var low = Math.min(cicilanAtMin, cicilanAtMax), high = Math.max(cicilanAtMin, cicilanAtMax);
+    if (high === low) return;
+    var target = low + (high - low) * (Number(e.target.value) / 100);
+    var bestIdx = 0, bestDiff = Infinity;
+    for (var i = 0; i < opts.length; i++) { var c = getCicilan(state.motorName, opts[i], state.tenor); var diff = Math.abs(c - target); if (diff < bestDiff) { bestDiff = diff; bestIdx = i; } }
+    state.dpIndex = bestIdx; updateUI();
+  });
+  function buildTenorChips(){
+    var wrap = document.getElementById('tenorChips'), tenors = getAvailableTenors(state.motorName), html = '';
+    for (var i = 0; i < tenors.length; i++) { html += '<button class="tenor-chip" data-tenor="' + tenors[i] + '" type="button">' + tenors[i] + '<span>bulan</span></button>'; }
+    wrap.innerHTML = html;
+  }
+  document.getElementById('tenorChips').addEventListener('click', function(e){
+    state.isCash = false;
+    var chip = e.target.closest('.tenor-chip'); if (!chip) return;
+    state.tenor = Number(chip.dataset.tenor); updateUI();
+  });
+  function renderMotorList(filter){
+    var list = document.getElementById('motorList'), q = (filter || '').toLowerCase().trim(), names = getMotorNames();
+    if (q) names = names.filter(function(n){ return n.toLowerCase().indexOf(q) !== -1; });
+    if (!names.length) { list.innerHTML = '<div class="motor-empty">Tidak ada motor yang cocok.</div>'; return; }
+    var html = '';
+    for (var i = 0; i < names.length; i++) {
+      var name = names[i], motor = DATA[name], selected = name === state.motorName ? ' is-selected' : '';
+      html += '<button class="motor-item' + selected + '" data-name="' + name.replace(/"/g,'&quot;') + '" type="button">' +
+                '<div class="motor-item-emoji">🛵</div>' +
+                '<div class="motor-item-body"><span class="motor-item-name">' + name + '</span><span class="motor-item-price">OTR ' + rp(motor.harga) + '</span></div>' +
+                '<svg class="motor-item-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
+              '</button>';
+    }
+    list.innerHTML = html;
+  }
+  function openPicker(){ renderMotorList(''); document.getElementById('sheetSearch').value = ''; document.getElementById('backdrop').classList.add('is-open'); document.getElementById('sheet').classList.add('is-open'); document.body.style.overflow = 'hidden'; }
+  function closePicker(){ document.getElementById('backdrop').classList.remove('is-open'); document.getElementById('sheet').classList.remove('is-open'); document.body.style.overflow = ''; }
+  document.getElementById('openPicker').addEventListener('click', openPicker);
+  document.getElementById('closePicker').addEventListener('click', closePicker);
+  document.getElementById('backdrop').addEventListener('click', closePicker);
+  document.getElementById('motorList').addEventListener('click', function(e){
+    var item = e.target.closest('.motor-item'); if (!item) return;
+    state.isCash = false;
+    state.motorName = item.getAttribute('data-name'); state.dpIndex = getDefaultDpIndex(state.motorName);
+    availableTenors = getAvailableTenors(state.motorName);
+    if (availableTenors.indexOf(state.tenor) === -1 && availableTenors.length) { state.tenor = availableTenors[availableTenors.length - 1]; }
+    buildTenorChips(); closePicker(); updateUI();
+  });
+  document.getElementById('sheetSearch').addEventListener('input', function(e){ renderMotorList(e.target.value); });
+  document.getElementById('waBtn').addEventListener('click', function(){
+    var motor = getMotor(state.motorName), otrVal = getOtr(state.motorName), opts = getDPOptions(state.motorName), dp = opts[state.dpIndex] || 0, cicilan = getCicilan(state.motorName, dp, state.tenor);
+    var msg = state.isCash
+      ? ('Halo ' + CONFIG.salesName + ', saya dari website simulasi.\n\n🏍️ Motor: ' + state.motorName + '\n💰 OTR (CASH): ' + rp(otrVal) + '\n\nMohon dibantu proses pembelian cash-nya.')
+      : ('Halo ' + CONFIG.salesName + ', saya dari website simulasi.\n\n🏍️ Motor: ' + state.motorName + '\n💰 OTR: ' + rp(otrVal) + '\n💵 DP: ' + rp(dp) + '\n📅 Tenor: ' + state.tenor + ' bulan\n📊 Cicilan: ' + rp(cicilan) + '/bulan\n\nMohon dibantu prosesnya.');
+    var url = 'https://wa.me/' + CONFIG.phone + '?text=' + encodeURIComponent(msg);
+    var a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; document.body.appendChild(a); a.click();
+    setTimeout(function(){ if (a.parentNode) a.parentNode.removeChild(a); }, 200);
+  });
+  function updateThemeColor(){
+    var theme = document.documentElement.getAttribute('data-theme');
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0A0A0A' : '#E60012');
+  }
+  document.getElementById('themeToggle').addEventListener('click', function(){
+    var current = document.documentElement.getAttribute('data-theme'), next = current === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next); updateThemeColor();
+    try { localStorage.setItem('honda-theme', next); } catch(e){}
+    if (navigator.vibrate) navigator.vibrate(10);
+  });
+  updateThemeColor();
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && document.getElementById('sheet').classList.contains('is-open')) closePicker(); });
+  buildTenorChips(); updateUI();
+})();
+</script>
+<script src="virtual-host.js"></script>
+<script src="voice-dictionary.js"></script>
+<script src="live-assist.js"></script>
+<script src="live-events.js"></script>
+<script src="promo-rules.js"></script>
+<script src="promo-control.js"></script>
+<script src="voice-control.js"></script>
+<script src="tiktok-listener.js"></script>
 </body>
 </html>

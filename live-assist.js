@@ -1,5 +1,5 @@
 /* =========================================================
-   live-assist.js — Baris Tombol Aksi & Modal Rincian
+   live-assist.js — Kelengkapan, Tombol Aksi, Modal & Dealer Strip
    ========================================================= */
 (function () {
   'use strict';
@@ -8,82 +8,167 @@
     return window.innerHeight > window.innerWidth && window.innerWidth <= 768;
   }
 
-  function placeActionBar() {
-    var actionsRow = document.querySelector('.live-bottom-actions');
+  function isLandscapeCompact() {
+    return window.innerWidth > window.innerHeight && window.innerHeight <= 600;
+  }
+
+  function syncLayoutPlacement() {
+    var resultCard = document.getElementById('resultCard') || document.querySelector('.result');
     var stack = document.querySelector('.main .stack');
-    var resultCard = document.querySelector('.result');
-    var mainEl = document.querySelector('.main');
-    if (!actionsRow) return;
+    var headerEl = document.querySelector('.header');
+    if (!resultCard) return;
+
+    var actionsRow = document.querySelector('.live-bottom-actions');
+    var dealerStrip = document.querySelector('.live-ios-dealer-strip');
 
     if (isPortraitMobile() && stack) {
-      if (actionsRow.parentNode !== stack) stack.appendChild(actionsRow);
-    } else if (resultCard) {
-      if (actionsRow.parentNode !== resultCard) resultCard.appendChild(actionsRow);
-    } else if (mainEl) {
-      if (actionsRow.parentNode !== mainEl) mainEl.appendChild(actionsRow);
+      if (actionsRow && actionsRow.parentNode !== stack) stack.appendChild(actionsRow);
+      if (dealerStrip && dealerStrip.parentNode !== stack) stack.appendChild(dealerStrip);
+    } else {
+      if (actionsRow && actionsRow.parentNode !== resultCard) resultCard.appendChild(actionsRow);
+      if (dealerStrip && dealerStrip.parentNode !== resultCard) resultCard.appendChild(dealerStrip);
+    }
+
+    if (headerEl) {
+      var rightSlot = document.getElementById('honda-header-right-slot');
+      if (!rightSlot) {
+        rightSlot = document.createElement('div');
+        rightSlot.id = 'honda-header-right-slot';
+        headerEl.appendChild(rightSlot);
+      }
+      var themeBtn = headerEl.querySelector('.theme-toggle');
+      if (themeBtn && themeBtn.parentNode !== rightSlot) {
+        rightSlot.appendChild(themeBtn);
+      }
     }
   }
 
   function build() {
-    document.querySelectorAll('.live-info-card, .live-ios-dealer-strip, .live-popup-modal').forEach(function (el) {
+    document.querySelectorAll('.live-info-card, .live-ios-dealer-strip, .live-result-badges, .live-qr-container, .live-popup-modal, .live-dealer-text').forEach(function (el) {
       el.remove();
     });
+
+    var resultCard = document.getElementById('resultCard') || document.querySelector('.result');
+    if (!resultCard) return false;
 
     if (!document.getElementById('live-force-style')) {
       var style = document.createElement('style');
       style.id = 'live-force-style';
       style.textContent = [
-        '.cta-bar, #promo-badge { display: none !important; }',
-        '.live-per-day { font-size: 13px; font-weight: 800; color: #FFF !important; text-shadow: 0 2px 4px rgba(0,0,0,0.35); margin-top: 4px; display: block; }',
+        '.cta-bar, #promo-badge, .live-result-badges, .live-dealer-text { display: none !important; }',
+        '.live-per-day { font-size: 14px; font-weight: 800; color: #FFF !important; text-shadow: 0 2px 4px rgba(0,0,0,0.3); margin-top: 3px; display: block; margin-bottom: 8px; }',
 
-        '.live-bottom-actions {',
-        '  display: flex !important; align-items: center; justify-content: space-between; gap: 10px;',
-        '  width: 100%; margin-top: 12px; padding: 8px 10px; border-radius: 18px;',
-        '  background: var(--surface); border: 1px solid var(--border-strong);',
-        '  box-shadow: var(--shadow); box-sizing: border-box; position: relative; z-index: 25;',
+        '.live-info-card {',
+        '  width: 100%; max-width: 520px; margin-top: 10px; padding: 8px 12px;',
+        '  background: rgba(255,255,255,0.96); border-radius: 14px; color: #1A1A1A;',
+        '  z-index: 5; position: relative; border: 1px solid rgba(0,0,0,0.08);',
+        '  display: flex; flex-direction: column; align-items: center; gap: 5px; box-sizing: border-box;',
         '}',
+        '[data-theme="dark"] .live-info-card { background: rgba(28,28,30,0.96); color: #FFF; border-color: #333; }',
+        '.live-included-list { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }',
+        '.live-included-chip { font-size: 10px; font-weight: 700; background: #F2F2F7; color: #1C1C1E; padding: 2.5px 7px; border-radius: 999px; white-space: nowrap; }',
+        '[data-theme="dark"] .live-included-chip { background: #2C2C2E; color: #F2F2F7; }',
+        '.live-syarat { font-size: 10px; font-weight: 800; color: #E60012; background: rgba(230,0,18,0.09); padding: 2.5px 10px; border-radius: 999px; display: inline-block; }',
+
+        '.live-bottom-actions { display: flex; gap: 6px; width: 100%; max-width: 520px; margin-top: 10px; position: relative; z-index: 20; box-sizing: border-box; }',
         '.live-btn {',
-        '  flex: 1; height: 38px; padding: 0 10px; border-radius: 12px;',
-        '  background: var(--surface-solid); color: #DC2626; border: 1.5px solid #DC2626;',
-        '  font-size: 13px; font-weight: 800;',
-        '  display: inline-flex !important; align-items: center; justify-content: center; gap: 6px;',
-        '  cursor: pointer; transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease; white-space: nowrap;',
+        '  flex: 1; background: #FFF; color: #E60012; border: 1.5px solid rgba(230,0,18,0.35);',
+        '  border-radius: 11px; padding: 7px 6px; font-size: 11px; font-weight: 800;',
+        '  display: inline-flex; align-items: center; justify-content: center; gap: 4px;',
+        '  cursor: pointer; transition: transform 0.16s ease, background 0.2s ease;',
         '}',
-        '.live-btn:active { transform: scale(0.97); }',
-        '[data-theme="dark"] .live-btn { background: #1C1C1E; color: #FF453A; border-color: #FF453A; }',
+        '.live-btn:active { transform: scale(0.96); }',
+        '[data-theme="dark"] .live-btn { background: #1C1C1E; color: #FF453A; border-color: rgba(255,69,58,0.4); }',
 
-        '@media (orientation: portrait) and (max-width: 768px) {',
-        '  .live-per-day { font-size: 11px !important; margin-top: 2px !important; }',
-        '  .live-bottom-actions { grid-column: 1 / -1 !important; grid-row: 5 !important; margin-top: 0 !important; padding: 6px 8px !important; gap: 8px !important; border-radius: 14px !important; }',
-        '  .live-bottom-actions .live-btn { height: 34px !important; font-size: 12px !important; border-radius: 10px !important; }',
+        '.live-ios-dealer-strip {',
+        '  width: 100%; max-width: 520px; margin-top: 7px; padding: 5px 8px 5px 12px;',
+        '  border-radius: 999px;',
+        '  background: rgba(255, 255, 255, 0.95) !important;',
+        '  backdrop-filter: blur(18px) saturate(180%);',
+        '  -webkit-backdrop-filter: blur(18px) saturate(180%);',
+        '  border: 1px solid rgba(15, 23, 42, 0.12);',
+        '  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);',
+        '  display: flex; align-items: center; justify-content: space-between; gap: 8px;',
+        '  color: #111827 !important; box-sizing: border-box;',
         '}',
+        '[data-theme="dark"] .live-ios-dealer-strip {',
+        '  background: rgba(28, 28, 32, 0.94) !important;',
+        '  border-color: rgba(255, 255, 255, 0.16);',
+        '  color: #F9FAFB !important;',
+        '}',
+        '.ios-dealer-left { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }',
+        '.ios-dealer-dot { width: 7px; height: 7px; border-radius: 50%; background: #16A34A; box-shadow: 0 0 6px rgba(22,163,74,0.65); flex-shrink: 0; }',
+        '.ios-dealer-title { font-size: 10.5px; font-weight: 800; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+        '.ios-dealer-wa { font-size: 10.5px; font-weight: 800; padding: 2.5px 9px; border-radius: 999px; background: #E60012; color: #FFFFFF; white-space: nowrap; flex-shrink: 0; }',
 
-        '.live-popup-modal { position: fixed; inset: 0; z-index: 2147483645; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.25s; padding: 16px; }',
+        '.live-popup-modal { position: fixed; inset: 0; z-index: 2147483646; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.25s; padding: 20px; }',
         '.live-popup-modal.show { opacity: 1; pointer-events: auto; }',
         '.live-popup-content { background: #FFF; width: 100%; max-width: 400px; border-radius: 20px; padding: 22px; color: #1A1A1A; position: relative; box-shadow: 0 10px 40px rgba(0,0,0,0.3); border: 2px solid #E60012; max-height: 90vh; overflow-y: auto; }',
         '[data-theme="dark"] .live-popup-content { background: #1C1C1E; color: #FFF; border-color: #333; }',
-        '.popup-close { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 50%; background: #F0F0F0; border: none; font-size: 16px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #666; z-index: 10; }',
+        '.popup-close { position: absolute; top: 12px; right: 12px; width: 30px; height: 30px; border-radius: 50%; background: #F0F0F0; border: none; font-size: 18px; font-weight: bold; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #666; z-index: 10; }',
         '[data-theme="dark"] .popup-close { background: #333; color: #FFF; }',
         '.popup-grid { display: flex; flex-direction: column; gap: 14px; }',
         '.popup-brand { font-size: 13px; font-weight: 800; color: #E60012; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; text-align: center; }',
-        '.popup-motor { font-size: 19px; font-weight: 900; margin-bottom: 12px; line-height: 1.2; text-align: center; }',
+        '.popup-motor { font-size: 19px; font-weight: 900; margin-bottom: 10px; line-height: 1.2; text-align: center; }',
         '.popup-rows { display: flex; flex-direction: column; }',
         '.popup-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px dashed #DDD; }',
         '[data-theme="dark"] .popup-row { border-bottom-color: #444; }',
-        '.popup-row span { font-size: 13.5px; font-weight: 600; color: #666; }',
+        '.popup-row span { font-size: 13px; font-weight: 600; color: #666; }',
         '[data-theme="dark"] .popup-row span { color: #AAA; }',
         '.popup-row strong { font-size: 15px; font-weight: 900; }',
-        '.popup-cicilan { font-size: 30px; font-weight: 900; color: #E60012; text-align: center; margin: 10px 0; padding: 14px; background: #FFF0F0; border-radius: 12px; }',
+        '.popup-cicilan { font-size: 28px; font-weight: 900; color: #E60012; text-align: center; margin: 10px 0; padding: 12px; background: #FFF0F0; border-radius: 12px; }',
         '[data-theme="dark"] .popup-cicilan { background: rgba(230,0,18,0.12); color: #FF1F32; }',
         '.popup-syarat-box { text-align: left; background: #F5F5F7; padding: 12px; border-radius: 12px; }',
         '[data-theme="dark"] .popup-syarat-box { background: #2C2C2E; }',
         '.popup-syarat-title { font-size: 11.5px; font-weight: 800; color: #E60012; margin-bottom: 4px; }',
         '.popup-syarat-list { font-size: 12.5px; font-weight: 700; line-height: 1.5; }',
         '.popup-wa { margin-top: 10px; font-size: 14px; font-weight: 900; color: #1DA851; background: rgba(29,168,81,0.1); padding: 10px; border-radius: 12px; text-align: center; }',
-        '.popup-wa span { display: block; font-size: 10.5px; font-weight: 700; color: #1DA851; margin-bottom: 2px; text-transform: uppercase; }'
+        '.popup-wa span { display: block; font-size: 10.5px; font-weight: 700; margin-bottom: 2px; text-transform: uppercase; }',
+
+        '@media (orientation: portrait) and (max-width: 768px) {',
+        '  #honda-portrait-action-dock { display: none !important; }',
+        '  .live-per-day { font-size: 11px !important; margin-top: 2px !important; margin-bottom: 0 !important; }',
+        '  .live-info-card { margin-top: 6px !important; padding: 5px 8px !important; border-radius: 11px !important; gap: 3px !important; }',
+        '  .live-included-chip { font-size: 8.5px !important; padding: 2px 6px !important; }',
+        '  .live-syarat { font-size: 8.5px !important; padding: 2px 8px !important; }',
+        '  .live-bottom-actions { grid-column: 1 / -1 !important; grid-row: 5 !important; margin-top: 2px !important; padding: 4px !important; border-radius: 13px !important; background: var(--surface) !important; border: 1px solid var(--border-strong) !important; gap: 5px !important; }',
+        '  .live-bottom-actions .live-btn { height: 29px !important; padding: 0 6px !important; border-radius: 9px !important; font-size: 10px !important; }',
+        '  .live-ios-dealer-strip { grid-column: 1 / -1 !important; grid-row: 6 !important; margin-top: 0 !important; padding: 4px 8px 4px 12px !important; }',
+        '}',
+
+        '@media (orientation: landscape) and (max-height: 600px) {',
+        '  .result { padding: 14px 18px 12px !important; border-radius: 18px !important; justify-content: center !important; }',
+        '  .live-per-day { font-size: 11px !important; margin-bottom: 4px !important; }',
+        '  .live-info-card { margin-top: 4px !important; padding: 5px 8px !important; border-radius: 11px !important; gap: 3px !important; margin-bottom: 6px !important; }',
+        '  .live-included-chip { font-size: 8.5px !important; padding: 1.5px 6px !important; }',
+        '  .live-syarat { font-size: 8.5px !important; padding: 1.5px 8px !important; }',
+        '  .live-bottom-actions { margin-top: 2px !important; gap: 5px !important; }',
+        '  .live-btn { padding: 5px 6px !important; font-size: 10px !important; border-radius: 9px !important; }',
+        '  .live-ios-dealer-strip { margin-top: 5px !important; padding: 3.5px 7px 3.5px 10px !important; }',
+        '  .ios-dealer-title { font-size: 10px !important; }',
+        '  .ios-dealer-wa { font-size: 9.5px !important; padding: 2px 8px !important; }',
+        '  .live-popup-content { max-width: 90vw; width: 780px; padding: 18px 22px; }',
+        '  .popup-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: center; }',
+        '}'
       ].join('\n');
       document.head.appendChild(style);
     }
+
+    var card = document.createElement('div');
+    card.className = 'live-info-card';
+    card.innerHTML = [
+      '<div class="live-included-list">',
+      '  <span class="live-included-chip">✓ Unit</span>',
+      '  <span class="live-included-chip">✓ Helm</span>',
+      '  <span class="live-included-chip">✓ Jas Hujan</span>',
+      '  <span class="live-included-chip">✓ Toolkit</span>',
+      '  <span class="live-included-chip">✓ Cairan Ban</span>',
+      '  <span class="live-included-chip">✓ Cover Plat</span>',
+      '</div>',
+      '<div class="live-syarat">Syarat: Foto KTP &amp; KK</div>'
+    ].join('\n');
+    var meta = resultCard.querySelector('.result-meta');
+    if (meta) meta.after(card); else resultCard.appendChild(card);
 
     var resultVal = document.getElementById('resultValue');
     if (resultVal && !document.querySelector('.live-per-day')) {
@@ -97,65 +182,75 @@
     if (!actionsRow) {
       actionsRow = document.createElement('div');
       actionsRow.className = 'live-bottom-actions';
-      document.body.appendChild(actionsRow);
+      resultCard.appendChild(actionsRow);
     }
 
-    var rincianBtn = actionsRow.querySelector('[data-live-rincian="1"]');
-    if (!rincianBtn) {
-      rincianBtn = document.createElement('button');
-      rincianBtn.type = 'button';
-      rincianBtn.className = 'live-btn';
-      rincianBtn.setAttribute('data-live-rincian', '1');
-      rincianBtn.innerHTML = '📋 Rincian';
-      actionsRow.appendChild(rincianBtn);
-    }
-    rincianBtn.onclick = openPopup;
-
-    var modal = document.getElementById('liveModal');
-    if (!modal) {
-      modal = document.createElement('div');
-      modal.className = 'live-popup-modal';
-      modal.id = 'liveModal';
-      modal.innerHTML = [
-        '<div class="live-popup-content">',
-        '  <button type="button" class="popup-close" onclick="document.getElementById('liveModal').classList.remove('show')">✕</button>',
-        '  <div class="popup-grid">',
-        '    <div class="popup-left">',
-        '      <div class="popup-brand">Dealer Honda Bandung</div>',
-        '      <div class="popup-motor" id="popup-motor">New BeAT CBS</div>',
-        '      <div class="popup-cicilan">',
-        '        <div id="popup-cicilan-title" style="font-size:11px;color:#666;margin-bottom:4px;font-weight:700;">CICILAN PER BULAN</div>',
-        '        <div id="popup-cicilan-val">Rp 0</div>',
-        '      </div>',
-        '      <div class="popup-rows">',
-        '        <div class="popup-row"><span>Harga OTR</span><strong id="popup-otr">Rp 0</strong></div>',
-        '        <div class="popup-row"><span>Uang Muka (DP)</span><strong id="popup-dp">Rp 0</strong></div>',
-        '        <div class="popup-row"><span>Tenor</span><strong id="popup-tenor">0 bln</strong></div>',
-        '      </div>',
-        '    </div>',
-        '    <div class="popup-right">',
-        '      <div class="popup-syarat-box">',
-        '        <div class="popup-syarat-title">KELENGKAPAN:</div>',
-        '        <div class="popup-syarat-list" style="margin-bottom:8px;">Unit, Helm, Jas Hujan, Toolkit, Cairan Ban, Cover Plat.</div>',
-        '        <div class="popup-syarat-title">SYARAT PENGAJUAN:</div>',
-        '        <div class="popup-syarat-list">Foto KTP &amp; Kartu Keluarga (KK)</div>',
-        '      </div>',
-        '      <div class="popup-wa">',
-        '        <span>Klik Link di Bio untuk Chat</span>',
-        '        Dion · 0851-5507-0692 · Dealer Honda Bandung',
-        '      </div>',
-        '    </div>',
-        '  </div>',
-        '</div>'
-      ].join('\n');
-      modal.addEventListener('click', function (e) {
-        if (e.target === modal) modal.classList.remove('show');
-      });
-      document.body.appendChild(modal);
+    if (!actionsRow.querySelector('[data-live-rincian="1"]')) {
+      var popupBtn = document.createElement('button');
+      popupBtn.type = 'button';
+      popupBtn.className = 'live-btn';
+      popupBtn.setAttribute('data-live-rincian', '1');
+      popupBtn.innerHTML = '📋 Rincian';
+      popupBtn.addEventListener('click', openPopup);
+      actionsRow.appendChild(popupBtn);
     }
 
-    placeActionBar();
-    try { window.dispatchEvent(new CustomEvent('honda:actions-ready')); } catch (e) {}
+    var dealerStrip = document.createElement('div');
+    dealerStrip.className = 'live-ios-dealer-strip';
+    dealerStrip.innerHTML = [
+      '<div class="ios-dealer-left">',
+      '  <span class="ios-dealer-dot"></span>',
+      '  <span class="ios-dealer-title">Dealer Honda Bandung · Dion</span>',
+      '</div>',
+      '<span class="ios-dealer-wa">WA 0851-5507-0692</span>'
+    ].join('\n');
+    resultCard.appendChild(dealerStrip);
+
+    var modal = document.createElement('div');
+    modal.className = 'live-popup-modal';
+    modal.id = 'liveModal';
+    modal.innerHTML = [
+      '<div class="live-popup-content">',
+      '  <button class="popup-close" type="button" onclick="document.getElementById(\'liveModal\').classList.remove(\'show\')">✕</button>',
+      '  <div class="popup-grid">',
+      '    <div class="popup-left">',
+      '      <div class="popup-brand">Dealer Honda Bandung</div>',
+      '      <div class="popup-motor" id="popup-motor">New BeAT CBS</div>',
+      '      <div class="popup-cicilan">',
+      '        <div id="popup-cicilan-title" style="font-size:11px;color:#666;margin-bottom:3px;font-weight:700;">CICILAN PER BULAN</div>',
+      '        <div id="popup-cicilan-val">Rp 0</div>',
+      '      </div>',
+      '      <div class="popup-rows">',
+      '        <div class="popup-row"><span>Harga OTR</span><strong id="popup-otr">Rp 0</strong></div>',
+      '        <div class="popup-row"><span>Uang Muka (DP)</span><strong id="popup-dp">Rp 0</strong></div>',
+      '        <div class="popup-row"><span>Tenor</span><strong id="popup-tenor">0 bln</strong></div>',
+      '      </div>',
+      '    </div>',
+      '    <div class="popup-right">',
+      '      <div class="popup-syarat-box">',
+      '        <div class="popup-syarat-title">KELENGKAPAN:</div>',
+      '        <div class="popup-syarat-list" style="margin-bottom:8px;">Unit, Helm, Jas Hujan, Toolkit, Cairan Ban, Cover Plat.</div>',
+      '        <div class="popup-syarat-title">SYARAT PENGAJUAN:</div>',
+      '        <div class="popup-syarat-list">Foto KTP &amp; Kartu Keluarga (KK)</div>',
+      '      </div>',
+      '      <div class="popup-wa">',
+      '        <span>Klik Link di Bio untuk Chat</span>',
+      '        Dion · 0851-5507-0692 · Dealer Honda Bandung',
+      '      </div>',
+      '    </div>',
+      '  </div>',
+      '</div>'
+    ].join('\n');
+
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) modal.classList.remove('show');
+    });
+
+    document.body.appendChild(modal);
+    try {
+      window.dispatchEvent(new CustomEvent('honda:actions-ready'));
+    } catch (e) {}
+    syncLayoutPlacement();
     return true;
   }
 
@@ -190,18 +285,6 @@
     modalEl.classList.add('show');
   }
 
-  function updatePerDayLabel() {
-    var resultVal = document.getElementById('resultValue');
-    var perDay = document.getElementById('live-per-day');
-    if (!resultVal || !perDay) return;
-    if (resultVal.textContent.indexOf('CASH') !== -1) {
-      perDay.textContent = 'Pembelian Tunai (OTR Bandung)';
-      return;
-    }
-    var cicilan = parseInt(resultVal.textContent.replace(/[^0-9]/g, ''), 10);
-    if (cicilan) perDay.textContent = 'Setara Rp ' + Math.round(cicilan / 30).toLocaleString('id-ID') + ' / hari';
-  }
-
   if (!build()) {
     var obs = new MutationObserver(function () {
       if (build()) obs.disconnect();
@@ -209,11 +292,22 @@
     obs.observe(document.body, { childList: true, subtree: true });
   }
 
-  window.addEventListener('honda:layout-updated', placeActionBar);
-  window.addEventListener('resize', placeActionBar);
+  window.addEventListener('resize', syncLayoutPlacement);
   window.addEventListener('orientationchange', function () {
-    setTimeout(placeActionBar, 220);
+    setTimeout(syncLayoutPlacement, 180);
   });
 
-  setInterval(updatePerDayLabel, 450);
+  setInterval(function () {
+    syncLayoutPlacement();
+    var resultVal = document.getElementById('resultValue');
+    var perDay = document.getElementById('live-per-day');
+    if (resultVal && perDay) {
+      if (resultVal.textContent.indexOf('CASH') !== -1) {
+        perDay.textContent = 'Pembelian Tunai (OTR Bandung)';
+        return;
+      }
+      var cicilan = parseInt(resultVal.textContent.replace(/[^0-9]/g, ''), 10);
+      if (cicilan) perDay.textContent = 'Setara Rp ' + Math.round(cicilan / 30).toLocaleString('id-ID') + ' / hari';
+    }
+  }, 500);
 })();
