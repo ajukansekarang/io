@@ -1,5 +1,5 @@
 /* =========================================================
-   tiktok-listener.js — 15% OTR Floor & Anti-Reset Sim (1/3)
+   tiktok-listener.js — Direct Sync ke window.setLiveSimulation
    ========================================================= */
 (function () {
   'use strict';
@@ -8,9 +8,8 @@
   var RECONNECT_MS = 4000;
   var SIM_POPUP_DEDUP_MS = 2000;
   var CONTEXT_TTL_MS = 30000;
-  var EXEC_COOLDOWN_MS = 900;
+  var EXEC_COOLDOWN_MS = 850;
   var AUTO_SIM_KEY = 'honda_live_auto_sim_enabled';
-  var MIN_DP_RATIO = 0.15;
 
   var ws = null;
   var reconnectTimer = null;
@@ -20,7 +19,6 @@
   var lastSimPopupAt = 0;
   var lastExecAt = 0;
   var queuedDispatchTimer = null;
-  var isApplyingAutoSim = false;
 
   var userContextMap = {};
   var globalContext = {
@@ -47,9 +45,7 @@
 
   function setAutoSimEnabled(val) {
     autoSimEnabled = !!val;
-    if (!autoSimEnabled) {
-      clearTimeout(queuedDispatchTimer);
-    }
+    if (!autoSimEnabled) clearTimeout(queuedDispatchTimer);
     try {
       localStorage.setItem(AUTO_SIM_KEY, autoSimEnabled ? '1' : '0');
     } catch (e) {}
@@ -57,55 +53,13 @@
     emitAutoSimState();
   }
 
-  function getRangeSliders() {
-    var all = document.querySelectorAll('input[type="range"]');
-    var dpSlider = null;
-    var cicilanSlider = null;
-
-    for (var i = 0; i < all.length; i++) {
-      var s = all[i];
-      if (s.closest('#honda-virtual-host, #liveModal')) continue;
-      var box = s.closest('.vh-ios-card, .card, section, article, div');
-      var labelTxt = box ? String(box.textContent || '').toLowerCase() : '';
-      if (!dpSlider && (labelTxt.indexOf('uang muka') !== -1 || /\bdp\b/.test(labelTxt))) {
-        dpSlider = s;
-      } else if (!cicilanSlider && (labelTxt.indexOf('cicilan') !== -1 || labelTxt.indexOf('angsuran') !== -1)) {
-        cicilanSlider = s;
-      }
-    }
-
-    if (!dpSlider && all.length > 0) dpSlider = all[0];
-    if (!cicilanSlider && all.length > 1) cicilanSlider = all[1];
-
-    return { dpSlider: dpSlider, cicilanSlider: cicilanSlider };
-  }
-
-  function findLeftCicilanSliderCard() {
-    var sliders = getRangeSliders();
-    var targetRange = sliders.cicilanSlider || sliders.dpSlider;
-    if (!targetRange) return null;
-    return targetRange.closest('.vh-ios-card, .card, section, article, div');
-  }
-
-  function findRightResultPanel() {
-    var marked = document.querySelector('.vh-ios-result-panel');
-    if (marked) return marked;
-    var resVal = document.getElementById('resultValue');
-    if (!resVal) return null;
-    var node = resVal.parentElement;
-    while (node && node !== document.body) {
-      var r = node.getBoundingClientRect();
-      if (r.width >= 240 && r.height >= 240) return node;
-      node = node.parentElement;
-    }
-    return null;
-  }
-
   function positionFloatingControls() {
     var dotsPill = document.getElementById('honda-ws-dots-pill');
     var simBtn = document.getElementById('honda-auto-sim-btn');
+    var cicilanSlider = document.getElementById('cicilanSlider');
+    var leftCard = cicilanSlider ? cicilanSlider.closest('.card') : null;
+    var rightPanel = document.getElementById('resultCard');
 
-    var leftCard = findLeftCicilanSliderCard();
     if (dotsPill) {
       if (leftCard) {
         var lRect = leftCard.getBoundingClientRect();
@@ -119,7 +73,6 @@
       }
     }
 
-    var rightPanel = findRightResultPanel();
     if (simBtn) {
       if (rightPanel) {
         var rRect = rightPanel.getBoundingClientRect();
@@ -142,38 +95,19 @@
       dotsPill = document.createElement('div');
       dotsPill.id = 'honda-ws-dots-pill';
       dotsPill.style.cssText = [
-        'position:fixed;',
-        'bottom:16px;',
-        'left:28px;',
-        'z-index:9997;',
-        'display:inline-flex;',
-        'align-items:center;',
-        'gap:6px;',
-        'padding:5px 9px;',
-        'border-radius:999px;',
-        'background:rgba(241, 245, 249, 0.96);',
-        'backdrop-filter:blur(12px);',
-        '-webkit-backdrop-filter:blur(12px);',
-        'border:1px solid #CBD5E1;',
-        'box-shadow:0 2px 8px rgba(15, 23, 42, 0.08);',
-        'pointer-events:auto;'
+        'position:fixed;bottom:16px;left:28px;z-index:9997;',
+        'display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;',
+        'background:rgba(241,245,249,0.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);',
+        'border:1px solid #CBD5E1;box-shadow:0 2px 8px rgba(15,23,42,0.08);pointer-events:auto;'
       ].join('');
 
-      var dotRed = document.createElement('span');
-      dotRed.id = 'honda-dot-red';
-      dotRed.style.cssText = 'width:8.5px;height:8.5px;border-radius:50%;background:#FF3B30;transition:all 0.22s ease;';
-
-      var dotYellow = document.createElement('span');
-      dotYellow.id = 'honda-dot-yellow';
-      dotYellow.style.cssText = 'width:8.5px;height:8.5px;border-radius:50%;background:#FFCC00;transition:all 0.22s ease;';
-
-      var dotGreen = document.createElement('span');
-      dotGreen.id = 'honda-dot-green';
-      dotGreen.style.cssText = 'width:8.5px;height:8.5px;border-radius:50%;background:#34C759;transition:all 0.22s ease;';
-
-      dotsPill.appendChild(dotRed);
-      dotsPill.appendChild(dotYellow);
-      dotsPill.appendChild(dotGreen);
+      ['red:#FF3B30', 'yellow:#FFCC00', 'green:#34C759'].forEach(function (item) {
+        var parts = item.split(':');
+        var dot = document.createElement('span');
+        dot.id = 'honda-dot-' + parts[0];
+        dot.style.cssText = 'width:8.5px;height:8.5px;border-radius:50%;background:' + parts[1] + ';transition:all 0.22s ease;';
+        dotsPill.appendChild(dot);
+      });
       document.body.appendChild(dotsPill);
     }
 
@@ -183,20 +117,10 @@
       toggleBtn.type = 'button';
       toggleBtn.id = 'honda-auto-sim-btn';
       toggleBtn.style.cssText = [
-        'position:fixed;',
-        'bottom:18px;',
-        'right:32px;',
-        'z-index:9997;',
-        'min-width:48px;',
-        'padding:4px 12px;',
-        'border-radius:999px;',
-        'font-size:10.5px;',
-        'font-weight:800;',
-        'letter-spacing:0.4px;',
-        'cursor:pointer;',
-        'border:1px solid rgba(255,255,255,0.45);',
-        'box-shadow:0 3px 10px rgba(90, 0, 10, 0.2);',
-        'transition:transform 0.15s ease, background 0.2s ease, color 0.2s ease;'
+        'position:fixed;bottom:18px;right:32px;z-index:9997;min-width:48px;padding:4px 12px;',
+        'border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:0.4px;cursor:pointer;',
+        'border:1px solid rgba(255,255,255,0.45);box-shadow:0 3px 10px rgba(90,0,10,0.2);',
+        'transition:transform 0.15s ease,background 0.2s ease,color 0.2s ease;'
       ].join('');
       toggleBtn.addEventListener('click', function (e) {
         e.preventDefault();
@@ -216,54 +140,37 @@
     var dYellow = document.getElementById('honda-dot-yellow');
     var dGreen = document.getElementById('honda-dot-green');
     var btn = document.getElementById('honda-auto-sim-btn');
-
     var wsReady = ws && ws.readyState === 1;
 
-    if (dRed && dYellow && dGreen) {
-      dRed.style.opacity = '0.32';
-      dRed.style.transform = 'scale(0.92)';
-      dRed.style.boxShadow = 'none';
+    [dRed, dYellow, dGreen].forEach(function (d) {
+      if (!d) return;
+      d.style.opacity = '0.32';
+      d.style.transform = 'scale(0.92)';
+      d.style.boxShadow = 'none';
+    });
 
-      dYellow.style.opacity = '0.32';
-      dYellow.style.transform = 'scale(0.92)';
-      dYellow.style.boxShadow = 'none';
-
-      dGreen.style.opacity = '0.32';
-      dGreen.style.transform = 'scale(0.92)';
-      dGreen.style.boxShadow = 'none';
-
-      if (!wsReady) {
-        dRed.style.opacity = '1';
-        dRed.style.transform = 'scale(1.16)';
-        dRed.style.boxShadow = '0 0 7px rgba(255, 59, 48, 0.75)';
-        if (dotsPill) dotsPill.title = 'WS Off';
-      } else if (isLiveConnected) {
-        dGreen.style.opacity = '1';
-        dGreen.style.transform = 'scale(1.16)';
-        dGreen.style.boxShadow = '0 0 7px rgba(52, 199, 89, 0.75)';
-        if (dotsPill) dotsPill.title = 'Live Aktif';
-      } else {
-        dYellow.style.opacity = '1';
-        dYellow.style.transform = 'scale(1.16)';
-        dYellow.style.boxShadow = '0 0 7px rgba(255, 204, 0, 0.85)';
-        if (dotsPill) dotsPill.title = 'Menunggu Live...';
-      }
+    if (!wsReady && dRed) {
+      dRed.style.opacity = '1';
+      dRed.style.transform = 'scale(1.16)';
+      dRed.style.boxShadow = '0 0 7px rgba(255,59,48,0.75)';
+      if (dotsPill) dotsPill.title = 'WS Off';
+    } else if (isLiveConnected && dGreen) {
+      dGreen.style.opacity = '1';
+      dGreen.style.transform = 'scale(1.16)';
+      dGreen.style.boxShadow = '0 0 7px rgba(52,199,89,0.75)';
+      if (dotsPill) dotsPill.title = 'Live Aktif';
+    } else if (dYellow) {
+      dYellow.style.opacity = '1';
+      dYellow.style.transform = 'scale(1.16)';
+      dYellow.style.boxShadow = '0 0 7px rgba(255,204,0,0.85)';
+      if (dotsPill) dotsPill.title = 'Menunggu Live...';
     }
 
     if (btn) {
-      if (autoSimEnabled) {
-        btn.textContent = 'ON';
-        btn.style.background = '#34C759';
-        btn.style.color = '#FFFFFF';
-        btn.style.borderColor = 'rgba(255, 255, 255, 0.55)';
-      } else {
-        btn.textContent = 'OFF';
-        btn.style.background = '#CBD5E1';
-        btn.style.color = '#334155';
-        btn.style.borderColor = 'rgba(255, 255, 255, 0.7)';
-      }
+      btn.textContent = autoSimEnabled ? 'ON' : 'OFF';
+      btn.style.background = autoSimEnabled ? '#34C759' : '#CBD5E1';
+      btn.style.color = autoSimEnabled ? '#FFFFFF' : '#334155';
     }
-
     positionFloatingControls();
   }
 
@@ -276,6 +183,7 @@
     lastSimPopupAt = now;
     window.showHondaSimChat(user, comment);
   }
+
   function normalizeText(str) {
     return String(str || '')
       .toLowerCase()
@@ -326,79 +234,33 @@
         return n * 1000;
       }
     }
-
     return null;
-  }
-
-  function getAvailableTenorsFromDom() {
-    var found = [];
-    var btns = document.querySelectorAll('[data-tenor], .tenor-btn, .tenor-chip, button');
-    for (var i = 0; i < btns.length; i++) {
-      var b = btns[i];
-      if (b.closest('#honda-virtual-host, #honda-ws-dots-pill, #honda-auto-sim-btn, #liveModal, .result')) continue;
-      var raw = b.getAttribute('data-tenor') || (b.textContent || '').trim();
-      var m = String(raw).match(/^(\d{1,2})\s*(?:bln|bulan)?$/i);
-      if (m) {
-        var val = parseInt(m[1], 10);
-        if (val >= 6 && val <= 60 && found.indexOf(val) === -1) {
-          found.push(val);
-        }
-      }
-    }
-    if (found.length >= 2) {
-      found.sort(function (a, b) { return a - b; });
-      return found;
-    }
-    return [11, 17, 23, 29, 35];
-  }
-
-  function snapToAvailableTenor(targetMonths) {
-    var list = getAvailableTenorsFromDom();
-    var best = list[0];
-    var minDiff = Math.abs(targetMonths - best);
-    for (var i = 1; i < list.length; i++) {
-      var diff = Math.abs(targetMonths - list[i]);
-      if (diff < minDiff) {
-        minDiff = diff;
-        best = list[i];
-      }
-    }
-    return best;
   }
 
   function parseTenorFromText(norm) {
     var mYear = norm.match(/\b(\d+(?:\.\d+)?)\s*(?:thn|tahun)\b/);
     if (mYear) {
       var yrs = parseFloat(mYear[1]);
-      if (!isNaN(yrs) && yrs > 0 && yrs <= 6) {
-        return snapToAvailableTenor(Math.round(yrs * 12));
-      }
+      if (!isNaN(yrs) && yrs > 0 && yrs <= 6) return Math.round(yrs * 12);
     }
 
     var mExplicit = norm.match(/\b(?:tenor|jangka|lama)\b[^\d]{0,8}(\d{1,2})\b/);
     if (mExplicit) {
       var tExp = parseInt(mExplicit[1], 10);
-      if (tExp > 0 && tExp <= 60) {
-        return snapToAvailableTenor(tExp <= 5 ? tExp * 12 : tExp);
-      }
+      if (tExp > 0 && tExp <= 60) return tExp <= 5 ? tExp * 12 : tExp;
     }
 
     var mUnit = norm.match(/\b(\d{1,2})\s*(?:bln|bulan|x|kali)\b/);
     if (mUnit) {
       var tUnit = parseInt(mUnit[1], 10);
-      if (tUnit >= 6 && tUnit <= 60) {
-        return snapToAvailableTenor(tUnit);
-      }
+      if (tUnit >= 6 && tUnit <= 60) return tUnit;
     }
 
     var mBare = norm.match(/\b(11|17|23|29|35|47)\b/);
-    if (mBare) {
-      return snapToAvailableTenor(parseInt(mBare[1], 10));
-    }
+    if (mBare) return parseInt(mBare[1], 10);
 
     return null;
   }
-
   function parseQueryIntent(norm) {
     var intent = {
       motorTokens: [],
@@ -408,6 +270,7 @@
       askDp: false,
       cicilan: null,
       tenor: null,
+      isCash: false,
       isFollowUpFragment: false,
       hasSimIntent: false
     };
@@ -440,6 +303,12 @@
     if (/\bfashion\b/.test(norm)) intent.variantTokens.push('fashion');
     if (/\benergetic\b/.test(norm)) intent.variantTokens.push('energetic');
     if (/\bstreet\b/.test(norm)) intent.variantTokens.push('street');
+    if (/\biss\b/.test(norm)) intent.variantTokens.push('iss');
+
+    if (/\b(cash|tunai|otr)\b/.test(norm)) {
+      intent.isCash = true;
+      intent.hasSimIntent = true;
+    }
 
     if (/\bdp\s*(minim|minimal|terendah|paling kecil|kecil|15\s*%|15\s*persen)\b/.test(norm)) {
       intent.dpMin = true;
@@ -545,378 +414,103 @@
 
     return intent;
   }
-  function readActiveOtrRupiah() {
-    var motorNameEl = document.getElementById('motorName');
-    var card = motorNameEl ? motorNameEl.closest('.vh-ios-card, .card, section, article, div') : null;
-    var scopes = [card, card ? card.parentElement : null, document.body];
 
-    for (var s = 0; s < scopes.length; s++) {
-      var sc = scopes[s];
-      if (!sc) continue;
-      var txt = String(sc.textContent || '');
-      var m = txt.match(/otr\s*(?:rp\.?\s*)?(\d{2,3}(?:[.,]\d{3}){1,2})/i);
-      if (m && m[1]) {
-        var digits = m[1].replace(/[.,]/g, '');
-        var val = parseInt(digits, 10);
-        if (!isNaN(val) && val >= 10000000 && val <= 200000000) {
-          return val;
-        }
-      }
-    }
-    return null;
+  function getDataMotorMap() {
+    if (window.DATA_MOTOR && typeof window.DATA_MOTOR === 'object') return window.DATA_MOTOR;
+    try { if (typeof DATA_MOTOR !== 'undefined' && DATA_MOTOR) return DATA_MOTOR; } catch (e) {}
+    return {};
   }
 
-  /* Hitung minimal DP 15% OTR (dibulatkan ke atas ke kelipatan 100rb -> BeAT CBS 19.675.000 = 3.000.000) */
-  function getMinDp15Rupiah() {
-    var otr = readActiveOtrRupiah();
-    if (!otr) return 0;
-    var raw15 = otr * MIN_DP_RATIO;
-    return Math.ceil(raw15 / 100000) * 100000;
-  }
+  function resolveMotorKeyFromData(motorTokens, variantTokens) {
+    var db = getDataMotorMap();
+    var keys = Object.keys(db);
+    if (!keys.length) return null;
 
-  function scaleRupiahToSlider(slider, rupiahVal) {
-    var min = parseFloat(slider.min);
-    var max = parseFloat(slider.max);
-    if (isNaN(min)) min = 0;
-    if (isNaN(max)) max = rupiahVal || 0;
-
-    if (max > 0 && max < 1000 && rupiahVal >= 100000) {
-      return rupiahVal / 1000000;
-    }
-    if (max >= 1000 && max < 100000 && rupiahVal >= 100000) {
-      return rupiahVal / 1000;
-    }
-    return rupiahVal;
-  }
-
-  function sliderValueToRupiah(slider, rawVal) {
-    var max = parseFloat(slider.max);
-    var v = parseFloat(rawVal);
-    if (isNaN(v)) return 0;
-    if (max > 0 && max < 1000) return Math.round(v * 1000000);
-    if (max >= 1000 && max < 100000) return Math.round(v * 1000);
-    return Math.round(v);
-  }
-
-  function writeNativeRange(slider, targetSliderVal) {
-    if (!slider) return;
-    var strVal = String(targetSliderVal);
-
-    var desc = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value');
-    if (desc && desc.set) {
-      desc.set.call(slider, strVal);
-    } else {
-      slider.value = strVal;
+    if (!motorTokens || !motorTokens.length) {
+      var activeEl = document.getElementById('motorName');
+      var activeName = activeEl ? activeEl.textContent.trim() : '';
+      if (activeName && db[activeName]) return activeName;
+      return keys[0];
     }
 
-    try {
-      slider.dispatchEvent(new InputEvent('input', { bubbles: true, data: strVal }));
-    } catch (e) {
-      slider.dispatchEvent(new Event('input', { bubbles: true }));
-    }
-    slider.dispatchEvent(new Event('change', { bubbles: true }));
-    slider.dispatchEvent(new Event('mouseup', { bubbles: true }));
-    slider.dispatchEvent(new Event('touchend', { bubbles: true }));
-  }
+    var baseToken = motorTokens[0];
+    var bestKey = null;
+    var bestScore = -999;
 
-  function setDpSliderSafe15(dpSlider, requestedDpRp, forceMin15) {
-    if (!dpSlider) return false;
-    var min = parseFloat(dpSlider.min);
-    var max = parseFloat(dpSlider.max);
-    var step = parseFloat(dpSlider.step) || 1;
-    if (isNaN(min)) min = 0;
-    if (isNaN(max)) max = 0;
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var kNorm = normalizeText(k);
+      if (kNorm.indexOf(baseToken) === -1) continue;
 
-    var min15Rp = getMinDp15Rupiah();
-    var floorSlider = min;
-    if (min15Rp > 0) {
-      var scaledFloor = scaleRupiahToSlider(dpSlider, min15Rp);
-      if (scaledFloor > floorSlider) {
-        floorSlider = scaledFloor;
-      }
-      if (min < floorSlider) {
-        dpSlider.min = String(floorSlider);
-        min = floorSlider;
-      }
-    }
-
-    var target = floorSlider;
-    if (!forceMin15 && requestedDpRp !== null && requestedDpRp > 0) {
-      var scaledReq = scaleRupiahToSlider(dpSlider, requestedDpRp);
-      target = scaledReq < floorSlider ? floorSlider : scaledReq;
-    }
-
-    var clamped = Math.min(Math.max(target, floorSlider), max);
-    if (step > 0) {
-      clamped = Math.round((clamped - min) / step) * step + min;
-      if (clamped < floorSlider) {
-        clamped = Math.ceil((floorSlider - min) / step) * step + min;
-      }
-      clamped = Math.min(Math.max(clamped, floorSlider), max);
-    }
-
-    writeNativeRange(dpSlider, clamped);
-    return true;
-  }
-
-  function setInstallmentSliderReverse(cicilanSlider, dpSlider, targetCicilanRp) {
-    if (!cicilanSlider || !targetCicilanRp) return false;
-    var min = parseFloat(cicilanSlider.min);
-    var max = parseFloat(cicilanSlider.max);
-    var step = parseFloat(cicilanSlider.step) || 1;
-    if (isNaN(min)) min = 0;
-    if (isNaN(max)) max = 0;
-
-    var scaled = scaleRupiahToSlider(cicilanSlider, targetCicilanRp);
-    var clamped = Math.min(Math.max(scaled, min), max);
-    if (step > 0) {
-      clamped = Math.round((clamped - min) / step) * step + min;
-      clamped = Math.min(Math.max(clamped, min), max);
-    }
-
-    writeNativeRange(cicilanSlider, clamped);
-
-    if (dpSlider) {
-      setTimeout(function () {
-        var min15Rp = getMinDp15Rupiah();
-        var currentDpRp = sliderValueToRupiah(dpSlider, dpSlider.value);
-        if (min15Rp > 0 && currentDpRp < min15Rp) {
-          setDpSliderSafe15(dpSlider, min15Rp, true);
-        }
-      }, 70);
-    }
-
-    return true;
-  }
-
-  function enforceMinDp15FloorOnCurrentUnit() {
-    if (isApplyingAutoSim) return;
-    var sliders = getRangeSliders();
-    if (!sliders.dpSlider) return;
-    var min15Rp = getMinDp15Rupiah();
-    if (!min15Rp) return;
-    var currentDpRp = sliderValueToRupiah(sliders.dpSlider, sliders.dpSlider.value);
-    if (currentDpRp < min15Rp) {
-      setDpSliderSafe15(sliders.dpSlider, min15Rp, true);
-    }
-  }
-
-  function findBestMotorOptionElement(motorTokens, variantTokens) {
-    var motorNameEl = document.getElementById('motorName');
-    var triggerCard = motorNameEl ? motorNameEl.closest('button, [role="button"], .vh-ios-card, .card, .motor-card, div') : null;
-    var candidates = document.querySelectorAll('button, [role="option"], [data-motor], [data-model], .motor-item, .unit-item, .model-item, li, div');
-    var bestEl = null;
-    var bestScore = 0;
-
-    for (var i = 0; i < candidates.length; i++) {
-      var el = candidates[i];
-      if (el === motorNameEl || el === triggerCard) continue;
-      if (motorNameEl && el.contains(motorNameEl)) continue;
-      if (el.closest('#honda-virtual-host, #honda-ws-dots-pill, #honda-auto-sim-btn, #liveModal, .result, .vh-ios-result-panel')) continue;
-
-      var txt = normalizeText(el.textContent);
-      if (!txt || txt.length > 95) continue;
-      if (txt.indexOf(motorTokens[0]) === -1) continue;
-
-      var score = 10;
+      var score = 20 - i * 0.01;
       for (var v = 0; v < variantTokens.length; v++) {
-        if (txt.indexOf(variantTokens[v]) !== -1) score += 6;
+        if (kNorm.indexOf(variantTokens[v]) !== -1) {
+          score += 12;
+        } else {
+          score -= 4;
+        }
       }
-      if (el.children.length <= 4) score += 2;
+
+      if (variantTokens.length === 0) {
+        if (/\b(deluxe|street|abs|roadsync|prestige|stylish)\b/.test(kNorm)) {
+          score -= 3;
+        }
+      }
 
       if (score > bestScore) {
         bestScore = score;
-        bestEl = el;
+        bestKey = k;
       }
     }
-    return bestEl;
+
+    return bestKey || keys[0];
   }
 
-  function waitUntilOtrStabilized(prevOtr, onReady) {
-    var attempts = 0;
-    var maxAttempts = 10;
-    function check() {
-      attempts += 1;
-      var nowOtr = readActiveOtrRupiah();
-      if ((nowOtr && nowOtr !== prevOtr) || attempts >= maxAttempts) {
-        setTimeout(onReady, 60);
-      } else {
-        setTimeout(check, 50);
-      }
+  function getActiveTenorFromDom() {
+    var activeChip = document.querySelector('#tenorChips .tenor-chip.is-active');
+    if (activeChip && activeChip.dataset.tenor) {
+      var t = parseInt(activeChip.dataset.tenor, 10);
+      if (!isNaN(t) && t > 0) return t;
     }
-    setTimeout(check, 70);
-  }
-
-  function applyMotorSelection(intent, onDone) {
-    if (!intent.motorTokens.length) {
-      onDone(false);
-      return;
-    }
-
-    var prevOtr = readActiveOtrRupiah();
-
-    var selects = document.querySelectorAll('select');
-    for (var s = 0; s < selects.length; s++) {
-      var sel = selects[s];
-      for (var o = 0; o < sel.options.length; o++) {
-        var optTxt = normalizeText(sel.options[o].textContent || sel.options[o].value);
-        if (optTxt.indexOf(intent.motorTokens[0]) !== -1) {
-          var vOk = true;
-          for (var vt = 0; vt < intent.variantTokens.length; vt++) {
-            if (optTxt.indexOf(intent.variantTokens[vt]) === -1) vOk = false;
-          }
-          if (vOk || intent.variantTokens.length === 0) {
-            sel.selectedIndex = o;
-            sel.dispatchEvent(new Event('input', { bubbles: true }));
-            sel.dispatchEvent(new Event('change', { bubbles: true }));
-            waitUntilOtrStabilized(prevOtr, function () { onDone(true); });
-            return;
-          }
-        }
-      }
-    }
-
-    var currentMotor = normalizeText((document.getElementById('motorName') && document.getElementById('motorName').textContent) || '');
-    var alreadySame = currentMotor.indexOf(intent.motorTokens[0]) !== -1;
-    if (alreadySame && intent.variantTokens.length > 0) {
-      for (var v = 0; v < intent.variantTokens.length; v++) {
-        if (currentMotor.indexOf(intent.variantTokens[v]) === -1) {
-          alreadySame = false;
-          break;
-        }
-      }
-    }
-    if (alreadySame) {
-      onDone(false);
-      return;
-    }
-
-    var directOption = findBestMotorOptionElement(intent.motorTokens, intent.variantTokens);
-    if (directOption) {
-      directOption.click();
-      waitUntilOtrStabilized(prevOtr, function () { onDone(true); });
-      return;
-    }
-
-    var motorNameEl = document.getElementById('motorName');
-    var trigger = motorNameEl ? (motorNameEl.closest('button, [role="button"], .vh-ios-card, .card, .motor-selector') || motorNameEl.parentElement) : null;
-    if (trigger && typeof trigger.click === 'function') {
-      trigger.click();
-      var modalTry = 0;
-      var tryPickModal = function () {
-        modalTry += 1;
-        var modalOption = findBestMotorOptionElement(intent.motorTokens, intent.variantTokens);
-        if (modalOption) {
-          modalOption.click();
-          waitUntilOtrStabilized(prevOtr, function () { onDone(true); });
-        } else if (modalTry < 4) {
-          setTimeout(tryPickModal, 85);
-        } else {
-          onDone(false);
-        }
-      };
-      setTimeout(tryPickModal, 110);
-      return;
-    }
-
-    onDone(false);
-  }
-
-  function clickTenorButton(tenorVal) {
-    if (tenorVal === null) return false;
-    var btns = document.querySelectorAll('[data-tenor], .tenor-btn, .tenor-chip, button');
-    for (var i = 0; i < btns.length; i++) {
-      var b = btns[i];
-      if (b.closest('#honda-virtual-host, #honda-ws-dots-pill, #honda-auto-sim-btn, #liveModal, .result, .vh-ios-result-panel')) continue;
-      var dt = b.getAttribute('data-tenor');
-      var t = (b.textContent || '').trim();
-      if ((dt && parseInt(dt, 10) === tenorVal) || t === String(tenorVal) || t === tenorVal + ' bln') {
-        b.click();
-        return true;
-      }
-    }
-    return false;
-  }
-
-  function applySlidersPass(intent, motorChanged) {
-    var sliders = getRangeSliders();
-    var dpSlider = sliders.dpSlider;
-    var cicilanSlider = sliders.cicilanSlider;
-    var changed = false;
-
-    if (intent.cicilan !== null && cicilanSlider) {
-      if (setInstallmentSliderReverse(cicilanSlider, dpSlider, intent.cicilan)) {
-        changed = true;
-      }
-    } else if (dpSlider) {
-      var forceMin = intent.dpMin || intent.askDp || (motorChanged && intent.dp === null);
-      if (intent.dp !== null || forceMin) {
-        if (setDpSliderSafe15(dpSlider, intent.dp, forceMin)) {
-          changed = true;
-        }
-      } else {
-        var min15Rp = getMinDp15Rupiah();
-        var curDpRp = sliderValueToRupiah(dpSlider, dpSlider.value);
-        if (min15Rp > 0 && curDpRp < min15Rp) {
-          if (setDpSliderSafe15(dpSlider, min15Rp, true)) {
-            changed = true;
-          }
-        }
-      }
-    }
-    return changed;
-  }
-
-  function applyTenorAndSliders(intent, motorChanged, onComplete) {
-    var tenorChanged = clickTenorButton(intent.tenor);
-
-    setTimeout(function () {
-      var p1 = applySlidersPass(intent, motorChanged);
-
-      /* Verifikasi ulang 180ms & 360ms agar tidak tertimpa reset default katalog (2,3jt) */
-      setTimeout(function () {
-        if (intent.tenor !== null) clickTenorButton(intent.tenor);
-        applySlidersPass(intent, motorChanged);
-      }, 180);
-
-      setTimeout(function () {
-        applySlidersPass(intent, motorChanged);
-        isApplyingAutoSim = false;
-        if (typeof onComplete === 'function') onComplete(tenorChanged || p1);
-      }, 360);
-    }, tenorChanged ? 80 : 25);
+    return 35;
   }
 
   function executeSimPipeline(text, user, intent) {
     if (!autoSimEnabled) return;
     lastExecAt = Date.now();
-    isApplyingAutoSim = true;
 
-    applyMotorSelection(intent, function (motorChanged) {
-      applyTenorAndSliders(intent, motorChanged, function (paramChanged) {
-        var fnNames = [
-          'handleIncomingSimChat', 'processSimulationQuery', 'parseLiveComment', 'applyLiveComment',
-          'updateSimulation', 'hitungSimulasi', 'calculateInstallment', 'recalculate'
-        ];
-        for (var i = 0; i < fnNames.length; i++) {
-          var fn = window[fnNames[i]];
-          if (typeof fn === 'function') {
-            try { fn(text, user); } catch (e) {}
-          }
+    var resolvedMotor = resolveMotorKeyFromData(intent.motorTokens, intent.variantTokens);
+    var targetTenor = intent.tenor !== null ? intent.tenor : getActiveTenorFromDom();
+    var dpTarget = intent.dp !== null ? intent.dp : null;
+    var cicilanTarget = (intent.cicilan !== null && dpTarget === null) ? intent.cicilan : null;
+    var isCashRequest = !!intent.isCash;
+
+    var applied = false;
+    if (resolvedMotor && typeof window.setLiveSimulation === 'function') {
+      try {
+        applied = !!window.setLiveSimulation(
+          resolvedMotor,
+          targetTenor,
+          dpTarget,
+          cicilanTarget,
+          isCashRequest
+        );
+      } catch (err) {
+        console.error('[tiktok-listener] Error setLiveSimulation:', err);
+      }
+    }
+
+    try {
+      window.dispatchEvent(new CustomEvent('honda:live-chat', {
+        detail: {
+          user: user || 'penonton',
+          comment: text,
+          motorName: resolvedMotor,
+          intent: intent,
+          autoApplied: applied
         }
-
-        try {
-          window.dispatchEvent(new CustomEvent('honda:live-chat', {
-            detail: {
-              user: user || 'penonton',
-              comment: text,
-              intent: intent,
-              autoApplied: motorChanged || paramChanged
-            }
-          }));
-        } catch (eEv) {}
-      });
-    });
+      }));
+    } catch (eEv) {}
   }
 
   function dispatchCommentToSim(text, user) {
@@ -998,18 +592,9 @@
     };
   }
 
-  function installMotorFloorObserver() {
-    var motorNameEl = document.getElementById('motorName');
-    if (!motorNameEl || typeof MutationObserver === 'undefined') return;
-    var obs = new MutationObserver(function () {
-      setTimeout(enforceMinDp15FloorOnCurrentUnit, 140);
-    });
-    obs.observe(motorNameEl, { childList: true, characterData: true, subtree: true });
-  }
-
   window.setHondaAutoSim = setAutoSimEnabled;
   window.testHondaSimChat = function (sampleText, sampleUser) {
-    dispatchCommentToSim(sampleText || 'beat cbs dp 10jt', sampleUser || 'tester');
+    dispatchCommentToSim(sampleText || 'beat deluxe dp 3jt tenor 35', sampleUser || 'tester');
   };
 
   window.addEventListener('resize', positionFloatingControls);
@@ -1017,20 +602,12 @@
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
       renderStatusBar();
-      installMotorFloorObserver();
-      setTimeout(function () {
-        positionFloatingControls();
-        enforceMinDp15FloorOnCurrentUnit();
-      }, 350);
+      setTimeout(positionFloatingControls, 300);
       connectWS();
     });
   } else {
     renderStatusBar();
-    installMotorFloorObserver();
-    setTimeout(function () {
-      positionFloatingControls();
-      enforceMinDp15FloorOnCurrentUnit();
-    }, 350);
+    setTimeout(positionFloatingControls, 300);
     connectWS();
   }
 })();
