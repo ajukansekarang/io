@@ -1,5 +1,5 @@
 /* =========================================================
-   tiktok-listener.js (1/2) — Safe Portrait Layout & Adaptive Controls
+   tiktok-listener.js (1/4) — Setup & Portrait DOM Organizer
    ========================================================= */
 (function () {
   'use strict';
@@ -33,64 +33,173 @@
     updatedAt: 0
   };
 
+  function isLandscapeCompact() {
+    return window.innerWidth > window.innerHeight && window.innerHeight <= 600;
+  }
+
+  function organizePortraitDOM() {
+    var stack = document.querySelector('.main .stack');
+    var picker = document.getElementById('openPicker');
+    var resultCard = document.getElementById('resultCard');
+    var dpSlider = document.getElementById('dpSlider');
+    var cicilanSlider = document.getElementById('cicilanSlider');
+    var tenorChips = document.getElementById('tenorChips');
+
+    if (!stack || !picker || !resultCard) return;
+
+    var dpCard = dpSlider ? dpSlider.closest('.card') : null;
+    var cicilanCard = cicilanSlider ? cicilanSlider.closest('.card') : null;
+    var tenorCard = tenorChips ? tenorChips.closest('.card') : null;
+
+    if (dpCard) dpCard.classList.add('h-dp-card');
+    if (cicilanCard) cicilanCard.classList.add('h-cicilan-card');
+    if (tenorCard) tenorCard.classList.add('h-tenor-card');
+
+    var actionRow = document.getElementById('honda-portrait-action-dock');
+    if (!actionRow && resultCard) {
+      var btns = resultCard.querySelectorAll('button');
+      for (var i = 0; i < btns.length; i++) {
+        var t = (btns[i].textContent || '').toLowerCase();
+        if (t.indexOf('rincian') !== -1 || t.indexOf('suara') !== -1 || t.indexOf('promo') !== -1) {
+          var parentRow = btns[i].parentElement;
+          if (parentRow && parentRow !== resultCard) {
+            parentRow.id = 'honda-portrait-action-dock';
+            actionRow = parentRow;
+            break;
+          }
+        }
+      }
+    }
+
+    if (!isLandscapeCompact()) {
+      if (picker.parentNode === stack) stack.appendChild(picker);
+      if (resultCard.parentNode === stack) stack.appendChild(resultCard);
+      if (actionRow) stack.appendChild(actionRow);
+      if (dpCard && dpCard.parentNode === stack) stack.appendChild(dpCard);
+      if (cicilanCard && cicilanCard.parentNode === stack) stack.appendChild(cicilanCard);
+      if (tenorCard && tenorCard.parentNode === stack) stack.appendChild(tenorCard);
+    } else {
+      if (actionRow && actionRow.parentNode !== resultCard) {
+        resultCard.appendChild(actionRow);
+      }
+      if (picker.parentNode === stack) stack.appendChild(picker);
+      if (dpCard && dpCard.parentNode === stack) stack.appendChild(dpCard);
+      if (cicilanCard && cicilanCard.parentNode === stack) stack.appendChild(cicilanCard);
+      if (tenorCard && tenorCard.parentNode === stack) stack.appendChild(tenorCard);
+      if (resultCard.parentNode === stack) stack.appendChild(resultCard);
+    }
+  }
+  /* =========================================================
+     tiktok-listener.js (2/4) — Compact Fit-to-Screen Portrait CSS
+     ========================================================= */
+
   function injectPortraitSafeLayoutStyles() {
     if (document.getElementById('honda-portrait-safe-layout')) return;
     var style = document.createElement('style');
     style.id = 'honda-portrait-safe-layout';
     style.textContent = [
+      '.theme-toggle {',
+      '  border-radius: 12px !important;',
+      '  background: rgba(120, 120, 128, 0.14) !important;',
+      '  border: 1px solid rgba(120, 120, 128, 0.22) !important;',
+      '  backdrop-filter: blur(14px) !important;',
+      '  -webkit-backdrop-filter: blur(14px) !important;',
+      '  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;',
+      '}',
       '@media (orientation: portrait), (min-height: 601px) {',
+      '  html, body {',
+      '    height: 100dvh !important;',
+      '    max-height: 100dvh !important;',
+      '    overflow: hidden !important;',
+      '    padding-bottom: 0 !important;',
+      '  }',
+      '  .header {',
+      '    padding: calc(8px + env(safe-area-inset-top)) 14px 8px !important;',
+      '    min-height: 48px !important;',
+      '  }',
+      '  .brand-logo { width: 30px !important; height: 30px !important; border-radius: 9px !important; font-size: 14px !important; }',
+      '  .brand-text strong { font-size: 13.5px !important; }',
+      '  .brand-text span { font-size: 10px !important; margin-top: 0 !important; }',
+      '  .theme-toggle {',
+      '    position: fixed !important; top: 11px !important; right: 96px !important;',
+      '    width: 32px !important; height: 32px !important; border-radius: 10px !important;',
+      '    z-index: 2147483639 !important;',
+      '  }',
+      '  .theme-toggle svg { width: 16px !important; height: 16px !important; }',
       '  .main {',
-      '    padding: 14px 16px !important;',
+      '    max-width: 100% !important;',
+      '    height: calc(100dvh - 48px - env(safe-area-inset-top)) !important;',
+      '    padding: 8px 12px calc(10px + env(safe-area-inset-bottom)) !important;',
+      '    display: flex !important; flex-direction: column !important;',
       '  }',
       '  .stack {',
-      '    display: flex !important;',
-      '    flex-direction: column !important;',
-      '    gap: 12px !important;',
+      '    flex: 1 !important; height: 100% !important;',
+      '    display: grid !important; grid-template-columns: 1fr 1fr !important;',
+      '    grid-template-rows: auto 1fr auto auto auto !important;',
+      '    gap: 8px !important; align-content: stretch !important;',
       '  }',
-      '  #openPicker {',
-      '    order: 1 !important;',
-      '    position: relative !important;',
-      '    padding-bottom: 34px !important;',
-      '  }',
+      '  #openPicker { grid-column: 1 / -1 !important; grid-row: 1 !important; padding: 9px 12px 28px !important; border-radius: 15px !important; gap: 10px !important; }',
+      '  .picker-emoji { width: 38px !important; height: 38px !important; border-radius: 11px !important; font-size: 19px !important; }',
+      '  .picker-label { font-size: 9px !important; margin-bottom: 1px !important; }',
+      '  .picker-name { font-size: 14px !important; }',
+      '  .picker-price { font-size: 11px !important; margin-top: 1px !important; }',
+      '  .picker-arrow { width: 24px !important; height: 24px !important; }',
       '  #resultCard {',
-      '    order: 2 !important;',
-      '    padding: 20px 18px !important;',
+      '    grid-column: 1 / -1 !important; grid-row: 2 !important; padding: 12px 14px !important; border-radius: 18px !important;',
+      '    display: flex !important; flex-direction: column !important; justify-content: space-between !important; min-height: 0 !important;',
       '  }',
-      '  .stack > .card:nth-of-type(1) {',
-      '    order: 3 !important;',
+      '  .result-label { font-size: 9.5px !important; margin-bottom: 2px !important; }',
+      '  .result-value { font-size: clamp(26px, 7.5vw, 34px) !important; line-height: 1.05 !important; }',
+      '  .result-value small { font-size: 13px !important; }',
+      '  .result-meta { margin-top: 6px !important; padding-top: 6px !important; font-size: 11px !important; }',
+      '  .result-meta strong { font-size: 12px !important; }',
+      '  .result-meta span { font-size: 9px !important; }',
+      '  #honda-portrait-action-dock {',
+      '    grid-column: 1 / -1 !important; grid-row: 3 !important; display: flex !important;',
+      '    align-items: center !important; gap: 7px !important; width: 100% !important; margin: 0 !important;',
       '  }',
-      '  .stack > .card:nth-of-type(2) {',
-      '    order: 4 !important;',
+      '  #honda-portrait-action-dock button {',
+      '    flex: 1 !important; height: 36px !important; padding: 0 10px !important; border-radius: 12px !important;',
+      '    background: var(--surface) !important; color: var(--text) !important; border: 1px solid var(--border-strong) !important;',
+      '    box-shadow: var(--shadow-sm) !important; font-size: 12px !important; font-weight: 700 !important;',
+      '    display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 5px !important;',
       '  }',
-      '  .stack > .card:nth-of-type(3) {',
-      '    order: 5 !important;',
-      '  }',
-      '  .disclaimer {',
-      '    order: 6 !important;',
-      '  }',
+      '  .h-dp-card { grid-column: 1 !important; grid-row: 4 !important; padding: 9px 11px !important; border-radius: 14px !important; }',
+      '  .h-cicilan-card { grid-column: 2 !important; grid-row: 4 !important; padding: 9px 11px !important; border-radius: 14px !important; }',
+      '  .h-dp-card .card-head, .h-cicilan-card .card-head { flex-direction: column !important; align-items: flex-start !important; gap: 1px !important; margin-bottom: 4px !important; }',
+      '  .h-dp-card .card-label, .h-cicilan-card .card-label { font-size: 9px !important; }',
+      '  .h-dp-card .card-sub, .h-cicilan-card .card-sub { display: none !important; }',
+      '  .h-dp-card .card-value, .h-cicilan-card .card-value { font-size: 14px !important; text-align: left !important; }',
+      '  .h-dp-card .slider, .h-cicilan-card .slider { margin: 4px 0 !important; height: 5px !important; }',
+      '  .h-dp-card .slider::-webkit-slider-runnable-track, .h-cicilan-card .slider::-webkit-slider-runnable-track { height: 5px !important; }',
+      '  .h-dp-card .slider::-webkit-slider-thumb, .h-cicilan-card .slider::-webkit-slider-thumb { width: 18px !important; height: 18px !important; margin-top: -6.5px !important; }',
+      '  .h-dp-card .range-labels, .h-cicilan-card .range-labels { font-size: 9px !important; margin-top: 2px !important; }',
+      '  .h-tenor-card { grid-column: 1 / -1 !important; grid-row: 5 !important; padding: 8px 10px !important; border-radius: 14px !important; }',
+      '  .h-tenor-card .tenor-title { display: none !important; }',
+      '  .h-tenor-card .tenor-chips { display: flex !important; gap: 5px !important; }',
+      '  .h-tenor-card .tenor-chip { flex: 1 !important; padding: 6px 2px !important; border-radius: 10px !important; font-size: 12px !important; }',
+      '  .h-tenor-card .tenor-chip span { font-size: 8px !important; }',
+      '  .disclaimer, #ctaBar { display: none !important; }',
+      '}',
+      '@media (orientation: landscape) and (max-height: 600px) {',
+      '  #ctaBar { display: none !important; }',
       '}'
     ].join('\n');
     document.head.appendChild(style);
   }
+  /* =========================================================
+     tiktok-listener.js (3/4) — Floating Controls & Text Normalizer
+     ========================================================= */
 
-  function clearSimGuard() {
-    activeSimGuard = null;
-  }
+  function clearSimGuard() { activeSimGuard = null; }
 
   function installSetLiveSimulationGuard() {
-    if (guardInstalled) return;
-    if (typeof window.setLiveSimulation !== 'function') return;
-
+    if (guardInstalled || typeof window.setLiveSimulation !== 'function') return;
     var origSetLiveSim = window.setLiveSimulation;
     window.setLiveSimulation = function (motorName, tenorBulan, dpTarget, cicilanTarget, isCashRequest) {
       var now = Date.now();
       if (activeSimGuard && now <= activeSimGuard.expiresAt) {
-        if (
-          dpTarget == null &&
-          cicilanTarget == null &&
-          !isCashRequest &&
-          (!motorName || motorName === activeSimGuard.motorName)
-        ) {
+        if (dpTarget == null && cicilanTarget == null && !isCashRequest && (!motorName || motorName === activeSimGuard.motorName)) {
           motorName = activeSimGuard.motorName;
           tenorBulan = activeSimGuard.tenorBulan;
           dpTarget = activeSimGuard.dpTarget;
@@ -115,9 +224,7 @@
 
   function emitAutoSimState() {
     try {
-      window.dispatchEvent(new CustomEvent('honda:auto-sim-toggle', {
-        detail: { enabled: autoSimEnabled }
-      }));
+      window.dispatchEvent(new CustomEvent('honda:auto-sim-toggle', { detail: { enabled: autoSimEnabled } }));
     } catch (e) {}
   }
 
@@ -131,11 +238,9 @@
     emitAutoSimState();
   }
 
-  function isLandscapeCompact() {
-    return window.innerWidth > window.innerHeight && window.innerHeight <= 600;
-  }
-
   function positionFloatingControls() {
+    organizePortraitDOM();
+
     var dotsPill = document.getElementById('honda-ws-dots-pill');
     var simBtn = document.getElementById('honda-auto-sim-btn');
     var pickerCard = document.getElementById('openPicker');
@@ -143,40 +248,29 @@
     var leftCard = cicilanSlider ? cicilanSlider.closest('.card') : null;
     var rightPanel = document.getElementById('resultCard');
 
-    /* --- MODE PORTRAIT: Indikator Live & Tombol ON/OFF menempel di Tipe Motor --- */
     if (!isLandscapeCompact() && pickerCard) {
       var pRect = pickerCard.getBoundingClientRect();
       if (pRect.width > 60 && pRect.height > 20) {
-        var topPos = Math.round(pRect.bottom - 26);
-        var isVisibleInView = pRect.bottom > 24 && pRect.top < window.innerHeight;
-
+        var topPos = Math.round(pRect.bottom - 22);
         if (dotsPill) {
           dotsPill.style.position = 'fixed';
           dotsPill.style.top = topPos + 'px';
           dotsPill.style.bottom = 'auto';
-          dotsPill.style.left = Math.max(12, Math.round(pRect.left + 14)) + 'px';
+          dotsPill.style.left = Math.max(12, Math.round(pRect.left + 12)) + 'px';
           dotsPill.style.right = 'auto';
-          dotsPill.style.opacity = isVisibleInView ? '1' : '0';
-          dotsPill.style.pointerEvents = isVisibleInView ? 'auto' : 'none';
         }
-
         if (simBtn) {
           simBtn.style.position = 'fixed';
           simBtn.style.top = (topPos - 1) + 'px';
           simBtn.style.bottom = 'auto';
-          simBtn.style.right = Math.max(12, Math.round(window.innerWidth - pRect.right + 14)) + 'px';
+          simBtn.style.right = Math.max(12, Math.round(window.innerWidth - pRect.right + 12)) + 'px';
           simBtn.style.left = 'auto';
-          simBtn.style.opacity = isVisibleInView ? '1' : '0';
-          simBtn.style.pointerEvents = isVisibleInView ? 'auto' : 'none';
         }
         return;
       }
     }
 
-    /* --- MODE LANDSCAPE: Tetap aman seperti semula --- */
     if (dotsPill) {
-      dotsPill.style.opacity = '1';
-      dotsPill.style.pointerEvents = 'auto';
       dotsPill.style.top = 'auto';
       dotsPill.style.right = 'auto';
       if (leftCard) {
@@ -192,17 +286,13 @@
     }
 
     if (simBtn) {
-      simBtn.style.opacity = '1';
-      simBtn.style.pointerEvents = 'auto';
       simBtn.style.top = 'auto';
       simBtn.style.left = 'auto';
       if (rightPanel) {
         var rRect = rightPanel.getBoundingClientRect();
         if (rRect.width > 60 && rRect.height > 60) {
-          var rightInset = Math.max(24, Math.round(window.innerWidth - rRect.right + 20));
-          var bottomInset = Math.max(14, Math.round(window.innerHeight - rRect.bottom + 11));
-          simBtn.style.right = rightInset + 'px';
-          simBtn.style.bottom = bottomInset + 'px';
+          simBtn.style.right = Math.max(24, Math.round(window.innerWidth - rRect.right + 20)) + 'px';
+          simBtn.style.bottom = Math.max(14, Math.round(window.innerHeight - rRect.bottom + 11)) + 'px';
         }
       } else {
         simBtn.style.right = '32px';
@@ -216,19 +306,12 @@
     if (!dotsPill) {
       dotsPill = document.createElement('div');
       dotsPill.id = 'honda-ws-dots-pill';
-      dotsPill.style.cssText = [
-        'position:fixed;bottom:16px;left:28px;z-index:9997;',
-        'display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:999px;',
-        'background:rgba(241,245,249,0.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);',
-        'border:1px solid #CBD5E1;box-shadow:0 2px 8px rgba(15,23,42,0.08);pointer-events:auto;',
-        'transition:opacity 0.18s ease;'
-      ].join('');
-
+      dotsPill.style.cssText = 'position:fixed;bottom:16px;left:28px;z-index:9997;display:inline-flex;align-items:center;gap:5px;padding:3px 7px;border-radius:999px;background:rgba(241,245,249,0.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid #CBD5E1;box-shadow:0 2px 6px rgba(15,23,42,0.08);pointer-events:auto;';
       ['red:#FF3B30', 'yellow:#FFCC00', 'green:#34C759'].forEach(function (item) {
         var parts = item.split(':');
         var dot = document.createElement('span');
         dot.id = 'honda-dot-' + parts[0];
-        dot.style.cssText = 'width:7.5px;height:7.5px;border-radius:50%;background:' + parts[1] + ';transition:all 0.22s ease;';
+        dot.style.cssText = 'width:7px;height:7px;border-radius:50%;background:' + parts[1] + ';transition:all 0.22s ease;';
         dotsPill.appendChild(dot);
       });
       document.body.appendChild(dotsPill);
@@ -239,12 +322,7 @@
       toggleBtn = document.createElement('button');
       toggleBtn.type = 'button';
       toggleBtn.id = 'honda-auto-sim-btn';
-      toggleBtn.style.cssText = [
-        'position:fixed;bottom:18px;right:32px;z-index:9997;min-width:44px;padding:3px 10px;',
-        'border-radius:999px;font-size:10px;font-weight:800;letter-spacing:0.4px;cursor:pointer;',
-        'border:1px solid rgba(255,255,255,0.45);box-shadow:0 2px 8px rgba(15,23,42,0.14);',
-        'transition:transform 0.15s ease,background 0.2s ease,color 0.2s ease,opacity 0.18s ease;'
-      ].join('');
+      toggleBtn.style.cssText = 'position:fixed;bottom:18px;right:32px;z-index:9997;min-width:40px;padding:2px 9px;border-radius:999px;font-size:9.5px;font-weight:800;letter-spacing:0.4px;cursor:pointer;border:1px solid rgba(255,255,255,0.45);box-shadow:0 2px 6px rgba(15,23,42,0.14);transition:transform 0.15s ease,background 0.2s ease,color 0.2s ease;';
       toggleBtn.addEventListener('click', function (e) {
         e.preventDefault();
         e.stopPropagation();
@@ -252,7 +330,6 @@
       });
       document.body.appendChild(toggleBtn);
     }
-
     positionFloatingControls();
   }
 
@@ -273,19 +350,13 @@
     });
 
     if (!wsReady && dRed) {
-      dRed.style.opacity = '1';
-      dRed.style.transform = 'scale(1.16)';
-      dRed.style.boxShadow = '0 0 7px rgba(255,59,48,0.75)';
+      dRed.style.opacity = '1'; dRed.style.transform = 'scale(1.16)'; dRed.style.boxShadow = '0 0 7px rgba(255,59,48,0.75)';
       if (dotsPill) dotsPill.title = 'WS Off';
     } else if (isLiveConnected && dGreen) {
-      dGreen.style.opacity = '1';
-      dGreen.style.transform = 'scale(1.16)';
-      dGreen.style.boxShadow = '0 0 7px rgba(52,199,89,0.75)';
+      dGreen.style.opacity = '1'; dGreen.style.transform = 'scale(1.16)'; dGreen.style.boxShadow = '0 0 7px rgba(52,199,89,0.75)';
       if (dotsPill) dotsPill.title = 'Live Aktif';
     } else if (dYellow) {
-      dYellow.style.opacity = '1';
-      dYellow.style.transform = 'scale(1.16)';
-      dYellow.style.boxShadow = '0 0 7px rgba(255,204,0,0.85)';
+      dYellow.style.opacity = '1'; dYellow.style.transform = 'scale(1.16)'; dYellow.style.boxShadow = '0 0 7px rgba(255,204,0,0.85)';
       if (dotsPill) dotsPill.title = 'Menunggu Live...';
     }
 
@@ -309,45 +380,22 @@
 
   function normalizeText(str) {
     var s = String(str || '').toLowerCase();
-
-    s = s.replace(/(\d),(\d)/g, '$1.$2');
-    s = s.replace(/[^a-z0-9.\s%]/g, ' ');
-
+    s = s.replace(/(\d),(\d)/g, '$1.$2').replace(/[^a-z0-9.\s%]/g, ' ');
     s = s
-      .replace(/adeve|adp/g, 'adv')
-      .replace(/staylo|stilo|stailo/g, 'stylo')
-      .replace(/pisex|picek/g, 'pcx')
-      .replace(/fario/g, 'vario')
-      .replace(/skupi|skopi|scupi/g, 'scoopy')
-      .replace(/jenio|geniyo/g, 'genio')
-      .replace(/biat/g, 'beat')
-      .replace(/delux\b|dlx/g, 'deluxe')
-      .replace(/prestis/g, 'prestige')
-      .replace(/stailis/g, 'stylish')
-      .replace(/roadsing/g, 'roadsync')
-      .replace(/angsrn|angs\b/g, 'angsuran')
-      .replace(/ccl\b/g, 'cicil')
-      .replace(/tnr\b/g, 'tenor')
-      .replace(/sbrh|sabaraha/g, 'berapa')
-      .replace(/stgh/g, 'setengah');
+      .replace(/adeve|adp/g, 'adv').replace(/staylo|stilo|stailo/g, 'stylo')
+      .replace(/pisex|picek/g, 'pcx').replace(/fario/g, 'vario')
+      .replace(/skupi|skopi|scupi/g, 'scoopy').replace(/jenio|geniyo/g, 'genio')
+      .replace(/biat/g, 'beat').replace(/delux\b|dlx/g, 'deluxe')
+      .replace(/prestis/g, 'prestige').replace(/stailis/g, 'stylish')
+      .replace(/roadsing/g, 'roadsync').replace(/angsrn|angs\b/g, 'angsuran')
+      .replace(/ccl\b/g, 'cicil').replace(/tnr\b/g, 'tenor')
+      .replace(/sbrh|sabaraha/g, 'berapa').replace(/stgh/g, 'setengah');
 
-    s = s.replace(
-      /(beat|vario|scoopy|genio|stylo|pcx|adv|cbr|crf|sonic|supra|revo|forza|verza|deluxe|street|prestige|stylish|fashion|energetic|roadsync|cbs|abs|iss|uangmuka|cicilan|cicil|nyicil|angsuran|perbulan|sebulan|budget|tenor|jangka|minimal|minim|terendah|berapa|cash|tunai|otr|juta|ribu|tahun|bulan|persen)/g,
-      ' $1 '
-    );
-
+    s = s.replace(/(beat|vario|scoopy|genio|stylo|pcx|adv|cbr|crf|sonic|supra|revo|forza|verza|deluxe|street|prestige|stylish|fashion|energetic|roadsync|cbs|abs|iss|uangmuka|cicilan|cicil|nyicil|angsuran|perbulan|sebulan|budget|tenor|jangka|minimal|minim|terendah|berapa|cash|tunai|otr|juta|ribu|tahun|bulan|persen)/g, ' $1 ');
+    s = s.replace(/(^|[^a-z])dp/g, '$1 dp ').replace(/dp(\d|min|brp|berapa|nya|awal|kecil|ringan|besar)/g, 'dp $1');
+    s = s.replace(/([a-z])(\d)/g, '$1 $2').replace(/(\d)([a-z])/g, '$1 $2');
     s = s
-      .replace(/(^|[^a-z])dp/g, '$1 dp ')
-      .replace(/dp(\d|min|brp|berapa|nya|awal|kecil|ringan|besar)/g, 'dp $1');
-
-    s = s
-      .replace(/([a-z])(\d)/g, '$1 $2')
-      .replace(/(\d)([a-z])/g, '$1 $2');
-
-    s = s
-      .replace(/(\d+)\s*(?:jt|juta)\s*(\d{3})\b/g, function (_, j, r) {
-        return (parseInt(j, 10) + parseInt(r, 10) / 1000) + ' jt';
-      })
+      .replace(/(\d+)\s*(?:jt|juta)\s*(\d{3})\b/g, function (_, j, r) { return (parseInt(j, 10) + parseInt(r, 10) / 1000) + ' jt'; })
       .replace(/(\d+)\s*(jt|juta)\s*setengah\b/g, '$1.5 $2')
       .replace(/(\d+)\s*(thn|tahun)\s*setengah\b/g, '$1.5 tahun')
       .replace(/\b(setahun|sataun)\s+setengah\b/g, '1.5 tahun')
@@ -356,51 +404,39 @@
       .replace(/\btiga\s+setengah\s+(?:thn|tahun)\b/g, '3.5 tahun')
       .replace(/\bsetahun\b|\bsataun\b/g, '1 tahun')
       .replace(/\bsetengah\s+(?:thn|tahun)\b/g, '0.5 tahun')
-      .replace(/\bsatu\b|\bsiji\b|\bhiji\b/g, '1')
-      .replace(/\bdua\b/g, '2')
-      .replace(/\btiga\b|\btilu\b/g, '3')
-      .replace(/\bempat\b|\bopat\b/g, '4')
-      .replace(/\blima\b/g, '5')
-      .replace(/\benam\b|\bgenep\b/g, '6')
-      .replace(/\s+/g, ' ')
-      .trim();
-
+      .replace(/\bsatu\b|\bsiji\b|\bhiji\b/g, '1').replace(/\bdua\b/g, '2')
+      .replace(/\btiga\b|\btilu\b/g, '3').replace(/\bempat\b|\bopat\b/g, '4')
+      .replace(/\blima\b/g, '5').replace(/\benam\b|\bgenep\b/g, '6')
+      .replace(/\s+/g, ' ').trim();
     return s;
   }
   /* =========================================================
-     tiktok-listener.js (2/2) — Parser, Context & Scroll Sync
+     tiktok-listener.js (4/4) — Query Parser, WS & Boot
      ========================================================= */
 
   function parseMoneyAmount(segment, allowBareDecimalDp) {
     if (!segment) return null;
-
     var mJt = segment.match(/(\d+(?:\.\d+)?)\s*(jt|juta)\b/);
     if (mJt) {
       var vJt = parseFloat(mJt[1]);
       if (!isNaN(vJt) && vJt > 0) return Math.round(vJt * 1000000);
     }
-
     var mRb = segment.match(/(\d+(?:\.\d+)?)\s*(rb|ribu|k)\b/);
     if (mRb) {
       var vRb = parseFloat(mRb[1]);
       if (!isNaN(vRb) && vRb > 0) return Math.round(vRb * 1000);
     }
-
     var mRaw = segment.match(/rp?\s*(\d[\d.]{4,})\b/);
     if (mRaw) {
       var vRaw = parseInt(mRaw[1].replace(/\./g, ''), 10);
       if (!isNaN(vRaw) && vRaw > 0) return vRaw;
     }
-
     var mPlain = segment.match(/\b(\d{3,4})\b/);
     if (mPlain) {
       var n = parseInt(mPlain[1], 10);
       var reserved = [11, 12, 17, 18, 23, 24, 29, 35, 36, 47, 48, 110, 125, 150, 160, 250];
-      if (reserved.indexOf(n) === -1 && n >= 300 && n <= 4500) {
-        return n * 1000;
-      }
+      if (reserved.indexOf(n) === -1 && n >= 300 && n <= 4500) return n * 1000;
     }
-
     if (allowBareDecimalDp) {
       var mDec = segment.match(/\b(\d{1,2}\.\d)\b/);
       if (mDec) {
@@ -408,7 +444,6 @@
         if (!isNaN(f) && f >= 1.5 && f <= 25) return Math.round(f * 1000000);
       }
     }
-
     return null;
   }
 
@@ -418,54 +453,36 @@
       var yrs = parseFloat(mYear[1]);
       if (!isNaN(yrs) && yrs > 0 && yrs <= 6) return Math.round(yrs * 12);
     }
-
     var mExplicit = norm.match(/\b(?:tenor|jangka|lama)\b[^\d]{0,8}(\d{1,2})\b/);
     if (mExplicit) {
       var tExp = parseInt(mExplicit[1], 10);
       if (tExp > 0 && tExp <= 60) return tExp <= 5 ? tExp * 12 : tExp;
     }
-
     var mUnit = norm.match(/\b(\d{1,2})\s*(?:bln|bulan|x|kali)\b/);
     if (mUnit) {
       var tUnit = parseInt(mUnit[1], 10);
       if (tUnit >= 6 && tUnit <= 60) return tUnit;
     }
-
     var mBare = norm.match(/\b(11|17|23|29|35|47)\b/);
     if (mBare) return parseInt(mBare[1], 10);
-
     return null;
   }
 
   function parseQueryIntent(norm, hasActiveContext) {
     var intent = {
-      motorTokens: [],
-      variantTokens: [],
-      dp: null,
-      dpMin: false,
-      askDp: false,
-      cicilan: null,
-      tenor: null,
-      isCash: false,
-      isFollowUpFragment: false,
-      hasSimIntent: false
+      motorTokens: [], variantTokens: [], dp: null, dpMin: false,
+      askDp: false, cicilan: null, tenor: null, isCash: false,
+      isFollowUpFragment: false, hasSimIntent: false
     };
 
     var motorMap = [
-      { re: /\badv\b/, key: 'adv' },
-      { re: /\bstylo\b/, key: 'stylo' },
-      { re: /\bpcx\b/, key: 'pcx' },
-      { re: /\bvario\b/, key: 'vario' },
-      { re: /\bscoopy\b/, key: 'scoopy' },
-      { re: /\bgenio\b/, key: 'genio' },
-      { re: /\bbeat\b|\bbit\b|\bbet\b/, key: 'beat' },
-      { re: /\bcbr\b/, key: 'cbr' },
-      { re: /\bcrf\b/, key: 'crf' },
-      { re: /\bcb\s*150\b|\bverza\b/, key: 'cb' },
-      { re: /\bsonic\b/, key: 'sonic' },
-      { re: /\bsupra\b|\bgtr\b/, key: 'supra' },
-      { re: /\brevo\b/, key: 'revo' },
-      { re: /\bforza\b/, key: 'forza' },
+      { re: /\badv\b/, key: 'adv' }, { re: /\bstylo\b/, key: 'stylo' },
+      { re: /\bpcx\b/, key: 'pcx' }, { re: /\bvario\b/, key: 'vario' },
+      { re: /\bscoopy\b/, key: 'scoopy' }, { re: /\bgenio\b/, key: 'genio' },
+      { re: /\bbeat\b|\bbit\b|\bbet\b/, key: 'beat' }, { re: /\bcbr\b/, key: 'cbr' },
+      { re: /\bcrf\b/, key: 'crf' }, { re: /\bcb\s*150\b|\bverza\b/, key: 'cb' },
+      { re: /\bsonic\b/, key: 'sonic' }, { re: /\bsupra\b|\bgtr\b/, key: 'supra' },
+      { re: /\brevo\b/, key: 'revo' }, { re: /\bforza\b/, key: 'forza' },
       { re: /\bem\s*1\b|\bicon\b|\bcuv\b/, key: 'em1' }
     ];
 
@@ -476,47 +493,21 @@
       }
     }
 
-    if (/\b160\b/.test(norm)) intent.variantTokens.push('160');
-    if (/\b150\b/.test(norm)) intent.variantTokens.push('150');
-    if (/\b125\b/.test(norm)) intent.variantTokens.push('125');
-    if (/\b250\b/.test(norm)) intent.variantTokens.push('250');
-    if (/\babs\b/.test(norm)) intent.variantTokens.push('abs');
-    if (/\bcbs\b/.test(norm)) intent.variantTokens.push('cbs');
-    if (/\broadsync\b/.test(norm)) intent.variantTokens.push('roadsync');
-    if (/\bdeluxe\b/.test(norm)) intent.variantTokens.push('deluxe');
-    if (/\bprestige\b/.test(norm)) intent.variantTokens.push('prestige');
-    if (/\bstylish\b/.test(norm)) intent.variantTokens.push('stylish');
-    if (/\bfashion\b/.test(norm)) intent.variantTokens.push('fashion');
-    if (/\benergetic\b/.test(norm)) intent.variantTokens.push('energetic');
-    if (/\bstreet\b/.test(norm)) intent.variantTokens.push('street');
-    if (/\biss\b/.test(norm)) intent.variantTokens.push('iss');
+    ['160', '150', '125', '250', 'abs', 'cbs', 'roadsync', 'deluxe', 'prestige', 'stylish', 'fashion', 'energetic', 'street', 'iss'].forEach(function (vt) {
+      if (new RegExp('\\b' + vt + '\\b').test(norm)) {
+        intent.variantTokens.push(vt);
+        intent.hasSimIntent = true;
+      }
+    });
 
-    if (intent.variantTokens.length > 0) {
-      intent.hasSimIntent = true;
-    }
-
-    if (/\b(cash|tunai|otr)\b/.test(norm)) {
-      intent.isCash = true;
-      intent.hasSimIntent = true;
-    }
-
-    if (/\bdp\s*(minim|minimal|terendah|paling kecil|kecil|ringan|15\s*%|15\s*persen)\b/.test(norm)) {
-      intent.dpMin = true;
-      intent.hasSimIntent = true;
-    }
-
-    if (/\bdp\s*(berapa|brp|nya berapa)?\b/.test(norm) || /\b(berapa|brp)\s*dp\b/.test(norm) || /\buang muka\s*(berapa|brp)\b/.test(norm)) {
-      intent.askDp = true;
-      intent.hasSimIntent = true;
-    }
+    if (/\b(cash|tunai|otr)\b/.test(norm)) { intent.isCash = true; intent.hasSimIntent = true; }
+    if (/\bdp\s*(minim|minimal|terendah|paling kecil|kecil|ringan|15\s*%|15\s*persen)\b/.test(norm)) { intent.dpMin = true; intent.hasSimIntent = true; }
+    if (/\bdp\s*(berapa|brp|nya berapa)?\b/.test(norm) || /\b(berapa|brp)\s*dp\b/.test(norm) || /\buang muka\s*(berapa|brp)\b/.test(norm)) { intent.askDp = true; intent.hasSimIntent = true; }
 
     var mCicil = norm.match(/\b(?:cicilan|cicil|nyicil|angsuran|perbulan|per bulan|sebulan|budget)\b[^\d]{0,10}(\d+(?:\.\d+)?\s*(?:jt|juta|rb|ribu|k)?|[\d.]{5,})/);
     if (mCicil) {
       var cVal = parseMoneyAmount(mCicil[1], false);
-      if (cVal && cVal >= 250000) {
-        intent.cicilan = cVal;
-        intent.hasSimIntent = true;
-      }
+      if (cVal && cVal >= 250000) { intent.cicilan = cVal; intent.hasSimIntent = true; }
     } else if (/\b(?:cicilan|angsuran|perbulan|per bulan)\s*(?:berapa|brp)?\b/.test(norm)) {
       intent.hasSimIntent = true;
     }
@@ -524,32 +515,19 @@
     var mDp = norm.match(/\b(?:dp|uang muka)\b[^\d]{0,10}(\d+(?:\.\d+)?\s*(?:jt|juta|rb|ribu|k)?|[\d.]{5,})/);
     if (mDp) {
       var dVal = parseMoneyAmount(mDp[1], true);
-      if (dVal && dVal >= 100000) {
-        intent.dp = dVal;
-        intent.hasSimIntent = true;
-      }
+      if (dVal && dVal >= 100000) { intent.dp = dVal; intent.hasSimIntent = true; }
     } else if (!intent.cicilan) {
       var anyMoney = parseMoneyAmount(norm, hasActiveContext);
       if (anyMoney && anyMoney >= 300000) {
-        if (anyMoney < 1450000 && !/\bdp\b/.test(norm)) {
-          intent.cicilan = anyMoney;
-        } else {
-          intent.dp = anyMoney;
-        }
+        if (anyMoney < 1450000 && !/\bdp\b/.test(norm)) intent.cicilan = anyMoney;
+        else intent.dp = anyMoney;
         intent.hasSimIntent = true;
       }
     }
 
     var parsedTenor = parseTenorFromText(norm);
-    if (parsedTenor !== null) {
-      intent.tenor = parsedTenor;
-      intent.hasSimIntent = true;
-    }
-
-    if (intent.hasSimIntent && intent.motorTokens.length === 0) {
-      intent.isFollowUpFragment = true;
-    }
-
+    if (parsedTenor !== null) { intent.tenor = parsedTenor; intent.hasSimIntent = true; }
+    if (intent.hasSimIntent && intent.motorTokens.length === 0) intent.isFollowUpFragment = true;
     return intent;
   }
 
@@ -571,12 +549,8 @@
 
     if (intent.motorTokens.length > 0) {
       var snapMotor = {
-        motorTokens: intent.motorTokens.slice(),
-        variantTokens: intent.variantTokens.slice(),
-        tenor: intent.tenor,
-        dp: intent.dp,
-        cicilan: intent.cicilan,
-        updatedAt: now
+        motorTokens: intent.motorTokens.slice(), variantTokens: intent.variantTokens.slice(),
+        tenor: intent.tenor, dp: intent.dp, cicilan: intent.cicilan, updatedAt: now
       };
       userContextMap[uKey] = snapMotor;
       globalContext = Object.assign({}, snapMotor);
@@ -584,62 +558,37 @@
     }
 
     if (intent.isFollowUpFragment) {
-      var sourceCtx = (hasFreshUserCtx && uCtx.motorTokens.length > 0)
-        ? uCtx
-        : ((hasFreshGlobalCtx && globalContext.motorTokens.length > 0) ? globalContext : null);
-
+      var sourceCtx = (hasFreshUserCtx && uCtx.motorTokens.length > 0) ? uCtx : ((hasFreshGlobalCtx && globalContext.motorTokens.length > 0) ? globalContext : null);
       if (sourceCtx) {
         intent.motorTokens = sourceCtx.motorTokens.slice();
-
         if (intent.variantTokens.length === 0 && sourceCtx.variantTokens.length > 0) {
           intent.variantTokens = sourceCtx.variantTokens.slice();
         } else if (intent.variantTokens.length > 0 && sourceCtx.variantTokens.length > 0) {
           for (var i = 0; i < sourceCtx.variantTokens.length; i++) {
-            var vt = sourceCtx.variantTokens[i];
-            if (intent.variantTokens.indexOf(vt) === -1) {
-              intent.variantTokens.push(vt);
-            }
+            if (intent.variantTokens.indexOf(sourceCtx.variantTokens[i]) === -1) intent.variantTokens.push(sourceCtx.variantTokens[i]);
           }
         }
-
-        if (intent.tenor === null && sourceCtx.tenor !== null) {
-          intent.tenor = sourceCtx.tenor;
-        }
-
+        if (intent.tenor === null && sourceCtx.tenor !== null) intent.tenor = sourceCtx.tenor;
         if (intent.dp === null && intent.cicilan === null && !intent.dpMin && !intent.askDp) {
           if (sourceCtx.dp !== null) intent.dp = sourceCtx.dp;
           else if (sourceCtx.cicilan !== null) intent.cicilan = sourceCtx.cicilan;
         }
-
         var updatedSnap = {
-          motorTokens: intent.motorTokens.slice(),
-          variantTokens: intent.variantTokens.slice(),
-          tenor: intent.tenor,
-          dp: intent.dpMin ? null : intent.dp,
-          cicilan: intent.dpMin ? null : intent.cicilan,
-          updatedAt: now
+          motorTokens: intent.motorTokens.slice(), variantTokens: intent.variantTokens.slice(),
+          tenor: intent.tenor, dp: intent.dpMin ? null : intent.dp, cicilan: intent.dpMin ? null : intent.cicilan, updatedAt: now
         };
         userContextMap[uKey] = updatedSnap;
         globalContext = Object.assign({}, updatedSnap);
       }
     }
 
-    if ((intent.askDp || intent.dpMin) && intent.dp === null && intent.cicilan === null) {
-      intent.dpMin = true;
-    }
-
+    if ((intent.askDp || intent.dpMin) && intent.dp === null && intent.cicilan === null) intent.dpMin = true;
     return intent;
   }
 
   function getAllMotorKeys() {
-    if (window.DATA_MOTOR && typeof window.DATA_MOTOR === 'object') {
-      return Object.keys(window.DATA_MOTOR);
-    }
-    try {
-      if (typeof DATA_MOTOR !== 'undefined' && DATA_MOTOR) {
-        return Object.keys(DATA_MOTOR);
-      }
-    } catch (e) {}
+    if (window.DATA_MOTOR && typeof window.DATA_MOTOR === 'object') return Object.keys(window.DATA_MOTOR);
+    try { if (typeof DATA_MOTOR !== 'undefined' && DATA_MOTOR) return Object.keys(DATA_MOTOR); } catch (e) {}
     return [];
   }
 
@@ -647,11 +596,7 @@
     var keys = getAllMotorKeys();
     var activeEl = document.getElementById('motorName');
     var activeName = activeEl ? activeEl.textContent.trim() : '';
-
-    if (!motorTokens || !motorTokens.length) {
-      if (activeName && keys.indexOf(activeName) !== -1) return activeName;
-      return keys[0] || activeName || null;
-    }
+    if (!motorTokens || !motorTokens.length) return (activeName && keys.indexOf(activeName) !== -1) ? activeName : (keys[0] || activeName || null);
 
     var baseToken = motorTokens[0];
     var bestKey = null;
@@ -661,28 +606,13 @@
       var k = keys[i];
       var kNorm = normalizeText(k);
       if (kNorm.indexOf(baseToken) === -1) continue;
-
       var score = 20 - i * 0.01;
       for (var v = 0; v < variantTokens.length; v++) {
-        if (kNorm.indexOf(variantTokens[v]) !== -1) {
-          score += 14;
-        } else {
-          score -= 5;
-        }
+        score += (kNorm.indexOf(variantTokens[v]) !== -1) ? 14 : -5;
       }
-
-      if (variantTokens.length === 0) {
-        if (/\b(deluxe|street|abs|roadsync|prestige|stylish)\b/.test(kNorm)) {
-          score -= 3;
-        }
-      }
-
-      if (score > bestScore) {
-        bestScore = score;
-        bestKey = k;
-      }
+      if (variantTokens.length === 0 && /\b(deluxe|street|abs|roadsync|prestige|stylish)\b/.test(kNorm)) score -= 3;
+      if (score > bestScore) { bestScore = score; bestKey = k; }
     }
-
     return bestKey || activeName || keys[0] || null;
   }
 
@@ -708,46 +638,25 @@
 
     if (resolvedMotor) {
       activeSimGuard = {
-        motorName: resolvedMotor,
-        tenorBulan: targetTenor,
-        dpTarget: dpTarget,
-        cicilanTarget: cicilanTarget,
-        isCashRequest: isCashRequest,
-        expiresAt: Date.now() + GUARD_TTL_MS
+        motorName: resolvedMotor, tenorBulan: targetTenor, dpTarget: dpTarget,
+        cicilanTarget: cicilanTarget, isCashRequest: isCashRequest, expiresAt: Date.now() + GUARD_TTL_MS
       };
     }
 
     var applied = false;
     if (resolvedMotor && typeof window.setLiveSimulation === 'function') {
-      try {
-        applied = !!window.setLiveSimulation(
-          resolvedMotor,
-          targetTenor,
-          dpTarget,
-          cicilanTarget,
-          isCashRequest
-        );
-      } catch (err) {
-        console.error('[tiktok-listener] Error setLiveSimulation:', err);
-      }
+      try { applied = !!window.setLiveSimulation(resolvedMotor, targetTenor, dpTarget, cicilanTarget, isCashRequest); } catch (err) {}
     }
 
     try {
       window.dispatchEvent(new CustomEvent('honda:live-chat', {
-        detail: {
-          user: user || 'penonton',
-          comment: text,
-          motorName: resolvedMotor,
-          intent: intent,
-          autoApplied: applied
-        }
+        detail: { user: user || 'penonton', comment: text, motorName: resolvedMotor, intent: intent, autoApplied: applied }
       }));
     } catch (eEv) {}
   }
 
   function dispatchCommentToSim(text, user) {
     if (!autoSimEnabled) return;
-
     var hasCtx = hasAnyFreshContext(user);
     var norm = normalizeText(text);
     var parsed = parseQueryIntent(norm, hasCtx);
@@ -756,41 +665,30 @@
 
     var now = Date.now();
     var elapsed = now - lastExecAt;
-
     if (elapsed >= EXEC_COOLDOWN_MS) {
       clearTimeout(queuedDispatchTimer);
       executeSimPipeline(text, user, intent);
     } else {
       clearTimeout(queuedDispatchTimer);
-      queuedDispatchTimer = setTimeout(function () {
-        executeSimPipeline(text, user, intent);
-      }, EXEC_COOLDOWN_MS - elapsed);
+      queuedDispatchTimer = setTimeout(function () { executeSimPipeline(text, user, intent); }, EXEC_COOLDOWN_MS - elapsed);
     }
   }
 
   function handleServerMessage(raw) {
     var msg = null;
-    try {
-      msg = typeof raw === 'string' ? JSON.parse(raw) : raw;
-    } catch (e) {
-      return;
-    }
+    try { msg = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) { return; }
     if (!msg || typeof msg !== 'object') return;
 
     if (msg.type === 'live_event' && typeof window.showHondaLiveEvent === 'function') {
       window.showHondaLiveEvent(msg);
-      try {
-        window.dispatchEvent(new CustomEvent('honda:live-event', { detail: msg }));
-      } catch (e) {}
+      try { window.dispatchEvent(new CustomEvent('honda:live-event', { detail: msg })); } catch (e) {}
       return;
     }
-
     if (msg.type === 'status') {
       isLiveConnected = !!msg.tiktokConnected;
       renderStatusBar();
       return;
     }
-
     if (msg.type === 'chat' && msg.comment) {
       var cleanComment = String(msg.comment).trim();
       if (!cleanComment) return;
@@ -807,22 +705,11 @@
   function connectWS() {
     clearTimeout(reconnectTimer);
     renderStatusBar();
-
-    try {
-      ws = new WebSocket(WS_URL);
-    } catch (e) {
-      scheduleReconnect();
-      return;
-    }
-
+    try { ws = new WebSocket(WS_URL); } catch (e) { scheduleReconnect(); return; }
     ws.onopen = function () { renderStatusBar(); };
     ws.onmessage = function (event) { handleServerMessage(event.data); };
     ws.onerror = function () { renderStatusBar(); };
-    ws.onclose = function () {
-      isLiveConnected = false;
-      renderStatusBar();
-      scheduleReconnect();
-    };
+    ws.onclose = function () { isLiveConnected = false; renderStatusBar(); scheduleReconnect(); };
   }
 
   window.setHondaAutoSim = setAutoSimEnabled;
@@ -831,21 +718,24 @@
   };
 
   window.addEventListener('resize', positionFloatingControls);
-  window.addEventListener('scroll', positionFloatingControls, { passive: true });
 
   function boot() {
     injectPortraitSafeLayoutStyles();
+    organizePortraitDOM();
     installSetLiveSimulationGuard();
     bindManualInteractionRelease();
     renderStatusBar();
-    setTimeout(positionFloatingControls, 300);
+    setTimeout(positionFloatingControls, 250);
+    setTimeout(positionFloatingControls, 800);
     connectWS();
   }
 
   injectPortraitSafeLayoutStyles();
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else {
-    boot();
-  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+
+  window.addEventListener('load', function () {
+    positionFloatingControls();
+    setTimeout(positionFloatingControls, 400);
+  });
 })();
