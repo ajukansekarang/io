@@ -1,5 +1,5 @@
 /* =========================================================
-   tiktok-listener.js — Bright iOS 3-Dot & ON/OFF Pill (1/3)
+   tiktok-listener.js — 15% OTR Floor & Anti-Reset Sim (1/3)
    ========================================================= */
 (function () {
   'use strict';
@@ -8,7 +8,7 @@
   var RECONNECT_MS = 4000;
   var SIM_POPUP_DEDUP_MS = 2000;
   var CONTEXT_TTL_MS = 30000;
-  var EXEC_COOLDOWN_MS = 1200;
+  var EXEC_COOLDOWN_MS = 900;
   var AUTO_SIM_KEY = 'honda_live_auto_sim_enabled';
   var MIN_DP_RATIO = 0.15;
 
@@ -20,6 +20,7 @@
   var lastSimPopupAt = 0;
   var lastExecAt = 0;
   var queuedDispatchTimer = null;
+  var isApplyingAutoSim = false;
 
   var userContextMap = {};
   var globalContext = {
@@ -56,9 +57,32 @@
     emitAutoSimState();
   }
 
+  function getRangeSliders() {
+    var all = document.querySelectorAll('input[type="range"]');
+    var dpSlider = null;
+    var cicilanSlider = null;
+
+    for (var i = 0; i < all.length; i++) {
+      var s = all[i];
+      if (s.closest('#honda-virtual-host, #liveModal')) continue;
+      var box = s.closest('.vh-ios-card, .card, section, article, div');
+      var labelTxt = box ? String(box.textContent || '').toLowerCase() : '';
+      if (!dpSlider && (labelTxt.indexOf('uang muka') !== -1 || /\bdp\b/.test(labelTxt))) {
+        dpSlider = s;
+      } else if (!cicilanSlider && (labelTxt.indexOf('cicilan') !== -1 || labelTxt.indexOf('angsuran') !== -1)) {
+        cicilanSlider = s;
+      }
+    }
+
+    if (!dpSlider && all.length > 0) dpSlider = all[0];
+    if (!cicilanSlider && all.length > 1) cicilanSlider = all[1];
+
+    return { dpSlider: dpSlider, cicilanSlider: cicilanSlider };
+  }
+
   function findLeftCicilanSliderCard() {
-    var ranges = document.querySelectorAll('input[type="range"]');
-    var targetRange = ranges.length > 1 ? ranges[1] : (ranges[0] || null);
+    var sliders = getRangeSliders();
+    var targetRange = sliders.cicilanSlider || sliders.dpSlider;
     if (!targetRange) return null;
     return targetRange.closest('.vh-ios-card, .card, section, article, div');
   }
@@ -523,7 +547,7 @@
   }
   function readActiveOtrRupiah() {
     var motorNameEl = document.getElementById('motorName');
-    var card = motorNameEl ? motorNameEl.closest('.card, section, article, div') : null;
+    var card = motorNameEl ? motorNameEl.closest('.vh-ios-card, .card, section, article, div') : null;
     var scopes = [card, card ? card.parentElement : null, document.body];
 
     for (var s = 0; s < scopes.length; s++) {
@@ -542,10 +566,12 @@
     return null;
   }
 
+  /* Hitung minimal DP 15% OTR (dibulatkan ke atas ke kelipatan 100rb -> BeAT CBS 19.675.000 = 3.000.000) */
   function getMinDp15Rupiah() {
     var otr = readActiveOtrRupiah();
     if (!otr) return 0;
-    return Math.round(otr * MIN_DP_RATIO);
+    var raw15 = otr * MIN_DP_RATIO;
+    return Math.ceil(raw15 / 100000) * 100000;
   }
 
   function scaleRupiahToSlider(slider, rupiahVal) {
@@ -573,14 +599,24 @@
   }
 
   function writeNativeRange(slider, targetSliderVal) {
+    if (!slider) return;
+    var strVal = String(targetSliderVal);
+
     var desc = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value');
     if (desc && desc.set) {
-      desc.set.call(slider, String(targetSliderVal));
+      desc.set.call(slider, strVal);
     } else {
-      slider.value = String(targetSliderVal);
+      slider.value = strVal;
     }
-    slider.dispatchEvent(new Event('input', { bubbles: true }));
+
+    try {
+      slider.dispatchEvent(new InputEvent('input', { bubbles: true, data: strVal }));
+    } catch (e) {
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+    }
     slider.dispatchEvent(new Event('change', { bubbles: true }));
+    slider.dispatchEvent(new Event('mouseup', { bubbles: true }));
+    slider.dispatchEvent(new Event('touchend', { bubbles: true }));
   }
 
   function setDpSliderSafe15(dpSlider, requestedDpRp, forceMin15) {
@@ -595,7 +631,13 @@
     var floorSlider = min;
     if (min15Rp > 0) {
       var scaledFloor = scaleRupiahToSlider(dpSlider, min15Rp);
-      if (scaledFloor > floorSlider) floorSlider = scaledFloor;
+      if (scaledFloor > floorSlider) {
+        floorSlider = scaledFloor;
+      }
+      if (min < floorSlider) {
+        dpSlider.min = String(floorSlider);
+        min = floorSlider;
+      }
     }
 
     var target = floorSlider;
@@ -641,15 +683,27 @@
         if (min15Rp > 0 && currentDpRp < min15Rp) {
           setDpSliderSafe15(dpSlider, min15Rp, true);
         }
-      }, 65);
+      }, 70);
     }
 
     return true;
   }
 
+  function enforceMinDp15FloorOnCurrentUnit() {
+    if (isApplyingAutoSim) return;
+    var sliders = getRangeSliders();
+    if (!sliders.dpSlider) return;
+    var min15Rp = getMinDp15Rupiah();
+    if (!min15Rp) return;
+    var currentDpRp = sliderValueToRupiah(sliders.dpSlider, sliders.dpSlider.value);
+    if (currentDpRp < min15Rp) {
+      setDpSliderSafe15(sliders.dpSlider, min15Rp, true);
+    }
+  }
+
   function findBestMotorOptionElement(motorTokens, variantTokens) {
     var motorNameEl = document.getElementById('motorName');
-    var triggerCard = motorNameEl ? motorNameEl.closest('button, [role="button"], .card, .motor-card, div') : null;
+    var triggerCard = motorNameEl ? motorNameEl.closest('button, [role="button"], .vh-ios-card, .card, .motor-card, div') : null;
     var candidates = document.querySelectorAll('button, [role="option"], [data-motor], [data-model], .motor-item, .unit-item, .model-item, li, div');
     var bestEl = null;
     var bestScore = 0;
@@ -658,7 +712,7 @@
       var el = candidates[i];
       if (el === motorNameEl || el === triggerCard) continue;
       if (motorNameEl && el.contains(motorNameEl)) continue;
-      if (el.closest('#honda-virtual-host, #honda-ws-dots-pill, #honda-auto-sim-btn, #liveModal, .result')) continue;
+      if (el.closest('#honda-virtual-host, #honda-ws-dots-pill, #honda-auto-sim-btn, #liveModal, .result, .vh-ios-result-panel')) continue;
 
       var txt = normalizeText(el.textContent);
       if (!txt || txt.length > 95) continue;
@@ -678,11 +732,28 @@
     return bestEl;
   }
 
+  function waitUntilOtrStabilized(prevOtr, onReady) {
+    var attempts = 0;
+    var maxAttempts = 10;
+    function check() {
+      attempts += 1;
+      var nowOtr = readActiveOtrRupiah();
+      if ((nowOtr && nowOtr !== prevOtr) || attempts >= maxAttempts) {
+        setTimeout(onReady, 60);
+      } else {
+        setTimeout(check, 50);
+      }
+    }
+    setTimeout(check, 70);
+  }
+
   function applyMotorSelection(intent, onDone) {
     if (!intent.motorTokens.length) {
       onDone(false);
       return;
     }
+
+    var prevOtr = readActiveOtrRupiah();
 
     var selects = document.querySelectorAll('select');
     for (var s = 0; s < selects.length; s++) {
@@ -698,7 +769,7 @@
             sel.selectedIndex = o;
             sel.dispatchEvent(new Event('input', { bubbles: true }));
             sel.dispatchEvent(new Event('change', { bubbles: true }));
-            setTimeout(function () { onDone(true); }, 110);
+            waitUntilOtrStabilized(prevOtr, function () { onDone(true); });
             return;
           }
         }
@@ -723,70 +794,103 @@
     var directOption = findBestMotorOptionElement(intent.motorTokens, intent.variantTokens);
     if (directOption) {
       directOption.click();
-      setTimeout(function () { onDone(true); }, 110);
+      waitUntilOtrStabilized(prevOtr, function () { onDone(true); });
       return;
     }
 
     var motorNameEl = document.getElementById('motorName');
-    var trigger = motorNameEl ? (motorNameEl.closest('button, [role="button"], .card, .motor-selector') || motorNameEl.parentElement) : null;
+    var trigger = motorNameEl ? (motorNameEl.closest('button, [role="button"], .vh-ios-card, .card, .motor-selector') || motorNameEl.parentElement) : null;
     if (trigger && typeof trigger.click === 'function') {
       trigger.click();
-      setTimeout(function () {
+      var modalTry = 0;
+      var tryPickModal = function () {
+        modalTry += 1;
         var modalOption = findBestMotorOptionElement(intent.motorTokens, intent.variantTokens);
         if (modalOption) {
           modalOption.click();
-          setTimeout(function () { onDone(true); }, 110);
+          waitUntilOtrStabilized(prevOtr, function () { onDone(true); });
+        } else if (modalTry < 4) {
+          setTimeout(tryPickModal, 85);
         } else {
           onDone(false);
         }
-      }, 110);
+      };
+      setTimeout(tryPickModal, 110);
       return;
     }
 
     onDone(false);
   }
 
-  function applyTenorAndSliders(intent, motorChanged, onComplete) {
-    var changed = false;
-
-    if (intent.tenor !== null) {
-      var btns = document.querySelectorAll('[data-tenor], .tenor-btn, .tenor-chip, button');
-      for (var i = 0; i < btns.length; i++) {
-        var b = btns[i];
-        if (b.closest('#honda-virtual-host, #honda-ws-dots-pill, #honda-auto-sim-btn, #liveModal, .result')) continue;
-        var dt = b.getAttribute('data-tenor');
-        var t = (b.textContent || '').trim();
-        if ((dt && parseInt(dt, 10) === intent.tenor) || t === String(intent.tenor) || t === intent.tenor + ' bln') {
-          b.click();
-          changed = true;
-          break;
-        }
+  function clickTenorButton(tenorVal) {
+    if (tenorVal === null) return false;
+    var btns = document.querySelectorAll('[data-tenor], .tenor-btn, .tenor-chip, button');
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      if (b.closest('#honda-virtual-host, #honda-ws-dots-pill, #honda-auto-sim-btn, #liveModal, .result, .vh-ios-result-panel')) continue;
+      var dt = b.getAttribute('data-tenor');
+      var t = (b.textContent || '').trim();
+      if ((dt && parseInt(dt, 10) === tenorVal) || t === String(tenorVal) || t === tenorVal + ' bln') {
+        b.click();
+        return true;
       }
     }
+    return false;
+  }
 
-    setTimeout(function () {
-      var ranges = document.querySelectorAll('input[type="range"]');
-      var dpSlider = ranges.length > 0 ? ranges[0] : null;
-      var cicilanSlider = ranges.length > 1 ? ranges[1] : null;
+  function applySlidersPass(intent, motorChanged) {
+    var sliders = getRangeSliders();
+    var dpSlider = sliders.dpSlider;
+    var cicilanSlider = sliders.cicilanSlider;
+    var changed = false;
 
-      if (intent.cicilan !== null && cicilanSlider) {
-        if (setInstallmentSliderReverse(cicilanSlider, dpSlider, intent.cicilan)) {
-          changed = true;
-        }
-      } else if (dpSlider && (intent.dp !== null || intent.dpMin || intent.askDp || motorChanged)) {
-        var forceMin = intent.dpMin || intent.askDp || (motorChanged && intent.dp === null);
+    if (intent.cicilan !== null && cicilanSlider) {
+      if (setInstallmentSliderReverse(cicilanSlider, dpSlider, intent.cicilan)) {
+        changed = true;
+      }
+    } else if (dpSlider) {
+      var forceMin = intent.dpMin || intent.askDp || (motorChanged && intent.dp === null);
+      if (intent.dp !== null || forceMin) {
         if (setDpSliderSafe15(dpSlider, intent.dp, forceMin)) {
           changed = true;
         }
+      } else {
+        var min15Rp = getMinDp15Rupiah();
+        var curDpRp = sliderValueToRupiah(dpSlider, dpSlider.value);
+        if (min15Rp > 0 && curDpRp < min15Rp) {
+          if (setDpSliderSafe15(dpSlider, min15Rp, true)) {
+            changed = true;
+          }
+        }
       }
+    }
+    return changed;
+  }
 
-      if (typeof onComplete === 'function') onComplete(changed);
-    }, intent.tenor !== null ? 70 : 15);
+  function applyTenorAndSliders(intent, motorChanged, onComplete) {
+    var tenorChanged = clickTenorButton(intent.tenor);
+
+    setTimeout(function () {
+      var p1 = applySlidersPass(intent, motorChanged);
+
+      /* Verifikasi ulang 180ms & 360ms agar tidak tertimpa reset default katalog (2,3jt) */
+      setTimeout(function () {
+        if (intent.tenor !== null) clickTenorButton(intent.tenor);
+        applySlidersPass(intent, motorChanged);
+      }, 180);
+
+      setTimeout(function () {
+        applySlidersPass(intent, motorChanged);
+        isApplyingAutoSim = false;
+        if (typeof onComplete === 'function') onComplete(tenorChanged || p1);
+      }, 360);
+    }, tenorChanged ? 80 : 25);
   }
 
   function executeSimPipeline(text, user, intent) {
     if (!autoSimEnabled) return;
     lastExecAt = Date.now();
+    isApplyingAutoSim = true;
 
     applyMotorSelection(intent, function (motorChanged) {
       applyTenorAndSliders(intent, motorChanged, function (paramChanged) {
@@ -894,9 +998,18 @@
     };
   }
 
+  function installMotorFloorObserver() {
+    var motorNameEl = document.getElementById('motorName');
+    if (!motorNameEl || typeof MutationObserver === 'undefined') return;
+    var obs = new MutationObserver(function () {
+      setTimeout(enforceMinDp15FloorOnCurrentUnit, 140);
+    });
+    obs.observe(motorNameEl, { childList: true, characterData: true, subtree: true });
+  }
+
   window.setHondaAutoSim = setAutoSimEnabled;
   window.testHondaSimChat = function (sampleText, sampleUser) {
-    dispatchCommentToSim(sampleText || 'beat dp berapa', sampleUser || 'tester');
+    dispatchCommentToSim(sampleText || 'beat cbs dp 10jt', sampleUser || 'tester');
   };
 
   window.addEventListener('resize', positionFloatingControls);
@@ -904,12 +1017,20 @@
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', function () {
       renderStatusBar();
-      setTimeout(positionFloatingControls, 350);
+      installMotorFloorObserver();
+      setTimeout(function () {
+        positionFloatingControls();
+        enforceMinDp15FloorOnCurrentUnit();
+      }, 350);
       connectWS();
     });
   } else {
     renderStatusBar();
-    setTimeout(positionFloatingControls, 350);
+    installMotorFloorObserver();
+    setTimeout(function () {
+      positionFloatingControls();
+      enforceMinDp15FloorOnCurrentUnit();
+    }, 350);
     connectWS();
   }
 })();
