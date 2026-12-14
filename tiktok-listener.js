@@ -1,5 +1,5 @@
 /* =========================================================
-   tiktok-listener.js — 15% Min Floor Guard & Smart Parser
+   tiktok-listener.js (1/2) — 15% Min Floor Guard & Smart Parser
    ========================================================= */
 (function () {
   'use strict';
@@ -20,7 +20,6 @@
   var lastExecAt = 0;
   var queuedDispatchTimer = null;
 
-  // Penjaga agar modul lain tidak menimpa DP/Cicilan kembali ke 15% saat auto-chat berjalan
   var activeSimGuard = null;
   var guardInstalled = false;
 
@@ -46,7 +45,6 @@
     window.setLiveSimulation = function (motorName, tenorBulan, dpTarget, cicilanTarget, isCashRequest) {
       var now = Date.now();
       if (activeSimGuard && now <= activeSimGuard.expiresAt) {
-        // Jika skrip lain memanggil ulang setLiveSimulation tanpa membawa DP/cicilan, pertahankan parameter dari chat
         if (
           dpTarget == null &&
           cicilanTarget == null &&
@@ -615,7 +613,6 @@
 
     var resolvedMotor = resolveMotorKeyFromData(intent.motorTokens, intent.variantTokens);
     var targetTenor = intent.tenor !== null ? intent.tenor : getActiveTenorFromDom();
-    // Jika dpTarget < 15% OTR atau null, setLiveSimulation di index.html otomatis menahan di minimal 15% OTR
     var dpTarget = intent.dp !== null ? intent.dp : null;
     var cicilanTarget = (intent.cicilan !== null && dpTarget === null) ? intent.cicilan : null;
     var isCashRequest = !!intent.isCash;
