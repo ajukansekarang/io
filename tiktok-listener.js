@@ -1,5 +1,5 @@
 /* =========================================================
-   tiktok-listener.js (1/2) — 15% Min Floor Guard & Smart Parser
+   tiktok-listener.js (1/2) — Safe Portrait Layout & Adaptive Controls
    ========================================================= */
 (function () {
   'use strict';
@@ -32,6 +32,46 @@
     cicilan: null,
     updatedAt: 0
   };
+
+  function injectPortraitSafeLayoutStyles() {
+    if (document.getElementById('honda-portrait-safe-layout')) return;
+    var style = document.createElement('style');
+    style.id = 'honda-portrait-safe-layout';
+    style.textContent = [
+      '@media (orientation: portrait), (min-height: 601px) {',
+      '  .main {',
+      '    padding: 14px 16px !important;',
+      '  }',
+      '  .stack {',
+      '    display: flex !important;',
+      '    flex-direction: column !important;',
+      '    gap: 12px !important;',
+      '  }',
+      '  #openPicker {',
+      '    order: 1 !important;',
+      '    position: relative !important;',
+      '    padding-bottom: 34px !important;',
+      '  }',
+      '  #resultCard {',
+      '    order: 2 !important;',
+      '    padding: 20px 18px !important;',
+      '  }',
+      '  .stack > .card:nth-of-type(1) {',
+      '    order: 3 !important;',
+      '  }',
+      '  .stack > .card:nth-of-type(2) {',
+      '    order: 4 !important;',
+      '  }',
+      '  .stack > .card:nth-of-type(3) {',
+      '    order: 5 !important;',
+      '  }',
+      '  .disclaimer {',
+      '    order: 6 !important;',
+      '  }',
+      '}'
+    ].join('\n');
+    document.head.appendChild(style);
+  }
 
   function clearSimGuard() {
     activeSimGuard = null;
@@ -91,14 +131,54 @@
     emitAutoSimState();
   }
 
+  function isLandscapeCompact() {
+    return window.innerWidth > window.innerHeight && window.innerHeight <= 600;
+  }
+
   function positionFloatingControls() {
     var dotsPill = document.getElementById('honda-ws-dots-pill');
     var simBtn = document.getElementById('honda-auto-sim-btn');
+    var pickerCard = document.getElementById('openPicker');
     var cicilanSlider = document.getElementById('cicilanSlider');
     var leftCard = cicilanSlider ? cicilanSlider.closest('.card') : null;
     var rightPanel = document.getElementById('resultCard');
 
+    /* --- MODE PORTRAIT: Indikator Live & Tombol ON/OFF menempel di Tipe Motor --- */
+    if (!isLandscapeCompact() && pickerCard) {
+      var pRect = pickerCard.getBoundingClientRect();
+      if (pRect.width > 60 && pRect.height > 20) {
+        var topPos = Math.round(pRect.bottom - 26);
+        var isVisibleInView = pRect.bottom > 24 && pRect.top < window.innerHeight;
+
+        if (dotsPill) {
+          dotsPill.style.position = 'fixed';
+          dotsPill.style.top = topPos + 'px';
+          dotsPill.style.bottom = 'auto';
+          dotsPill.style.left = Math.max(12, Math.round(pRect.left + 14)) + 'px';
+          dotsPill.style.right = 'auto';
+          dotsPill.style.opacity = isVisibleInView ? '1' : '0';
+          dotsPill.style.pointerEvents = isVisibleInView ? 'auto' : 'none';
+        }
+
+        if (simBtn) {
+          simBtn.style.position = 'fixed';
+          simBtn.style.top = (topPos - 1) + 'px';
+          simBtn.style.bottom = 'auto';
+          simBtn.style.right = Math.max(12, Math.round(window.innerWidth - pRect.right + 14)) + 'px';
+          simBtn.style.left = 'auto';
+          simBtn.style.opacity = isVisibleInView ? '1' : '0';
+          simBtn.style.pointerEvents = isVisibleInView ? 'auto' : 'none';
+        }
+        return;
+      }
+    }
+
+    /* --- MODE LANDSCAPE: Tetap aman seperti semula --- */
     if (dotsPill) {
+      dotsPill.style.opacity = '1';
+      dotsPill.style.pointerEvents = 'auto';
+      dotsPill.style.top = 'auto';
+      dotsPill.style.right = 'auto';
       if (leftCard) {
         var lRect = leftCard.getBoundingClientRect();
         if (lRect.width > 40 && lRect.height > 20) {
@@ -112,6 +192,10 @@
     }
 
     if (simBtn) {
+      simBtn.style.opacity = '1';
+      simBtn.style.pointerEvents = 'auto';
+      simBtn.style.top = 'auto';
+      simBtn.style.left = 'auto';
       if (rightPanel) {
         var rRect = rightPanel.getBoundingClientRect();
         if (rRect.width > 60 && rRect.height > 60) {
@@ -134,16 +218,17 @@
       dotsPill.id = 'honda-ws-dots-pill';
       dotsPill.style.cssText = [
         'position:fixed;bottom:16px;left:28px;z-index:9997;',
-        'display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;',
+        'display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:999px;',
         'background:rgba(241,245,249,0.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);',
-        'border:1px solid #CBD5E1;box-shadow:0 2px 8px rgba(15,23,42,0.08);pointer-events:auto;'
+        'border:1px solid #CBD5E1;box-shadow:0 2px 8px rgba(15,23,42,0.08);pointer-events:auto;',
+        'transition:opacity 0.18s ease;'
       ].join('');
 
       ['red:#FF3B30', 'yellow:#FFCC00', 'green:#34C759'].forEach(function (item) {
         var parts = item.split(':');
         var dot = document.createElement('span');
         dot.id = 'honda-dot-' + parts[0];
-        dot.style.cssText = 'width:8.5px;height:8.5px;border-radius:50%;background:' + parts[1] + ';transition:all 0.22s ease;';
+        dot.style.cssText = 'width:7.5px;height:7.5px;border-radius:50%;background:' + parts[1] + ';transition:all 0.22s ease;';
         dotsPill.appendChild(dot);
       });
       document.body.appendChild(dotsPill);
@@ -155,10 +240,10 @@
       toggleBtn.type = 'button';
       toggleBtn.id = 'honda-auto-sim-btn';
       toggleBtn.style.cssText = [
-        'position:fixed;bottom:18px;right:32px;z-index:9997;min-width:48px;padding:4px 12px;',
-        'border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:0.4px;cursor:pointer;',
-        'border:1px solid rgba(255,255,255,0.45);box-shadow:0 3px 10px rgba(90,0,10,0.2);',
-        'transition:transform 0.15s ease,background 0.2s ease,color 0.2s ease;'
+        'position:fixed;bottom:18px;right:32px;z-index:9997;min-width:44px;padding:3px 10px;',
+        'border-radius:999px;font-size:10px;font-weight:800;letter-spacing:0.4px;cursor:pointer;',
+        'border:1px solid rgba(255,255,255,0.45);box-shadow:0 2px 8px rgba(15,23,42,0.14);',
+        'transition:transform 0.15s ease,background 0.2s ease,color 0.2s ease,opacity 0.18s ease;'
       ].join('');
       toggleBtn.addEventListener('click', function (e) {
         e.preventDefault();
@@ -282,6 +367,10 @@
 
     return s;
   }
+  /* =========================================================
+     tiktok-listener.js (2/2) — Parser, Context & Scroll Sync
+     ========================================================= */
+
   function parseMoneyAmount(segment, allowBareDecimalDp) {
     if (!segment) return null;
 
@@ -742,8 +831,10 @@
   };
 
   window.addEventListener('resize', positionFloatingControls);
+  window.addEventListener('scroll', positionFloatingControls, { passive: true });
 
   function boot() {
+    injectPortraitSafeLayoutStyles();
     installSetLiveSimulationGuard();
     bindManualInteractionRelease();
     renderStatusBar();
@@ -751,6 +842,7 @@
     connectWS();
   }
 
+  injectPortraitSafeLayoutStyles();
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);
   } else {
