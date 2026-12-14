@@ -1,5 +1,5 @@
 /* =========================================================
-   tiktok-listener.js (1/4) — Setup & Portrait DOM Organizer
+   tiktok-listener.js (1/4) — Strict Portrait Organizer & Action Dock
    ========================================================= */
 (function () {
   'use strict';
@@ -33,8 +33,8 @@
     updatedAt: 0
   };
 
-  function isLandscapeCompact() {
-    return window.innerWidth > window.innerHeight && window.innerHeight <= 600;
+  function isPortraitMobile() {
+    return window.innerHeight > window.innerWidth && window.innerWidth <= 768;
   }
 
   function organizePortraitDOM() {
@@ -55,33 +55,66 @@
     if (cicilanCard) cicilanCard.classList.add('h-cicilan-card');
     if (tenorCard) tenorCard.classList.add('h-tenor-card');
 
-    var actionRow = document.getElementById('honda-portrait-action-dock');
-    if (!actionRow && resultCard) {
-      var btns = resultCard.querySelectorAll('button');
-      for (var i = 0; i < btns.length; i++) {
-        var t = (btns[i].textContent || '').toLowerCase();
-        if (t.indexOf('rincian') !== -1 || t.indexOf('suara') !== -1 || t.indexOf('promo') !== -1) {
-          var parentRow = btns[i].parentElement;
-          if (parentRow && parentRow !== resultCard) {
-            parentRow.id = 'honda-portrait-action-dock';
-            actionRow = parentRow;
-            break;
-          }
-        }
+    /* Tandai kotak putih kelengkapan & dealer di dalam #resultCard */
+    var innerDivs = resultCard.querySelectorAll('div');
+    for (var i = 0; i < innerDivs.length; i++) {
+      var d = innerDivs[i];
+      if (d.parentElement !== resultCard) continue;
+      var txt = (d.textContent || '').toUpperCase();
+      if (txt.indexOf('TERMASUK UNIT') !== -1 || txt.indexOf('WA 0851') !== -1) {
+        d.classList.add('h-bonus-dealer-box');
+      } else if (txt.trim() === 'DEALER HONDA BANDUNG') {
+        d.classList.add('h-ghost-dealer-footer');
       }
     }
 
-    if (!isLandscapeCompact()) {
+    /* Buat wadah bar tersendiri untuk tombol Cek Promo, Rincian & Suara */
+    var actionDock = document.getElementById('honda-portrait-action-dock');
+    if (!actionDock) {
+      actionDock = document.createElement('div');
+      actionDock.id = 'honda-portrait-action-dock';
+    }
+
+    var allBtns = document.querySelectorAll('#resultCard button, #honda-portrait-action-dock button');
+    var actionBtns = [];
+    for (var b = 0; b < allBtns.length; b++) {
+      var bt = (allBtns[b].textContent || '').toLowerCase();
+      if (bt.indexOf('promo') !== -1 || bt.indexOf('rincian') !== -1 || bt.indexOf('suara') !== -1) {
+        actionBtns.push(allBtns[b]);
+      }
+    }
+
+    if (isPortraitMobile()) {
+      for (var k = 0; k < actionBtns.length; k++) {
+        var oldParent = actionBtns[k].parentElement;
+        actionDock.appendChild(actionBtns[k]);
+        if (oldParent && oldParent !== resultCard && oldParent !== actionDock && oldParent.children.length === 0) {
+          oldParent.style.display = 'none';
+        }
+      }
+
       if (picker.parentNode === stack) stack.appendChild(picker);
       if (resultCard.parentNode === stack) stack.appendChild(resultCard);
-      if (actionRow) stack.appendChild(actionRow);
+      if (actionDock.children.length > 0) stack.appendChild(actionDock);
       if (dpCard && dpCard.parentNode === stack) stack.appendChild(dpCard);
       if (cicilanCard && cicilanCard.parentNode === stack) stack.appendChild(cicilanCard);
       if (tenorCard && tenorCard.parentNode === stack) stack.appendChild(tenorCard);
     } else {
-      if (actionRow && actionRow.parentNode !== resultCard) {
-        resultCard.appendChild(actionRow);
+      /* Mode Landscape: kembalikan tombol ke tempat aslinya di dalam #resultCard */
+      if (actionDock.children.length > 0) {
+        var origRow = resultCard.querySelector('.h-orig-action-row');
+        if (!origRow) {
+          origRow = document.createElement('div');
+          origRow.className = 'h-orig-action-row';
+          origRow.style.cssText = 'display:flex;gap:10px;width:100%;margin-top:8px;';
+          resultCard.appendChild(origRow);
+        }
+        origRow.style.display = 'flex';
+        while (actionDock.firstChild) {
+          origRow.appendChild(actionDock.firstChild);
+        }
       }
+      if (actionDock.parentNode) actionDock.parentNode.removeChild(actionDock);
       if (picker.parentNode === stack) stack.appendChild(picker);
       if (dpCard && dpCard.parentNode === stack) stack.appendChild(dpCard);
       if (cicilanCard && cicilanCard.parentNode === stack) stack.appendChild(cicilanCard);
@@ -90,7 +123,7 @@
     }
   }
   /* =========================================================
-     tiktok-listener.js (2/4) — Compact Fit-to-Screen Portrait CSS
+     tiktok-listener.js (2/4) — Strict Portrait CSS (Landscape Untouched)
      ========================================================= */
 
   function injectPortraitSafeLayoutStyles() {
@@ -98,91 +131,160 @@
     var style = document.createElement('style');
     style.id = 'honda-portrait-safe-layout';
     style.textContent = [
-      '.theme-toggle {',
-      '  border-radius: 12px !important;',
-      '  background: rgba(120, 120, 128, 0.14) !important;',
-      '  border: 1px solid rgba(120, 120, 128, 0.22) !important;',
-      '  backdrop-filter: blur(14px) !important;',
-      '  -webkit-backdrop-filter: blur(14px) !important;',
-      '  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06) !important;',
-      '}',
-      '@media (orientation: portrait), (min-height: 601px) {',
+      /* HANYA aktif di mode Portrait HP — Landscape tidak tersentuh sama sekali */
+      '@media (orientation: portrait) and (max-width: 768px) {',
       '  html, body {',
       '    height: 100dvh !important;',
       '    max-height: 100dvh !important;',
       '    overflow: hidden !important;',
       '    padding-bottom: 0 !important;',
       '  }',
+      '  /* Header aman di bawah status bar */',
       '  .header {',
-      '    padding: calc(8px + env(safe-area-inset-top)) 14px 8px !important;',
-      '    min-height: 48px !important;',
+      '    padding: max(10px, env(safe-area-inset-top)) 14px 8px !important;',
+      '    min-height: 50px !important;',
+      '    display: flex !important;',
+      '    align-items: center !important;',
       '  }',
-      '  .brand-logo { width: 30px !important; height: 30px !important; border-radius: 9px !important; font-size: 14px !important; }',
-      '  .brand-text strong { font-size: 13.5px !important; }',
-      '  .brand-text span { font-size: 10px !important; margin-top: 0 !important; }',
+      '  .brand { gap: 9px !important; }',
+      '  .brand-logo { width: 32px !important; height: 32px !important; border-radius: 10px !important; font-size: 14px !important; }',
+      '  .brand-text strong { font-size: 14px !important; line-height: 1.15 !important; }',
+      '  .brand-text span { font-size: 10px !important; margin-top: 1px !important; display: block !important; }',
+      '  /* Tombol Terang/Gelap iOS pill di kiri kapsul asisten mata */',
       '  .theme-toggle {',
-      '    position: fixed !important; top: 11px !important; right: 96px !important;',
-      '    width: 32px !important; height: 32px !important; border-radius: 10px !important;',
+      '    position: fixed !important;',
+      '    top: max(12px, env(safe-area-inset-top)) !important;',
+      '    right: 96px !important;',
+      '    width: 30px !important;',
+      '    height: 30px !important;',
+      '    border-radius: 999px !important;',
+      '    background: rgba(120, 120, 128, 0.14) !important;',
+      '    border: 1px solid rgba(120, 120, 128, 0.22) !important;',
+      '    backdrop-filter: blur(14px) !important;',
+      '    -webkit-backdrop-filter: blur(14px) !important;',
       '    z-index: 2147483639 !important;',
       '  }',
-      '  .theme-toggle svg { width: 16px !important; height: 16px !important; }',
+      '  .theme-toggle svg { width: 15px !important; height: 15px !important; }',
+      '  /* Area utama pas di antara garis oranye atas dan bawah */',
       '  .main {',
       '    max-width: 100% !important;',
-      '    height: calc(100dvh - 48px - env(safe-area-inset-top)) !important;',
-      '    padding: 8px 12px calc(10px + env(safe-area-inset-bottom)) !important;',
-      '    display: flex !important; flex-direction: column !important;',
+      '    height: calc(100dvh - 52px - env(safe-area-inset-top)) !important;',
+      '    padding: 6px 12px max(12px, env(safe-area-inset-bottom)) !important;',
+      '    display: flex !important;',
+      '    flex-direction: column !important;',
       '  }',
       '  .stack {',
-      '    flex: 1 !important; height: 100% !important;',
-      '    display: grid !important; grid-template-columns: 1fr 1fr !important;',
+      '    flex: 1 !important;',
+      '    height: 100% !important;',
+      '    display: grid !important;',
+      '    grid-template-columns: 1fr 1fr !important;',
       '    grid-template-rows: auto 1fr auto auto auto !important;',
-      '    gap: 8px !important; align-content: stretch !important;',
+      '    gap: 7px !important;',
+      '    align-content: stretch !important;',
       '  }',
-      '  #openPicker { grid-column: 1 / -1 !important; grid-row: 1 !important; padding: 9px 12px 28px !important; border-radius: 15px !important; gap: 10px !important; }',
-      '  .picker-emoji { width: 38px !important; height: 38px !important; border-radius: 11px !important; font-size: 19px !important; }',
-      '  .picker-label { font-size: 9px !important; margin-bottom: 1px !important; }',
-      '  .picker-name { font-size: 14px !important; }',
-      '  .picker-price { font-size: 11px !important; margin-top: 1px !important; }',
-      '  .picker-arrow { width: 24px !important; height: 24px !important; }',
+      '  /* 1. Kartu Tipe Motor di paling atas */',
+      '  #openPicker {',
+      '    grid-column: 1 / -1 !important;',
+      '    grid-row: 1 !important;',
+      '    padding: 8px 12px 26px !important;',
+      '    border-radius: 15px !important;',
+      '    gap: 10px !important;',
+      '  }',
+      '  .picker-emoji { width: 36px !important; height: 36px !important; border-radius: 10px !important; font-size: 18px !important; }',
+      '  .picker-label { font-size: 8.5px !important; margin-bottom: 1px !important; }',
+      '  .picker-name { font-size: 13.5px !important; }',
+      '  .picker-price { font-size: 10.5px !important; margin-top: 1px !important; }',
+      '  .picker-arrow { width: 22px !important; height: 22px !important; }',
+      '  /* 2. Kartu Hasil Cicilan Compact: Angka Tengah & Besar, Kelengkapan Ringkas */',
       '  #resultCard {',
-      '    grid-column: 1 / -1 !important; grid-row: 2 !important; padding: 12px 14px !important; border-radius: 18px !important;',
-      '    display: flex !important; flex-direction: column !important; justify-content: space-between !important; min-height: 0 !important;',
+      '    grid-column: 1 / -1 !important;',
+      '    grid-row: 2 !important;',
+      '    padding: 12px 14px !important;',
+      '    border-radius: 18px !important;',
+      '    display: flex !important;',
+      '    flex-direction: column !important;',
+      '    align-items: center !important;',
+      '    justify-content: center !important;',
+      '    text-align: center !important;',
+      '    min-height: 0 !important;',
+      '    overflow: hidden !important;',
       '  }',
-      '  .result-label { font-size: 9.5px !important; margin-bottom: 2px !important; }',
-      '  .result-value { font-size: clamp(26px, 7.5vw, 34px) !important; line-height: 1.05 !important; }',
-      '  .result-value small { font-size: 13px !important; }',
-      '  .result-meta { margin-top: 6px !important; padding-top: 6px !important; font-size: 11px !important; }',
-      '  .result-meta strong { font-size: 12px !important; }',
+      '  .result-label { font-size: 9.5px !important; letter-spacing: 0.8px !important; margin-bottom: 2px !important; text-align: center !important; width: 100% !important; }',
+      '  .result-value { font-size: clamp(30px, 8.8vw, 38px) !important; line-height: 1.05 !important; text-align: center !important; width: 100% !important; }',
+      '  .result-value small { font-size: 14px !important; }',
+      '  .result-sub, #resultSub { font-size: 12px !important; text-align: center !important; margin-top: 2px !important; }',
+      '  .result-meta {',
+      '    width: 100% !important;',
+      '    margin-top: 8px !important;',
+      '    padding-top: 7px !important;',
+      '    display: flex !important;',
+      '    justify-content: space-around !important;',
+      '    text-align: center !important;',
+      '  }',
+      '  .result-meta strong { font-size: 12.5px !important; }',
       '  .result-meta span { font-size: 9px !important; }',
+      '  /* Padatkan kotak putih kelengkapan & dealer agar tidak membengkak */',
+      '  #resultCard .h-bonus-dealer-box {',
+      '    width: 100% !important;',
+      '    margin-top: 8px !important;',
+      '    padding: 7px 10px !important;',
+      '    border-radius: 12px !important;',
+      '    transform: none !important;',
+      '  }',
+      '  #resultCard .h-bonus-dealer-box * {',
+      '    font-size: 9.5px !important;',
+      '    line-height: 1.2 !important;',
+      '  }',
+      '  /* Hilangkan tulisan gelap aneh DEALER HONDA BANDUNG di bawah kartu merah */',
+      '  #resultCard .h-ghost-dealer-footer {',
+      '    display: none !important;',
+      '  }',
+      '  /* 3. Wadah Bar Tersendiri untuk Tombol Cek Promo, Rincian & Suara */',
       '  #honda-portrait-action-dock {',
-      '    grid-column: 1 / -1 !important; grid-row: 3 !important; display: flex !important;',
-      '    align-items: center !important; gap: 7px !important; width: 100% !important; margin: 0 !important;',
+      '    grid-column: 1 / -1 !important;',
+      '    grid-row: 3 !important;',
+      '    display: flex !important;',
+      '    align-items: center !important;',
+      '    gap: 6px !important;',
+      '    padding: 5px !important;',
+      '    border-radius: 14px !important;',
+      '    background: var(--surface) !important;',
+      '    border: 1px solid var(--border-strong) !important;',
+      '    box-shadow: var(--shadow-sm) !important;',
       '  }',
       '  #honda-portrait-action-dock button {',
-      '    flex: 1 !important; height: 36px !important; padding: 0 10px !important; border-radius: 12px !important;',
-      '    background: var(--surface) !important; color: var(--text) !important; border: 1px solid var(--border-strong) !important;',
-      '    box-shadow: var(--shadow-sm) !important; font-size: 12px !important; font-weight: 700 !important;',
-      '    display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 5px !important;',
+      '    flex: 1 !important;',
+      '    height: 32px !important;',
+      '    padding: 0 8px !important;',
+      '    border-radius: 10px !important;',
+      '    background: var(--surface-2, rgba(120, 120, 128, 0.08)) !important;',
+      '    color: var(--text) !important;',
+      '    border: 1px solid var(--border) !important;',
+      '    font-size: 11.5px !important;',
+      '    font-weight: 700 !important;',
+      '    display: inline-flex !important;',
+      '    align-items: center !important;',
+      '    justify-content: center !important;',
+      '    gap: 4px !important;',
       '  }',
-      '  .h-dp-card { grid-column: 1 !important; grid-row: 4 !important; padding: 9px 11px !important; border-radius: 14px !important; }',
-      '  .h-cicilan-card { grid-column: 2 !important; grid-row: 4 !important; padding: 9px 11px !important; border-radius: 14px !important; }',
-      '  .h-dp-card .card-head, .h-cicilan-card .card-head { flex-direction: column !important; align-items: flex-start !important; gap: 1px !important; margin-bottom: 4px !important; }',
-      '  .h-dp-card .card-label, .h-cicilan-card .card-label { font-size: 9px !important; }',
+      '  /* 4. Slider DP & Cicilan muat rapi berdampingan */',
+      '  .h-dp-card { grid-column: 1 !important; grid-row: 4 !important; padding: 8px 10px !important; border-radius: 14px !important; }',
+      '  .h-cicilan-card { grid-column: 2 !important; grid-row: 4 !important; padding: 8px 10px !important; border-radius: 14px !important; }',
+      '  .h-dp-card .card-head, .h-cicilan-card .card-head { flex-direction: column !important; align-items: flex-start !important; gap: 1px !important; margin-bottom: 3px !important; }',
+      '  .h-dp-card .card-label, .h-cicilan-card .card-label { font-size: 8.5px !important; }',
       '  .h-dp-card .card-sub, .h-cicilan-card .card-sub { display: none !important; }',
-      '  .h-dp-card .card-value, .h-cicilan-card .card-value { font-size: 14px !important; text-align: left !important; }',
-      '  .h-dp-card .slider, .h-cicilan-card .slider { margin: 4px 0 !important; height: 5px !important; }',
+      '  .h-dp-card .card-value, .h-cicilan-card .card-value { font-size: 13.5px !important; text-align: left !important; }',
+      '  .h-dp-card .slider, .h-cicilan-card .slider { margin: 3px 0 !important; height: 5px !important; }',
       '  .h-dp-card .slider::-webkit-slider-runnable-track, .h-cicilan-card .slider::-webkit-slider-runnable-track { height: 5px !important; }',
-      '  .h-dp-card .slider::-webkit-slider-thumb, .h-cicilan-card .slider::-webkit-slider-thumb { width: 18px !important; height: 18px !important; margin-top: -6.5px !important; }',
-      '  .h-dp-card .range-labels, .h-cicilan-card .range-labels { font-size: 9px !important; margin-top: 2px !important; }',
-      '  .h-tenor-card { grid-column: 1 / -1 !important; grid-row: 5 !important; padding: 8px 10px !important; border-radius: 14px !important; }',
+      '  .h-dp-card .slider::-webkit-slider-thumb, .h-cicilan-card .slider::-webkit-slider-thumb { width: 17px !important; height: 17px !important; margin-top: -6px !important; }',
+      '  .h-dp-card .range-labels, .h-cicilan-card .range-labels { font-size: 8.5px !important; margin-top: 2px !important; }',
+      '  /* 5. Pilihan Tenor paling bawah dalam 1 baris utuh tanpa kepotong */',
+      '  .h-tenor-card { grid-column: 1 / -1 !important; grid-row: 5 !important; padding: 7px 9px !important; border-radius: 14px !important; }',
       '  .h-tenor-card .tenor-title { display: none !important; }',
       '  .h-tenor-card .tenor-chips { display: flex !important; gap: 5px !important; }',
-      '  .h-tenor-card .tenor-chip { flex: 1 !important; padding: 6px 2px !important; border-radius: 10px !important; font-size: 12px !important; }',
+      '  .h-tenor-card .tenor-chip { flex: 1 !important; padding: 6px 2px !important; border-radius: 10px !important; font-size: 11.5px !important; }',
       '  .h-tenor-card .tenor-chip span { font-size: 8px !important; }',
       '  .disclaimer, #ctaBar { display: none !important; }',
-      '}',
-      '@media (orientation: landscape) and (max-height: 600px) {',
-      '  #ctaBar { display: none !important; }',
       '}'
     ].join('\n');
     document.head.appendChild(style);
@@ -248,10 +350,11 @@
     var leftCard = cicilanSlider ? cicilanSlider.closest('.card') : null;
     var rightPanel = document.getElementById('resultCard');
 
-    if (!isLandscapeCompact() && pickerCard) {
+    /* --- MODE PORTRAIT: Indikator Live & Tombol ON/OFF menempel di Tipe Motor --- */
+    if (isPortraitMobile() && pickerCard) {
       var pRect = pickerCard.getBoundingClientRect();
       if (pRect.width > 60 && pRect.height > 20) {
-        var topPos = Math.round(pRect.bottom - 22);
+        var topPos = Math.round(pRect.bottom - 21);
         if (dotsPill) {
           dotsPill.style.position = 'fixed';
           dotsPill.style.top = topPos + 'px';
@@ -270,6 +373,7 @@
       }
     }
 
+    /* --- MODE LANDSCAPE: 100% seperti semula --- */
     if (dotsPill) {
       dotsPill.style.top = 'auto';
       dotsPill.style.right = 'auto';
