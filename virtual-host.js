@@ -1,5 +1,5 @@
 /* =========================================================
-   virtual-host.js (1/2) — Dynamic Island Living Eyes Assistant
+   virtual-host.js (1/2) — Dynamic Island Living Eyes Assistant + Quota Badge Cleaner
    ========================================================= */
 (function () {
   'use strict';
@@ -154,9 +154,36 @@
       '.di-status-dot.is-alert {',
       '  background: #FF453A;',
       '  box-shadow: 0 0 7px rgba(255, 69, 58, 0.85);',
+      '}',
+      '[data-honda-hidden-quota="1"] {',
+      '  display: none !important;',
+      '  visibility: hidden !important;',
+      '  opacity: 0 !important;',
       '}'
     ].join('\n');
     document.head.appendChild(style);
+  }
+   /* =========================================================
+     virtual-host.js (2/2) — Cleaner, Position & Living Loops
+     ========================================================= */
+
+  /* Hapus pill "KUOTA TERBATAS" yang bertumpuk di belakang kapsul asisten */
+  function removeQuotaBadgeFromResultCard() {
+    var root = document.getElementById('resultCard') || document.body;
+    if (!root) return;
+
+    var nodes = root.querySelectorAll('div, span, p, button, a, label');
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.id === 'resultCard' || el.id === 'honda-dynamic-island-host') continue;
+      if (el.children.length > 3) continue;
+
+      var txt = (el.textContent || '').replace(/\s+/g, ' ').trim().toUpperCase();
+      if (txt.indexOf('KUOTA TERBATAS') !== -1 || txt.indexOf('KUOTA TER') !== -1) {
+        el.setAttribute('data-honda-hidden-quota', '1');
+        el.style.setProperty('display', 'none', 'important');
+      }
+    }
   }
 
   /* Sembunyikan avatar/overlay virtual host lama agar tidak tumpang tindih */
@@ -178,7 +205,9 @@
         }
       }
     }
+    removeQuotaBadgeFromResultCard();
   }
+
   function positionDynamicIsland(host) {
     var resCard = document.getElementById('resultCard');
     var vw = window.innerWidth;
@@ -278,12 +307,10 @@
     clearInterval(blinkInterval);
     clearInterval(lookInterval);
 
-    // Kedip alami tiap 3.4 detik
     blinkInterval = setInterval(function () {
       if (currentMode === 'idle') blinkEyesOnce();
     }, 3400);
 
-    // Melirik santai saat idle
     var lookFrames = [
       { x: 0, y: 0 },
       { x: -2.4, y: -0.4 },
@@ -303,6 +330,18 @@
     }, 2200);
   }
 
+  function watchAndCleanQuotaBadge() {
+    removeQuotaBadgeFromResultCard();
+    if (typeof MutationObserver !== 'function') return;
+    var target = document.getElementById('resultCard') || document.body;
+    if (!target) return;
+
+    var observer = new MutationObserver(function () {
+      removeQuotaBadgeFromResultCard();
+    });
+    observer.observe(target, { childList: true, subtree: true });
+  }
+
   window.addEventListener('honda:assistant-reaction', function (ev) {
     var d = ev && ev.detail;
     if (!d || !d.mode) return;
@@ -320,6 +359,7 @@
   function initVirtualHost() {
     getOrCreateDynamicIsland();
     startLivingLoops();
+    watchAndCleanQuotaBadge();
   }
 
   initVirtualHost();
@@ -329,6 +369,7 @@
   window.addEventListener('load', function () {
     initVirtualHost();
     setTimeout(hideLegacyVirtualHostElements, 400);
+    setTimeout(removeQuotaBadgeFromResultCard, 1200);
   });
 
   window.setDynamicIslandMode = triggerAssistantMode;
