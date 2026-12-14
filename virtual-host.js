@@ -1,5 +1,5 @@
 /* =========================================================
-   virtual-host.js (1/2) — Solid Black Cute Dynamic Island Eyes
+   virtual-host.js (1/4) — Dynamic Island Eyes & Safe Pop-ups
    ========================================================= */
 (function () {
   'use strict';
@@ -10,60 +10,12 @@
   var currentMode = 'idle';
 
   var ASSISTANT_DATA = {
-    idle: {
-      capsuleW: 74,
-      capsuleH: 30,
-      lookX: 0,
-      lookY: 0.4,
-      eyeScaleX: 1,
-      eyeScaleY: 1,
-      pupilScale: 1
-    },
-    reading: {
-      capsuleW: 86,
-      capsuleH: 31,
-      lookX: -2.5,
-      lookY: -0.4,
-      eyeScaleX: 1.04,
-      eyeScaleY: 0.92,
-      pupilScale: 1.08
-    },
-    simulating: {
-      capsuleW: 82,
-      capsuleH: 31,
-      lookX: 1.8,
-      lookY: 0.8,
-      eyeScaleX: 0.96,
-      pupilScale: 0.95,
-      eyeScaleY: 0.94
-    },
-    tada: {
-      capsuleW: 88,
-      capsuleH: 32,
-      lookX: 0,
-      lookY: -1.2,
-      eyeScaleX: 1.12,
-      eyeScaleY: 0.52,
-      pupilScale: 1.1
-    },
-    floor15: {
-      capsuleW: 84,
-      capsuleH: 31,
-      lookX: 0,
-      lookY: -0.6,
-      eyeScaleX: 1.06,
-      eyeScaleY: 1.04,
-      pupilScale: 1.05
-    },
-    event: {
-      capsuleW: 82,
-      capsuleH: 31,
-      lookX: 0,
-      lookY: -0.8,
-      eyeScaleX: 1.08,
-      eyeScaleY: 0.62,
-      pupilScale: 1.08
-    }
+    idle: { capsuleW: 66, capsuleH: 26, lookX: 0, lookY: 0.4, eyeScaleX: 1, eyeScaleY: 1, pupilScale: 1 },
+    reading: { capsuleW: 76, capsuleH: 27, lookX: -2.5, lookY: -0.4, eyeScaleX: 1.04, eyeScaleY: 0.92, pupilScale: 1.08 },
+    simulating: { capsuleW: 72, capsuleH: 27, lookX: 1.8, lookY: 0.8, eyeScaleX: 0.96, pupilScale: 0.95, eyeScaleY: 0.94 },
+    tada: { capsuleW: 78, capsuleH: 28, lookX: 0, lookY: -1.2, eyeScaleX: 1.12, eyeScaleY: 0.52, pupilScale: 1.1 },
+    floor15: { capsuleW: 74, capsuleH: 27, lookX: 0, lookY: -0.6, eyeScaleX: 1.06, eyeScaleY: 1.04, pupilScale: 1.05 },
+    event: { capsuleW: 72, capsuleH: 27, lookX: 0, lookY: -0.8, eyeScaleX: 1.08, eyeScaleY: 0.62, pupilScale: 1.08 }
   };
 
   function injectDynamicIslandStyles() {
@@ -82,9 +34,9 @@
       '}',
       '@keyframes diCuteHappyHop {',
       '  0% { transform: translateY(0) scale(1); }',
-      '  26% { transform: translateY(-5px) scale(1.12, 0.9); }',
-      '  55% { transform: translateY(1px) scale(0.95, 1.06); }',
-      '  80% { transform: translateY(-2px) scale(1.03, 0.98); }',
+      '  26% { transform: translateY(-4px) scale(1.1, 0.92); }',
+      '  55% { transform: translateY(1px) scale(0.96, 1.05); }',
+      '  80% { transform: translateY(-1.5px) scale(1.02, 0.98); }',
       '  100% { transform: translateY(0) scale(1); }',
       '}',
       '#honda-dynamic-island-host {',
@@ -92,16 +44,16 @@
       '  top: 12px;',
       '  right: 14px;',
       '  z-index: 2147483640;',
-      '  width: var(--di-w, 74px);',
-      '  height: var(--di-h, 30px);',
+      '  width: var(--di-w, 66px);',
+      '  height: var(--di-h, 26px);',
       '  border-radius: 999px;',
       '  background: #0B0B0D;',
-      '  border: 1px solid rgba(255, 255, 255, 0.12);',
-      '  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.34);',
+      '  border: 1px solid rgba(255, 255, 255, 0.16);',
+      '  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34);',
       '  display: inline-flex;',
       '  align-items: center;',
       '  justify-content: center;',
-      '  padding: 0 10px;',
+      '  padding: 0 9px;',
       '  box-sizing: border-box;',
       '  pointer-events: none;',
       '  user-select: none;',
@@ -109,83 +61,59 @@
       '  transition: width 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), height 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;',
       '  will-change: width, height, transform;',
       '}',
-      '#honda-dynamic-island-host.is-reading-react {',
-      '  animation: diCuteCuriousTilt 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;',
-      '}',
-      '#honda-dynamic-island-host.is-active-react {',
-      '  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42), 0 0 0 1.5px rgba(255, 255, 255, 0.18);',
-      '}',
+      '#honda-dynamic-island-host.is-reading-react { animation: diCuteCuriousTilt 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }',
+      '#honda-dynamic-island-host.is-active-react { box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42), 0 0 0 1.5px rgba(255, 255, 255, 0.22); }',
       '#honda-dynamic-island-host.is-tada-react {',
       '  animation: diCuteHappyHop 0.62s cubic-bezier(0.22, 1, 0.36, 1);',
-      '  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 0 1.5px rgba(255, 224, 102, 0.55);',
+      '  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), 0 0 0 1.5px rgba(255, 224, 102, 0.6);',
       '}',
-      '.di-eyes-wrap {',
-      '  display: inline-flex;',
-      '  align-items: center;',
-      '  justify-content: center;',
-      '  gap: 9px;',
-      '}',
+      '.di-eyes-wrap { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }',
       '.di-eye {',
-      '  position: relative;',
-      '  width: 9.5px;',
-      '  height: 11.5px;',
-      '  border-radius: 50% 50% 46% 46%;',
-      '  background: #FFF9EE;',
-      '  overflow: hidden;',
+      '  position: relative; width: 8.5px; height: 10.5px;',
+      '  border-radius: 50% 50% 46% 46%; background: #FFF9EE; overflow: hidden;',
       '  transform: scale(var(--eye-sx, 1), var(--eye-sy, 1));',
       '  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-radius 0.2s ease, background 0.2s ease;',
-      '  will-change: transform;',
       '}',
-      '#honda-dynamic-island-host.is-tada-react .di-eye {',
-      '  border-radius: 999px 999px 3px 3px;',
-      '  background: #FFE57F;',
-      '}',
-      '.di-eye.is-blinking {',
-      '  transform: scale(1.08, 0.08) !important;',
-      '}',
+      '#honda-dynamic-island-host.is-tada-react .di-eye { border-radius: 999px 999px 3px 3px; background: #FFE57F; }',
+      '.di-eye.is-blinking { transform: scale(1.08, 0.08) !important; }',
       '.di-pupil {',
-      '  position: absolute;',
-      '  top: 52%;',
-      '  left: 50%;',
-      '  width: 5.4px;',
-      '  height: 6.2px;',
-      '  border-radius: 50%;',
-      '  background: #141418;',
+      '  position: absolute; top: 52%; left: 50%; width: 4.8px; height: 5.6px; border-radius: 50%; background: #141418;',
       '  transform: translate3d(calc(-50% + var(--look-x, 0px)), calc(-50% + var(--look-y, 0.4px)), 0) scale(var(--pupil-s, 1));',
       '  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);',
-      '  will-change: transform;',
       '}',
-      '.di-pupil::before {',
-      '  content: "";',
-      '  position: absolute;',
-      '  top: 0.9px;',
-      '  right: 0.9px;',
-      '  width: 2px;',
-      '  height: 2px;',
-      '  border-radius: 50%;',
-      '  background: #FFFFFF;',
-      '}',
-      '.di-pupil::after {',
-      '  content: "";',
-      '  position: absolute;',
-      '  bottom: 1.1px;',
-      '  left: 1.1px;',
-      '  width: 1px;',
-      '  height: 1px;',
-      '  border-radius: 50%;',
-      '  background: rgba(255, 255, 255, 0.85);',
-      '}',
-      '[data-honda-hidden-quota="1"] {',
-      '  display: none !important;',
-      '  visibility: hidden !important;',
-      '  opacity: 0 !important;',
+      '.di-pupil::before { content: ""; position: absolute; top: 0.8px; right: 0.8px; width: 1.8px; height: 1.8px; border-radius: 50%; background: #FFFFFF; }',
+      '.di-pupil::after { content: ""; position: absolute; bottom: 1px; left: 1px; width: 0.9px; height: 0.9px; border-radius: 50%; background: rgba(255, 255, 255, 0.85); }',
+      '[data-honda-hidden-quota="1"] { display: none !important; visibility: hidden !important; opacity: 0 !important; }',
+
+      /* === PORTRAIT: POP-UP EVENT DI SPACE KOSONG ATAS & KOMENTAR DI SPACE KOSONG BAWAH === */
+      '@media (orientation: portrait) and (max-width: 768px) {',
+      '  #honda-live-event-toast, .honda-live-event-pill, [id*="live-event"] {',
+      '    top: 10px !important;',
+      '    bottom: auto !important;',
+      '    left: 12px !important;',
+      '    right: 12px !important;',
+      '    max-width: calc(100vw - 24px) !important;',
+      '    margin: 0 auto !important;',
+      '    z-index: 2147483641 !important;',
+      '  }',
+      '  #honda-sim-chat-toast, .honda-sim-chat-pill, [id*="sim-chat"] {',
+      '    top: auto !important;',
+      '    bottom: 12px !important;',
+      '    left: 12px !important;',
+      '    right: 12px !important;',
+      '    max-width: calc(100vw - 24px) !important;',
+      '    margin: 0 auto !important;',
+      '    z-index: 2147483641 !important;',
+      '  }',
       '}'
     ].join('\n');
     document.head.appendChild(style);
   }
-  /* =========================================================
-     virtual-host.js (2/2) — Cleaner, Position & Cute Loops
-     ========================================================= */
+  /* === SAMBUNGAN BAGIAN 2 OF 4 === */
+
+  function isPortraitMobile() {
+    return window.innerHeight > window.innerWidth && window.innerWidth <= 768;
+  }
 
   function removeQuotaBadgeFromResultCard() {
     var root = document.getElementById('resultCard') || document.body;
@@ -227,10 +155,31 @@
   }
 
   function positionDynamicIsland(host) {
+    if (!host) return;
     var resCard = document.getElementById('resultCard');
     var vw = window.innerWidth;
     var vh = window.innerHeight;
     var isLandscape = vw > vh && vh <= 600;
+
+    /* Mode Portrait: tempel langsung di pojok kanan atas kartu merah Hasil Cicilan */
+    if (isPortraitMobile() && resCard) {
+      if (host.parentNode !== resCard) {
+        resCard.appendChild(host);
+      }
+      host.style.position = 'absolute';
+      host.style.top = '10px';
+      host.style.right = '11px';
+      host.style.left = 'auto';
+      host.style.bottom = 'auto';
+      return;
+    }
+
+    /* Mode Landscape: kembalikan ke root dengan koordinat pojok kanan atas kartu hasil */
+    var rootHost = document.documentElement || document.body;
+    if (host.parentNode !== rootHost) {
+      rootHost.appendChild(host);
+    }
+    host.style.position = 'fixed';
 
     if (isLandscape && resCard) {
       var r = resCard.getBoundingClientRect();
@@ -269,6 +218,7 @@
     applyModeState(currentMode);
     return host;
   }
+  /* === SAMBUNGAN BAGIAN 3 OF 4 === */
 
   function applyModeState(mode) {
     var host = document.getElementById('honda-dynamic-island-host');
@@ -365,6 +315,7 @@
       }
     }, 1750);
   }
+  /* === SAMBUNGAN BAGIAN 4 OF 4 === */
 
   function watchAndCleanQuotaBadge() {
     removeQuotaBadgeFromResultCard();
@@ -374,6 +325,10 @@
 
     var observer = new MutationObserver(function () {
       removeQuotaBadgeFromResultCard();
+      var host = document.getElementById('honda-dynamic-island-host');
+      if (host && isPortraitMobile() && target.id === 'resultCard' && host.parentNode !== target) {
+        positionDynamicIsland(host);
+      }
     });
     observer.observe(target, { childList: true, subtree: true });
   }
@@ -391,6 +346,13 @@
   window.addEventListener('resize', function () {
     var host = getOrCreateDynamicIsland();
     positionDynamicIsland(host);
+  });
+
+  window.addEventListener('orientationchange', function () {
+    setTimeout(function () {
+      var host = getOrCreateDynamicIsland();
+      positionDynamicIsland(host);
+    }, 220);
   });
 
   function initVirtualHost() {
