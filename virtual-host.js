@@ -40,23 +40,30 @@
       '  100% { transform: translateY(0) scale(1); }',
       '}',
       '#honda-dynamic-island-host {',
-      '  position: fixed;',
-      '  top: 12px;',
-      '  right: 14px;',
-      '  z-index: 2147483640;',
-      '  width: var(--di-w, 66px);',
-      '  height: var(--di-h, 26px);',
-      '  border-radius: 999px;',
-      '  background: #0B0B0D;',
-      '  border: 1px solid rgba(255, 255, 255, 0.16);',
-      '  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34);',
-      '  display: inline-flex;',
-      '  align-items: center;',
-      '  justify-content: center;',
-      '  padding: 0 9px;',
-      '  box-sizing: border-box;',
-      '  pointer-events: none;',
-      '  user-select: none;',
+      '  position: absolute !important;',
+      '  top: 10px !important;',
+      '  right: 11px !important;',
+      '  left: auto !important;',
+      '  bottom: auto !important;',
+      '  z-index: 2147483640 !important;',
+      '  width: var(--di-w, 66px) !important;',
+      '  min-width: var(--di-w, 66px) !important;',
+      '  max-width: var(--di-w, 66px) !important;',
+      '  height: var(--di-h, 26px) !important;',
+      '  min-height: var(--di-h, 26px) !important;',
+      '  max-height: var(--di-h, 26px) !important;',
+      '  margin: 0 !important;',
+      '  border-radius: 999px !important;',
+      '  background: #0B0B0D !important;',
+      '  border: 1px solid rgba(255, 255, 255, 0.16) !important;',
+      '  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.34) !important;',
+      '  display: inline-flex !important;',
+      '  align-items: center !important;',
+      '  justify-content: center !important;',
+      '  padding: 0 9px !important;',
+      '  box-sizing: border-box !important;',
+      '  pointer-events: none !important;',
+      '  user-select: none !important;',
       '  animation: diCuteBreath 3.4s ease-in-out infinite;',
       '  transition: width 0.38s cubic-bezier(0.34, 1.56, 0.64, 1), height 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease;',
       '  will-change: width, height, transform;',
@@ -85,7 +92,6 @@
       '.di-pupil::after { content: ""; position: absolute; bottom: 1px; left: 1px; width: 0.9px; height: 0.9px; border-radius: 50%; background: rgba(255, 255, 255, 0.85); }',
       '[data-honda-hidden-quota="1"] { display: none !important; visibility: hidden !important; opacity: 0 !important; }',
 
-      /* === PORTRAIT: POP-UP EVENT DI SPACE KOSONG ATAS & KOMENTAR DI SPACE KOSONG BAWAH === */
       '@media (orientation: portrait) and (max-width: 768px) {',
       '  #honda-live-event-toast, .honda-live-event-pill, [id*="live-event"] {',
       '    top: 10px !important;',
@@ -161,39 +167,37 @@
     var vh = window.innerHeight;
     var isLandscape = vw > vh && vh <= 600;
 
-    /* Mode Portrait: tempel langsung di pojok kanan atas kartu merah Hasil Cicilan */
     if (isPortraitMobile() && resCard) {
       if (host.parentNode !== resCard) {
         resCard.appendChild(host);
       }
-      host.style.position = 'absolute';
-      host.style.top = '10px';
-      host.style.right = '11px';
-      host.style.left = 'auto';
-      host.style.bottom = 'auto';
+      host.style.setProperty('position', 'absolute', 'important');
+      host.style.setProperty('top', '10px', 'important');
+      host.style.setProperty('right', '11px', 'important');
+      host.style.setProperty('left', 'auto', 'important');
+      host.style.setProperty('bottom', 'auto', 'important');
       return;
     }
 
-    /* Mode Landscape: kembalikan ke root dengan koordinat pojok kanan atas kartu hasil */
     var rootHost = document.documentElement || document.body;
     if (host.parentNode !== rootHost) {
       rootHost.appendChild(host);
     }
-    host.style.position = 'fixed';
+    host.style.setProperty('position', 'fixed', 'important');
 
     if (isLandscape && resCard) {
       var r = resCard.getBoundingClientRect();
       if (r.width > 100 && r.height > 80) {
-        host.style.top = Math.max(10, Math.round(r.top + 10)) + 'px';
-        host.style.right = Math.max(12, Math.round(vw - r.right + 12)) + 'px';
-        host.style.left = 'auto';
+        host.style.setProperty('top', Math.max(10, Math.round(r.top + 10)) + 'px', 'important');
+        host.style.setProperty('right', Math.max(12, Math.round(vw - r.right + 12)) + 'px', 'important');
+        host.style.setProperty('left', 'auto', 'important');
         return;
       }
     }
 
-    host.style.top = '12px';
-    host.style.right = '14px';
-    host.style.left = 'auto';
+    host.style.setProperty('top', '12px', 'important');
+    host.style.setProperty('right', '14px', 'important');
+    host.style.setProperty('left', 'auto', 'important');
   }
 
   function getOrCreateDynamicIsland() {
