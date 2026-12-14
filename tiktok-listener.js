@@ -1,5 +1,5 @@
 /* =========================================================
-   tiktok-listener.js — Direct Sync ke window.setLiveSimulation
+   tiktok-listener.js — Smart Unglue & Split-Chat Sync
    ========================================================= */
 (function () {
   'use strict';
@@ -7,9 +7,8 @@
   var WS_URL = 'ws://127.0.0.1:8080';
   var RECONNECT_MS = 4000;
   var SIM_POPUP_DEDUP_MS = 2000;
-  var CONTEXT_TTL_MS = 30000;
-  var EXEC_COOLDOWN_MS = 850;
-  var AUTO_SIM_KEY = 'honda_live_auto_sim_enabled';
+  var CONTEXT_TTL_MS = 45000; // Memori chat terpisah bertahan 45 detik
+  var EXEC_COOLDOWN_MS = 700;
 
   var ws = null;
   var reconnectTimer = null;
@@ -30,11 +29,6 @@
     updatedAt: 0
   };
 
-  try {
-    var saved = localStorage.getItem(AUTO_SIM_KEY);
-    if (saved !== null) autoSimEnabled = saved === '1';
-  } catch (e) {}
-
   function emitAutoSimState() {
     try {
       window.dispatchEvent(new CustomEvent('honda:auto-sim-toggle', {
@@ -46,9 +40,6 @@
   function setAutoSimEnabled(val) {
     autoSimEnabled = !!val;
     if (!autoSimEnabled) clearTimeout(queuedDispatchTimer);
-    try {
-      localStorage.setItem(AUTO_SIM_KEY, autoSimEnabled ? '1' : '0');
-    } catch (e) {}
     renderStatusBar();
     emitAutoSimState();
   }
@@ -184,10 +175,57 @@
     window.showHondaSimChat(user, comment);
   }
 
+  /* =========================================================
+     NORMALIZER & PEMECAH KATA MENEMPEL (DE-GLUE ENGINE)
+     Contoh: "beatdeluxedp3,5jttenor35" -> "beat deluxe dp 3.5 jt tenor 35"
+     ========================================================= */
   function normalizeText(str) {
-    return String(str || '')
-      .toLowerCase()
-      .replace(/,/g, '.')
+    var s = String(str || '').toLowerCase();
+
+    // Ubah koma desimal di antara angka jadi titik (3,5 -> 3.5)
+    s = s.replace(/(\d),(\d)/g, '$1.$2');
+    // Bersihkan simbol aneh selain huruf, angka, titik, spasi, dan %
+    s = s.replace(/[^a-z0-9.\s%]/g, ' ');
+
+    // Koreksi typo & ejaan fonetik umum sebelum pemecahan kata
+    s = s
+      .replace(/adeve|adp/g, 'adv')
+      .replace(/staylo|stilo|stailo/g, 'stylo')
+      .replace(/pisex|picek/g, 'pcx')
+      .replace(/fario/g, 'vario')
+      .replace(/skupi|skopi|scupi/g, 'scoopy')
+      .replace(/jenio|geniyo/g, 'genio')
+      .replace(/biat/g, 'beat')
+      .replace(/delux\b|dlx/g, 'deluxe')
+      .replace(/prestis/g, 'prestige')
+      .replace(/stailis/g, 'stylish')
+      .replace(/roadsing/g, 'roadsync')
+      .replace(/angsrn|angs\b/g, 'angsuran')
+      .replace(/ccl\b/g, 'cicil')
+      .replace(/tnr\b/g, 'tenor')
+      .replace(/sbrh|sabaraha/g, 'berapa')
+      .replace(/stgh/g, 'setengah');
+
+    // Sisipkan spasi di sekitar kata kunci domain walau menempel tanpa spasi
+    s = s.replace(
+      /(beat|vario|scoopy|genio|stylo|pcx|adv|cbr|crf|sonic|supra|revo|forza|verza|deluxe|street|prestige|stylish|fashion|energetic|roadsync|cbs|abs|iss|uangmuka|cicilan|cicil|nyicil|angsuran|perbulan|sebulan|budget|tenor|jangka|minimal|minim|terendah|berapa|cash|tunai|otr|juta|ribu|tahun|bulan|persen)/g,
+      ' $1 '
+    );
+
+    // Pisahkan "dp" jika menempel di awal kata atau sebelum angka/kata tanya
+    s = s
+      .replace(/(^|[^a-z])dp/g, '$1 dp ')
+      .replace(/dp(\d|min|brp|berapa|nya|awal|kecil|ringan|besar)/g, 'dp $1');
+
+    // Pisahkan batas huruf-angka dan angka-huruf (vario160 -> vario 160, 3jt -> 3 jt, 35bln -> 35 bln)
+    s = s
+      .replace(/([a-z])(\d)/g, '$1 $2')
+      .replace(/(\d)([a-z])/g, '$1 $2');
+
+    // Konversi frasa bilangan Indonesia/Sunda & "setengah"
+    s = s
+      .replace(/(\d+)\s*(jt|juta)\s*setengah\b/g, '$1.5 $2')
+      .replace(/(\d+)\s*(thn|tahun)\s*setengah\b/g, '$1.5 tahun')
       .replace(/\b(setahun|sataun)\s+setengah\b/g, '1.5 tahun')
       .replace(/\bsatu\s+setengah\s+(?:thn|tahun)\b/g, '1.5 tahun')
       .replace(/\bdua\s+setengah\s+(?:thn|tahun)\b/g, '2.5 tahun')
@@ -200,12 +238,13 @@
       .replace(/\bempat\b|\bopat\b/g, '4')
       .replace(/\blima\b/g, '5')
       .replace(/\benam\b|\bgenep\b/g, '6')
-      .replace(/\b(\d)(jt|juta|rb|ribu|k)\b/g, '$1 $2')
       .replace(/\s+/g, ' ')
       .trim();
+
+    return s;
   }
 
-  function parseMoneyAmount(segment) {
+  function parseMoneyAmount(segment, allowBareDecimalDp) {
     if (!segment) return null;
 
     var mJt = segment.match(/(\d+(?:\.\d+)?)\s*(jt|juta)\b/);
@@ -226,14 +265,25 @@
       if (!isNaN(vRaw) && vRaw > 0) return vRaw;
     }
 
+    // Angka ribuan tanpa satuan (misal "dp 3000" -> 3.000.000, "cicil 850" -> 850.000)
     var mPlain = segment.match(/\b(\d{3,4})\b/);
     if (mPlain) {
       var n = parseInt(mPlain[1], 10);
-      var reserved = [11, 12, 17, 18, 23, 24, 29, 35, 36, 47, 48, 110, 125, 150, 160];
+      var reserved = [11, 12, 17, 18, 23, 24, 29, 35, 36, 47, 48, 110, 125, 150, 160, 250];
       if (reserved.indexOf(n) === -1 && n >= 300 && n <= 4500) {
         return n * 1000;
       }
     }
+
+    // Angka desimal jutaan tanpa satuan pada chat lanjutan (misal "kalau 3.5" -> 3.500.000)
+    if (allowBareDecimalDp) {
+      var mDec = segment.match(/\b(\d{1,2}\.\d)\b/);
+      if (mDec) {
+        var f = parseFloat(mDec[1]);
+        if (!isNaN(f) && f >= 1.5 && f <= 25) return Math.round(f * 1000000);
+      }
+    }
+
     return null;
   }
 
@@ -261,7 +311,7 @@
 
     return null;
   }
-  function parseQueryIntent(norm) {
+  function parseQueryIntent(norm, hasActiveContext) {
     var intent = {
       motorTokens: [],
       variantTokens: [],
@@ -276,13 +326,21 @@
     };
 
     var motorMap = [
-      { re: /\badv\b|\badeve\b|\badp\b/, key: 'adv' },
-      { re: /\bstylo\b|\bstaylo\b|\bstilo\b|\bstailo\b/, key: 'stylo' },
-      { re: /\bpcx\b|\bpisex\b|\bpicek\b/, key: 'pcx' },
-      { re: /\bvario\b|\bfario\b/, key: 'vario' },
-      { re: /\bscoopy\b|\bskupi\b|\bskopi\b|\bscupi\b/, key: 'scoopy' },
-      { re: /\bgenio\b|\bjenio\b|\bgeniyo\b/, key: 'genio' },
-      { re: /\bbeat\b|\bbit\b|\bbet\b|\bbiat\b/, key: 'beat' }
+      { re: /\badv\b/, key: 'adv' },
+      { re: /\bstylo\b/, key: 'stylo' },
+      { re: /\bpcx\b/, key: 'pcx' },
+      { re: /\bvario\b/, key: 'vario' },
+      { re: /\bscoopy\b/, key: 'scoopy' },
+      { re: /\bgenio\b/, key: 'genio' },
+      { re: /\bbeat\b|\bbit\b|\bbet\b/, key: 'beat' },
+      { re: /\bcbr\b/, key: 'cbr' },
+      { re: /\bcrf\b/, key: 'crf' },
+      { re: /\bcb\s*150\b|\bverza\b/, key: 'cb' },
+      { re: /\bsonic\b/, key: 'sonic' },
+      { re: /\bsupra\b|\bgtr\b/, key: 'supra' },
+      { re: /\brevo\b/, key: 'revo' },
+      { re: /\bforza\b/, key: 'forza' },
+      { re: /\bem\s*1\b|\bicon\b|\bcuv\b/, key: 'em1' }
     ];
 
     for (var i = 0; i < motorMap.length; i++) {
@@ -293,55 +351,61 @@
     }
 
     if (/\b160\b/.test(norm)) intent.variantTokens.push('160');
+    if (/\b150\b/.test(norm)) intent.variantTokens.push('150');
     if (/\b125\b/.test(norm)) intent.variantTokens.push('125');
-    if (/\ba\s*b\s*e\s*s\b|\babs\b/.test(norm)) intent.variantTokens.push('abs');
-    if (/\bc\s*e\s*b\s*e\s*s\b|\bcbs\b/.test(norm)) intent.variantTokens.push('cbs');
-    if (/\broadsync\b|\broadsing\b/.test(norm)) intent.variantTokens.push('roadsync');
-    if (/\bdeluxe\b|\bdelux\b/.test(norm)) intent.variantTokens.push('deluxe');
-    if (/\bprestige\b|\bprestis\b/.test(norm)) intent.variantTokens.push('prestige');
-    if (/\bstylish\b|\bstailis\b/.test(norm)) intent.variantTokens.push('stylish');
+    if (/\b250\b/.test(norm)) intent.variantTokens.push('250');
+    if (/\babs\b/.test(norm)) intent.variantTokens.push('abs');
+    if (/\bcbs\b/.test(norm)) intent.variantTokens.push('cbs');
+    if (/\broadsync\b/.test(norm)) intent.variantTokens.push('roadsync');
+    if (/\bdeluxe\b/.test(norm)) intent.variantTokens.push('deluxe');
+    if (/\bprestige\b/.test(norm)) intent.variantTokens.push('prestige');
+    if (/\bstylish\b/.test(norm)) intent.variantTokens.push('stylish');
     if (/\bfashion\b/.test(norm)) intent.variantTokens.push('fashion');
     if (/\benergetic\b/.test(norm)) intent.variantTokens.push('energetic');
     if (/\bstreet\b/.test(norm)) intent.variantTokens.push('street');
     if (/\biss\b/.test(norm)) intent.variantTokens.push('iss');
+
+    if (intent.variantTokens.length > 0) {
+      intent.hasSimIntent = true;
+    }
 
     if (/\b(cash|tunai|otr)\b/.test(norm)) {
       intent.isCash = true;
       intent.hasSimIntent = true;
     }
 
-    if (/\bdp\s*(minim|minimal|terendah|paling kecil|kecil|15\s*%|15\s*persen)\b/.test(norm)) {
+    if (/\bdp\s*(minim|minimal|terendah|paling kecil|kecil|ringan|15\s*%|15\s*persen)\b/.test(norm)) {
       intent.dpMin = true;
       intent.hasSimIntent = true;
     }
 
-    if (/\bdp\s*(berapa|sabaraha|brp|nya berapa)?\b/.test(norm) || /\b(berapa|sabaraha|brp)\s*dp\b/.test(norm) || /\buang muka\s*(berapa|sabaraha|brp)\b/.test(norm)) {
+    if (/\bdp\s*(berapa|brp|nya berapa)?\b/.test(norm) || /\b(berapa|brp)\s*dp\b/.test(norm) || /\buang muka\s*(berapa|brp)\b/.test(norm)) {
       intent.askDp = true;
       intent.hasSimIntent = true;
     }
 
     var mCicil = norm.match(/\b(?:cicilan|cicil|nyicil|angsuran|perbulan|per bulan|sebulan|budget)\b[^\d]{0,10}(\d+(?:\.\d+)?\s*(?:jt|juta|rb|ribu|k)?|[\d.]{5,})/);
     if (mCicil) {
-      var cVal = parseMoneyAmount(mCicil[1]);
+      var cVal = parseMoneyAmount(mCicil[1], false);
       if (cVal && cVal >= 250000) {
         intent.cicilan = cVal;
         intent.hasSimIntent = true;
       }
-    } else if (/\b(?:cicilan|angsuran|perbulan|per bulan)\s*(?:berapa|sabaraha|brp)?\b/.test(norm)) {
+    } else if (/\b(?:cicilan|angsuran|perbulan|per bulan)\s*(?:berapa|brp)?\b/.test(norm)) {
       intent.hasSimIntent = true;
     }
 
     var mDp = norm.match(/\b(?:dp|uang muka)\b[^\d]{0,10}(\d+(?:\.\d+)?\s*(?:jt|juta|rb|ribu|k)?|[\d.]{5,})/);
     if (mDp) {
-      var dVal = parseMoneyAmount(mDp[1]);
+      var dVal = parseMoneyAmount(mDp[1], true);
       if (dVal && dVal >= 100000) {
         intent.dp = dVal;
         intent.hasSimIntent = true;
       }
     } else if (!intent.cicilan) {
-      var anyMoney = parseMoneyAmount(norm);
+      var anyMoney = parseMoneyAmount(norm, hasActiveContext);
       if (anyMoney && anyMoney >= 300000) {
-        if (anyMoney < 1400000 && !/\bdp\b/.test(norm)) {
+        if (anyMoney < 1450000 && !/\bdp\b/.test(norm)) {
           intent.cicilan = anyMoney;
         } else {
           intent.dp = anyMoney;
@@ -363,6 +427,18 @@
     return intent;
   }
 
+  /* =========================================================
+     MEMORI KONTEKS CHAT TERPISAH (PER AKUN & GLOBAL)
+     ========================================================= */
+  function hasAnyFreshContext(user) {
+    var now = Date.now();
+    var uKey = String(user || 'penonton').trim().toLowerCase();
+    var uCtx = userContextMap[uKey];
+    if (uCtx && (now - uCtx.updatedAt) <= CONTEXT_TTL_MS && uCtx.motorTokens.length > 0) return true;
+    if ((now - globalContext.updatedAt) <= CONTEXT_TTL_MS && globalContext.motorTokens.length > 0) return true;
+    return false;
+  }
+
   function mergeWithSplitChatContext(intent, user) {
     var now = Date.now();
     var uKey = String(user || 'penonton').trim().toLowerCase();
@@ -370,6 +446,7 @@
     var hasFreshUserCtx = uCtx && (now - uCtx.updatedAt) <= CONTEXT_TTL_MS;
     var hasFreshGlobalCtx = (now - globalContext.updatedAt) <= CONTEXT_TTL_MS;
 
+    // 1. Jika penonton menyebut motor baru, simpan sebagai state motor baru user tersebut
     if (intent.motorTokens.length > 0) {
       var snapMotor = {
         motorTokens: intent.motorTokens.slice(),
@@ -381,19 +458,52 @@
       };
       userContextMap[uKey] = snapMotor;
       globalContext = Object.assign({}, snapMotor);
-    } else if (intent.isFollowUpFragment) {
+      return intent;
+    }
+
+    // 2. Jika chat lanjutan (hanya menyebut varian / DP / cicilan / tenor tanpa menyebut nama motor)
+    if (intent.isFollowUpFragment) {
       var sourceCtx = (hasFreshUserCtx && uCtx.motorTokens.length > 0)
         ? uCtx
         : ((hasFreshGlobalCtx && globalContext.motorTokens.length > 0) ? globalContext : null);
 
       if (sourceCtx) {
         intent.motorTokens = sourceCtx.motorTokens.slice();
-        intent.variantTokens = sourceCtx.variantTokens.slice();
+
+        // Gabungkan varian lama jika chat lanjutan tidak mengganti varian (misal "beat" lalu "deluxe")
+        if (intent.variantTokens.length === 0 && sourceCtx.variantTokens.length > 0) {
+          intent.variantTokens = sourceCtx.variantTokens.slice();
+        } else if (intent.variantTokens.length > 0 && sourceCtx.variantTokens.length > 0) {
+          for (var i = 0; i < sourceCtx.variantTokens.length; i++) {
+            var vt = sourceCtx.variantTokens[i];
+            if (intent.variantTokens.indexOf(vt) === -1) {
+              intent.variantTokens.push(vt);
+            }
+          }
+        }
+
+        // Pertahankan tenor sebelumnya jika chat lanjutan cuma ubah DP/cicilan
         if (intent.tenor === null && sourceCtx.tenor !== null) {
           intent.tenor = sourceCtx.tenor;
         }
-        sourceCtx.updatedAt = now;
-        globalContext.updatedAt = now;
+
+        // Pertahankan DP / cicilan sebelumnya jika chat lanjutan cuma ubah tenor atau varian
+        if (intent.dp === null && intent.cicilan === null && !intent.dpMin && !intent.askDp) {
+          if (sourceCtx.dp !== null) intent.dp = sourceCtx.dp;
+          else if (sourceCtx.cicilan !== null) intent.cicilan = sourceCtx.cicilan;
+        }
+
+        // Perbarui memori user & global agar chat ke-3 dan ke-4 tetap nyambung
+        var updatedSnap = {
+          motorTokens: intent.motorTokens.slice(),
+          variantTokens: intent.variantTokens.slice(),
+          tenor: intent.tenor,
+          dp: intent.dpMin ? null : intent.dp,
+          cicilan: intent.dpMin ? null : intent.cicilan,
+          updatedAt: now
+        };
+        userContextMap[uKey] = updatedSnap;
+        globalContext = Object.assign({}, updatedSnap);
       }
     }
 
@@ -401,36 +511,29 @@
       intent.dpMin = true;
     }
 
-    if (intent.hasSimIntent) {
-      if (!userContextMap[uKey]) {
-        userContextMap[uKey] = { motorTokens: [], variantTokens: [], tenor: null, dp: null, cicilan: null, updatedAt: now };
-      }
-      if (intent.tenor !== null) userContextMap[uKey].tenor = intent.tenor;
-      if (intent.dp !== null) userContextMap[uKey].dp = intent.dp;
-      if (intent.cicilan !== null) userContextMap[uKey].cicilan = intent.cicilan;
-      userContextMap[uKey].updatedAt = now;
-      globalContext.updatedAt = now;
-    }
-
     return intent;
   }
 
-  function getDataMotorMap() {
-    if (window.DATA_MOTOR && typeof window.DATA_MOTOR === 'object') return window.DATA_MOTOR;
-    try { if (typeof DATA_MOTOR !== 'undefined' && DATA_MOTOR) return DATA_MOTOR; } catch (e) {}
-    return {};
+  function getAllMotorKeys() {
+    if (window.DATA_MOTOR && typeof window.DATA_MOTOR === 'object') {
+      return Object.keys(window.DATA_MOTOR);
+    }
+    try {
+      if (typeof DATA_MOTOR !== 'undefined' && DATA_MOTOR) {
+        return Object.keys(DATA_MOTOR);
+      }
+    } catch (e) {}
+    return [];
   }
 
   function resolveMotorKeyFromData(motorTokens, variantTokens) {
-    var db = getDataMotorMap();
-    var keys = Object.keys(db);
-    if (!keys.length) return null;
+    var keys = getAllMotorKeys();
+    var activeEl = document.getElementById('motorName');
+    var activeName = activeEl ? activeEl.textContent.trim() : '';
 
     if (!motorTokens || !motorTokens.length) {
-      var activeEl = document.getElementById('motorName');
-      var activeName = activeEl ? activeEl.textContent.trim() : '';
-      if (activeName && db[activeName]) return activeName;
-      return keys[0];
+      if (activeName && keys.indexOf(activeName) !== -1) return activeName;
+      return keys[0] || activeName || null;
     }
 
     var baseToken = motorTokens[0];
@@ -445,9 +548,9 @@
       var score = 20 - i * 0.01;
       for (var v = 0; v < variantTokens.length; v++) {
         if (kNorm.indexOf(variantTokens[v]) !== -1) {
-          score += 12;
+          score += 14;
         } else {
-          score -= 4;
+          score -= 5;
         }
       }
 
@@ -463,7 +566,7 @@
       }
     }
 
-    return bestKey || keys[0];
+    return bestKey || activeName || keys[0] || null;
   }
 
   function getActiveTenorFromDom() {
@@ -516,8 +619,9 @@
   function dispatchCommentToSim(text, user) {
     if (!autoSimEnabled) return;
 
+    var hasCtx = hasAnyFreshContext(user);
     var norm = normalizeText(text);
-    var parsed = parseQueryIntent(norm);
+    var parsed = parseQueryIntent(norm, hasCtx);
     var intent = mergeWithSplitChatContext(parsed, user);
     if (!intent.hasSimIntent) return;
 
@@ -594,7 +698,7 @@
 
   window.setHondaAutoSim = setAutoSimEnabled;
   window.testHondaSimChat = function (sampleText, sampleUser) {
-    dispatchCommentToSim(sampleText || 'beat deluxe dp 3jt tenor 35', sampleUser || 'tester');
+    dispatchCommentToSim(sampleText || 'beatdeluxedp3,5jttenor35', sampleUser || 'tester');
   };
 
   window.addEventListener('resize', positionFloatingControls);
