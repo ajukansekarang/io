@@ -1,5 +1,5 @@
 /* =========================================================
-   tiktok-listener.js — 3-Dot iOS Indicator & Auto Sim (1/3)
+   tiktok-listener.js — Bright iOS 3-Dot & ON/OFF Pill (1/3)
    ========================================================= */
 (function () {
   'use strict';
@@ -64,9 +64,17 @@
   }
 
   function findRightResultPanel() {
+    var marked = document.querySelector('.vh-ios-result-panel');
+    if (marked) return marked;
     var resVal = document.getElementById('resultValue');
     if (!resVal) return null;
-    return resVal.closest('.vh-ios-result-panel, .result, section, article, div');
+    var node = resVal.parentElement;
+    while (node && node !== document.body) {
+      var r = node.getBoundingClientRect();
+      if (r.width >= 240 && r.height >= 240) return node;
+      node = node.parentElement;
+    }
+    return null;
   }
 
   function positionFloatingControls() {
@@ -78,12 +86,12 @@
       if (leftCard) {
         var lRect = leftCard.getBoundingClientRect();
         if (lRect.width > 40 && lRect.height > 20) {
-          dotsPill.style.left = Math.max(8, Math.round(lRect.left + 12)) + 'px';
-          dotsPill.style.bottom = Math.max(6, Math.round(window.innerHeight - lRect.bottom + 6)) + 'px';
+          dotsPill.style.left = Math.max(12, Math.round(lRect.left + 14)) + 'px';
+          dotsPill.style.bottom = Math.max(8, Math.round(window.innerHeight - lRect.bottom + 7)) + 'px';
         }
       } else {
-        dotsPill.style.left = '24px';
-        dotsPill.style.bottom = '14px';
+        dotsPill.style.left = '28px';
+        dotsPill.style.bottom = '16px';
       }
     }
 
@@ -92,12 +100,14 @@
       if (rightPanel) {
         var rRect = rightPanel.getBoundingClientRect();
         if (rRect.width > 60 && rRect.height > 60) {
-          simBtn.style.right = Math.max(10, Math.round(window.innerWidth - rRect.right + 14)) + 'px';
-          simBtn.style.bottom = Math.max(8, Math.round(window.innerHeight - rRect.bottom + 8)) + 'px';
+          var rightInset = Math.max(24, Math.round(window.innerWidth - rRect.right + 20));
+          var bottomInset = Math.max(14, Math.round(window.innerHeight - rRect.bottom + 11));
+          simBtn.style.right = rightInset + 'px';
+          simBtn.style.bottom = bottomInset + 'px';
         }
       } else {
-        simBtn.style.right = '22px';
-        simBtn.style.bottom = '14px';
+        simBtn.style.right = '32px';
+        simBtn.style.bottom = '18px';
       }
     }
   }
@@ -109,33 +119,33 @@
       dotsPill.id = 'honda-ws-dots-pill';
       dotsPill.style.cssText = [
         'position:fixed;',
-        'bottom:14px;',
-        'left:24px;',
+        'bottom:16px;',
+        'left:28px;',
         'z-index:9997;',
         'display:inline-flex;',
         'align-items:center;',
         'gap:6px;',
         'padding:5px 9px;',
         'border-radius:999px;',
-        'background:rgba(15,23,42,0.82);',
-        'backdrop-filter:blur(14px);',
-        '-webkit-backdrop-filter:blur(14px);',
-        'border:1px solid rgba(255,255,255,0.2);',
-        'box-shadow:0 4px 12px rgba(15,23,42,0.2);',
+        'background:rgba(241, 245, 249, 0.96);',
+        'backdrop-filter:blur(12px);',
+        '-webkit-backdrop-filter:blur(12px);',
+        'border:1px solid #CBD5E1;',
+        'box-shadow:0 2px 8px rgba(15, 23, 42, 0.08);',
         'pointer-events:auto;'
       ].join('');
 
       var dotRed = document.createElement('span');
       dotRed.id = 'honda-dot-red';
-      dotRed.style.cssText = 'width:8px;height:8px;border-radius:50%;background:#FF5F56;transition:all 0.22s ease;';
+      dotRed.style.cssText = 'width:8.5px;height:8.5px;border-radius:50%;background:#FF3B30;transition:all 0.22s ease;';
 
       var dotYellow = document.createElement('span');
       dotYellow.id = 'honda-dot-yellow';
-      dotYellow.style.cssText = 'width:8px;height:8px;border-radius:50%;background:#FFBD2E;transition:all 0.22s ease;';
+      dotYellow.style.cssText = 'width:8.5px;height:8.5px;border-radius:50%;background:#FFCC00;transition:all 0.22s ease;';
 
       var dotGreen = document.createElement('span');
       dotGreen.id = 'honda-dot-green';
-      dotGreen.style.cssText = 'width:8px;height:8px;border-radius:50%;background:#27C93F;transition:all 0.22s ease;';
+      dotGreen.style.cssText = 'width:8.5px;height:8.5px;border-radius:50%;background:#34C759;transition:all 0.22s ease;';
 
       dotsPill.appendChild(dotRed);
       dotsPill.appendChild(dotYellow);
@@ -150,19 +160,18 @@
       toggleBtn.id = 'honda-auto-sim-btn';
       toggleBtn.style.cssText = [
         'position:fixed;',
-        'bottom:14px;',
-        'right:22px;',
+        'bottom:18px;',
+        'right:32px;',
         'z-index:9997;',
-        'padding:5px 12px;',
+        'min-width:48px;',
+        'padding:4px 12px;',
         'border-radius:999px;',
         'font-size:10.5px;',
         'font-weight:800;',
-        'letter-spacing:0.2px;',
+        'letter-spacing:0.4px;',
         'cursor:pointer;',
-        'border:1px solid rgba(255,255,255,0.24);',
-        'backdrop-filter:blur(14px);',
-        '-webkit-backdrop-filter:blur(14px);',
-        'box-shadow:0 6px 16px rgba(15,23,42,0.22);',
+        'border:1px solid rgba(255,255,255,0.45);',
+        'box-shadow:0 3px 10px rgba(90, 0, 10, 0.2);',
         'transition:transform 0.15s ease, background 0.2s ease, color 0.2s ease;'
       ].join('');
       toggleBtn.addEventListener('click', function (e) {
@@ -187,47 +196,47 @@
     var wsReady = ws && ws.readyState === 1;
 
     if (dRed && dYellow && dGreen) {
-      dRed.style.opacity = '0.25';
-      dRed.style.transform = 'scale(0.9)';
+      dRed.style.opacity = '0.32';
+      dRed.style.transform = 'scale(0.92)';
       dRed.style.boxShadow = 'none';
 
-      dYellow.style.opacity = '0.25';
-      dYellow.style.transform = 'scale(0.9)';
+      dYellow.style.opacity = '0.32';
+      dYellow.style.transform = 'scale(0.92)';
       dYellow.style.boxShadow = 'none';
 
-      dGreen.style.opacity = '0.25';
-      dGreen.style.transform = 'scale(0.9)';
+      dGreen.style.opacity = '0.32';
+      dGreen.style.transform = 'scale(0.92)';
       dGreen.style.boxShadow = 'none';
 
       if (!wsReady) {
         dRed.style.opacity = '1';
-        dRed.style.transform = 'scale(1.18)';
-        dRed.style.boxShadow = '0 0 8px rgba(255,95,86,0.9)';
+        dRed.style.transform = 'scale(1.16)';
+        dRed.style.boxShadow = '0 0 7px rgba(255, 59, 48, 0.75)';
         if (dotsPill) dotsPill.title = 'WS Off';
       } else if (isLiveConnected) {
         dGreen.style.opacity = '1';
-        dGreen.style.transform = 'scale(1.18)';
-        dGreen.style.boxShadow = '0 0 8px rgba(39,201,63,0.9)';
+        dGreen.style.transform = 'scale(1.16)';
+        dGreen.style.boxShadow = '0 0 7px rgba(52, 199, 89, 0.75)';
         if (dotsPill) dotsPill.title = 'Live Aktif';
       } else {
         dYellow.style.opacity = '1';
-        dYellow.style.transform = 'scale(1.18)';
-        dYellow.style.boxShadow = '0 0 8px rgba(255,189,46,0.9)';
+        dYellow.style.transform = 'scale(1.16)';
+        dYellow.style.boxShadow = '0 0 7px rgba(255, 204, 0, 0.85)';
         if (dotsPill) dotsPill.title = 'Menunggu Live...';
       }
     }
 
     if (btn) {
       if (autoSimEnabled) {
-        btn.textContent = 'Auto Hitung: ON';
-        btn.style.background = 'rgba(22, 163, 74, 0.94)';
+        btn.textContent = 'ON';
+        btn.style.background = '#34C759';
         btn.style.color = '#FFFFFF';
-        btn.style.borderColor = 'rgba(134, 239, 172, 0.5)';
+        btn.style.borderColor = 'rgba(255, 255, 255, 0.55)';
       } else {
-        btn.textContent = 'Auto Hitung: OFF';
-        btn.style.background = 'rgba(15, 23, 42, 0.84)';
-        btn.style.color = '#FDA4AF';
-        btn.style.borderColor = 'rgba(255, 255, 255, 0.2)';
+        btn.textContent = 'OFF';
+        btn.style.background = '#CBD5E1';
+        btn.style.color = '#334155';
+        btn.style.borderColor = 'rgba(255, 255, 255, 0.7)';
       }
     }
 
