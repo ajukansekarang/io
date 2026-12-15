@@ -32,14 +32,15 @@
       '@media (orientation: portrait) and (max-width: 768px) {',
       '  html, body { min-height: 100vh !important; height: 100dvh !important; overflow: hidden !important; padding: 0 !important; }',
       '  .main { max-width: 100% !important; height: 100dvh !important; padding: 10px 12px 14px !important; display: flex !important; flex-direction: column !important; justify-content: flex-start !important; gap: 6px !important; }',
-      '  .header { width: 100% !important; padding: 7px 12px !important; min-height: 44px !important; border-radius: 16px !important; background: var(--surface) !important; border: 0.5px solid var(--border-strong) !important; box-shadow: 0 2px 10px rgba(0,0,0,0.04) !important; display: flex !important; align-items: center !important; justify-content: space-between !important; position: relative !important; }',
-      '  .brand { gap: 8px !important; }',
-      '  .brand-logo { width: 28px !important; height: 28px !important; border-radius: 8px !important; font-size: 13px !important; }',
-      '  .brand-text strong { font-size: 13px !important; line-height: 1.15 !important; }',
-      '  .brand-text span { font-size: 9.5px !important; }',
-      '  #honda-header-right-slot { display: inline-flex !important; align-items: center !important; gap: 6px !important; margin-left: 70px !important; }',
-      '  .theme-toggle { position: relative !important; width: 28px !important; height: 28px !important; border-radius: 999px !important; background: rgba(120,120,128,0.14) !important; }',
-      '  .theme-toggle svg { width: 14px !important; height: 14px !important; }',
+      '  .header { width: 100% !important; padding: 6px 10px 6px 12px !important; min-height: 44px !important; border-radius: 16px !important; display: flex !important; align-items: center !important; justify-content: space-between !important; position: relative !important; background: rgba(255,255,255,0.82) !important; backdrop-filter: blur(22px) saturate(180%) !important; -webkit-backdrop-filter: blur(22px) saturate(180%) !important; border: 0.5px solid rgba(0,0,0,0.08) !important; box-shadow: 0 2px 10px rgba(0,0,0,0.04) !important; }',
+      '  [data-theme="dark"] .header { background: rgba(28,28,30,0.82) !important; border-color: rgba(255,255,255,0.12) !important; }',
+      '  .brand { gap: 9px !important; }',
+      '  .brand-logo { width: 30px !important; height: 30px !important; border-radius: 9px !important; font-size: 14px !important; box-shadow: 0 3px 10px rgba(230,0,18,0.28) !important; }',
+      '  .brand-text strong { font-size: 13.5px !important; font-weight: 800 !important; letter-spacing: -0.02em !important; line-height: 1.15 !important; }',
+      '  .brand-text span { font-size: 10px !important; font-weight: 600 !important; opacity: 0.8 !important; }',
+      '  #honda-header-right-slot { display: inline-flex !important; align-items: center !important; gap: 6px !important; margin-right: 76px !important; }',
+      '  .theme-toggle { position: relative !important; width: 30px !important; height: 30px !important; border-radius: 999px !important; background: rgba(120,120,128,0.14) !important; border: 0.5px solid rgba(120,120,128,0.18) !important; }',
+      '  .theme-toggle svg { width: 15px !important; height: 15px !important; }',
       '  .stack { width: 100% !important; display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 6px !important; }',
       '  #openPicker { grid-column: 1 / -1 !important; grid-row: 1 !important; position: relative !important; padding: 8px 11px 24px !important; border-radius: 14px !important; gap: 9px !important; }',
       '  .picker-emoji { width: 32px !important; height: 32px !important; border-radius: 9px !important; font-size: 16px !important; }',
@@ -145,16 +146,19 @@
       return;
     }
 
+    var tenorChipsEl = document.getElementById('tenorChips');
+    var bottomLeftCard = (tenorChipsEl ? tenorChipsEl.closest('.card') : null) || leftCard;
+
     if (dotsPill) {
       if (dotsPill.parentNode !== document.body) document.body.appendChild(dotsPill);
       dotsPill.style.position = 'fixed';
       dotsPill.style.top = 'auto';
       dotsPill.style.right = 'auto';
-      if (leftCard) {
-        var lRect = leftCard.getBoundingClientRect();
+      if (bottomLeftCard) {
+        var lRect = bottomLeftCard.getBoundingClientRect();
         if (lRect.width > 40) {
-          dotsPill.style.left = Math.round(lRect.left + 12) + 'px';
-          dotsPill.style.bottom = Math.max(8, Math.round(window.innerHeight - lRect.bottom + 8)) + 'px';
+          dotsPill.style.left = Math.round(lRect.left + 10) + 'px';
+          dotsPill.style.bottom = Math.max(6, Math.round(window.innerHeight - lRect.bottom + 6)) + 'px';
         }
       }
     }
@@ -162,18 +166,13 @@
     if (simBtn) {
       if (simBtn.parentNode !== document.body) document.body.appendChild(simBtn);
       simBtn.style.position = 'fixed';
-      simBtn.style.top = 'auto';
+      simBtn.style.bottom = 'auto';
       simBtn.style.left = 'auto';
       if (rightPanel) {
         var rRect = rightPanel.getBoundingClientRect();
         if (rRect.width > 60) {
-          simBtn.style.right = Math.max(12, Math.round(window.innerWidth - rRect.right + 14)) + 'px';
-          simBtn.style.top = Math.max(12, Math.round(rRect.top + 12)) + 'px';
-          simBtn.style.bottom = 'auto';
-          var diHost = document.getElementById('honda-dynamic-island-host');
-          if (diHost) {
-            simBtn.style.right = Math.max(82, Math.round(window.innerWidth - rRect.right + 82)) + 'px';
-          }
+          simBtn.style.top = Math.max(11, Math.round(rRect.top + 11)) + 'px';
+          simBtn.style.right = Math.max(12, Math.round(window.innerWidth - rRect.right + 88)) + 'px';
         }
       }
     }

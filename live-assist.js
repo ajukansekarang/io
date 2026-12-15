@@ -1,5 +1,5 @@
 /* =========================================================
-   live-assist.js — Tombol Aksi iOS, Modal Rincian & Dealer Pill Elegan
+   live-assist.js — Tombol Aksi iOS, Modal Rincian & Dealer Strip Elegan
    ========================================================= */
 (function () {
   'use strict';
@@ -52,123 +52,132 @@
       style.id = 'live-force-style';
       style.textContent = [
         '.cta-bar, #promo-badge, .live-result-badges, .live-dealer-text, .live-info-card { display: none !important; }',
-        '.live-per-day { font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.92) !important; letter-spacing: -0.01em; margin-top: 4px; display: block; margin-bottom: 2px; }',
 
-        /* iOS Segmented Pill Dock untuk Promo - Rincian - Suara */
+        '.live-per-day {',
+        '  font-size: 13px; font-weight: 700; color: rgba(255,255,255,0.92) !important;',
+        '  background: rgba(0,0,0,0.16); padding: 3px 11px; border-radius: 999px;',
+        '  margin-top: 6px; display: inline-block; margin-bottom: 4px;',
+        '  letter-spacing: -0.01em; backdrop-filter: blur(6px);',
+        '}',
+
+        /* iOS Segmented / Pill Action Bar */
         '.live-bottom-actions {',
         '  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;',
-        '  width: 100%; max-width: 520px; margin-top: 14px; padding: 5px;',
-        '  border-radius: 16px;',
-        '  background: rgba(255, 255, 255, 0.22);',
-        '  backdrop-filter: blur(18px) saturate(180%);',
-        '  -webkit-backdrop-filter: blur(18px) saturate(180%);',
-        '  border: 1px solid rgba(255, 255, 255, 0.34);',
-        '  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);',
+        '  width: 100%; max-width: 520px; margin-top: 12px; padding: 4px;',
+        '  border-radius: 14px;',
+        '  background: rgba(255, 255, 255, 0.18);',
+        '  backdrop-filter: blur(16px) saturate(180%); -webkit-backdrop-filter: blur(16px) saturate(180%);',
+        '  border: 0.5px solid rgba(255, 255, 255, 0.28);',
         '  position: relative; z-index: 20; box-sizing: border-box;',
         '}',
         '.live-btn {',
-        '  width: 100%; height: 34px; border: none;',
-        '  background: rgba(255, 255, 255, 0.94); color: #1C1C1E;',
-        '  border-radius: 11px; padding: 0 8px;',
-        '  font-size: 11.5px; font-weight: 700; letter-spacing: -0.01em;',
+        '  width: 100%; height: 34px;',
+        '  background: rgba(255, 255, 255, 0.96); color: #1C1C1E;',
+        '  border: none; border-radius: 10px;',
+        '  padding: 0 8px; font-size: 11.5px; font-weight: 700; letter-spacing: -0.015em;',
         '  display: inline-flex; align-items: center; justify-content: center; gap: 5px;',
-        '  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 0 0 0.5px rgba(0, 0, 0, 0.05);',
-        '  cursor: pointer; transition: transform 0.18s cubic-bezier(0.34,1.56,0.64,1), background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;',
-        '  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;',
+        '  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10), 0 0.5px 1px rgba(0, 0, 0, 0.08);',
+        '  cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;',
+        '  transition: transform 0.18s cubic-bezier(.34,1.56,.64,1), background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;',
         '}',
-        '.live-btn:hover { background: #FFFFFF; box-shadow: 0 3px 10px rgba(0,0,0,0.12); }',
+        '.live-btn svg { width: 14px; height: 14px; flex-shrink: 0; stroke-width: 2.2; }',
         '.live-btn:active { transform: scale(0.95); }',
-        '[data-theme="dark"] .live-btn { background: rgba(44, 44, 46, 0.92); color: #F5F5F7; box-shadow: 0 1px 3px rgba(0,0,0,0.35), 0 0 0 0.5px rgba(255,255,255,0.1); }',
+        '[data-theme="dark"] .live-btn { background: rgba(44, 44, 46, 0.95); color: #F2F2F7; box-shadow: 0 2px 8px rgba(0,0,0,0.35); }',
 
-        /* Elegan iOS Dealer & WA Glass Pill */
+        /* Elegan iOS Dealer & WA Pill Strip */
         '.live-ios-dealer-strip {',
-        '  width: 100%; max-width: 520px; margin-top: 8px; padding: 6px 8px 6px 14px;',
-        '  border-radius: 999px;',
-        '  background: rgba(255, 255, 255, 0.18) !important;',
-        '  backdrop-filter: blur(20px) saturate(180%);',
-        '  -webkit-backdrop-filter: blur(20px) saturate(180%);',
-        '  border: 1px solid rgba(255, 255, 255, 0.32);',
-        '  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.10);',
+        '  width: 100%; max-width: 520px; margin-top: 8px; padding: 6px 8px 6px 12px;',
+        '  border-radius: 14px;',
+        '  background: rgba(255, 255, 255, 0.94) !important;',
+        '  backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);',
+        '  border: 0.5px solid rgba(0, 0, 0, 0.08);',
+        '  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);',
         '  display: flex; align-items: center; justify-content: space-between; gap: 8px;',
-        '  color: #FFFFFF !important; box-sizing: border-box; position: relative; z-index: 15;',
+        '  color: #1C1C1E !important; box-sizing: border-box;',
         '}',
-        '.ios-dealer-left { display: inline-flex; align-items: center; gap: 7px; min-width: 0; flex: 1; }',
-        '.ios-dealer-dot { width: 7px; height: 7px; border-radius: 50%; background: #34C759; box-shadow: 0 0 0 3px rgba(52,199,89,0.28); flex-shrink: 0; }',
-        '.ios-dealer-title { font-size: 11px; font-weight: 700; letter-spacing: -0.01em; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+        '[data-theme="dark"] .live-ios-dealer-strip {',
+        '  background: rgba(28, 28, 30, 0.92) !important;',
+        '  border-color: rgba(255, 255, 255, 0.12);',
+        '  color: #F2F2F7 !important;',
+        '}',
+        '.ios-dealer-left { display: flex; align-items: center; gap: 8px; min-width: 0; }',
+        '.ios-dealer-badge-icon {',
+        '  width: 24px; height: 24px; border-radius: 7px; flex-shrink: 0;',
+        '  background: rgba(230, 0, 18, 0.10); color: #E60012;',
+        '  display: grid; place-items: center; font-size: 11px; font-weight: 900;',
+        '}',
+        '[data-theme="dark"] .ios-dealer-badge-icon { background: rgba(255, 69, 58, 0.18); color: #FF453A; }',
+        '.ios-dealer-info { display: flex; flex-direction: column; min-width: 0; text-align: left; }',
+        '.ios-dealer-title { font-size: 11px; font-weight: 800; letter-spacing: -0.015em; color: inherit; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }',
+        '.ios-dealer-sub { font-size: 9.5px; font-weight: 600; color: #6E6E73; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }',
+        '[data-theme="dark"] .ios-dealer-sub { color: #98989D; }',
         '.ios-dealer-wa {',
         '  display: inline-flex; align-items: center; gap: 5px;',
-        '  font-size: 10.5px; font-weight: 800; letter-spacing: -0.01em;',
-        '  padding: 4px 11px; border-radius: 999px;',
-        '  background: rgba(255, 255, 255, 0.96); color: #16A34A;',
-        '  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);',
-        '  text-decoration: none; white-space: nowrap; flex-shrink: 0;',
-        '  transition: transform 0.18s ease, background 0.2s ease;',
+        '  font-size: 10.5px; font-weight: 700; letter-spacing: -0.01em;',
+        '  padding: 5px 10px; border-radius: 999px;',
+        '  background: rgba(52, 199, 89, 0.14); color: #1B8A38;',
+        '  border: 0.5px solid rgba(52, 199, 89, 0.28);',
+        '  white-space: nowrap; flex-shrink: 0; cursor: pointer;',
+        '  transition: transform 0.16s ease, background 0.16s ease;',
         '}',
         '.ios-dealer-wa:active { transform: scale(0.95); }',
+        '[data-theme="dark"] .ios-dealer-wa { background: rgba(48, 209, 88, 0.18); color: #30D158; border-color: rgba(48, 209, 88, 0.30); }',
+        '.ios-dealer-dot { width: 6px; height: 6px; border-radius: 50%; background: #34C759; box-shadow: 0 0 6px rgba(52,199,89,0.75); flex-shrink: 0; }',
 
-        /* Modal Rincian */
-        '.live-popup-modal { position: fixed; inset: 0; z-index: 2147483646; background: rgba(0,0,0,0.55); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.25s; padding: 20px; }',
+        /* Modal Rincian (Kelengkapan & Syarat tetap aman di dalam Rincian) */
+        '.live-popup-modal { position: fixed; inset: 0; z-index: 2147483646; background: rgba(0,0,0,0.65); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; padding: 20px; }',
         '.live-popup-modal.show { opacity: 1; pointer-events: auto; }',
-        '.live-popup-content { background: #FFF; width: 100%; max-width: 400px; border-radius: 24px; padding: 22px; color: #1A1A1A; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.28); border: 1px solid rgba(0,0,0,0.08); max-height: 90vh; overflow-y: auto; }',
+        '.live-popup-content { background: #FFF; width: 100%; max-width: 400px; border-radius: 22px; padding: 22px; color: #1A1A1A; position: relative; box-shadow: 0 16px 48px rgba(0,0,0,0.28); border: 0.5px solid rgba(0,0,0,0.1); max-height: 90vh; overflow-y: auto; }',
         '[data-theme="dark"] .live-popup-content { background: #1C1C1E; color: #FFF; border-color: rgba(255,255,255,0.12); }',
-        '.popup-close { position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; border-radius: 50%; background: rgba(120,120,128,0.14); border: none; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; color: inherit; z-index: 10; }',
+        '.popup-close { position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; border-radius: 50%; background: rgba(120,120,128,0.16); border: none; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; color: inherit; z-index: 10; }',
         '.popup-grid { display: flex; flex-direction: column; gap: 14px; }',
-        '.popup-brand { font-size: 11px; font-weight: 800; color: #E60012; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 3px; text-align: center; }',
-        '.popup-motor { font-size: 18px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; line-height: 1.25; text-align: center; }',
+        '.popup-brand { font-size: 11px; font-weight: 800; color: #E60012; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; text-align: center; }',
+        '.popup-motor { font-size: 19px; font-weight: 900; margin-bottom: 10px; line-height: 1.2; text-align: center; letter-spacing: -0.02em; }',
         '.popup-rows { display: flex; flex-direction: column; }',
         '.popup-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 0.5px solid rgba(120,120,128,0.2); }',
-        '.popup-row span { font-size: 13px; font-weight: 500; opacity: 0.72; }',
+        '.popup-row span { font-size: 13px; font-weight: 600; color: #6E6E73; }',
+        '[data-theme="dark"] .popup-row span { color: #98989D; }',
         '.popup-row strong { font-size: 14.5px; font-weight: 800; }',
-        '.popup-cicilan { font-size: 28px; font-weight: 900; letter-spacing: -0.03em; color: #E60012; text-align: center; margin: 8px 0; padding: 14px; background: rgba(230,0,18,0.07); border-radius: 16px; }',
+        '.popup-cicilan { font-size: 28px; font-weight: 900; color: #E60012; text-align: center; margin: 10px 0; padding: 12px; background: rgba(230,0,18,0.08); border-radius: 14px; letter-spacing: -0.03em; }',
         '[data-theme="dark"] .popup-cicilan { background: rgba(230,0,18,0.16); color: #FF453A; }',
-        '.popup-syarat-box { text-align: left; background: rgba(120,120,128,0.08); padding: 12px 14px; border-radius: 14px; }',
-        '.popup-syarat-title { font-size: 10.5px; font-weight: 800; color: #E60012; letter-spacing: 0.04em; margin-bottom: 3px; }',
-        '.popup-syarat-list { font-size: 12.5px; font-weight: 600; line-height: 1.45; }',
-        '.popup-wa { margin-top: 10px; font-size: 13px; font-weight: 800; color: #16A34A; background: rgba(22,163,74,0.12); padding: 11px; border-radius: 14px; text-align: center; }',
-        '.popup-wa span { display: block; font-size: 10px; font-weight: 700; opacity: 0.8; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.04em; }',
+        '.popup-syarat-box { text-align: left; background: #F5F5F7; padding: 12px 14px; border-radius: 14px; }',
+        '[data-theme="dark"] .popup-syarat-box { background: #2C2C2E; }',
+        '.popup-syarat-title { font-size: 11px; font-weight: 800; color: #E60012; margin-bottom: 4px; letter-spacing: 0.04em; }',
+        '.popup-syarat-list { font-size: 12.5px; font-weight: 600; line-height: 1.5; }',
+        '.popup-wa { margin-top: 10px; font-size: 13.5px; font-weight: 800; color: #1B8A38; background: rgba(52,199,89,0.12); padding: 11px; border-radius: 14px; text-align: center; }',
+        '.popup-wa span { display: block; font-size: 10px; font-weight: 700; margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.85; }',
 
-        /* Portrait Mobile Overrides (Dock & Dealer Strip di luar kartu merah) */
+        /* Portrait Mobile Overrides */
         '@media (orientation: portrait) and (max-width: 768px) {',
-        '  .live-per-day { font-size: 11.5px !important; margin-top: 3px !important; margin-bottom: 0 !important; }',
+        '  #honda-portrait-action-dock { display: none !important; }',
+        '  .live-per-day { font-size: 11px !important; padding: 2px 10px !important; margin-top: 4px !important; margin-bottom: 0 !important; }',
         '  .live-bottom-actions {',
-        '    grid-column: 1 / -1 !important; grid-row: 5 !important; margin-top: 2px !important;',
-        '    padding: 5px !important; border-radius: 15px !important;',
-        '    background: rgba(120, 120, 128, 0.11) !important;',
-        '    border: 0.5px solid var(--border) !important;',
-        '    box-shadow: none !important;',
+        '    grid-column: 1 / -1 !important; grid-row: 5 !important;',
+        '    margin-top: 2px !important; padding: 4px !important; border-radius: 13px !important;',
+        '    background: rgba(120, 120, 128, 0.12) !important; border: 0.5px solid var(--border) !important; gap: 5px !important;',
         '  }',
-        '  .live-bottom-actions .live-btn { height: 32px !important; border-radius: 10px !important; font-size: 11px !important; }',
+        '  .live-bottom-actions .live-btn { height: 32px !important; padding: 0 6px !important; border-radius: 9.5px !important; font-size: 11px !important; }',
         '  .live-ios-dealer-strip {',
-        '    grid-column: 1 / -1 !important; grid-row: 6 !important; margin-top: 0 !important;',
-        '    padding: 5px 7px 5px 13px !important;',
-        '    background: var(--surface) !important;',
-        '    border: 0.5px solid var(--border-strong) !important;',
-        '    box-shadow: 0 2px 10px rgba(0,0,0,0.04) !important;',
-        '    color: var(--text) !important;',
+        '    grid-column: 1 / -1 !important; grid-row: 6 !important;',
+        '    margin-top: 1px !important; padding: 5px 8px 5px 10px !important; border-radius: 13px !important;',
         '  }',
-        '  .live-ios-dealer-strip .ios-dealer-wa {',
-        '    background: rgba(22, 163, 74, 0.12) !important;',
-        '    color: #16A34A !important;',
-        '    box-shadow: none !important;',
-        '    border: 0.5px solid rgba(22, 163, 74, 0.25) !important;',
-        '  }',
-        '  :root[data-theme="dark"] .live-ios-dealer-strip .ios-dealer-wa { color: #30D158 !important; background: rgba(48, 209, 88, 0.16) !important; }',
         '}',
 
         /* Landscape Compact Overrides */
         '@media (orientation: landscape) and (max-height: 600px) {',
         '  .result { padding: 14px 18px 12px !important; border-radius: 20px !important; justify-content: center !important; }',
-        '  .live-per-day { font-size: 11.5px !important; margin-bottom: 2px !important; }',
-        '  .live-bottom-actions { margin-top: 10px !important; padding: 4px !important; border-radius: 13px !important; gap: 5px !important; }',
-        '  .live-btn { height: 29px !important; padding: 0 6px !important; font-size: 10.5px !important; border-radius: 9px !important; }',
-        '  .live-ios-dealer-strip { margin-top: 7px !important; padding: 4px 6px 4px 12px !important; }',
+        '  .live-per-day { font-size: 11px !important; padding: 2px 9px !important; margin-top: 4px !important; margin-bottom: 6px !important; }',
+        '  .live-bottom-actions { margin-top: 6px !important; padding: 3px !important; border-radius: 12px !important; gap: 5px !important; }',
+        '  .live-btn { height: 30px !important; padding: 0 6px !important; font-size: 10.5px !important; border-radius: 9px !important; }',
+        '  .live-ios-dealer-strip { margin-top: 6px !important; padding: 4px 7px 4px 10px !important; border-radius: 12px !important; }',
+        '  .ios-dealer-badge-icon { width: 20px !important; height: 20px !important; font-size: 10px !important; border-radius: 6px !important; }',
         '  .ios-dealer-title { font-size: 10px !important; }',
-        '  .ios-dealer-wa { font-size: 9.5px !important; padding: 3px 9px !important; }',
-        '  .live-popup-content { max-width: 90vw; width: 760px; padding: 18px 22px; }',
+        '  .ios-dealer-sub { display: none !important; }',
+        '  .ios-dealer-wa { font-size: 9.5px !important; padding: 3px 8px !important; }',
+        '  .live-popup-content { max-width: 90vw; width: 780px; padding: 18px 22px; }',
         '  .popup-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: center; }',
         '}'
-      ].join('
-');
+      ].join('\n');
       document.head.appendChild(style);
     }
 
@@ -192,7 +201,7 @@
       popupBtn.type = 'button';
       popupBtn.className = 'live-btn';
       popupBtn.setAttribute('data-live-rincian', '1');
-      popupBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg><span>Rincian</span>';
+      popupBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg><span>Rincian</span>';
       popupBtn.addEventListener('click', openPopup);
       actionsRow.appendChild(popupBtn);
     }
@@ -201,16 +210,26 @@
     dealerStrip.className = 'live-ios-dealer-strip';
     dealerStrip.innerHTML = [
       '<div class="ios-dealer-left">',
-      '  <span class="ios-dealer-dot"></span>',
-      '  <span class="ios-dealer-title">Honda Bandung · Dion Prayoga</span>',
+      '  <div class="ios-dealer-badge-icon">H</div>',
+      '  <div class="ios-dealer-info">',
+      '    <span class="ios-dealer-title">Dealer Resmi Honda Bandung</span>',
+      '    <span class="ios-dealer-sub">Sales Konsultan · Dion Prayoga</span>',
+      '  </div>',
       '</div>',
-      '<a class="ios-dealer-wa" href="https://wa.me/6285155070692" target="_blank" rel="noopener noreferrer">',
-      '  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M17.6 6.32A7.85 7.85 0 0 0 12.05 4a7.94 7.94 0 0 0-6.9 11.9L4 20l4.2-1.1a7.9 7.9 0 0 0 3.83.98h.01a7.94 7.94 0 0 0 5.56-13.56ZM12.05 18.5h-.01a6.6 6.6 0 0 1-3.36-.92l-.24-.14-2.5.65.67-2.43-.16-.25a6.58 6.58 0 0 1-1.01-3.51 6.6 6.6 0 0 1 6.6-6.6 6.56 6.56 0 0 1 4.66 1.93 6.6 6.6 0 0 1 1.93 4.68 6.6 6.6 0 0 1-6.6 6.59Z"/></svg>',
+      '<button type="button" class="ios-dealer-wa" id="iosDealerWaBtn">',
+      '  <span class="ios-dealer-dot"></span>',
       '  <span>0851-5507-0692</span>',
-      '</a>'
-    ].join('
-');
+      '</button>'
+    ].join('\n');
     resultCard.appendChild(dealerStrip);
+
+    var waStripBtn = dealerStrip.querySelector('#iosDealerWaBtn');
+    if (waStripBtn) {
+      waStripBtn.addEventListener('click', function () {
+        var mainWa = document.getElementById('waBtn');
+        if (mainWa) mainWa.click();
+      });
+    }
 
     var modal = document.createElement('div');
     modal.className = 'live-popup-modal';
@@ -223,7 +242,7 @@
       '      <div class="popup-brand">Dealer Honda Bandung</div>',
       '      <div class="popup-motor" id="popup-motor">New BeAT CBS</div>',
       '      <div class="popup-cicilan">',
-      '        <div id="popup-cicilan-title" style="font-size:10.5px;opacity:0.75;margin-bottom:3px;font-weight:700;letter-spacing:0.04em;">CICILAN PER BULAN</div>',
+      '        <div id="popup-cicilan-title" style="font-size:11px;color:#666;margin-bottom:3px;font-weight:700;">CICILAN PER BULAN</div>',
       '        <div id="popup-cicilan-val">Rp 0</div>',
       '      </div>',
       '      <div class="popup-rows">',
@@ -235,19 +254,18 @@
       '    <div class="popup-right">',
       '      <div class="popup-syarat-box">',
       '        <div class="popup-syarat-title">KELENGKAPAN UNIT:</div>',
-      '        <div class="popup-syarat-list" style="margin-bottom:8px;">Unit Motor, Helm Standar, Jas Hujan, Toolkit, Cairan Tubeless, Cover Plat.</div>',
+      '        <div class="popup-syarat-list" style="margin-bottom:8px;">Unit, Helm, Jas Hujan, Toolkit, Cairan Ban, Cover Plat.</div>',
       '        <div class="popup-syarat-title">SYARAT PENGAJUAN:</div>',
       '        <div class="popup-syarat-list">Foto KTP &amp; Kartu Keluarga (KK)</div>',
       '      </div>',
       '      <div class="popup-wa">',
-      '        <span>Konsultasi &amp; Booking Unit</span>',
-      '        Dion · 0851-5507-0692 · Honda Bandung',
+      '        <span>Klik Link di Bio untuk Chat</span>',
+      '        Dion · 0851-5507-0692 · Dealer Honda Bandung',
       '      </div>',
       '    </div>',
       '  </div>',
       '</div>'
-    ].join('
-');
+    ].join('\n');
 
     modal.addEventListener('click', function (e) {
       if (e.target === modal) modal.classList.remove('show');
@@ -290,6 +308,9 @@
     document.getElementById('popup-cicilan-val').textContent = cicilan;
 
     modalEl.classList.add('show');
+    try {
+      window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: 'happy', duration: 1600 } }));
+    } catch (e) {}
   }
 
   if (!build()) {

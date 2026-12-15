@@ -1,5 +1,5 @@
 /* =========================================================
-   voice-control.js — Perintah Suara Terhubung ke live-bottom-actions
+   voice-control.js — Perintah Suara (Gaya Tombol iOS & Reaksi Asisten)
    ========================================================= */
 (function () {
   'use strict';
@@ -15,7 +15,7 @@
 
   var isListening = false;
   var micBtn = null;
-  var AVAILABLE_TENORS = [11, 17, 23, 27, 29, 33, 35];
+  var MIC_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>';
 
   function normalizePhonetic(text) {
     var clean = (' ' + String(text || '').toLowerCase() + ' ').replace(/[.,?!]/g, ' ').replace(/\s+/g, ' ');
@@ -53,6 +53,7 @@
     }
     if (!motorName) {
       notify('Suara: "' + text + '" (motor belum dikenali)');
+      try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: 'surprised', duration: 1500 } })); } catch (e) {}
       return;
     }
     var tenor = (window.VOICE_RULES && window.VOICE_RULES.parseTenor) ? window.VOICE_RULES.parseTenor(norm) : 35;
@@ -63,6 +64,7 @@
     if (typeof window.setLiveSimulation === 'function') {
       window.setLiveSimulation(motorName, tenor || 35, dp, cicilan, isCash);
       notify('Suara → ' + motorName);
+      try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: 'simulating', duration: 1800 } })); } catch (e) {}
     }
   }
 
@@ -80,7 +82,7 @@
     micBtn.type = 'button';
     micBtn.id = 'voice-btn-float';
     micBtn.className = 'live-btn';
-    micBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg><span>Suara</span>';
+    micBtn.innerHTML = MIC_ICON_SVG + '<span>Suara</span>';
 
     micBtn.addEventListener('click', function () {
       if (!recognition) {
@@ -102,11 +104,13 @@
         micBtn.style.background = '#E60012';
         micBtn.style.color = '#FFF';
         notify('🎤 Mendengarkan...');
+        try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: 'listening' } })); } catch (e) {}
       };
       recognition.onend = function () {
         isListening = false;
         micBtn.style.background = '';
         micBtn.style.color = '';
+        try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: 'idle' } })); } catch (e) {}
       };
       recognition.onresult = function (event) {
         var spoken = event.results[0][0].transcript;
@@ -117,7 +121,10 @@
       };
       recognition.onerror = function (event) {
         isListening = false;
+        micBtn.style.background = '';
+        micBtn.style.color = '';
         notify('Suara: ' + event.error);
+        try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: 'idle' } })); } catch (e) {}
       };
     }
   }

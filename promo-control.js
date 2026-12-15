@@ -1,10 +1,11 @@
 /* =========================================================
-   promo-control.js — Mesin Eksekusi Promo
+   promo-control.js — Mesin Eksekusi Promo (Gaya Tombol iOS)
    ========================================================= */
 (function () {
   'use strict';
 
   var isPromoActive = false;
+  var PROMO_ICON_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>';
 
   function formatRp(n) {
     return 'Rp ' + Math.round(n).toLocaleString('id-ID');
@@ -15,10 +16,9 @@
     var style = document.createElement('style');
     style.id = 'promo-control-style';
     style.textContent = [
-      '#promo-btn-float { display: inline-flex; }',
-      '#promo-btn-float.is-muted { opacity: 0.55; }',
-      '#promo-btn-float.active { background: #E60012 !important; color: #FFF !important; opacity: 1 !important; }',
-      '[data-theme="dark"] #promo-btn-float.active { background: #FF1F32 !important; }'
+      '#promo-btn-float.is-muted { opacity: 0.62; }',
+      '#promo-btn-float.active { background: #E60012 !important; color: #FFF !important; opacity: 1 !important; box-shadow: 0 3px 10px rgba(230,0,18,0.35) !important; }',
+      '[data-theme="dark"] #promo-btn-float.active { background: #FF3B30 !important; color: #FFF !important; }'
     ].join('\n');
     document.head.appendChild(style);
   }
@@ -33,7 +33,7 @@
     if (!rule) {
       if (!isPromoActive) {
         btn.classList.add('is-muted');
-        btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg><span>Promo</span>';
+        btn.innerHTML = PROMO_ICON_SVG + '<span>Promo</span>';
       }
       return;
     }
@@ -49,10 +49,10 @@
 
     if (trueDp >= rule.triggerDpMin || isPromoActive) {
       btn.classList.remove('is-muted');
-      btn.innerHTML = isPromoActive ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.4 3.4-1.5 5.4-3.3 7.2C7.1 10.8 6 12.2 6 14.5 6 18.1 8.7 21 12 21s6-2.9 6-6.5c0-2.6-1.4-4.5-3.1-6.5-.4 1.5-1.3 2.4-2.3 2.8.5-2.6-.1-5.8-.6-8.8z"/></svg><span>Promo Aktif</span>' : '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg><span>Promo</span>';
+      btn.innerHTML = PROMO_ICON_SVG + '<span>' + (isPromoActive ? 'Aktif' : 'Promo') + '</span>';
     } else {
       btn.classList.add('is-muted');
-      btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg><span>Promo</span>';
+      btn.innerHTML = PROMO_ICON_SVG + '<span>Promo</span>';
     }
   }
 
@@ -63,7 +63,7 @@
     var btn = document.getElementById('promo-btn-float');
     if (btn) {
       btn.classList.remove('active');
-      btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg><span>Promo</span>';
+      btn.innerHTML = PROMO_ICON_SVG + '<span>Promo</span>';
     }
 
     var badge = document.getElementById('promo-badge');
@@ -96,8 +96,9 @@
     var rule = window.PROMO_RULES[motorName];
     if (!rule) {
       if (typeof window.showHondaLiveEvent === 'function') {
-        window.showHondaLiveEvent({ eventType: 'info', user: 'Promo', text: 'Promo khusus aktif di unit ' + motorName + ' / BeAT CBS' });
+        window.showHondaLiveEvent({ eventType: 'info', user: 'Promo', text: 'Promo khusus aktif di unit BeAT CBS' });
       }
+      try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: 'surprised', duration: 1500 } })); } catch (e) {}
       return;
     }
 
@@ -113,6 +114,7 @@
       if (typeof window.showHondaLiveEvent === 'function') {
         window.showHondaLiveEvent({ eventType: 'info', user: 'Promo DP', text: 'Promo aktif mulai DP ' + formatRp(rule.triggerDpMin) });
       }
+      try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: 'surprised', duration: 1500 } })); } catch (e) {}
       return;
     }
 
@@ -125,7 +127,7 @@
       if (btn) {
         btn.classList.add('active');
         btn.classList.remove('is-muted');
-        btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.4 3.4-1.5 5.4-3.3 7.2C7.1 10.8 6 12.2 6 14.5 6 18.1 8.7 21 12 21s6-2.9 6-6.5c0-2.6-1.4-4.5-3.1-6.5-.4 1.5-1.3 2.4-2.3 2.8.5-2.6-.1-5.8-.6-8.8z"/></svg><span>Promo Aktif</span>';
+        btn.innerHTML = PROMO_ICON_SVG + '<span>Aktif</span>';
       }
 
       var newDp = Math.max(0, trueDp - promo.subsidiDp);
@@ -158,6 +160,7 @@
       if (rule.cashDiscount && motorPrice) {
         motorPrice.textContent = 'OTR ' + formatRp(((window.DATA_MOTOR[motorName].harga || window.DATA_MOTOR[motorName].otr || 0) - rule.cashDiscount));
       }
+      try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: 'promo', duration: 2200 } })); } catch (e) {}
     } else {
       resetPromoUI();
     }
@@ -179,7 +182,7 @@
     btn.type = 'button';
     btn.id = 'promo-btn-float';
     btn.className = 'live-btn';
-    btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg><span>Promo</span>';
+    btn.innerHTML = PROMO_ICON_SVG + '<span>Promo</span>';
     btn.addEventListener('click', togglePromo);
     actionsRow.prepend(btn);
 
