@@ -146,7 +146,6 @@
         isListening = true;
         micBtn.style.background = '#E60012';
         micBtn.style.color = '#FFF';
-        notify('🎤 Mendengarkan...');
         try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: 'listening' } })); } catch (e) {}
       };
       recognition.onend = function () {

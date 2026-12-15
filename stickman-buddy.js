@@ -855,7 +855,7 @@
 
       if (now >= nextAutoActionAt && currentPose === 'idle' && !jumpArc.active) {
         pickNextAutoAction();
-        nextAutoActionAt = now + (patrolQueue.length ? 1100 : (1500 + Math.random() * 1400));
+        nextAutoActionAt = now + (patrolQueue.length ? 2000 : (4500 + Math.random() * 4000));
       }
     }
 
@@ -977,6 +977,15 @@
       triggerReaction(Math.random() < 0.5 ? 'cheer' : 'megaphone', text, Math.random() < 0.55 ? 'picker' : 'result', 2100, true, useFly ? 'fly-jet' : null);
     });
 
+    window.addEventListener('honda:live-info', function (ev) {
+      var d = (ev && ev.detail) || {};
+      if (d.topic === 'wa' || d.topic === 'alamat') {
+        triggerReaction('point', 'Cek strip bawah!', 'result', 2600, false);
+      } else if (d.topic === 'syarat') {
+        triggerReaction('salute', 'KTP & KK aja!', 'result', 2600, false);
+      }
+    });
+
     window.addEventListener('honda:host-poke', function () {
       var replies = ['Iya Bos!', 'Siap komandan!', 'Hadir!', 'Ada apa Bos?'];
       var txt = replies[Math.floor(Math.random() * replies.length)];
@@ -1057,7 +1066,7 @@
       target.y = initialSpot.y;
       currentAnchorKey = initialSpot.key;
       lastInteractionAt = performance.now();
-      nextAutoActionAt = lastInteractionAt + 1400;
+      nextAutoActionAt = lastInteractionAt + 3200;
       showBubble('Siap nemenin live!', 2200);
       requestAnimationFrame(tick);
     }, 350);

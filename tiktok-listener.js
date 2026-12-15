@@ -337,6 +337,20 @@
     processSimQueue();
   }
 
+  function detectInfoTopic(text) {
+    var low = String(text || '').toLowerCase();
+    if (/\b(syarat|persyaratan|berkas|dokumen|ktp|kk|kartu keluarga)\b/.test(low)) {
+      return { topic: 'syarat', icon: '📋', text: 'Syarat: Foto KTP & Kartu Keluarga (KK)' };
+    }
+    if (/\b(alamat|lokasi|dimana|di mana|showroom|dealer|bandung mana)\b/.test(low)) {
+      return { topic: 'alamat', icon: '📍', text: 'Dealer Resmi Honda Bandung · Jawa Barat' };
+    }
+    if (/\b(wa|whatsapp|whatsap|nomor|no hp|nomer|kontak|hubungi|admin)\b/.test(low)) {
+      return { topic: 'wa', icon: '💬', text: 'WA Dion: 0851-5507-0692 (Strip Bawah)' };
+    }
+    return null;
+  }
+
   function flushUserPending(uKey) {
     var pending = userPendingMap[uKey];
     if (!pending) return;
@@ -351,6 +365,13 @@
     var parsed = (window.VOICE_RULES && window.VOICE_RULES.parseCommand)
       ? window.VOICE_RULES.parseCommand(combinedText, fallbackMotor)
       : null;
+
+    var infoTopic = detectInfoTopic(combinedText);
+    if (infoTopic) {
+      try {
+        window.dispatchEvent(new CustomEvent('honda:live-info', { detail: infoTopic }));
+      } catch (e) {}
+    }
 
     if (!parsed || !parsed.hasIntent) return;
 
