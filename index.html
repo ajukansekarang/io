@@ -113,6 +113,10 @@
     background:var(--accent-soft);color:var(--accent);
     display:grid;place-items:center;font-size:24px;
     transition: transform 0.3s ease;
+    overflow:hidden;
+  }
+  .picker-emoji img, .motor-item-emoji img{
+    width:100%;height:100%;object-fit:cover;display:block;
   }
   .picker.changing .picker-emoji { transform: rotate(-12deg) scale(0.9); }
   .picker-body{flex:1;min-width:0; transition: opacity 0.2s ease;}
@@ -256,7 +260,7 @@
   .motor-item:active{background:var(--fill)}
   .motor-item.is-selected{background:var(--accent-soft)}
   .motor-item.is-selected .motor-item-name{color:var(--accent)}
-  .motor-item-emoji{width:44px;height:44px;border-radius:12px;flex-shrink:0;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:20px}
+  .motor-item-emoji{width:44px;height:44px;border-radius:12px;flex-shrink:0;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:20px;overflow:hidden}
   .motor-item-body{flex:1;min-width:0}
   .motor-item-name{display:block;font-size:15px;font-weight:700;letter-spacing:-0.015em;color:var(--text);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .motor-item-price{display:block;font-size:12.5px;color:var(--text-2);margin-top:2px;font-weight:600}
@@ -495,6 +499,39 @@
   var cicilanMinLabel = document.getElementById('cicilanMinLabel');
   var cicilanMaxLabel = document.getElementById('cicilanMaxLabel');
   var lastCicilan = 0;
+  var MOTOR_PHOTOS = {
+    "New BeAT CBS": "foto motor/beat cbs.webp",
+    "New BeAT CBS ISS DELUXE": "foto motor/beat cbs iss.webp",
+    "New BeAT CBS ISS DELUXE SMARTKEY": "foto motor/beat deluxe smartkey.gif",
+    "New BeAT Street": "foto motor/beat street.webp",
+    "GENIO CBS": "foto motor/genio cbs.webp",
+    "GENIO CBS White & White Red Blue": "foto motor/genio cbs.webp",
+    "GENIO CBS ISS": "foto motor/genio cbs iss.webp",
+    "SCOOPY Energetic & Fashion": "foto motor/Scoopy kunci.webp",
+    "SCOOPY Prestige & Stylish": "foto motor/Scoopy remote (prestige & stylish).webp",
+    "All New Vario 125 CBS": "foto motor/vario 125 cbs.webp",
+    "All New Vario 125 CBS ISS": "foto motor/vario 125 cbs iss.gif",
+    "VARIO EVO 160 CBS": "foto motor/vario evo cbs.webp",
+    "VARIO EVO 160 CBS NITRO": "foto motor/vario evo nitro.gif",
+    "VARIO EVO 160 ABS": "foto motor/vario evo abs.webp",
+    "PCX 160 CBS": "foto motor/pcx cbs.webp",
+    "PCX 160 ABS": "foto motor/pcx abs.webp",
+    "PCX 160 ABS ROADSYNC": "foto motor/pcx roadsync.gif",
+    "ADV 160 CBS": "foto motor/adv cbs.webp",
+    "ADV 160 ABS": "foto motor/adv abs.webp",
+    "ADV 160 ABS ROADSYNC": "foto motor/adv roadsync.gif"
+  };
+  function getMotorPhoto(name){
+    var m = getMotor(name);
+    if (m && m.foto) return m.foto;
+    return MOTOR_PHOTOS[name] || '';
+  }
+  function renderMotorThumbHtml(name, lazy){
+    var photo = getMotorPhoto(name);
+    if (!photo) return '🛵';
+    var safeName = String(name || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;');
+    return '<img src="' + encodeURI(photo) + '" alt="' + safeName + '" loading="' + (lazy ? 'lazy' : 'eager') + '" onerror="this.parentNode.textContent=\'🛵\'">';
+  }
   function updateUI(){
     var motor = getMotor(state.motorName);
     if (!motor) return;
@@ -502,7 +539,7 @@
     var pickerBtn = document.getElementById('openPicker');
     pickerBtn.classList.add('changing');
     setTimeout(function(){ pickerBtn.classList.remove('changing'); }, 220);
-    document.getElementById('motorEmoji').textContent = '🛵';
+    document.getElementById('motorEmoji').innerHTML = renderMotorThumbHtml(state.motorName, false);
     document.getElementById('motorName').textContent = state.motorName;
     document.getElementById('motorPrice').textContent = 'OTR ' + rp(otr);
 
@@ -697,7 +734,7 @@
     for (var i = 0; i < names.length; i++) {
       var name = names[i], motor = DATA[name], selected = name === state.motorName ? ' is-selected' : '';
       html += '<button class="motor-item' + selected + '" data-name="' + name.replace(/"/g,'&quot;') + '" type="button">' +
-                '<div class="motor-item-emoji">🛵</div>' +
+                '<div class="motor-item-emoji">' + renderMotorThumbHtml(name, true) + '</div>' +
                 '<div class="motor-item-body"><span class="motor-item-name">' + name + '</span><span class="motor-item-price">OTR ' + rp(motor.harga) + '</span></div>' +
                 '<svg class="motor-item-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
               '</button>';
