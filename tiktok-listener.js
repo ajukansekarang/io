@@ -287,6 +287,16 @@
           cicilan = ctx.cicilan;
         }
       }
+      // Perbarui konteks agar pertanyaan lanjutan (misal "kalau 23 bulan?") memakai DP/cicilan terakhir
+      var mergedCtx = {
+        motorName: motorName,
+        tenor: tenor,
+        dp: dp !== null ? dp : (cicilan !== null ? null : (ctx ? ctx.dp : null)),
+        cicilan: cicilan !== null ? cicilan : (dp !== null ? null : (ctx ? ctx.cicilan : null)),
+        updatedAt: now
+      };
+      userContextMap[uKey] = mergedCtx;
+      globalContext = Object.assign({}, mergedCtx);
     }
 
     if (!motorName && tenor === null && dp === null && cicilan === null && !isCash) return;

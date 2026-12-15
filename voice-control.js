@@ -93,7 +93,12 @@
         bestParsed.isCash
       );
       if (ok) {
-        notify('Suara → ' + formatSummaryLabel(targetMotor, bestParsed));
+        var finalSt = (typeof window.getLiveSimulationState === 'function') ? window.getLiveSimulationState() : null;
+        var summaryTxt = formatSummaryLabel(targetMotor, bestParsed);
+        if (finalSt && !finalSt.isCash) {
+          summaryTxt = targetMotor + ' · DP ' + Math.round(finalSt.dp / 1000) + 'rb · Cicil ' + Math.round(finalSt.cicilan / 1000) + 'rb (' + finalSt.tenor + ' bln)';
+        }
+        notify('Suara → ' + summaryTxt);
         try {
           window.dispatchEvent(new CustomEvent('honda:live-chat', {
             detail: { user: 'suara', comment: text, motorName: targetMotor, intent: bestParsed }

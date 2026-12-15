@@ -7,7 +7,31 @@ window.VOICE_DICTIONARY = {
   "adevi": "adv", "adiv": "adv", "a d v": "adv", "ade v": "adv", "ad ev": "adv",
   "abdi": "adv", "ade": "adv", "adep": "adv", "adi": "adv", "adip": "adv",
   "adpi": "adv", "atv": "adv", "atif": "adv", "adi fi": "adv", "adef": "adv", "ade f": "adv",
-  "adventure": "adv", "advencer": "adv", "road sync": "roadsync", "rod sing": "roadsync", "roadsing": "roadsync",
+  "e de ve": "adv", "edeve": "adv", "e de fe": "adv", "edefe": "adv", "e d v": "adv",
+  "a de ve": "adv", "a de fe": "adv", "a de pe": "adv", "adepe": "adv",
+  "adventure": "adv", "advencer": "adv", "advancer": "adv",
+  "road sync": "roadsync", "rod sing": "roadsync", "roadsing": "roadsync", "rotsing": "roadsync", "rot sing": "roadsync",
+
+  // --- VARIAN STYLO & BURGUNDY / SE ---
+  "stilo": "stylo", "stailo": "stylo", "style": "stylo", "stelo": "stylo",
+  "steylo": "stylo", "staylo": "stylo", "setailo": "stylo", "setilo": "stylo",
+  "stailo": "stylo", "setaylo": "stylo", "stelo": "stylo", "s taylo": "stylo",
+  "burgundy": "se", "burgandi": "se", "burgundi": "se", "bergandi": "se",
+  "bergundi": "se", "merah marun": "se", "marun": "se", "maroon": "se",
+  "special edition": "se", "spesial edition": "se", "spesial edisi": "se",
+  "es e": "se", "s e": "se", "ese": "se", "es eh": "se",
+
+  // --- VARIAN ABS & CBS & ISS ---
+  "a b s": "abs", "a be es": "abs", "abe es": "abs", "abees": "abs", "abes": "abs",
+  "c b s": "cbs", "ce be es": "cbs", "cebees": "cbs", "sebes": "cbs", "se be es": "cbs",
+  "standar": "cbs", "standard": "cbs", "biasa": "cbs",
+  "i s s": "iss", "i es es": "iss", "ieses": "iss", "is": "iss", "idel": "iss", "idling stop": "iss",
+
+  // --- VARIAN PCX ---
+  "pecs": "pcx", "pece": "pcx", "peci": "pcx", "piksi": "pcx", "pecek": "pcx",
+  "p c x": "pcx", "pe ce ex": "pcx", "pe ce ek": "pcx", "pe ce eks": "pcx",
+  "peceex": "pcx", "peceek": "pcx", "peceeks": "pcx", "pe ce e": "pcx",
+  "pc x": "pcx", "p cx": "pcx", "pisex": "pcx", "picek": "pcx", "pec": "pcx", "pix": "pcx",
 
   // --- VARIAN VARIO ---
   "bario": "vario", "varyo": "vario", "pario": "vario", "fario": "vario",
@@ -17,12 +41,6 @@ window.VOICE_DICTIONARY = {
   "vario hiji dua lima": "vario 125", "vario hiji genep puluh": "vario 160",
   "vario one two five": "vario 125", "vario one sixty": "vario 160",
   "vario setrit": "vario street", "vario strit": "vario street",
-  "vario i s s": "vario iss", "vario is": "vario iss", "vario idel": "vario iss",
-
-  // --- VARIAN PCX ---
-  "pecs": "pcx", "pece": "pcx", "peci": "pcx", "piksi": "pcx", "pecek": "pcx",
-  "p c x": "pcx", "pe ce ex": "pcx", "pe ce ek": "pcx", "peceex": "pcx", "peceek": "pcx",
-  "pc x": "pcx", "p cx": "pcx", "pisex": "pcx", "picek": "pcx", "pec": "pcx", "pix": "pcx",
 
   // --- VARIAN BEAT ---
   "bit": "beat", "biit": "beat", "bat": "beat", "biat": "beat", "bead": "beat", "beet": "beat",
@@ -30,18 +48,12 @@ window.VOICE_DICTIONARY = {
   "deluk": "deluxe", "deluks": "deluxe", "delux": "deluxe", "dilaks": "deluxe", "delaks": "deluxe", "de luxe": "deluxe",
   "smart key": "smartkey", "smart ki": "smartkey", "semartki": "smartkey", "remot": "smartkey", "remote": "smartkey", "kiles": "smartkey", "keyless": "smartkey",
   "setrit": "street", "strit": "street", "setret": "street", "stang telanjang": "street", "stang terbuka": "street",
-  "c b s": "cbs", "ce be es": "cbs", "sebes": "cbs", "standar": "cbs", "biasa": "cbs",
 
   // --- VARIAN SCOOPY ---
   "skupi": "scoopy", "skopy": "scoopy", "scopy": "scoopy", "skupy": "scoopy",
   "skufi": "scoopy", "sekupi": "scoopy", "sekopi": "scoopy", "scupi": "scoopy", "scoopi": "scoopy",
   "prestis": "prestige", "prestij": "prestige", "stailis": "stylish", "stilis": "stylish",
   "enerjetik": "energetic", "fesyen": "fashion", "fasion": "fashion",
-
-  // --- VARIAN STYLO ---
-  "stilo": "stylo", "stailo": "stylo", "style": "stylo", "stelo": "stylo",
-  "steylo": "stylo", "staylo": "stylo", "setailo": "stylo", "setilo": "stylo",
-  "a b s": "abs", "a be es": "abs", "abes": "abs", "es e": "se", "s e": "se",
 
   // --- VARIAN GENIO ---
   "geniyo": "genio", "jenio": "genio", "jiniyo": "genio", "geniu": "genio", "jeniyo": "genio",

@@ -19,30 +19,32 @@ window.VOICE_RULES = (function () {
     { keys: ['beat street', 'beat setrit', 'beat strit'], name: 'New BeAT Street' },
     { keys: ['beat cbs', 'beat'], name: 'New BeAT CBS' },
 
-    { keys: ['adv roadsync', 'adv road', 'adv rs'], name: 'ADV 160 ABS ROADSYNC' },
-    { keys: ['adv abs'], name: 'ADV 160 ABS' },
-    { keys: ['adv cbs', 'adv'], name: 'ADV 160 CBS' },
+    { keys: ['adv 160 abs roadsync', 'adv abs roadsync', 'adv roadsync', 'adv road', 'adv rs'], name: 'ADV 160 ABS ROADSYNC' },
+    { keys: ['adv 160 abs', 'adv abs'], name: 'ADV 160 ABS' },
+    { keys: ['adv 160 cbs', 'adv cbs', 'adv 160', 'adv'], name: 'ADV 160 CBS' },
 
-    { keys: ['stylo abs se', 'stylo se', 'stilo abs se', 'stylo es e'], name: 'New Stylo 160 ABS SE' },
-    { keys: ['stylo abs'], name: 'New Stylo 160 ABS' },
-    { keys: ['stylo cbs', 'stylo'], name: 'New Stylo 160 CBS' },
+    { keys: ['stylo 160 abs se', 'stylo abs se', 'stylo 160 se', 'stylo se', 'stylo burgundy'], name: 'New Stylo 160 ABS SE' },
+    { keys: ['stylo 160 abs', 'stylo abs'], name: 'New Stylo 160 ABS' },
+    { keys: ['stylo 160 cbs', 'stylo cbs', 'stylo 160', 'stylo'], name: 'New Stylo 160 CBS' },
 
-    { keys: ['pcx roadsync', 'pcx road', 'pcx rs'], name: 'PCX 160 ABS ROADSYNC' },
-    { keys: ['pcx abs'], name: 'PCX 160 ABS' },
-    { keys: ['pcx cbs', 'pcx'], name: 'PCX 160 CBS' },
+    { keys: ['pcx 160 abs roadsync', 'pcx abs roadsync', 'pcx roadsync', 'pcx road', 'pcx rs'], name: 'PCX 160 ABS ROADSYNC' },
+    { keys: ['pcx 160 abs', 'pcx abs'], name: 'PCX 160 ABS' },
+    { keys: ['pcx 160 cbs', 'pcx cbs', 'pcx 160', 'pcx'], name: 'PCX 160 CBS' },
 
     { keys: ['scoopy prestige', 'scoopy stylish', 'prestige', 'stylish'], name: 'SCOOPY Prestige & Stylish' },
     { keys: ['scoopy energetic', 'scoopy fashion', 'scoopy'], name: 'SCOOPY Energetic & Fashion' },
 
-    { keys: ['genio iss'], name: 'GENIO CBS ISS' },
-    { keys: ['genio'], name: 'GENIO CBS' },
+    { keys: ['genio cbs iss', 'genio iss'], name: 'GENIO CBS ISS' },
+    { keys: ['genio white', 'genio red blue'], name: 'GENIO CBS White & White Red Blue' },
+    { keys: ['genio cbs', 'genio'], name: 'GENIO CBS' },
 
     { keys: ['forza', 'forsa'], name: 'FORZA' },
     { keys: ['revo x'], name: 'NEW REVO X' },
     { keys: ['revo fit', 'revo'], name: 'NEW REVO FIT FI MMC' },
     { keys: ['supra gtr exclusive', 'supra exclusive'], name: 'New Supra GTR 150 Exclusive' },
     { keys: ['supra gtr sporty', 'supra gtr', 'gtr'], name: 'New Supra GTR 150 Sporty' },
-    { keys: ['supra sw', 'supra cw', 'supra'], name: 'New Supra X 125 FI CW' },
+    { keys: ['supra sw'], name: 'New Supra X 125 FI SW' },
+    { keys: ['supra cw', 'supra'], name: 'New Supra X 125 FI CW' },
     { keys: ['sonic se', 'sonic r se'], name: 'SONIC 150 R SE Racing Red & Matte Black' },
     { keys: ['sonic'], name: 'NEW SONIC 150 Standar MMC' },
     { keys: ['cb 150 x se', 'cbx se'], name: 'CB 150 X SE' },
@@ -62,6 +64,7 @@ window.VOICE_RULES = (function () {
     { keys: ['dax', 'st 125'], name: 'ST 125 DAX' },
     { keys: ['supercub', 'c125'], name: 'SUPERCUB C125' },
     { keys: ['ct 125', 'ct125'], name: 'CT 125' },
+    { keys: ['em1 plus'], name: 'EM1 e Plus: + Charger' },
     { keys: ['em1'], name: 'EM1 e: + Charger' },
     { keys: ['cuv'], name: 'CUV eplus: + Charger' },
     { keys: ['icon e', 'icon'], name: 'ICON E' }
@@ -69,8 +72,12 @@ window.VOICE_RULES = (function () {
 
   function applyDictionary(text) {
     var clean = (' ' + String(text || '').toLowerCase() + ' ')
+      // Gabungkan angka pemisah ribuan (misal 3.000.000 atau 850.000 atau 1,500,000) sebelum tanda baca dihapus
+      .replace(/\b(\d{1,3})[.,](\d{3})[.,](\d{3})\b/g, '$1$2$3')
+      .replace(/\b(\d{1,3})[.,](\d{3})\b/g, '$1$2')
+      // Konversi desimal koma menjadi titik (misal 2,5 jt -> 2.5 jt)
       .replace(/(\d),(\d)/g, '$1.$2')
-      .replace(/[.,?!:;()\[\]"']/g, ' ')
+      .replace(/[.,?!:;()\[\]"'\/\\-]/g, ' ')
       .replace(/\s+/g, ' ');
 
     if (window.VOICE_DICTIONARY && typeof window.VOICE_DICTIONARY === 'object') {
@@ -80,7 +87,7 @@ window.VOICE_RULES = (function () {
       for (var i = 0; i < dictKeys.length; i++) {
         var wrongWord = dictKeys[i].toLowerCase().trim();
         var rightWord = window.VOICE_DICTIONARY[dictKeys[i]].toLowerCase().trim();
-        var escaped = wrongWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        var escaped = wrongWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
         clean = clean.replace(new RegExp('\\b' + escaped + '\\b', 'g'), ' ' + rightWord + ' ');
       }
     }
@@ -89,18 +96,17 @@ window.VOICE_RULES = (function () {
 
   function cleanText(text) {
     var res = applyDictionary(text);
-    // Hapus kata sapaan / filler Indo, Inggris & Sunda tanpa menghilangkan kata kunci (dp, cicilan, tenor, tahun, bulan, cash)
-    var fillers = /\b(bang|kang|akang|teteh|teh|cecep|jang|neng|kak|mas|mba|mbak|min|gan|om|tante|pak|bu|kalau|kalo|mun|lamun|pami|upami|kumaha|sabaraha|sabara|berapa|berapakah|ya|yah|sih|nih|tuh|itu|eta|ieu|ini|yang|yg|nu|tipe|type|model|varian|variant|versi|dengan|sareng|jeung|pakai|pake|make|nganggo|punya|sebuah|motornya|motorna|motor|unit|unitna|adalah|dong|deh|atuh|euy|mah|teh|we|weh|aja|saja|hungkul|kah|toh|minta|nyuhunkeun|punten|tolong|info|tanya|nanya|mau|hoyong|hayang|palay|saya|aku|abdi|urang|aing|pesan|beli|meser|kredit|simulasi|cek|coba|cobian|hitung|itung|itungkeun|how|much|is|the|for|with|and|please|can|you|check|calculate)\b/g;
+    // Hapus kata sapaan / filler Indo, Inggris & Sunda tanpa menyentuh kata kunci motor/varian/nominal
+    var fillers = /\b(bang|kang|akang|teteh|teh|cecep|jang|neng|kak|mas|mba|mbak|min|gan|om|tante|pak|bu|kalau|kalo|mun|lamun|pami|upami|kumaha|sabaraha|sabara|berapa|berapakah|ya|yah|sih|nih|tuh|itu|eta|ieu|ini|yang|yg|nu|tipe|type|model|varian|variant|versi|dengan|sareng|jeung|pakai|pake|make|nganggo|punya|sebuah|motornya|motorna|motor|unit|unitna|adalah|dong|deh|atuh|euy|mah|we|weh|aja|saja|hungkul|kah|toh|minta|nyuhunkeun|punten|tolong|info|tanya|nanya|mau|hoyong|hayang|palay|saya|aku|urang|aing|pesan|beli|meser|kredit|simulasi|cek|coba|cobian|hitung|itung|itungkeun|ubah|ganti|rubah|jadi|ke|how|much|is|the|for|with|and|please|can|you|check|calculate)\b/g;
     res = res.replace(fillers, ' ');
-    res = res.replace(/(\d+)\s*(jt|jeti)\b/g, '$1 juta');
-    res = res.replace(/(\d+)\s*(rb|rebu|k)\b/g, '$1 ribu');
+    res = res.replace(/(\d+(?:\.\d+)?)\s*(jt|jeti)\b/g, '$1 juta');
+    res = res.replace(/(\d+(?:\.\d+)?)\s*(rb|rebu|k)\b/g, '$1 ribu');
     return res.replace(/\s+/g, ' ').trim();
   }
 
   function normalizeAngka(text) {
     var res = String(text || '');
 
-    // Konversi se- (sejuta, seratus, seribu, setahun, sebulan)
     res = res.replace(/\bsejuta\b/g, '1 juta');
     res = res.replace(/\bseratus\b/g, '100');
     res = res.replace(/\bseribu\b/g, '1 ribu');
@@ -147,7 +153,6 @@ window.VOICE_RULES = (function () {
     if (!keys.length) return candidateName;
     if (candidateName && window.DATA_MOTOR[candidateName]) return candidateName;
 
-    // Jika kandidat tidak persis sama dengan key di data.js, cari kecocokan token terdekat di DATA_MOTOR
     var sourceStr = (candidateName || rawNorm || '').toLowerCase();
     var tokens = sourceStr.split(/\s+/).filter(function (t) {
       return t.length >= 2 && ['new', 'all', 'the', 'motor'].indexOf(t) === -1;
@@ -223,7 +228,7 @@ window.VOICE_RULES = (function () {
       if (mTL) t = (parseInt(mTL[1], 10) * 12) + parseInt(mTL[2], 10);
     }
 
-    // 4. "X tahun setengah" atau "X.5 tahun"
+    // 4. "X tahun setengah" atau "X.5 tahun" atau "X tahun"
     if (!t) {
       var mTS = normStr.match(/(\d+(?:\.\d+)?)\s*(?:tahun|thn)\s*setengah/);
       if (mTS) {
@@ -244,7 +249,7 @@ window.VOICE_RULES = (function () {
       if (mTenorWord) t = parseInt(mTenorWord[1], 10);
     }
 
-    // 6. Angka berdiri sendiri yang khas tenor leasing (11, 12, 17, 18, 23, 24, 29, 30, 35, 36)
+    // 6. Angka berdiri sendiri yang khas tenor leasing (11, 12, 17, 18, 23, 24, 29, 30, 35, 36, 47, 48)
     if (!t) {
       var textNoMoney = normStr
         .replace(/\d+(?:\.\d+)?\s*(?:juta|jt|ribu|rb)/g, '')
@@ -273,32 +278,47 @@ window.VOICE_RULES = (function () {
       results.push({ value: val, index: m.index, end: m.index + m[0].length, explicitUnit: true });
     }
 
-    // Pola B: angka desimal tanpa satuan (misal "dp 2.5", "dp 3.5", "dp 4.2") -> asumsikan juta jika 1.0 - 15.0
-    var reDec = /\b(\d{1,2}\.\d)\b/g;
+    // Pola B: angka desimal tanpa satuan (misal "dp 2.5", "cicilan 1.2") -> asumsikan juta jika 0.5 - 25.0
+    var reDec = /\b(\d{1,2}\.\d{1,2})\b/g;
     while ((m = reDec.exec(normStr)) !== null) {
       var overlap = results.some(function (r) { return m.index >= r.index && m.index < r.end; });
       if (overlap) continue;
       var dVal = parseFloat(m[1]);
-      if (dVal >= 1.0 && dVal <= 20.0) {
+      if (dVal >= 0.5 && dVal <= 25.0) {
         results.push({ value: Math.round(dVal * 1000000), index: m.index, end: m.index + m[0].length, explicitUnit: false });
       }
     }
 
-    // Pola C: angka nominal penuh tanpa satuan (misal "dp 3000000", "cicilan 850000", "dp 3.000.000")
+    // Pola C: angka nominal penuh tanpa satuan (misal "dp 3000000", "cicilan 850000")
     var reFull = /\b(\d{6,8})\b/g;
     while ((m = reFull.exec(normStr)) !== null) {
+      var overlapC = results.some(function (r) { return m.index >= r.index && m.index < r.end; });
+      if (overlapC) continue;
       var fullVal = parseInt(m[1], 10);
-      if (fullVal >= 300000 && fullVal <= 50000000) {
+      if (fullVal >= 300000 && fullVal <= 60000000) {
         results.push({ value: fullVal, index: m.index, end: m.index + m[0].length, explicitUnit: true });
       }
     }
 
-    // Pola D: angka 3 digit setelah kata kunci DP / cicilan (misal "cicilan 850", "angsuran 900") -> asumsikan ribu
+    // Pola D: angka 3 digit setelah kata kunci DP / cicilan (misal "cicilan 850", "angsuran 900") -> ribu
     var reContextualHundreds = /\b(dp|cicilan|per bulan|budget)\s+(\d{3})\b/g;
     while ((m = reContextualHundreds.exec(normStr)) !== null) {
+      var overlapD = results.some(function (r) { return m.index >= r.index && m.index < r.end; });
+      if (overlapD) continue;
       var hVal = parseInt(m[2], 10);
       if (hVal >= 300 && hVal <= 999) {
         results.push({ value: hVal * 1000, index: m.index, end: m.index + m[0].length, explicitUnit: false, tag: m[1] });
+      }
+    }
+
+    // Pola E: angka satuan/puluhan langsung setelah kata kunci DP / cicilan tanpa satuan (misal "dp 4", "dp 3", "cicilan 1")
+    var reContextualUnits = /\b(dp|cicilan|per bulan|budget)\s+(\d{1,2})\b(?!\s*(?:bulan|bln|tahun|thn|kali|juta|ribu))/g;
+    while ((m = reContextualUnits.exec(normStr)) !== null) {
+      var overlapE = results.some(function (r) { return m.index >= r.index && m.index < r.end; });
+      if (overlapE) continue;
+      var uVal = parseInt(m[2], 10);
+      if (uVal >= 1 && uVal <= 25) {
+        results.push({ value: uVal * 1000000, index: m.index, end: m.index + m[0].length, explicitUnit: false, tag: m[1] });
       }
     }
 
@@ -306,51 +326,56 @@ window.VOICE_RULES = (function () {
     return results;
   }
 
-  function parseNominal(text, targetType) {
+  function parseNominalsBoth(text) {
     var normStr = normalizeAngka(cleanText(text));
     var candidates = extractMoneyCandidates(normStr);
-    if (!candidates.length) return null;
+    if (!candidates.length) return { dp: null, cicilan: null };
 
-    var dpIdx = normStr.search(/\bdp\b/);
-    var cicilIdx = normStr.search(/\b(cicilan|per bulan|budget)\b/);
+    var dpMatch = normStr.match(/\bdp\b/);
+    var cicilMatch = normStr.match(/\b(cicilan|per bulan|budget)\b/);
+    var dpIdx = dpMatch ? dpMatch.index : -1;
+    var cicilIdx = cicilMatch ? cicilMatch.index : -1;
 
     // Jika kedua kata kunci muncul bersamaan ("dp 3 juta cicilan 800 ribu")
     if (dpIdx !== -1 && cicilIdx !== -1 && candidates.length >= 2) {
-      if (targetType === 'dp') {
-        var bestDp = null, bestDpDist = Infinity;
-        for (var i = 0; i < candidates.length; i++) {
-          var d = candidates[i].index >= dpIdx ? (candidates[i].index - dpIdx) : (dpIdx - candidates[i].index + 20);
-          if (d < bestDpDist) { bestDpDist = d; bestDp = candidates[i].value; }
-        }
-        return bestDp;
+      var dpCand = null, cicilCand = null;
+      if (dpIdx < cicilIdx) {
+        dpCand = candidates.find(function (c) { return c.index >= dpIdx && c.index < cicilIdx; }) || candidates[0];
+        cicilCand = candidates.find(function (c) { return c.index >= cicilIdx; }) || candidates[candidates.length - 1];
+      } else {
+        cicilCand = candidates.find(function (c) { return c.index >= cicilIdx && c.index < dpIdx; }) || candidates[0];
+        dpCand = candidates.find(function (c) { return c.index >= dpIdx; }) || candidates[candidates.length - 1];
       }
-      if (targetType === 'cicilan') {
-        var bestCicil = null, bestCicilDist = Infinity;
-        for (var j = 0; j < candidates.length; j++) {
-          var cDist = candidates[j].index >= cicilIdx ? (candidates[j].index - cicilIdx) : (cicilIdx - candidates[j].index + 20);
-          if (cDist < bestCicilDist) { bestCicilDist = cDist; bestCicil = candidates[j].value; }
-        }
-        return bestCicil;
-      }
+      return {
+        dp: dpCand ? dpCand.value : null,
+        cicilan: cicilCand ? cicilCand.value : null
+      };
     }
 
     // Jika hanya ada kata kunci DP
     if (dpIdx !== -1 && cicilIdx === -1) {
-      return targetType === 'dp' ? candidates[0].value : null;
+      var cDp = candidates.find(function (c) { return c.index >= dpIdx; }) || candidates[0];
+      return { dp: cDp.value, cicilan: null };
     }
 
     // Jika hanya ada kata kunci Cicilan / Angsuran / Per bulan / Budget
     if (cicilIdx !== -1 && dpIdx === -1) {
-      return targetType === 'cicilan' ? candidates[0].value : null;
+      var cCicil = candidates.find(function (c) { return c.index >= cicilIdx; }) || candidates[0];
+      return { dp: null, cicilan: cCicil.value };
     }
 
-    // Jika TIDAK ada kata kunci DP maupun Cicilan (misal penonton cuma ketik/sebut "beat cbs 3 juta" atau "beat 850 ribu")
+    // Jika TIDAK ada kata kunci DP maupun Cicilan (misal "stylo abs se 3 juta" atau "beat 850 ribu")
     var val = candidates[0].value;
     if (val >= 1450000) {
-      return targetType === 'dp' ? val : null;
+      return { dp: val, cicilan: null };
     } else {
-      return targetType === 'cicilan' ? val : null;
+      return { dp: null, cicilan: val };
     }
+  }
+
+  function parseNominal(text, targetType) {
+    var both = parseNominalsBoth(text);
+    return targetType === 'dp' ? both.dp : both.cicilan;
   }
 
   function parseCommand(text, fallbackMotorName) {
@@ -358,8 +383,7 @@ window.VOICE_RULES = (function () {
     var detectedMotor = detectMotor(text);
     var activeMotor = detectedMotor || fallbackMotorName || null;
     var tenor = parseTenor(text, activeMotor);
-    var dp = parseNominal(text, 'dp');
-    var cicilan = parseNominal(text, 'cicilan');
+    var nominals = parseNominalsBoth(text);
     var isCash = /\b(cash|otr)\b/.test(clean);
 
     return {
@@ -367,10 +391,10 @@ window.VOICE_RULES = (function () {
       motorName: detectedMotor,
       resolvedMotorName: activeMotor,
       tenor: tenor,
-      dp: dp,
-      cicilan: cicilan,
+      dp: nominals.dp,
+      cicilan: nominals.cicilan,
       isCash: isCash,
-      hasIntent: !!(detectedMotor || tenor !== null || dp !== null || cicilan !== null || isCash)
+      hasIntent: !!(detectedMotor || tenor !== null || nominals.dp !== null || nominals.cicilan !== null || isCash)
     };
   }
 

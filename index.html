@@ -425,7 +425,7 @@
   <input type="search" class="sheet-search" id="sheetSearch" placeholder="Cari motor... (Beat, Vario, PCX)">
   <div class="motor-list" id="motorList"></div>
 </div>
-<script src="data.js"></script>
+<script src="data.js?v=13"></script>
 <script>
 (function(){
   'use strict';
@@ -566,6 +566,7 @@
     };
   };
 
+  window.DATA_MOTOR = DATA;
   window.setLiveSimulation = function(motorName, tenorBulan, dpTarget, cicilanTarget, isCashRequest) {
     var targetMotor = (motorName && DATA[motorName]) ? motorName : state.motorName;
     if (!DATA[targetMotor]) return false;
@@ -611,10 +612,12 @@
     }
 
     var targetIdx = minAllowedIdx;
-    if (cicilanTarget && !dpTarget) {
+    if (cicilanTarget) {
+      // Cari DP yang menghasilkan cicilan paling mendekati cicilanTarget pada tenor aktif!
       var bestDiff = Infinity;
       for (var i = minAllowedIdx; i < opts.length; i++) {
         var c = getCicilan(targetMotor, opts[i], state.tenor);
+        if (!c) continue;
         var diff = Math.abs(c - cicilanTarget);
         if (diff < bestDiff) { bestDiff = diff; targetIdx = i; }
       }
@@ -740,13 +743,14 @@
   buildTenorChips(); updateUI();
 })();
 </script>
-<script src="virtual-host.js"></script>
-<script src="voice-dictionary.js"></script>
-<script src="live-assist.js"></script>
-<script src="live-events.js"></script>
-<script src="promo-rules.js"></script>
-<script src="promo-control.js"></script>
-<script src="voice-control.js"></script>
-<script src="tiktok-listener.js"></script>
+<script src="virtual-host.js?v=13"></script>
+<script src="voice-dictionary.js?v=13"></script>
+<script src="voice-rules.js?v=13"></script>
+<script src="live-assist.js?v=13"></script>
+<script src="live-events.js?v=13"></script>
+<script src="promo-rules.js?v=13"></script>
+<script src="promo-control.js?v=13"></script>
+<script src="voice-control.js?v=13"></script>
+<script src="tiktok-listener.js?v=13"></script>
 </body>
 </html>
