@@ -1,8 +1,9 @@
 /* =========================================================
-   stickman-buddy.js v3 — Pendamping Virtual Host Super Aktif & Sibuk
-   Aksi: patroli kartu, ngepel/bersih-bersih, juggling bola, angkat barbel,
-   push-up, handstand, woro-woro megafon, foto unit, mancing komen,
-   moonwalk, joget, manjat, dorong slider, ngobrol dengan Host & konfeti!
+   stickman-buddy.js v4 — Pendamping Virtual Host (Terbang, Sembunyi & Banyak Aksi)
+   Aksi: terbang jetpack/balon, sembunyi & cilukba, payung melayang,
+   kungfu, main gitar, jumping-jack, hormat, tepuk tangan, patroli, ngepel,
+   juggling, angkat barbel, push-up, handstand, megafon, kamera, mancing,
+   moonwalk, joget, manjat, dorong slider, tidur & sinkron Virtual Host!
    ========================================================= */
 (function () {
   'use strict';
@@ -16,7 +17,7 @@
 
   var pos = { x: 120, y: 120 };
   var target = { x: 120, y: 120 };
-  var jumpArc = { active: false, startX: 0, startY: 0, endX: 0, endY: 0, startTime: 0, duration: 480, afterPose: 'idle' };
+  var jumpArc = { active: false, startX: 0, startY: 0, endX: 0, endY: 0, startTime: 0, duration: 480, afterPose: 'idle', isFly: false, flyStyle: 'fly-jet' };
 
   var currentAnchorKey = 'result';
   var currentAnchorSide = 'top';
@@ -74,10 +75,12 @@
       '  width: 48px; height: 60px;',
       '  pointer-events: auto; cursor: grab;',
       '  touch-action: none; user-select: none; -webkit-user-select: none;',
-      '  will-change: transform;',
+      '  will-change: transform, opacity;',
       '  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.18));',
+      '  transition: opacity 0.28s ease;',
       '}',
-      '#honda-stickman-actor.is-dragging { cursor: grabbing; filter: drop-shadow(0 9px 16px rgba(0, 0, 0, 0.3)); }',
+      '#honda-stickman-actor.is-hiding { opacity: 0.38; }',
+      '#honda-stickman-actor.is-dragging { cursor: grabbing; opacity: 1; filter: drop-shadow(0 9px 16px rgba(0, 0, 0, 0.3)); }',
       '#honda-stickman-svg { width: 100%; height: 100%; overflow: visible; display: block; }',
       '.sm-limb { stroke: var(--sm-ink); stroke-width: 3.3; stroke-linecap: round; stroke-linejoin: round; fill: none; }',
       '.sm-head { fill: var(--sm-fill); stroke: var(--sm-ink); stroke-width: 3.1; }',
@@ -194,6 +197,14 @@
     }, ms || 1900);
   }
 
+  function notifyHost(action) {
+    try {
+      window.dispatchEvent(new CustomEvent('honda:stickman-event', {
+        detail: { action: action, pose: currentPose, anchorKey: currentAnchorKey }
+      }));
+    } catch (e) {}
+  }
+
   function getLayoutAnchors() {
     var anchors = {};
     var vw = window.innerWidth;
@@ -224,8 +235,8 @@
     var vw = window.innerWidth;
     var vh = window.innerHeight;
     return {
-      x: Math.max(6, Math.min(vw - ACTOR_W - 6, x)),
-      y: Math.max(26, Math.min(vh - ACTOR_H - 4, y))
+      x: Math.max(4, Math.min(vw - ACTOR_W - 4, x)),
+      y: Math.max(24, Math.min(vh - ACTOR_H - 4, y))
     };
   }
 
@@ -243,6 +254,12 @@
     } else if (s === 'peek-right') {
       px = r.right - ACTOR_W * 0.48;
       py = r.top + Math.min(34, r.height * 0.35);
+    } else if (s === 'hide-left') {
+      px = r.left - ACTOR_W * 0.72;
+      py = r.top + Math.min(44, r.height * 0.45);
+    } else if (s === 'hide-right') {
+      px = r.right - ACTOR_W * 0.28;
+      py = r.top + Math.min(44, r.height * 0.45);
     } else {
       var rx = typeof ratioX === 'number' ? ratioX : 0.25;
       px = r.left + 12 + Math.max(0, r.width - ACTOR_W - 24) * rx;
@@ -297,19 +314,24 @@
       return;
     }
 
-    if (Math.abs(dy) > 22 || dist > 145) {
+    var isFlight = walkStyle === 'fly-jet' || walkStyle === 'fly-balloon' || walkStyle === 'umbrella';
+    if (isFlight || Math.abs(dy) > 22 || dist > 145) {
       jumpArc.active = true;
+      jumpArc.isFly = isFlight;
+      jumpArc.flyStyle = isFlight ? walkStyle : 'jump';
       jumpArc.startX = pos.x;
       jumpArc.startY = pos.y;
       jumpArc.endX = spot.x;
       jumpArc.endY = spot.y;
       jumpArc.startTime = performance.now();
-      jumpArc.duration = Math.min(620, Math.max(320, dist * 1.05));
-      currentPose = 'jump';
+      jumpArc.duration = isFlight ? Math.min(1350, Math.max(780, dist * 2.1)) : Math.min(620, Math.max(320, dist * 1.05));
+      currentPose = isFlight ? walkStyle : 'jump';
       poseUntil = jumpArc.startTime + jumpArc.duration + (durationMs || 1500);
       jumpArc.afterPose = mode || 'idle';
+      notifyHost(currentPose);
     } else {
       jumpArc.active = false;
+      jumpArc.isFly = false;
       target.x = spot.x;
       target.y = spot.y;
       currentPose = walkStyle || 'walk';
@@ -318,21 +340,13 @@
     }
   }
 
-  function notifyHost(action) {
-    try {
-      window.dispatchEvent(new CustomEvent('honda:stickman-event', {
-        detail: { action: action, pose: currentPose, anchorKey: currentAnchorKey }
-      }));
-    } catch (e) {}
-  }
-
   function setPose(pose, durationMs) {
     currentPose = pose || 'idle';
     poseUntil = durationMs ? (performance.now() + durationMs) : 0;
     notifyHost(currentPose);
   }
 
-  function triggerReaction(pose, bubbleText, anchorKey, durationMs, withConfetti) {
+  function triggerReaction(pose, bubbleText, anchorKey, durationMs, withConfetti, moveStyle) {
     if (!enabled) return;
     lastInteractionAt = performance.now();
     patrolQueue = [];
@@ -342,7 +356,7 @@
     else if (anchorKey === 'cicilan-thumb') spot = getSliderThumbSpot('cicilanSlider', 'cicilan');
     else if (anchorKey) spot = getSpotOnAnchor(anchorKey, 0.2 + Math.random() * 0.6, 'top');
 
-    if (spot) moveToSpot(spot, pose, durationMs || 2000);
+    if (spot) moveToSpot(spot, pose, durationMs || 2000, moveStyle);
     else setPose(pose, durationMs || 2000);
 
     if (bubbleText) showBubble(bubbleText, durationMs || 2000);
@@ -355,17 +369,19 @@
     var keys = Object.keys(anchors).filter(function (k) { return k !== 'island'; });
     if (!keys.length) return;
 
-    // Jika ada antrean patroli aktif, lanjutkan ke pos berikutnya
     if (patrolQueue.length) {
       var step = patrolQueue.shift();
-      if (anchors[step.key]) {
-        moveToSpot(getSpotOnAnchor(step.key, step.rx, 'top'), step.pose, 1500, 'sprint');
+      if (step.type === 'spot' && anchors[step.key]) {
+        moveToSpot(getSpotOnAnchor(step.key, step.rx, step.side || 'top'), step.pose, step.dur || 1400, step.walk || 'sprint');
         if (step.msg) showBubble(step.msg, 1200);
+        return;
+      } else if (step.type === 'pose') {
+        setPose(step.pose, step.dur || 1500);
+        if (step.msg) showBubble(step.msg, 1300);
         return;
       }
     }
 
-    // Tidur hanya jika benar-benar sepi > 26 detik
     if (now - lastInteractionAt > 26000 && currentPose !== 'sleep' && Math.random() < 0.35) {
       setPose('sleep', 4200);
       showBubble('Zzz...', 2000);
@@ -373,88 +389,83 @@
     }
 
     var roll = Math.random();
-    if (roll < 0.11 && anchors.result) {
-      // Ngepel / bersih-bersih kartu hasil
-      var cleanX = 0.15 + Math.random() * 0.7;
-      moveToSpot(getSpotOnAnchor('result', cleanX, 'top'), 'sweep', 2600);
-      showBubble('Lap-lap dulu!', 1600);
-    } else if (roll < 0.21) {
-      // Main juggling 3 bola!
-      setPose('juggle', 2600);
-      showBubble('Atraksi dulu!', 1600);
-    } else if (roll < 0.30 && (anchors.dp || anchors.cicilan)) {
-      // Angkat barbel di atas kartu cicilan/DP
-      var wKey = anchors.cicilan ? 'cicilan' : 'dp';
-      moveToSpot(getSpotOnAnchor(wKey, 0.5, 'top'), 'weightlift', 2600);
-      showBubble('Ringan nih!', 1600);
-    } else if (roll < 0.39 && anchors.result) {
-      // Woro-woro megafon ajak penonton komen
+    if (roll < 0.14) {
+      // TERBANG! (Jetpack Superman atau Balon Udara atau Payung)
+      var destKey = keys[Math.floor(Math.random() * keys.length)];
+      var flyPick = Math.random();
+      var flyMode = flyPick < 0.45 ? 'fly-jet' : (flyPick < 0.78 ? 'fly-balloon' : 'umbrella');
+      var flyMsg = flyMode === 'fly-jet' ? 'Wuuush! Terbang!' : (flyMode === 'fly-balloon' ? 'Naik balon~' : 'Melayang~');
+      moveToSpot(getSpotOnAnchor(destKey, 0.2 + Math.random() * 0.6, 'top'), 'cheer', 1400, flyMode);
+      showBubble(flyMsg, 1600);
+    } else if (roll < 0.26 && (anchors.result || anchors.picker)) {
+      // SEMBUNYI di balik kartu lalu CILUKBA!
+      var hKey = anchors.result ? 'result' : 'picker';
+      var hSide = Math.random() < 0.5 ? 'hide-left' : 'hide-right';
+      facing = hSide === 'hide-left' ? 1 : -1;
+      moveToSpot(getSpotOnAnchor(hKey, 0, hSide), 'hide', 1800, 'sprint');
+      showBubble('Ngumpet ah~', 1200);
+      patrolQueue.push({ type: 'spot', key: hKey, rx: hSide === 'hide-left' ? 0.15 : 0.85, side: 'top', pose: 'cheer', dur: 1500, walk: 'sprint', msg: 'Cilukba!' });
+    } else if (roll < 0.33) {
+      // Sembunyi jongkok tutup mata di tempat
+      setPose('hide-crouch', 2200);
+      showBubble('Gak kelihatan~', 1500);
+    } else if (roll < 0.41) {
+      // Jurus Kungfu!
+      setPose('kungfu', 2200);
+      showBubble('Hiyaaa!', 1300);
+    } else if (roll < 0.49) {
+      // Main Gitar / Nge-rock!
+      setPose('guitar', 2400);
+      showBubble('Nge-rock!', 1500);
+    } else if (roll < 0.56) {
+      // Jumping Jack / Hormat / Tepuk Tangan
+      var pPick = Math.random();
+      if (pPick < 0.34) { setPose('jumping-jack', 2200); showBubble('Semangat!', 1400); }
+      else if (pPick < 0.67) { setPose('salute', 2000); showBubble('Siap Bos!', 1400); }
+      else { setPose('clap', 2000); showBubble('Mantap!', 1400); }
+    } else if (roll < 0.64 && anchors.result) {
+      moveToSpot(getSpotOnAnchor('result', 0.15 + Math.random() * 0.7, 'top'), 'sweep', 2400);
+      showBubble('Lap-lap dulu!', 1500);
+    } else if (roll < 0.72) {
+      setPose('juggle', 2500);
+      showBubble('Atraksi dulu!', 1500);
+    } else if (roll < 0.79 && (anchors.dp || anchors.cicilan)) {
+      moveToSpot(getSpotOnAnchor(anchors.cicilan ? 'cicilan' : 'dp', 0.5, 'top'), 'weightlift', 2400);
+      showBubble('Ringan nih!', 1500);
+    } else if (roll < 0.86 && anchors.result) {
       var promos = ['Tanya di komen!', 'DP ringan nih!', 'Cek unit yuk!', 'Merapat guys!'];
-      moveToSpot(getSpotOnAnchor('result', 0.75, 'top'), 'megaphone', 2400);
-      showBubble(promos[Math.floor(Math.random() * promos.length)], 1800);
-    } else if (roll < 0.47 && anchors.picker) {
-      // Foto unit motor (cekrek!)
-      moveToSpot(getSpotOnAnchor('picker', 0.25, 'top'), 'camera', 2200);
+      moveToSpot(getSpotOnAnchor('result', 0.75, 'top'), 'megaphone', 2300);
+      showBubble(promos[Math.floor(Math.random() * promos.length)], 1700);
+    } else if (roll < 0.93 && anchors.picker) {
+      moveToSpot(getSpotOnAnchor('picker', 0.25, 'top'), 'camera', 2100);
       showBubble('Cekrek!', 1300);
-    } else if (roll < 0.55) {
-      // Olahraga Push-up atau Handstand
-      var isPushup = Math.random() < 0.6;
-      setPose(isPushup ? 'pushup' : 'handstand', 2500);
-      showBubble(isPushup ? '1.. 2.. 3..!' : 'Lihat aku!', 1500);
-    } else if (roll < 0.63 && anchors.result) {
-      // Duduk mancing komentar di pinggir kartu
-      moveToSpot(getSpotOnAnchor('result', 0.85, 'top'), 'fishing', 2800);
-      showBubble('Mancing komen~', 1700);
-    } else if (roll < 0.72 && anchors[currentAnchorKey]) {
-      // Moonwalk!
-      moveToSpot(getSpotOnAnchor(currentAnchorKey, 0.1 + Math.random() * 0.8, 'top'), 'dance', 2200, 'moonwalk');
-      showBubble('Hee-hee!', 1200);
-    } else if (roll < 0.80 && (anchors.dp || anchors.cicilan)) {
-      // Dorong knob slider
-      var sSpot = anchors.dp ? getSliderThumbSpot('dpSlider', 'dp') : getSliderThumbSpot('cicilanSlider', 'cicilan');
-      moveToSpot(sSpot, 'push', 2000);
-    } else if (roll < 0.88 && (anchors.result || anchors.picker)) {
-      // Manjat / ngintip samping kartu
-      var peekKey = anchors.result ? 'result' : 'picker';
-      var side = Math.random() < 0.5 ? 'peek-left' : 'peek-right';
-      facing = side === 'peek-left' ? 1 : -1;
-      moveToSpot(getSpotOnAnchor(peekKey, 0, side), Math.random() < 0.55 ? 'climb' : 'peek', 2200);
-    } else if (roll < 0.94 && anchors.island) {
-      // Tos sama Virtual Host
-      moveToSpot(getSpotOnAnchor('island', 0.1, 'top'), 'cheer', 1900);
-      showBubble('Tos Bos!', 1300);
+    } else if (anchors.island) {
+      // Terbang nyamperin Virtual Host!
+      moveToSpot(getSpotOnAnchor('island', 0.1, 'top'), 'dance', 2000, 'fly-jet');
+      showBubble('Tos Bos!', 1400);
       if (typeof window.triggerHondaAssistant === 'function') {
         window.triggerHondaAssistant('happy', 1500);
       }
     } else {
-      // Mulai patroli sibuk cek semua kartu!
-      patrolQueue = [
-        { key: 'picker', rx: 0.3, pose: 'inspect', msg: 'Unit ready!' },
-        { key: 'dp', rx: 0.5, pose: 'point', msg: 'DP aman!' },
-        { key: 'tenor', rx: 0.5, pose: 'cheer', msg: 'Tenor siap!' }
-      ];
-      var first = patrolQueue.shift();
-      if (first && anchors[first.key]) {
-        moveToSpot(getSpotOnAnchor(first.key, first.rx, 'top'), first.pose, 1500, 'sprint');
-        showBubble(first.msg, 1200);
-      }
+      setPose(Math.random() < 0.5 ? 'pushup' : 'handstand', 2300);
+      showBubble('Olahraga!', 1400);
     }
   }
 
   function updateFace(faceGroup, mode) {
     if (!faceGroup) return;
     var html = '';
-    if (mode === 'sleep') {
+    if (mode === 'sleep' || mode === 'hide-crouch') {
       html = '<path class="sm-eye-arc" d="M25.5,17.5 Q27.5,19 29.5,17.5"/><path class="sm-eye-arc" d="M31.5,17.5 Q33.5,19 35.5,17.5"/><circle class="sm-mouth" cx="30.5" cy="21.5" r="1.2"/>';
-    } else if (mode === 'cheer' || mode === 'dance' || mode === 'juggle' || mode === 'handstand') {
+    } else if (mode === 'cheer' || mode === 'dance' || mode === 'juggle' || mode === 'handstand' || mode === 'guitar' || mode === 'clap' || mode === 'fly-balloon') {
       html = '<path class="sm-eye-arc" d="M25.5,17.5 Q27.5,15.5 29.5,17.5"/><path class="sm-eye-arc" d="M31.5,17.5 Q33.5,15.5 35.5,17.5"/><path class="sm-mouth" d="M27.5,20.5 Q30.5,23.5 33.5,20.5"/>';
-    } else if (mode === 'surprised' || mode === 'flip' || isDragging) {
+    } else if (mode === 'surprised' || mode === 'flip' || mode === 'fly-jet' || mode === 'kungfu' || isDragging) {
       html = '<circle class="sm-eye" cx="27.5" cy="17" r="1.9"/><circle class="sm-eye" cx="33" cy="17" r="1.9"/><circle class="sm-mouth" cx="30.2" cy="21.5" r="1.6"/>';
     } else if (isBlinking) {
       html = '<path class="sm-eye-arc" d="M26,17.5 L29,17.5"/><path class="sm-eye-arc" d="M31.5,17.5 L34.5,17.5"/>';
     } else {
       html = '<circle class="sm-eye" cx="27.5" cy="17.5" r="1.4"/><circle class="sm-eye" cx="33" cy="17.5" r="1.4"/>';
-      if (mode === 'sit' || mode === 'inspect' || mode === 'fishing' || mode === 'sweep') {
+      if (mode === 'sit' || mode === 'inspect' || mode === 'fishing' || mode === 'sweep' || mode === 'hide') {
         html += '<path class="sm-mouth" d="M28.5,21 Q30.5,22.2 32.5,21"/>';
       }
     }
@@ -466,6 +477,9 @@
 
   function renderPose(now, dt) {
     if (!svgEl || !actorEl) return;
+
+    if (currentPose === 'hide' || currentPose === 'hide-crouch') actorEl.classList.add('is-hiding');
+    else actorEl.classList.remove('is-hiding');
 
     var legL = svgEl.getElementById('smLegL');
     var legR = svgEl.getElementById('smLegR');
@@ -482,6 +496,7 @@
     var t = now / 1000;
     var bodyY = 0;
     var tiltDeg = 0;
+    var scaleAll = 1;
     var shadowOpacity = 1;
     var extraSvg = '';
 
@@ -500,6 +515,87 @@
       lArm = 'M30,31 L18,24 L14,17';
       rArm = 'M30,31 L42,24 L46,17';
       shadowOpacity = 0;
+    } else if (currentPose === 'fly-jet') {
+      tiltDeg = 62;
+      bodyY = Math.sin(t * 10) * 2;
+      lArm = 'M30,31 L36,20 L40,10';
+      rArm = 'M30,31 L24,38 L20,45';
+      lLeg = 'M30,49 L26,59 L24,69';
+      rLeg = 'M30,49 L33,59 L31,69';
+      scarfPath = 'M25,29 Q20,25 14,29 M27,31 L12,35';
+      var flame = 4 + Math.abs(Math.sin(t * 28)) * 5;
+      extraSvg = '<rect x="21" y="33" width="5" height="11" rx="2" fill="var(--sm-ink)"/>' +
+                 '<polygon points="21,44 26,44 23.5,' + (44 + flame).toFixed(1) + '" fill="var(--sm-gold)"/>' +
+                 '<polygon points="22,44 25,44 23.5,' + (44 + flame * 0.6).toFixed(1) + '" fill="var(--sm-accent)"/>';
+      shadowOpacity = 0;
+    } else if (currentPose === 'fly-balloon') {
+      tiltDeg = Math.sin(t * 3.5) * 6;
+      bodyY = Math.sin(t * 4) * 3;
+      lArm = 'M30,31 L21,39 L18,46';
+      rArm = 'M30,31 L36,21 L39,12';
+      lLeg = 'M30,49 L26,60 L24,68';
+      rLeg = 'M30,49 L34,59 L36,67';
+      extraSvg = '<line x1="39" y1="12" x2="43" y2="-6" stroke="var(--sm-ink)" stroke-width="1.3"/>' +
+                 '<ellipse cx="44" cy="-14" rx="7.5" ry="9.5" fill="var(--sm-accent)" stroke="var(--sm-ink)" stroke-width="1.6"/>' +
+                 '<ellipse cx="41.5" cy="-17" rx="2" ry="3" fill="#FFFFFF" opacity="0.45"/>';
+      shadowOpacity = 0;
+    } else if (currentPose === 'umbrella') {
+      tiltDeg = Math.sin(t * 3) * 5;
+      lArm = 'M30,31 L22,40 L19,47';
+      rArm = 'M30,31 L37,22 L38,14';
+      lLeg = 'M30,49 L27,60 L25,69';
+      rLeg = 'M30,49 L33,60 L35,69';
+      extraSvg = '<line x1="38" y1="14" x2="38" y2="-8" stroke="var(--sm-ink)" stroke-width="1.8"/>' +
+                 '<path d="M22,-6 Q38,-22 54,-6 Q46,-9 38,-6 Q30,-9 22,-6 Z" fill="var(--sm-accent)" stroke="var(--sm-ink)" stroke-width="1.6" stroke-linejoin="round"/>';
+      shadowOpacity = 0.2;
+    } else if (currentPose === 'hide') {
+      scaleAll = 0.86;
+      bodyY = 8;
+      tiltDeg = 10;
+      lArm = 'M30,31 L24,38 L22,44';
+      rArm = 'M30,31 L37,28 L40,22';
+      shadowOpacity = 0.15;
+    } else if (currentPose === 'hide-crouch') {
+      scaleAll = 0.82;
+      bodyY = 18;
+      lLeg = 'M30,49 L22,53 L24,62';
+      rLeg = 'M30,49 L38,53 L36,62';
+      lArm = 'M30,31 L24,23 L26,17';
+      rArm = 'M30,31 L36,23 L34,17';
+      shadowOpacity = 0.6;
+    } else if (currentPose === 'kungfu') {
+      var k = Math.abs(Math.sin(t * 7));
+      tiltDeg = -14;
+      bodyY = -k * 5;
+      lLeg = 'M30,49 L25,60 L23,70';
+      rLeg = 'M30,49 L41,' + (47 - k * 10).toFixed(1) + ' L51,' + (44 - k * 15).toFixed(1);
+      lArm = 'M30,31 L20,25 L16,19';
+      rArm = 'M30,31 L41,28 L49,25';
+    } else if (currentPose === 'guitar') {
+      var strum = Math.sin(t * 16) * 3;
+      tiltDeg = Math.sin(t * 5) * 6;
+      bodyY = -Math.abs(Math.cos(t * 5)) * 2;
+      lArm = 'M30,31 L22,36 L16,35';
+      rArm = 'M30,31 L37,37 L' + (34 + strum).toFixed(1) + ',41';
+      extraSvg = '<ellipse cx="32" cy="40" rx="6" ry="4.5" fill="var(--sm-accent)" stroke="var(--sm-ink)" stroke-width="1.5"/>' +
+                 '<line x1="27" y1="39" x2="14" y2="34" stroke="var(--sm-ink)" stroke-width="2.4" stroke-linecap="round"/>';
+    } else if (currentPose === 'jumping-jack') {
+      var jj = (Math.sin(t * 10) + 1) * 0.5;
+      bodyY = -jj * 6;
+      lArm = 'M30,31 L' + (20 - jj * 4).toFixed(1) + ',' + (38 - jj * 18).toFixed(1) + ' L' + (16 - jj * 2).toFixed(1) + ',' + (45 - jj * 30).toFixed(1);
+      rArm = 'M30,31 L' + (40 + jj * 4).toFixed(1) + ',' + (38 - jj * 18).toFixed(1) + ' L' + (44 + jj * 2).toFixed(1) + ',' + (45 - jj * 30).toFixed(1);
+      lLeg = 'M30,49 L' + (26 - jj * 5).toFixed(1) + ',60 L' + (24 - jj * 8).toFixed(1) + ',70';
+      rLeg = 'M30,49 L' + (34 + jj * 5).toFixed(1) + ',60 L' + (36 + jj * 8).toFixed(1) + ',70';
+    } else if (currentPose === 'salute') {
+      lArm = 'M30,31 L24,41 L24,49';
+      rArm = 'M30,31 L41,25 L37,15';
+      lLeg = 'M30,49 L27,60 L26,70';
+      rLeg = 'M30,49 L33,60 L34,70';
+    } else if (currentPose === 'clap') {
+      var clp = Math.abs(Math.sin(t * 14)) * 5;
+      bodyY = -Math.abs(Math.sin(t * 7)) * 2;
+      lArm = 'M30,31 L' + (23 + clp * 0.4).toFixed(1) + ',35 L' + (28 - clp).toFixed(1) + ',31';
+      rArm = 'M30,31 L' + (37 - clp * 0.4).toFixed(1) + ',35 L' + (32 + clp).toFixed(1) + ',31';
     } else if (currentPose === 'walk' || currentPose === 'sprint' || currentPose === 'moonwalk') {
       var spdMul = currentPose === 'sprint' ? 19 : (currentPose === 'moonwalk' ? 10 : 13.5);
       walkPhase += dt * spdMul;
@@ -591,7 +687,6 @@
     } else if (currentPose === 'pushup') {
       var pu = (Math.sin(t * 5.5) + 1) * 0.5;
       var py = 60 - pu * 7;
-      bodyY = 0;
       torsoPath = 'M18,' + (py + 2).toFixed(1) + ' L40,' + py.toFixed(1);
       scarfPath = 'M36,' + py.toFixed(1) + ' L40,' + (py + 5).toFixed(1);
       headTx = 14;
@@ -695,7 +790,7 @@
     updateFace(faceGrp, currentPose);
     headGrp.setAttribute('transform', 'translate(' + headTx.toFixed(1) + ',' + headTy.toFixed(1) + ')');
     bodyGrp.setAttribute('transform',
-      'translate(30,42) scale(' + facing + ',1) rotate(' + tiltDeg.toFixed(1) + ') translate(-30,' + (-42 + bodyY).toFixed(1) + ')'
+      'translate(30,42) scale(' + (facing * scaleAll).toFixed(2) + ',' + scaleAll.toFixed(2) + ') rotate(' + tiltDeg.toFixed(1) + ') translate(-30,' + (-42 + bodyY).toFixed(1) + ')'
     );
     shadow.style.opacity = String(shadowOpacity);
   }
@@ -716,18 +811,23 @@
     if (!isDragging) {
       if (jumpArc.active) {
         var p = Math.min(1, (now - jumpArc.startTime) / jumpArc.duration);
-        var ease = 1 - Math.pow(1 - p, 2);
+        var ease = jumpArc.isFly ? (0.5 - 0.5 * Math.cos(p * Math.PI)) : (1 - Math.pow(1 - p, 2));
         pos.x = jumpArc.startX + (jumpArc.endX - jumpArc.startX) * ease;
         var baseY = jumpArc.startY + (jumpArc.endY - jumpArc.startY) * ease;
-        var arcHeight = Math.max(26, Math.min(68, Math.abs(jumpArc.endX - jumpArc.startX) * 0.22 + 24));
-        pos.y = baseY - Math.sin(p * Math.PI) * arcHeight;
+        var arcHeight = jumpArc.isFly
+          ? (jumpArc.flyStyle === 'fly-balloon' ? 110 : 88)
+          : Math.max(26, Math.min(68, Math.abs(jumpArc.endX - jumpArc.startX) * 0.22 + 24));
+        var waveY = jumpArc.flyStyle === 'fly-jet' ? Math.sin(p * Math.PI * 3) * 10 : 0;
+        pos.y = Math.max(20, baseY - Math.sin(p * Math.PI) * arcHeight + waveY);
         if (p >= 1) {
           jumpArc.active = false;
+          jumpArc.isFly = false;
           pos.x = jumpArc.endX;
           pos.y = jumpArc.endY;
           target.x = pos.x;
           target.y = pos.y;
           currentPose = jumpArc.afterPose || 'idle';
+          notifyHost(currentPose);
         }
       } else {
         var dx = target.x - pos.x;
@@ -748,14 +848,14 @@
         }
       }
 
-      if (poseUntil && now >= poseUntil && currentPose !== 'walk' && currentPose !== 'sprint' && currentPose !== 'moonwalk' && currentPose !== 'jump') {
+      if (poseUntil && now >= poseUntil && currentPose !== 'walk' && currentPose !== 'sprint' && currentPose !== 'moonwalk' && currentPose !== 'jump' && !jumpArc.isFly) {
         currentPose = 'idle';
         poseUntil = 0;
       }
 
       if (now >= nextAutoActionAt && currentPose === 'idle' && !jumpArc.active) {
         pickNextAutoAction();
-        nextAutoActionAt = now + (patrolQueue.length ? 1200 : (1600 + Math.random() * 1400));
+        nextAutoActionAt = now + (patrolQueue.length ? 1100 : (1500 + Math.random() * 1400));
       }
     }
 
@@ -776,6 +876,7 @@
       isDragging = true;
       dragMoved = false;
       jumpArc.active = false;
+      jumpArc.isFly = false;
       patrolQueue = [];
       dragStartPos.x = e.clientX;
       dragStartPos.y = e.clientY;
@@ -821,14 +922,22 @@
         } else {
           var actions = [
             { pose: 'flip', msg: 'Salto dulu!', host: 'happy', confetti: true },
+            { pose: 'kungfu', msg: 'Hiyaaa!', host: 'surprised', confetti: false },
+            { pose: 'guitar', msg: 'Nge-rock!', host: 'tada', confetti: true },
             { pose: 'juggle', msg: 'Juggling nih!', host: 'surprised', confetti: false },
-            { pose: 'weightlift', msg: 'Kuat dong!', host: 'tada', confetti: false },
             { pose: 'handstand', msg: 'Jungkir balik!', host: 'surprised', confetti: true },
-            { pose: 'megaphone', msg: 'Komen yuk!', host: 'promo', confetti: false },
-            { pose: 'dance', msg: 'Joget yuk!', host: 'happy', confetti: true }
+            { pose: 'salute', msg: 'Siap Bos!', host: 'happy', confetti: false },
+            { pose: 'fly-jet', msg: 'Wuuush!', host: 'surprised', confetti: false, fly: true }
           ];
           var act = actions[Math.floor(Math.random() * actions.length)];
-          setPose(act.pose, act.pose === 'flip' ? 650 : 2100);
+          if (act.fly) {
+            var anchors = getLayoutAnchors();
+            var ks = Object.keys(anchors).filter(function (k) { return k !== 'island'; });
+            var dest = ks.length ? ks[Math.floor(Math.random() * ks.length)] : 'result';
+            moveToSpot(getSpotOnAnchor(dest, 0.3 + Math.random() * 0.4, 'top'), 'cheer', 1400, 'fly-jet');
+          } else {
+            setPose(act.pose, act.pose === 'flip' ? 650 : 2100);
+          }
           showBubble(act.msg, 1800);
           if (act.confetti) spawnConfetti(9);
           if (typeof window.triggerHondaAssistant === 'function') {
@@ -864,13 +973,14 @@
       var detail = (ev && ev.detail) || {};
       var shortMotor = String(detail.motorName || '').replace(/^New |^All New /i, '').split(' ').slice(0, 2).join(' ');
       var text = shortMotor ? ('Cek ' + shortMotor + '!') : 'Simulasi baru!';
-      triggerReaction(Math.random() < 0.5 ? 'cheer' : 'megaphone', text, Math.random() < 0.55 ? 'picker' : 'result', 2100, true);
+      var useFly = Math.random() < 0.35;
+      triggerReaction(Math.random() < 0.5 ? 'cheer' : 'megaphone', text, Math.random() < 0.55 ? 'picker' : 'result', 2100, true, useFly ? 'fly-jet' : null);
     });
 
     window.addEventListener('honda:host-poke', function () {
       var replies = ['Iya Bos!', 'Siap komandan!', 'Hadir!', 'Ada apa Bos?'];
       var txt = replies[Math.floor(Math.random() * replies.length)];
-      triggerReaction('cheer', txt, 'island', 1800, true);
+      triggerReaction('salute', txt, 'island', 1800, true, 'fly-jet');
     });
 
     window.addEventListener('honda:assistant-reaction', function (ev) {
@@ -966,8 +1076,8 @@
     react: function (pose, text, anchorKey, confetti) {
       triggerReaction(pose || 'cheer', text || '', anchorKey || null, 2000, !!confetti);
     },
-    goTo: function (anchorKey) {
-      moveToSpot(getSpotOnAnchor(anchorKey || 'result', 0.3, 'top'), 'idle', 2000);
+    goTo: function (anchorKey, fly) {
+      moveToSpot(getSpotOnAnchor(anchorKey || 'result', 0.3, 'top'), 'idle', 2000, fly ? 'fly-jet' : null);
     },
     getState: function () {
       return {
