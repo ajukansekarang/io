@@ -347,7 +347,7 @@
 
     var hasSyarat = /\b(syarat|syaratnya|syaratna|syarat2|sarat|saratnya|persyaratan|berkas|berkasnya|berkasna|dokumen|dokumennya|kelengkapan|kelengkapannya|ktp|kk|kartu keluarga|slip gaji|bi checking|slik|survei|survey|prosedur|perlu apa|butuh apa|bawa apa|apa aja syarat|syarat kredit|syarat pengajuan|cara kredit|cara pengajuan|prosesnya)\b/.test(low);
 
-    var hasAlamat = /\b(alamat|alamatnya|alamatna|almt|lokasi|lokasinya|lokasina|lok|loc|location|dimana|di mana|dimna|dmna|dmana|dmn|palih mana|beulah mana|belah mana|ti mana|posisi|posisinya|posisina|domisili|daerah|daerahnya|daerahna|wilayah|wilayahnya|area|areanya|showroom|showroomnya|shoroom|showrom|sorum|sorom|dealer|dealernya|dealerna|deler|delernya|delerna|diler|dilernya|deeler|delear|dialer|toko|tokonya|kantor|kantornya|cabang|cabangnya|maps|map|gmaps|google maps|shareloc|share loc|serlok|bandung|bdg|cimahi|jabar|plat d|kirim ke|pengiriman|ongkir|bisa kirim|cover area)\b/.test(low) ||
+    var hasAlamat = /\b(alamat|alamatnya|alamatna|almt|lokasi|lokasinya|lokasina|lok|loc|location|dimana|di mana|dimna|dmna|dmana|dmn|palih mana|beulah mana|belah mana|ti mana|posisi|posisinya|posisina|domisili|daerah|daerahnya|daerahna|wilayah|wilayahnya|area|areanya|showroom|showroomnya|shoroom|showrom|sorum|sorom|dealer|dealernya|dealerna|deler|delernya|delerna|diler|dilernya|deeler|delear|dialer|toko|tokonya|kantor|kantornya|cabang|cabangnya|maps|map|gmaps|google maps|shareloc|share loc|serlok|bandung mana|bdg mana|cimahi mana|daerah mana|kirim ke|pengiriman|bisa kirim|cover area)\b/.test(low) ||
       /\b(deler|dealer|diler|deeler|lokasi|alamat|showroom|sorum|daerah|wilayah|kota|bandung|bdg|cabang|toko|kantor|posisi|posisinya|eta)\s+mana\b/.test(low) ||
       /\bmana\s+(deler|dealer|diler|lokasi|alamat|showroom|tokonya|kantornya|cabangnya|lokasinya|alamatnya|a|aa|kang|teh|min|kak|bang|bro|bos)\b/.test(low);
 
@@ -394,7 +394,8 @@
       : null;
 
     var infoTopic = detectInfoTopic(combinedText);
-    if (infoTopic) {
+    var hasSimIntent = !!(parsed && parsed.hasIntent);
+    if (infoTopic && (!hasSimIntent || infoTopic.topic === 'wa' || infoTopic.topic === 'alamat' || infoTopic.topic === 'syarat')) {
       try {
         window.dispatchEvent(new CustomEvent('honda:live-info', { detail: Object.assign({}, infoTopic, { user: displayUser, comment: combinedText }) }));
       } catch (e) {}
