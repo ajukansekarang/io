@@ -31,6 +31,7 @@
   var isBlinking = false;
   var nextBlinkAt = 0;
   var patrolQueue = [];
+  var recentActions = [];
 
   var isDragging = false;
   var dragOffset = { x: 0, y: 0 };
@@ -114,7 +115,7 @@
       '  100% { opacity: 0; transform: translate3d(calc(var(--sx) * 1.12), calc(var(--sy) * 1.12), 0) scale(0.2) rotate(260deg); }',
       '}',
       '#honda-stickman-actor.is-dragging { cursor: grabbing; opacity: 1; filter: drop-shadow(0 9px 16px rgba(0, 0, 0, 0.3)); }',
-      '#honda-stickman-svg { width: 100%; height: 100%; overflow: visible; display: block; }',
+      '#honda-stickman-svg { width: 100%; height: 100%; overflow: visible; display: block; transition: transform 0.24s cubic-bezier(.34,1.56,.64,1); }',
       '.sm-limb { stroke: var(--sm-ink); stroke-width: 3.3; stroke-linecap: round; stroke-linejoin: round; fill: none; }',
       '.sm-head { fill: var(--sm-fill); stroke: var(--sm-ink); stroke-width: 3.1; }',
       '.sm-eye { fill: var(--sm-ink); stroke: none; }',
@@ -462,7 +463,7 @@
     }
 
     var isFlight = walkStyle === 'fly-jet' || walkStyle === 'fly-balloon' || walkStyle === 'umbrella';
-    if (walkStyle !== 'scooter' && (isFlight || Math.abs(dy) > 22 || dist > 145)) {
+    if (walkStyle !== 'scooter' && walkStyle !== 'skate' && (isFlight || Math.abs(dy) > 22 || dist > 145)) {
       jumpArc.active = true;
       jumpArc.isFly = isFlight;
       jumpArc.flyStyle = isFlight ? walkStyle : 'jump';
@@ -566,11 +567,22 @@
       return;
     }
 
-    var roll = Math.random();
-    if (roll < 0.14) {
-      // NAIK MOTOR HONDA!
-      setDimensionBehind(false);
-      if (Math.random() < 0.48) {
+    var deck = [
+      'scooter', 'skate', 'shoot', 'portal', 'fly', 'hide-peek',
+      'coffee', 'basketball', 'laptop', 'soccer', 'yoyo', 'magic',
+      'boxer', 'selfie', 'rain', 'moonwalk', 'kungfu', 'guitar',
+      'jumping-jack', 'juggle', 'fishing', 'sweep', 'megaphone', 'workout'
+    ];
+    var available = deck.filter(function (id) { return recentActions.indexOf(id) === -1; });
+    if (!available.length) available = deck;
+    var actId = available[Math.floor(Math.random() * available.length)];
+    recentActions.push(actId);
+    if (recentActions.length > 10) recentActions.shift();
+
+    if (actId !== 'portal') setDimensionBehind(false);
+
+    if (actId === 'scooter') {
+      if (Math.random() < 0.45) {
         moveToSpot(pickFarScooterSpot(keys), 'crash', 1150, 'scooter');
         showBubble('Gas Honda~!', 1200);
         patrolQueue.push({ type: 'pose', pose: 'crash', dur: 1100, msg: 'Aduh! Gubrak!' });
@@ -579,78 +591,87 @@
         moveToSpot(pickFarScooterSpot(keys), 'cheer', 1200, 'scooter');
         showBubble(Math.random() < 0.5 ? 'Ngeng~!' : 'Gas Honda!', 1600);
       }
-    } else if (roll < 0.24) {
-      // NEMBAK BINTANG KE LAYAR (tidak mengganggu)!
-      setDimensionBehind(false);
+    } else if (actId === 'skate') {
+      moveToSpot(pickFarScooterSpot(keys), 'cheer', 1100, 'skate');
+      showBubble('Nge-skate~!', 1500);
+    } else if (actId === 'shoot') {
       setPose('shoot', 1600);
       fireScreenShots();
       showBubble(Math.random() < 0.5 ? 'Dor! ✨' : 'Pew pew!', 1300);
-    } else if (roll < 0.31) {
-      // PINDAH DIMENSI / TEMBUS LAPISAN LAYOUT (sebentar lalu balik ke depan)!
+    } else if (actId === 'portal') {
       var pKey = keys[Math.floor(Math.random() * keys.length)];
       var goBehind = !isBehindLayout;
       var side = goBehind ? (Math.random() < 0.5 ? 'peek-left' : 'peek-right') : 'top';
       var pSpot = getSpotOnAnchor(pKey, 0.2 + Math.random() * 0.6, side);
       pSpot.behind = goBehind;
       triggerDimensionWarp(pSpot, goBehind ? 'Tembus layout!' : 'Balik dimensi!');
-    } else if (roll < 0.43) {
-      setDimensionBehind(false);
-      // TERBANG! (Jetpack Superman atau Balon Udara atau Payung)
+    } else if (actId === 'fly') {
       var destKey = keys[Math.floor(Math.random() * keys.length)];
       var flyPick = Math.random();
       var flyMode = flyPick < 0.45 ? 'fly-jet' : (flyPick < 0.78 ? 'fly-balloon' : 'umbrella');
       var flyMsg = flyMode === 'fly-jet' ? 'Wuuush! Terbang!' : (flyMode === 'fly-balloon' ? 'Naik balon~' : 'Melayang~');
       moveToSpot(getSpotOnAnchor(destKey, 0.2 + Math.random() * 0.6, 'top'), 'cheer', 1400, flyMode);
       showBubble(flyMsg, 1600);
-    } else if (roll < 0.52 && (anchors.result || anchors.picker)) {
-      // SEMBUNYI di balik kartu lalu CILUKBA!
+    } else if (actId === 'hide-peek' && (anchors.result || anchors.picker)) {
       var hKey = anchors.result ? 'result' : 'picker';
       var hSide = Math.random() < 0.5 ? 'hide-left' : 'hide-right';
       facing = hSide === 'hide-left' ? 1 : -1;
       moveToSpot(getSpotOnAnchor(hKey, 0, hSide), 'hide', 1800, 'sprint');
       showBubble('Ngumpet ah~', 1200);
       patrolQueue.push({ type: 'spot', key: hKey, rx: hSide === 'hide-left' ? 0.15 : 0.85, side: 'top', pose: 'cheer', dur: 1500, walk: 'sprint', msg: 'Cilukba!' });
-    } else if (roll < 0.58) {
-      // Sembunyi jongkok tutup mata di tempat
-      setPose('hide-crouch', 2200);
-      showBubble('Gak kelihatan~', 1500);
-    } else if (roll < 0.64) {
-      // Jurus Kungfu!
+    } else if (actId === 'coffee') {
+      setPose('coffee', 2600);
+      showBubble('Ngopi dulu~', 1700);
+    } else if (actId === 'basketball') {
+      setPose('basketball', 2400);
+      showBubble('Dribble dulu!', 1500);
+    } else if (actId === 'laptop') {
+      setPose('laptop', 2600);
+      showBubble('Cek cicilan~', 1600);
+    } else if (actId === 'soccer') {
+      setPose('soccer', 2300);
+      showBubble('Juggling bola!', 1500);
+    } else if (actId === 'yoyo') {
+      setPose('yoyo', 2400);
+      showBubble('Main yoyo~', 1500);
+    } else if (actId === 'magic') {
+      setPose('magic', 2200);
+      spawnConfetti(8);
+      showBubble('Simsalabim! ✨', 1600);
+    } else if (actId === 'boxer') {
+      setPose('boxer', 2200);
+      showBubble('Jab! Hook!', 1400);
+    } else if (actId === 'selfie') {
+      setPose('selfie', 2200);
+      showBubble('Selfie dulu~', 1500);
+    } else if (actId === 'rain') {
+      setPose('rain', 2500);
+      showBubble('Gerimis nih~', 1600);
+    } else if (actId === 'moonwalk') {
+      moveToSpot(pickFarScooterSpot(keys), 'dance', 1300, 'moonwalk');
+      showBubble('Moonwalk~!', 1600);
+    } else if (actId === 'kungfu') {
       setPose('kungfu', 2200);
       showBubble('Hiyaaa!', 1300);
-    } else if (roll < 0.70) {
-      // Main Gitar / Nge-rock!
+    } else if (actId === 'guitar') {
       setPose('guitar', 2400);
       showBubble('Nge-rock!', 1500);
-    } else if (roll < 0.76) {
-      // Jumping Jack / Hormat / Tepuk Tangan
-      var pPick = Math.random();
-      if (pPick < 0.34) { setPose('jumping-jack', 2200); showBubble('Semangat!', 1400); }
-      else if (pPick < 0.67) { setPose('salute', 2000); showBubble('Siap Bos!', 1400); }
-      else { setPose('clap', 2000); showBubble('Mantap!', 1400); }
-    } else if (roll < 0.82 && anchors.result) {
-      moveToSpot(getSpotOnAnchor('result', 0.15 + Math.random() * 0.7, 'top'), 'sweep', 2400);
-      showBubble('Lap-lap dulu!', 1500);
-    } else if (roll < 0.87) {
+    } else if (actId === 'jumping-jack') {
+      setPose('jumping-jack', 2200);
+      showBubble('Semangat!', 1400);
+    } else if (actId === 'juggle') {
       setPose('juggle', 2500);
       showBubble('Atraksi dulu!', 1500);
-    } else if (roll < 0.91 && (anchors.dp || anchors.cicilan)) {
-      moveToSpot(getSpotOnAnchor(anchors.cicilan ? 'cicilan' : 'dp', 0.5, 'top'), 'weightlift', 2400);
-      showBubble('Ringan nih!', 1500);
-    } else if (roll < 0.95 && anchors.result) {
+    } else if (actId === 'fishing') {
+      setPose('fishing', 2600);
+      showBubble('Mancing cuan~', 1600);
+    } else if (actId === 'sweep' && anchors.result) {
+      moveToSpot(getSpotOnAnchor('result', 0.2 + Math.random() * 0.6, 'top'), 'sweep', 2400);
+      showBubble('Lap-lap dulu!', 1500);
+    } else if (actId === 'megaphone' && anchors.result) {
       var promos = ['Tanya di komen!', 'DP ringan nih!', 'Cek unit yuk!', 'Merapat guys!'];
-      moveToSpot(getSpotOnAnchor('result', 0.75, 'top'), 'megaphone', 2300);
+      moveToSpot(getSpotOnAnchor('result', 0.72, 'top'), 'megaphone', 2300);
       showBubble(promos[Math.floor(Math.random() * promos.length)], 1700);
-    } else if (roll < 0.98 && anchors.picker) {
-      moveToSpot(getSpotOnAnchor('picker', 0.25, 'top'), 'camera', 2100);
-      showBubble('Cekrek!', 1300);
-    } else if (anchors.island) {
-      // Terbang nyamperin Virtual Host!
-      moveToSpot(getSpotOnAnchor('island', 0.1, 'top'), 'dance', 2000, 'fly-jet');
-      showBubble('Tos Bos!', 1400);
-      if (typeof window.triggerHondaAssistant === 'function') {
-        window.triggerHondaAssistant('happy', 1500);
-      }
     } else {
       setPose(Math.random() < 0.5 ? 'pushup' : 'handstand', 2300);
       showBubble('Olahraga!', 1400);
@@ -713,7 +734,15 @@
     var scarfPath = 'M25,29 Q30,32 35,29 M32,30 L37,37';
     var headTx = 0, headTy = 0;
 
-    if (isDragging) {
+    if (!isDragging && currentPose === 'idle') {
+      bodyY = Math.sin(t * 2.7) * 1.15;
+      tiltDeg = Math.sin(t * 1.35) * 1.8;
+      var sway = Math.sin(t * 2.1) * 1.6;
+      lArm = 'M30,31 L20,39 L' + (17 + sway * 0.5).toFixed(1) + ',47';
+      rArm = 'M30,31 L40,39 L' + (43 - sway * 0.5).toFixed(1) + ',47';
+      scarfPath = 'M25,29 Q30,32 35,29 M32,30 L' + (37 + Math.sin(t * 4.2) * 1.8).toFixed(1) + ',37';
+      headTy = Math.sin(t * 2.7 - 0.6) * 0.7;
+    } else if (isDragging) {
       var swing = Math.sin(t * 16) * 5.5;
       lLeg = 'M30,49 L' + (25 + swing) + ',60 L' + (23 + swing * 1.4) + ',71';
       rLeg = 'M30,49 L' + (35 - swing) + ',60 L' + (37 - swing * 1.4) + ',71';
@@ -758,6 +787,92 @@
         '  <circle cx="48" cy="46" r="2" fill="var(--sm-gold)"/>' +
         '  <circle cx="' + (9 - Math.abs(Math.sin(t * 14)) * 4).toFixed(1) + '" cy="60" r="2" fill="rgba(161,161,170,0.6)"/>' +
         '</g>';
+    } else if (currentPose === 'skate') {
+      var skBob = Math.sin(t * 14) * 1.3;
+      bodyY = -3 + skBob;
+      tiltDeg = -7;
+      lLeg = 'M30,49 L24,57 L22,63';
+      rLeg = 'M30,49 L36,57 L38,63';
+      lArm = 'M30,31 L20,28 L14,24';
+      rArm = 'M30,31 L40,28 L46,24';
+      scarfPath = 'M25,29 Q18,27 12,31 M27,31 L11,35';
+      extraSvg =
+        '<rect x="15" y="63" width="30" height="3.2" rx="1.6" fill="var(--sm-accent)" stroke="var(--sm-ink)" stroke-width="1.3"/>' +
+        '<circle cx="21" cy="68" r="2.6" fill="#18181B" stroke="var(--sm-gold)" stroke-width="1"/>' +
+        '<circle cx="39" cy="68" r="2.6" fill="#18181B" stroke="var(--sm-gold)" stroke-width="1"/>';
+    } else if (currentPose === 'coffee') {
+      var sip = Math.sin(t * 3.2) * 0.5 + 0.5;
+      lArm = 'M30,31 L22,40 L20,47';
+      rArm = 'M30,31 L39,' + (34 - sip * 8).toFixed(1) + ' L37,' + (27 - sip * 6).toFixed(1);
+      var stY = (t * 14) % 8;
+      extraSvg =
+        '<rect x="34" y="' + (23 - sip * 6).toFixed(1) + '" width="6" height="6.5" rx="1.2" fill="#FFFFFF" stroke="var(--sm-ink)" stroke-width="1.3"/>' +
+        '<path d="M36,' + (21 - sip * 6 - stY * 0.5).toFixed(1) + ' Q37,' + (17 - sip * 6 - stY).toFixed(1) + ' 38,' + (14 - sip * 6 - stY).toFixed(1) + '" stroke="rgba(161,161,170,0.7)" stroke-width="1.3" fill="none"/>';
+    } else if (currentPose === 'basketball') {
+      var drib = Math.abs(Math.sin(t * 9));
+      bodyY = -drib * 2;
+      lArm = 'M30,31 L22,38 L19,45';
+      rArm = 'M30,31 L39,' + (36 + drib * 5).toFixed(1) + ' L43,' + (41 + drib * 6).toFixed(1);
+      extraSvg =
+        '<circle cx="44" cy="' + (65 - drib * 19).toFixed(1) + '" r="5" fill="#F97316" stroke="var(--sm-ink)" stroke-width="1.3"/>' +
+        '<path d="M40,' + (65 - drib * 19).toFixed(1) + ' L48,' + (65 - drib * 19).toFixed(1) + '" stroke="var(--sm-ink)" stroke-width="0.9"/>';
+    } else if (currentPose === 'laptop') {
+      bodyY = 12;
+      var typ = Math.sin(t * 22) * 1.5;
+      lLeg = 'M30,49 L22,55 L27,60';
+      rLeg = 'M30,49 L38,55 L33,60';
+      lArm = 'M30,31 L24,38 L27,' + (42 + typ).toFixed(1);
+      rArm = 'M30,31 L36,38 L33,' + (42 - typ).toFixed(1);
+      extraSvg =
+        '<polygon points="24,45 36,45 39,37 27,37" fill="#38BDF8" stroke="var(--sm-ink)" stroke-width="1.3"/>' +
+        '<rect x="23" y="45" width="14" height="2.4" rx="1" fill="var(--sm-ink)"/>';
+    } else if (currentPose === 'soccer') {
+      var kck = Math.abs(Math.sin(t * 8));
+      bodyY = -kck * 2.5;
+      lLeg = 'M30,49 L26,60 L24,70';
+      rLeg = 'M30,49 L37,' + (55 - kck * 9).toFixed(1) + ' L41,' + (61 - kck * 14).toFixed(1);
+      lArm = 'M30,31 L20,35 L16,32';
+      rArm = 'M30,31 L40,35 L44,32';
+      extraSvg = '<circle cx="42" cy="' + (64 - kck * 22).toFixed(1) + '" r="4.6" fill="#FFFFFF" stroke="var(--sm-ink)" stroke-width="1.4"/>';
+    } else if (currentPose === 'yoyo') {
+      var yo = (Math.sin(t * 7.5) + 1) * 0.5;
+      lArm = 'M30,31 L22,40 L20,47';
+      rArm = 'M30,31 L40,34 L45,35';
+      extraSvg =
+        '<line x1="45" y1="35" x2="45" y2="' + (41 + yo * 22).toFixed(1) + '" stroke="var(--sm-ink)" stroke-width="1.2"/>' +
+        '<circle cx="45" cy="' + (43 + yo * 22).toFixed(1) + '" r="3.6" fill="var(--sm-accent)" stroke="var(--sm-ink)" stroke-width="1.2"/>';
+    } else if (currentPose === 'magic') {
+      var wv = Math.sin(t * 9) * 5;
+      lArm = 'M30,31 L22,38 L19,45';
+      rArm = 'M30,31 L39,26 L44,' + (21 + wv * 0.5).toFixed(1);
+      extraSvg =
+        '<line x1="44" y1="' + (21 + wv * 0.5).toFixed(1) + '" x2="53" y2="' + (12 + wv).toFixed(1) + '" stroke="var(--sm-ink)" stroke-width="2" stroke-linecap="round"/>' +
+        '<text x="51" y="' + (11 + wv).toFixed(1) + '" font-size="9" fill="var(--sm-gold)">✦</text>';
+    } else if (currentPose === 'boxer') {
+      var jab = Math.sin(t * 16);
+      bodyY = -Math.abs(Math.cos(t * 8)) * 2;
+      lArm = 'M30,31 L' + (36 + jab * 5).toFixed(1) + ',32 L' + (43 + jab * 8).toFixed(1) + ',30';
+      rArm = 'M30,31 L' + (34 - jab * 5).toFixed(1) + ',35 L' + (41 - jab * 8).toFixed(1) + ',34';
+      extraSvg =
+        '<circle cx="' + (44 + jab * 8).toFixed(1) + '" cy="30" r="3.8" fill="var(--sm-accent)" stroke="var(--sm-ink)" stroke-width="1.3"/>' +
+        '<circle cx="' + (42 - jab * 8).toFixed(1) + '" cy="34" r="3.8" fill="var(--sm-accent)" stroke="var(--sm-ink)" stroke-width="1.3"/>';
+    } else if (currentPose === 'selfie') {
+      lArm = 'M30,31 L23,36 L26,28';
+      rArm = 'M30,31 L40,24 L46,16';
+      extraSvg =
+        '<line x1="46" y1="16" x2="51" y2="9" stroke="var(--sm-ink)" stroke-width="1.8"/>' +
+        '<rect x="49" y="4" width="6" height="8" rx="1.2" fill="#18181B" stroke="var(--sm-blue)" stroke-width="1.2"/>' +
+        (Math.sin(t * 5) > 0.85 ? '<circle cx="52" cy="7" r="4" fill="#FFFFFF" opacity="0.8"/>' : '');
+    } else if (currentPose === 'rain') {
+      tiltDeg = Math.sin(t * 3) * 3;
+      lArm = 'M30,31 L22,40 L19,47';
+      rArm = 'M30,31 L37,22 L38,14';
+      var drop = (t * 28) % 18;
+      extraSvg =
+        '<line x1="38" y1="14" x2="38" y2="-8" stroke="var(--sm-ink)" stroke-width="1.8"/>' +
+        '<path d="M22,-6 Q38,-22 54,-6 Q46,-9 38,-6 Q30,-9 22,-6 Z" fill="var(--sm-accent)" stroke="var(--sm-ink)" stroke-width="1.6"/>' +
+        '<line x1="16" y1="' + (drop).toFixed(1) + '" x2="15" y2="' + (drop + 5).toFixed(1) + '" stroke="#38BDF8" stroke-width="1.4" stroke-linecap="round"/>' +
+        '<line x1="52" y1="' + ((drop + 9) % 18).toFixed(1) + '" x2="51" y2="' + (((drop + 9) % 18) + 5).toFixed(1) + '" stroke="#38BDF8" stroke-width="1.4" stroke-linecap="round"/>';
     } else if (currentPose === 'shoot') {
       tiltDeg = -5;
       lArm = 'M30,31 L22,40 L19,47';
@@ -849,7 +964,7 @@
       bodyY = -Math.abs(Math.sin(t * 7)) * 2;
       lArm = 'M30,31 L' + (23 + clp * 0.4).toFixed(1) + ',35 L' + (28 - clp).toFixed(1) + ',31';
       rArm = 'M30,31 L' + (37 - clp * 0.4).toFixed(1) + ',35 L' + (32 + clp).toFixed(1) + ',31';
-    } else if (currentPose === 'walk' || currentPose === 'sprint' || currentPose === 'moonwalk' || currentPose === 'scooter') {
+    } else if (currentPose === 'walk' || currentPose === 'sprint' || currentPose === 'moonwalk' || currentPose === 'scooter' || currentPose === 'skate') {
       var spdMul = currentPose === 'sprint' ? 19 : (currentPose === 'moonwalk' ? 10 : 13.5);
       walkPhase += dt * spdMul;
       var s = Math.sin(walkPhase);
@@ -1087,7 +1202,7 @@
         var dy = target.y - pos.y;
         var dist = Math.hypot(dx, dy);
         if (dist > 1.5) {
-          var speed = (currentPose === 'scooter' ? 240 : (currentPose === 'sprint' ? 210 : (currentPose === 'moonwalk' ? 105 : 145))) * dt;
+          var speed = (currentPose === 'scooter' ? 240 : (currentPose === 'skate' ? 210 : (currentPose === 'sprint' ? 210 : (currentPose === 'moonwalk' ? 105 : 145)))) * dt;
           if (speed >= dist) {
             pos.x = target.x;
             pos.y = target.y;
@@ -1096,12 +1211,12 @@
             pos.x += (dx / dist) * speed;
             pos.y += (dy / dist) * speed;
           }
-        } else if (currentPose === 'walk' || currentPose === 'sprint' || currentPose === 'moonwalk' || currentPose === 'scooter') {
+        } else if (currentPose === 'walk' || currentPose === 'sprint' || currentPose === 'moonwalk' || currentPose === 'scooter' || currentPose === 'skate') {
           currentPose = jumpArc.afterPose || 'idle';
         }
       }
 
-      if (poseUntil && now >= poseUntil && currentPose !== 'walk' && currentPose !== 'sprint' && currentPose !== 'moonwalk' && currentPose !== 'scooter' && currentPose !== 'jump' && !jumpArc.isFly) {
+      if (poseUntil && now >= poseUntil && currentPose !== 'walk' && currentPose !== 'sprint' && currentPose !== 'moonwalk' && currentPose !== 'scooter' && currentPose !== 'skate' && currentPose !== 'jump' && !jumpArc.isFly) {
         currentPose = 'idle';
         poseUntil = 0;
       }

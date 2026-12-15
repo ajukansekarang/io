@@ -6,9 +6,9 @@
 
   var WS_URL = 'ws://127.0.0.1:8080';
   var RECONNECT_MS = 4000;
-  var CONTEXT_TTL_MS = 45000;
+  var CONTEXT_TTL_MS = 180000;
   var EXEC_COOLDOWN_MS = 650;
-  var SPLIT_CHAT_PARTIAL_MS = 1100;
+  var SPLIT_CHAT_PARTIAL_MS = 1350;
   var SPLIT_CHAT_COMPLETE_MS = 420;
   var USER_DUP_COOLDOWN_MS = 4000;
   var USER_RATE_WINDOW_MS = 5000;
@@ -315,7 +315,7 @@
           user: item.user,
           comment: item.comment,
           motorName: item.motorName,
-          intent: { dp: item.dp, cicilan: item.cicilan, tenor: item.tenor, isCash: item.isCash }
+          intent: { dp: item.dp, cicilan: item.cicilan, tenor: item.tenor, isCash: item.isCash, contextCarryover: !!item.contextCarryover }
         }
       }));
     } catch (e) {}
@@ -335,6 +335,32 @@
     }
     simQueue.push(item);
     processSimQueue();
+  }
+
+  function getMotorFamily(name) {
+    var s = String(name || '').toLowerCase();
+    if (!s) return '';
+    if (s.indexOf('scoopy') !== -1) return 'scoopy';
+    if (s.indexOf('beat') !== -1) return 'beat';
+    if (s.indexOf('vario 125') !== -1) return 'vario125';
+    if (s.indexOf('vario') !== -1) return 'vario160';
+    if (s.indexOf('stylo') !== -1) return 'stylo';
+    if (s.indexOf('pcx') !== -1) return 'pcx';
+    if (s.indexOf('adv') !== -1) return 'adv';
+    if (s.indexOf('genio') !== -1) return 'genio';
+    if (s.indexOf('cbr') !== -1) return 'cbr';
+    if (s.indexOf('supra') !== -1) return 'supra';
+    if (s.indexOf('revo') !== -1) return 'revo';
+    if (s.indexOf('sonic') !== -1) return 'sonic';
+    if (s.indexOf('verza') !== -1) return 'verza';
+    return s.split(' ')[0];
+  }
+
+  function getContextMotorForUser(uKey, now) {
+    var u = userContextMap[uKey];
+    if (u && (now - u.updatedAt) <= CONTEXT_TTL_MS && u.motorName) return u.motorName;
+    if ((now - globalContext.updatedAt) <= CONTEXT_TTL_MS && globalContext.motorName) return globalContext.motorName;
+    return getActiveMotorFallback();
   }
 
   function detectInfoTopic(text) {
@@ -388,7 +414,7 @@
 
     if (!autoSimEnabled || !combinedText) return;
     var now = Date.now();
-    var fallbackMotor = getActiveMotorFallback();
+    var fallbackMotor = getContextMotorForUser(uKey, now);
     var parsed = (window.VOICE_RULES && window.VOICE_RULES.parseCommand)
       ? window.VOICE_RULES.parseCommand(combinedText, fallbackMotor)
       : null;
@@ -415,18 +441,17 @@
     var isCash = !!parsed.isCash;
 
     if (motorName) {
-      // Jika penonton baru saja mengirim DP/tenor terpisah sebelum menyebut motor, pertahankan konteks user tersebut
-      if (prevUserCtx && !prevUserCtx.motorName) {
-        if (tenor === null && prevUserCtx.tenor !== null) tenor = prevUserCtx.tenor;
+      var refCtx = null;
+      if (prevUserCtx && (!prevUserCtx.motorName || getMotorFamily(prevUserCtx.motorName) === getMotorFamily(motorName))) {
+        refCtx = prevUserCtx;
+      } else if (prevGlobalCtx && prevGlobalCtx.motorName && getMotorFamily(prevGlobalCtx.motorName) === getMotorFamily(motorName)) {
+        refCtx = prevGlobalCtx;
+      }
+      if (refCtx) {
+        if (tenor === null && refCtx.tenor !== null) tenor = refCtx.tenor;
         if (dp === null && cicilan === null && !isCash) {
-          dp = prevUserCtx.dp;
-          cicilan = prevUserCtx.cicilan;
-        }
-      } else if (prevUserCtx && prevUserCtx.motorName === motorName) {
-        if (tenor === null) tenor = prevUserCtx.tenor;
-        if (dp === null && cicilan === null && !isCash) {
-          dp = prevUserCtx.dp;
-          cicilan = prevUserCtx.cicilan;
+          dp = refCtx.dp;
+          cicilan = refCtx.cicilan;
         }
       }
     } else {
@@ -444,16 +469,27 @@
     var resolvedMotor = motorName || fallbackMotor;
     if (!resolvedMotor) return;
 
+    if (parsed.wantsCredit && isCash === false && dp === null && cicilan === null && prevUserCtx) {
+      if (tenor === null) tenor = prevUserCtx.lastTenor || prevUserCtx.tenor || null;
+      dp = prevUserCtx.lastDp || prevUserCtx.dp || null;
+    }
+    var savedCreditDp = !isCash ? dp : (prevUserCtx ? prevUserCtx.lastDp : null);
+    var savedCreditTenor = !isCash ? tenor : (prevUserCtx ? prevUserCtx.lastTenor : null);
+
     var nextCtx = {
       motorName: resolvedMotor,
       tenor: tenor,
-      dp: isCash ? null : (dp !== null ? dp : (cicilan !== null ? null : null)),
-      cicilan: isCash ? null : (cicilan !== null ? cicilan : (dp !== null ? null : null)),
+      dp: isCash ? null : (dp !== null ? dp : null),
+      cicilan: isCash ? null : (cicilan !== null ? cicilan : null),
+      lastDp: savedCreditDp,
+      lastTenor: savedCreditTenor,
       isCash: isCash,
       updatedAt: now
     };
     userContextMap[uKey] = nextCtx;
     globalContext = Object.assign({}, nextCtx);
+
+    var isVariantCarryover = !!(prevUserCtx && prevUserCtx.motorName && prevUserCtx.motorName !== resolvedMotor && getMotorFamily(prevUserCtx.motorName) === getMotorFamily(resolvedMotor) && (dp !== null || tenor !== null || cicilan !== null));
 
     enqueueSimItem({
       user: displayUser,
@@ -462,7 +498,8 @@
       tenor: tenor,
       dp: nextCtx.dp,
       cicilan: nextCtx.cicilan,
-      isCash: isCash
+      isCash: isCash,
+      contextCarryover: isVariantCarryover
     });
   }
 
@@ -489,11 +526,14 @@
 
     var combinedPreview = pending.fragments.join(' ');
     var previewParsed = (window.VOICE_RULES && window.VOICE_RULES.parseCommand)
-      ? window.VOICE_RULES.parseCommand(combinedPreview, getActiveMotorFallback())
+      ? window.VOICE_RULES.parseCommand(combinedPreview, getContextMotorForUser(uKey, now))
       : null;
 
     // Jika perintah sudah lengkap (motor + nominal/tenor/cash), tunggu sebentar; jika baru sepotong, beri jeda lebih lama untuk chat lanjutannya
+    var ctxNow = getContextMotorForUser(uKey, now);
+    var sameFamilySwitch = !!(previewParsed && previewParsed.motorName && ctxNow && getMotorFamily(previewParsed.motorName) === getMotorFamily(ctxNow) && previewParsed.motorName !== ctxNow);
     var hasCompleteIntent = !!(previewParsed && previewParsed.motorName && (
+      sameFamilySwitch ||
       previewParsed.tenor !== null ||
       previewParsed.dp !== null ||
       previewParsed.cicilan !== null ||

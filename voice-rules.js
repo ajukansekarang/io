@@ -14,7 +14,7 @@ window.VOICE_RULES = (function () {
     { keys: ['vario 125 street', 'vario street'], name: 'New Vario 125 Street' },
     { keys: ['vario 125 cbs', 'vario 125', 'vario'], name: 'All New Vario 125 CBS' },
 
-    { keys: ['beat smartkey', 'beat smart key', 'beat remote', 'beat kunci', 'beat keyless', 'smartkey'], name: 'New BeAT CBS ISS DELUXE SMARTKEY' },
+    { keys: ['beat smartkey', 'beat smart key', 'beat remote', 'beat kunci', 'beat keyless'], name: 'New BeAT CBS ISS DELUXE SMARTKEY' },
     { keys: ['beat deluxe', 'beat deluks', 'beat iss deluxe', 'beat iss', 'deluxe'], name: 'New BeAT CBS ISS DELUXE' },
     { keys: ['beat street', 'beat setrit', 'beat strit'], name: 'New BeAT Street' },
     { keys: ['beat cbs', 'beat'], name: 'New BeAT CBS' },
@@ -178,7 +178,57 @@ window.VOICE_RULES = (function () {
     return bestScore >= 10 ? bestKey : null;
   }
 
-  function detectMotor(text) {
+  function resolveContextualVariant(clean, fallbackMotorName) {
+    if (!fallbackMotorName) return null;
+    var fb = String(fallbackMotorName).toLowerCase();
+    var hasRemote = /\b(remote|remot|smartkey|smart key|keyless|keles)\b/.test(clean);
+    var hasKunci = /\b(kunci|biasa|standar|standard|std|energetic|fashion)\b/.test(clean);
+    var hasAbs = /\babs\b/.test(clean);
+    var hasCbs = /\bcbs\b/.test(clean);
+    var hasIss = /\b(iss|is)\b/.test(clean);
+    var hasSe = /\b(se|special|burgundy)\b/.test(clean);
+    var hasRoadsync = /\b(roadsync|road sync|road|rs)\b/.test(clean);
+    var hasStreet = /\bstreet\b/.test(clean);
+    var hasDeluxe = /\b(deluxe|deluks)\b/.test(clean);
+    var hasNitro = /\bnitro\b/.test(clean);
+    var hasPrestige = /\b(prestige|prestis|stylish|stailis)\b/.test(clean);
+
+    if (fb.indexOf('scoopy') !== -1) {
+      if (hasRemote || hasPrestige) return 'SCOOPY Prestige & Stylish';
+      if (hasKunci) return 'SCOOPY Energetic & Fashion';
+    } else if (fb.indexOf('beat') !== -1) {
+      if (hasRemote) return 'New BeAT CBS ISS DELUXE SMARTKEY';
+      if (hasDeluxe || hasIss) return 'New BeAT CBS ISS DELUXE';
+      if (hasStreet) return 'New BeAT Street';
+      if (hasCbs || hasKunci) return 'New BeAT CBS';
+    } else if (fb.indexOf('vario 125') !== -1) {
+      if (hasRemote || hasIss) return 'All New Vario 125 CBS ISS';
+      if (hasStreet) return 'New Vario 125 Street';
+      if (hasCbs || hasKunci) return 'All New Vario 125 CBS';
+    } else if (fb.indexOf('vario evo') !== -1 || fb.indexOf('vario 160') !== -1) {
+      if (hasAbs || hasRemote) return 'VARIO EVO 160 ABS';
+      if (hasNitro) return 'VARIO EVO 160 CBS NITRO';
+      if (hasCbs || hasKunci) return 'VARIO EVO 160 CBS';
+    } else if (fb.indexOf('stylo') !== -1) {
+      if (hasSe) return 'New Stylo 160 ABS SE';
+      if (hasAbs || hasRemote) return 'New Stylo 160 ABS';
+      if (hasCbs || hasKunci) return 'New Stylo 160 CBS';
+    } else if (fb.indexOf('pcx') !== -1) {
+      if (hasRoadsync) return 'PCX 160 ABS ROADSYNC';
+      if (hasAbs || hasRemote) return 'PCX 160 ABS';
+      if (hasCbs || hasKunci) return 'PCX 160 CBS';
+    } else if (fb.indexOf('adv') !== -1) {
+      if (hasRoadsync) return 'ADV 160 ABS ROADSYNC';
+      if (hasAbs || hasRemote) return 'ADV 160 ABS';
+      if (hasCbs || hasKunci) return 'ADV 160 CBS';
+    } else if (fb.indexOf('genio') !== -1) {
+      if (hasIss) return 'GENIO CBS ISS';
+      if (hasCbs || hasKunci) return 'GENIO CBS';
+    }
+    return null;
+  }
+
+  function detectMotor(text, fallbackMotorName) {
     var clean = cleanText(text);
     for (var i = 0; i < MOTOR_MAP.length; i++) {
       var item = MOTOR_MAP[i];
@@ -190,6 +240,8 @@ window.VOICE_RULES = (function () {
         }
       }
     }
+    var variantMatch = resolveContextualVariant(clean, fallbackMotorName);
+    if (variantMatch) return resolveAgainstDataMotor(variantMatch, clean);
     return resolveAgainstDataMotor(null, clean);
   }
 
@@ -257,6 +309,17 @@ window.VOICE_RULES = (function () {
         .replace(/\b(?:110|125|150|160|250)\b/g, '');
       var mAngka = textNoMoney.match(/\b(11|12|17|18|23|24|29|30|35|36|47|48)\b/);
       if (mAngka) t = parseInt(mAngka[1], 10);
+    }
+
+    if (!t) {
+      var tenorCueStr = normStr.replace(/\bdp\s+(?:paling\s+)?(?:minimal|min|kecil|rendah|terendah|maksimal|maks|max|besar|tinggi)\b/g, '');
+      if (/\b(paling lama|terlama|maksimal|maks|max|terpanjang|paling panjang)\b/.test(tenorCueStr)) {
+        var avMax = getAvailableTenorsForMotor(motorName);
+        t = avMax[avMax.length - 1];
+      } else if (/\b(paling cepat|tercepat|minimal|min|terpendek|paling pendek)\b/.test(tenorCueStr)) {
+        var avMin = getAvailableTenorsForMotor(motorName);
+        t = avMin[0];
+      }
     }
 
     if (t && t >= 6 && t <= 60) {
@@ -381,21 +444,32 @@ window.VOICE_RULES = (function () {
 
   function parseCommand(text, fallbackMotorName) {
     var clean = cleanText(text);
-    var detectedMotor = detectMotor(text);
+    var detectedMotor = detectMotor(text, fallbackMotorName);
     var activeMotor = detectedMotor || fallbackMotorName || null;
     var tenor = parseTenor(text, activeMotor);
     var nominals = parseNominalsBoth(text);
-    var isCash = /\b(cash|otr)\b/.test(clean);
+    var isCash = /\b(cash|cashnya|cas|casnya|otr|otrnya|tunai|tunainya|kontan|kontannya)\b/.test(clean);
+    var wantsCredit = !isCash && /\b(kredit|kreditnya|cicilannya|angsurannya|tenornya)\b/.test(clean);
+    var wantsMinDp = /\b(dp minimal|dp paling kecil|dp terendah|dp paling rendah|tanpa dp|dp minim)\b/.test(applyDictionary(text));
+    var resolvedDp = nominals.dp;
+    if (resolvedDp === null && wantsMinDp && activeMotor && window.DATA_MOTOR && window.DATA_MOTOR[activeMotor]) {
+      var tbl = window.DATA_MOTOR[activeMotor].tabel || window.DATA_MOTOR[activeMotor].dp;
+      if (tbl) {
+        var minKey = Object.keys(tbl).map(Number).sort(function (a, b) { return a - b; })[0];
+        if (minKey) resolvedDp = minKey;
+      }
+    }
 
     return {
       cleanText: clean,
       motorName: detectedMotor,
       resolvedMotorName: activeMotor,
       tenor: tenor,
-      dp: nominals.dp,
+      dp: resolvedDp,
       cicilan: nominals.cicilan,
       isCash: isCash,
-      hasIntent: !!(detectedMotor || tenor !== null || nominals.dp !== null || nominals.cicilan !== null || isCash)
+      wantsCredit: wantsCredit,
+      hasIntent: !!(detectedMotor || tenor !== null || resolvedDp !== null || nominals.cicilan !== null || isCash || wantsCredit)
     };
   }
 

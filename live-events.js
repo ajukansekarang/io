@@ -659,7 +659,14 @@
     if (pill && pill.classList.contains('is-visible')) positionEventPillTopEdge(pill);
   }
 
-  window.addEventListener('honda:live-chat', function () {
+  window.addEventListener('honda:live-chat', function (ev) {
+    var d = (ev && ev.detail) || {};
+    if (d.intent && d.intent.contextCarryover && d.motorName) {
+      var parts = [];
+      if (d.intent.dp) parts.push('DP ' + (Math.round(d.intent.dp / 100000) / 10) + 'jt');
+      if (d.intent.tenor) parts.push(d.intent.tenor + ' bln');
+      showInHeaderBrand('🔄 ' + escapeHtml(d.motorName), parts.length ? ('Melanjutkan ' + parts.join(' · ')) : 'Menyesuaikan tipe pilihan', 3200, true);
+    }
     var replyCard = document.getElementById('honda-ios-reply-toast');
     if (replyCard && replyCard.classList.contains('is-visible')) {
       clearTimeout(replyHideTimer);
