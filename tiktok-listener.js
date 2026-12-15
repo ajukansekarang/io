@@ -8,17 +8,26 @@
   var RECONNECT_MS = 4000;
   var CONTEXT_TTL_MS = 45000;
   var EXEC_COOLDOWN_MS = 650;
+  var SPLIT_CHAT_PARTIAL_MS = 1100;
+  var SPLIT_CHAT_COMPLETE_MS = 420;
+  var USER_DUP_COOLDOWN_MS = 4000;
+  var USER_RATE_WINDOW_MS = 5000;
+  var USER_RATE_MAX_MSGS = 5;
+  var MAX_QUEUE_SIZE = 6;
 
   var ws = null;
   var reconnectTimer = null;
   var isLiveConnected = false;
   var autoSimEnabled = true;
   var lastExecAt = 0;
-  var queuedDispatchTimer = null;
+  var queueTimer = null;
+  var simQueue = [];
   var appliedPortraitState = null;
 
   var userContextMap = {};
-  var globalContext = { motorTokens: [], variantTokens: [], tenor: null, dp: null, cicilan: null, updatedAt: 0 };
+  var userPendingMap = {};
+  var userSpamMap = {};
+  var globalContext = { motorName: null, tenor: null, dp: null, cicilan: null, isCash: false, updatedAt: 0 };
 
   function isPortraitMobile() {
     return window.innerHeight > window.innerWidth && window.innerWidth <= 768;
@@ -249,37 +258,131 @@
     return null;
   }
 
-  function dispatchCommentToSim(text, user) {
-    if (!autoSimEnabled) return;
-    var uKey = String(user || 'penonton').trim().toLowerCase();
+  function isSpamOrDuplicate(uKey, text, now) {
+    var norm = String(text || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    if (!norm) return true;
+    var rec = userSpamMap[uKey];
+    if (!rec) {
+      rec = { lastNorm: '', lastAt: 0, timestamps: [] };
+      userSpamMap[uKey] = rec;
+    }
+    if (rec.lastNorm === norm && (now - rec.lastAt) < USER_DUP_COOLDOWN_MS) {
+      return true;
+    }
+    rec.timestamps = rec.timestamps.filter(function (ts) { return (now - ts) <= USER_RATE_WINDOW_MS; });
+    if (rec.timestamps.length >= USER_RATE_MAX_MSGS) {
+      return true;
+    }
+    rec.lastNorm = norm;
+    rec.lastAt = now;
+    rec.timestamps.push(now);
+    return false;
+  }
+
+  function isSameSimPayload(a, b) {
+    if (!a || !b) return false;
+    return a.motorName === b.motorName &&
+      a.tenor === b.tenor &&
+      a.dp === b.dp &&
+      a.cicilan === b.cicilan &&
+      !!a.isCash === !!b.isCash;
+  }
+
+  function processSimQueue() {
+    clearTimeout(queueTimer);
+    queueTimer = null;
+    if (!autoSimEnabled) {
+      simQueue.length = 0;
+      return;
+    }
+    if (!simQueue.length) return;
+
+    var now = Date.now();
+    var elapsed = now - lastExecAt;
+    if (elapsed < EXEC_COOLDOWN_MS) {
+      queueTimer = setTimeout(processSimQueue, EXEC_COOLDOWN_MS - elapsed);
+      return;
+    }
+
+    var item = simQueue.shift();
+    lastExecAt = Date.now();
+    if (typeof window.setLiveSimulation === 'function') {
+      window.setLiveSimulation(item.motorName, item.tenor, item.dp, item.cicilan, item.isCash);
+    }
+    try {
+      window.dispatchEvent(new CustomEvent('honda:live-chat', {
+        detail: {
+          user: item.user,
+          comment: item.comment,
+          motorName: item.motorName,
+          intent: { dp: item.dp, cicilan: item.cicilan, tenor: item.tenor, isCash: item.isCash }
+        }
+      }));
+    } catch (e) {}
+
+    if (simQueue.length) {
+      queueTimer = setTimeout(processSimQueue, EXEC_COOLDOWN_MS);
+    }
+  }
+
+  function enqueueSimItem(item) {
+    if (!autoSimEnabled || !item || !item.motorName) return;
+    if (simQueue.length && isSameSimPayload(simQueue[simQueue.length - 1], item)) {
+      return;
+    }
+    if (simQueue.length >= MAX_QUEUE_SIZE) {
+      simQueue.shift();
+    }
+    simQueue.push(item);
+    processSimQueue();
+  }
+
+  function flushUserPending(uKey) {
+    var pending = userPendingMap[uKey];
+    if (!pending) return;
+    clearTimeout(pending.timer);
+    var combinedText = pending.fragments.join(' ').replace(/\s+/g, ' ').trim();
+    var displayUser = pending.user;
+    delete userPendingMap[uKey];
+
+    if (!autoSimEnabled || !combinedText) return;
     var now = Date.now();
     var fallbackMotor = getActiveMotorFallback();
-
-    // Gunakan mesin NLU terpadu (voice-rules.js + voice-dictionary.js) agar kamus Indo-Inggris-Sunda 100% seragam
     var parsed = (window.VOICE_RULES && window.VOICE_RULES.parseCommand)
-      ? window.VOICE_RULES.parseCommand(text, fallbackMotor)
+      ? window.VOICE_RULES.parseCommand(combinedText, fallbackMotor)
       : null;
 
-    if (!parsed) return;
+    if (!parsed || !parsed.hasIntent) return;
+
+    var prevUserCtx = (userContextMap[uKey] && (now - userContextMap[uKey].updatedAt) <= CONTEXT_TTL_MS)
+      ? userContextMap[uKey]
+      : null;
+    var prevGlobalCtx = (now - globalContext.updatedAt <= CONTEXT_TTL_MS) ? globalContext : null;
 
     var motorName = parsed.motorName;
     var tenor = parsed.tenor;
     var dp = parsed.dp;
     var cicilan = parsed.cicilan;
-    var isCash = parsed.isCash;
+    var isCash = !!parsed.isCash;
 
     if (motorName) {
-      userContextMap[uKey] = { motorName: motorName, tenor: tenor, dp: dp, cicilan: cicilan, updatedAt: now };
-      globalContext = Object.assign({}, userContextMap[uKey]);
-    } else if (tenor !== null || dp !== null || cicilan !== null || isCash) {
-      var ctx = (userContextMap[uKey] && now - userContextMap[uKey].updatedAt <= CONTEXT_TTL_MS)
-        ? userContextMap[uKey]
-        : ((now - globalContext.updatedAt <= CONTEXT_TTL_MS) ? globalContext : null);
-      if (ctx && ctx.motorName) {
-        motorName = ctx.motorName;
-      } else {
-        motorName = fallbackMotor;
+      // Jika penonton baru saja mengirim DP/tenor terpisah sebelum menyebut motor, pertahankan konteks user tersebut
+      if (prevUserCtx && !prevUserCtx.motorName) {
+        if (tenor === null && prevUserCtx.tenor !== null) tenor = prevUserCtx.tenor;
+        if (dp === null && cicilan === null && !isCash) {
+          dp = prevUserCtx.dp;
+          cicilan = prevUserCtx.cicilan;
+        }
+      } else if (prevUserCtx && prevUserCtx.motorName === motorName) {
+        if (tenor === null) tenor = prevUserCtx.tenor;
+        if (dp === null && cicilan === null && !isCash) {
+          dp = prevUserCtx.dp;
+          cicilan = prevUserCtx.cicilan;
+        }
       }
+    } else {
+      var ctx = prevUserCtx || prevGlobalCtx;
+      motorName = (ctx && ctx.motorName) ? ctx.motorName : fallbackMotor;
       if (ctx) {
         if (tenor === null) tenor = ctx.tenor;
         if (dp === null && cicilan === null && !isCash) {
@@ -287,38 +390,71 @@
           cicilan = ctx.cicilan;
         }
       }
-      // Perbarui konteks agar pertanyaan lanjutan (misal "kalau 23 bulan?") memakai DP/cicilan terakhir
-      var mergedCtx = {
-        motorName: motorName,
-        tenor: tenor,
-        dp: dp !== null ? dp : (cicilan !== null ? null : (ctx ? ctx.dp : null)),
-        cicilan: cicilan !== null ? cicilan : (dp !== null ? null : (ctx ? ctx.cicilan : null)),
-        updatedAt: now
-      };
-      userContextMap[uKey] = mergedCtx;
-      globalContext = Object.assign({}, mergedCtx);
     }
 
-    if (!motorName && tenor === null && dp === null && cicilan === null && !isCash) return;
     var resolvedMotor = motorName || fallbackMotor;
     if (!resolvedMotor) return;
 
-    var elapsed = now - lastExecAt;
-    var runExec = function () {
-      lastExecAt = Date.now();
-      if (typeof window.setLiveSimulation === 'function') {
-        window.setLiveSimulation(resolvedMotor, tenor, dp, cicilan, isCash);
-      }
-      try {
-        window.dispatchEvent(new CustomEvent('honda:live-chat', {
-          detail: { user: user || 'penonton', comment: text, motorName: resolvedMotor, intent: { dp: dp, cicilan: cicilan, tenor: tenor, isCash: isCash } }
-        }));
-      } catch (e) {}
+    var nextCtx = {
+      motorName: resolvedMotor,
+      tenor: tenor,
+      dp: isCash ? null : (dp !== null ? dp : (cicilan !== null ? null : null)),
+      cicilan: isCash ? null : (cicilan !== null ? cicilan : (dp !== null ? null : null)),
+      isCash: isCash,
+      updatedAt: now
     };
+    userContextMap[uKey] = nextCtx;
+    globalContext = Object.assign({}, nextCtx);
 
-    clearTimeout(queuedDispatchTimer);
-    if (elapsed >= EXEC_COOLDOWN_MS) runExec();
-    else queuedDispatchTimer = setTimeout(runExec, EXEC_COOLDOWN_MS - elapsed);
+    enqueueSimItem({
+      user: displayUser,
+      comment: combinedText,
+      motorName: resolvedMotor,
+      tenor: tenor,
+      dp: nextCtx.dp,
+      cicilan: nextCtx.cicilan,
+      isCash: isCash
+    });
+  }
+
+  function dispatchCommentToSim(text, user) {
+    if (!autoSimEnabled) return;
+    var now = Date.now();
+    var displayUser = String(user || 'penonton').trim() || 'penonton';
+    var uKey = displayUser.toLowerCase();
+
+    if (isSpamOrDuplicate(uKey, text, now)) return;
+
+    var pending = userPendingMap[uKey];
+    if (!pending) {
+      pending = { user: displayUser, fragments: [], timer: null, updatedAt: now };
+      userPendingMap[uKey] = pending;
+    }
+    clearTimeout(pending.timer);
+    pending.user = displayUser;
+    pending.updatedAt = now;
+    pending.fragments.push(String(text).trim());
+    if (pending.fragments.length > 4) {
+      pending.fragments = pending.fragments.slice(-4);
+    }
+
+    var combinedPreview = pending.fragments.join(' ');
+    var previewParsed = (window.VOICE_RULES && window.VOICE_RULES.parseCommand)
+      ? window.VOICE_RULES.parseCommand(combinedPreview, getActiveMotorFallback())
+      : null;
+
+    // Jika perintah sudah lengkap (motor + nominal/tenor/cash), tunggu sebentar; jika baru sepotong, beri jeda lebih lama untuk chat lanjutannya
+    var hasCompleteIntent = !!(previewParsed && previewParsed.motorName && (
+      previewParsed.tenor !== null ||
+      previewParsed.dp !== null ||
+      previewParsed.cicilan !== null ||
+      previewParsed.isCash
+    ));
+    var waitMs = hasCompleteIntent ? SPLIT_CHAT_COMPLETE_MS : SPLIT_CHAT_PARTIAL_MS;
+
+    pending.timer = setTimeout(function () {
+      flushUserPending(uKey);
+    }, waitMs);
   }
 
   function handleServerMessage(raw) {

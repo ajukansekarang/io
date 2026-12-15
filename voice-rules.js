@@ -213,7 +213,7 @@ window.VOICE_RULES = (function () {
     var t = null;
 
     // 1. "X tahun Y bulan"
-    var mTB = normStr.match(/(\d+)\s*(?:tahun|thn)\s*(\d+)\s*(?:bulan|bln)/);
+    var mTB = normStr.match(/(\d+)\s*(?:tahun|thn|th)\s*(\d+)\s*(?:bulan|bln)/);
     if (mTB) t = (parseInt(mTB[1], 10) * 12) + parseInt(mTB[2], 10);
 
     // 2. "X tahun kurang Y bulan"
@@ -230,18 +230,18 @@ window.VOICE_RULES = (function () {
 
     // 4. "X tahun setengah" atau "X.5 tahun" atau "X tahun"
     if (!t) {
-      var mTS = normStr.match(/(\d+(?:\.\d+)?)\s*(?:tahun|thn)\s*setengah/);
+      var mTS = normStr.match(/(\d+(?:\.\d+)?)\s*(?:tahun|thn|th)\s*setengah/);
       if (mTS) {
         t = Math.round((parseFloat(mTS[1]) * 12) + 6);
       } else {
-        var mT = normStr.match(/(\d+(?:\.\d+)?)\s*(?:tahun|thn)/);
+        var mT = normStr.match(/(\d+(?:\.\d+)?)\s*(?:tahun|thn|th)/);
         if (mT) t = Math.round(parseFloat(mT[1]) * 12);
       }
     }
 
     // 5. "X bulan" / "tenor X"
     if (!t) {
-      var mBulan = normStr.match(/(\d+)\s*(?:bulan|bln)\b/);
+      var mBulan = normStr.match(/(\d+)\s*(?:bulan|bln|x|kali)\b/);
       if (mBulan) t = parseInt(mBulan[1], 10);
     }
     if (!t) {
@@ -253,6 +253,7 @@ window.VOICE_RULES = (function () {
     if (!t) {
       var textNoMoney = normStr
         .replace(/\d+(?:\.\d+)?\s*(?:juta|jt|ribu|rb)/g, '')
+        .replace(/\b(?:dp|cicilan|per bulan|budget)\s+\d+(?:\.\d+)?\b/g, '')
         .replace(/\b(?:110|125|150|160|250)\b/g, '');
       var mAngka = textNoMoney.match(/\b(11|12|17|18|23|24|29|30|35|36|47|48)\b/);
       if (mAngka) t = parseInt(mAngka[1], 10);
