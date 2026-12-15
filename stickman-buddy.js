@@ -977,12 +977,21 @@
       triggerReaction(Math.random() < 0.5 ? 'cheer' : 'megaphone', text, Math.random() < 0.55 ? 'picker' : 'result', 2100, true, useFly ? 'fly-jet' : null);
     });
 
+    var lastGreetReactAt = 0;
     window.addEventListener('honda:live-info', function (ev) {
       var d = (ev && ev.detail) || {};
       if (d.topic === 'wa' || d.topic === 'alamat') {
         triggerReaction('point', 'Cek strip bawah!', 'result', 2600, false);
       } else if (d.topic === 'syarat') {
         triggerReaction('salute', 'KTP & KK aja!', 'result', 2600, false);
+      } else if (d.topic === 'promo') {
+        triggerReaction('megaphone', 'Cek Promo!', 'result', 2500, true);
+      } else if (d.topic === 'greet') {
+        var now = Date.now();
+        if (now - lastGreetReactAt >= 5000) {
+          lastGreetReactAt = now;
+          triggerReaction('clap', 'Halo Kak!', null, 2000, false);
+        }
       }
     });
 

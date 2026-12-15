@@ -77,10 +77,18 @@
       }
     }
 
+    var infoMatch = (typeof window.detectHondaInfoTopic === 'function') ? window.detectHondaInfoTopic(text) : null;
     if (!bestParsed || !bestParsed.resolvedMotorName) {
+      if (infoMatch) {
+        try { window.dispatchEvent(new CustomEvent('honda:live-info', { detail: Object.assign({}, infoMatch, { user: 'suara', comment: text }) })); } catch (e) {}
+        return true;
+      }
       notify('Suara: "' + text + '" (belum dipahami)');
       try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: 'surprised', duration: 1500 } })); } catch (e) {}
       return false;
+    }
+    if (infoMatch) {
+      try { window.dispatchEvent(new CustomEvent('honda:live-info', { detail: Object.assign({}, infoMatch, { user: 'suara', comment: text }) })); } catch (e) {}
     }
 
     var targetMotor = bestParsed.resolvedMotorName;

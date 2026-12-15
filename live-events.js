@@ -138,7 +138,13 @@
       '.header .brand-text strong, .header .brand-text span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
       '.header .brand-text.is-swapping { opacity: 0; transform: translateY(-3px); }',
       '.header .brand-text.is-live-info strong { color: #E60012; }',
-      ':root[data-theme="dark"] .header .brand-text.is-live-info strong { color: #FF453A; }'
+      ':root[data-theme="dark"] .header .brand-text.is-live-info strong { color: #FF453A; }',
+      '@keyframes hondaInfoStripPulse {',
+      '  0%, 100% { box-shadow: 0 4px 14px rgba(0,0,0,0.08); transform: scale(1); }',
+      '  35% { box-shadow: 0 0 0 3px rgba(52,199,89,0.55), 0 8px 22px rgba(52,199,89,0.28); transform: scale(1.018); }',
+      '  70% { box-shadow: 0 0 0 2px rgba(230,0,18,0.45), 0 6px 18px rgba(230,0,18,0.18); transform: scale(1.008); }',
+      '}',
+      '.live-ios-dealer-strip.h-info-highlight, [data-live-rincian="1"].h-info-highlight { animation: hondaInfoStripPulse 1.15s ease 2 !important; }'
     ].join('\n');
     document.head.appendChild(style);
   }
@@ -454,6 +460,7 @@
         strongEl.textContent = defaultHeaderTitle;
         spanEl.textContent = defaultHeaderSub;
         brandText.classList.remove('is-live-info', 'is-swapping');
+        currentEventPriority = 0;
       }, 120);
     }, durationMs || 3200);
     return true;
@@ -507,12 +514,44 @@
   }
 
   window.addEventListener('honda:live-chat', function () { triggerSimulationMotion(); });
+  function pulseInfoTarget(topic) {
+    var target = null;
+    if (topic === 'syarat') target = document.querySelector('[data-live-rincian="1"]');
+    else if (topic === 'promo') target = document.querySelector('[data-promo-btn="1"]') || document.querySelector('.live-bottom-actions .live-btn');
+    else if (topic === 'wa' || topic === 'alamat') target = document.querySelector('.live-ios-dealer-strip');
+    if (!target) return;
+    target.classList.remove('h-info-highlight');
+    void target.offsetWidth;
+    target.classList.add('h-info-highlight');
+    setTimeout(function () { target.classList.remove('h-info-highlight'); }, 2400);
+  }
+
   window.addEventListener('honda:live-info', function (ev) {
     var d = (ev && ev.detail) || {};
     if (!d.text) return;
-    var sub = d.topic === 'syarat' ? 'Proses cepat & mudah' : (d.topic === 'alamat' ? 'Siap kirim unit area Bandung Raya' : 'Klik strip hijau di bawah untuk chat');
-    showInHeaderBrand((d.icon ? d.icon + ' ' : '') + escapeHtml(d.text), sub, d.duration || 4400, true);
-    try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: 'reading', duration: 1800 } })); } catch (e) {}
+    var prio = d.topic === 'greet' ? 2 : (d.topic === 'promo' ? 6 : 10);
+    if (prio < currentEventPriority && headerTextTimer) return;
+    currentEventPriority = prio;
+
+    var titleText = d.text;
+    var sub = 'Klik strip hijau di bawah untuk chat';
+    var reactionMode = 'happy';
+    if (d.topic === 'syarat') {
+      sub = 'Proses cepat & mudah';
+    } else if (d.topic === 'alamat') {
+      sub = 'Siap kirim unit area Bandung Raya';
+    } else if (d.topic === 'promo') {
+      sub = 'Klik Promo atau Rincian di bawah';
+      reactionMode = 'promo';
+    } else if (d.topic === 'greet') {
+      var cleanU = String(d.user || '').trim().replace(/^@+/, '');
+      titleText = cleanU ? ('Halo @' + cleanU + '!') : d.text;
+      sub = 'Tulis motor + DP/tenor di komentar';
+    }
+
+    showInHeaderBrand((d.icon ? d.icon + ' ' : '') + escapeHtml(titleText), sub, d.duration || (d.topic === 'greet' ? 2800 : 4400), d.topic !== 'greet');
+    pulseInfoTarget(d.topic);
+    try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: reactionMode, duration: 1800 } })); } catch (e) {}
   });
   window.addEventListener('resize', syncActivePopups);
 

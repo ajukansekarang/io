@@ -340,12 +340,21 @@
   function detectInfoTopic(text) {
     var low = String(text || '').toLowerCase()
       .replace(/[.,?!:;()\[\]"'\/\\-]+/g, ' ')
+      .replace(/(.)\1{2,}/g, '$1$1')
       .replace(/\s+/g, ' ')
       .trim();
+    if (!low) return null;
 
-    var hasSyarat = /\b(syarat|syaratnya|syarat2|sarat|persyaratan|berkas|dokumen|kelengkapan|ktp|kk|kartu keluarga|slip gaji|bi checking|slik|survei|survey|prosedur|perlu apa|butuh apa|apa aja syarat)\b/.test(low);
-    var hasAlamat = /\b(alamat|almt|lokasi|lok|loc|location|dimana|di mana|dmn|palih mana|beulah mana|ti mana|posisi|domisili|daerah|wilayah|area|showroom|sorum|sorom|dealer|deler|diler|deeler|toko|kantor|cabang|maps|map|gmaps|google maps|shareloc|share loc|serlok|bandung|bdg|cimahi|jabar|plat d|kirim ke|pengiriman)\b/.test(low);
-    var hasWa = /\b(wa|w a|wea|we a|wasap|watsap|whatsap|whatsapp|whatapp|nowa|no wa|nomor|nomer|no hp|nohp|hape|hp|telp|tlp|telepon|kontak|contact|hubungi|japri|dm|pm|inbox|sales|marketing|admin|cs|link bio|minta no|minta nomor|minta wa)\b/.test(low);
+    var hasSyarat = /\b(syarat|syaratnya|syaratna|syarat2|sarat|saratnya|persyaratan|berkas|berkasnya|berkasna|dokumen|dokumennya|kelengkapan|kelengkapannya|ktp|kk|kartu keluarga|slip gaji|bi checking|slik|survei|survey|prosedur|perlu apa|butuh apa|bawa apa|apa aja syarat|syarat kredit|syarat pengajuan|cara kredit|cara pengajuan|prosesnya)\b/.test(low);
+
+    var hasAlamat = /\b(alamat|alamatnya|alamatna|almt|lokasi|lokasinya|lokasina|lok|loc|location|dimana|di mana|dimna|dmna|dmana|dmn|palih mana|beulah mana|belah mana|ti mana|posisi|posisinya|posisina|domisili|daerah|daerahnya|daerahna|wilayah|wilayahnya|area|areanya|showroom|showroomnya|shoroom|showrom|sorum|sorom|dealer|dealernya|dealerna|deler|delernya|delerna|diler|dilernya|deeler|delear|dialer|toko|tokonya|kantor|kantornya|cabang|cabangnya|maps|map|gmaps|google maps|shareloc|share loc|serlok|bandung|bdg|cimahi|jabar|plat d|kirim ke|pengiriman|ongkir|bisa kirim|cover area)\b/.test(low) ||
+      /\b(deler|dealer|diler|deeler|lokasi|alamat|showroom|sorum|daerah|wilayah|kota|bandung|bdg|cabang|toko|kantor|posisi|posisinya|eta)\s+mana\b/.test(low) ||
+      /\bmana\s+(deler|dealer|diler|lokasi|alamat|showroom|tokonya|kantornya|cabangnya|lokasinya|alamatnya|a|aa|kang|teh|min|kak|bang|bro|bos)\b/.test(low);
+
+    var hasWa = /\b(wa|wanya|wa nya|wana|w a|wea|we a|wasap|wesap|watsap|watsapp|whatsap|whatsapp|whatspp|watshap|whatapp|nowa|no wa|nomer wa|nomor wa|nomer|nomernya|nomerna|nomor|nomornya|nomorna|no hp|nohp|hape|hp|telp|tlp|telepon|kontak|kontaknya|kontakna|contact|cp|hubungi|japri|dm|pm|inbox|sales|salesnya|marketing|admin|adminnya|cs|link bio|minta no|minta nomor|minta nomer|minta wa|aya wa|aya no wa|ada wa|ada no wa|kasih wa|kirim wa|bagi wa|spil wa|spill wa)\b/.test(low);
+
+    var hasPromo = /\b(promo|promonya|diskon|discount|potongan|cashback|bonus|hadiah|ready|stok|stock|indent|inden|warna|warnanya|ongkir|gratis ongkir|free ongkir)\b/.test(low);
+    var hasGreeting = /\b(halo|hallo|hello|hai|hei|assalamualaikum|asalamualaikum|salam|punten|permisi|selamat pagi|selamat siang|selamat sore|selamat malam|pagi|siang|sore|malam|hadir|nyimak|absen|keren|mantap|bagus|cakep|gacor|rame|semangat|sukses|izin)\b/.test(low);
 
     if (hasWa && hasAlamat) {
       return { topic: 'wa', icon: '📍', text: 'Dealer Honda Bandung · WA Dion: 0851-5507-0692' };
@@ -359,8 +368,15 @@
     if (hasWa) {
       return { topic: 'wa', icon: '💬', text: 'WA Dion: 0851-5507-0692 (Strip Bawah)' };
     }
+    if (hasPromo) {
+      return { topic: 'promo', icon: '🔥', text: 'Unit Ready & Promo Aktif · Cek Tombol Promo' };
+    }
+    if (hasGreeting) {
+      return { topic: 'greet', icon: '👋', text: 'Halo! Mau cek cicilan motor apa?' };
+    }
     return null;
   }
+  window.detectHondaInfoTopic = detectInfoTopic;
 
   function flushUserPending(uKey) {
     var pending = userPendingMap[uKey];
@@ -380,7 +396,7 @@
     var infoTopic = detectInfoTopic(combinedText);
     if (infoTopic) {
       try {
-        window.dispatchEvent(new CustomEvent('honda:live-info', { detail: infoTopic }));
+        window.dispatchEvent(new CustomEvent('honda:live-info', { detail: Object.assign({}, infoTopic, { user: displayUser, comment: combinedText }) }));
       } catch (e) {}
     }
 
