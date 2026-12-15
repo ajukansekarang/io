@@ -74,31 +74,39 @@
 
   function positionDynamicIsland(host) {
     if (!host) return;
-    var rootHost = document.documentElement || document.body;
-    if (host.parentNode !== rootHost) rootHost.appendChild(host);
-
     var vw = window.innerWidth;
     var vh = window.innerHeight;
     var isPortrait = vh > vw && vw <= 768;
 
     if (isPortrait) {
       var header = document.querySelector('.header');
-      var themeBtn = header ? header.querySelector('.theme-toggle') : null;
       if (header) {
-        var hr = header.getBoundingClientRect();
-        if (hr.height > 20) {
-          var rightOffset = Math.max(46, Math.round(vw - hr.right + 44));
-          if (themeBtn) {
-            var tr = themeBtn.getBoundingClientRect();
-            if (tr.left > 0) rightOffset = Math.round(vw - tr.left + 8);
-          }
-          host.style.setProperty('top', Math.round(hr.top + (hr.height - 24) / 2) + 'px', 'important');
-          host.style.setProperty('right', rightOffset + 'px', 'important');
-          host.style.setProperty('left', 'auto', 'important');
-          return;
+        var rightSlot = document.getElementById('honda-header-right-slot');
+        if (!rightSlot) {
+          rightSlot = document.createElement('div');
+          rightSlot.id = 'honda-header-right-slot';
+          header.appendChild(rightSlot);
         }
+        var themeBtn = header.querySelector('.theme-toggle');
+        if (themeBtn && themeBtn.parentNode !== rightSlot) {
+          rightSlot.appendChild(themeBtn);
+        }
+        if (host.parentNode !== rightSlot) {
+          rightSlot.insertBefore(host, rightSlot.firstChild);
+        }
+        host.style.setProperty('position', 'relative', 'important');
+        host.style.setProperty('top', 'auto', 'important');
+        host.style.setProperty('right', 'auto', 'important');
+        host.style.setProperty('left', 'auto', 'important');
+        host.style.setProperty('margin', '0', 'important');
+        host.style.setProperty('flex-shrink', '0', 'important');
+        return;
       }
     }
+
+    var rootHost = document.documentElement || document.body;
+    if (host.parentNode !== rootHost) rootHost.appendChild(host);
+    host.style.setProperty('position', 'fixed', 'important');
 
     var resCard = document.getElementById('resultCard');
     if (resCard) {

@@ -38,7 +38,7 @@
       '  .brand-logo { width: 30px !important; height: 30px !important; border-radius: 9px !important; font-size: 14px !important; box-shadow: 0 3px 10px rgba(230,0,18,0.28) !important; }',
       '  .brand-text strong { font-size: 13.5px !important; font-weight: 800 !important; letter-spacing: -0.02em !important; line-height: 1.15 !important; }',
       '  .brand-text span { font-size: 10px !important; font-weight: 600 !important; opacity: 0.8 !important; }',
-      '  #honda-header-right-slot { display: inline-flex !important; align-items: center !important; gap: 6px !important; margin-right: 76px !important; }',
+      '  #honda-header-right-slot { display: inline-flex !important; align-items: center !important; justify-content: flex-end !important; gap: 8px !important; margin-right: 0 !important; flex-shrink: 0 !important; }',
       '  .theme-toggle { position: relative !important; width: 30px !important; height: 30px !important; border-radius: 999px !important; background: rgba(120,120,128,0.14) !important; border: 0.5px solid rgba(120,120,128,0.18) !important; }',
       '  .theme-toggle svg { width: 15px !important; height: 15px !important; }',
       '  .stack { width: 100% !important; display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 6px !important; }',
@@ -146,8 +146,7 @@
       return;
     }
 
-    var tenorChipsEl = document.getElementById('tenorChips');
-    var bottomLeftCard = (tenorChipsEl ? tenorChipsEl.closest('.card') : null) || leftCard;
+    var bottomLeftCard = leftCard || (document.getElementById('tenorChips') ? document.getElementById('tenorChips').closest('.card') : null);
 
     if (dotsPill) {
       if (dotsPill.parentNode !== document.body) document.body.appendChild(dotsPill);
@@ -166,13 +165,13 @@
     if (simBtn) {
       if (simBtn.parentNode !== document.body) document.body.appendChild(simBtn);
       simBtn.style.position = 'fixed';
-      simBtn.style.bottom = 'auto';
+      simBtn.style.top = 'auto';
       simBtn.style.left = 'auto';
       if (rightPanel) {
         var rRect = rightPanel.getBoundingClientRect();
         if (rRect.width > 60) {
-          simBtn.style.top = Math.max(11, Math.round(rRect.top + 11)) + 'px';
-          simBtn.style.right = Math.max(12, Math.round(window.innerWidth - rRect.right + 88)) + 'px';
+          simBtn.style.bottom = Math.max(8, Math.round(window.innerHeight - rRect.bottom + 8)) + 'px';
+          simBtn.style.right = Math.max(10, Math.round(window.innerWidth - rRect.right + 10)) + 'px';
         }
       }
     }
