@@ -42,6 +42,8 @@
   var ACTOR_H = 48;
   var isBehindLayout = false;
   var isPhasing = false;
+  var dogEl = null;
+  var dogChase = { active: false, until: 0 };
 
   function injectStyles() {
     if (document.getElementById('honda-stickman-styles')) return;
@@ -120,6 +122,20 @@
       '.sm-mouth { fill: none; stroke: var(--sm-ink); stroke-width: 1.6; stroke-linecap: round; }',
       '.sm-scarf { stroke: var(--sm-accent); stroke-width: 3.5; stroke-linecap: round; fill: none; }',
       '.sm-cap { fill: var(--sm-accent); stroke: var(--sm-ink); stroke-width: 2.1; stroke-linejoin: round; }',
+      '.sm-jacket { fill: var(--sm-accent); stroke: var(--sm-ink); stroke-width: 1.9; stroke-linejoin: round; }',
+      '.sm-jacket-stripe { stroke: #FFFFFF; stroke-width: 1.5; stroke-linecap: round; opacity: 0.92; }',
+      '.sm-shorts { fill: var(--sm-ink); stroke: var(--sm-ink); stroke-width: 1.4; stroke-linejoin: round; }',
+      '#honda-stickman-dog {',
+      '  position: fixed; left: 0; top: 0; width: 32px; height: 24px;',
+      '  pointer-events: none; z-index: 2147483641; opacity: 0;',
+      '  transition: opacity 0.18s ease; will-change: transform, opacity;',
+      '}',
+      '#honda-stickman-dog.is-chasing { opacity: 1; }',
+      '.sm-dog-bark {',
+      '  position: absolute; bottom: calc(100% + 1px); left: 50%; transform: translateX(-50%);',
+      '  background: #FFCC00; color: #18181B; font-size: 8.5px; font-weight: 900;',
+      '  padding: 1px 5px; border-radius: 999px; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,0.18);',
+      '}',
       '.sm-shadow { fill: rgba(0, 0, 0, 0.16); transition: opacity 0.2s ease; }',
       '#honda-stickman-bubble {',
       '  position: absolute; bottom: calc(100% + 4px); left: 50%;',
@@ -175,6 +191,11 @@
       '  <path id="smLegL" class="sm-limb" d="M30,49 L25,60 L22,70"/>',
       '  <path id="smLegR" class="sm-limb" d="M30,49 L35,60 L38,70"/>',
       '  <path id="smTorso" class="sm-limb" d="M30,27 L30,49"/>',
+      '  <g id="smOutfit">',
+      '    <path class="sm-shorts" d="M25,45 L35,45 L34.5,51 L25.5,51 Z"/>',
+      '    <path class="sm-jacket" d="M24.5,28.5 Q30,27 35.5,28.5 L35,46 L25,46 Z"/>',
+      '    <line class="sm-jacket-stripe" x1="30" y1="30" x2="30" y2="44.5"/>',
+      '  </g>',
       '  <path id="smScarf" class="sm-scarf" d="M25,29 Q30,32 35,29 M32,30 L37,37"/>',
       '  <path id="smArmL" class="sm-limb" d="M30,31 L20,39 L17,47"/>',
       '  <path id="smArmR" class="sm-limb" d="M30,31 L40,39 L43,47"/>',
@@ -188,6 +209,24 @@
     ].join('');
     actor.appendChild(svg);
     layer.appendChild(actor);
+
+    var dog = document.createElement('div');
+    dog.id = 'honda-stickman-dog';
+    dog.innerHTML = [
+      '<span class="sm-dog-bark">Guk!</span>',
+      '<svg viewBox="0 0 40 30" style="width:100%;height:100%;overflow:visible;">',
+      '  <path d="M8,16 L3,11" stroke="#92400E" stroke-width="2.6" stroke-linecap="round"/>',
+      '  <ellipse cx="18" cy="18" rx="9.5" ry="5.5" fill="#D97706" stroke="#18181B" stroke-width="1.6"/>',
+      '  <circle cx="28" cy="12" r="5.2" fill="#D97706" stroke="#18181B" stroke-width="1.6"/>',
+      '  <path d="M25,9 Q22,14 25,16" fill="#92400E" stroke="#18181B" stroke-width="1.2"/>',
+      '  <circle cx="30" cy="11" r="1.1" fill="#18181B"/>',
+      '  <circle cx="33.2" cy="12.5" r="1.3" fill="#18181B"/>',
+      '  <path id="smDogLegL" d="M12,22 L9,28" stroke="#18181B" stroke-width="2.4" stroke-linecap="round"/>',
+      '  <path id="smDogLegR" d="M23,22 L27,28" stroke="#18181B" stroke-width="2.4" stroke-linecap="round"/>',
+      '</svg>'
+    ].join('');
+    layer.appendChild(dog);
+    dogEl = dog;
     (document.body || document.documentElement).appendChild(layer);
 
     actorEl = actor;
@@ -283,6 +322,15 @@
       setPose(nextBehind ? 'hide' : 'cheer', 1900);
       showBubble(msgText || (nextBehind ? 'Tembus layar!' : 'Muncul lagi!'), 1500);
       notifyHost('portal');
+      if (nextBehind) {
+        setTimeout(function () {
+          if (isBehindLayout && !isDragging) {
+            var frontSpot = getSpotOnAnchor(currentAnchorKey || 'result', 0.25 + Math.random() * 0.5, 'top');
+            frontSpot.behind = false;
+            triggerDimensionWarp(frontSpot, 'Muncul lagi!');
+          }
+        }, 2100);
+      }
     }, 780);
   }
 
@@ -447,6 +495,7 @@
 
   function triggerReaction(pose, bubbleText, anchorKey, durationMs, withConfetti, moveStyle) {
     if (!enabled) return;
+    setDimensionBehind(false);
     lastInteractionAt = performance.now();
     patrolQueue = [];
     var spot = null;
@@ -460,6 +509,12 @@
 
     if (bubbleText) showBubble(bubbleText, durationMs || 2000);
     if (withConfetti) spawnConfetti(10);
+  }
+
+  function startDogChase(durationMs) {
+    dogChase.active = true;
+    dogChase.until = performance.now() + (durationMs || 2400);
+    if (dogEl) dogEl.classList.add('is-chasing');
   }
 
   function pickFarScooterSpot(keys) {
@@ -496,6 +551,12 @@
         setPose(step.pose, step.dur || 1500);
         if (step.msg) showBubble(step.msg, 1300);
         return;
+      } else if (step.type === 'dog-chase') {
+        var runSpot = pickFarScooterSpot(keys);
+        startDogChase(2300);
+        moveToSpot(runSpot, 'cheer', 1000, 'sprint');
+        showBubble(step.msg || 'Kabuuur!!', 1800);
+        return;
       }
     }
 
@@ -509,16 +570,23 @@
     if (roll < 0.14) {
       // NAIK MOTOR HONDA!
       setDimensionBehind(false);
-      moveToSpot(pickFarScooterSpot(keys), 'cheer', 1200, 'scooter');
-      showBubble(Math.random() < 0.5 ? 'Ngeng~!' : 'Gas Honda!', 1600);
+      if (Math.random() < 0.48) {
+        moveToSpot(pickFarScooterSpot(keys), 'crash', 1150, 'scooter');
+        showBubble('Gas Honda~!', 1200);
+        patrolQueue.push({ type: 'pose', pose: 'crash', dur: 1100, msg: 'Aduh! Gubrak!' });
+        patrolQueue.push({ type: 'dog-chase', msg: 'Kabuuur!! Ada anjing!' });
+      } else {
+        moveToSpot(pickFarScooterSpot(keys), 'cheer', 1200, 'scooter');
+        showBubble(Math.random() < 0.5 ? 'Ngeng~!' : 'Gas Honda!', 1600);
+      }
     } else if (roll < 0.24) {
       // NEMBAK BINTANG KE LAYAR (tidak mengganggu)!
       setDimensionBehind(false);
       setPose('shoot', 1600);
       fireScreenShots();
       showBubble(Math.random() < 0.5 ? 'Dor! ✨' : 'Pew pew!', 1300);
-    } else if (roll < 0.34) {
-      // PINDAH DIMENSI / TEMBUS LAPISAN LAYOUT!
+    } else if (roll < 0.31) {
+      // PINDAH DIMENSI / TEMBUS LAPISAN LAYOUT (sebentar lalu balik ke depan)!
       var pKey = keys[Math.floor(Math.random() * keys.length)];
       var goBehind = !isBehindLayout;
       var side = goBehind ? (Math.random() < 0.5 ? 'peek-left' : 'peek-right') : 'top';
@@ -526,6 +594,7 @@
       pSpot.behind = goBehind;
       triggerDimensionWarp(pSpot, goBehind ? 'Tembus layout!' : 'Balik dimensi!');
     } else if (roll < 0.43) {
+      setDimensionBehind(false);
       // TERBANG! (Jetpack Superman atau Balon Udara atau Payung)
       var destKey = keys[Math.floor(Math.random() * keys.length)];
       var flyPick = Math.random();
@@ -651,6 +720,22 @@
       lArm = 'M30,31 L18,24 L14,17';
       rArm = 'M30,31 L42,24 L46,17';
       shadowOpacity = 0;
+    } else if (currentPose === 'crash') {
+      bodyY = 16;
+      tiltDeg = -58;
+      lLeg = 'M30,49 L22,55 L17,62';
+      rLeg = 'M30,49 L38,54 L44,58';
+      lArm = 'M30,31 L20,25 L16,19';
+      rArm = 'M30,31 L40,26 L44,21';
+      var starSpin = Math.sin(t * 14) * 5;
+      extraSvg =
+        '<g transform="translate(-14, 14) rotate(-28 30 58)">' +
+        '  <circle cx="19" cy="64" r="5.5" fill="#18181B" stroke="var(--sm-ink)" stroke-width="1.4"/>' +
+        '  <circle cx="42" cy="64" r="5.5" fill="#18181B" stroke="var(--sm-ink)" stroke-width="1.4"/>' +
+        '  <path d="M17,60 L25,58 L36,58 L43,46 L46,46 L43,60 L19,61 Z" fill="var(--sm-accent)" stroke="var(--sm-ink)" stroke-width="1.3"/>' +
+        '</g>' +
+        '<text x="' + (24 + starSpin).toFixed(1) + '" y="4" font-size="8" fill="#FFCC00">★</text>' +
+        '<text x="' + (34 - starSpin).toFixed(1) + '" y="6" font-size="7" fill="#FF3B30">✦</text>';
     } else if (currentPose === 'scooter') {
       var vib = Math.sin(t * 28) * 1.1;
       bodyY = -4 + vib;
@@ -1030,6 +1115,22 @@
     if (actorEl) {
       actorEl.style.transform = 'translate3d(' + pos.x.toFixed(1) + 'px,' + pos.y.toFixed(1) + 'px,0)';
     }
+    if (dogEl && dogChase.active) {
+      if (now >= dogChase.until) {
+        dogChase.active = false;
+        dogEl.classList.remove('is-chasing');
+      } else {
+        var dFacing = facing >= 0 ? 1 : -1;
+        var dogX = pos.x - dFacing * 36;
+        var dogY = pos.y + (ACTOR_H - 24) + Math.sin(now * 0.025) * 2.5;
+        dogEl.style.transform = 'translate3d(' + dogX.toFixed(1) + 'px,' + dogY.toFixed(1) + 'px,0) scaleX(' + dFacing + ')';
+        var dl = dogEl.querySelector('#smDogLegL');
+        var dr = dogEl.querySelector('#smDogLegR');
+        var paw = Math.sin(now * 0.03) * 4;
+        if (dl) dl.setAttribute('d', 'M12,22 L' + (9 + paw).toFixed(1) + ',28');
+        if (dr) dr.setAttribute('d', 'M23,22 L' + (27 - paw).toFixed(1) + ',28');
+      }
+    }
     renderPose(now, dt);
     requestAnimationFrame(tick);
   }
@@ -1041,6 +1142,7 @@
       if (!enabled) return;
       e.stopPropagation();
       lastInteractionAt = performance.now();
+      setDimensionBehind(false);
       isDragging = true;
       dragMoved = false;
       jumpArc.active = false;
