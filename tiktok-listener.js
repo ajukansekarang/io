@@ -32,12 +32,12 @@
       '@media (orientation: portrait) and (max-width: 768px) {',
       '  html, body { min-height: 100vh !important; height: 100dvh !important; overflow: hidden !important; padding: 0 !important; }',
       '  .main { max-width: 100% !important; height: 100dvh !important; padding: 10px 12px 14px !important; display: flex !important; flex-direction: column !important; justify-content: flex-start !important; gap: 6px !important; }',
-      '  .header { width: 100% !important; padding: 6px 12px !important; min-height: 42px !important; border-radius: 14px !important; display: flex !important; align-items: center !important; justify-content: space-between !important; position: relative !important; }',
+      '  .header { width: 100% !important; padding: 7px 12px !important; min-height: 44px !important; border-radius: 16px !important; background: var(--surface) !important; border: 0.5px solid var(--border-strong) !important; box-shadow: 0 2px 10px rgba(0,0,0,0.04) !important; display: flex !important; align-items: center !important; justify-content: space-between !important; position: relative !important; }',
       '  .brand { gap: 8px !important; }',
       '  .brand-logo { width: 28px !important; height: 28px !important; border-radius: 8px !important; font-size: 13px !important; }',
       '  .brand-text strong { font-size: 13px !important; line-height: 1.15 !important; }',
       '  .brand-text span { font-size: 9.5px !important; }',
-      '  #honda-header-right-slot { display: inline-flex !important; align-items: center !important; gap: 6px !important; margin-right: 68px !important; }',
+      '  #honda-header-right-slot { display: inline-flex !important; align-items: center !important; gap: 6px !important; margin-left: 70px !important; }',
       '  .theme-toggle { position: relative !important; width: 28px !important; height: 28px !important; border-radius: 999px !important; background: rgba(120,120,128,0.14) !important; }',
       '  .theme-toggle svg { width: 14px !important; height: 14px !important; }',
       '  .stack { width: 100% !important; display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 6px !important; }',
@@ -167,8 +167,13 @@
       if (rightPanel) {
         var rRect = rightPanel.getBoundingClientRect();
         if (rRect.width > 60) {
-          simBtn.style.right = Math.max(12, Math.round(window.innerWidth - rRect.right + 12)) + 'px';
-          simBtn.style.bottom = Math.max(8, Math.round(window.innerHeight - rRect.bottom + 10)) + 'px';
+          simBtn.style.right = Math.max(12, Math.round(window.innerWidth - rRect.right + 14)) + 'px';
+          simBtn.style.top = Math.max(12, Math.round(rRect.top + 12)) + 'px';
+          simBtn.style.bottom = 'auto';
+          var diHost = document.getElementById('honda-dynamic-island-host');
+          if (diHost) {
+            simBtn.style.right = Math.max(82, Math.round(window.innerWidth - rRect.right + 82)) + 'px';
+          }
         }
       }
     }
