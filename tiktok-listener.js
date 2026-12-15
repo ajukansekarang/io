@@ -235,149 +235,73 @@
     positionFloatingControls();
   }
 
-  function normalizeText(str) {
-    var s = String(str || '').toLowerCase().replace(/(\d),(\d)/g, '$1.$2').replace(/[^a-z0-9.\s%]/g, ' ');
-    s = s
-      .replace(/adeve|adp/g, 'adv')
-      .replace(/staylo|stilo|stailo/g, 'stylo')
-      .replace(/pisex|picek/g, 'pcx')
-      .replace(/fario/g, 'vario')
-      .replace(/skupi|skopi|scupi/g, 'scoopy')
-      .replace(/jenio|geniyo/g, 'genio')
-      .replace(/biat/g, 'beat')
-      .replace(/(\d+)\s*(?:jt|juta)\s*(\d{3})\b/g, function (_, j, r) { return (parseInt(j, 10) + parseInt(r, 10) / 1000) + ' jt'; })
-      .replace(/\bsetahun\b/g, '1 tahun')
-      .replace(/\bdua\s+tahun\b/g, '2 tahun')
-      .replace(/\btiga\s+tahun\b/g, '3 tahun')
-      .replace(/\bsatu\b/g, '1').replace(/\bdua\b/g, '2').replace(/\btiga\b/g, '3')
-      .replace(/\s+/g, ' ').trim();
-    return s;
-  }
-
-  function parseMoneyAmount(segment, allowBareDecimalDp) {
-    if (!segment) return null;
-    var mJt = segment.match(/(\d+(?:\.\d+)?)\s*(jt|juta)\b/);
-    if (mJt) return Math.round(parseFloat(mJt[1]) * 1000000);
-    var mRb = segment.match(/(\d+(?:\.\d+)?)\s*(rb|ribu|k)\b/);
-    if (mRb) return Math.round(parseFloat(mRb[1]) * 1000);
-    var mRaw = segment.match(/rp?\s*(\d[\d.]{4,})\b/);
-    if (mRaw) return parseInt(mRaw[1].replace(/\./g, ''), 10);
-    if (allowBareDecimalDp) {
-      var mDec = segment.match(/\b(\d{1,2}\.\d)\b/);
-      if (mDec) return Math.round(parseFloat(mDec[1]) * 1000000);
+  function getActiveMotorFallback() {
+    if (typeof window.getLiveSimulationState === 'function') {
+      var st = window.getLiveSimulationState();
+      if (st && st.motorName) return st.motorName;
     }
-    return null;
-  }
-
-  function parseTenorFromText(norm) {
-    var mYear = norm.match(/\b(\d+(?:\.\d+)?)\s*(?:thn|tahun)\b/);
-    if (mYear) {
-      var yrs = parseFloat(mYear[1]);
-      if (yrs > 0 && yrs <= 6) return Math.round(yrs * 12);
-    }
-    var mMonth = norm.match(/\b(\d{1,2})\s*(?:bln|bulan|x)\b/);
-    if (mMonth) {
-      var mVal = parseInt(mMonth[1], 10);
-      if (mVal >= 6 && mVal <= 60) return mVal;
-    }
-    var mBare = norm.match(/\b(11|17|23|29|35|47)\b/);
-    if (mBare) return parseInt(mBare[1], 10);
-    return null;
-  }
-
-  function getAllMotorKeys() {
-    if (window.DATA_MOTOR && typeof window.DATA_MOTOR === 'object') return Object.keys(window.DATA_MOTOR);
-    return [];
-  }
-
-  function resolveMotorKey(motorTokens, variantTokens) {
-    var keys = getAllMotorKeys();
-    if (!keys.length) return null;
     var activeName = (document.getElementById('motorName') && document.getElementById('motorName').textContent.trim()) || '';
-    if (!motorTokens || !motorTokens.length) return activeName || keys[0];
-
-    var base = motorTokens[0];
-    var bestKey = null;
-    var bestScore = -999;
-    for (var i = 0; i < keys.length; i++) {
-      var k = keys[i];
-      var kn = normalizeText(k);
-      if (kn.indexOf(base) === -1) continue;
-      var score = 20 - i * 0.01;
-      for (var v = 0; v < variantTokens.length; v++) {
-        score += (kn.indexOf(variantTokens[v]) !== -1) ? 14 : -5;
-      }
-      if (score > bestScore) { bestScore = score; bestKey = k; }
+    if (activeName && window.DATA_MOTOR && window.DATA_MOTOR[activeName]) return activeName;
+    if (window.DATA_MOTOR) {
+      var keys = Object.keys(window.DATA_MOTOR);
+      if (keys.length) return keys[0];
     }
-    return bestKey || activeName || keys[0];
+    return null;
   }
 
   function dispatchCommentToSim(text, user) {
     if (!autoSimEnabled) return;
-    var norm = normalizeText(text);
     var uKey = String(user || 'penonton').trim().toLowerCase();
     var now = Date.now();
+    var fallbackMotor = getActiveMotorFallback();
 
-    var motorTokens = [];
-    var motorMap = [
-      { re: /\badv\b/, key: 'adv' }, { re: /\bstylo\b/, key: 'stylo' }, { re: /\bpcx\b/, key: 'pcx' },
-      { re: /\bvario\b/, key: 'vario' }, { re: /\bscoopy\b/, key: 'scoopy' }, { re: /\bgenio\b/, key: 'genio' },
-      { re: /\bbeat\b/, key: 'beat' }, { re: /\bcbr\b/, key: 'cbr' }, { re: /\bcrf\b/, key: 'crf' },
-      { re: /\bsupra\b/, key: 'supra' }, { re: /\brevo\b/, key: 'revo' }, { re: /\bsonic\b/, key: 'sonic' }
-    ];
-    for (var i = 0; i < motorMap.length; i++) {
-      if (motorMap[i].re.test(norm)) motorTokens.push(motorMap[i].key);
-    }
+    // Gunakan mesin NLU terpadu (voice-rules.js + voice-dictionary.js) agar kamus Indo-Inggris-Sunda 100% seragam
+    var parsed = (window.VOICE_RULES && window.VOICE_RULES.parseCommand)
+      ? window.VOICE_RULES.parseCommand(text, fallbackMotor)
+      : null;
 
-    var variantTokens = [];
-    ['160', '150', '125', '250', 'abs', 'cbs', 'roadsync', 'deluxe', 'prestige', 'stylish', 'street', 'iss'].forEach(function (vt) {
-      if (new RegExp('\\b' + vt + '\\b').test(norm)) variantTokens.push(vt);
-    });
+    if (!parsed) return;
 
-    var dp = null;
-    var cicilan = null;
-    var mCicil = norm.match(/\b(?:cicilan|cicil|angsuran|perbulan|per bulan|sebulan|budget)\b[^\d]{0,10}(\d+(?:\.\d+)?\s*(?:jt|juta|rb|ribu|k)?|[\d.]{5,})/);
-    if (mCicil) cicilan = parseMoneyAmount(mCicil[1], false);
+    var motorName = parsed.motorName;
+    var tenor = parsed.tenor;
+    var dp = parsed.dp;
+    var cicilan = parsed.cicilan;
+    var isCash = parsed.isCash;
 
-    var mDp = norm.match(/\b(?:dp|uang muka)\b[^\d]{0,10}(\d+(?:\.\d+)?\s*(?:jt|juta|rb|ribu|k)?|[\d.]{5,})/);
-    if (mDp) dp = parseMoneyAmount(mDp[1], true);
-
-    if (!dp && !cicilan) {
-      var anyVal = parseMoneyAmount(norm, !!(userContextMap[uKey] && now - userContextMap[uKey].updatedAt <= CONTEXT_TTL_MS));
-      if (anyVal) {
-        if (anyVal < 1450000 && !/\bdp\b/.test(norm)) cicilan = anyVal;
-        else dp = anyVal;
-      }
-    }
-
-    var tenor = parseTenorFromText(norm);
-    var isCash = /\b(cash|tunai|otr)\b/.test(norm);
-
-    if (motorTokens.length > 0) {
-      userContextMap[uKey] = { motorTokens: motorTokens, variantTokens: variantTokens, tenor: tenor, dp: dp, cicilan: cicilan, updatedAt: now };
+    if (motorName) {
+      userContextMap[uKey] = { motorName: motorName, tenor: tenor, dp: dp, cicilan: cicilan, updatedAt: now };
       globalContext = Object.assign({}, userContextMap[uKey]);
     } else if (tenor !== null || dp !== null || cicilan !== null || isCash) {
-      var ctx = (userContextMap[uKey] && now - userContextMap[uKey].updatedAt <= CONTEXT_TTL_MS) ? userContextMap[uKey] : ((now - globalContext.updatedAt <= CONTEXT_TTL_MS) ? globalContext : null);
+      var ctx = (userContextMap[uKey] && now - userContextMap[uKey].updatedAt <= CONTEXT_TTL_MS)
+        ? userContextMap[uKey]
+        : ((now - globalContext.updatedAt <= CONTEXT_TTL_MS) ? globalContext : null);
+      if (ctx && ctx.motorName) {
+        motorName = ctx.motorName;
+      } else {
+        motorName = fallbackMotor;
+      }
       if (ctx) {
-        motorTokens = ctx.motorTokens.slice();
-        if (!variantTokens.length) variantTokens = ctx.variantTokens.slice();
         if (tenor === null) tenor = ctx.tenor;
-        if (!dp && !cicilan) { dp = ctx.dp; cicilan = ctx.cicilan; }
+        if (dp === null && cicilan === null && !isCash) {
+          dp = ctx.dp;
+          cicilan = ctx.cicilan;
+        }
       }
     }
 
-    if (!motorTokens.length && tenor === null && !dp && !cicilan && !isCash) return;
+    if (!motorName && tenor === null && dp === null && cicilan === null && !isCash) return;
+    var resolvedMotor = motorName || fallbackMotor;
+    if (!resolvedMotor) return;
 
-    var resolvedMotor = resolveMotorKey(motorTokens, variantTokens);
     var elapsed = now - lastExecAt;
     var runExec = function () {
       lastExecAt = Date.now();
-      if (resolvedMotor && typeof window.setLiveSimulation === 'function') {
-        window.setLiveSimulation(resolvedMotor, tenor || 35, dp, cicilan, isCash);
+      if (typeof window.setLiveSimulation === 'function') {
+        window.setLiveSimulation(resolvedMotor, tenor, dp, cicilan, isCash);
       }
       try {
         window.dispatchEvent(new CustomEvent('honda:live-chat', {
-          detail: { user: user || 'penonton', comment: text, motorName: resolvedMotor, intent: { dp: dp, cicilan: cicilan, tenor: tenor } }
+          detail: { user: user || 'penonton', comment: text, motorName: resolvedMotor, intent: { dp: dp, cicilan: cicilan, tenor: tenor, isCash: isCash } }
         }));
       } catch (e) {}
     };

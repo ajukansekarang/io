@@ -1,41 +1,104 @@
 /* =========================================================
-   voice-dictionary.js — Kamus Typo Mikrofon (Super Lengkap)
+   voice-dictionary.js — Kamus Fonetik, Slang & Multi-Bahasa (Indo - Inggris - Sunda)
    ========================================================= */
 window.VOICE_DICTIONARY = {
-  // --- VARIAN ADV (Semua kemungkinan salah dengar) ---
-  "adipi": "adv", "adivi": "adv", "adeve": "adv", "adive": "adv", "adif": "adv", "adevi": "adv", "adiv": "adv", "a d v": "adv", "ab": "adv", "ade v": "adv",
-  "abdi": "adv", "ade": "adv", "adep": "adv", "adi": "adv", "adip": "adv", "adpi": "adv", "atv": "adv", "atif": "adv", "adi fi": "adv", "adef": "adv", "ade f": "adv", "ad ev": "adv",
+  // --- VARIAN ADV ---
+  "adipi": "adv", "adivi": "adv", "adeve": "adv", "adive": "adv", "adif": "adv",
+  "adevi": "adv", "adiv": "adv", "a d v": "adv", "ade v": "adv", "ad ev": "adv",
+  "abdi": "adv", "ade": "adv", "adep": "adv", "adi": "adv", "adip": "adv",
+  "adpi": "adv", "atv": "adv", "atif": "adv", "adi fi": "adv", "adef": "adv", "ade f": "adv",
+  "adventure": "adv", "advencer": "adv", "road sync": "roadsync", "rod sing": "roadsync", "roadsing": "roadsync",
 
   // --- VARIAN VARIO ---
-  "bario": "vario", "varyo": "vario", "pario": "vario", "fario": "vario", "variyo": "vario", "faryo": "vario", "baryo": "vario",
+  "bario": "vario", "varyo": "vario", "pario": "vario", "fario": "vario",
+  "variyo": "vario", "faryo": "vario", "baryo": "vario", "wario": "vario",
+  "vario satu dua lima": "vario 125", "vario satu enam puluh": "vario 160",
+  "vario satus dua lima": "vario 125", "vario satus genep puluh": "vario 160",
+  "vario hiji dua lima": "vario 125", "vario hiji genep puluh": "vario 160",
+  "vario one two five": "vario 125", "vario one sixty": "vario 160",
+  "vario setrit": "vario street", "vario strit": "vario street",
+  "vario i s s": "vario iss", "vario is": "vario iss", "vario idel": "vario iss",
 
   // --- VARIAN PCX ---
-  "pecs": "pcx", "pece": "pcx", "peci": "pcx", "piksi": "pcx", "pecek": "pcx", "p c x": "pcx", "pec": "pcx", "pix": "pcx",
+  "pecs": "pcx", "pece": "pcx", "peci": "pcx", "piksi": "pcx", "pecek": "pcx",
+  "p c x": "pcx", "pe ce ex": "pcx", "pe ce ek": "pcx", "peceex": "pcx", "peceek": "pcx",
+  "pc x": "pcx", "p cx": "pcx", "pisex": "pcx", "picek": "pcx", "pec": "pcx", "pix": "pcx",
 
   // --- VARIAN BEAT ---
   "bit": "beat", "biit": "beat", "bat": "beat", "biat": "beat", "bead": "beat", "beet": "beat",
+  "new bit": "beat", "niu bit": "beat", "nyu bit": "beat",
+  "deluk": "deluxe", "deluks": "deluxe", "delux": "deluxe", "dilaks": "deluxe", "delaks": "deluxe", "de luxe": "deluxe",
+  "smart key": "smartkey", "smart ki": "smartkey", "semartki": "smartkey", "remot": "smartkey", "remote": "smartkey", "kiles": "smartkey", "keyless": "smartkey",
+  "setrit": "street", "strit": "street", "setret": "street", "stang telanjang": "street", "stang terbuka": "street",
+  "c b s": "cbs", "ce be es": "cbs", "sebes": "cbs", "standar": "cbs", "biasa": "cbs",
 
   // --- VARIAN SCOOPY ---
-  "skupi": "scoopy", "skopy": "scoopy", "scopy": "scoopy", "skupy": "scoopy", "skufi": "scoopy",
+  "skupi": "scoopy", "skopy": "scoopy", "scopy": "scoopy", "skupy": "scoopy",
+  "skufi": "scoopy", "sekupi": "scoopy", "sekopi": "scoopy", "scupi": "scoopy", "scoopi": "scoopy",
+  "prestis": "prestige", "prestij": "prestige", "stailis": "stylish", "stilis": "stylish",
+  "enerjetik": "energetic", "fesyen": "fashion", "fasion": "fashion",
 
   // --- VARIAN STYLO ---
-  "stilo": "stylo", "stailo": "stylo", "style": "stylo", "stelo": "stylo", "steylo": "stylo",
+  "stilo": "stylo", "stailo": "stylo", "style": "stylo", "stelo": "stylo",
+  "steylo": "stylo", "staylo": "stylo", "setailo": "stylo", "setilo": "stylo",
+  "a b s": "abs", "a be es": "abs", "abes": "abs", "es e": "se", "s e": "se",
 
   // --- VARIAN GENIO ---
-  "geniyo": "genio", "jenio": "genio", "jiniyo": "genio", "geniu": "genio",
+  "geniyo": "genio", "jenio": "genio", "jiniyo": "genio", "geniu": "genio", "jeniyo": "genio",
 
-  // --- VARIAN CBR / CRF ---
-  "ciber": "cbr", "cibi ar": "cbr", "seber": "cbr", "sirf": "crf",
-
-  // --- VARIAN SUPRA ---
-  "suprax": "supra", "supra x": "supra", "supra cw": "supra", "supra sw": "supra",
-
-  // --- VARIAN SONIC ---
+  // --- VARIAN SPORT / BEBEK / KLASIK ---
+  "ciber": "cbr", "cibi ar": "cbr", "seber": "cbr", "ce be er": "cbr", "c b r": "cbr",
+  "ce be": "cb", "c b": "cb", "setritfair": "streetfire", "street fire": "streetfire",
+  "sirf": "crf", "ce er ef": "crf", "c r f": "crf", "reli": "rally",
+  "suprax": "supra", "supra x": "supra", "supra ex": "supra", "ge te er": "gtr", "g t r": "gtr",
   "sonik": "sonic",
+  "rebo": "revo", "refo": "revo", "repo": "revo", "repo pit": "revo fit", "revo pit": "revo fit",
+  "perza": "verza", "fersa": "verza", "versa": "verza",
+  "monki": "monkey", "mangki": "monkey",
+  "daks": "dax", "dak": "dax",
+  "super kab": "supercub", "super cup": "supercub", "ce satus dua lima": "c125",
+  "ce te": "ct", "c t": "ct",
+  "forza": "forza", "forsa": "forza", "porza": "forza",
 
-  // --- VARIAN REVO ---
-  "rebo": "revo", "refo": "revo",
+  // --- ISTILAH DP & CICILAN (INDO - INGGRIS - SUNDA) ---
+  "depe": "dp", "de pe": "dp", "d p": "dp", "depena": "dp", "dpna": "dp",
+  "uang muka": "dp", "duwit muka": "dp", "duit muka": "dp", "muka": "dp",
+  "down payment": "dp", "downpayment": "dp", "setor awal": "dp", "setoran awal": "dp",
+  "bayar awal": "dp", "mayar awal": "dp", "panjer": "dp", "tanda jadi": "dp",
 
-  // --- VARIAN MONKEY ---
-  "monki": "monkey"
+  "cicilanana": "cicilan", "angsuranana": "cicilan", "angsuran": "cicilan",
+  "nyicil": "cicilan", "cicil": "cicilan", "setoran": "cicilan", "setoranana": "cicilan",
+  "perbulan": "per bulan", "sabulan": "per bulan", "sabulanna": "per bulan", "sebulan": "per bulan",
+  "tiap bulan": "per bulan", "unggal bulan": "per bulan", "monthly": "per bulan",
+  "installment": "cicilan", "instalment": "cicilan", "bajet": "budget", "bujet": "budget",
+
+  // --- ISTILAH TENOR & WAKTU (INDO - INGGRIS - SUNDA) ---
+  "sataun": "1 tahun", "setahun": "1 tahun", "sa taun": "1 tahun", "one year": "1 tahun", "a year": "1 tahun",
+  "dua taun": "2 tahun", "kalih taun": "2 tahun", "two years": "2 tahun", "two year": "2 tahun",
+  "tilu taun": "3 tahun", "tigo taun": "3 tahun", "three years": "3 tahun", "three year": "3 tahun",
+  "opat taun": "4 tahun", "four years": "4 tahun",
+  "taun": "tahun", "taunan": "tahun", "years": "tahun", "year": "tahun",
+  "sasih": "bulan", "bulanan": "bulan", "months": "bulan", "month": "bulan",
+  "kali": "bulan", "balikan": "bulan",
+
+  // --- SLANG UANG & ANGKA SUNDA / INDO / INGGRIS ---
+  "jeti": "juta", "juta rupiah": "juta", "million": "juta", "mil": "juta",
+  "rebu": "ribu", "thousand": "ribu",
+  "ceban": "10 ribu", "gocap": "50 ribu", "cepek": "100 ribu", "gopek": "500 ribu",
+  "seceng": "1 ribu", "goceng": "5 ribu",
+  "satengah": "setengah", "satenga": "setengah", "stengah": "setengah", "half": "setengah",
+  "hiji": "1", "dua": "2", "tilu": "3", "opat": "4", "lima": "5",
+  "genep": "6", "tujuh": "7", "dalapan": "8", "salapan": "9", "sapuluh": "10",
+  "sabelas": "11", "dua belas": "12", "tilu belas": "13", "opat belas": "14",
+  "lima belas": "15", "genep belas": "16", "tujuh belas": "17", "dalapan belas": "18",
+  "salapan belas": "19", "dua puluh": "20", "tilu puluh": "30", "opat puluh": "40",
+  "satus": "seratus", "sarebu": "seribu", "sajuta": "sejuta",
+  "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
+  "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10",
+  "eleven": "11", "twelve": "12", "fifteen": "15", "seventeen": "17",
+  "twenty": "20", "twenty three": "23", "twenty four": "24", "twenty nine": "29",
+  "thirty": "30", "thirty five": "35", "thirty six": "36",
+
+  // --- CASH / TUNAI ---
+  "kontan": "cash", "tunai": "cash", "kes": "cash", "kesh": "cash", "cas": "cash", "lunas": "cash"
 };

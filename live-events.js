@@ -110,7 +110,7 @@
       '}',
       '#honda-ios-event-pill {',
       '  position: fixed; top: calc(8px + env(safe-area-inset-top)); margin: 0;',
-      '  max-width: min(76vw, 290px); z-index: 2147483647;',
+      '  max-width: min(56vw, 220px); z-index: 2147483647;',
       '  display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px 4px 6px;',
       '  border-radius: 999px; background: rgba(255, 255, 255, 0.96);',
       '  backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);',
@@ -186,7 +186,9 @@
     var vw = window.innerWidth;
     var vh = window.innerHeight;
     var isLandscape = vw > vh && vh <= 600;
+    var isPortrait = vh > vw && vw <= 768;
     var resCard = document.getElementById('resultCard');
+    var headerEl = document.querySelector('.header');
 
     if (isLandscape && resCard) {
       var rRect = resCard.getBoundingClientRect();
@@ -195,15 +197,16 @@
       return;
     }
 
-    if (resCard) {
-      var resRect = resCard.getBoundingClientRect();
-      if (resRect.top > 20 && resRect.top < vh - 80) {
-        pill.style.top = Math.max(8, Math.round(resRect.top - 13)) + 'px';
-        pill.style.left = Math.round(resRect.left + resRect.width / 2) + 'px';
+    if (isPortrait && headerEl) {
+      var hRect = headerEl.getBoundingClientRect();
+      if (hRect.width > 80) {
+        pill.style.top = Math.max(6, Math.round(hRect.top + (hRect.height / 2) - 13)) + 'px';
+        pill.style.left = Math.round(hRect.left + hRect.width / 2) + 'px';
         return;
       }
     }
-    pill.style.top = '10px';
+
+    pill.style.top = 'calc(10px + env(safe-area-inset-top))';
     pill.style.left = Math.round(vw / 2) + 'px';
   }
 

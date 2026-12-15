@@ -552,41 +552,69 @@
   }
 
   // PINTU UTAMA LIVE SIMULATION UNTUK CHAT & SUARA
+  var activeSimAnimId = null;
+  window.getLiveSimulationState = function() {
+    var opts = getDPOptions(state.motorName);
+    var dp = opts[state.dpIndex] || 0;
+    return {
+      motorName: state.motorName,
+      dpIndex: state.dpIndex,
+      dp: dp,
+      tenor: state.tenor,
+      cicilan: getCicilan(state.motorName, dp, state.tenor),
+      isCash: state.isCash
+    };
+  };
+
   window.setLiveSimulation = function(motorName, tenorBulan, dpTarget, cicilanTarget, isCashRequest) {
-    if (!DATA[motorName]) return false;
+    var targetMotor = (motorName && DATA[motorName]) ? motorName : state.motorName;
+    if (!DATA[targetMotor]) return false;
+
+    if (activeSimAnimId) {
+      cancelAnimationFrame(activeSimAnimId);
+      activeSimAnimId = null;
+    }
 
     if (typeof window.forceResetPromo === 'function') {
       window.forceResetPromo();
     }
 
-    state.motorName = motorName;
+    var motorChanged = (state.motorName !== targetMotor);
+    var prevOpts = getDPOptions(state.motorName);
+    var prevDp = prevOpts[state.dpIndex] || 0;
+
+    state.motorName = targetMotor;
     state.isCash = !!isCashRequest;
     if (state.isCash) {
       updateUI();
       return true;
     }
-    availableTenors = getAvailableTenors(motorName);
+
+    availableTenors = getAvailableTenors(targetMotor);
     if (tenorBulan && availableTenors.indexOf(tenorBulan) !== -1) {
       state.tenor = tenorBulan;
     } else if (tenorBulan) {
-      var nearest = availableTenors.reduce(function(prev, curr){
+      state.tenor = availableTenors.reduce(function(prev, curr){
         return Math.abs(curr - tenorBulan) < Math.abs(prev - tenorBulan) ? curr : prev;
       });
-      state.tenor = nearest;
+    } else if (availableTenors.indexOf(state.tenor) === -1) {
+      state.tenor = availableTenors[availableTenors.length - 1];
     }
+
     buildTenorChips();
-    var opts = getDPOptions(motorName);
-    var otr = getOtr(motorName);
+    var opts = getDPOptions(targetMotor);
+    var otr = getOtr(targetMotor);
     var minDp15 = Math.ceil(otr * 0.15);
     var minAllowedIdx = 0;
     for (var m = 0; m < opts.length; m++) {
       if (opts[m] >= minDp15) { minAllowedIdx = m; break; }
     }
+
     var targetIdx = minAllowedIdx;
     if (cicilanTarget && !dpTarget) {
       var bestDiff = Infinity;
       for (var i = minAllowedIdx; i < opts.length; i++) {
-        var c = getCicilan(motorName, opts[i], state.tenor);
+        var c = getCicilan(targetMotor, opts[i], state.tenor);
         var diff = Math.abs(c - cicilanTarget);
         if (diff < bestDiff) { bestDiff = diff; targetIdx = i; }
       }
@@ -597,26 +625,39 @@
         var diff2 = Math.abs(opts[j] - effDp);
         if (diff2 < bestDiff2) { bestDiff2 = diff2; targetIdx = j; }
       }
+    } else if (!motorChanged && prevDp >= minDp15) {
+      // Pertahankan DP user sebelumnya jika hanya ganti tenor!
+      var bestKeepDiff = Infinity;
+      for (var k = minAllowedIdx; k < opts.length; k++) {
+        var keepDiff = Math.abs(opts[k] - prevDp);
+        if (keepDiff < bestKeepDiff) { bestKeepDiff = keepDiff; targetIdx = k; }
+      }
     } else {
       targetIdx = minAllowedIdx;
     }
+
+    var startIdx = motorChanged ? targetIdx : (typeof state.dpIndex === 'number' ? state.dpIndex : 0);
+    state.dpIndex = targetIdx;
+    updateUI();
+
     var slider = document.getElementById('dpSlider');
-    if (slider) {
-      var startIdx = parseInt(slider.value, 10) || 0;
-      var duration = 650, startTime = performance.now();
+    if (slider && startIdx !== targetIdx) {
+      var duration = 480, startTime = performance.now();
       function step(now) {
         var elapsed = now - startTime;
         var progress = Math.min(elapsed / duration, 1);
         var eased = 1 - Math.pow(1 - progress, 3);
         state.dpIndex = Math.round(startIdx + (targetIdx - startIdx) * eased);
         updateUI();
-        if (progress < 1) requestAnimationFrame(step);
-        else { state.dpIndex = targetIdx; updateUI(); }
+        if (progress < 1) {
+          activeSimAnimId = requestAnimationFrame(step);
+        } else {
+          activeSimAnimId = null;
+          state.dpIndex = targetIdx;
+          updateUI();
+        }
       }
-      requestAnimationFrame(step);
-    } else {
-      state.dpIndex = targetIdx;
-      updateUI();
+      activeSimAnimId = requestAnimationFrame(step);
     }
     return true;
   };

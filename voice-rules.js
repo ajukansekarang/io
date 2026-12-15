@@ -1,22 +1,21 @@
 /* =========================================================
-   voice-rules.js — Otak Kepintaran (Terintegrasi Kamus)
+   voice-rules.js — Mesin NLU Terpadu (Indo - Inggris - Sunda)
    ========================================================= */
 window.VOICE_RULES = (function () {
   'use strict';
 
-  var AVAILABLE_TENORS = [11, 17, 23, 29, 35];
+  var DEFAULT_TENORS = [11, 17, 23, 29, 35];
 
   var MOTOR_MAP = [
     { keys: ['vario evo nitro', 'vario 160 nitro', 'evo nitro'], name: 'VARIO EVO 160 CBS NITRO' },
     { keys: ['vario evo abs', 'vario 160 abs', 'evo abs'], name: 'VARIO EVO 160 ABS' },
     { keys: ['vario evo 160', 'vario evo', 'vario 160', 'evo'], name: 'VARIO EVO 160 CBS' },
-    { keys: ['vario 125 iss', 'vario 125 is'], name: 'All New Vario 125 CBS ISS' },
-    { keys: ['vario 125 street'], name: 'New Vario 125 Street' },
-    { keys: ['vario 125 cbs', 'vario 125'], name: 'All New Vario 125 CBS' },
-    { keys: ['vario'], name: 'All New Vario 125 CBS' },
+    { keys: ['vario 125 iss', 'vario 125 is', 'vario iss'], name: 'All New Vario 125 CBS ISS' },
+    { keys: ['vario 125 street', 'vario street'], name: 'New Vario 125 Street' },
+    { keys: ['vario 125 cbs', 'vario 125', 'vario'], name: 'All New Vario 125 CBS' },
 
     { keys: ['beat smartkey', 'beat smart key', 'beat remote', 'beat kunci', 'beat keyless', 'smartkey'], name: 'New BeAT CBS ISS DELUXE SMARTKEY' },
-    { keys: ['beat deluxe', 'beat deluks', 'beat iss deluxe', 'deluxe'], name: 'New BeAT CBS ISS DELUXE' },
+    { keys: ['beat deluxe', 'beat deluks', 'beat iss deluxe', 'beat iss', 'deluxe'], name: 'New BeAT CBS ISS DELUXE' },
     { keys: ['beat street', 'beat setrit', 'beat strit'], name: 'New BeAT Street' },
     { keys: ['beat cbs', 'beat'], name: 'New BeAT CBS' },
 
@@ -68,49 +67,110 @@ window.VOICE_RULES = (function () {
     { keys: ['icon e', 'icon'], name: 'ICON E' }
   ];
 
-  function cleanText(text) {
-    var res = String(text || '').toLowerCase();
-    var fillers = /\b(bang|kak|mas|mba|min|gan|om|tante|pak|bu|kalau|kalo|berapa|cicilannya|dpnya|tenornya|ya|sih|nih|itu|yang|yg|tipe|model|varian|versi|dengan|pakai|punya|sebuah|motornya|motor|unit|adalah|dong|deh|aja|saja|nya|kah|toh|minta|tolong|info|tanya|mau|saya|aku|pesan|beli|kredit|simulasi)\b/g;
-    res = res.replace(fillers, ' ');
+  function applyDictionary(text) {
+    var clean = (' ' + String(text || '').toLowerCase() + ' ')
+      .replace(/(\d),(\d)/g, '$1.$2')
+      .replace(/[.,?!:;()\[\]"']/g, ' ')
+      .replace(/\s+/g, ' ');
 
-    if (window.VOICE_DICTIONARY) {
-      for (var typo in window.VOICE_DICTIONARY) {
-        if (!Object.prototype.hasOwnProperty.call(window.VOICE_DICTIONARY, typo)) continue;
-        var correctWord = window.VOICE_DICTIONARY[typo];
-        var regexTypo = new RegExp('\\b' + typo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'g');
-        res = res.replace(regexTypo, correctWord);
+    if (window.VOICE_DICTIONARY && typeof window.VOICE_DICTIONARY === 'object') {
+      var dictKeys = Object.keys(window.VOICE_DICTIONARY).sort(function (a, b) {
+        return b.length - a.length;
+      });
+      for (var i = 0; i < dictKeys.length; i++) {
+        var wrongWord = dictKeys[i].toLowerCase().trim();
+        var rightWord = window.VOICE_DICTIONARY[dictKeys[i]].toLowerCase().trim();
+        var escaped = wrongWord.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        clean = clean.replace(new RegExp('\\b' + escaped + '\\b', 'g'), ' ' + rightWord + ' ');
       }
     }
+    return clean.replace(/\s+/g, ' ').trim();
+  }
 
-    res = res.replace(/(\d+)\s*(jt|jeti)/g, '$1 juta');
-    res = res.replace(/(\d+)\s*(rb|rebu)/g, '$1 ribu');
+  function cleanText(text) {
+    var res = applyDictionary(text);
+    // Hapus kata sapaan / filler Indo, Inggris & Sunda tanpa menghilangkan kata kunci (dp, cicilan, tenor, tahun, bulan, cash)
+    var fillers = /\b(bang|kang|akang|teteh|teh|cecep|jang|neng|kak|mas|mba|mbak|min|gan|om|tante|pak|bu|kalau|kalo|mun|lamun|pami|upami|kumaha|sabaraha|sabara|berapa|berapakah|ya|yah|sih|nih|tuh|itu|eta|ieu|ini|yang|yg|nu|tipe|type|model|varian|variant|versi|dengan|sareng|jeung|pakai|pake|make|nganggo|punya|sebuah|motornya|motorna|motor|unit|unitna|adalah|dong|deh|atuh|euy|mah|teh|we|weh|aja|saja|hungkul|kah|toh|minta|nyuhunkeun|punten|tolong|info|tanya|nanya|mau|hoyong|hayang|palay|saya|aku|abdi|urang|aing|pesan|beli|meser|kredit|simulasi|cek|coba|cobian|hitung|itung|itungkeun|how|much|is|the|for|with|and|please|can|you|check|calculate)\b/g;
+    res = res.replace(fillers, ' ');
+    res = res.replace(/(\d+)\s*(jt|jeti)\b/g, '$1 juta');
+    res = res.replace(/(\d+)\s*(rb|rebu|k)\b/g, '$1 ribu');
     return res.replace(/\s+/g, ' ').trim();
   }
 
   function normalizeAngka(text) {
     var res = String(text || '');
+
+    // Konversi se- (sejuta, seratus, seribu, setahun, sebulan)
+    res = res.replace(/\bsejuta\b/g, '1 juta');
+    res = res.replace(/\bseratus\b/g, '100');
+    res = res.replace(/\bseribu\b/g, '1 ribu');
     res = res.replace(/\bsetahun\b/g, '1 tahun');
     res = res.replace(/\bsebulan\b/g, '1 bulan');
-    res = res.replace(/\bsetengah tahun\b/g, '6 bulan');
-    res = res.replace(/\bsetengah\b/g, '0.5');
 
-    var puluhan = { 'dua puluh': '20', 'tiga puluh': '30', 'empat puluh': '40' };
-    var satuan = { 'satu': '1', 'dua': '2', 'tiga': '3', 'empat': '4', 'lima': '5', 'enam': '6', 'tujuh': '7', 'delapan': '8', 'sembilan': '9' };
-    var belasan = { 'sepuluh': '10', 'sebelas': '11', 'dua belas': '12', 'tiga belas': '13', 'empat belas': '14', 'lima belas': '15', 'enam belas': '16', 'tujuh belas': '17', 'delapan belas': '18', 'sembilan belas': '19' };
+    // Gabungkan puluhan + satuan (misal: "20 3" -> "23", "30 5" -> "35")
+    res = res.replace(/\b(20|30|40|50)\s+([1-9])\b/g, function (_, p, s) {
+      return String(parseInt(p, 10) + parseInt(s, 10));
+    });
 
-    for (var p in puluhan) {
-      for (var s in satuan) {
-        res = res.replace(new RegExp('\\b' + p + '\\s+' + s + '\\b', 'g'), (parseInt(puluhan[p], 10) + parseInt(satuan[s], 10)).toString());
+    // Pola "X setengah juta" -> (X + 0.5) juta, "X setengah ribu" -> (X + 0.5) ribu
+    res = res.replace(/(\d+)\s+setengah\s+juta\b/g, function (_, n) {
+      return (parseFloat(n) + 0.5) + ' juta';
+    });
+    res = res.replace(/(\d+)\s+setengah\s+ribu\b/g, function (_, n) {
+      return (parseFloat(n) + 0.5) + ' ribu';
+    });
+    res = res.replace(/\bsetengah\s+juta\b/g, '0.5 juta');
+    res = res.replace(/\bsetengah\s+ribu\b/g, '0.5 ribu');
+
+    // Pola "X juta Y" (misal: "2 juta 500", "2 juta 500 ribu", "3 juta 200", "1 juta 5")
+    res = res.replace(/(\d+(?:\.\d+)?)\s*juta\s+(\d{3})\s*(?:ribu)?\b/g, function (_, j, r) {
+      return (parseFloat(j) + parseInt(r, 10) / 1000) + ' juta';
+    });
+    res = res.replace(/(\d+)\s*juta\s+([1-9])\b(?!\s*(?:bulan|bln|tahun|thn|kali))/g, function (_, j, d) {
+      return (parseFloat(j) + parseInt(d, 10) / 10) + ' juta';
+    });
+
+    // Pola "X ratus Y" (misal: "8 ratus 50" -> "850", "9 ratus 25 ribu" -> "925 ribu")
+    res = res.replace(/(\d+)\s*ratus\s+(\d{1,2})\b/g, function (_, r, p) {
+      return String(parseInt(r, 10) * 100 + parseInt(p, 10));
+    });
+    res = res.replace(/(\d+)\s*ratus\b/g, function (_, r) {
+      return String(parseInt(r, 10) * 100);
+    });
+
+    return res;
+  }
+
+  function resolveAgainstDataMotor(candidateName, rawNorm) {
+    if (!window.DATA_MOTOR || typeof window.DATA_MOTOR !== 'object') return candidateName;
+    var keys = Object.keys(window.DATA_MOTOR);
+    if (!keys.length) return candidateName;
+    if (candidateName && window.DATA_MOTOR[candidateName]) return candidateName;
+
+    // Jika kandidat tidak persis sama dengan key di data.js, cari kecocokan token terdekat di DATA_MOTOR
+    var sourceStr = (candidateName || rawNorm || '').toLowerCase();
+    var tokens = sourceStr.split(/\s+/).filter(function (t) {
+      return t.length >= 2 && ['new', 'all', 'the', 'motor'].indexOf(t) === -1;
+    });
+    if (!tokens.length) return null;
+
+    var bestKey = null;
+    var bestScore = 0;
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var kn = k.toLowerCase();
+      var score = 0;
+      for (var t = 0; t < tokens.length; t++) {
+        if (kn.indexOf(tokens[t]) !== -1) {
+          score += (t === 0 ? 10 : 5);
+        }
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestKey = k;
       }
     }
-    for (var p2 in puluhan) res = res.replace(new RegExp('\\b' + p2 + '\\b', 'g'), puluhan[p2]);
-    for (var b in belasan) res = res.replace(new RegExp('\\b' + b + '\\b', 'g'), belasan[b]);
-    for (var s2 in satuan) res = res.replace(new RegExp('\\b' + s2 + '\\b', 'g'), satuan[s2]);
-
-    res = res.replace(/(\d+)\s*ratus/g, function(_, p1) { return (parseInt(p1, 10) * 100).toString(); });
-    res = res.replace(/(\d+)\s*ribu/g, function(_, p1) { return (parseInt(p1, 10) * 1000).toString(); });
-    res = res.replace(/(\d+)\s*juta/g, function(_, p1) { return (parseInt(p1, 10) * 1000000).toString(); });
-    return res;
+    return bestScore >= 10 ? bestKey : null;
   }
 
   function detectMotor(text) {
@@ -120,105 +180,206 @@ window.VOICE_RULES = (function () {
       for (var j = 0; j < item.keys.length; j++) {
         var safeKey = item.keys[j].replace(/\s+/g, '\\s+');
         var regex = new RegExp('\\b' + safeKey + '\\b', 'i');
-        if (regex.test(clean)) return item.name;
+        if (regex.test(clean)) {
+          return resolveAgainstDataMotor(item.name, clean);
+        }
       }
     }
-    return null;
+    return resolveAgainstDataMotor(null, clean);
   }
 
-  function parseTenor(text) {
+  function getAvailableTenorsForMotor(motorName) {
+    if (motorName && window.DATA_MOTOR && window.DATA_MOTOR[motorName]) {
+      var m = window.DATA_MOTOR[motorName];
+      var tbl = m.tabel || m.dp;
+      if (tbl) {
+        var dpKeys = Object.keys(tbl);
+        if (dpKeys.length) {
+          var tList = Object.keys(tbl[dpKeys[0]]).map(Number).sort(function (a, b) { return a - b; });
+          if (tList.length) return tList;
+        }
+      }
+    }
+    return DEFAULT_TENORS;
+  }
+
+  function parseTenor(text, motorName) {
     var normStr = normalizeAngka(cleanText(text));
     var t = null;
 
-    var mTB = normStr.match(/(\d+)\s*(?:tahun|thn)\s*(\d+)\s*(bulan|bln)/);
+    // 1. "X tahun Y bulan"
+    var mTB = normStr.match(/(\d+)\s*(?:tahun|thn)\s*(\d+)\s*(?:bulan|bln)/);
     if (mTB) t = (parseInt(mTB[1], 10) * 12) + parseInt(mTB[2], 10);
 
+    // 2. "X tahun kurang Y bulan"
     if (!t) {
-      var mTK = normStr.match(/(\d+)\s*(?:tahun|thn)\s*kurang\s*(\d+)\s*(bulan|bln)/);
+      var mTK = normStr.match(/(\d+)\s*(?:tahun|thn)\s*kurang\s*(\d+)\s*(?:bulan|bln)/);
       if (mTK) t = (parseInt(mTK[1], 10) * 12) - parseInt(mTK[2], 10);
     }
 
+    // 3. "X tahun lebih Y bulan"
     if (!t) {
-      var mTL = normStr.match(/(\d+)\s*(?:tahun|thn)\s*lebih\s*(\d+)\s*(bulan|bln)/);
+      var mTL = normStr.match(/(\d+)\s*(?:tahun|thn)\s*lebih\s*(\d+)\s*(?:bulan|bln)/);
       if (mTL) t = (parseInt(mTL[1], 10) * 12) + parseInt(mTL[2], 10);
     }
 
+    // 4. "X tahun setengah" atau "X.5 tahun"
     if (!t) {
-      var mTS = normStr.match(/(\d+[.,]?\d*)\s*(?:tahun|thn)\s*setengah/);
+      var mTS = normStr.match(/(\d+(?:\.\d+)?)\s*(?:tahun|thn)\s*setengah/);
       if (mTS) {
-        t = (parseFloat(mTS[1].replace(',', '.')) * 12) + 6;
+        t = Math.round((parseFloat(mTS[1]) * 12) + 6);
       } else {
-        var mT = normStr.match(/(\d+[.,]\d+)\s*(tahun|thn)/);
-        if (mT) t = Math.round(parseFloat(mT[1].replace(',', '.')) * 12);
+        var mT = normStr.match(/(\d+(?:\.\d+)?)\s*(?:tahun|thn)/);
+        if (mT) t = Math.round(parseFloat(mT[1]) * 12);
       }
     }
 
+    // 5. "X bulan" / "tenor X"
     if (!t) {
-      var mTahun = normStr.match(/(\d+)\s*(tahun|thn)/);
-      if (mTahun) t = parseInt(mTahun[1], 10) * 12;
-    }
-
-    if (!t) {
-      var mBulan = normStr.match(/(\d+)\s*(bulan|bln)/);
+      var mBulan = normStr.match(/(\d+)\s*(?:bulan|bln)\b/);
       if (mBulan) t = parseInt(mBulan[1], 10);
     }
-
     if (!t) {
-      var textNoDp = normStr.replace(/\d+\s*(juta|jt|rb|ribu)/g, '');
-      var mAngka = textNoDp.match(/\b(\d+)\b/);
-      if (mAngka) {
-        var val = parseInt(mAngka[1], 10);
-        if (val >= 10 && val <= 40) t = val;
-      }
+      var mTenorWord = normStr.match(/\btenor\s*(\d{1,2})\b/);
+      if (mTenorWord) t = parseInt(mTenorWord[1], 10);
     }
 
-    if (t) {
-      return AVAILABLE_TENORS.reduce(function (prev, curr) {
+    // 6. Angka berdiri sendiri yang khas tenor leasing (11, 12, 17, 18, 23, 24, 29, 30, 35, 36)
+    if (!t) {
+      var textNoMoney = normStr
+        .replace(/\d+(?:\.\d+)?\s*(?:juta|jt|ribu|rb)/g, '')
+        .replace(/\b(?:110|125|150|160|250)\b/g, '');
+      var mAngka = textNoMoney.match(/\b(11|12|17|18|23|24|29|30|35|36|47|48)\b/);
+      if (mAngka) t = parseInt(mAngka[1], 10);
+    }
+
+    if (t && t >= 6 && t <= 60) {
+      var validTenors = getAvailableTenorsForMotor(motorName);
+      return validTenors.reduce(function (prev, curr) {
         return (Math.abs(curr - t) < Math.abs(prev - t) ? curr : prev);
       });
     }
     return null;
   }
 
-  function parseNominal(text, keyword) {
+  function extractMoneyCandidates(normStr) {
+    var results = [];
+    // Pola A: angka + satuan (juta / ribu)
+    var reUnit = /(\d+(?:\.\d+)?)\s*(juta|ribu)\b/g;
+    var m;
+    while ((m = reUnit.exec(normStr)) !== null) {
+      var num = parseFloat(m[1]);
+      var val = m[2] === 'juta' ? Math.round(num * 1000000) : Math.round(num * 1000);
+      results.push({ value: val, index: m.index, end: m.index + m[0].length, explicitUnit: true });
+    }
+
+    // Pola B: angka desimal tanpa satuan (misal "dp 2.5", "dp 3.5", "dp 4.2") -> asumsikan juta jika 1.0 - 15.0
+    var reDec = /\b(\d{1,2}\.\d)\b/g;
+    while ((m = reDec.exec(normStr)) !== null) {
+      var overlap = results.some(function (r) { return m.index >= r.index && m.index < r.end; });
+      if (overlap) continue;
+      var dVal = parseFloat(m[1]);
+      if (dVal >= 1.0 && dVal <= 20.0) {
+        results.push({ value: Math.round(dVal * 1000000), index: m.index, end: m.index + m[0].length, explicitUnit: false });
+      }
+    }
+
+    // Pola C: angka nominal penuh tanpa satuan (misal "dp 3000000", "cicilan 850000", "dp 3.000.000")
+    var reFull = /\b(\d{6,8})\b/g;
+    while ((m = reFull.exec(normStr)) !== null) {
+      var fullVal = parseInt(m[1], 10);
+      if (fullVal >= 300000 && fullVal <= 50000000) {
+        results.push({ value: fullVal, index: m.index, end: m.index + m[0].length, explicitUnit: true });
+      }
+    }
+
+    // Pola D: angka 3 digit setelah kata kunci DP / cicilan (misal "cicilan 850", "angsuran 900") -> asumsikan ribu
+    var reContextualHundreds = /\b(dp|cicilan|per bulan|budget)\s+(\d{3})\b/g;
+    while ((m = reContextualHundreds.exec(normStr)) !== null) {
+      var hVal = parseInt(m[2], 10);
+      if (hVal >= 300 && hVal <= 999) {
+        results.push({ value: hVal * 1000, index: m.index, end: m.index + m[0].length, explicitUnit: false, tag: m[1] });
+      }
+    }
+
+    results.sort(function (a, b) { return a.index - b.index; });
+    return results;
+  }
+
+  function parseNominal(text, targetType) {
     var normStr = normalizeAngka(cleanText(text));
-    var hasDp = /\b(dp|uang muka|muka)\b/.test(normStr);
-    var hasCicilan = /\b(cicilan|angsuran|cicil|angsur)\b/.test(normStr);
+    var candidates = extractMoneyCandidates(normStr);
+    if (!candidates.length) return null;
 
-    var regex = /(\d+(?:[.,]\d+)?)\s*(juta|jt|rb|ribu)/g;
-    var match;
-    var numbers = [];
-    while ((match = regex.exec(normStr)) !== null) {
-      var num = parseFloat(match[1].replace(',', '.'));
-      var unit = match[2].toLowerCase();
-      var val = (unit.indexOf('juta') !== -1 || unit.indexOf('jt') !== -1) ? Math.round(num * 1000000) : Math.round(num * 1000);
-      numbers.push({ value: val, index: match.index });
-    }
+    var dpIdx = normStr.search(/\bdp\b/);
+    var cicilIdx = normStr.search(/\b(cicilan|per bulan|budget)\b/);
 
-    if (numbers.length === 0) return null;
-    if (numbers.length === 1) return numbers[0].value;
-
-    var bestVal = null;
-    var minDistance = Infinity;
-    for (var i = 0; i < numbers.length; i++) {
-      var dist = Infinity;
-      if (keyword === 'dp' && hasDp) {
-        dist = Math.abs(numbers[i].index - normStr.indexOf('dp'));
-      } else if (keyword === 'cicilan' && hasCicilan) {
-        dist = Math.abs(numbers[i].index - normStr.search(/cicilan|angsuran/));
+    // Jika kedua kata kunci muncul bersamaan ("dp 3 juta cicilan 800 ribu")
+    if (dpIdx !== -1 && cicilIdx !== -1 && candidates.length >= 2) {
+      if (targetType === 'dp') {
+        var bestDp = null, bestDpDist = Infinity;
+        for (var i = 0; i < candidates.length; i++) {
+          var d = candidates[i].index >= dpIdx ? (candidates[i].index - dpIdx) : (dpIdx - candidates[i].index + 20);
+          if (d < bestDpDist) { bestDpDist = d; bestDp = candidates[i].value; }
+        }
+        return bestDp;
       }
-      if (dist < minDistance) {
-        minDistance = dist;
-        bestVal = numbers[i].value;
+      if (targetType === 'cicilan') {
+        var bestCicil = null, bestCicilDist = Infinity;
+        for (var j = 0; j < candidates.length; j++) {
+          var cDist = candidates[j].index >= cicilIdx ? (candidates[j].index - cicilIdx) : (cicilIdx - candidates[j].index + 20);
+          if (cDist < bestCicilDist) { bestCicilDist = cDist; bestCicil = candidates[j].value; }
+        }
+        return bestCicil;
       }
     }
-    return bestVal || numbers[0].value;
+
+    // Jika hanya ada kata kunci DP
+    if (dpIdx !== -1 && cicilIdx === -1) {
+      return targetType === 'dp' ? candidates[0].value : null;
+    }
+
+    // Jika hanya ada kata kunci Cicilan / Angsuran / Per bulan / Budget
+    if (cicilIdx !== -1 && dpIdx === -1) {
+      return targetType === 'cicilan' ? candidates[0].value : null;
+    }
+
+    // Jika TIDAK ada kata kunci DP maupun Cicilan (misal penonton cuma ketik/sebut "beat cbs 3 juta" atau "beat 850 ribu")
+    var val = candidates[0].value;
+    if (val >= 1450000) {
+      return targetType === 'dp' ? val : null;
+    } else {
+      return targetType === 'cicilan' ? val : null;
+    }
+  }
+
+  function parseCommand(text, fallbackMotorName) {
+    var clean = cleanText(text);
+    var detectedMotor = detectMotor(text);
+    var activeMotor = detectedMotor || fallbackMotorName || null;
+    var tenor = parseTenor(text, activeMotor);
+    var dp = parseNominal(text, 'dp');
+    var cicilan = parseNominal(text, 'cicilan');
+    var isCash = /\b(cash|otr)\b/.test(clean);
+
+    return {
+      cleanText: clean,
+      motorName: detectedMotor,
+      resolvedMotorName: activeMotor,
+      tenor: tenor,
+      dp: dp,
+      cicilan: cicilan,
+      isCash: isCash,
+      hasIntent: !!(detectedMotor || tenor !== null || dp !== null || cicilan !== null || isCash)
+    };
   }
 
   return {
+    cleanText: cleanText,
+    normalizeAngka: normalizeAngka,
     detectMotor: detectMotor,
     parseTenor: parseTenor,
     parseNominal: parseNominal,
-    normalizeAngka: normalizeAngka
+    parseCommand: parseCommand
   };
 })();
