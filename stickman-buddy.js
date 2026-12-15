@@ -414,7 +414,7 @@
     }
 
     var isFlight = walkStyle === 'fly-jet' || walkStyle === 'fly-balloon' || walkStyle === 'umbrella';
-    if (isFlight || Math.abs(dy) > 22 || dist > 145) {
+    if (walkStyle !== 'scooter' && (isFlight || Math.abs(dy) > 22 || dist > 145)) {
       jumpArc.active = true;
       jumpArc.isFly = isFlight;
       jumpArc.flyStyle = isFlight ? walkStyle : 'jump';
@@ -462,6 +462,24 @@
     if (withConfetti) spawnConfetti(10);
   }
 
+  function pickFarScooterSpot(keys) {
+    var anchors = getLayoutAnchors();
+    var list = (keys && keys.length) ? keys : Object.keys(anchors).filter(function (k) { return k !== 'island'; });
+    var bestSpot = null;
+    var bestDist = -1;
+    for (var i = 0; i < 6; i++) {
+      var k = list[Math.floor(Math.random() * list.length)];
+      var rx = pos.x < window.innerWidth * 0.5 ? (0.72 + Math.random() * 0.2) : (0.08 + Math.random() * 0.2);
+      var sp = getSpotOnAnchor(k, rx, 'top');
+      var d = Math.hypot(sp.x - pos.x, sp.y - pos.y);
+      if (d > bestDist) {
+        bestDist = d;
+        bestSpot = sp;
+      }
+    }
+    return bestSpot;
+  }
+
   function pickNextAutoAction() {
     var now = performance.now();
     var anchors = getLayoutAnchors();
@@ -490,9 +508,8 @@
     var roll = Math.random();
     if (roll < 0.14) {
       // NAIK MOTOR HONDA!
-      var mKey = keys[Math.floor(Math.random() * keys.length)];
       setDimensionBehind(false);
-      moveToSpot(getSpotOnAnchor(mKey, 0.15 + Math.random() * 0.7, 'top'), 'scooter', 2400, 'scooter');
+      moveToSpot(pickFarScooterSpot(keys), 'cheer', 1200, 'scooter');
       showBubble(Math.random() < 0.5 ? 'Ngeng~!' : 'Gas Honda!', 1600);
     } else if (roll < 0.24) {
       // NEMBAK BINTANG KE LAYAR (tidak mengganggu)!
@@ -1092,10 +1109,7 @@
             moveToSpot(getSpotOnAnchor(dest, 0.3 + Math.random() * 0.4, 'top'), 'cheer', 1400, 'fly-jet');
           } else if (act.scooter) {
             setDimensionBehind(false);
-            var anchorsS = getLayoutAnchors();
-            var ksS = Object.keys(anchorsS).filter(function (k) { return k !== 'island'; });
-            var destS = ksS.length ? ksS[Math.floor(Math.random() * ksS.length)] : 'result';
-            moveToSpot(getSpotOnAnchor(destS, 0.2 + Math.random() * 0.6, 'top'), 'scooter', 2200, 'scooter');
+            moveToSpot(pickFarScooterSpot(), 'cheer', 1200, 'scooter');
           } else if (act.portal) {
             var anchorsP = getLayoutAnchors();
             var ksP = Object.keys(anchorsP).filter(function (k) { return k !== 'island'; });
