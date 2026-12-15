@@ -1,5 +1,5 @@
 /* =========================================================
-   virtual-host.js — Dynamic Island Eyes (Multi-Reaksi & Presisi iOS)
+   virtual-host.js — Dynamic Island Eyes (Sinkron dengan Stickman Buddy)
    ========================================================= */
 (function () {
   'use strict';
@@ -65,7 +65,7 @@
       '.di-pupil {',
       '  position: absolute; top: 52%; left: 50%; width: 4.5px; height: 5.2px; border-radius: 50%; background: #141418;',
       '  transform: translate3d(calc(-50% + var(--look-x, 0px)), calc(-50% + var(--look-y, 0.4px)), 0) scale(var(--pupil-s, 1));',
-      '  transition: transform 0.22s ease;',
+      '  transition: transform 0.16s ease;',
       '}',
       '.di-pupil::before { content: ""; position: absolute; top: 0.8px; right: 0.8px; width: 1.6px; height: 1.6px; border-radius: 50%; background: #FFFFFF; }'
     ].join('\n');
@@ -124,6 +124,27 @@
     host.style.setProperty('left', 'auto', 'important');
   }
 
+  function trackStickmanGaze() {
+    var host = document.getElementById('honda-dynamic-island-host');
+    if (!host || currentMode !== 'idle') return false;
+    if (!window.StickmanBuddy || typeof window.StickmanBuddy.getState !== 'function') return false;
+    var sb = window.StickmanBuddy.getState();
+    if (!sb || !sb.enabled) return false;
+
+    var hr = host.getBoundingClientRect();
+    if (!hr.width) return false;
+    var hx = hr.left + hr.width / 2;
+    var hy = hr.top + hr.height / 2;
+    var dx = sb.centerX - hx;
+    var dy = sb.centerY - hy;
+    var lx = Math.max(-2.7, Math.min(2.7, dx / 75));
+    var ly = Math.max(-1.4, Math.min(1.5, dy / 95));
+
+    host.style.setProperty('--look-x', lx.toFixed(2) + 'px');
+    host.style.setProperty('--look-y', ly.toFixed(2) + 'px');
+    return true;
+  }
+
   function applyModeState(mode) {
     var host = document.getElementById('honda-dynamic-island-host');
     if (!host) return;
@@ -142,6 +163,7 @@
       void host.offsetWidth;
       host.classList.add(cfg.anim);
     }
+    if (mode === 'idle') trackStickmanGaze();
   }
 
   function triggerAssistantMode(mode, durationMs) {
@@ -177,13 +199,14 @@
     var idx = 0;
     lookInterval = setInterval(function () {
       if (currentMode !== 'idle') return;
+      if (trackStickmanGaze()) return;
       idx = (idx + 1) % frames.length;
       var host = document.getElementById('honda-dynamic-island-host');
       if (host) {
         host.style.setProperty('--look-x', frames[idx].x + 'px');
         host.style.setProperty('--look-y', frames[idx].y + 'px');
       }
-    }, 1700);
+    }, 240);
   }
 
   function init() {
@@ -192,12 +215,15 @@
     if (!host) {
       host = document.createElement('div');
       host.id = 'honda-dynamic-island-host';
-      host.title = 'Asisten Live Honda';
+      host.title = 'Asisten Live Honda (Ketuk untuk sapa Stickman!)';
       host.innerHTML = '<span class="di-eyes-wrap"><span class="di-eye" id="diEyeLeft"><span class="di-pupil"></span></span><span class="di-eye" id="diEyeRight"><span class="di-pupil"></span></span></span>';
       host.addEventListener('click', function () {
         var moods = ['tada', 'happy', 'surprised', 'promo'];
         var pick = moods[Math.floor(Math.random() * moods.length)];
         triggerAssistantMode(pick, 1600);
+        try {
+          window.dispatchEvent(new CustomEvent('honda:host-poke', { detail: { mode: pick } }));
+        } catch (e) {}
       });
       (document.documentElement || document.body).appendChild(host);
     }
@@ -209,6 +235,22 @@
   window.addEventListener('honda:assistant-reaction', function (ev) {
     if (ev && ev.detail && ev.detail.mode) {
       triggerAssistantMode(ev.detail.mode, ev.detail.duration || 1800);
+    }
+  });
+  window.addEventListener('honda:stickman-event', function (ev) {
+    var d = (ev && ev.detail) || {};
+    var act = d.action;
+    if (currentMode === 'listening') return;
+    if (act === 'juggle' || act === 'handstand' || act === 'flip' || act === 'drag-start') {
+      triggerAssistantMode('surprised', 1400);
+    } else if (act === 'dance' || act === 'moonwalk' || act === 'party' || act === 'visit-host') {
+      triggerAssistantMode('tada', 1600);
+    } else if (act === 'megaphone') {
+      triggerAssistantMode('promo', 1700);
+    } else if (act === 'sleep') {
+      triggerAssistantMode('reading', 1800);
+    } else if (act === 'weightlift' || act === 'pushup' || act === 'camera') {
+      triggerAssistantMode('happy', 1400);
     }
   });
   window.addEventListener('resize', function () {

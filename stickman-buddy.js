@@ -318,9 +318,18 @@
     }
   }
 
+  function notifyHost(action) {
+    try {
+      window.dispatchEvent(new CustomEvent('honda:stickman-event', {
+        detail: { action: action, pose: currentPose, anchorKey: currentAnchorKey }
+      }));
+    } catch (e) {}
+  }
+
   function setPose(pose, durationMs) {
     currentPose = pose || 'idle';
     poseUntil = durationMs ? (performance.now() + durationMs) : 0;
+    notifyHost(currentPose);
   }
 
   function triggerReaction(pose, bubbleText, anchorKey, durationMs, withConfetti) {
@@ -779,7 +788,7 @@
     actorEl.addEventListener('pointermove', function (e) {
       if (!isDragging) return;
       if (Math.hypot(e.clientX - dragStartPos.x, e.clientY - dragStartPos.y) > 6) {
-        if (!dragMoved) showBubble('Weee!', 1100);
+        if (!dragMoved) { showBubble('Weee!', 1100); notifyHost('drag-start'); }
         dragMoved = true;
       }
       var clamped = clampPointToViewport(e.clientX - dragOffset.x, e.clientY - dragOffset.y);
@@ -856,6 +865,12 @@
       var shortMotor = String(detail.motorName || '').replace(/^New |^All New /i, '').split(' ').slice(0, 2).join(' ');
       var text = shortMotor ? ('Cek ' + shortMotor + '!') : 'Simulasi baru!';
       triggerReaction(Math.random() < 0.5 ? 'cheer' : 'megaphone', text, Math.random() < 0.55 ? 'picker' : 'result', 2100, true);
+    });
+
+    window.addEventListener('honda:host-poke', function () {
+      var replies = ['Iya Bos!', 'Siap komandan!', 'Hadir!', 'Ada apa Bos?'];
+      var txt = replies[Math.floor(Math.random() * replies.length)];
+      triggerReaction('cheer', txt, 'island', 1800, true);
     });
 
     window.addEventListener('honda:assistant-reaction', function (ev) {
@@ -953,6 +968,18 @@
     },
     goTo: function (anchorKey) {
       moveToSpot(getSpotOnAnchor(anchorKey || 'result', 0.3, 'top'), 'idle', 2000);
+    },
+    getState: function () {
+      return {
+        enabled: enabled,
+        x: pos.x,
+        y: pos.y,
+        centerX: pos.x + ACTOR_W / 2,
+        centerY: pos.y + ACTOR_H / 2,
+        pose: currentPose,
+        anchorKey: currentAnchorKey,
+        isDragging: isDragging
+      };
     }
   };
 
