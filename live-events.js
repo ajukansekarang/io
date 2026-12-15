@@ -132,7 +132,11 @@
       '#honda-ios-event-pill.is-visible { animation: hondaSquashStretchIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards; }',
       '#honda-ios-event-pill.is-hiding { animation: hondaSquashStretchOut 0.2s ease forwards; }',
       '.h-ev-icon { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; font-size: 9.5px; font-weight: 800; color: #FFF; }',
-      '.h-ev-text { font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }'
+      '.h-ev-text { font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+      '.header .brand-text { transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); }',
+      '.header .brand-text.is-swapping { opacity: 0; transform: translateY(-3px); }',
+      '.header .brand-text.is-live-info strong { color: #E60012; }',
+      ':root[data-theme="dark"] .header .brand-text.is-live-info strong { color: #FF453A; }'
     ].join('\n');
     document.head.appendChild(style);
   }
@@ -419,9 +423,54 @@
     return { priority: 1, mood: 'surprised', icon: '👋', bg: 'linear-gradient(135deg, #007AFF, #32ADE6)', html: '<strong>' + user + '</strong> bergabung' };
   }
 
+  var headerTextTimer = null;
+  var defaultHeaderTitle = null;
+  var defaultHeaderSub = null;
+
+  function showInHeaderBrand(titleHtml, subText, durationMs, isInfo) {
+    var brandText = document.querySelector('.header .brand-text');
+    if (!brandText) return false;
+    var strongEl = brandText.querySelector('strong');
+    var spanEl = brandText.querySelector('span');
+    if (!strongEl || !spanEl) return false;
+
+    if (defaultHeaderTitle === null) defaultHeaderTitle = strongEl.textContent;
+    if (defaultHeaderSub === null) defaultHeaderSub = spanEl.textContent;
+
+    clearTimeout(headerTextTimer);
+    brandText.classList.add('is-swapping');
+    setTimeout(function () {
+      strongEl.innerHTML = titleHtml;
+      spanEl.textContent = subText || defaultHeaderSub;
+      brandText.classList.toggle('is-live-info', !!isInfo);
+      brandText.classList.remove('is-swapping');
+    }, 120);
+
+    headerTextTimer = setTimeout(function () {
+      brandText.classList.add('is-swapping');
+      setTimeout(function () {
+        strongEl.textContent = defaultHeaderTitle;
+        spanEl.textContent = defaultHeaderSub;
+        brandText.classList.remove('is-live-info', 'is-swapping');
+      }, 120);
+    }, durationMs || 3200);
+    return true;
+  }
+
   function showIosLiveEvent(msg) {
     if (!msg || typeof msg !== 'object') return;
     var meta = parseEventMeta(msg);
+    var isPortrait = window.innerHeight > window.innerWidth && window.innerWidth <= 768;
+    if (isPortrait) {
+      var isCurrentlyHeaderBusy = false;
+      if (meta.priority < currentEventPriority && headerTextTimer) return;
+      currentEventPriority = meta.priority;
+      if (showInHeaderBrand(meta.icon + ' ' + meta.html, defaultHeaderSub || 'Honda Motor · Bandung', EVENT_DURATION_MS, false)) {
+        try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: meta.mood || 'happy', duration: 1400 } })); } catch (e) {}
+        setTimeout(function () { currentEventPriority = 0; }, EVENT_DURATION_MS);
+        return;
+      }
+    }
     var pill = getOrCreateEventPill();
     var isCurrentlyShown = pill.classList.contains('is-visible') && !pill.classList.contains('is-hiding');
     if (isCurrentlyShown && meta.priority < currentEventPriority) return;
@@ -456,6 +505,13 @@
   }
 
   window.addEventListener('honda:live-chat', function () { triggerSimulationMotion(); });
+  window.addEventListener('honda:live-info', function (ev) {
+    var d = (ev && ev.detail) || {};
+    if (!d.text) return;
+    var sub = d.topic === 'syarat' ? 'Proses cepat & mudah' : (d.topic === 'alamat' ? 'Siap kirim unit area Bandung Raya' : 'Klik strip hijau di bawah untuk chat');
+    showInHeaderBrand((d.icon ? d.icon + ' ' : '') + escapeHtml(d.text), sub, d.duration || 4400, true);
+    try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: 'reading', duration: 1800 } })); } catch (e) {}
+  });
   window.addEventListener('resize', syncActivePopups);
 
   function bindGlobal() {

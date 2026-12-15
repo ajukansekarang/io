@@ -1,25 +1,23 @@
 /* =========================================================
-   virtual-host.js — Dynamic Island Eyes + Gelombang Siri + Live Info
+   virtual-host.js — Dynamic Island Eyes (Mata berubah jadi Gelombang Siri)
    ========================================================= */
 (function () {
   'use strict';
 
   var reactionTimer = null;
-  var infoTimer = null;
   var lookInterval = null;
   var blinkInterval = null;
   var currentMode = 'idle';
-  var isInfoExpanded = false;
 
   var ASSISTANT_DATA = {
-    idle:       { capsuleW: 62,  capsuleH: 24, lookX: 0,    lookY: 0.4,  eyeScaleX: 1,    eyeScaleY: 1,    pupilScale: 1,    glow: 'rgba(255,255,255,0.16)', anim: '' },
-    reading:    { capsuleW: 72,  capsuleH: 25, lookX: -2.4, lookY: -0.3, eyeScaleX: 1.06, eyeScaleY: 0.90, pupilScale: 1.08, glow: 'rgba(0,122,255,0.45)',   anim: 'di-anim-tilt' },
-    simulating: { capsuleW: 70,  capsuleH: 25, lookX: 2.0,  lookY: 0.8,  eyeScaleX: 0.96, eyeScaleY: 0.92, pupilScale: 1.02, glow: 'rgba(255,204,0,0.45)',   anim: 'di-anim-scan' },
-    tada:       { capsuleW: 76,  capsuleH: 26, lookX: 0,    lookY: -1.0, eyeScaleX: 1.14, eyeScaleY: 0.52, pupilScale: 1.10, glow: 'rgba(52,199,89,0.55)',   anim: 'di-anim-bounce' },
-    listening:  { capsuleW: 102, capsuleH: 28, lookX: 0,    lookY: -0.2, eyeScaleX: 1.10, eyeScaleY: 1.08, pupilScale: 1.14, glow: 'rgba(255, 69, 58, 0.72)', anim: 'di-anim-pulse' },
-    promo:      { capsuleW: 76,  capsuleH: 26, lookX: 0,    lookY: -0.8, eyeScaleX: 1.18, eyeScaleY: 0.85, pupilScale: 1.15, glow: 'rgba(255,149,0,0.65)',   anim: 'di-anim-bounce' },
-    surprised:  { capsuleW: 70,  capsuleH: 27, lookX: 0,    lookY: -0.5, eyeScaleX: 1.22, eyeScaleY: 1.24, pupilScale: 0.82, glow: 'rgba(175,82,222,0.55)',  anim: 'di-anim-pop' },
-    happy:      { capsuleW: 72,  capsuleH: 25, lookX: 0,    lookY: -1.1, eyeScaleX: 1.12, eyeScaleY: 0.56, pupilScale: 1.05, glow: 'rgba(255,45,85,0.55)',   anim: 'di-anim-bounce' }
+    idle:       { capsuleW: 62, capsuleH: 24, lookX: 0,    lookY: 0.4,  eyeScaleX: 1,    eyeScaleY: 1,    pupilScale: 1,    glow: 'rgba(255,255,255,0.16)', anim: '' },
+    reading:    { capsuleW: 70, capsuleH: 25, lookX: -2.4, lookY: -0.3, eyeScaleX: 1.06, eyeScaleY: 0.90, pupilScale: 1.08, glow: 'rgba(0,122,255,0.45)',   anim: 'di-anim-tilt' },
+    simulating: { capsuleW: 68, capsuleH: 25, lookX: 2.0,  lookY: 0.8,  eyeScaleX: 0.96, eyeScaleY: 0.92, pupilScale: 1.02, glow: 'rgba(255,204,0,0.45)',   anim: 'di-anim-scan' },
+    tada:       { capsuleW: 74, capsuleH: 26, lookX: 0,    lookY: -1.0, eyeScaleX: 1.14, eyeScaleY: 0.52, pupilScale: 1.10, glow: 'rgba(52,199,89,0.55)',   anim: 'di-anim-bounce' },
+    listening:  { capsuleW: 68, capsuleH: 25, lookX: 0,    lookY: 0,    eyeScaleX: 1,    eyeScaleY: 1,    pupilScale: 1,    glow: 'rgba(255, 69, 58, 0.72)', anim: 'di-anim-pulse' },
+    promo:      { capsuleW: 74, capsuleH: 26, lookX: 0,    lookY: -0.8, eyeScaleX: 1.18, eyeScaleY: 0.85, pupilScale: 1.15, glow: 'rgba(255,149,0,0.65)',   anim: 'di-anim-bounce' },
+    surprised:  { capsuleW: 68, capsuleH: 27, lookX: 0,    lookY: -0.5, eyeScaleX: 1.22, eyeScaleY: 1.24, pupilScale: 0.82, glow: 'rgba(175,82,222,0.55)',  anim: 'di-anim-pop' },
+    happy:      { capsuleW: 70, capsuleH: 25, lookX: 0,    lookY: -1.1, eyeScaleX: 1.12, eyeScaleY: 0.56, pupilScale: 1.05, glow: 'rgba(255,45,85,0.55)',   anim: 'di-anim-bounce' }
   };
 
   function injectDynamicIslandStyles() {
@@ -28,12 +26,12 @@
     style.id = 'honda-dynamic-island-styles';
     style.textContent = [
       '@keyframes diBounce { 0%,100%{transform:scale(1)} 40%{transform:scale(1.08,0.94)} 70%{transform:scale(0.97,1.04)} }',
-      '@keyframes diPulse  { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }',
+      '@keyframes diPulse  { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }',
       '@keyframes diTilt   { 0%,100%{transform:rotate(0deg)} 35%{transform:rotate(-3deg)} 75%{transform:rotate(2deg)} }',
       '@keyframes diPop    { 0%{transform:scale(0.88)} 50%{transform:scale(1.12)} 100%{transform:scale(1)} }',
       '@keyframes diScan   { 0%,100%{transform:translateX(0)} 30%{transform:translateX(-2px)} 70%{transform:translateX(2px)} }',
       '@keyframes diSiriBar {',
-      '  0%,100% { height: 4px; opacity: 0.72; }',
+      '  0%,100% { height: 4px; opacity: 0.75; }',
       '  50% { height: 15px; opacity: 1; }',
       '}',
       '#honda-dynamic-island-host {',
@@ -48,25 +46,17 @@
       '  display: inline-flex !important;',
       '  align-items: center !important;',
       '  justify-content: center !important;',
-      '  gap: 8px !important;',
-      '  padding: 0 10px !important;',
+      '  padding: 0 8px !important;',
       '  box-sizing: border-box !important;',
       '  pointer-events: auto !important;',
       '  cursor: pointer !important;',
       '  user-select: none !important;',
       '  overflow: hidden !important;',
-      '  transition: width 0.32s cubic-bezier(.34,1.56,.64,1), height 0.32s cubic-bezier(.34,1.56,.64,1), top 0.25s ease, right 0.25s ease, left 0.25s ease, border-radius 0.28s ease, border-color 0.25s ease, box-shadow 0.25s ease;',
-      '}',
-      '#honda-dynamic-island-host.is-info-expanded {',
-      '  justify-content: flex-start !important;',
-      '  padding: 0 14px !important;',
-      '  pointer-events: none !important;',
-      '  border-color: rgba(255, 255, 255, 0.24) !important;',
-      '  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36) !important;',
+      '  transition: width 0.32s cubic-bezier(.34,1.56,.64,1), height 0.32s cubic-bezier(.34,1.56,.64,1), top 0.25s ease, right 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;',
       '}',
       '#honda-dynamic-island-host.is-listening {',
       '  border-color: rgba(255, 59, 48, 0.78) !important;',
-      '  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), 0 0 16px rgba(230, 0, 18, 0.48), 0 0 8px rgba(90, 200, 250, 0.35) !important;',
+      '  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), 0 0 16px rgba(230, 0, 18, 0.48), 0 0 10px rgba(90, 200, 250, 0.36) !important;',
       '}',
       '#honda-dynamic-island-host.di-anim-bounce { animation: diBounce 0.55s ease; }',
       '#honda-dynamic-island-host.di-anim-pulse  { animation: diPulse 1.1s ease infinite; }',
@@ -74,6 +64,7 @@
       '#honda-dynamic-island-host.di-anim-pop    { animation: diPop 0.4s cubic-bezier(.34,1.56,.64,1); }',
       '#honda-dynamic-island-host.di-anim-scan   { animation: diScan 0.65s ease; }',
       '.di-eyes-wrap { display: inline-flex; align-items: center; justify-content: center; gap: 7px; pointer-events: none; flex-shrink: 0; }',
+      '#honda-dynamic-island-host.is-listening .di-eyes-wrap { display: none !important; }',
       '.di-eye {',
       '  position: relative; width: 8px; height: 10px;',
       '  border-radius: 50% 50% 46% 46%; background: #FFF9EE; overflow: hidden;',
@@ -88,28 +79,18 @@
       '}',
       '.di-pupil::before { content: ""; position: absolute; top: 0.8px; right: 0.8px; width: 1.6px; height: 1.6px; border-radius: 50%; background: #FFFFFF; }',
       '.di-siri-wave {',
-      '  display: none; align-items: center; justify-content: center; gap: 2.5px; height: 18px; flex-shrink: 0; pointer-events: none;',
+      '  display: none; align-items: center; justify-content: center; gap: 3px; height: 18px; flex-shrink: 0; pointer-events: none;',
       '}',
       '#honda-dynamic-island-host.is-listening .di-siri-wave { display: inline-flex; }',
-      '#honda-dynamic-island-host.is-info-expanded .di-siri-wave { display: none !important; }',
       '.di-siri-wave span {',
-      '  width: 2.6px; height: 5px; border-radius: 99px;',
-      '  animation: diSiriBar 0.72s ease-in-out infinite;',
+      '  width: 3px; height: 5px; border-radius: 99px;',
+      '  animation: diSiriBar 0.7s ease-in-out infinite;',
       '}',
       '.di-siri-wave span:nth-child(1) { background: #FF3B30; animation-delay: 0s; }',
       '.di-siri-wave span:nth-child(2) { background: #FF9500; animation-delay: 0.14s; }',
       '.di-siri-wave span:nth-child(3) { background: #5AC8FA; animation-delay: 0.28s; }',
       '.di-siri-wave span:nth-child(4) { background: #AF52DE; animation-delay: 0.12s; }',
-      '.di-siri-wave span:nth-child(5) { background: #34C759; animation-delay: 0.24s; }',
-      '.di-info-text {',
-      '  display: none; align-items: center; gap: 6px; min-width: 0; flex: 1;',
-      '  color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;',
-      '  font-size: 11.5px; font-weight: 700; letter-spacing: -0.01em;',
-      '  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none;',
-      '}',
-      '#honda-dynamic-island-host.is-info-expanded .di-info-text { display: flex; }',
-      '.di-info-icon { flex-shrink: 0; font-size: 13px; }',
-      '.di-info-msg { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }'
+      '.di-siri-wave span:nth-child(5) { background: #34C759; animation-delay: 0.24s; }'
     ].join('\n');
     document.head.appendChild(style);
   }
@@ -119,46 +100,6 @@
     var vw = window.innerWidth;
     var vh = window.innerHeight;
     var isPortrait = vh > vw && vw <= 768;
-
-    if (isInfoExpanded) {
-      var root = document.documentElement || document.body;
-      if (host.parentNode !== root) root.appendChild(host);
-      host.style.setProperty('position', 'fixed', 'important');
-      if (isPortrait) {
-        var headerEl = document.querySelector('.header');
-        if (headerEl) {
-          var hr = headerEl.getBoundingClientRect();
-          if (hr.width > 80) {
-            host.style.setProperty('top', Math.round(hr.top) + 'px', 'important');
-            host.style.setProperty('left', Math.round(hr.left) + 'px', 'important');
-            host.style.setProperty('right', 'auto', 'important');
-            host.style.setProperty('width', Math.round(hr.width) + 'px', 'important');
-            host.style.setProperty('height', Math.round(hr.height) + 'px', 'important');
-            host.style.setProperty('border-radius', '16px', 'important');
-            return;
-          }
-        }
-      }
-      var res = document.getElementById('resultCard');
-      if (res) {
-        var rRect = res.getBoundingClientRect();
-        if (rRect.width > 120) {
-          var w = Math.min(320, Math.round(rRect.width - 24));
-          host.style.setProperty('top', Math.max(10, Math.round(rRect.top + 10)) + 'px', 'important');
-          host.style.setProperty('right', Math.max(12, Math.round(vw - rRect.right + 12)) + 'px', 'important');
-          host.style.setProperty('left', 'auto', 'important');
-          host.style.setProperty('width', w + 'px', 'important');
-          host.style.setProperty('height', '34px', 'important');
-          host.style.setProperty('border-radius', '999px', 'important');
-          return;
-        }
-      }
-      return;
-    }
-
-    host.style.removeProperty('width');
-    host.style.removeProperty('height');
-    host.style.removeProperty('border-radius');
 
     if (isPortrait) {
       var header = document.querySelector('.header');
@@ -208,7 +149,7 @@
 
   function trackStickmanGaze() {
     var host = document.getElementById('honda-dynamic-island-host');
-    if (!host || currentMode !== 'idle' || isInfoExpanded) return false;
+    if (!host || currentMode !== 'idle') return false;
     if (!window.StickmanBuddy || typeof window.StickmanBuddy.getState !== 'function') return false;
     var sb = window.StickmanBuddy.getState();
     if (!sb || !sb.enabled) return false;
@@ -261,27 +202,6 @@
     }
   }
 
-  function showIslandInfo(icon, text, durationMs) {
-    var host = document.getElementById('honda-dynamic-island-host');
-    if (!host || !text) return;
-    var iconEl = document.getElementById('diInfoIcon');
-    var msgEl = document.getElementById('diInfoMsg');
-    if (iconEl) iconEl.textContent = icon || '💬';
-    if (msgEl) msgEl.textContent = text;
-
-    isInfoExpanded = true;
-    host.classList.add('is-info-expanded');
-    positionDynamicIsland(host);
-
-    clearTimeout(infoTimer);
-    infoTimer = setTimeout(function () {
-      isInfoExpanded = false;
-      host.classList.remove('is-info-expanded');
-      positionDynamicIsland(host);
-      applyModeState(currentMode);
-    }, durationMs || 4200);
-  }
-
   function startLivingLoops() {
     clearInterval(blinkInterval);
     clearInterval(lookInterval);
@@ -302,7 +222,7 @@
     ];
     var idx = 0;
     lookInterval = setInterval(function () {
-      if (currentMode !== 'idle' || isInfoExpanded) return;
+      if (currentMode !== 'idle') return;
       if (trackStickmanGaze()) return;
       idx = (idx + 1) % frames.length;
       var host = document.getElementById('honda-dynamic-island-host');
@@ -322,11 +242,9 @@
       host.title = 'Asisten Live Honda (Ketuk untuk sapa Stickman!)';
       host.innerHTML = [
         '<span class="di-eyes-wrap"><span class="di-eye" id="diEyeLeft"><span class="di-pupil"></span></span><span class="di-eye" id="diEyeRight"><span class="di-pupil"></span></span></span>',
-        '<span class="di-siri-wave" id="diSiriWave"><span></span><span></span><span></span><span></span><span></span></span>',
-        '<span class="di-info-text"><span class="di-info-icon" id="diInfoIcon">💬</span><span class="di-info-msg" id="diInfoMsg"></span></span>'
+        '<span class="di-siri-wave" id="diSiriWave"><span></span><span></span><span></span><span></span><span></span></span>'
       ].join('');
       host.addEventListener('click', function () {
-        if (isInfoExpanded) return;
         var moods = ['tada', 'happy', 'surprised', 'promo'];
         var pick = moods[Math.floor(Math.random() * moods.length)];
         triggerAssistantMode(pick, 1600);
@@ -341,20 +259,15 @@
   }
 
   window.triggerHondaAssistant = triggerAssistantMode;
-  window.showHondaIslandInfo = showIslandInfo;
   window.addEventListener('honda:assistant-reaction', function (ev) {
     if (ev && ev.detail && ev.detail.mode) {
       triggerAssistantMode(ev.detail.mode, ev.detail.duration || 1800);
     }
   });
-  window.addEventListener('honda:live-info', function (ev) {
-    var d = (ev && ev.detail) || {};
-    if (d.text) showIslandInfo(d.icon || '💬', d.text, d.duration || 4200);
-  });
   window.addEventListener('honda:stickman-event', function (ev) {
     var d = (ev && ev.detail) || {};
     var act = d.action;
-    if (currentMode === 'listening' || isInfoExpanded) return;
+    if (currentMode === 'listening') return;
     if (act === 'juggle' || act === 'handstand' || act === 'flip' || act === 'drag-start' || act === 'fly-jet' || act === 'kungfu') {
       triggerAssistantMode('surprised', 1400);
     } else if (act === 'dance' || act === 'moonwalk' || act === 'party' || act === 'visit-host' || act === 'guitar') {
