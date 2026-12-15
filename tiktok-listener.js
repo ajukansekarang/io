@@ -338,14 +338,25 @@
   }
 
   function detectInfoTopic(text) {
-    var low = String(text || '').toLowerCase();
-    if (/\b(syarat|persyaratan|berkas|dokumen|ktp|kk|kartu keluarga)\b/.test(low)) {
+    var low = String(text || '').toLowerCase()
+      .replace(/[.,?!:;()\[\]"'\/\\-]+/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    var hasSyarat = /\b(syarat|syaratnya|syarat2|sarat|persyaratan|berkas|dokumen|kelengkapan|ktp|kk|kartu keluarga|slip gaji|bi checking|slik|survei|survey|prosedur|perlu apa|butuh apa|apa aja syarat)\b/.test(low);
+    var hasAlamat = /\b(alamat|almt|lokasi|lok|loc|location|dimana|di mana|dmn|palih mana|beulah mana|ti mana|posisi|domisili|daerah|wilayah|area|showroom|sorum|sorom|dealer|deler|diler|deeler|toko|kantor|cabang|maps|map|gmaps|google maps|shareloc|share loc|serlok|bandung|bdg|cimahi|jabar|plat d|kirim ke|pengiriman)\b/.test(low);
+    var hasWa = /\b(wa|w a|wea|we a|wasap|watsap|whatsap|whatsapp|whatapp|nowa|no wa|nomor|nomer|no hp|nohp|hape|hp|telp|tlp|telepon|kontak|contact|hubungi|japri|dm|pm|inbox|sales|marketing|admin|cs|link bio|minta no|minta nomor|minta wa)\b/.test(low);
+
+    if (hasWa && hasAlamat) {
+      return { topic: 'wa', icon: '📍', text: 'Dealer Honda Bandung · WA Dion: 0851-5507-0692' };
+    }
+    if (hasSyarat) {
       return { topic: 'syarat', icon: '📋', text: 'Syarat: Foto KTP & Kartu Keluarga (KK)' };
     }
-    if (/\b(alamat|lokasi|dimana|di mana|showroom|dealer|bandung mana)\b/.test(low)) {
+    if (hasAlamat) {
       return { topic: 'alamat', icon: '📍', text: 'Dealer Resmi Honda Bandung · Jawa Barat' };
     }
-    if (/\b(wa|whatsapp|whatsap|nomor|no hp|nomer|kontak|hubungi|admin)\b/.test(low)) {
+    if (hasWa) {
       return { topic: 'wa', icon: '💬', text: 'WA Dion: 0851-5507-0692 (Strip Bawah)' };
     }
     return null;
