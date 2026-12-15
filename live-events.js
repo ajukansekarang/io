@@ -73,14 +73,24 @@
       '}',
       '#honda-ios-chat-toast {',
       '  position: fixed; z-index: 2147483645;',
-      '  display: flex; align-items: center; gap: 9px;',
-      '  padding: 7px 11px; border-radius: 14px;',
+      '  display: flex; align-items: center; gap: 8px;',
+      '  padding: 5px 10px; border-radius: 12px;',
       '  background: rgba(255, 255, 255, 0.96);',
       '  backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%);',
       '  border: 0.5px solid rgba(230, 0, 18, 0.25);',
-      '  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);',
+      '  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.15);',
       '  color: #18181B; pointer-events: none; box-sizing: border-box;',
       '  opacity: 0; transform: translate3d(0, 10px, 0) scale(0.95);',
+      '}',
+      '@media (orientation: landscape) and (max-height: 600px) {',
+      '  #honda-ios-chat-toast { padding: 4px 8px; gap: 6px; border-radius: 10px; }',
+      '  #honda-ios-chat-toast .h-chat-avatar { width: 22px; height: 22px; font-size: 10px; border-radius: 7px; }',
+      '  #honda-ios-chat-toast .h-chat-user { font-size: 9.5px; }',
+      '  #honda-ios-chat-toast .h-chat-badge { font-size: 7.5px; padding: 1px 5px; }',
+      '  #honda-ios-chat-toast .h-chat-msg { font-size: 10.5px; }',
+      '  #honda-ios-event-pill { padding: 2px 8px 2px 4px; }',
+      '  #honda-ios-event-pill .h-ev-icon { width: 15px; height: 15px; font-size: 8.5px; }',
+      '  #honda-ios-event-pill .h-ev-text { font-size: 10px; }',
       '}',
       ':root[data-theme="dark"] #honda-ios-chat-toast {',
       '  background: rgba(28, 28, 30, 0.96); border-color: rgba(255, 69, 58, 0.34); color: #F4F4F5;',
@@ -110,11 +120,11 @@
       '}',
       '#honda-ios-event-pill {',
       '  position: fixed; top: calc(8px + env(safe-area-inset-top)); margin: 0;',
-      '  max-width: min(56vw, 220px); z-index: 2147483647;',
-      '  display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px 4px 6px;',
+      '  max-width: min(52vw, 210px); z-index: 2147483647;',
+      '  display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px 3px 5px;',
       '  border-radius: 999px; background: rgba(255, 255, 255, 0.96);',
       '  backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);',
-      '  border: 0.5px solid rgba(15, 23, 42, 0.12); box-shadow: 0 8px 20px rgba(15, 23, 42, 0.15);',
+      '  border: 0.5px solid rgba(15, 23, 42, 0.12); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);',
       '  color: #111827; pointer-events: none; box-sizing: border-box;',
       '  opacity: 0; transform: translate3d(-50%, -10px, 0) scale(1.08, 0.84);',
       '}',
@@ -135,7 +145,7 @@
     return document.body || document.documentElement;
   }
 
-  /* Penempatan Popup Komentar Presisi (Tidak menutupi tombol aksi atau indikator) */
+  /* Penempatan Popup Komentar Presisi (Tidak menutupi asisten, tombol aksi, atau indikator) */
   function syncChatCardPosition(card) {
     var vw = window.innerWidth;
     var vh = window.innerHeight;
@@ -153,8 +163,9 @@
         var widthPx = Math.min(vw - 24, Math.round(rect.width));
         var spaceBelow = vh - rect.bottom;
         card.style.left = leftPx + 'px';
+        card.style.right = 'auto';
         card.style.width = widthPx + 'px';
-        if (spaceBelow >= 54) {
+        if (spaceBelow >= 50) {
           card.style.top = Math.round(rect.bottom + 6) + 'px';
           card.style.bottom = 'auto';
         } else {
@@ -164,13 +175,20 @@
         return;
       }
     } else if (resCard) {
-      /* Mode Landscape: Tampilkan tepat di bagian atas kartu hasil tanpa menutupi tombol di bawah */
+      /* Mode Landscape: Tampilkan tepat di bawah kartu hasil (mengambang di tepi bawah/ruang kosong) agar bagian atas kartu hasil & asisten bebas */
       var rRect = resCard.getBoundingClientRect();
       if (rRect.width > 80) {
-        card.style.left = Math.round(rRect.left + 10) + 'px';
-        card.style.width = Math.round(rRect.width - 20) + 'px';
-        card.style.top = Math.max(8, Math.round(rRect.top + 8)) + 'px';
-        card.style.bottom = 'auto';
+        var spaceBelowRes = vh - rRect.bottom;
+        card.style.left = Math.round(rRect.left + 8) + 'px';
+        card.style.right = 'auto';
+        card.style.width = Math.round(rRect.width - 16) + 'px';
+        if (spaceBelowRes >= 44) {
+          card.style.top = Math.round(rRect.bottom + 6) + 'px';
+          card.style.bottom = 'auto';
+        } else {
+          card.style.top = 'auto';
+          card.style.bottom = '8px';
+        }
         return;
       }
     }
@@ -189,23 +207,31 @@
     var isPortrait = vh > vw && vw <= 768;
     var resCard = document.getElementById('resultCard');
     var headerEl = document.querySelector('.header');
+    var hostEl = document.getElementById('honda-dynamic-island-host');
 
     if (isLandscape && resCard) {
+      /* Mode Landscape: Posisikan pill event di tepi atas-kiri kartu hasil, menjauhi asisten mata di kanan */
       var rRect = resCard.getBoundingClientRect();
-      pill.style.top = '8px';
-      pill.style.left = Math.round(rRect.left + rRect.width / 2) + 'px';
+      var hostW = hostEl ? (hostEl.getBoundingClientRect().width || 72) : 72;
+      var safeAvailW = Math.max(120, Math.round(rRect.width - hostW - 34));
+      pill.style.maxWidth = Math.min(safeAvailW, 240) + 'px';
+      pill.style.top = Math.max(8, Math.round(rRect.top + 8)) + 'px';
+      pill.style.left = Math.round(rRect.left + 12 + (Math.min(safeAvailW, 240) / 2)) + 'px';
       return;
     }
 
     if (isPortrait && headerEl) {
+      /* Mode Portrait: Tampilkan pill compact tepat di bawah header, tidak menumpuk di atas judul maupun asisten mata */
       var hRect = headerEl.getBoundingClientRect();
       if (hRect.width > 80) {
-        pill.style.top = Math.max(6, Math.round(hRect.top + (hRect.height / 2) - 13)) + 'px';
+        pill.style.maxWidth = Math.min(Math.round(hRect.width - 24), 290) + 'px';
+        pill.style.top = Math.round(hRect.bottom + 5) + 'px';
         pill.style.left = Math.round(hRect.left + hRect.width / 2) + 'px';
         return;
       }
     }
 
+    pill.style.maxWidth = 'min(56vw, 220px)';
     pill.style.top = 'calc(10px + env(safe-area-inset-top))';
     pill.style.left = Math.round(vw / 2) + 'px';
   }

@@ -165,7 +165,7 @@
 
         /* Landscape Compact Overrides */
         '@media (orientation: landscape) and (max-height: 600px) {',
-        '  .result { padding: 14px 18px 28px !important; border-radius: 20px !important; justify-content: center !important; }',
+        '  .result { padding: 26px 18px 26px !important; border-radius: 20px !important; justify-content: center !important; }',
         '  .live-per-day { font-size: 11px !important; padding: 2px 9px !important; margin-top: 4px !important; margin-bottom: 6px !important; }',
         '  .live-bottom-actions { margin-top: 6px !important; padding: 3px !important; border-radius: 12px !important; gap: 5px !important; }',
         '  .live-btn { height: 30px !important; padding: 0 6px !important; font-size: 10.5px !important; border-radius: 9px !important; }',
