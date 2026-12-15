@@ -38,8 +38,10 @@
   var dragStartPos = { x: 0, y: 0 };
   var lastTapAt = 0;
 
-  var ACTOR_W = 48;
-  var ACTOR_H = 60;
+  var ACTOR_W = 38;
+  var ACTOR_H = 48;
+  var isBehindLayout = false;
+  var isPhasing = false;
 
   function injectStyles() {
     if (document.getElementById('honda-stickman-styles')) return;
@@ -66,20 +68,49 @@
       '  --sm-bubble-bg: rgba(255, 255, 255, 0.94);',
       '  --sm-bubble-fg: #111113;',
       '}',
+      '.header, .picker, .card, .result { position: relative; z-index: 5; }',
       '#honda-stickman-layer {',
       '  position: fixed; inset: 0; z-index: 2147483641;',
       '  pointer-events: none; overflow: hidden;',
+      '  transition: z-index 0s;',
       '}',
+      '#honda-stickman-layer.is-behind-layout { z-index: 2 !important; }',
       '#honda-stickman-actor {',
       '  position: fixed; left: 0; top: 0;',
-      '  width: 48px; height: 60px;',
+      '  width: 38px; height: 48px;',
       '  pointer-events: auto; cursor: grab;',
       '  touch-action: none; user-select: none; -webkit-user-select: none;',
       '  will-change: transform, opacity;',
       '  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.18));',
-      '  transition: opacity 0.28s ease;',
+      '  transition: opacity 0.26s ease, filter 0.26s ease;',
       '}',
       '#honda-stickman-actor.is-hiding { opacity: 0.38; }',
+      '#honda-stickman-actor.is-phasing { opacity: 0 !important; filter: blur(3px); pointer-events: none !important; }',
+      '#honda-stickman-layer.is-behind-layout #honda-stickman-actor { opacity: 0.88; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.12)); }',
+      '.sm-portal-ring {',
+      '  position: fixed; width: 42px; height: 42px; margin-left: -21px; margin-top: -21px;',
+      '  border-radius: 50%; pointer-events: none; z-index: 2147483640;',
+      '  background: radial-gradient(circle, rgba(168,85,247,0.45) 0%, rgba(56,189,248,0.65) 55%, rgba(255,255,255,0) 75%);',
+      '  border: 2px solid rgba(56,189,248,0.85);',
+      '  box-shadow: 0 0 14px rgba(168,85,247,0.65), inset 0 0 10px rgba(255,255,255,0.7);',
+      '  animation: smPortalPop 0.75s cubic-bezier(.22,1,.36,1) forwards;',
+      '}',
+      '@keyframes smPortalPop {',
+      '  0% { opacity: 0; transform: scale(0.2) rotate(0deg); }',
+      '  40% { opacity: 1; transform: scale(1.15) rotate(140deg); }',
+      '  100% { opacity: 0; transform: scale(0.3) rotate(280deg); }',
+      '}',
+      '.sm-shot-bolt {',
+      '  position: fixed; pointer-events: none; z-index: 2147483640;',
+      '  font-size: 11px; line-height: 1; user-select: none;',
+      '  text-shadow: 0 0 8px rgba(255,204,0,0.85);',
+      '  animation: smShotFly 0.68s cubic-bezier(.16,1,.3,1) forwards;',
+      '}',
+      '@keyframes smShotFly {',
+      '  0% { opacity: 1; transform: translate3d(0,0,0) scale(0.7) rotate(0deg); }',
+      '  75% { opacity: 0.95; transform: translate3d(var(--sx), var(--sy), 0) scale(1.15) rotate(180deg); }',
+      '  100% { opacity: 0; transform: translate3d(calc(var(--sx) * 1.12), calc(var(--sy) * 1.12), 0) scale(0.2) rotate(260deg); }',
+      '}',
       '#honda-stickman-actor.is-dragging { cursor: grabbing; opacity: 1; filter: drop-shadow(0 9px 16px rgba(0, 0, 0, 0.3)); }',
       '#honda-stickman-svg { width: 100%; height: 100%; overflow: visible; display: block; }',
       '.sm-limb { stroke: var(--sm-ink); stroke-width: 3.3; stroke-linecap: round; stroke-linejoin: round; fill: none; }',
@@ -185,6 +216,74 @@
         return function () { if (el && el.parentNode) el.parentNode.removeChild(el); };
       })(dot), 750);
     }
+  }
+
+
+  function setDimensionBehind(behind) {
+    isBehindLayout = !!behind;
+    var layer = document.getElementById('honda-stickman-layer');
+    if (layer) layer.classList.toggle('is-behind-layout', isBehindLayout);
+  }
+
+  function spawnPortalAt(cx, cy) {
+    var layer = document.getElementById('honda-stickman-layer') || document.body;
+    if (!layer) return;
+    var ring = document.createElement('div');
+    ring.className = 'sm-portal-ring';
+    ring.style.left = Math.round(cx) + 'px';
+    ring.style.top = Math.round(cy) + 'px';
+    layer.appendChild(ring);
+    setTimeout(function () { if (ring && ring.parentNode) ring.parentNode.removeChild(ring); }, 760);
+  }
+
+  function fireScreenShots() {
+    var layer = document.getElementById('honda-stickman-layer') || document.body;
+    if (!layer) return;
+    var symbols = ['✦', '★', '⚡'];
+    var sxBase = facing >= 0 ? 1 : -1;
+    var startX = pos.x + (facing >= 0 ? ACTOR_W - 2 : 2);
+    var startY = pos.y + ACTOR_H * 0.45;
+    for (var i = 0; i < 3; i++) {
+      (function (idx) {
+        setTimeout(function () {
+          var bolt = document.createElement('span');
+          bolt.className = 'sm-shot-bolt';
+          bolt.textContent = symbols[idx % symbols.length];
+          bolt.style.color = idx === 0 ? '#FFCC00' : (idx === 1 ? '#38BDF8' : '#FF3B30');
+          bolt.style.left = Math.round(startX) + 'px';
+          bolt.style.top = Math.round(startY + (idx - 1) * 4) + 'px';
+          var dist = 90 + Math.random() * 110;
+          bolt.style.setProperty('--sx', Math.round(sxBase * dist) + 'px');
+          bolt.style.setProperty('--sy', Math.round((Math.random() - 0.5) * 48) + 'px');
+          layer.appendChild(bolt);
+          setTimeout(function () { if (bolt && bolt.parentNode) bolt.parentNode.removeChild(bolt); }, 700);
+        }, idx * 140);
+      })(i);
+    }
+  }
+
+  function triggerDimensionWarp(destSpot, msgText) {
+    if (isPhasing || !actorEl) return;
+    isPhasing = true;
+    spawnPortalAt(pos.x + ACTOR_W / 2, pos.y + ACTOR_H / 2);
+    actorEl.classList.add('is-phasing');
+    showBubble('Pindah dimensi~', 900);
+    setTimeout(function () {
+      var nextBehind = destSpot && destSpot.behind !== undefined ? destSpot.behind : !isBehindLayout;
+      setDimensionBehind(nextBehind);
+      if (destSpot) {
+        pos.x = destSpot.x;
+        pos.y = destSpot.y;
+        target.x = destSpot.x;
+        target.y = destSpot.y;
+      }
+      spawnPortalAt(pos.x + ACTOR_W / 2, pos.y + ACTOR_H / 2);
+      actorEl.classList.remove('is-phasing');
+      isPhasing = false;
+      setPose(nextBehind ? 'hide' : 'cheer', 1900);
+      showBubble(msgText || (nextBehind ? 'Tembus layar!' : 'Muncul lagi!'), 1500);
+      notifyHost('portal');
+    }, 780);
   }
 
   function showBubble(text, ms) {
@@ -390,6 +489,26 @@
 
     var roll = Math.random();
     if (roll < 0.14) {
+      // NAIK MOTOR HONDA!
+      var mKey = keys[Math.floor(Math.random() * keys.length)];
+      setDimensionBehind(false);
+      moveToSpot(getSpotOnAnchor(mKey, 0.15 + Math.random() * 0.7, 'top'), 'scooter', 2400, 'scooter');
+      showBubble(Math.random() < 0.5 ? 'Ngeng~!' : 'Gas Honda!', 1600);
+    } else if (roll < 0.24) {
+      // NEMBAK BINTANG KE LAYAR (tidak mengganggu)!
+      setDimensionBehind(false);
+      setPose('shoot', 1600);
+      fireScreenShots();
+      showBubble(Math.random() < 0.5 ? 'Dor! ✨' : 'Pew pew!', 1300);
+    } else if (roll < 0.34) {
+      // PINDAH DIMENSI / TEMBUS LAPISAN LAYOUT!
+      var pKey = keys[Math.floor(Math.random() * keys.length)];
+      var goBehind = !isBehindLayout;
+      var side = goBehind ? (Math.random() < 0.5 ? 'peek-left' : 'peek-right') : 'top';
+      var pSpot = getSpotOnAnchor(pKey, 0.2 + Math.random() * 0.6, side);
+      pSpot.behind = goBehind;
+      triggerDimensionWarp(pSpot, goBehind ? 'Tembus layout!' : 'Balik dimensi!');
+    } else if (roll < 0.43) {
       // TERBANG! (Jetpack Superman atau Balon Udara atau Payung)
       var destKey = keys[Math.floor(Math.random() * keys.length)];
       var flyPick = Math.random();
@@ -397,7 +516,7 @@
       var flyMsg = flyMode === 'fly-jet' ? 'Wuuush! Terbang!' : (flyMode === 'fly-balloon' ? 'Naik balon~' : 'Melayang~');
       moveToSpot(getSpotOnAnchor(destKey, 0.2 + Math.random() * 0.6, 'top'), 'cheer', 1400, flyMode);
       showBubble(flyMsg, 1600);
-    } else if (roll < 0.26 && (anchors.result || anchors.picker)) {
+    } else if (roll < 0.52 && (anchors.result || anchors.picker)) {
       // SEMBUNYI di balik kartu lalu CILUKBA!
       var hKey = anchors.result ? 'result' : 'picker';
       var hSide = Math.random() < 0.5 ? 'hide-left' : 'hide-right';
@@ -405,38 +524,38 @@
       moveToSpot(getSpotOnAnchor(hKey, 0, hSide), 'hide', 1800, 'sprint');
       showBubble('Ngumpet ah~', 1200);
       patrolQueue.push({ type: 'spot', key: hKey, rx: hSide === 'hide-left' ? 0.15 : 0.85, side: 'top', pose: 'cheer', dur: 1500, walk: 'sprint', msg: 'Cilukba!' });
-    } else if (roll < 0.33) {
+    } else if (roll < 0.58) {
       // Sembunyi jongkok tutup mata di tempat
       setPose('hide-crouch', 2200);
       showBubble('Gak kelihatan~', 1500);
-    } else if (roll < 0.41) {
+    } else if (roll < 0.64) {
       // Jurus Kungfu!
       setPose('kungfu', 2200);
       showBubble('Hiyaaa!', 1300);
-    } else if (roll < 0.49) {
+    } else if (roll < 0.70) {
       // Main Gitar / Nge-rock!
       setPose('guitar', 2400);
       showBubble('Nge-rock!', 1500);
-    } else if (roll < 0.56) {
+    } else if (roll < 0.76) {
       // Jumping Jack / Hormat / Tepuk Tangan
       var pPick = Math.random();
       if (pPick < 0.34) { setPose('jumping-jack', 2200); showBubble('Semangat!', 1400); }
       else if (pPick < 0.67) { setPose('salute', 2000); showBubble('Siap Bos!', 1400); }
       else { setPose('clap', 2000); showBubble('Mantap!', 1400); }
-    } else if (roll < 0.64 && anchors.result) {
+    } else if (roll < 0.82 && anchors.result) {
       moveToSpot(getSpotOnAnchor('result', 0.15 + Math.random() * 0.7, 'top'), 'sweep', 2400);
       showBubble('Lap-lap dulu!', 1500);
-    } else if (roll < 0.72) {
+    } else if (roll < 0.87) {
       setPose('juggle', 2500);
       showBubble('Atraksi dulu!', 1500);
-    } else if (roll < 0.79 && (anchors.dp || anchors.cicilan)) {
+    } else if (roll < 0.91 && (anchors.dp || anchors.cicilan)) {
       moveToSpot(getSpotOnAnchor(anchors.cicilan ? 'cicilan' : 'dp', 0.5, 'top'), 'weightlift', 2400);
       showBubble('Ringan nih!', 1500);
-    } else if (roll < 0.86 && anchors.result) {
+    } else if (roll < 0.95 && anchors.result) {
       var promos = ['Tanya di komen!', 'DP ringan nih!', 'Cek unit yuk!', 'Merapat guys!'];
       moveToSpot(getSpotOnAnchor('result', 0.75, 'top'), 'megaphone', 2300);
       showBubble(promos[Math.floor(Math.random() * promos.length)], 1700);
-    } else if (roll < 0.93 && anchors.picker) {
+    } else if (roll < 0.98 && anchors.picker) {
       moveToSpot(getSpotOnAnchor('picker', 0.25, 'top'), 'camera', 2100);
       showBubble('Cekrek!', 1300);
     } else if (anchors.island) {
@@ -515,6 +634,38 @@
       lArm = 'M30,31 L18,24 L14,17';
       rArm = 'M30,31 L42,24 L46,17';
       shadowOpacity = 0;
+    } else if (currentPose === 'scooter') {
+      var vib = Math.sin(t * 28) * 1.1;
+      bodyY = -4 + vib;
+      tiltDeg = 6;
+      lLeg = 'M30,49 L35,55 L34,62';
+      rLeg = 'M30,49 L38,54 L37,62';
+      lArm = 'M30,31 L39,34 L43,39';
+      rArm = 'M30,31 L40,35 L44,40';
+      scarfPath = 'M25,29 Q18,26 11,30 M27,31 L10,36';
+      var wheelSpin = ((t * 360) % 360).toFixed(0);
+      extraSvg =
+        '<g>' +
+        '  <circle cx="19" cy="64" r="6" fill="#18181B" stroke="var(--sm-ink)" stroke-width="1.6"/>' +
+        '  <circle cx="19" cy="64" r="2.2" fill="#E4E4E7"/>' +
+        '  <circle cx="44" cy="64" r="6" fill="#18181B" stroke="var(--sm-ink)" stroke-width="1.6"/>' +
+        '  <circle cx="44" cy="64" r="2.2" fill="#E4E4E7"/>' +
+        '  <path d="M16,60 L25,58 L37,58 L45,44 L48,44 L45,60 L19,61 Z" fill="var(--sm-accent)" stroke="var(--sm-ink)" stroke-width="1.5" stroke-linejoin="round"/>' +
+        '  <path d="M22,55 L33,55 L30,58 L20,58 Z" fill="#18181B"/>' +
+        '  <line x1="45" y1="44" x2="42" y2="39" stroke="var(--sm-ink)" stroke-width="2" stroke-linecap="round"/>' +
+        '  <circle cx="48" cy="46" r="2" fill="var(--sm-gold)"/>' +
+        '  <circle cx="' + (9 - Math.abs(Math.sin(t * 14)) * 4).toFixed(1) + '" cy="60" r="2" fill="rgba(161,161,170,0.6)"/>' +
+        '</g>';
+    } else if (currentPose === 'shoot') {
+      tiltDeg = -5;
+      lArm = 'M30,31 L22,40 L19,47';
+      rArm = 'M30,31 L41,31 L48,30';
+      lLeg = 'M30,49 L24,60 L21,70';
+      rLeg = 'M30,49 L36,60 L39,70';
+      extraSvg =
+        '<rect x="46" y="27" width="8" height="4" rx="1.2" fill="var(--sm-blue)" stroke="var(--sm-ink)" stroke-width="1.2"/>' +
+        '<rect x="46" y="30" width="3" height="4" rx="1" fill="var(--sm-ink)"/>' +
+        '<circle cx="56" cy="29" r="2.2" fill="var(--sm-gold)"/>';
     } else if (currentPose === 'fly-jet') {
       tiltDeg = 62;
       bodyY = Math.sin(t * 10) * 2;
@@ -596,7 +747,7 @@
       bodyY = -Math.abs(Math.sin(t * 7)) * 2;
       lArm = 'M30,31 L' + (23 + clp * 0.4).toFixed(1) + ',35 L' + (28 - clp).toFixed(1) + ',31';
       rArm = 'M30,31 L' + (37 - clp * 0.4).toFixed(1) + ',35 L' + (32 + clp).toFixed(1) + ',31';
-    } else if (currentPose === 'walk' || currentPose === 'sprint' || currentPose === 'moonwalk') {
+    } else if (currentPose === 'walk' || currentPose === 'sprint' || currentPose === 'moonwalk' || currentPose === 'scooter') {
       var spdMul = currentPose === 'sprint' ? 19 : (currentPose === 'moonwalk' ? 10 : 13.5);
       walkPhase += dt * spdMul;
       var s = Math.sin(walkPhase);
@@ -834,7 +985,7 @@
         var dy = target.y - pos.y;
         var dist = Math.hypot(dx, dy);
         if (dist > 1.5) {
-          var speed = (currentPose === 'sprint' ? 210 : (currentPose === 'moonwalk' ? 105 : 145)) * dt;
+          var speed = (currentPose === 'scooter' ? 240 : (currentPose === 'sprint' ? 210 : (currentPose === 'moonwalk' ? 105 : 145))) * dt;
           if (speed >= dist) {
             pos.x = target.x;
             pos.y = target.y;
@@ -843,12 +994,12 @@
             pos.x += (dx / dist) * speed;
             pos.y += (dy / dist) * speed;
           }
-        } else if (currentPose === 'walk' || currentPose === 'sprint' || currentPose === 'moonwalk') {
+        } else if (currentPose === 'walk' || currentPose === 'sprint' || currentPose === 'moonwalk' || currentPose === 'scooter') {
           currentPose = jumpArc.afterPose || 'idle';
         }
       }
 
-      if (poseUntil && now >= poseUntil && currentPose !== 'walk' && currentPose !== 'sprint' && currentPose !== 'moonwalk' && currentPose !== 'jump' && !jumpArc.isFly) {
+      if (poseUntil && now >= poseUntil && currentPose !== 'walk' && currentPose !== 'sprint' && currentPose !== 'moonwalk' && currentPose !== 'scooter' && currentPose !== 'jump' && !jumpArc.isFly) {
         currentPose = 'idle';
         poseUntil = 0;
       }
@@ -927,16 +1078,36 @@
             { pose: 'juggle', msg: 'Juggling nih!', host: 'surprised', confetti: false },
             { pose: 'handstand', msg: 'Jungkir balik!', host: 'surprised', confetti: true },
             { pose: 'salute', msg: 'Siap Bos!', host: 'happy', confetti: false },
-            { pose: 'fly-jet', msg: 'Wuuush!', host: 'surprised', confetti: false, fly: true }
+            { pose: 'fly-jet', msg: 'Wuuush!', host: 'surprised', confetti: false, fly: true },
+            { pose: 'scooter', msg: 'Gas Honda!', host: 'happy', confetti: false, scooter: true },
+            { pose: 'shoot', msg: 'Dor! ✨', host: 'surprised', confetti: false, shoot: true },
+            { pose: 'portal', msg: 'Pindah dimensi!', host: 'surprised', confetti: false, portal: true }
           ];
           var act = actions[Math.floor(Math.random() * actions.length)];
           if (act.fly) {
+            setDimensionBehind(false);
             var anchors = getLayoutAnchors();
             var ks = Object.keys(anchors).filter(function (k) { return k !== 'island'; });
             var dest = ks.length ? ks[Math.floor(Math.random() * ks.length)] : 'result';
             moveToSpot(getSpotOnAnchor(dest, 0.3 + Math.random() * 0.4, 'top'), 'cheer', 1400, 'fly-jet');
+          } else if (act.scooter) {
+            setDimensionBehind(false);
+            var anchorsS = getLayoutAnchors();
+            var ksS = Object.keys(anchorsS).filter(function (k) { return k !== 'island'; });
+            var destS = ksS.length ? ksS[Math.floor(Math.random() * ksS.length)] : 'result';
+            moveToSpot(getSpotOnAnchor(destS, 0.2 + Math.random() * 0.6, 'top'), 'scooter', 2200, 'scooter');
+          } else if (act.portal) {
+            var anchorsP = getLayoutAnchors();
+            var ksP = Object.keys(anchorsP).filter(function (k) { return k !== 'island'; });
+            var destP = ksP.length ? ksP[Math.floor(Math.random() * ksP.length)] : 'result';
+            var goB = !isBehindLayout;
+            var spP = getSpotOnAnchor(destP, 0.25 + Math.random() * 0.5, goB ? 'peek-left' : 'top');
+            spP.behind = goB;
+            triggerDimensionWarp(spP, goB ? 'Tembus layout!' : 'Muncul lagi!');
           } else {
+            setDimensionBehind(false);
             setPose(act.pose, act.pose === 'flip' ? 650 : 2100);
+            if (act.shoot) fireScreenShots();
           }
           showBubble(act.msg, 1800);
           if (act.confetti) spawnConfetti(9);
