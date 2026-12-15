@@ -133,7 +133,9 @@
       '#honda-ios-event-pill.is-hiding { animation: hondaSquashStretchOut 0.2s ease forwards; }',
       '.h-ev-icon { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; display: grid; place-items: center; font-size: 9.5px; font-weight: 800; color: #FFF; }',
       '.h-ev-text { font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
-      '.header .brand-text { transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); }',
+      '.header .brand { min-width: 0; flex: 1; }',
+      '.header .brand-text { min-width: 0; flex: 1; overflow: hidden; transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); }',
+      '.header .brand-text strong, .header .brand-text span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
       '.header .brand-text.is-swapping { opacity: 0; transform: translateY(-3px); }',
       '.header .brand-text.is-live-info strong { color: #E60012; }',
       ':root[data-theme="dark"] .header .brand-text.is-live-info strong { color: #FF453A; }'

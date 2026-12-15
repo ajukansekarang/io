@@ -482,7 +482,8 @@
       previewParsed.cicilan !== null ||
       previewParsed.isCash
     ));
-    var waitMs = hasCompleteIntent ? SPLIT_CHAT_COMPLETE_MS : SPLIT_CHAT_PARTIAL_MS;
+    var hasInfoOnly = !!detectInfoTopic(combinedPreview);
+    var waitMs = (hasCompleteIntent || hasInfoOnly) ? SPLIT_CHAT_COMPLETE_MS : SPLIT_CHAT_PARTIAL_MS;
 
     pending.timer = setTimeout(function () {
       flushUserPending(uKey);
