@@ -1,6 +1,8 @@
 /* =========================================================
-   stickman-buddy.js — Pendamping Virtual Host Interaktif
-   Berjalan, duduk, melompat, dan bereaksi di atas layout simulasi
+   stickman-buddy.js v3 — Pendamping Virtual Host Super Aktif & Sibuk
+   Aksi: patroli kartu, ngepel/bersih-bersih, juggling bola, angkat barbel,
+   push-up, handstand, woro-woro megafon, foto unit, mancing komen,
+   moonwalk, joget, manjat, dorong slider, ngobrol dengan Host & konfeti!
    ========================================================= */
 (function () {
   'use strict';
@@ -9,27 +11,34 @@
   var actorEl = null;
   var svgEl = null;
   var bubbleEl = null;
+  var confettiWrapEl = null;
   var bubbleTimer = null;
 
   var pos = { x: 120, y: 120 };
   var target = { x: 120, y: 120 };
-  var jumpArc = { active: false, startX: 0, startY: 0, endX: 0, endY: 0, startTime: 0, duration: 520 };
+  var jumpArc = { active: false, startX: 0, startY: 0, endX: 0, endY: 0, startTime: 0, duration: 480, afterPose: 'idle' };
 
   var currentAnchorKey = 'result';
-  var currentAnchorSide = 'top'; // 'top' | 'peek-left' | 'peek-right'
-  var currentPose = 'idle';      // 'idle' | 'walk' | 'sit' | 'jump' | 'cheer' | 'point' | 'listen' | 'peek' | 'flip'
-  var facing = 1;                // 1 = right, -1 = left
+  var currentAnchorSide = 'top';
+  var currentPose = 'idle';
+  var facing = 1;
   var poseUntil = 0;
   var nextAutoActionAt = 0;
+  var lastInteractionAt = 0;
   var walkPhase = 0;
   var lastFrameTime = 0;
+  var isBlinking = false;
+  var nextBlinkAt = 0;
+  var patrolQueue = [];
+
   var isDragging = false;
   var dragOffset = { x: 0, y: 0 };
   var dragMoved = false;
   var dragStartPos = { x: 0, y: 0 };
+  var lastTapAt = 0;
 
-  var ACTOR_W = 46;
-  var ACTOR_H = 58;
+  var ACTOR_W = 48;
+  var ACTOR_H = 60;
 
   function injectStyles() {
     if (document.getElementById('honda-stickman-styles')) return;
@@ -40,6 +49,9 @@
       '  --sm-ink: #18181B;',
       '  --sm-fill: #FFFFFF;',
       '  --sm-accent: #E60012;',
+      '  --sm-gold: #FFCC00;',
+      '  --sm-green: #34C759;',
+      '  --sm-blue: #007AFF;',
       '  --sm-bubble-bg: rgba(24, 24, 27, 0.92);',
       '  --sm-bubble-fg: #FFFFFF;',
       '}',
@@ -47,6 +59,9 @@
       '  --sm-ink: #F4F4F5;',
       '  --sm-fill: #18181B;',
       '  --sm-accent: #FF453A;',
+      '  --sm-gold: #FFD60A;',
+      '  --sm-green: #30D158;',
+      '  --sm-blue: #0A84FF;',
       '  --sm-bubble-bg: rgba(255, 255, 255, 0.94);',
       '  --sm-bubble-fg: #111113;',
       '}',
@@ -56,19 +71,21 @@
       '}',
       '#honda-stickman-actor {',
       '  position: fixed; left: 0; top: 0;',
-      '  width: 46px; height: 58px;',
+      '  width: 48px; height: 60px;',
       '  pointer-events: auto; cursor: grab;',
       '  touch-action: none; user-select: none; -webkit-user-select: none;',
       '  will-change: transform;',
       '  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.18));',
       '}',
-      '#honda-stickman-actor.is-dragging { cursor: grabbing; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.28)); }',
+      '#honda-stickman-actor.is-dragging { cursor: grabbing; filter: drop-shadow(0 9px 16px rgba(0, 0, 0, 0.3)); }',
       '#honda-stickman-svg { width: 100%; height: 100%; overflow: visible; display: block; }',
-      '.sm-limb { stroke: var(--sm-ink); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; fill: none; }',
-      '.sm-head { fill: var(--sm-fill); stroke: var(--sm-ink); stroke-width: 3.2; }',
-      '.sm-eye { fill: var(--sm-ink); }',
-      '.sm-scarf { stroke: var(--sm-accent); stroke-width: 3.6; stroke-linecap: round; fill: none; }',
-      '.sm-cap { fill: var(--sm-accent); stroke: var(--sm-ink); stroke-width: 2.2; stroke-linejoin: round; }',
+      '.sm-limb { stroke: var(--sm-ink); stroke-width: 3.3; stroke-linecap: round; stroke-linejoin: round; fill: none; }',
+      '.sm-head { fill: var(--sm-fill); stroke: var(--sm-ink); stroke-width: 3.1; }',
+      '.sm-eye { fill: var(--sm-ink); stroke: none; }',
+      '.sm-eye-arc { fill: none; stroke: var(--sm-ink); stroke-width: 1.8; stroke-linecap: round; }',
+      '.sm-mouth { fill: none; stroke: var(--sm-ink); stroke-width: 1.6; stroke-linecap: round; }',
+      '.sm-scarf { stroke: var(--sm-accent); stroke-width: 3.5; stroke-linecap: round; fill: none; }',
+      '.sm-cap { fill: var(--sm-accent); stroke: var(--sm-ink); stroke-width: 2.1; stroke-linejoin: round; }',
       '.sm-shadow { fill: rgba(0, 0, 0, 0.16); transition: opacity 0.2s ease; }',
       '#honda-stickman-bubble {',
       '  position: absolute; bottom: calc(100% + 4px); left: 50%;',
@@ -79,10 +96,19 @@
       '  padding: 5px 9px; border-radius: 999px; white-space: nowrap;',
       '  box-shadow: 0 4px 12px rgba(0,0,0,0.2);',
       '  opacity: 0; pointer-events: none;',
-      '  transition: opacity 0.2s ease, transform 0.24s cubic-bezier(.34,1.56,.64,1);',
+      '  transition: opacity 0.16s ease, transform 0.22s cubic-bezier(.34,1.56,.64,1);',
       '}',
       '#honda-stickman-bubble.is-visible {',
       '  opacity: 1; transform: translateX(-50%) translateY(0) scale(1);',
+      '}',
+      '#honda-stickman-confetti { position: absolute; inset: 0; pointer-events: none; overflow: visible; }',
+      '.sm-confetti-dot {',
+      '  position: absolute; left: 50%; top: 38%; width: 6px; height: 6px; border-radius: 2px;',
+      '  animation: smConfettiBurst 0.72s cubic-bezier(.16,1,.3,1) forwards;',
+      '}',
+      '@keyframes smConfettiBurst {',
+      '  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.4) rotate(0deg); }',
+      '  100% { opacity: 0; transform: translate(calc(-50% + var(--cx)), calc(-50% + var(--cy))) scale(1.1) rotate(var(--cr)); }',
       '}'
     ].join('\n');
     document.head.appendChild(style);
@@ -95,11 +121,15 @@
 
     var actor = document.createElement('div');
     actor.id = 'honda-stickman-actor';
-    actor.title = 'Teman Virtual Host (Klik atau geser!)';
+    actor.title = 'Teman Virtual Host (Ketuk, ketuk 2x untuk pesta, atau geser!)';
 
     var bubble = document.createElement('div');
     bubble.id = 'honda-stickman-bubble';
     actor.appendChild(bubble);
+
+    var confettiWrap = document.createElement('div');
+    confettiWrap.id = 'honda-stickman-confetti';
+    actor.appendChild(confettiWrap);
 
     var svgNS = 'http://www.w3.org/2000/svg';
     var svg = document.createElementNS(svgNS, 'svg');
@@ -114,11 +144,11 @@
       '  <path id="smScarf" class="sm-scarf" d="M25,29 Q30,32 35,29 M32,30 L37,37"/>',
       '  <path id="smArmL" class="sm-limb" d="M30,31 L20,39 L17,47"/>',
       '  <path id="smArmR" class="sm-limb" d="M30,31 L40,39 L43,47"/>',
+      '  <g id="smPropsExtra"></g>',
       '  <g id="smHeadGroup">',
       '    <circle id="smHead" class="sm-head" cx="30" cy="17" r="9.5"/>',
       '    <path id="smCap" class="sm-cap" d="M21,13 Q30,4 39,13 L43,14 L20,14 Z"/>',
-      '    <circle id="smEyeL" class="sm-eye" cx="27.5" cy="17.5" r="1.4"/>',
-      '    <circle id="smEyeR" class="sm-eye" cx="33" cy="17.5" r="1.4"/>',
+      '    <g id="smFace"></g>',
       '  </g>',
       '</g>'
     ].join('');
@@ -129,8 +159,29 @@
     actorEl = actor;
     svgEl = svg;
     bubbleEl = bubble;
+    confettiWrapEl = confettiWrap;
 
     bindPointerEvents();
+  }
+
+  function spawnConfetti(count) {
+    if (!confettiWrapEl) return;
+    var colors = ['#E60012', '#FFCC00', '#34C759', '#007AFF', '#FF2D55'];
+    var total = count || 10;
+    for (var i = 0; i < total; i++) {
+      var dot = document.createElement('span');
+      dot.className = 'sm-confetti-dot';
+      var angle = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.4;
+      var dist = 22 + Math.random() * 24;
+      dot.style.background = colors[i % colors.length];
+      dot.style.setProperty('--cx', Math.round(Math.cos(angle) * dist) + 'px');
+      dot.style.setProperty('--cy', Math.round(Math.sin(angle) * dist - 10) + 'px');
+      dot.style.setProperty('--cr', Math.round((Math.random() - 0.5) * 320) + 'deg');
+      confettiWrapEl.appendChild(dot);
+      setTimeout((function (el) {
+        return function () { if (el && el.parentNode) el.parentNode.removeChild(el); };
+      })(dot), 750);
+    }
   }
 
   function showBubble(text, ms) {
@@ -140,7 +191,7 @@
     clearTimeout(bubbleTimer);
     bubbleTimer = setTimeout(function () {
       if (bubbleEl) bubbleEl.classList.remove('is-visible');
-    }, ms || 2100);
+    }, ms || 1900);
   }
 
   function getLayoutAnchors() {
@@ -187,15 +238,14 @@
     var s = side || 'top';
     var px, py;
     if (s === 'peek-left') {
-      px = r.left - ACTOR_W * 0.55;
-      py = r.top + Math.min(28, r.height * 0.3);
+      px = r.left - ACTOR_W * 0.52;
+      py = r.top + Math.min(34, r.height * 0.35);
     } else if (s === 'peek-right') {
-      px = r.right - ACTOR_W * 0.45;
-      py = r.top + Math.min(28, r.height * 0.3);
+      px = r.right - ACTOR_W * 0.48;
+      py = r.top + Math.min(34, r.height * 0.35);
     } else {
       var rx = typeof ratioX === 'number' ? ratioX : 0.25;
       px = r.left + 12 + Math.max(0, r.width - ACTOR_W - 24) * rx;
-      // Berdiri tepat di atas tepi atas kartu (kaki menyentuh border kartu)
       py = r.top - ACTOR_H + 5;
     }
     var clamped = clampPointToViewport(px, py);
@@ -228,13 +278,15 @@
     return { x: clamped.x, y: clamped.y, key: 'tenor', side: 'top' };
   }
 
-  function moveToSpot(spot, mode, durationMs) {
+  function moveToSpot(spot, mode, durationMs, walkStyle) {
     if (!spot) return;
     var dx = spot.x - pos.x;
     var dy = spot.y - pos.y;
     var dist = Math.hypot(dx, dy);
 
-    if (Math.abs(dx) > 4) facing = dx > 0 ? 1 : -1;
+    if (Math.abs(dx) > 4) {
+      facing = walkStyle === 'moonwalk' ? (dx > 0 ? -1 : 1) : (dx > 0 ? 1 : -1);
+    }
     currentAnchorKey = spot.key || currentAnchorKey;
     currentAnchorSide = spot.side || 'top';
 
@@ -245,23 +297,22 @@
       return;
     }
 
-    // Jika berbeda kartu atau jarak jauh -> melompat melengkung!
-    if (Math.abs(dy) > 22 || dist > 140) {
+    if (Math.abs(dy) > 22 || dist > 145) {
       jumpArc.active = true;
       jumpArc.startX = pos.x;
       jumpArc.startY = pos.y;
       jumpArc.endX = spot.x;
       jumpArc.endY = spot.y;
       jumpArc.startTime = performance.now();
-      jumpArc.duration = Math.min(680, Math.max(360, dist * 1.15));
+      jumpArc.duration = Math.min(620, Math.max(320, dist * 1.05));
       currentPose = 'jump';
-      poseUntil = jumpArc.startTime + jumpArc.duration + (durationMs || 1400);
+      poseUntil = jumpArc.startTime + jumpArc.duration + (durationMs || 1500);
       jumpArc.afterPose = mode || 'idle';
     } else {
       jumpArc.active = false;
       target.x = spot.x;
       target.y = spot.y;
-      currentPose = 'walk';
+      currentPose = walkStyle || 'walk';
       poseUntil = performance.now() + (durationMs || 1500);
       jumpArc.afterPose = mode || 'idle';
     }
@@ -272,49 +323,135 @@
     poseUntil = durationMs ? (performance.now() + durationMs) : 0;
   }
 
-  function triggerReaction(pose, bubbleText, anchorKey, durationMs) {
+  function triggerReaction(pose, bubbleText, anchorKey, durationMs, withConfetti) {
     if (!enabled) return;
+    lastInteractionAt = performance.now();
+    patrolQueue = [];
     var spot = null;
     if (anchorKey === 'tenor-chip') spot = getActiveTenorSpot();
     else if (anchorKey === 'dp-thumb') spot = getSliderThumbSpot('dpSlider', 'dp');
     else if (anchorKey === 'cicilan-thumb') spot = getSliderThumbSpot('cicilanSlider', 'cicilan');
-    else if (anchorKey) spot = getSpotOnAnchor(anchorKey, 0.25 + Math.random() * 0.5, 'top');
+    else if (anchorKey) spot = getSpotOnAnchor(anchorKey, 0.2 + Math.random() * 0.6, 'top');
 
-    if (spot) moveToSpot(spot, pose, durationMs || 1900);
-    else setPose(pose, durationMs || 1900);
+    if (spot) moveToSpot(spot, pose, durationMs || 2000);
+    else setPose(pose, durationMs || 2000);
 
-    if (bubbleText) showBubble(bubbleText, durationMs || 2100);
+    if (bubbleText) showBubble(bubbleText, durationMs || 2000);
+    if (withConfetti) spawnConfetti(10);
   }
 
   function pickNextAutoAction() {
+    var now = performance.now();
     var anchors = getLayoutAnchors();
     var keys = Object.keys(anchors).filter(function (k) { return k !== 'island'; });
     if (!keys.length) return;
 
+    // Jika ada antrean patroli aktif, lanjutkan ke pos berikutnya
+    if (patrolQueue.length) {
+      var step = patrolQueue.shift();
+      if (anchors[step.key]) {
+        moveToSpot(getSpotOnAnchor(step.key, step.rx, 'top'), step.pose, 1500, 'sprint');
+        if (step.msg) showBubble(step.msg, 1200);
+        return;
+      }
+    }
+
+    // Tidur hanya jika benar-benar sepi > 26 detik
+    if (now - lastInteractionAt > 26000 && currentPose !== 'sleep' && Math.random() < 0.35) {
+      setPose('sleep', 4200);
+      showBubble('Zzz...', 2000);
+      return;
+    }
+
     var roll = Math.random();
-    if (roll < 0.34 && anchors[currentAnchorKey]) {
-      // Jalan santai di kartu saat ini
-      var rx = 0.1 + Math.random() * 0.8;
-      moveToSpot(getSpotOnAnchor(currentAnchorKey, rx, 'top'), Math.random() < 0.5 ? 'sit' : 'idle', 2400);
-    } else if (roll < 0.58) {
-      // Duduk santai menjuntai kaki
-      setPose('sit', 3400);
-    } else if (roll < 0.72 && (anchors.result || anchors.picker)) {
-      // Ngintip dari pinggir kartu
+    if (roll < 0.11 && anchors.result) {
+      // Ngepel / bersih-bersih kartu hasil
+      var cleanX = 0.15 + Math.random() * 0.7;
+      moveToSpot(getSpotOnAnchor('result', cleanX, 'top'), 'sweep', 2600);
+      showBubble('Lap-lap dulu!', 1600);
+    } else if (roll < 0.21) {
+      // Main juggling 3 bola!
+      setPose('juggle', 2600);
+      showBubble('Atraksi dulu!', 1600);
+    } else if (roll < 0.30 && (anchors.dp || anchors.cicilan)) {
+      // Angkat barbel di atas kartu cicilan/DP
+      var wKey = anchors.cicilan ? 'cicilan' : 'dp';
+      moveToSpot(getSpotOnAnchor(wKey, 0.5, 'top'), 'weightlift', 2600);
+      showBubble('Ringan nih!', 1600);
+    } else if (roll < 0.39 && anchors.result) {
+      // Woro-woro megafon ajak penonton komen
+      var promos = ['Tanya di komen!', 'DP ringan nih!', 'Cek unit yuk!', 'Merapat guys!'];
+      moveToSpot(getSpotOnAnchor('result', 0.75, 'top'), 'megaphone', 2400);
+      showBubble(promos[Math.floor(Math.random() * promos.length)], 1800);
+    } else if (roll < 0.47 && anchors.picker) {
+      // Foto unit motor (cekrek!)
+      moveToSpot(getSpotOnAnchor('picker', 0.25, 'top'), 'camera', 2200);
+      showBubble('Cekrek!', 1300);
+    } else if (roll < 0.55) {
+      // Olahraga Push-up atau Handstand
+      var isPushup = Math.random() < 0.6;
+      setPose(isPushup ? 'pushup' : 'handstand', 2500);
+      showBubble(isPushup ? '1.. 2.. 3..!' : 'Lihat aku!', 1500);
+    } else if (roll < 0.63 && anchors.result) {
+      // Duduk mancing komentar di pinggir kartu
+      moveToSpot(getSpotOnAnchor('result', 0.85, 'top'), 'fishing', 2800);
+      showBubble('Mancing komen~', 1700);
+    } else if (roll < 0.72 && anchors[currentAnchorKey]) {
+      // Moonwalk!
+      moveToSpot(getSpotOnAnchor(currentAnchorKey, 0.1 + Math.random() * 0.8, 'top'), 'dance', 2200, 'moonwalk');
+      showBubble('Hee-hee!', 1200);
+    } else if (roll < 0.80 && (anchors.dp || anchors.cicilan)) {
+      // Dorong knob slider
+      var sSpot = anchors.dp ? getSliderThumbSpot('dpSlider', 'dp') : getSliderThumbSpot('cicilanSlider', 'cicilan');
+      moveToSpot(sSpot, 'push', 2000);
+    } else if (roll < 0.88 && (anchors.result || anchors.picker)) {
+      // Manjat / ngintip samping kartu
       var peekKey = anchors.result ? 'result' : 'picker';
       var side = Math.random() < 0.5 ? 'peek-left' : 'peek-right';
       facing = side === 'peek-left' ? 1 : -1;
-      moveToSpot(getSpotOnAnchor(peekKey, 0, side), 'peek', 2600);
-    } else if (roll < 0.86 && anchors.island) {
-      // Mampir menyapa Virtual Host (Dynamic Island)
-      moveToSpot(getSpotOnAnchor('island', 0.1, 'top'), 'cheer', 2000);
+      moveToSpot(getSpotOnAnchor(peekKey, 0, side), Math.random() < 0.55 ? 'climb' : 'peek', 2200);
+    } else if (roll < 0.94 && anchors.island) {
+      // Tos sama Virtual Host
+      moveToSpot(getSpotOnAnchor('island', 0.1, 'top'), 'cheer', 1900);
+      showBubble('Tos Bos!', 1300);
       if (typeof window.triggerHondaAssistant === 'function') {
         window.triggerHondaAssistant('happy', 1500);
       }
     } else {
-      // Melompat ke kartu acak lain
-      var nextKey = keys[Math.floor(Math.random() * keys.length)];
-      moveToSpot(getSpotOnAnchor(nextKey, 0.2 + Math.random() * 0.6, 'top'), Math.random() < 0.45 ? 'sit' : 'idle', 2500);
+      // Mulai patroli sibuk cek semua kartu!
+      patrolQueue = [
+        { key: 'picker', rx: 0.3, pose: 'inspect', msg: 'Unit ready!' },
+        { key: 'dp', rx: 0.5, pose: 'point', msg: 'DP aman!' },
+        { key: 'tenor', rx: 0.5, pose: 'cheer', msg: 'Tenor siap!' }
+      ];
+      var first = patrolQueue.shift();
+      if (first && anchors[first.key]) {
+        moveToSpot(getSpotOnAnchor(first.key, first.rx, 'top'), first.pose, 1500, 'sprint');
+        showBubble(first.msg, 1200);
+      }
+    }
+  }
+
+  function updateFace(faceGroup, mode) {
+    if (!faceGroup) return;
+    var html = '';
+    if (mode === 'sleep') {
+      html = '<path class="sm-eye-arc" d="M25.5,17.5 Q27.5,19 29.5,17.5"/><path class="sm-eye-arc" d="M31.5,17.5 Q33.5,19 35.5,17.5"/><circle class="sm-mouth" cx="30.5" cy="21.5" r="1.2"/>';
+    } else if (mode === 'cheer' || mode === 'dance' || mode === 'juggle' || mode === 'handstand') {
+      html = '<path class="sm-eye-arc" d="M25.5,17.5 Q27.5,15.5 29.5,17.5"/><path class="sm-eye-arc" d="M31.5,17.5 Q33.5,15.5 35.5,17.5"/><path class="sm-mouth" d="M27.5,20.5 Q30.5,23.5 33.5,20.5"/>';
+    } else if (mode === 'surprised' || mode === 'flip' || isDragging) {
+      html = '<circle class="sm-eye" cx="27.5" cy="17" r="1.9"/><circle class="sm-eye" cx="33" cy="17" r="1.9"/><circle class="sm-mouth" cx="30.2" cy="21.5" r="1.6"/>';
+    } else if (isBlinking) {
+      html = '<path class="sm-eye-arc" d="M26,17.5 L29,17.5"/><path class="sm-eye-arc" d="M31.5,17.5 L34.5,17.5"/>';
+    } else {
+      html = '<circle class="sm-eye" cx="27.5" cy="17.5" r="1.4"/><circle class="sm-eye" cx="33" cy="17.5" r="1.4"/>';
+      if (mode === 'sit' || mode === 'inspect' || mode === 'fishing' || mode === 'sweep') {
+        html += '<path class="sm-mouth" d="M28.5,21 Q30.5,22.2 32.5,21"/>';
+      }
+    }
+    if (faceGroup._lastHtml !== html) {
+      faceGroup.innerHTML = html;
+      faceGroup._lastHtml = html;
     }
   }
 
@@ -327,38 +464,44 @@
     var armR = svgEl.getElementById('smArmR');
     var torso = svgEl.getElementById('smTorso');
     var scarf = svgEl.getElementById('smScarf');
+    var propsExtra = svgEl.getElementById('smPropsExtra');
     var headGrp = svgEl.getElementById('smHeadGroup');
     var bodyGrp = svgEl.getElementById('smBodyGroup');
+    var faceGrp = svgEl.getElementById('smFace');
     var shadow = svgEl.getElementById('smShadow');
 
     var t = now / 1000;
     var bodyY = 0;
     var tiltDeg = 0;
     var shadowOpacity = 1;
+    var extraSvg = '';
 
-    // Default neutral coordinates
     var lLeg = 'M30,49 L25,60 L22,70';
     var rLeg = 'M30,49 L35,60 L38,70';
     var lArm = 'M30,31 L20,39 L17,47';
     var rArm = 'M30,31 L40,39 L43,47';
+    var torsoPath = 'M30,27 L30,49';
+    var scarfPath = 'M25,29 Q30,32 35,29 M32,30 L37,37';
     var headTx = 0, headTy = 0;
 
     if (isDragging) {
-      var swing = Math.sin(t * 14) * 5;
+      var swing = Math.sin(t * 16) * 5.5;
       lLeg = 'M30,49 L' + (25 + swing) + ',60 L' + (23 + swing * 1.4) + ',71';
       rLeg = 'M30,49 L' + (35 - swing) + ',60 L' + (37 - swing * 1.4) + ',71';
       lArm = 'M30,31 L18,24 L14,17';
       rArm = 'M30,31 L42,24 L46,17';
       shadowOpacity = 0;
-    } else if (currentPose === 'walk') {
-      walkPhase += dt * 13;
+    } else if (currentPose === 'walk' || currentPose === 'sprint' || currentPose === 'moonwalk') {
+      var spdMul = currentPose === 'sprint' ? 19 : (currentPose === 'moonwalk' ? 10 : 13.5);
+      walkPhase += dt * spdMul;
       var s = Math.sin(walkPhase);
       var c = Math.cos(walkPhase);
-      bodyY = -Math.abs(c) * 2.5;
-      lLeg = 'M30,49 L' + (30 + s * 7) + ',60 L' + (30 + s * 10 - Math.max(0, -c) * 3) + ',70';
-      rLeg = 'M30,49 L' + (30 - s * 7) + ',60 L' + (30 - s * 10 - Math.max(0, c) * 3) + ',70';
-      lArm = 'M30,31 L' + (30 - s * 8) + ',39 L' + (30 - s * 11) + ',46';
-      rArm = 'M30,31 L' + (30 + s * 8) + ',39 L' + (30 + s * 11) + ',46';
+      bodyY = -Math.abs(c) * (currentPose === 'sprint' ? 4 : 2.5);
+      tiltDeg = currentPose === 'sprint' ? 14 : (currentPose === 'moonwalk' ? -8 : 0);
+      lLeg = 'M30,49 L' + (30 + s * 8) + ',60 L' + (30 + s * 11 - Math.max(0, -c) * 3) + ',70';
+      rLeg = 'M30,49 L' + (30 - s * 8) + ',60 L' + (30 - s * 11 - Math.max(0, c) * 3) + ',70';
+      lArm = 'M30,31 L' + (30 - s * 9) + ',39 L' + (30 - s * 12) + ',46';
+      rArm = 'M30,31 L' + (30 + s * 9) + ',39 L' + (30 + s * 12) + ',46';
     } else if (currentPose === 'jump') {
       lLeg = 'M30,49 L23,57 L20,66';
       rLeg = 'M30,49 L37,57 L40,65';
@@ -367,25 +510,138 @@
       shadowOpacity = 0.35;
     } else if (currentPose === 'sit') {
       bodyY = 12;
-      var dangle = Math.sin(t * 3.2) * 3;
+      var dangle = Math.sin(t * 3.4) * 3;
       lLeg = 'M30,49 L37,53 L' + (37 + dangle) + ',65';
       rLeg = 'M30,49 L34,54 L' + (34 - dangle) + ',66';
       lArm = 'M30,31 L22,40 L25,48';
       rArm = 'M30,31 L39,40 L37,48';
       headTy = Math.sin(t * 1.8) * 1.2;
+    } else if (currentPose === 'fishing') {
+      bodyY = 12;
+      lLeg = 'M30,49 L37,53 L39,65';
+      rLeg = 'M30,49 L34,54 L35,66';
+      lArm = 'M30,31 L23,39 L26,46';
+      rArm = 'M30,31 L40,35 L46,32';
+      var bob = Math.sin(t * 3) * 2;
+      extraSvg = '<path d="M46,32 L58,20" stroke="var(--sm-ink)" stroke-width="2" stroke-linecap="round"/>' +
+                 '<path d="M58,20 L58,' + (48 + bob).toFixed(1) + '" stroke="var(--sm-ink)" stroke-width="1" stroke-dasharray="2,2"/>' +
+                 '<circle cx="58" cy="' + (50 + bob).toFixed(1) + '" r="2.2" fill="var(--sm-accent)"/>';
+    } else if (currentPose === 'sleep') {
+      bodyY = 13;
+      lLeg = 'M30,49 L37,54 L36,65';
+      rLeg = 'M30,49 L34,55 L33,66';
+      lArm = 'M30,31 L24,41 L27,47';
+      rArm = 'M30,31 L37,41 L34,47';
+      headTy = 2.5 + Math.sin(t * 1.4) * 1.3;
+      tiltDeg = 8;
+    } else if (currentPose === 'sweep') {
+      var sw = Math.sin(t * 10) * 6;
+      tiltDeg = 10;
+      lArm = 'M30,31 L35,38 L' + (39 + sw * 0.6) + ',44';
+      rArm = 'M30,31 L39,41 L' + (42 + sw) + ',48';
+      extraSvg = '<line x1="' + (38 + sw * 0.5).toFixed(1) + '" y1="36" x2="' + (45 + sw * 1.3).toFixed(1) + '" y2="69" stroke="var(--sm-ink)" stroke-width="2.2" stroke-linecap="round"/>' +
+                 '<path d="M' + (41 + sw * 1.3).toFixed(1) + ',69 L' + (50 + sw * 1.3).toFixed(1) + ',69 L' + (48 + sw * 1.3).toFixed(1) + ',64 L' + (43 + sw * 1.3).toFixed(1) + ',64 Z" fill="var(--sm-gold)" stroke="var(--sm-ink)" stroke-width="1.4"/>';
+    } else if (currentPose === 'juggle') {
+      var j = t * 6.5;
+      lArm = 'M30,31 L19,35 L15,' + (30 + Math.sin(j) * 4).toFixed(1);
+      rArm = 'M30,31 L41,35 L45,' + (30 - Math.sin(j) * 4).toFixed(1);
+      var b1x = 30 + Math.cos(j) * 14, b1y = 14 + Math.sin(j) * 10;
+      var b2x = 30 + Math.cos(j + 2.1) * 14, b2y = 14 + Math.sin(j + 2.1) * 10;
+      var b3x = 30 + Math.cos(j + 4.2) * 14, b3y = 14 + Math.sin(j + 4.2) * 10;
+      extraSvg = '<circle cx="' + b1x.toFixed(1) + '" cy="' + b1y.toFixed(1) + '" r="2.7" fill="var(--sm-accent)"/>' +
+                 '<circle cx="' + b2x.toFixed(1) + '" cy="' + b2y.toFixed(1) + '" r="2.7" fill="var(--sm-gold)"/>' +
+                 '<circle cx="' + b3x.toFixed(1) + '" cy="' + b3y.toFixed(1) + '" r="2.7" fill="var(--sm-green)"/>';
+    } else if (currentPose === 'weightlift') {
+      var lift = (Math.sin(t * 4.5) + 1) * 0.5;
+      var wy = 19 - lift * 12;
+      var shake = lift > 0.7 ? Math.sin(t * 32) * 1.2 : 0;
+      bodyY = 2 - lift * 2;
+      headTx = shake;
+      lArm = 'M30,31 L20,' + (wy + 8).toFixed(1) + ' L17,' + wy.toFixed(1);
+      rArm = 'M30,31 L40,' + (wy + 8).toFixed(1) + ' L43,' + wy.toFixed(1);
+      lLeg = 'M30,49 L23,59 L20,70';
+      rLeg = 'M30,49 L37,59 L40,70';
+      extraSvg = '<line x1="11" y1="' + wy.toFixed(1) + '" x2="49" y2="' + wy.toFixed(1) + '" stroke="var(--sm-ink)" stroke-width="2.4"/>' +
+                 '<rect x="9" y="' + (wy - 4).toFixed(1) + '" width="5" height="8" rx="1.5" fill="var(--sm-accent)" stroke="var(--sm-ink)" stroke-width="1.3"/>' +
+                 '<rect x="46" y="' + (wy - 4).toFixed(1) + '" width="5" height="8" rx="1.5" fill="var(--sm-accent)" stroke="var(--sm-ink)" stroke-width="1.3"/>';
+    } else if (currentPose === 'megaphone') {
+      var shout = Math.abs(Math.sin(t * 8)) * 2;
+      bodyY = -shout;
+      lArm = 'M30,31 L21,39 L19,47';
+      rArm = 'M30,31 L39,28 L42,22';
+      extraSvg = '<polygon points="41,21 53,15 53,27" fill="var(--sm-accent)" stroke="var(--sm-ink)" stroke-width="1.6" stroke-linejoin="round"/>' +
+                 '<path d="M55,18 Q58,21 55,24" stroke="var(--sm-gold)" stroke-width="1.8" fill="none" stroke-linecap="round"/>';
+    } else if (currentPose === 'camera') {
+      tiltDeg = 4;
+      lArm = 'M30,31 L36,30 L41,25';
+      rArm = 'M30,31 L38,34 L42,27';
+      var flashOn = Math.sin(t * 7) > 0.82;
+      extraSvg = '<rect x="39" y="20" width="9" height="7" rx="1.5" fill="var(--sm-ink)"/>' +
+                 '<circle cx="43.5" cy="23.5" r="1.8" fill="var(--sm-blue)"/>' +
+                 (flashOn ? '<circle cx="48" cy="20" r="4.5" fill="var(--sm-gold)" opacity="0.85"/>' : '');
+    } else if (currentPose === 'pushup') {
+      var pu = (Math.sin(t * 5.5) + 1) * 0.5;
+      var py = 60 - pu * 7;
+      bodyY = 0;
+      torsoPath = 'M18,' + (py + 2).toFixed(1) + ' L40,' + py.toFixed(1);
+      scarfPath = 'M36,' + py.toFixed(1) + ' L40,' + (py + 5).toFixed(1);
+      headTx = 14;
+      headTy = py - 24;
+      lArm = 'M38,' + py.toFixed(1) + ' L41,65 L42,70';
+      rArm = 'M35,' + (py + 1).toFixed(1) + ' L37,65 L38,70';
+      lLeg = 'M18,' + (py + 2).toFixed(1) + ' L12,67 L10,70';
+      rLeg = 'M18,' + (py + 2).toFixed(1) + ' L14,67 L12,70';
+    } else if (currentPose === 'handstand') {
+      tiltDeg = 180;
+      bodyY = -4 + Math.sin(t * 4) * 2;
+      lArm = 'M30,31 L25,20 L23,12';
+      rArm = 'M30,31 L35,20 L37,12';
+      lLeg = 'M30,49 L25,60 L21,70';
+      rLeg = 'M30,49 L35,60 L39,70';
+    } else if (currentPose === 'dance') {
+      var beat = Math.sin(t * 11.5);
+      var bounce = Math.abs(Math.cos(t * 11.5)) * 4.5;
+      bodyY = -bounce;
+      tiltDeg = beat * 10;
+      lArm = 'M30,31 L' + (20 + beat * 4) + ',26 L' + (15 + beat * 6) + ',18';
+      rArm = 'M30,31 L' + (40 + beat * 4) + ',36 L' + (45 + beat * 6) + ',28';
+      lLeg = 'M30,49 L' + (24 + beat * 3) + ',59 L' + (20 + beat * 4) + ',70';
+      rLeg = 'M30,49 L' + (36 + beat * 3) + ',59 L' + (40 + beat * 4) + ',70';
     } else if (currentPose === 'cheer') {
-      var hop = Math.abs(Math.sin(t * 9)) * 7;
+      var hop = Math.abs(Math.sin(t * 9.5)) * 7;
       bodyY = -hop;
       var wave = Math.sin(t * 14) * 4;
       lArm = 'M30,31 L19,23 L' + (15 + wave) + ',14';
       rArm = 'M30,31 L41,23 L' + (45 - wave) + ',14';
       lLeg = 'M30,49 L24,59 L21,70';
       rLeg = 'M30,49 L36,59 L39,70';
+      extraSvg = '<path d="M46,11 L48,14 L51,14 L49,16 L50,19 L46,17 L43,19 L44,16 L41,14 L45,14 Z" fill="var(--sm-gold)" stroke="var(--sm-ink)" stroke-width="1.4"/>';
     } else if (currentPose === 'point') {
       bodyY = Math.sin(t * 5) * 1.5;
       rArm = 'M30,31 L42,41 L47,53';
       lArm = 'M30,31 L20,38 L18,46';
       tiltDeg = 6;
+    } else if (currentPose === 'inspect') {
+      tiltDeg = 12;
+      headTx = 2;
+      rArm = 'M30,31 L39,24 L37,14';
+      lArm = 'M30,31 L22,40 L20,48';
+    } else if (currentPose === 'push') {
+      var pushS = Math.sin(t * 8) * 2.5;
+      tiltDeg = 20;
+      bodyY = 2;
+      lArm = 'M30,31 L40,34 L' + (47 + pushS) + ',35';
+      rArm = 'M30,31 L41,38 L' + (48 + pushS) + ',39';
+      lLeg = 'M30,49 L23,59 L18,70';
+      rLeg = 'M30,49 L35,59 L38,70';
+    } else if (currentPose === 'climb') {
+      var cl = Math.sin(t * 9.5);
+      bodyY = cl * 3;
+      lArm = 'M30,31 L22,' + (26 + cl * 5) + ' L20,' + (18 + cl * 6);
+      rArm = 'M30,31 L38,' + (26 - cl * 5) + ' L40,' + (18 - cl * 6);
+      lLeg = 'M30,49 L25,' + (58 - cl * 4) + ' L23,' + (67 - cl * 5);
+      rLeg = 'M30,49 L35,' + (58 + cl * 4) + ' L37,' + (67 + cl * 5);
+      shadowOpacity = 0.2;
     } else if (currentPose === 'listen') {
       rArm = 'M30,31 L40,24 L37,16';
       lArm = 'M30,31 L21,39 L19,47';
@@ -395,6 +651,10 @@
       bodyY = 4 + Math.sin(t * 2.5) * 1.5;
       rArm = 'M30,31 L39,27 L42,20';
       shadowOpacity = 0.25;
+    } else if (currentPose === 'surprised') {
+      bodyY = -Math.abs(Math.sin(t * 10)) * 4;
+      lArm = 'M30,31 L19,25 L16,19';
+      rArm = 'M30,31 L41,25 L44,19';
     } else if (currentPose === 'flip') {
       var p = Math.min(1, Math.max(0, 1 - (poseUntil - now) / 650));
       tiltDeg = p * 360;
@@ -405,10 +665,9 @@
       rArm = 'M30,31 L42,24 L46,18';
       shadowOpacity = 0.2;
     } else {
-      // Idle breathing & subtle wave
-      bodyY = Math.sin(t * 2.4) * 1.2;
-      headTy = Math.sin(t * 2.4 - 0.5) * 0.8;
-      var wv = Math.sin(t * 3.5) * 2.5;
+      bodyY = Math.sin(t * 2.8) * 1.3;
+      headTy = Math.sin(t * 2.8 - 0.5) * 0.9;
+      var wv = Math.sin(t * 4.2) * 3;
       rArm = 'M30,31 L40,37 L' + (43 + wv) + ',44';
     }
 
@@ -416,8 +675,15 @@
     legR.setAttribute('d', rLeg);
     armL.setAttribute('d', lArm);
     armR.setAttribute('d', rArm);
-    torso.setAttribute('d', 'M30,27 L30,49');
-    scarf.setAttribute('d', 'M25,29 Q30,32 35,29 M32,30 L37,37');
+    torso.setAttribute('d', torsoPath);
+    scarf.setAttribute('d', scarfPath);
+
+    if (propsExtra._lastSvg !== extraSvg) {
+      propsExtra.innerHTML = extraSvg;
+      propsExtra._lastSvg = extraSvg;
+    }
+
+    updateFace(faceGrp, currentPose);
     headGrp.setAttribute('transform', 'translate(' + headTx.toFixed(1) + ',' + headTy.toFixed(1) + ')');
     bodyGrp.setAttribute('transform',
       'translate(30,42) scale(' + facing + ',1) rotate(' + tiltDeg.toFixed(1) + ') translate(-30,' + (-42 + bodyY).toFixed(1) + ')'
@@ -430,6 +696,13 @@
     if (!lastFrameTime) lastFrameTime = now;
     var dt = Math.min(0.05, (now - lastFrameTime) / 1000);
     lastFrameTime = now;
+
+    if (!nextBlinkAt) nextBlinkAt = now + 2400;
+    if (now >= nextBlinkAt) {
+      isBlinking = true;
+      nextBlinkAt = now + 2200 + Math.random() * 2200;
+      setTimeout(function () { isBlinking = false; }, 130);
+    }
 
     if (!isDragging) {
       if (jumpArc.active) {
@@ -452,7 +725,7 @@
         var dy = target.y - pos.y;
         var dist = Math.hypot(dx, dy);
         if (dist > 1.5) {
-          var speed = 135 * dt;
+          var speed = (currentPose === 'sprint' ? 210 : (currentPose === 'moonwalk' ? 105 : 145)) * dt;
           if (speed >= dist) {
             pos.x = target.x;
             pos.y = target.y;
@@ -461,19 +734,19 @@
             pos.x += (dx / dist) * speed;
             pos.y += (dy / dist) * speed;
           }
-        } else if (currentPose === 'walk') {
+        } else if (currentPose === 'walk' || currentPose === 'sprint' || currentPose === 'moonwalk') {
           currentPose = jumpArc.afterPose || 'idle';
         }
       }
 
-      if (poseUntil && now >= poseUntil && currentPose !== 'walk' && currentPose !== 'jump') {
+      if (poseUntil && now >= poseUntil && currentPose !== 'walk' && currentPose !== 'sprint' && currentPose !== 'moonwalk' && currentPose !== 'jump') {
         currentPose = 'idle';
         poseUntil = 0;
       }
 
       if (now >= nextAutoActionAt && currentPose === 'idle' && !jumpArc.active) {
         pickNextAutoAction();
-        nextAutoActionAt = now + 4200 + Math.random() * 3500;
+        nextAutoActionAt = now + (patrolQueue.length ? 1200 : (1600 + Math.random() * 1400));
       }
     }
 
@@ -490,9 +763,11 @@
     actorEl.addEventListener('pointerdown', function (e) {
       if (!enabled) return;
       e.stopPropagation();
+      lastInteractionAt = performance.now();
       isDragging = true;
       dragMoved = false;
       jumpArc.active = false;
+      patrolQueue = [];
       dragStartPos.x = e.clientX;
       dragStartPos.y = e.clientY;
       dragOffset.x = e.clientX - pos.x;
@@ -504,6 +779,7 @@
     actorEl.addEventListener('pointermove', function (e) {
       if (!isDragging) return;
       if (Math.hypot(e.clientX - dragStartPos.x, e.clientY - dragStartPos.y) > 6) {
+        if (!dragMoved) showBubble('Weee!', 1100);
         dragMoved = true;
       }
       var clamped = clampPointToViewport(e.clientX - dragOffset.x, e.clientY - dragOffset.y);
@@ -522,19 +798,38 @@
       }
 
       if (!dragMoved) {
-        // Ketukan interaktif: salto + sapaan + respon dari Virtual Host
-        var msgs = ['Halo Bos!', 'Siap bantu!', 'Cek DP yuk!', 'Mantap!', 'Gas pilih motor!'];
-        var pick = msgs[Math.floor(Math.random() * msgs.length)];
-        setPose('flip', 650);
-        showBubble(pick, 1900);
-        if (typeof window.triggerHondaAssistant === 'function') {
-          window.triggerHondaAssistant('happy', 1500);
+        var now = performance.now();
+        var isDoubleTap = (now - lastTapAt) < 380;
+        lastTapAt = now;
+
+        if (isDoubleTap) {
+          setPose('dance', 2600);
+          spawnConfetti(14);
+          showBubble('Party time!', 1900);
+          if (typeof window.triggerHondaAssistant === 'function') {
+            window.triggerHondaAssistant('tada', 1800);
+          }
+        } else {
+          var actions = [
+            { pose: 'flip', msg: 'Salto dulu!', host: 'happy', confetti: true },
+            { pose: 'juggle', msg: 'Juggling nih!', host: 'surprised', confetti: false },
+            { pose: 'weightlift', msg: 'Kuat dong!', host: 'tada', confetti: false },
+            { pose: 'handstand', msg: 'Jungkir balik!', host: 'surprised', confetti: true },
+            { pose: 'megaphone', msg: 'Komen yuk!', host: 'promo', confetti: false },
+            { pose: 'dance', msg: 'Joget yuk!', host: 'happy', confetti: true }
+          ];
+          var act = actions[Math.floor(Math.random() * actions.length)];
+          setPose(act.pose, act.pose === 'flip' ? 650 : 2100);
+          showBubble(act.msg, 1800);
+          if (act.confetti) spawnConfetti(9);
+          if (typeof window.triggerHondaAssistant === 'function') {
+            window.triggerHondaAssistant(act.host, 1500);
+          }
         }
-        nextAutoActionAt = performance.now() + 3200;
+        nextAutoActionAt = now + 2200;
         return;
       }
 
-      // Snap ke kartu terdekat setelah dilepas
       var anchors = getLayoutAnchors();
       var bestKey = currentAnchorKey;
       var bestDist = Infinity;
@@ -547,8 +842,8 @@
       });
       var rBest = anchors[bestKey];
       var ratio = rBest && rBest.width > ACTOR_W ? Math.max(0.05, Math.min(0.95, (pos.x - rBest.left) / (rBest.width - ACTOR_W))) : 0.5;
-      moveToSpot(getSpotOnAnchor(bestKey, ratio, 'top'), 'sit', 2200);
-      showBubble('Hup!', 1200);
+      moveToSpot(getSpotOnAnchor(bestKey, ratio, 'top'), 'cheer', 1600);
+      showBubble('Hup!', 1000);
     }
 
     actorEl.addEventListener('pointerup', endDrag);
@@ -560,34 +855,36 @@
       var detail = (ev && ev.detail) || {};
       var shortMotor = String(detail.motorName || '').replace(/^New |^All New /i, '').split(' ').slice(0, 2).join(' ');
       var text = shortMotor ? ('Cek ' + shortMotor + '!') : 'Simulasi baru!';
-      triggerReaction('point', text, Math.random() < 0.55 ? 'picker' : 'result', 2100);
+      triggerReaction(Math.random() < 0.5 ? 'cheer' : 'megaphone', text, Math.random() < 0.55 ? 'picker' : 'result', 2100, true);
     });
 
     window.addEventListener('honda:assistant-reaction', function (ev) {
       var detail = (ev && ev.detail) || {};
       var mode = detail.mode;
       if (mode === 'promo') {
-        triggerReaction('cheer', 'Promo aktif!', 'result', 2200);
+        triggerReaction('megaphone', 'Promo aktif!', 'result', 2500, true);
       } else if (mode === 'listening') {
-        triggerReaction('listen', 'Dengerin...', 'result', 2400);
+        triggerReaction('listen', 'Dengerin...', 'result', 2400, false);
       } else if (mode === 'tada' || mode === 'happy') {
-        triggerReaction('cheer', 'Mantap!', null, 1800);
+        triggerReaction('dance', 'Mantap!', null, 1900, true);
       } else if (mode === 'surprised') {
-        triggerReaction('cheer', 'Wah!', null, 1600);
+        triggerReaction('surprised', 'Wah!', null, 1600, false);
       }
     });
 
     var dpSlider = document.getElementById('dpSlider');
     if (dpSlider) {
       dpSlider.addEventListener('input', function () {
-        moveToSpot(getSliderThumbSpot('dpSlider', 'dp'), 'point', 1200);
+        lastInteractionAt = performance.now();
+        moveToSpot(getSliderThumbSpot('dpSlider', 'dp'), 'push', 1300);
       });
     }
 
     var cicilanSlider = document.getElementById('cicilanSlider');
     if (cicilanSlider) {
       cicilanSlider.addEventListener('input', function () {
-        moveToSpot(getSliderThumbSpot('cicilanSlider', 'cicilan'), 'point', 1200);
+        lastInteractionAt = performance.now();
+        moveToSpot(getSliderThumbSpot('cicilanSlider', 'cicilan'), 'push', 1300);
       });
     }
 
@@ -596,7 +893,7 @@
       tenorChips.addEventListener('click', function (e) {
         if (e.target && e.target.closest && e.target.closest('.tenor-chip')) {
           setTimeout(function () {
-            triggerReaction('cheer', 'Tenor pas!', 'tenor-chip', 1600);
+            triggerReaction('cheer', 'Tenor pas!', 'tenor-chip', 1600, true);
           }, 40);
         }
       });
@@ -605,7 +902,7 @@
     var pickerBtn = document.getElementById('openPicker');
     if (pickerBtn) {
       pickerBtn.addEventListener('click', function () {
-        triggerReaction('cheer', 'Pilih motor!', 'picker', 1400);
+        triggerReaction('camera', 'Cekrek!', 'picker', 1600, false);
       });
     }
 
@@ -634,8 +931,9 @@
       target.x = initialSpot.x;
       target.y = initialSpot.y;
       currentAnchorKey = initialSpot.key;
-      nextAutoActionAt = performance.now() + 2600;
-      showBubble('Halo! Siap nemenin live!', 2400);
+      lastInteractionAt = performance.now();
+      nextAutoActionAt = lastInteractionAt + 1400;
+      showBubble('Siap nemenin live!', 2200);
       requestAnimationFrame(tick);
     }, 350);
   }
@@ -650,8 +948,8 @@
         requestAnimationFrame(tick);
       }
     },
-    react: function (pose, text, anchorKey) {
-      triggerReaction(pose || 'cheer', text || '', anchorKey || null, 2000);
+    react: function (pose, text, anchorKey, confetti) {
+      triggerReaction(pose || 'cheer', text || '', anchorKey || null, 2000, !!confetti);
     },
     goTo: function (anchorKey) {
       moveToSpot(getSpotOnAnchor(anchorKey || 'result', 0.3, 'top'), 'idle', 2000);
