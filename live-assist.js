@@ -127,7 +127,10 @@
         /* Modal Rincian (Kelengkapan & Syarat tetap aman di dalam Rincian) */
         '.live-popup-modal { position: fixed; inset: 0; z-index: 2147483646; background: rgba(0,0,0,0.65); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; padding: 20px; }',
         '.live-popup-modal.show { opacity: 1; pointer-events: auto; }',
-        '.live-popup-content { background: #FFF; width: 100%; max-width: 400px; border-radius: 22px; padding: 22px; color: #1A1A1A; position: relative; box-shadow: 0 16px 48px rgba(0,0,0,0.28); border: 0.5px solid rgba(0,0,0,0.1); max-height: 90vh; overflow-y: auto; }',
+        '.live-popup-content { background: #FFF; width: 100%; max-width: 400px; border-radius: 22px; padding: 22px; color: #1A1A1A; position: relative; box-shadow: 0 16px 48px rgba(0,0,0,0.28); border: 0.5px solid rgba(0,0,0,0.1); max-height: 90vh; overflow-y: auto; transform: scale(0.92) translateY(16px); transition: transform 0.36s cubic-bezier(0.34, 1.4, 0.64, 1); }',
+        '.live-popup-modal.show .live-popup-content { transform: scale(1) translateY(0); }',
+        '@keyframes hPopupRowIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }',
+        '.live-popup-modal.show .popup-row, .live-popup-modal.show .popup-syarat-box, .live-popup-modal.show .popup-wa { animation: hPopupRowIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both; }',
         '[data-theme="dark"] .live-popup-content { background: #1C1C1E; color: #FFF; border-color: rgba(255,255,255,0.12); }',
         '.popup-close { position: absolute; top: 14px; right: 14px; width: 30px; height: 30px; border-radius: 50%; background: rgba(120,120,128,0.16); border: none; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; color: inherit; z-index: 10; }',
         '.popup-grid { display: flex; flex-direction: column; gap: 14px; }',

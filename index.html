@@ -282,6 +282,12 @@
   .error-box strong{display:block;font-size:18px;margin-bottom:6px}
   .error-box span{font-size:13px;opacity:0.9;line-height:1.5}
 
+  @keyframes hSheetRowIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .h-sheet-stagger{animation:hSheetRowIn .32s cubic-bezier(.22,1,.36,1) both}
+  .h-shared-fly{position:fixed;z-index:2147483647;pointer-events:none;border-radius:12px;overflow:hidden;box-shadow:0 10px 26px rgba(0,0,0,0.22);will-change:transform,opacity;}
+  .card,.picker,.result{transition:transform .32s cubic-bezier(.22,1,.36,1),box-shadow .28s ease,background .3s ease,border-color .3s ease}
+  .tenor-chip{transition:transform .22s cubic-bezier(.34,1.56,.64,1),background .2s ease,color .2s ease,border-color .2s ease}
+  .tenor-chip:active,.picker:active{transform:scale(0.96)}
   @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
   .anim-in{animation:fadeUp .5s cubic-bezier(.4,0,.2,1) both}
   .anim-in.d1{animation-delay:.05s}
@@ -436,7 +442,7 @@
   <input type="search" class="sheet-search" id="sheetSearch" placeholder="Cari motor... (Beat, Vario, PCX)">
   <div class="motor-list" id="motorList"></div>
 </div>
-<script src="data.js?v=33"></script>
+<script src="data.js?v=34"></script>
 <script>
 (function(){
   'use strict';
@@ -499,6 +505,37 @@
   }
   var dpSlider = document.getElementById('dpSlider');
   var cicilanSlider = document.getElementById('cicilanSlider');
+  var _rollState = new WeakMap();
+  function rollMoney(el, targetVal, suffixHtml, durMs) {
+    if (!el) return;
+    var prev = _rollState.get(el);
+    var startVal = (prev && typeof prev.current === 'number') ? prev.current : targetVal;
+    if (prev && prev.raf) cancelAnimationFrame(prev.raf);
+    if (startVal === targetVal || typeof requestAnimationFrame !== 'function') {
+      _rollState.set(el, { current: targetVal, raf: null });
+      el.innerHTML = rp(targetVal) + (suffixHtml || '');
+      return;
+    }
+    var t0 = performance.now();
+    var dur = durMs || 340;
+    var st = { current: startVal, raf: null };
+    _rollState.set(el, st);
+    function step(now) {
+      var p = Math.min(1, (now - t0) / dur);
+      var ease = 1 - Math.pow(1 - p, 3);
+      var cur = Math.round(startVal + (targetVal - startVal) * ease);
+      st.current = cur;
+      el.innerHTML = rp(cur) + (suffixHtml || '');
+      if (p < 1) {
+        st.raf = requestAnimationFrame(step);
+      } else {
+        st.current = targetVal;
+        st.raf = null;
+        el.innerHTML = rp(targetVal) + (suffixHtml || '');
+      }
+    }
+    st.raf = requestAnimationFrame(step);
+  }
   var dpValue = document.getElementById('dpValue');
   var cicilanValueSmall = document.getElementById('cicilanValueSmall');
   var dpMinLabel = document.getElementById('dpMinLabel');
@@ -555,7 +592,7 @@
 
     if (state.isCash) {
       document.getElementById('resLabel').textContent = 'Harga Pembelian CASH (OTR)';
-      document.getElementById('resultValue').innerHTML = rp(otr) + '<small> CASH</small>';
+      rollMoney(document.getElementById('resultValue'), otr, '<small> CASH</small>', 360);
       document.getElementById('resultDp').textContent = 'CASH';
       document.getElementById('resultTenor').textContent = 'Tunai / OTR';
       dpValue.textContent = 'Rp 0';
@@ -574,7 +611,7 @@
     var dp = opts[state.dpIndex];
     var cicilan = getCicilan(state.motorName, dp, state.tenor);
     var dpPct = otr > 0 ? (dp / otr * 100) : 0;
-    dpValue.textContent = rp(dp);
+    rollMoney(dpValue, dp, '', 280);
     document.getElementById('dpPercent').textContent = dpPct.toFixed(1) + '% dari OTR';
     dpSlider.min = 0; dpSlider.max = opts.length - 1; dpSlider.value = state.dpIndex;
     var dpPctPos = opts.length > 1 ? (state.dpIndex / (opts.length - 1)) * 100 : 0;
@@ -588,9 +625,9 @@
     if (cicilanHigh !== cicilanLow) { cPos = (cicilan - cicilanLow) / (cicilanHigh - cicilanLow) * 100; cPos = Math.max(0, Math.min(100, cPos)); }
     cicilanSlider.value = cPos; cicilanSlider.style.setProperty('--pct', cPos + '%');
     cicilanMinLabel.textContent = rpShort(cicilanLow); cicilanMaxLabel.textContent = rpShort(cicilanHigh);
-    cicilanValueSmall.textContent = rp(cicilan);
+    rollMoney(cicilanValueSmall, cicilan, '', 300);
     if (cicilan !== lastCicilan) { dpValue.classList.add('bump'); document.getElementById('resultCard').classList.add('bump-result'); setTimeout(function(){ dpValue.classList.remove('bump'); document.getElementById('resultCard').classList.remove('bump-result'); }, 200); lastCicilan = cicilan; }
-    document.getElementById('resultValue').innerHTML = rp(cicilan) + '<small>/bln</small>';
+    rollMoney(document.getElementById('resultValue'), cicilan, '<small>/bln</small>', 360);
     document.getElementById('resultDp').textContent = rp(dp);
     document.getElementById('resultTenor').textContent = state.tenor + ' bln';
     var chips = document.querySelectorAll('.tenor-chip');
@@ -743,7 +780,8 @@
     var html = '';
     for (var i = 0; i < names.length; i++) {
       var name = names[i], motor = DATA[name], selected = name === state.motorName ? ' is-selected' : '';
-      html += '<button class="motor-item' + selected + '" data-name="' + name.replace(/"/g,'&quot;') + '" type="button">' +
+      var stgDelay = i < 14 ? (' style="animation-delay:' + (i * 26) + 'ms"') : '';
+      html += '<button class="motor-item h-sheet-stagger' + selected + '"' + stgDelay + ' data-name="' + name.replace(/"/g,'&quot;') + '" type="button">' +
                 '<div class="motor-item-emoji">' + renderMotorThumbHtml(name, true) + '</div>' +
                 '<div class="motor-item-body"><span class="motor-item-name">' + name + '</span><span class="motor-item-price">OTR ' + rp(motor.harga) + '</span></div>' +
                 '<svg class="motor-item-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>' +
@@ -758,11 +796,44 @@
   document.getElementById('backdrop').addEventListener('click', closePicker);
   document.getElementById('motorList').addEventListener('click', function(e){
     var item = e.target.closest('.motor-item'); if (!item) return;
+    var thumb = item.querySelector('.motor-item-emoji');
+    var srcRect = thumb ? thumb.getBoundingClientRect() : null;
     state.isCash = false;
     state.motorName = item.getAttribute('data-name'); state.dpIndex = getDefaultDpIndex(state.motorName);
     availableTenors = getAvailableTenors(state.motorName);
     if (availableTenors.indexOf(state.tenor) === -1 && availableTenors.length) { state.tenor = availableTenors[availableTenors.length - 1]; }
     buildTenorChips(); closePicker(); updateUI();
+    if (srcRect && srcRect.width > 10 && thumb && thumb.innerHTML) {
+      var dest = document.getElementById('motorEmoji');
+      var dstRect = dest ? dest.getBoundingClientRect() : null;
+      if (dstRect && dstRect.width > 10) {
+        var fly = document.createElement('div');
+        fly.className = 'h-shared-fly';
+        fly.innerHTML = thumb.innerHTML;
+        fly.style.left = srcRect.left + 'px';
+        fly.style.top = srcRect.top + 'px';
+        fly.style.width = srcRect.width + 'px';
+        fly.style.height = srcRect.height + 'px';
+        fly.style.display = 'grid';
+        fly.style.placeItems = 'center';
+        fly.style.background = 'var(--surface-2)';
+        document.body.appendChild(fly);
+        var dx = dstRect.left - srcRect.left;
+        var dy = dstRect.top - srcRect.top;
+        var sx = dstRect.width / srcRect.width;
+        var sy = dstRect.height / srcRect.height;
+        if (fly.animate) {
+          fly.animate([
+            { transform: 'translate3d(0,0,0) scale(1)', opacity: 0.96 },
+            { transform: 'translate3d(' + dx + 'px,' + dy + 'px,0) scale(' + sx + ',' + sy + ')', opacity: 0.15 }
+          ], { duration: 360, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }).onfinish = function () {
+            if (fly.parentNode) fly.parentNode.removeChild(fly);
+          };
+        } else {
+          setTimeout(function () { if (fly.parentNode) fly.parentNode.removeChild(fly); }, 100);
+        }
+      }
+    }
   });
   document.getElementById('sheetSearch').addEventListener('input', function(e){ renderMotorList(e.target.value); });
   document.getElementById('waBtn').addEventListener('click', function(){
@@ -790,15 +861,15 @@
   buildTenorChips(); updateUI();
 })();
 </script>
-<script src="virtual-host.js?v=33"></script>
-<script src="stickman-buddy.js?v=33"></script>
-<script src="voice-dictionary.js?v=33"></script>
-<script src="voice-rules.js?v=33"></script>
-<script src="live-assist.js?v=33"></script>
-<script src="live-events.js?v=33"></script>
-<script src="promo-rules.js?v=33"></script>
-<script src="promo-control.js?v=33"></script>
-<script src="voice-control.js?v=33"></script>
-<script src="tiktok-listener.js?v=33"></script>
+<script src="virtual-host.js?v=34"></script>
+<script src="stickman-buddy.js?v=34"></script>
+<script src="voice-dictionary.js?v=34"></script>
+<script src="voice-rules.js?v=34"></script>
+<script src="live-assist.js?v=34"></script>
+<script src="live-events.js?v=34"></script>
+<script src="promo-rules.js?v=34"></script>
+<script src="promo-control.js?v=34"></script>
+<script src="voice-control.js?v=34"></script>
+<script src="tiktok-listener.js?v=34"></script>
 </body>
 </html>

@@ -29,6 +29,8 @@
       '  100% { transform: translate3d(0, 0, 0) scale(1); }',
       '}',
       '.h-motion-stagger { animation: hondaStaggerShift 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }',
+      '@keyframes hSliderGlow { 0% { box-shadow: 0 0 0 0 rgba(230,0,18,0.45); } 50% { box-shadow: 0 0 0 4px rgba(230,0,18,0.28); } 100% { box-shadow: 0 0 0 0 rgba(230,0,18,0); } }',
+      '.h-slider-glow { animation: hSliderGlow 0.65s ease-out; }',
 
       '@keyframes hondaIdleFloat {',
       '  0%, 100% { transform: translate3d(0, 0px, 0); }',
@@ -386,6 +388,11 @@
       el.style.animationDelay = (idx * 65) + 'ms';
       void el.offsetWidth;
       el.classList.add('h-motion-stagger');
+    });
+    [dpSlider, cicilanSlider].filter(Boolean).forEach(function (sl) {
+      sl.classList.remove('h-slider-glow');
+      void sl.offsetWidth;
+      sl.classList.add('h-slider-glow');
     });
     try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: 'simulating', duration: 1500 } })); } catch (e) {}
     triggerPriceTadaSurprise();

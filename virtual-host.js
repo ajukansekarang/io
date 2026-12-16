@@ -52,7 +52,7 @@
       '  cursor: pointer !important;',
       '  user-select: none !important;',
       '  overflow: hidden !important;',
-      '  transition: width 0.32s cubic-bezier(.34,1.56,.64,1), height 0.32s cubic-bezier(.34,1.56,.64,1), top 0.25s ease, right 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;',
+      '  transition: width 0.38s cubic-bezier(.32,1.28,.64,1), height 0.38s cubic-bezier(.32,1.28,.64,1), border-radius 0.35s ease, top 0.28s ease, right 0.28s ease, border-color 0.28s ease, box-shadow 0.28s ease;',
       '}',
       '#honda-dynamic-island-host.is-listening {',
       '  border-color: rgba(255, 59, 48, 0.78) !important;',
