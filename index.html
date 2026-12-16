@@ -442,7 +442,7 @@
   <input type="search" class="sheet-search" id="sheetSearch" placeholder="Cari motor... (Beat, Vario, PCX)">
   <div class="motor-list" id="motorList"></div>
 </div>
-<script src="data.js?v=35"></script>
+<script src="data.js?v=36"></script>
 <script>
 (function(){
   'use strict';
@@ -611,7 +611,7 @@
     var dp = opts[state.dpIndex];
     var cicilan = getCicilan(state.motorName, dp, state.tenor);
     var dpPct = otr > 0 ? (dp / otr * 100) : 0;
-    rollMoney(dpValue, dp, '', 280);
+    dpValue.textContent = rp(dp);
     document.getElementById('dpPercent').textContent = dpPct.toFixed(1) + '% dari OTR';
     dpSlider.min = 0; dpSlider.max = opts.length - 1; dpSlider.value = state.dpIndex;
     var dpPctPos = opts.length > 1 ? (state.dpIndex / (opts.length - 1)) * 100 : 0;
@@ -625,7 +625,7 @@
     if (cicilanHigh !== cicilanLow) { cPos = (cicilan - cicilanLow) / (cicilanHigh - cicilanLow) * 100; cPos = Math.max(0, Math.min(100, cPos)); }
     cicilanSlider.value = cPos; cicilanSlider.style.setProperty('--pct', cPos + '%');
     cicilanMinLabel.textContent = rpShort(cicilanLow); cicilanMaxLabel.textContent = rpShort(cicilanHigh);
-    rollMoney(cicilanValueSmall, cicilan, '', 300);
+    cicilanValueSmall.textContent = rp(cicilan);
     if (cicilan !== lastCicilan) { dpValue.classList.add('bump'); document.getElementById('resultCard').classList.add('bump-result'); setTimeout(function(){ dpValue.classList.remove('bump'); document.getElementById('resultCard').classList.remove('bump-result'); }, 200); lastCicilan = cicilan; }
     rollMoney(document.getElementById('resultValue'), cicilan, '<small>/bln</small>', 360);
     document.getElementById('resultDp').textContent = rp(dp);
@@ -861,15 +861,15 @@
   buildTenorChips(); updateUI();
 })();
 </script>
-<script src="virtual-host.js?v=35"></script>
-<script src="stickman-buddy.js?v=35"></script>
-<script src="voice-dictionary.js?v=35"></script>
-<script src="voice-rules.js?v=35"></script>
-<script src="live-assist.js?v=35"></script>
-<script src="live-events.js?v=35"></script>
-<script src="promo-rules.js?v=35"></script>
-<script src="promo-control.js?v=35"></script>
-<script src="voice-control.js?v=35"></script>
-<script src="tiktok-listener.js?v=35"></script>
+<script src="virtual-host.js?v=36"></script>
+<script src="stickman-buddy.js?v=36"></script>
+<script src="voice-dictionary.js?v=36"></script>
+<script src="voice-rules.js?v=36"></script>
+<script src="live-assist.js?v=36"></script>
+<script src="live-events.js?v=36"></script>
+<script src="promo-rules.js?v=36"></script>
+<script src="promo-control.js?v=36"></script>
+<script src="voice-control.js?v=36"></script>
+<script src="tiktok-listener.js?v=36"></script>
 </body>
 </html>
