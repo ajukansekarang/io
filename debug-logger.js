@@ -7,7 +7,7 @@
 
   var STORAGE_KEY = 'honda-live-debug-log-v1';
   var MAX_ENTRIES = 600;
-  var APP_VERSION = 'v58';
+  var APP_VERSION = 'v60';
 
   var entries = [];
   var activeFilter = 'all';
@@ -237,6 +237,14 @@
       '      <button type="button" id="hdbgScToggle" style="border:none;border-radius:8px;padding:4px 9px;font-size:10px;font-weight:800;background:#34C759;color:#fff;cursor:pointer;">ON</button>' +
       '    </div>' +
       '  </div>',
+      '  <div id="hdbgAfkRow" style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 14px;border-bottom:1px solid rgba(128,128,128,0.14);font-size:11px;font-weight:700;flex-wrap:wrap;">' +
+      '    <span>Mode AFK (Istirahat)</span>' +
+      '    <div style="display:flex;align-items:center;gap:5px;">' +
+      '      <button type="button" id="hdbgAfkTest" style="border:none;border-radius:8px;padding:4px 7px;font-size:10px;font-weight:800;background:rgba(128,128,128,0.16);color:inherit;cursor:pointer;">Tes TTS</button>' +
+      '      <button type="button" id="hdbgAfkTts" style="border:none;border-radius:8px;padding:4px 8px;font-size:10px;font-weight:800;background:#8E8E93;color:#fff;cursor:pointer;">TTS OFF</button>' +
+      '      <button type="button" id="hdbgAfkToggle" style="border:none;border-radius:8px;padding:4px 9px;font-size:10px;font-weight:800;background:#8E8E93;color:#fff;cursor:pointer;">OFF</button>' +
+      '    </div>' +
+      '  </div>',
       '  <div class="hdbg-stats" id="hdbgStats"></div>',
       '  <div class="hdbg-filters" id="hdbgFilters"></div>',
       '  <div class="hdbg-list" id="hdbgList"></div>',
@@ -275,6 +283,36 @@
         window.HondaLiveBoost.stepShowcaseNow();
       });
       syncScUI();
+    })();
+    (function () {
+      var afkTog = modal.querySelector('#hdbgAfkToggle');
+      var afkTts = modal.querySelector('#hdbgAfkTts');
+      var afkTest = modal.querySelector('#hdbgAfkTest');
+      function syncAfkUI() {
+        if (!window.HondaAfkMode || !afkTog || !afkTts) return;
+        var on = window.HondaAfkMode.isEnabled();
+        var tts = window.HondaAfkMode.isTtsEnabled();
+        afkTog.textContent = on ? 'ON' : 'OFF';
+        afkTog.style.background = on ? '#FF9F0A' : '#8E8E93';
+        afkTts.textContent = tts ? 'TTS ON' : 'TTS OFF';
+        afkTts.style.background = tts ? '#34C759' : '#8E8E93';
+      }
+      if (afkTog) afkTog.addEventListener('click', function () {
+        if (!window.HondaAfkMode) return;
+        window.HondaAfkMode.toggle();
+        syncAfkUI();
+      });
+      if (afkTts) afkTts.addEventListener('click', function () {
+        if (!window.HondaAfkMode) return;
+        window.HondaAfkMode.setTtsEnabled(!window.HondaAfkMode.isTtsEnabled());
+        syncAfkUI();
+      });
+      if (afkTest) afkTest.addEventListener('click', function () {
+        if (!window.HondaAfkMode) return;
+        window.HondaAfkMode.speakCurrent(true);
+      });
+      window.addEventListener('honda:afk-change', syncAfkUI);
+      syncAfkUI();
     })();
     (function () {
       var tog = modal.querySelector('#hdbgSfxToggle');
