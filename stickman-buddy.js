@@ -578,6 +578,35 @@
     var available = deck.filter(function (id) { return recentActions.indexOf(id) === -1; });
     if (!available.length) available = deck;
     var actId = available[Math.floor(Math.random() * available.length)];
+    (function (id) {
+      var sfxMap = {
+        scooter: 'scooter',
+        skate: 'scooter',
+        shoot: 'shoot',
+        portal: 'portal',
+        fly: 'whoosh',
+        selfie: 'selfie',
+        basketball: 'bounce',
+        soccer: 'bounce',
+        boxer: 'bounce',
+        kungfu: 'bounce',
+        magic: 'magic',
+        guitar: 'magic',
+        juggle: 'pop',
+        yoyo: 'pop',
+        moonwalk: 'pop',
+        'jumping-jack': 'whoosh',
+        'hide-peek': 'pop',
+        coffee: 'pop',
+        laptop: 'pop',
+        rain: 'magic',
+        fishing: 'pop',
+        sweep: 'pop',
+        megaphone: 'whoosh'
+      };
+      var kind = sfxMap[id] || 'pop';
+      try { window.dispatchEvent(new CustomEvent('honda:stickman-sfx', { detail: { action: kind, actId: id } })); } catch (e) {}
+    })(actId);
     recentActions.push(actId);
     if (recentActions.length > 10) recentActions.shift();
 

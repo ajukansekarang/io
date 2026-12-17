@@ -1,14 +1,15 @@
 /* =========================================================
    sound-fx.js — Efek Suara Karakter iOS (Web Audio API)
-   Ringan tanpa file MP3 · Lengkap untuk semua interaksi UI
+   Ringan tanpa MP3 · Compressor halus anti-pecah speaker HP
    Auto-mute otomatis saat mic tombol Suara aktif
    ========================================================= */
 (function () {
   'use strict';
 
-  var PREF_KEY = 'honda-sfx-pref-v1';
+  var PREF_KEY = 'honda-sfx-pref-v2';
   var ctx = null;
   var masterGain = null;
+  var compressor = null;
   var unlocked = false;
   var lastPlayed = {};
   var micEndedAt = 0;
@@ -16,14 +17,14 @@
   function loadPref() {
     try {
       var raw = localStorage.getItem(PREF_KEY);
-      if (!raw) return { enabled: true, volume: 0.45 };
+      if (!raw) return { enabled: true, volume: 0.85 };
       var p = JSON.parse(raw);
       return {
         enabled: p.enabled !== false,
-        volume: typeof p.volume === 'number' ? Math.max(0, Math.min(1, p.volume)) : 0.45
+        volume: typeof p.volume === 'number' ? Math.max(0, Math.min(1, p.volume)) : 0.85
       };
     } catch (e) {
-      return { enabled: true, volume: 0.45 };
+      return { enabled: true, volume: 0.85 };
     }
   }
 
@@ -46,7 +47,18 @@
       ctx = new AudioCtx();
       masterGain = ctx.createGain();
       masterGain.gain.value = pref.volume;
-      masterGain.connect(ctx.destination);
+      if (typeof ctx.createDynamicsCompressor === 'function') {
+        compressor = ctx.createDynamicsCompressor();
+        compressor.threshold.setValueAtTime(-14, ctx.currentTime);
+        compressor.knee.setValueAtTime(18, ctx.currentTime);
+        compressor.ratio.setValueAtTime(4, ctx.currentTime);
+        compressor.attack.setValueAtTime(0.004, ctx.currentTime);
+        compressor.release.setValueAtTime(0.14, ctx.currentTime);
+        masterGain.connect(compressor);
+        compressor.connect(ctx.destination);
+      } else {
+        masterGain.connect(ctx.destination);
+      }
       return ctx;
     } catch (e) {
       return null;
@@ -82,7 +94,7 @@
     return true;
   }
 
-  // Nada iOS lembut: sine murni, attack cepat 5ms & decay eksponensial halus
+  // Nada iOS hangat & bersih: sine murni + attack cepat + decay lembut
   function iosTone(freq, delaySec, durSec, peakGain, endFreq, type) {
     var c = ensureContext();
     if (!c || !masterGain) return;
@@ -97,7 +109,7 @@
       osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), tEnd);
     }
 
-    var peak = Math.max(0.0002, (peakGain || 0.18));
+    var peak = Math.max(0.0005, (peakGain || 0.25));
     g.gain.setValueAtTime(0.0001, t0);
     g.gain.linearRampToValueAtTime(peak, t0 + 0.005);
     g.gain.exponentialRampToValueAtTime(0.0001, tEnd);
@@ -108,146 +120,165 @@
     osc.stop(tEnd + 0.02);
   }
 
-  // Overtone kaca tipis ala Apple UI chime
+  // Overtone kaca tipis ala Apple UI chime (jelas di speaker HP)
   function iosGlassNote(freq, delaySec, durSec, gain) {
     iosTone(freq, delaySec, durSec, gain, null, 'sine');
-    iosTone(freq * 2, delaySec, durSec * 0.62, gain * 0.16, null, 'sine');
+    iosTone(freq * 2, delaySec, durSec * 0.65, gain * 0.22, null, 'sine');
   }
 
   var SFX = {
     // 1. Tap ringan ala iOS keyboard / haptic tap
     tap: function () {
-      if (!canPlay('tap', 65)) return;
-      iosTone(520, 0, 0.032, 0.085, 280, 'sine');
+      if (!canPlay('tap', 60)) return;
+      iosTone(560, 0, 0.04, 0.2, 300, 'sine');
     },
 
-    // 2. Tick sangat halus saat geser slider DP / Cicilan (Apple picker wheel)
+    // 2. Tick jelas & lembut saat geser slider DP / Cicilan (Apple picker wheel)
     tick: function () {
-      if (!canPlay('tick', 58)) return;
-      iosTone(980, 0, 0.022, 0.04, 620, 'sine');
+      if (!canPlay('tick', 56)) return;
+      iosTone(1040, 0, 0.028, 0.14, 620, 'sine');
     },
 
     // 3. Chip tenor dipilih (pluk hangat)
     chip: function () {
       if (!canPlay('chip', 80)) return;
-      iosTone(640, 0, 0.068, 0.1, 740, 'sine');
+      iosTone(640, 0, 0.08, 0.22, 780, 'sine');
     },
 
-    // 4. Toggle ON (naik halus) & OFF (turun halus)
+    // 4. Toggle ON / OFF
     toggleOn: function () {
       if (!canPlay('toggle', 90)) return;
-      iosTone(523.25, 0, 0.055, 0.085, 659.25, 'sine');
-      iosTone(783.99, 0.03, 0.09, 0.065, null, 'sine');
+      iosTone(523.25, 0, 0.07, 0.22, 659.25, 'sine');
+      iosTone(783.99, 0.035, 0.11, 0.18, null, 'sine');
     },
     toggleOff: function () {
       if (!canPlay('toggle', 90)) return;
-      iosTone(659.25, 0, 0.055, 0.075, 493.88, 'sine');
+      iosTone(659.25, 0, 0.075, 0.2, 493.88, 'sine');
     },
 
     // 5. Buka sheet / modal (glass lift)
     modal: function () {
-      if (!canPlay('modal', 120)) return;
-      iosGlassNote(523.25, 0, 0.15, 0.09);
-      iosTone(783.99, 0.035, 0.18, 0.06, null, 'sine');
+      if (!canPlay('modal', 110)) return;
+      iosGlassNote(523.25, 0, 0.17, 0.22);
+      iosTone(783.99, 0.04, 0.2, 0.16, null, 'sine');
     },
 
     // 6. Tutup sheet / modal / reset (descending soft pop)
     dismiss: function () {
       if (!canPlay('dismiss', 110)) return;
-      iosTone(587.33, 0, 0.09, 0.075, 392.0, 'sine');
+      iosTone(587.33, 0, 0.11, 0.19, 392.0, 'sine');
     },
 
-    // 7. Aksi konfirmasi: WA / Dealer Strip / Download JSON (clean Apple confirm chime)
+    // 7. Aksi konfirmasi: WA / Dealer Strip / Download JSON
     confirm: function () {
-      if (!canPlay('confirm', 180)) return;
-      iosGlassNote(783.99, 0, 0.18, 0.1);     // G5
-      iosGlassNote(1046.5, 0.065, 0.28, 0.09); // C6
+      if (!canPlay('confirm', 160)) return;
+      iosGlassNote(783.99, 0, 0.2, 0.24);
+      iosGlassNote(1046.5, 0.065, 0.3, 0.22);
     },
 
     // 8. Komentar / simulasi baru masuk (hangat ala iMessage received)
     chat: function () {
-      if (!canPlay('chat', 220)) return;
-      iosTone(587.33, 0, 0.13, 0.13, 659.25, 'sine');
-      iosTone(880.0, 0.045, 0.22, 0.11, null, 'sine');
-      iosTone(1760.0, 0.045, 0.11, 0.022, null, 'sine');
+      if (!canPlay('chat', 200)) return;
+      iosTone(587.33, 0, 0.15, 0.28, 659.25, 'sine');
+      iosTone(880.0, 0.048, 0.25, 0.25, null, 'sine');
+      iosTone(1760.0, 0.048, 0.12, 0.055, null, 'sine');
     },
 
-    // 9. Balasan info / hot prospek (tri-tone lembut naik ala iOS)
+    // 9. Balasan info / hot prospek (tri-tone kaca ala iOS)
     info: function () {
-      if (!canPlay('info', 260)) return;
-      iosGlassNote(587.33, 0.0, 0.24, 0.12);   // D5
-      iosGlassNote(783.99, 0.065, 0.28, 0.11); // G5
-      iosGlassNote(987.77, 0.13, 0.36, 0.1);   // B5
+      if (!canPlay('info', 240)) return;
+      iosGlassNote(587.33, 0.0, 0.26, 0.27);
+      iosGlassNote(783.99, 0.065, 0.3, 0.25);
+      iosGlassNote(987.77, 0.13, 0.38, 0.23);
     },
 
-    // 10. Ganti motor / varian / Cash <-> Kredit (swoosh-pop lembut)
+    // 10. Ganti motor / varian / Cash <-> Kredit
     flip: function () {
-      if (!canPlay('flip', 160)) return;
-      iosTone(440, 0, 0.09, 0.09, 587.33, 'sine');
-      iosGlassNote(783.99, 0.05, 0.2, 0.08);
+      if (!canPlay('flip', 150)) return;
+      iosTone(440, 0, 0.11, 0.22, 587.33, 'sine');
+      iosGlassNote(783.99, 0.05, 0.22, 0.2);
     },
 
-    // 11. Follow / Gift / Share (sparkle arpeggio kaca tipis ala Apple Pay subtle)
+    // 11. Follow / Gift / Share (sparkle arpeggio kaca tipis)
     liveEvent: function () {
-      if (!canPlay('event', 320)) return;
-      iosGlassNote(659.25, 0.0, 0.28, 0.1);    // E5
-      iosGlassNote(830.61, 0.07, 0.3, 0.09);   // G#5
-      iosGlassNote(987.77, 0.14, 0.34, 0.09);  // B5
-      iosGlassNote(1318.51, 0.21, 0.42, 0.08); // E6
+      if (!canPlay('event', 300)) return;
+      iosGlassNote(659.25, 0.0, 0.28, 0.24);
+      iosGlassNote(830.61, 0.065, 0.3, 0.22);
+      iosGlassNote(987.77, 0.13, 0.34, 0.21);
+      iosGlassNote(1318.51, 0.2, 0.42, 0.2);
     },
 
-    // 12. Perubahan angka cicilan selesai (glass blip lembut, 1x per perubahan)
+    // 12. Perubahan angka cicilan selesai (glass blip jelas, 1x per perubahan)
     priceChange: function () {
-      if (!canPlay('price', 420)) return;
-      iosGlassNote(698.46, 0, 0.14, 0.068);    // F5
-      iosTone(1046.5, 0.035, 0.18, 0.048, null, 'sine'); // C6
+      if (!canPlay('price', 380)) return;
+      iosGlassNote(698.46, 0, 0.16, 0.22);
+      iosTone(1046.5, 0.038, 0.22, 0.16, null, 'sine');
     },
 
-    // 13. Stickman SFX super halus berkarakter iOS
+    // 13. Stickman SFX jelas di speaker HP namun tetap berkarakter iOS halus
     stickScooter: function () {
-      if (!canPlay('stick_scooter', 1800)) return;
-      iosTone(340, 0, 0.11, 0.055, 520, 'sine');
-      iosTone(520, 0.08, 0.09, 0.04, 620, 'sine');
+      if (!canPlay('stick_scooter', 1100)) return;
+      iosTone(360, 0, 0.13, 0.24, 580, 'sine');
+      iosTone(580, 0.08, 0.12, 0.2, 680, 'sine');
     },
     stickCrash: function () {
-      if (!canPlay('stick_crash', 2000)) return;
-      iosTone(240, 0, 0.12, 0.08, 92, 'sine');
-      iosTone(180, 0.09, 0.14, 0.05, 130, 'sine');
+      if (!canPlay('stick_crash', 1400)) return;
+      iosTone(260, 0, 0.14, 0.28, 92, 'sine');
+      iosTone(200, 0.09, 0.16, 0.22, 130, 'sine');
     },
     stickPortal: function () {
-      if (!canPlay('stick_portal', 1800)) return;
-      iosGlassNote(659.25, 0, 0.22, 0.05);
-      iosGlassNote(987.77, 0.055, 0.26, 0.045);
-      iosTone(1479.98, 0.11, 0.3, 0.03, null, 'sine');
+      if (!canPlay('stick_portal', 1100)) return;
+      iosGlassNote(659.25, 0, 0.24, 0.22);
+      iosGlassNote(987.77, 0.06, 0.28, 0.2);
+      iosTone(1479.98, 0.12, 0.34, 0.14, null, 'sine');
     },
     stickShoot: function () {
-      if (!canPlay('stick_shoot', 900)) return;
-      iosTone(760, 0, 0.055, 0.05, 320, 'sine');
+      if (!canPlay('stick_shoot', 700)) return;
+      iosTone(820, 0, 0.075, 0.22, 310, 'sine');
     },
     stickDog: function () {
-      if (!canPlay('stick_dog', 2200)) return;
-      iosTone(290, 0, 0.06, 0.055, 390, 'sine');
-      iosTone(270, 0.09, 0.07, 0.05, 360, 'sine');
+      if (!canPlay('stick_dog', 1400)) return;
+      iosTone(310, 0, 0.075, 0.24, 420, 'sine');
+      iosTone(290, 0.1, 0.085, 0.22, 390, 'sine');
     },
     stickSelfie: function () {
-      if (!canPlay('stick_selfie', 1800)) return;
-      iosTone(1420, 0, 0.028, 0.048, 420, 'sine');
-      iosTone(1040, 0.022, 0.02, 0.03, 380, 'sine');
+      if (!canPlay('stick_selfie', 1100)) return;
+      iosTone(1520, 0, 0.036, 0.22, 420, 'sine');
+      iosTone(1120, 0.028, 0.028, 0.15, 380, 'sine');
+    },
+    stickWhoosh: function () {
+      if (!canPlay('stick_whoosh', 900)) return;
+      iosTone(320, 0, 0.15, 0.2, 740, 'sine');
+    },
+    stickBounce: function () {
+      if (!canPlay('stick_bounce', 900)) return;
+      iosTone(240, 0, 0.09, 0.24, 380, 'sine');
+      iosTone(380, 0.08, 0.1, 0.16, 220, 'sine');
+    },
+    stickMagic: function () {
+      if (!canPlay('stick_magic', 1000)) return;
+      iosGlassNote(783.99, 0, 0.18, 0.2);
+      iosGlassNote(1046.5, 0.055, 0.22, 0.18);
+      iosTone(1318.51, 0.11, 0.26, 0.14, null, 'sine');
+    },
+    stickPop: function () {
+      if (!canPlay('stick_pop', 900)) return;
+      iosTone(520, 0, 0.065, 0.2, 760, 'sine');
     },
 
     // 14. Status koneksi TikTok Live WebSocket & buka panel tersembunyi
     wsConnected: function () {
       if (!canPlay('ws', 800)) return;
-      iosGlassNote(783.99, 0, 0.16, 0.075);
-      iosGlassNote(987.77, 0.06, 0.24, 0.065);
+      iosGlassNote(783.99, 0, 0.18, 0.22);
+      iosGlassNote(987.77, 0.065, 0.26, 0.2);
     },
     wsDisconnected: function () {
       if (!canPlay('ws', 800)) return;
-      iosTone(659.25, 0, 0.12, 0.06, 493.88, 'sine');
+      iosTone(659.25, 0, 0.14, 0.2, 493.88, 'sine');
     },
     peek: function () {
-      if (!canPlay('peek', 250)) return;
-      iosGlassNote(880.0, 0, 0.12, 0.065);
+      if (!canPlay('peek', 220)) return;
+      iosGlassNote(880.0, 0, 0.14, 0.22);
     }
   };
 
@@ -291,7 +322,7 @@
       SFX.liveEvent();
     });
 
-    // Stickman mini-SFX halus
+    // Stickman SFX untuk seluruh aktivitas
     window.addEventListener('honda:stickman-sfx', function (ev) {
       var act = ev && ev.detail && ev.detail.action;
       if (act === 'scooter') SFX.stickScooter();
@@ -300,6 +331,10 @@
       else if (act === 'shoot') SFX.stickShoot();
       else if (act === 'dog') SFX.stickDog();
       else if (act === 'selfie') SFX.stickSelfie();
+      else if (act === 'whoosh') SFX.stickWhoosh();
+      else if (act === 'bounce') SFX.stickBounce();
+      else if (act === 'magic') SFX.stickMagic();
+      else SFX.stickPop();
     });
 
     window.addEventListener('honda:ws-sfx', function (ev) {
@@ -308,7 +343,7 @@
       else if (st === 'closed') SFX.wsDisconnected();
     });
 
-    // Deteksi perubahan angka cicilan selesai (debounced agar hanya bunyi 1x halus saat angka final)
+    // Deteksi perubahan angka cicilan selesai (1x chime lembut)
     (function () {
       var resEl = document.getElementById('resultValue');
       if (!resEl || typeof MutationObserver !== 'function') return;
@@ -335,41 +370,28 @@
       }
     }, { passive: true });
 
-    // Interaksi menyeluruh seluruh layout & item (tanpa menyentuh tombol Suara agar mic bersih)
+    // Interaksi UI menyeluruh (tanpa membunyikan tombol Suara agar mic bersih)
     document.addEventListener('click', function (e) {
       var t = e.target;
       if (!t || !t.closest) return;
       if (t.closest('#voice-btn-float') || t.closest('[data-voice-btn="1"]')) return;
 
-      // Pilih motor & chip tenor
       if (t.closest('.motor-item')) { SFX.flip(); return; }
       if (t.closest('.tenor-chip')) { SFX.chip(); return; }
-
-      // Buka modal / sheet
       if (t.closest('#openPicker') || t.closest('[data-promo-btn="1"]') || t.closest('[data-live-rincian="1"]') || t.closest('#hdbgInsight')) {
         SFX.modal();
         return;
       }
-
-      // Tutup modal / sheet
       if (t.closest('#closePicker') || t.closest('#backdrop') || t.closest('.popup-close') || t.closest('#hdbgClose') || t.closest('#hinsClose')) {
         SFX.dismiss();
         return;
       }
-
-      // Aksi WA / Dealer strip / Download laporan
       if (t.closest('#waBtn') || t.closest('.live-ios-dealer-strip') || t.closest('#hdbgDownload') || t.closest('#hinsDownload')) {
         SFX.confirm();
         return;
       }
-
-      // Tombol reset log
       if (t.closest('#hdbgClear')) { SFX.dismiss(); return; }
-
-      // Filter pill di panel log
       if (t.closest('.hdbg-pill')) { SFX.tap(); return; }
-
-      // Toggle Tema (Dark / Light)
       if (t.closest('#themeToggle')) {
         setTimeout(function () {
           var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -378,8 +400,6 @@
         }, 0);
         return;
       }
-
-      // Toggle Auto-Sim ON/OFF
       var simBtn = t.closest('#honda-auto-sim-btn');
       if (simBtn) {
         setTimeout(function () {
