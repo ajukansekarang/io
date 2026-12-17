@@ -53,7 +53,7 @@
     style.textContent = [
       '@media (orientation: portrait) and (max-width: 768px) {',
       '  html, body { min-height: 100vh !important; height: 100dvh !important; overflow: hidden !important; padding: 0 !important; }',
-      '  .main { max-width: 100% !important; height: 100dvh !important; padding: calc(clamp(108px, 14.5dvh, 134px) + env(safe-area-inset-top)) 12px 10px !important; display: flex !important; flex-direction: column !important; justify-content: flex-start !important; gap: 5px !important; }',
+      '  .main { max-width: 100% !important; height: 100dvh !important; padding: calc(clamp(52px, 7.6dvh, 74px) + env(safe-area-inset-top)) 12px 10px !important; display: flex !important; flex-direction: column !important; justify-content: flex-start !important; gap: 5px !important; }',
       '  .header { width: 100% !important; padding: 5px 9px 5px 10px !important; min-height: 40px !important; border-radius: 14px !important; display: flex !important; align-items: center !important; justify-content: space-between !important; position: relative !important; background: rgba(255,255,255,0.86) !important; backdrop-filter: blur(22px) saturate(180%) !important; -webkit-backdrop-filter: blur(22px) saturate(180%) !important; border: 0.5px solid rgba(0,0,0,0.08) !important; box-shadow: 0 2px 10px rgba(0,0,0,0.04) !important; }',
       '  [data-theme="dark"] .header { background: rgba(28,28,30,0.86) !important; border-color: rgba(255,255,255,0.12) !important; }',
       '  .brand { gap: 8px !important; }',
