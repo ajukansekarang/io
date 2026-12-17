@@ -22,6 +22,13 @@
   var micWatchTimer = null;
   var motorObs = null;
   var isSpeaking = false;
+  var lastStatus = 'Siap';
+  var speakQueueTimer = null;
+
+  function emitStatus(msg) {
+    lastStatus = msg;
+    try { window.dispatchEvent(new CustomEvent('honda:afk-status', { detail: { status: msg } })); } catch (e) {}
+  }
 
   function loadPref() {
     try {
@@ -231,10 +238,12 @@
   }
 
   function stopSpeech() {
+    if (speakQueueTimer) { clearTimeout(speakQueueTimer); speakQueueTimer = null; }
     try {
       if (typeof window.speechSynthesis !== 'undefined') window.speechSynthesis.cancel();
     } catch (e) {}
     setSpeakingUI(false);
+    emitStatus('Berhenti');
   }
 
   function syncStickman(motor) {
@@ -246,40 +255,148 @@
     }
   }
 
+  var WELCOME_LINES = [
+    'Halo Kak! Host-nya istirahat sebentar ya. Saya akan menemani Kakak selama live. Kalau mau tanya DP atau cicilan, langsung klik link di bio aja.',
+    'Permisi Kak, sementara saya yang menemani ya. Silakan lihat simulasi di layar, atau langsung chat WhatsApp lewat link di bio.',
+    'Halo yang lagi nonton! Host izin sebentar, saya bantu temani sambil putar pilihan motor Honda terbaru di layar ya.'
+  ];
+  var lastWelcomeIdx = -1;
+
+  function speakText(text, opts) {
+    var o = opts || {};
+    if (typeof window.speechSynthesis === 'undefined' || typeof window.SpeechSynthesisUtterance === 'undefined') {
+      emitStatus('Browser ini tidak mendukung TTS (buka di Chrome/Safari)');
+      return false;
+    }
+    if (window.__hondaVoiceListening) {
+      emitStatus('Mic aktif — TTS dijeda');
+      return false;
+    }
+    if (!text) return false;
+
+    var syn = window.speechSynthesis;
+    var doSpeak = function () {
+      try {
+        try { if (syn.paused) syn.resume(); } catch (e) {}
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = 'id-ID';
+        u.rate = o.rate || 0.96;
+        u.pitch = o.pitch || 1.02;
+        u.volume = 1.0;
+        var v = pickIndonesianVoice();
+        if (v) {
+          u.voice = v;
+          u.lang = v.lang || 'id-ID';
+        }
+        u.onstart = function () {
+          setSpeakingUI(true);
+          emitStatus('Berbicara · ' + (v ? v.name : 'Default ID'));
+        };
+        u.onend = function () {
+          setSpeakingUI(false);
+          emitStatus('Selesai · ' + (v ? v.name : 'Default ID'));
+          if (typeof o.onDone === 'function') o.onDone();
+        };
+        u.onerror = function (ev) {
+          setSpeakingUI(false);
+          emitStatus('Gagal TTS: ' + ((ev && ev.error) || 'cek volume/bahasa HP'));
+        };
+        window.__hondaAfkUtterance = u;
+        syn.speak(u);
+        try { if (syn.paused) syn.resume(); } catch (e) {}
+        emitStatus('Memutar · ' + (v ? v.name : 'Default ID'));
+      } catch (err) {
+        setSpeakingUI(false);
+        emitStatus('Error TTS: ' + (err && err.message ? err.message : 'unknown'));
+      }
+    };
+
+    if (speakQueueTimer) { clearTimeout(speakQueueTimer); speakQueueTimer = null; }
+    if (syn.speaking || syn.pending) {
+      try { syn.cancel(); } catch (e) {}
+      speakQueueTimer = setTimeout(doSpeak, 90);
+    } else {
+      doSpeak();
+    }
+    return true;
+  }
+
+  function speakWelcome(force) {
+    if (!force && (!pref.enabled || !pref.tts)) return false;
+    var idx = (lastWelcomeIdx + 1) % WELCOME_LINES.length;
+    lastWelcomeIdx = idx;
+    speechCooldownAt = Date.now() + 9000;
+    return speakText(WELCOME_LINES[idx], { rate: 0.97, pitch: 1.04 });
+  }
+
   function speakCurrent(force) {
-    if (typeof window.speechSynthesis === 'undefined') return false;
-    if (window.__hondaVoiceListening) return false;
+    if (typeof window.speechSynthesis === 'undefined' || typeof window.SpeechSynthesisUtterance === 'undefined') {
+      emitStatus('Browser ini tidak mendukung TTS (buka di Chrome/Safari)');
+      return false;
+    }
+    if (window.__hondaVoiceListening) {
+      emitStatus('Mic aktif — TTS dijeda');
+      return false;
+    }
     if (!force && (!pref.enabled || !pref.tts)) return false;
     if (!force && document.hidden) return false;
     if (!force && Date.now() < speechCooldownAt) return false;
 
     var snap = readLiveSnapshot();
     var script = buildNaturalScript(snap);
-    if (!script) return false;
-
-    try {
-      window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(script);
-      u.lang = 'id-ID';
-      // Variasi halus agar tidak terdengar kaku/monoton
-      u.rate = 0.95 + (lastPhraseIdx * 0.02);
-      u.pitch = 1.00 + (lastPhraseIdx * 0.02);
-      u.volume = 0.94;
-      var v = pickIndonesianVoice();
-      if (v) u.voice = v;
-
-      u.onstart = function () { setSpeakingUI(true); };
-      u.onend = function () { setSpeakingUI(false); };
-      u.onerror = function () { setSpeakingUI(false); };
-
-      window.speechSynthesis.speak(u);
-      speechCooldownAt = Date.now() + 18000;
-      lastSpokenMotor = snap.motor;
-      return true;
-    } catch (e) {
-      setSpeakingUI(false);
+    if (!script) {
+      emitStatus('Data motor belum terbaca');
       return false;
     }
+
+    var syn = window.speechSynthesis;
+    var doSpeak = function () {
+      try {
+        try { if (syn.paused) syn.resume(); } catch (e) {}
+        var u = new SpeechSynthesisUtterance(script);
+        u.lang = 'id-ID';
+        u.rate = 0.95 + (lastPhraseIdx * 0.02);
+        u.pitch = 1.00 + (lastPhraseIdx * 0.02);
+        u.volume = 1.0;
+        var v = pickIndonesianVoice();
+        if (v) {
+          u.voice = v;
+          u.lang = v.lang || 'id-ID';
+        }
+        u.onstart = function () {
+          setSpeakingUI(true);
+          emitStatus('Berbicara · ' + (v ? v.name : 'Default ID'));
+        };
+        u.onend = function () {
+          setSpeakingUI(false);
+          emitStatus('Selesai · ' + (v ? v.name : 'Default ID'));
+        };
+        u.onerror = function (ev) {
+          setSpeakingUI(false);
+          emitStatus('Gagal TTS: ' + ((ev && ev.error) || 'cek volume/bahasa HP'));
+        };
+        // Simpan referensi global agar tidak di-GC oleh Chrome Android
+        window.__hondaAfkUtterance = u;
+        syn.speak(u);
+        try { if (syn.paused) syn.resume(); } catch (e) {}
+        speechCooldownAt = Date.now() + 18000;
+        lastSpokenMotor = snap.motor;
+        emitStatus('Memutar · ' + (v ? v.name : 'Default ID'));
+      } catch (err) {
+        setSpeakingUI(false);
+        emitStatus('Error TTS: ' + (err && err.message ? err.message : 'unknown'));
+      }
+    };
+
+    if (speakQueueTimer) { clearTimeout(speakQueueTimer); speakQueueTimer = null; }
+    // Hindari bug Android Chrome: cancel() lalu speak() di tick yang sama membuat suara hilang
+    if (syn.speaking || syn.pending) {
+      try { syn.cancel(); } catch (e) {}
+      speakQueueTimer = setTimeout(doSpeak, 90);
+    } else {
+      doSpeak();
+    }
+    return true;
   }
 
   function startWatchers() {
@@ -330,7 +447,7 @@
       }
       var snap = readLiveSnapshot();
       syncStickman(snap.motor);
-      if (pref.tts) setTimeout(function () { speakCurrent(false); }, 700);
+      if (pref.tts) speakWelcome(true);
     } else {
       stopWatchers();
       if (window.HondaSoundFX && window.HondaSoundFX.play) {
@@ -414,7 +531,15 @@
     ensureBanner();
     updateBannerText();
     bindAssistantLongPress();
-    try { if (typeof window.speechSynthesis !== 'undefined') window.speechSynthesis.getVoices(); } catch (e) {}
+    try {
+      if (typeof window.speechSynthesis !== 'undefined') {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = function () {
+          var v = getActiveVoiceInfo();
+          emitStatus('Siap · ' + v.name);
+        };
+      }
+    } catch (e) {}
   }
 
   window.HondaAfkMode = {
@@ -425,11 +550,14 @@
     setTtsEnabled: setTtsEnabled,
     isSpeaking: function () { return isSpeaking; },
     speakCurrent: speakCurrent,
+    speakWelcome: speakWelcome,
+    WELCOME_LINES: WELCOME_LINES,
     stopSpeech: stopSpeech,
     getPresetIdx: function () { return pref.presetIdx; },
     getPresets: function () { return PRESETS.slice(); },
     setPreset: setPreset,
     getActiveVoiceInfo: getActiveVoiceInfo,
+    getStatus: function () { return lastStatus; },
     readLiveSnapshot: readLiveSnapshot,
     humanizeRp: humanizeRp,
     buildNaturalScript: buildNaturalScript
