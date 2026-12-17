@@ -7,7 +7,7 @@
 
   var STORAGE_KEY = 'honda-live-debug-log-v1';
   var MAX_ENTRIES = 600;
-  var APP_VERSION = 'v37';
+  var APP_VERSION = 'v40';
 
   var entries = [];
   var activeFilter = 'all';
@@ -226,6 +226,7 @@
       '  <div class="hdbg-filters" id="hdbgFilters"></div>',
       '  <div class="hdbg-list" id="hdbgList"></div>',
       '  <div class="hdbg-foot">',
+      '    <button type="button" class="hdbg-btn" id="hdbgInsight" style="background:#007AFF;color:#fff">Insight</button>',
       '    <button type="button" class="hdbg-btn hdbg-btn-dl" id="hdbgDownload">Download JSON</button>',
       '    <button type="button" class="hdbg-btn hdbg-btn-clear" id="hdbgClear">Reset</button>',
       '  </div>',
@@ -237,6 +238,11 @@
       if (e.target === modal) closePanel();
     });
     modal.querySelector('#hdbgClose').addEventListener('click', closePanel);
+    modal.querySelector('#hdbgInsight').addEventListener('click', function () {
+      if (window.HondaConsumerInsights && typeof window.HondaConsumerInsights.openPanel === 'function') {
+        window.HondaConsumerInsights.openPanel();
+      }
+    });
     modal.querySelector('#hdbgDownload').addEventListener('click', exportJson);
     modal.querySelector('#hdbgClear').addEventListener('click', function () {
       if (window.confirm('Hapus semua log yang tersimpan?')) clear();

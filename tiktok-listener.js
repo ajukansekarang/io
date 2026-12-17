@@ -357,7 +357,7 @@
           user: item.user,
           comment: item.comment,
           motorName: item.motorName,
-          intent: { dp: item.dp, cicilan: item.cicilan, tenor: item.tenor, isCash: item.isCash, contextCarryover: !!item.contextCarryover }
+          intent: { dp: item.dp, cicilan: item.cicilan, tenor: item.tenor, isCash: item.isCash, contextCarryover: !!item.contextCarryover, keepReplyToast: !!item.keepReplyToast }
         }
       }));
     } catch (e) {}
@@ -413,31 +413,51 @@
       .trim();
     if (!low) return null;
 
-    var hasSyarat = /\b(syarat|syaratnya|syaratna|syarat2|sarat|saratnya|persyaratan|berkas|berkasnya|berkasna|dokumen|dokumennya|kelengkapan|kelengkapannya|ktp|kk|kartu keluarga|slip gaji|bi checking|slik|survei|survey|prosedur|perlu apa|butuh apa|bawa apa|apa aja syarat|syarat kredit|syarat pengajuan|cara kredit|cara pengajuan|prosesnya)\b/.test(low);
-
-    var hasAlamat = /\b(alamat|alamatnya|alamatna|almt|lokasi|lokasinya|lokasina|lok|loc|location|dimana|di mana|dimna|dmna|dmana|dmn|palih mana|beulah mana|belah mana|ti mana|posisi|posisinya|posisina|domisili|daerah|daerahnya|daerahna|wilayah|wilayahnya|area|areanya|showroom|showroomnya|shoroom|showrom|sorum|sorom|dealer|dealernya|dealerna|deler|delernya|delerna|diler|dilernya|deeler|delear|dialer|toko|tokonya|kantor|kantornya|cabang|cabangnya|maps|map|gmaps|google maps|shareloc|share loc|serlok|bandung mana|bdg mana|cimahi mana|daerah mana|kirim ke|pengiriman|bisa kirim|cover area)\b/.test(low) ||
+    var hasStylo = /\b(stylo|stilo|styllo|styloo)\b/.test(low);
+    var hasTukarTambah = /\b(tukar tambah|tukertambah|trade\s*in|over kredit|oper kredit|motor lama)\b/.test(low);
+    var hasOngkir = /\b(ongkir|gratis ongkir|free ongkir|biaya kirim|pengiriman|kirim ke|bisa kirim|dianter|diantar)\b/.test(low);
+    var hasAreaKtp = /\b(ktp luar|luar kota|luar bandung|luar bdg|luar jabar|ngontrak|kontrakan|kos|ngekos|kost|beda alamat|beda domisili|cover area|jabar|jawa barat|cimahi|kbb|bandung barat|kab bandung|kabupaten bandung)\b/.test(low);
+    var hasProses = /\b(proses|prosesnya|berapa lama|slik|bi checking|kol|survei|survey|acc|approve|aproval|lolos|ditolak|reject)\b/.test(low);
+    var hasSyarat = /\b(syarat|syaratnya|syaratna|syarat2|sarat|saratnya|persyaratan|berkas|berkasnya|berkasna|dokumen|dokumennya|ktp|kk|kartu keluarga|slip gaji|prosedur|perlu apa|butuh apa|bawa apa|apa aja syarat|syarat kredit|syarat pengajuan|cara kredit|cara pengajuan)\b/.test(low);
+    var hasStokWarna = /\b(ready|redi|redy|stok|stock|kosong|ada unit|indent|inden|warna|warnanya|warnana|kelir|doff|dop|matte|glossy|glosy)\b/.test(low);
+    var hasAlamat = /\b(alamat|alamatnya|alamatna|almt|lokasi|lokasinya|lokasina|lok|loc|location|dimana|di mana|dimna|dmna|dmana|dmn|palih mana|beulah mana|belah mana|ti mana|posisi|posisinya|posisina|domisili|daerah|daerahnya|daerahna|wilayah|wilayahnya|area|areanya|showroom|showroomnya|shoroom|showrom|sorum|sorom|dealer|dealernya|dealerna|deler|delernya|delerna|diler|dilernya|deeler|delear|dialer|toko|tokonya|kantor|kantornya|cabang|cabangnya|maps|map|gmaps|google maps|shareloc|share loc|serlok|bandung mana|bdg mana|cimahi mana|daerah mana)\b/.test(low) ||
       /\b(deler|dealer|diler|deeler|lokasi|alamat|showroom|sorum|daerah|wilayah|kota|bandung|bdg|cabang|toko|kantor|posisi|posisinya|eta)\s+mana\b/.test(low) ||
       /\bmana\s+(deler|dealer|diler|lokasi|alamat|showroom|tokonya|kantornya|cabangnya|lokasinya|alamatnya|a|aa|kang|teh|min|kak|bang|bro|bos)\b/.test(low);
-
     var hasWa = /\b(wa|wanya|wa nya|wana|w a|wea|we a|wasap|wesap|watsap|watsapp|whatsap|whatsapp|whatspp|watshap|whatapp|nowa|no wa|nomer wa|nomor wa|nomer|nomernya|nomerna|nomor|nomornya|nomorna|no hp|nohp|hape|hp|telp|tlp|telepon|kontak|kontaknya|kontakna|contact|cp|hubungi|japri|dm|pm|inbox|sales|salesnya|marketing|admin|adminnya|cs|link bio|minta no|minta nomor|minta nomer|minta wa|aya wa|aya no wa|ada wa|ada no wa|kasih wa|kirim wa|bagi wa|spil wa|spill wa)\b/.test(low);
-
-    var hasPromo = /\b(promo|promonya|diskon|discount|potongan|cashback|bonus|hadiah|ready|stok|stock|indent|inden|warna|warnanya|ongkir|gratis ongkir|free ongkir)\b/.test(low);
+    var hasPromo = /\b(promo|promonya|diskon|discount|potongan|cashback|bonus|hadiah|kelengkapan|kelengkapannya|helm|jas hujan|toolkit|cairan ban|cover plat)\b/.test(low);
     var hasGreeting = /\b(halo|hallo|hello|hai|hei|assalamualaikum|asalamualaikum|salam|punten|permisi|selamat pagi|selamat siang|selamat sore|selamat malam|pagi|siang|sore|malam|hadir|nyimak|absen|keren|mantap|bagus|cakep|gacor|rame|semangat|sukses|izin)\b/.test(low);
 
     if (hasWa && hasAlamat) {
       return { topic: 'wa', icon: '📍', text: 'Dealer Honda Bandung · WA Dion: 0851-5507-0692' };
     }
+    if (hasTukarTambah) {
+      return { topic: 'tukar_tambah', icon: '🔄', text: 'Terima tukar tambah · Kirim STNK, BPKB, unit & KM (link di bio)' };
+    }
+    if (hasStokWarna) {
+      return hasStylo
+        ? { topic: 'stok', icon: '⏳', text: 'Stylo inden 3–7 minggu · Cek estimasi, klik link di bio (WA)' }
+        : { topic: 'stok', icon: '✅', text: 'Stok & warna rata-rata ready (Stylo inden 3–7 minggu) · Cek di bio' };
+    }
+    if (hasOngkir) {
+      return { topic: 'ongkir', icon: '🚚', text: 'Free ongkir Bandung Raya · Info luar area, klik link di bio' };
+    }
+    if (hasAreaKtp) {
+      return { topic: 'area', icon: '🗺️', text: 'Area Jabar: Bdg Kota, Kab. Bdg & KBB · Cek di link bio (WA)' };
+    }
+    if (hasProses) {
+      return { topic: 'proses', icon: '⚡', text: 'Proses 1–2 hari · Cek SLIK & survei · Ajukan lewat link di bio' };
+    }
     if (hasSyarat) {
-      return { topic: 'syarat', icon: '📋', text: 'Syarat: Foto KTP & Kartu Keluarga (KK)' };
+      return { topic: 'syarat', icon: '📋', text: 'Syarat: KTP & KK · Kirim berkas via WA di link bio' };
     }
     if (hasAlamat) {
-      return { topic: 'alamat', icon: '📍', text: 'Dealer Resmi Honda Bandung · Jawa Barat' };
+      return { topic: 'alamat', icon: '📍', text: 'Bandung Kota, Kab. Bandung & KBB · Free ongkir Bandung Raya' };
     }
     if (hasWa) {
-      return { topic: 'wa', icon: '💬', text: 'WA Dion: 0851-5507-0692 (Strip Bawah)' };
+      return { topic: 'wa', icon: '💬', text: 'WA Dion: 0851-5507-0692 · Klik link di bio untuk chat langsung' };
     }
     if (hasPromo) {
-      return { topic: 'promo', icon: '🔥', text: 'Unit Ready & Promo Aktif · Cek Tombol Promo' };
+      return { topic: 'promo', icon: '🎁', text: 'Bonus: helm, jas hujan, toolkit, cairan ban & cover plat' };
     }
     if (hasGreeting) {
       return { topic: 'greet', icon: '👋', text: 'Halo! Mau cek cicilan motor apa?' };
@@ -464,7 +484,7 @@
 
     var infoTopic = detectInfoTopic(combinedText);
     var hasSimIntent = !!(parsed && parsed.hasIntent);
-    if (infoTopic && (!hasSimIntent || infoTopic.topic === 'wa' || infoTopic.topic === 'alamat' || infoTopic.topic === 'syarat')) {
+    if (infoTopic && (!hasSimIntent || infoTopic.topic === 'wa' || infoTopic.topic === 'alamat' || infoTopic.topic === 'syarat' || infoTopic.topic === 'stok' || infoTopic.topic === 'tukar_tambah' || infoTopic.topic === 'ongkir' || infoTopic.topic === 'area' || infoTopic.topic === 'proses' || infoTopic.topic === 'promo')) {
       if (!hasSimIntent) {
         dbgLog('info', {
           user: displayUser,
@@ -565,7 +585,8 @@
       isCash: isCash,
       contextCarryover: isVariantCarryover,
       merged: fragmentsCount > 1,
-      fragmentsCount: fragmentsCount
+      fragmentsCount: fragmentsCount,
+      keepReplyToast: !!(infoTopic && infoTopic.topic !== 'greet')
     });
   }
 

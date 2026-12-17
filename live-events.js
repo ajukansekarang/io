@@ -675,7 +675,7 @@
       showInHeaderBrand('🔄 ' + escapeHtml(d.motorName), parts.length ? ('Melanjutkan ' + parts.join(' · ')) : 'Menyesuaikan tipe pilihan', 3200, true);
     }
     var replyCard = document.getElementById('honda-ios-reply-toast');
-    if (replyCard && replyCard.classList.contains('is-visible')) {
+    if (!(d.intent && d.intent.keepReplyToast) && replyCard && replyCard.classList.contains('is-visible')) {
       clearTimeout(replyHideTimer);
       replyCard.classList.remove('is-visible');
       replyCard.classList.add('is-hiding');
@@ -684,9 +684,9 @@
   });
   function pulseInfoTarget(topic) {
     var target = null;
-    if (topic === 'syarat') target = document.querySelector('[data-live-rincian="1"]');
-    else if (topic === 'promo') target = document.querySelector('[data-promo-btn="1"]') || document.querySelector('.live-bottom-actions .live-btn');
-    else if (topic === 'wa' || topic === 'alamat') target = document.querySelector('.live-ios-dealer-strip');
+    if (topic === 'syarat' || topic === 'proses') target = document.querySelector('[data-live-rincian="1"]');
+    else if (topic === 'promo' || topic === 'stok') target = document.querySelector('[data-promo-btn="1"]') || document.querySelector('.live-bottom-actions .live-btn');
+    else if (topic === 'wa' || topic === 'alamat' || topic === 'tukar_tambah' || topic === 'ongkir' || topic === 'area') target = document.querySelector('.live-ios-dealer-strip');
     if (!target) return;
     target.classList.remove('h-info-highlight');
     void target.offsetWidth;
@@ -697,19 +697,32 @@
   window.addEventListener('honda:live-info', function (ev) {
     var d = (ev && ev.detail) || {};
     if (!d.text) return;
-    var prio = d.topic === 'greet' ? 2 : (d.topic === 'promo' ? 6 : 10);
+    var prio = d.topic === 'greet' ? 2 : ((d.topic === 'promo' || d.topic === 'stok') ? 7 : ((d.topic === 'tukar_tambah' || d.topic === 'ongkir' || d.topic === 'area' || d.topic === 'proses') ? 8 : 10));
     if (prio < currentEventPriority && headerTextTimer) return;
     currentEventPriority = prio;
 
     var titleText = d.text;
-    var sub = 'Klik strip hijau di bawah untuk chat';
+    var sub = 'Chat WA langsung? Klik link di bio 👆';
     var reactionMode = 'happy';
     if (d.topic === 'syarat') {
-      sub = 'Proses cepat & mudah';
+      sub = 'Siap kirim KTP & KK? Klik link di bio (WA)';
+    } else if (d.topic === 'proses') {
+      sub = 'Mau dibantu proses? Klik link di bio (WA)';
+    } else if (d.topic === 'stok') {
+      sub = 'Cek stok & warna real-time · Klik link di bio';
+      reactionMode = 'promo';
+    } else if (d.topic === 'tukar_tambah') {
+      sub = 'Kirim foto unit & KM · Klik link di bio (WA)';
+    } else if (d.topic === 'ongkir') {
+      sub = 'Tanya estimasi kirim · Klik link di bio (WA)';
+    } else if (d.topic === 'area') {
+      sub = 'Cek area kamu · Klik link di bio (WA)';
     } else if (d.topic === 'alamat') {
-      sub = 'Siap kirim unit area Bandung Raya';
+      sub = 'Langsung terhubung ke WA · Klik link di bio';
+    } else if (d.topic === 'wa') {
+      sub = 'Langsung WA Dion · Klik link di bio 👆';
     } else if (d.topic === 'promo') {
-      sub = 'Klik Promo atau Rincian di bawah';
+      sub = 'Klaim promo & kelengkapan · Klik link di bio';
       reactionMode = 'promo';
     } else if (d.topic === 'greet') {
       var cleanU = String(d.user || '').trim().replace(/^@+/, '');
