@@ -7,7 +7,7 @@
 (function () {
   'use strict';
 
-  var PREF_KEY = 'honda-afk-pref-v1';
+  var PREF_KEY = 'honda-afk-pref-v2';
   var PRESETS = [
     'Istirahat sebentar · Klik link di bio untuk chat WA',
     'Kembali 5 menit lagi · Geser/komen motor yang dicari ya!',
@@ -33,7 +33,7 @@
   function loadPref() {
     try {
       var raw = localStorage.getItem(PREF_KEY);
-      if (!raw) return { enabled: false, tts: false, presetIdx: 0 };
+      if (!raw) return { enabled: false, tts: true, presetIdx: 0 };
       var p = JSON.parse(raw);
       return {
         enabled: false, // selalu mulai OFF saat halaman baru dibuka
@@ -290,7 +290,8 @@
         }
         u.onstart = function () {
           setSpeakingUI(true);
-          emitStatus('Berbicara · ' + (v ? v.name : 'Default ID'));
+          var count = (syn.getVoices() || []).length;
+          emitStatus('Berbicara · ' + (v ? v.name : 'Default ID') + ' (voices:' + count + ')');
         };
         u.onend = function () {
           setSpeakingUI(false);
@@ -299,12 +300,12 @@
         };
         u.onerror = function (ev) {
           setSpeakingUI(false);
-          emitStatus('Gagal TTS: ' + ((ev && ev.error) || 'cek volume/bahasa HP'));
+          var vcE = (syn.getVoices() || []).length; emitStatus('Gagal TTS: ' + ((ev && ev.error) || 'tidak didukung') + ' (voices:' + vcE + ')');
         };
         window.__hondaAfkUtterance = u;
         syn.speak(u);
         try { if (syn.paused) syn.resume(); } catch (e) {}
-        emitStatus('Memutar · ' + (v ? v.name : 'Default ID'));
+        var vc = (syn.getVoices() || []).length; emitStatus('Memutar · ' + (v ? v.name : 'Default ID') + ' (voices:' + vc + ')');
       } catch (err) {
         setSpeakingUI(false);
         emitStatus('Error TTS: ' + (err && err.message ? err.message : 'unknown'));
@@ -326,6 +327,11 @@
     var idx = (lastWelcomeIdx + 1) % WELCOME_LINES.length;
     lastWelcomeIdx = idx;
     speechCooldownAt = Date.now() + 9000;
+    var txtEl = document.getElementById('honda-afk-text');
+    if (txtEl) {
+      txtEl.textContent = 'Halo Kak! Saya menemani selama live · Klik bio';
+      setTimeout(function () { if (pref.enabled) updateBannerText(); }, 6500);
+    }
     return speakText(WELCOME_LINES[idx], { rate: 0.97, pitch: 1.04 });
   }
 
