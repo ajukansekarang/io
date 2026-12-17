@@ -1,5 +1,5 @@
 /* =========================================================
-   afk-mode.js — Mode Istirahat / AFK Tersinkron + Suara Studio (v67)
+   afk-mode.js — Mode Istirahat / AFK Tersinkron + Suara Studio (v68)
    Suara: Web Audio API (decodeAudioData) dari afk-audio-pack.js (6 klip MP3 base64)
           + fallback HTML5 Audio (data URI / audio/afk_*.mp3)
    Kompatibel: Brave Android · Chrome Android · iOS Safari · TikTok WebView
@@ -10,7 +10,7 @@
   'use strict';
 
   var PREF_KEY = 'honda-afk-pref-v2';
-  var AUDIO_VER = 'v=67';
+  var AUDIO_VER = 'v=68';
   var PRESETS = [
     'Istirahat sebentar · Klik link di bio untuk chat WA',
     'Kembali 5 menit lagi · Geser/komen motor yang dicari ya!',
@@ -376,7 +376,7 @@
   function getActiveVoiceInfo() {
     var hasPack = !!(window.HONDA_AFK_AUDIO_PACK && Object.keys(window.HONDA_AFK_AUDIO_PACK).length);
     return {
-      name: hasPack ? 'Suara Studio ID (Web Audio Pack)' : 'Suara Studio ID (file audio/)',
+      name: hasPack ? 'Zephyr Studio ID (6 klip)' : 'Suara Studio ID (file audio/)',
       lang: 'id-ID',
       local: true,
       mode: hasPack ? 'webaudio-pack' : 'audio-file'
@@ -615,7 +615,7 @@
     updateBannerText();
     bindAssistantLongPress();
     var hasPack = !!(window.HONDA_AFK_AUDIO_PACK && Object.keys(window.HONDA_AFK_AUDIO_PACK).length);
-    emitStatus(hasPack ? 'Siap · Suara Studio (6 klip bawaan)' : 'Siap · Suara Studio (file audio/)');
+    emitStatus(hasPack ? 'Siap · Zephyr Studio (6 klip)' : 'Siap · Suara Studio (file audio/)');
   }
 
   window.HondaAfkMode = {
