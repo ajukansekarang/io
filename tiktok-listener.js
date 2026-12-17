@@ -92,9 +92,10 @@
       '  .disclaimer, #ctaBar { display: none !important; }',
       '}',
       '@media (orientation: landscape) and (max-height: 600px) {',
-      '  html, body { height: 100dvh !important; overflow: hidden !important; }',
-      '  .main { height: 100dvh !important; max-width: 94vw !important; padding: 14px 18px 18px !important; display: flex !important; align-items: center !important; justify-content: center !important; }',
-      '  .stack { width: 100% !important; max-height: calc(100dvh - 32px) !important; align-content: center !important; }',
+      '  html, body { width: 100% !important; height: 100dvh !important; overflow: hidden !important; margin: 0 !important; padding: 0 !important; }',
+      '  body { display: flex !important; align-items: center !important; justify-content: center !important; }',
+      '  .main { height: 100dvh !important; width: 100% !important; max-width: min(94vw, 980px) !important; margin: 0 auto !important; padding: 14px max(18px, env(safe-area-inset-right)) 18px max(18px, env(safe-area-inset-left)) !important; display: flex !important; align-items: center !important; justify-content: center !important; }',
+      '  .stack { width: 100% !important; max-height: calc(100dvh - 32px) !important; margin: 0 auto !important; align-content: center !important; }',
       '  #resultCard { max-height: calc(100dvh - 36px) !important; }',
       '}'
     ].join('\n');
@@ -185,7 +186,7 @@
         var lRect = bottomLeftCard.getBoundingClientRect();
         if (lRect.width > 40) {
           dotsPill.style.left = Math.round(lRect.left + 10) + 'px';
-          dotsPill.style.bottom = Math.max(6, Math.round(window.innerHeight - lRect.bottom + 6)) + 'px';
+          dotsPill.style.bottom = Math.max(4, Math.round(window.innerHeight - lRect.bottom - 18)) + 'px';
         }
       }
     }
