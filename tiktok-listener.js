@@ -421,12 +421,21 @@
     if (!low) return null;
 
     var hasStylo = /\b(stylo|stilo|styllo|styloo)\b/.test(low);
+    var hasMotorMention = /\b(beat|scoopy|vario|genio|stylo|pcx|adv|forza|revo|supra|sonic|gtr|cbr|cb\s*150|cb150|crf|verza|em1|cuv|icon|monkey|dax)\b/.test(low);
+    var hasPriceQ = /\b(sabaraha|sbrh|berapa|brp|harganya|harga|cicilan|cicilannya|angsuran|dp\s*na|dpnya|minimal\s*dp|dp\s*min|dp\s*paling|paling\s*murah|dibawah\s*1\s*jt|dibawah\s*1\s*juta|di\s*bawah\s*1\s*juta|di\s*bawah\s*1\s*jt|kurang\s*dari\s*1\s*jt|murah)\b/.test(low);
+
+    var hasStnk = /\b(stnk|bpkb|plat\s*sementara|plat\s*putih|nopol|samsat|surat\s*surat|faktur)\b/.test(low);
+    var hasGaransi = /\b(garansi|warranty|servis\s*gratis|gratis\s*servis|service\s*gratis|gratis\s*service|kpb|oli\s*gratis|gratis\s*oli|servis)\b/.test(low);
+    var hasVarianBeda = /\b(bedanya|beda\s*apa|perbedaan|vs|lebih\s*bagus|bagusan|mending\s*mana)\b/.test(low);
+    var hasKreditDetail = /\b(asuransi|pelunasan|dipercepat|denda|telat|booking\s*fee|tanda\s*jadi|dp\s*0|tanpa\s*dp|nol\s*dp|nego\s*dp|bisa\s*nego|cod|bayar\s*di\s*rumah|bayar\s*dirumah|bca|mandiri|bri|bni|transfer|tahun\s*berapa|unit\s*tahun|rakitan|umur\s*minimal|usia\s*minimal|atas\s*nama|orang\s*tua|ortu|ngontrak|kontrakan|kos|ngekos|kost)\b/.test(low);
     var hasTukarTambah = /\b(tukar tambah|tukertambah|tuker tambah|tukertmbh|tkr tmbh|tkr tambah|trade\s*in|tradein|tt|over kredit|oper kredit|motor lama)\b/.test(low);
-    var hasOngkir = /\b(ongkir|ongkr|ongkirnya|ongkirna|gratis ongkir|grts ongkir|free ongkir|biaya kirim|pengiriman|kirim ke|bisa kirim|dianter|diantar)\b/.test(low);
-    var hasAreaKtp = /\b(ktp luar|luar kota|luar bandung|luar bdg|luar jabar|ngontrak|kontrakan|kos|ngekos|kost|beda alamat|beda domisili|cover area|jabar|jawa barat|cimahi|kbb|bandung barat|kab bandung|kabupaten bandung)\b/.test(low);
-    var hasProses = /\b(proses|prosesnya|prosesna|prss|pross|berapa lama|slik|sliknya|slk|bi checking|bichecking|bi cek|kol|survei|survey|srvy|surve|surpey|acc|approve|aproval|lolos|ditolak|reject)\b/.test(low);
+    var hasBandungRaya = /\b(cileunyi|cibiru|soreang|banjaran|rancaekek|majalaya|dayeuhkolot|bojongsoang|margahayu|katapang|baleendah|cicalengka|lembang|padalarang|ngamprah|batujajar|cimahi|ujungberung|ujung\s*berung|arcamanik|antapani|buahbatu|buah\s*batu|kopo|cicaheum|dago|pasteur|kbb|bandung\s*barat|kab\s*bandung|kabupaten\s*bandung)\b/.test(low);
+    var hasOuterJabar = /\b(garut|sumedang|subang|tasik|tasikmalaya|cianjur|majalengka|cirebon|indramayu|kuningan|purwakarta|karawang|bogor|bekasi|depok|sukabumi|banjar|pangandaran)\b/.test(low);
+    var hasOngkir = /\b(ongkir|ongkr|ongkirnya|ongkirna|gratis ongkir|grts ongkir|free ongkir|biaya kirim|pengiriman|kirim ke|kirim ka|tiasa kirim|bisa kirim|dianter|diantar)\b/.test(low);
+    var hasAreaKtp = /\b(ktp luar|luar kota|luar bandung|luar bdg|luar jabar|beda alamat|beda domisili|cover area|jabar|jawa barat)\b/.test(low);
+    var hasProses = /\b(proses|prosesnya|prosesna|prss|pross|berapa lama|slik|sliknya|slk|bi checking|bichecking|bi cek|kol\s*[1-5]?|survei|survey|srvy|surve|surpey|acc|approve|aproval|lolos|ditolak|reject)\b/.test(low);
     var hasSyarat = /\b(syarat|syaratnya|syaratna|syarat2|syrt|sarat|saratnya|saratna|persyaratan|berkas|berkasnya|berkasna|dokumen|dokumennya|ktp|kk|kartu keluarga|slip gaji|prosedur|perlu apa|butuh apa|bawa apa|apa aja syarat|syarat kredit|syarat pengajuan|cara kredit|cara pengajuan)\b/.test(low);
-    var hasStokWarna = /\b(ready|redi|redy|rdy|stok|stock|kosong|ada unit|indent|inden|indn|indenan|warna|warnanya|warnana|wrn|wrna|kelir|doff|dop|matte|glossy|glosy)\b/.test(low);
+    var hasStokWarna = /\b(ready|redi|redy|rdy|stok|stock|kosong|ada unit|aya teu|aya\s+warna|warna\s+naon|indent|inden|indn|indenan|warna|warnanya|warnana|wrn|wrna|kelir|doff|dop|matte|glossy|glosy)\b/.test(low) || (hasStylo && /\baya\b/.test(low));
     var hasAlamat = /\b(alamat|alamatnya|alamatna|almt|lokasi|lokasinya|lokasina|lok|loc|location|dimana|di mana|dimna|dmna|dmana|dmn|palih mana|beulah mana|belah mana|ti mana|posisi|posisinya|posisina|domisili|daerah|daerahnya|daerahna|wilayah|wilayahnya|area|areanya|showroom|showroomnya|shoroom|showrom|sorum|sorom|dealer|dealernya|dealerna|deler|delernya|delerna|diler|dilernya|deeler|delear|dialer|toko|tokonya|kantor|kantornya|cabang|cabangnya|maps|map|gmaps|google maps|shareloc|share loc|serlok|bandung mana|bdg mana|cimahi mana|daerah mana)\b/.test(low) ||
       /\b(deler|dealer|diler|deeler|lokasi|alamat|showroom|sorum|daerah|wilayah|kota|bandung|bdg|cabang|toko|kantor|posisi|posisinya|eta)\s+mana\b/.test(low) ||
       /\bmana\s+(deler|dealer|diler|lokasi|alamat|showroom|tokonya|kantornya|cabangnya|lokasinya|alamatnya|a|aa|kang|teh|min|kak|bang|bro|bos)\b/.test(low);
@@ -440,16 +449,34 @@
     if (hasTukarTambah) {
       return { topic: 'tukar_tambah', icon: '🔄', text: 'Terima tukar tambah · Kirim STNK, BPKB, unit & KM (link di bio)' };
     }
+    if (hasStnk) {
+      return { topic: 'stnk', icon: '📄', text: 'Info estimasi STNK, BPKB & plat bisa cek langsung via WA di link bio ya' };
+    }
+    if (hasGaransi) {
+      return { topic: 'garansi', icon: '🛡️', text: 'Garansi & jadwal servis gratis lengkap dikonfirmasi via WA di link bio' };
+    }
+    if (hasVarianBeda) {
+      return { topic: 'varian', icon: '⚖️', text: 'Mau bandingin fitur & selisih cicilan varian? Cek di WA link bio ya' };
+    }
     if (hasStokWarna) {
       return hasStylo
         ? { topic: 'stok', icon: '⏳', text: 'Stylo inden 3–7 minggu · Cek estimasi, klik link di bio (WA)' }
         : { topic: 'stok', icon: '✅', text: 'Stok & warna rata-rata ready (Stylo inden 3–7 minggu) · Cek di bio' };
+    }
+    if (hasOuterJabar) {
+      return { topic: 'area', icon: '🗺️', text: 'Area Jabar bisa dibantu (ada ketentuan luar Bandung Raya) · Cek link bio' };
+    }
+    if (hasBandungRaya) {
+      return { topic: 'ongkir', icon: '🚚', text: 'Masuk Bandung Raya Kak, free ongkir! Cek stok & DP di link bio' };
     }
     if (hasOngkir) {
       return { topic: 'ongkir', icon: '🚚', text: 'Free ongkir Bandung Raya · Info luar area, klik link di bio' };
     }
     if (hasAreaKtp) {
       return { topic: 'area', icon: '🗺️', text: 'Area Jabar: Bdg Kota, Kab. Bdg & KBB · Cek di link bio (WA)' };
+    }
+    if (hasKreditDetail) {
+      return { topic: 'kredit_detail', icon: '💬', text: 'Detail DP, booking, pembayaran & domisili dicek lewat WA di link bio ya' };
     }
     if (hasProses) {
       return { topic: 'proses', icon: '⚡', text: 'Proses 1–2 hari · Cek SLIK & survei · Ajukan lewat link di bio' };
@@ -465,6 +492,10 @@
     }
     if (hasPromo) {
       return { topic: 'promo', icon: '🎁', text: 'Bonus: helm, jas hujan, toolkit, cairan ban & cover plat' };
+    }
+    // Jika menyebut motor atau tanya harga ("punten aa, beat sabaraha?" / "dp na sabaraha?"), arahkan ke info harga/simulasi
+    if (hasMotorMention || hasPriceQ) {
+      return { topic: 'harga', icon: '🧮', text: 'Cek angka DP & cicilan terbaru di simulasi layar · WA di link bio ya' };
     }
     if (hasGreeting) {
       return { topic: 'greet', icon: '👋', text: 'Halo! Mau cek cicilan motor apa?' };
@@ -491,7 +522,7 @@
 
     var infoTopic = detectInfoTopic(combinedText);
     var hasSimIntent = !!(parsed && parsed.hasIntent);
-    if (infoTopic && (!hasSimIntent || infoTopic.topic === 'wa' || infoTopic.topic === 'alamat' || infoTopic.topic === 'syarat' || infoTopic.topic === 'stok' || infoTopic.topic === 'tukar_tambah' || infoTopic.topic === 'ongkir' || infoTopic.topic === 'area' || infoTopic.topic === 'proses' || infoTopic.topic === 'promo')) {
+    if (infoTopic && (!hasSimIntent || infoTopic.topic === 'wa' || infoTopic.topic === 'alamat' || infoTopic.topic === 'syarat' || infoTopic.topic === 'stok' || infoTopic.topic === 'tukar_tambah' || infoTopic.topic === 'ongkir' || infoTopic.topic === 'area' || infoTopic.topic === 'proses' || infoTopic.topic === 'promo' || infoTopic.topic === 'stnk' || infoTopic.topic === 'garansi' || infoTopic.topic === 'varian' || infoTopic.topic === 'kredit_detail' || infoTopic.topic === 'harga')) {
       if (!hasSimIntent) {
         dbgLog('info', {
           user: displayUser,
