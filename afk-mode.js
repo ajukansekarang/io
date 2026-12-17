@@ -1,6 +1,7 @@
 /* =========================================================
-   afk-mode.js — Mode Istirahat / AFK Tersinkron + Suara Studio (v66)
-   Suara: Klip MP3 Studio Indonesia (audio/afk_*.mp3) via HTML5 Audio
+   afk-mode.js — Mode Istirahat / AFK Tersinkron + Suara Studio (v67)
+   Suara: Web Audio API (decodeAudioData) dari afk-audio-pack.js (6 klip MP3 base64)
+          + fallback HTML5 Audio (data URI / audio/afk_*.mp3)
    Kompatibel: Brave Android · Chrome Android · iOS Safari · TikTok WebView
    Sinkron: Dynamic Island · Stickman · Auto-Showcase · Banner speaking
    Default OFF · Tahan asisten (~750ms) untuk ON/OFF · Auto-mute saat mic
@@ -9,7 +10,7 @@
   'use strict';
 
   var PREF_KEY = 'honda-afk-pref-v2';
-  var AUDIO_VER = 'v=66';
+  var AUDIO_VER = 'v=67';
   var PRESETS = [
     'Istirahat sebentar · Klik link di bio untuk chat WA',
     'Kembali 5 menit lagi · Geser/komen motor yang dicari ya!',
@@ -73,9 +74,13 @@
   var isSpeaking = false;
   var lastStatus = 'Siap · Suara Studio (6 klip)';
 
-  // Satu elemen Audio dipakai ulang agar unlock gesture di iOS Safari & Brave Android konsisten
-  var player = null;
+  // Web Audio API (sama seperti sound-fx.js yang sudah jalan mulus di Brave Android & iOS Safari)
+  var audioCtx = null;
+  var activeSource = null;
+  var decodedCache = {};
+  var htmlPlayer = null;
   var currentClip = null;
+  var playToken = 0;
 
   function emitStatus(msg) {
     lastStatus = msg;
@@ -88,7 +93,7 @@
       if (!raw) return { enabled: false, tts: true, presetIdx: 0 };
       var p = JSON.parse(raw);
       return {
-        enabled: false, // selalu mulai OFF saat halaman baru dibuka
+        enabled: false,
         tts: p.tts !== false,
         presetIdx: typeof p.presetIdx === 'number' ? Math.max(0, Math.min(PRESETS.length - 1, p.presetIdx)) : 0
       };
@@ -106,31 +111,120 @@
     } catch (e) {}
   }
 
-  function getPlayer() {
-    if (player) return player;
-    if (typeof window.Audio === 'undefined') return null;
-    player = new Audio();
-    player.preload = 'auto';
-    player.volume = 1.0;
-    try { player.setAttribute('playsinline', ''); } catch (e) {}
+  function getAudioCtx() {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!audioCtx) {
+      try { audioCtx = new AC(); } catch (e) { return null; }
+    }
+    if (audioCtx.state === 'suspended') {
+      try { audioCtx.resume(); } catch (e) {}
+    }
+    return audioCtx;
+  }
 
-    player.addEventListener('playing', function () {
+  function base64ToArrayBuffer(b64) {
+    var binary = window.atob(b64);
+    var len = binary.length;
+    var bytes = new Uint8Array(len);
+    for (var i = 0; i < len; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes.buffer;
+  }
+
+  function getHtmlPlayer() {
+    if (htmlPlayer) return htmlPlayer;
+    if (typeof window.Audio === 'undefined') return null;
+    htmlPlayer = new Audio();
+    htmlPlayer.preload = 'auto';
+    htmlPlayer.volume = 1.0;
+    try { htmlPlayer.setAttribute('playsinline', ''); } catch (e) {}
+    htmlPlayer.addEventListener('playing', function () {
       setSpeakingUI(true);
       emitStatus('Berbicara · ' + (currentClip ? currentClip.label : 'Suara Studio'));
     });
-
-    player.addEventListener('ended', function () {
+    htmlPlayer.addEventListener('ended', function () {
       setSpeakingUI(false);
       emitStatus('Selesai · ' + (currentClip ? currentClip.label : 'Suara Studio'));
     });
-
-    player.addEventListener('error', function () {
+    htmlPlayer.addEventListener('error', function () {
       setSpeakingUI(false);
-      var src = currentClip ? currentClip.src : 'audio/';
-      emitStatus('Gagal memuat ' + src + ' (cek folder audio/)');
+      emitStatus('Gagal memutar · ' + (currentClip ? currentClip.label : 'audio'));
     });
+    return htmlPlayer;
+  }
 
-    return player;
+  function stopCurrentPlayback() {
+    playToken++;
+    if (activeSource) {
+      try {
+        activeSource.onended = null;
+        activeSource.stop(0);
+      } catch (e) {}
+      activeSource = null;
+    }
+    if (htmlPlayer) {
+      try {
+        htmlPlayer.pause();
+        htmlPlayer.currentTime = 0;
+      } catch (e) {}
+    }
+  }
+
+  function playViaHtmlFallback(clip, b64, token) {
+    var p = getHtmlPlayer();
+    if (!p) {
+      setSpeakingUI(false);
+      emitStatus('Browser tidak mendukung Audio');
+      return;
+    }
+    var src = b64 ? ('data:audio/mpeg;base64,' + b64) : (clip.src + '?' + AUDIO_VER);
+    try {
+      p.pause();
+      p.setAttribute('src', src);
+      p.load();
+      var pr = p.play();
+      if (pr && typeof pr.then === 'function') {
+        pr.catch(function (err) {
+          if (token !== playToken) return;
+          if (err && err.name === 'AbortError') return;
+          setSpeakingUI(false);
+          var msg = (err && err.name === 'NotAllowedError')
+            ? 'Autoplay diblokir — ketuk Tes Suara / tahan asisten'
+            : 'Gagal memutar · ' + clip.label + ' (' + ((err && err.name) || 'error') + ')';
+          emitStatus(msg);
+        });
+      }
+    } catch (err) {
+      setSpeakingUI(false);
+      emitStatus('Error Audio: ' + (err && err.message ? err.message : 'unknown'));
+    }
+  }
+
+  function startDecodedBuffer(buf, clip, token) {
+    if (token !== playToken) return;
+    var ctx = getAudioCtx();
+    if (!ctx) return;
+    try {
+      var src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      activeSource = src;
+      src.onended = function () {
+        if (activeSource === src) activeSource = null;
+        if (token === playToken) {
+          setSpeakingUI(false);
+          emitStatus('Selesai · ' + clip.label);
+        }
+      };
+      src.start(0);
+      setSpeakingUI(true);
+      emitStatus('Berbicara · ' + clip.label);
+    } catch (err) {
+      setSpeakingUI(false);
+      emitStatus('Gagal memutar · ' + clip.label + ' (' + ((err && err.name) || 'error') + ')');
+    }
   }
 
   function injectStyles() {
@@ -280,7 +374,13 @@
   }
 
   function getActiveVoiceInfo() {
-    return { name: 'Suara Studio ID (6 klip MP3)', lang: 'id-ID', local: true, mode: 'audio-pack' };
+    var hasPack = !!(window.HONDA_AFK_AUDIO_PACK && Object.keys(window.HONDA_AFK_AUDIO_PACK).length);
+    return {
+      name: hasPack ? 'Suara Studio ID (Web Audio Pack)' : 'Suara Studio ID (file audio/)',
+      lang: 'id-ID',
+      local: true,
+      mode: hasPack ? 'webaudio-pack' : 'audio-file'
+    };
   }
 
   function getClips() {
@@ -288,12 +388,7 @@
   }
 
   function stopSpeech() {
-    if (player) {
-      try {
-        player.pause();
-        player.currentTime = 0;
-      } catch (e) {}
-    }
+    stopCurrentPlayback();
     setSpeakingUI(false);
     emitStatus('Berhenti');
   }
@@ -318,41 +413,36 @@
       emitStatus('Mic aktif — Suara dijeda');
       return false;
     }
-    var p = getPlayer();
-    if (!p) {
-      emitStatus('Browser tidak mendukung HTML5 Audio');
-      return false;
-    }
 
+    stopCurrentPlayback();
+    var token = playToken;
     currentClip = clip;
     lastClipId = clip.id;
     emitStatus('Memutar · ' + clip.label);
 
-    try {
-      p.pause();
-      var targetSrc = clip.src + '?' + AUDIO_VER;
-      if (!p.getAttribute('src') || p.getAttribute('src') !== targetSrc) {
-        p.setAttribute('src', targetSrc);
-        p.load();
+    var b64 = (window.HONDA_AFK_AUDIO_PACK && window.HONDA_AFK_AUDIO_PACK[clip.id]) || '';
+    var ctx = b64 ? getAudioCtx() : null;
+
+    if (b64 && ctx && typeof ctx.decodeAudioData === 'function') {
+      if (decodedCache[clip.id]) {
+        startDecodedBuffer(decodedCache[clip.id], clip, token);
       } else {
-        p.currentTime = 0;
+        try {
+          var arrBuf = base64ToArrayBuffer(b64);
+          ctx.decodeAudioData(arrBuf, function (decoded) {
+            decodedCache[clip.id] = decoded;
+            startDecodedBuffer(decoded, clip, token);
+          }, function () {
+            if (token === playToken) playViaHtmlFallback(clip, b64, token);
+          });
+        } catch (err) {
+          playViaHtmlFallback(clip, b64, token);
+        }
       }
-      var playPromise = p.play();
-      if (playPromise && typeof playPromise.then === 'function') {
-        playPromise.catch(function (err) {
-          if (err && err.name === 'AbortError') return;
-          setSpeakingUI(false);
-          var msg = (err && err.name === 'NotAllowedError')
-            ? 'Autoplay diblokir — ketuk Tes Suara / tahan asisten'
-            : 'Gagal memutar · ' + clip.label + ' (' + ((err && err.name) || 'error') + ')';
-          emitStatus(msg);
-        });
-      }
-    } catch (err) {
-      setSpeakingUI(false);
-      emitStatus('Error Audio: ' + (err && err.message ? err.message : 'unknown'));
-      return false;
+    } else {
+      playViaHtmlFallback(clip, b64, token);
     }
+
     if (typeof o.onPick === 'function') o.onPick(clip);
     return true;
   }
@@ -467,7 +557,6 @@
     updateBannerText();
   }
 
-  // Tahan lama asisten (Dynamic Island ~750ms) untuk ON/OFF Mode AFK
   function bindAssistantLongPress() {
     var timer = null;
     var fired = false;
@@ -525,7 +614,8 @@
     ensureBanner();
     updateBannerText();
     bindAssistantLongPress();
-    emitStatus('Siap · Suara Studio (6 klip)');
+    var hasPack = !!(window.HONDA_AFK_AUDIO_PACK && Object.keys(window.HONDA_AFK_AUDIO_PACK).length);
+    emitStatus(hasPack ? 'Siap · Suara Studio (6 klip bawaan)' : 'Siap · Suara Studio (file audio/)');
   }
 
   window.HondaAfkMode = {
