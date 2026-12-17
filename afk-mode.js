@@ -1,6 +1,7 @@
 /* =========================================================
-   afk-mode.js — Mode Istirahat / AFK Tersinkron + TTS Natural (v61)
-   Suara: TTS bawaan perangkat (prioritas Google ID / Damayanti / Gadis)
+   afk-mode.js — Mode Istirahat / AFK Tersinkron + Suara Studio (v66)
+   Suara: Klip MP3 Studio Indonesia (audio/afk_*.mp3) via HTML5 Audio
+   Kompatibel: Brave Android · Chrome Android · iOS Safari · TikTok WebView
    Sinkron: Dynamic Island · Stickman · Auto-Showcase · Banner speaking
    Default OFF · Tahan asisten (~750ms) untuk ON/OFF · Auto-mute saat mic
    ========================================================= */
@@ -8,22 +9,73 @@
   'use strict';
 
   var PREF_KEY = 'honda-afk-pref-v2';
+  var AUDIO_VER = 'v=66';
   var PRESETS = [
     'Istirahat sebentar · Klik link di bio untuk chat WA',
     'Kembali 5 menit lagi · Geser/komen motor yang dicari ya!',
     'Lagi cek stok unit dulu · Chat WA via link di bio'
   ];
 
+  var CLIPS = {
+    welcome_1: {
+      id: 'welcome_1',
+      label: 'Sambutan 1',
+      src: 'audio/afk_welcome_1.mp3',
+      text: 'Halo Kak! Host-nya istirahat sebentar ya. Selama live ini saya yang temani, kalau mau tanya DP atau cicilan paling pas, langsung klik link di bio aja!'
+    },
+    welcome_2: {
+      id: 'welcome_2',
+      label: 'Sambutan 2',
+      src: 'audio/afk_welcome_2.mp3',
+      text: 'Permisi Kak, sementara saya bantu temani dulu ya. Boleh banget lihat simulasi di layar, atau langsung chat WhatsApp lewat link di bio!'
+    },
+    idle_1: {
+      id: 'idle_1',
+      label: 'Sapaan Live',
+      src: 'audio/afk_idle_1.mp3',
+      text: 'Yang baru gabung, selamat datang! Boleh komen motor Honda yang lagi diincar, nanti langsung dihitungin DP sama cicilannya di layar ya!'
+    },
+    idle_2: {
+      id: 'idle_2',
+      label: 'Syarat & Ongkir',
+      src: 'audio/afk_idle_2.mp3',
+      text: 'Info cepat nih Kak, syarat kredit cukup foto KTP dan Kartu Keluarga aja. Area Bandung Raya sudah free ongkir, proses cuma satu sampai dua hari!'
+    },
+    stylo: {
+      id: 'stylo',
+      label: 'Info Stylo 160',
+      src: 'audio/afk_stylo.mp3',
+      text: 'Buat yang lagi lirik New Stylo 160, unitnya inden sekitar 3 sampai 7 minggu ya Kak. Biar kebagian antrean lebih cepat, langsung klik link di bio buat cek estimasi!'
+    },
+    closing: {
+      id: 'closing',
+      label: 'Tukar Tambah & Bonus',
+      src: 'audio/afk_closing.mp3',
+      text: 'Mau tukar tambah motor lama juga bisa banget Kak! Bonusnya lengkap, ada helm, jas hujan, toolkit, cairan ban, sama cover plat. Langsung chat WhatsApp di link bio ya!'
+    }
+  };
+
+  var WELCOME_ORDER = ['welcome_1', 'welcome_2'];
+  var IDLE_ORDER = ['idle_1', 'idle_2', 'closing'];
+  var WELCOME_LINES = [CLIPS.welcome_1.text, CLIPS.welcome_2.text];
+
   var pref = loadPref();
   var bannerEl = null;
   var speechCooldownAt = 0;
   var lastSpokenMotor = '';
-  var lastPhraseIdx = -1;
+  var lastStyloSpokenAt = 0;
+  var lastWelcomeIdx = -1;
+  var lastIdleIdx = -1;
+  var lastClipId = '';
   var micWatchTimer = null;
   var motorObs = null;
+  var bannerRestoreTimer = null;
   var isSpeaking = false;
-  var lastStatus = 'Siap';
-  var speakQueueTimer = null;
+  var lastStatus = 'Siap · Suara Studio (6 klip)';
+
+  // Satu elemen Audio dipakai ulang agar unlock gesture di iOS Safari & Brave Android konsisten
+  var player = null;
+  var currentClip = null;
 
   function emitStatus(msg) {
     lastStatus = msg;
@@ -37,11 +89,11 @@
       var p = JSON.parse(raw);
       return {
         enabled: false, // selalu mulai OFF saat halaman baru dibuka
-        tts: !!p.tts,
+        tts: p.tts !== false,
         presetIdx: typeof p.presetIdx === 'number' ? Math.max(0, Math.min(PRESETS.length - 1, p.presetIdx)) : 0
       };
     } catch (e) {
-      return { enabled: false, tts: false, presetIdx: 0 };
+      return { enabled: false, tts: true, presetIdx: 0 };
     }
   }
 
@@ -52,6 +104,33 @@
         presetIdx: pref.presetIdx
       }));
     } catch (e) {}
+  }
+
+  function getPlayer() {
+    if (player) return player;
+    if (typeof window.Audio === 'undefined') return null;
+    player = new Audio();
+    player.preload = 'auto';
+    player.volume = 1.0;
+    try { player.setAttribute('playsinline', ''); } catch (e) {}
+
+    player.addEventListener('playing', function () {
+      setSpeakingUI(true);
+      emitStatus('Berbicara · ' + (currentClip ? currentClip.label : 'Suara Studio'));
+    });
+
+    player.addEventListener('ended', function () {
+      setSpeakingUI(false);
+      emitStatus('Selesai · ' + (currentClip ? currentClip.label : 'Suara Studio'));
+    });
+
+    player.addEventListener('error', function () {
+      setSpeakingUI(false);
+      var src = currentClip ? currentClip.src : 'audio/';
+      emitStatus('Gagal memuat ' + src + ' (cek folder audio/)');
+    });
+
+    return player;
   }
 
   function injectStyles() {
@@ -133,6 +212,17 @@
     if (txtEl) txtEl.textContent = PRESETS[pref.presetIdx] || PRESETS[0];
   }
 
+  function flashBannerText(msg, durationMs) {
+    var txtEl = document.getElementById('honda-afk-text');
+    if (!txtEl) return;
+    if (bannerRestoreTimer) { clearTimeout(bannerRestoreTimer); bannerRestoreTimer = null; }
+    txtEl.textContent = msg;
+    bannerRestoreTimer = setTimeout(function () {
+      bannerRestoreTimer = null;
+      if (pref.enabled) updateBannerText();
+    }, durationMs || 6500);
+  }
+
   function setSpeakingUI(on) {
     isSpeaking = !!on;
     if (bannerEl) bannerEl.classList.toggle('is-speaking', isSpeaking);
@@ -141,9 +231,8 @@
     }
   }
 
-  // Ambil angka & nama motor langsung dari layar simulasi (akurat 100%)
   function readLiveSnapshot() {
-    var nameEl = document.getElementById('pickerName') || document.querySelector('.picker-name');
+    var nameEl = document.getElementById('motorName') || document.querySelector('.picker-name');
     var dpEl = document.getElementById('dpValue');
     var resEl = document.getElementById('resultValue');
     var activeChip = document.querySelector('.tenor-chip.is-active');
@@ -159,14 +248,13 @@
     return { motor: motor, dp: dp, cicilan: cicilan, tenor: tenor, isStylo: isStylo };
   }
 
-  // Ubah format Rupiah ke ucapan Indonesia yang hangat & natural
   function humanizeRp(str) {
     if (!str) return '';
     var digits = str.replace(/[^\d]/g, '');
     var num = parseInt(digits, 10);
     if (!num || !isFinite(num)) return str;
     if (num >= 1000000) {
-      var jt = Math.round((num / 1000000) * 10) / 10; // bulatkan 1 desimal agar enak didengar
+      var jt = Math.round((num / 1000000) * 10) / 10;
       var whole = Math.floor(jt);
       var frac = Math.round((jt - whole) * 10);
       if (frac === 0) return whole + ' juta';
@@ -180,68 +268,32 @@
   }
 
   function buildNaturalScript(snap) {
-    if (!snap.motor) return '';
+    if (!snap || !snap.motor) return '';
     var dpText = humanizeRp(snap.dp);
     var cicilText = humanizeRp(snap.cicilan);
     var tenorText = snap.tenor ? (snap.tenor + ' bulan') : '';
-    var stockTip = snap.isStylo
-      ? ' Untuk seri Stylo inden sekitar 3 sampai 7 minggu ya.'
-      : ' Area Bandung Raya sudah free ongkir.';
-
-    var templates = [];
+    if (snap.isStylo) return CLIPS.stylo.text;
     if (dpText && cicilText && tenorText) {
-      templates = [
-        'Halo Kak, ini ' + snap.motor + ' ya. DP sekitar ' + dpText + ', angsurannya ' + cicilText + ' per bulan selama ' + tenorText + '.' + stockTip + ' Yang minat langsung klik link di bio aja.',
-        'Yang lagi incar ' + snap.motor + ', bisa mulai uang muka ' + dpText + ', cicilan ' + cicilText + ' tenor ' + tenorText + '. Syarat cukup foto KTP dan KK, chat WhatsApp lewat link di bio ya.',
-        'Sekilas info ' + snap.motor + ' nih Kak. DP ' + dpText + ', cicilan ' + cicilText + ' per bulan untuk ' + tenorText + '. Saya tinggal sebentar, boleh langsung klik link di bio kalau mau tanya promo.',
-        'Yang lagi lewat, boleh komen motor yang diincar ya Kak. Sekarang tampil ' + snap.motor + ', cicilan ' + cicilText + ' per bulan tenor ' + tenorText + '. Malu komen? Langsung klik link di bio aja.'
-      ];
-    } else {
-      templates = [
-        'Sekarang lagi tampil ' + snap.motor + ' ya Kak. Untuk hitungan DP dan cicilan paling pas, langsung klik link di bio untuk chat WhatsApp.'
-      ];
+      return 'Info ' + snap.motor + ': DP sekitar ' + dpText + ', cicilan ' + cicilText + ' per bulan selama ' + tenorText + '. Area Bandung Raya free ongkir, klik link di bio ya!';
     }
-    var idx = (lastPhraseIdx + 1) % templates.length;
-    lastPhraseIdx = idx;
-    return templates[idx];
-  }
-
-  // Skor suara Indonesia agar selalu memilih karakter paling natural yang tersedia di HP
-  function scoreVoice(v) {
-    var lang = (v.lang || '').toLowerCase();
-    var name = (v.name || '').toLowerCase();
-    if (lang.indexOf('id') !== 0 && name.indexOf('indonesia') === -1) return -1;
-    var s = 10;
-    if (lang === 'id-id' || lang === 'id_id') s += 10;
-    if (/google/.test(name)) s += 15;
-    if (/natural|neural|wavenet|enhanced|premium/.test(name)) s += 20;
-    if (/damayanti|gadis|indonesian/.test(name)) s += 8;
-    if (/ardi/.test(name)) s += 6;
-    if (v.localService) s += 2;
-    return s;
-  }
-
-  function pickIndonesianVoice() {
-    if (typeof window.speechSynthesis === 'undefined') return null;
-    var voices = window.speechSynthesis.getVoices() || [];
-    var best = null, bestScore = -1;
-    for (var i = 0; i < voices.length; i++) {
-      var sc = scoreVoice(voices[i]);
-      if (sc > bestScore) { bestScore = sc; best = voices[i]; }
-    }
-    return best;
+    return CLIPS.idle_1.text;
   }
 
   function getActiveVoiceInfo() {
-    var v = pickIndonesianVoice();
-    return v ? { name: v.name, lang: v.lang, local: !!v.localService } : { name: 'Default Perangkat', lang: 'id-ID', local: true };
+    return { name: 'Suara Studio ID (6 klip MP3)', lang: 'id-ID', local: true, mode: 'audio-pack' };
+  }
+
+  function getClips() {
+    return Object.keys(CLIPS).map(function (k) { return CLIPS[k]; });
   }
 
   function stopSpeech() {
-    if (speakQueueTimer) { clearTimeout(speakQueueTimer); speakQueueTimer = null; }
-    try {
-      if (typeof window.speechSynthesis !== 'undefined') window.speechSynthesis.cancel();
-    } catch (e) {}
+    if (player) {
+      try {
+        player.pause();
+        player.currentTime = 0;
+      } catch (e) {}
+    }
     setSpeakingUI(false);
     emitStatus('Berhenti');
   }
@@ -255,93 +307,69 @@
     }
   }
 
-  var WELCOME_LINES = [
-    'Halo Kak! Host-nya istirahat sebentar ya. Saya akan menemani Kakak selama live. Kalau mau tanya DP atau cicilan, langsung klik link di bio aja.',
-    'Permisi Kak, sementara saya yang menemani ya. Silakan lihat simulasi di layar, atau langsung chat WhatsApp lewat link di bio.',
-    'Halo yang lagi nonton! Host izin sebentar, saya bantu temani sambil putar pilihan motor Honda terbaru di layar ya.'
-  ];
-  var lastWelcomeIdx = -1;
-
-  function speakText(text, opts) {
+  function playClip(clipId, opts) {
     var o = opts || {};
-    if (typeof window.speechSynthesis === 'undefined' || typeof window.SpeechSynthesisUtterance === 'undefined') {
-      emitStatus('Browser ini tidak mendukung TTS (buka di Chrome/Safari)');
+    var clip = CLIPS[clipId];
+    if (!clip) {
+      emitStatus('Klip tidak ditemukan: ' + clipId);
       return false;
     }
     if (window.__hondaVoiceListening) {
-      emitStatus('Mic aktif — TTS dijeda');
+      emitStatus('Mic aktif — Suara dijeda');
       return false;
     }
-    if (!text) return false;
-
-    var syn = window.speechSynthesis;
-    var doSpeak = function () {
-      try {
-        try { if (syn.paused) syn.resume(); } catch (e) {}
-        var u = new SpeechSynthesisUtterance(text);
-        u.lang = 'id-ID';
-        u.rate = o.rate || 0.96;
-        u.pitch = o.pitch || 1.02;
-        u.volume = 1.0;
-        var v = pickIndonesianVoice();
-        if (v) {
-          u.voice = v;
-          u.lang = v.lang || 'id-ID';
-        }
-        u.onstart = function () {
-          setSpeakingUI(true);
-          var count = (syn.getVoices() || []).length;
-          emitStatus('Berbicara · ' + (v ? v.name : 'Default ID') + ' (voices:' + count + ')');
-        };
-        u.onend = function () {
-          setSpeakingUI(false);
-          emitStatus('Selesai · ' + (v ? v.name : 'Default ID'));
-          if (typeof o.onDone === 'function') o.onDone();
-        };
-        u.onerror = function (ev) {
-          setSpeakingUI(false);
-          var vcE = (syn.getVoices() || []).length; emitStatus('Gagal TTS: ' + ((ev && ev.error) || 'tidak didukung') + ' (voices:' + vcE + ')');
-        };
-        window.__hondaAfkUtterance = u;
-        syn.speak(u);
-        try { if (syn.paused) syn.resume(); } catch (e) {}
-        var vc = (syn.getVoices() || []).length; emitStatus('Memutar · ' + (v ? v.name : 'Default ID') + ' (voices:' + vc + ')');
-      } catch (err) {
-        setSpeakingUI(false);
-        emitStatus('Error TTS: ' + (err && err.message ? err.message : 'unknown'));
-      }
-    };
-
-    if (speakQueueTimer) { clearTimeout(speakQueueTimer); speakQueueTimer = null; }
-    if (syn.speaking || syn.pending) {
-      try { syn.cancel(); } catch (e) {}
-      speakQueueTimer = setTimeout(doSpeak, 90);
-    } else {
-      doSpeak();
+    var p = getPlayer();
+    if (!p) {
+      emitStatus('Browser tidak mendukung HTML5 Audio');
+      return false;
     }
+
+    currentClip = clip;
+    lastClipId = clip.id;
+    emitStatus('Memutar · ' + clip.label);
+
+    try {
+      p.pause();
+      var targetSrc = clip.src + '?' + AUDIO_VER;
+      if (!p.getAttribute('src') || p.getAttribute('src') !== targetSrc) {
+        p.setAttribute('src', targetSrc);
+        p.load();
+      } else {
+        p.currentTime = 0;
+      }
+      var playPromise = p.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise.catch(function (err) {
+          if (err && err.name === 'AbortError') return;
+          setSpeakingUI(false);
+          var msg = (err && err.name === 'NotAllowedError')
+            ? 'Autoplay diblokir — ketuk Tes Suara / tahan asisten'
+            : 'Gagal memutar · ' + clip.label + ' (' + ((err && err.name) || 'error') + ')';
+          emitStatus(msg);
+        });
+      }
+    } catch (err) {
+      setSpeakingUI(false);
+      emitStatus('Error Audio: ' + (err && err.message ? err.message : 'unknown'));
+      return false;
+    }
+    if (typeof o.onPick === 'function') o.onPick(clip);
     return true;
   }
 
   function speakWelcome(force) {
     if (!force && (!pref.enabled || !pref.tts)) return false;
-    var idx = (lastWelcomeIdx + 1) % WELCOME_LINES.length;
+    var idx = (lastWelcomeIdx + 1) % WELCOME_ORDER.length;
     lastWelcomeIdx = idx;
-    speechCooldownAt = Date.now() + 9000;
-    var txtEl = document.getElementById('honda-afk-text');
-    if (txtEl) {
-      txtEl.textContent = 'Halo Kak! Saya menemani selama live · Klik bio';
-      setTimeout(function () { if (pref.enabled) updateBannerText(); }, 6500);
-    }
-    return speakText(WELCOME_LINES[idx], { rate: 0.97, pitch: 1.04 });
+    var clipId = WELCOME_ORDER[idx];
+    speechCooldownAt = Date.now() + 11000;
+    flashBannerText('Halo Kak! Saya menemani selama live · Klik bio', 7000);
+    return playClip(clipId);
   }
 
   function speakCurrent(force) {
-    if (typeof window.speechSynthesis === 'undefined' || typeof window.SpeechSynthesisUtterance === 'undefined') {
-      emitStatus('Browser ini tidak mendukung TTS (buka di Chrome/Safari)');
-      return false;
-    }
     if (window.__hondaVoiceListening) {
-      emitStatus('Mic aktif — TTS dijeda');
+      emitStatus('Mic aktif — Suara dijeda');
       return false;
     }
     if (!force && (!pref.enabled || !pref.tts)) return false;
@@ -349,60 +377,19 @@
     if (!force && Date.now() < speechCooldownAt) return false;
 
     var snap = readLiveSnapshot();
-    var script = buildNaturalScript(snap);
-    if (!script) {
-      emitStatus('Data motor belum terbaca');
-      return false;
-    }
-
-    var syn = window.speechSynthesis;
-    var doSpeak = function () {
-      try {
-        try { if (syn.paused) syn.resume(); } catch (e) {}
-        var u = new SpeechSynthesisUtterance(script);
-        u.lang = 'id-ID';
-        u.rate = 0.95 + (lastPhraseIdx * 0.02);
-        u.pitch = 1.00 + (lastPhraseIdx * 0.02);
-        u.volume = 1.0;
-        var v = pickIndonesianVoice();
-        if (v) {
-          u.voice = v;
-          u.lang = v.lang || 'id-ID';
-        }
-        u.onstart = function () {
-          setSpeakingUI(true);
-          emitStatus('Berbicara · ' + (v ? v.name : 'Default ID'));
-        };
-        u.onend = function () {
-          setSpeakingUI(false);
-          emitStatus('Selesai · ' + (v ? v.name : 'Default ID'));
-        };
-        u.onerror = function (ev) {
-          setSpeakingUI(false);
-          emitStatus('Gagal TTS: ' + ((ev && ev.error) || 'cek volume/bahasa HP'));
-        };
-        // Simpan referensi global agar tidak di-GC oleh Chrome Android
-        window.__hondaAfkUtterance = u;
-        syn.speak(u);
-        try { if (syn.paused) syn.resume(); } catch (e) {}
-        speechCooldownAt = Date.now() + 18000;
-        lastSpokenMotor = snap.motor;
-        emitStatus('Memutar · ' + (v ? v.name : 'Default ID'));
-      } catch (err) {
-        setSpeakingUI(false);
-        emitStatus('Error TTS: ' + (err && err.message ? err.message : 'unknown'));
-      }
-    };
-
-    if (speakQueueTimer) { clearTimeout(speakQueueTimer); speakQueueTimer = null; }
-    // Hindari bug Android Chrome: cancel() lalu speak() di tick yang sama membuat suara hilang
-    if (syn.speaking || syn.pending) {
-      try { syn.cancel(); } catch (e) {}
-      speakQueueTimer = setTimeout(doSpeak, 90);
+    var clipId = '';
+    if (snap.isStylo && (force || Date.now() - lastStyloSpokenAt > 45000)) {
+      clipId = 'stylo';
+      lastStyloSpokenAt = Date.now();
     } else {
-      doSpeak();
+      var idx = (lastIdleIdx + 1) % IDLE_ORDER.length;
+      lastIdleIdx = idx;
+      clipId = IDLE_ORDER[idx];
     }
-    return true;
+
+    lastSpokenMotor = snap.motor;
+    speechCooldownAt = Date.now() + 18000;
+    return playClip(clipId);
   }
 
   function startWatchers() {
@@ -411,7 +398,7 @@
       if (window.__hondaVoiceListening && isSpeaking) stopSpeech();
     }, 280);
 
-    var nameEl = document.getElementById('pickerName') || document.querySelector('.picker-name');
+    var nameEl = document.getElementById('motorName') || document.querySelector('.picker-name');
     if (nameEl && typeof MutationObserver === 'function' && !motorObs) {
       motorObs = new MutationObserver(function () {
         if (!pref.enabled) return;
@@ -429,6 +416,7 @@
 
   function stopWatchers() {
     if (micWatchTimer) { clearInterval(micWatchTimer); micWatchTimer = null; }
+    if (bannerRestoreTimer) { clearTimeout(bannerRestoreTimer); bannerRestoreTimer = null; }
     stopSpeech();
   }
 
@@ -537,15 +525,7 @@
     ensureBanner();
     updateBannerText();
     bindAssistantLongPress();
-    try {
-      if (typeof window.speechSynthesis !== 'undefined') {
-        window.speechSynthesis.getVoices();
-        window.speechSynthesis.onvoiceschanged = function () {
-          var v = getActiveVoiceInfo();
-          emitStatus('Siap · ' + v.name);
-        };
-      }
-    } catch (e) {}
+    emitStatus('Siap · Suara Studio (6 klip)');
   }
 
   window.HondaAfkMode = {
@@ -557,12 +537,15 @@
     isSpeaking: function () { return isSpeaking; },
     speakCurrent: speakCurrent,
     speakWelcome: speakWelcome,
+    speakClip: playClip,
     WELCOME_LINES: WELCOME_LINES,
     stopSpeech: stopSpeech,
     getPresetIdx: function () { return pref.presetIdx; },
     getPresets: function () { return PRESETS.slice(); },
     setPreset: setPreset,
     getActiveVoiceInfo: getActiveVoiceInfo,
+    getClips: getClips,
+    getLastClipId: function () { return lastClipId; },
     getStatus: function () { return lastStatus; },
     readLiveSnapshot: readLiveSnapshot,
     humanizeRp: humanizeRp,
