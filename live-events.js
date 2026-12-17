@@ -219,6 +219,7 @@
         if (spaceBelow >= 50) {
           card.style.top = Math.round(rect.bottom + 8) + 'px';
           card.style.bottom = 'auto';
+          card.style.maxHeight = Math.max(44, Math.min(84, Math.round(spaceBelow - 16))) + 'px';
         } else {
           card.style.top = 'auto';
           card.style.bottom = 'calc(8px + env(safe-area-inset-bottom))';
@@ -233,12 +234,12 @@
         card.style.left = Math.round(rRect.left + 8) + 'px';
         card.style.right = 'auto';
         card.style.width = Math.round(rRect.width - 16) + 'px';
-        if (spaceBelowRes >= 44) {
+        if (spaceBelowRes >= 48) {
           card.style.top = Math.round(rRect.bottom + 6) + 'px';
           card.style.bottom = 'auto';
         } else {
           card.style.top = 'auto';
-          card.style.bottom = '8px';
+          card.style.bottom = '10px';
         }
         return;
       }
@@ -434,11 +435,21 @@
     var stackEl = document.querySelector('.main .stack');
     if (stackEl) {
       var sRect = stackEl.getBoundingClientRect();
-      card.style.left = Math.max(12, Math.round(sRect.left)) + 'px';
+      var dots = document.getElementById('honda-ws-dots-pill');
+      var dRect = dots ? dots.getBoundingClientRect() : null;
+      var safeLeft = Math.max(12, Math.round(sRect.left));
+      if (dRect && dRect.width > 10 && dRect.top > vh - 58 && dRect.left < safeLeft + 80) {
+        safeLeft = Math.round(dRect.right + 8);
+      }
+      var chatVisibleL = chatCard && chatCard.classList.contains('is-visible');
+      var chatRectL = chatVisibleL ? chatCard.getBoundingClientRect() : null;
+      var limitByChat = (chatRectL && chatRectL.left > safeLeft + 140) ? (Math.round(chatRectL.left - safeLeft - 10)) : 340;
+      var maxW = Math.max(160, Math.min(limitByChat, Math.round(sRect.width * 0.48 - 10), Math.round(vw * 0.44), 340));
+      card.style.left = safeLeft + 'px';
       card.style.right = 'auto';
-      card.style.width = Math.min(Math.round(vw * 0.44), 340) + 'px';
+      card.style.width = maxW + 'px';
       card.style.top = 'auto';
-      card.style.bottom = '8px';
+      card.style.bottom = '10px';
       return;
     }
 
