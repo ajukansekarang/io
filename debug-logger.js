@@ -7,7 +7,7 @@
 
   var STORAGE_KEY = 'honda-live-debug-log-v1';
   var MAX_ENTRIES = 600;
-  var APP_VERSION = 'v51';
+  var APP_VERSION = 'v52';
 
   var entries = [];
   var activeFilter = 'all';
@@ -230,6 +230,13 @@
       '      <button type="button" id="hdbgSfxToggle" style="border:none;border-radius:8px;padding:4px 9px;font-size:10px;font-weight:800;background:#34C759;color:#fff;cursor:pointer;">ON</button>' +
       '    </div>' +
       '  </div>',
+      '  <div id="hdbgShowcaseRow" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 14px;border-bottom:1px solid rgba(128,128,128,0.14);font-size:11px;font-weight:700;">' +
+      '    <span>Auto-Showcase (sepi)</span>' +
+      '    <div style="display:flex;align-items:center;gap:6px;">' +
+      '      <button type="button" id="hdbgScNext" style="border:none;border-radius:8px;padding:4px 8px;font-size:10px;font-weight:800;background:rgba(128,128,128,0.16);color:inherit;cursor:pointer;">Putar</button>' +
+      '      <button type="button" id="hdbgScToggle" style="border:none;border-radius:8px;padding:4px 9px;font-size:10px;font-weight:800;background:#34C759;color:#fff;cursor:pointer;">ON</button>' +
+      '    </div>' +
+      '  </div>',
       '  <div class="hdbg-stats" id="hdbgStats"></div>',
       '  <div class="hdbg-filters" id="hdbgFilters"></div>',
       '  <div class="hdbg-list" id="hdbgList"></div>',
@@ -246,6 +253,29 @@
       if (e.target === modal) closePanel();
     });
     modal.querySelector('#hdbgClose').addEventListener('click', closePanel);
+    (function () {
+      var scTog = modal.querySelector('#hdbgScToggle');
+      var scNext = modal.querySelector('#hdbgScNext');
+      function syncScUI() {
+        if (!window.HondaLiveBoost || !scTog) return;
+        var on = window.HondaLiveBoost.isShowcaseEnabled();
+        scTog.textContent = on ? 'ON' : 'OFF';
+        scTog.style.background = on ? '#34C759' : '#8E8E93';
+      }
+      if (scTog) scTog.addEventListener('click', function () {
+        if (!window.HondaLiveBoost) return;
+        window.HondaLiveBoost.setShowcaseEnabled(!window.HondaLiveBoost.isShowcaseEnabled());
+        syncScUI();
+        if (window.HondaSoundFX && window.HondaSoundFX.play) {
+          window.HondaSoundFX.play(window.HondaLiveBoost.isShowcaseEnabled() ? 'toggleOn' : 'toggleOff');
+        }
+      });
+      if (scNext) scNext.addEventListener('click', function () {
+        if (!window.HondaLiveBoost) return;
+        window.HondaLiveBoost.stepShowcaseNow();
+      });
+      syncScUI();
+    })();
     (function () {
       var tog = modal.querySelector('#hdbgSfxToggle');
       var vol = modal.querySelector('#hdbgSfxVol');
