@@ -522,7 +522,7 @@
 
   function pickFarScooterSpot(keys) {
     var anchors = getLayoutAnchors();
-    var list = (keys && keys.length) ? keys : Object.keys(anchors).filter(function (k) { return k !== 'island'; });
+    var list = anchors['result'] ? ['result'] : ((keys && keys.length) ? keys : Object.keys(anchors).filter(function (k) { return k !== 'island'; }));
     var bestSpot = null;
     var bestDist = -1;
     for (var i = 0; i < 6; i++) {
@@ -540,8 +540,13 @@
 
   function pickNextAutoAction() {
     var now = performance.now();
+    // Mode tenang saat mic Suara aktif: diam rapi menyimak
+    if (window.__hondaVoiceListening) {
+      if (currentPose !== 'listen') setPose('listen', 1400);
+      return;
+    }
     var anchors = getLayoutAnchors();
-    var keys = Object.keys(anchors).filter(function (k) { return k !== 'island'; });
+    var keys = anchors['result'] ? ['result'] : Object.keys(anchors).filter(function (k) { return k !== 'island'; });
     if (!keys.length) return;
 
     if (patrolQueue.length) {
@@ -570,10 +575,7 @@
     }
 
     var deck = [
-      'scooter', 'skate', 'shoot', 'portal', 'fly', 'hide-peek',
-      'coffee', 'basketball', 'laptop', 'soccer', 'yoyo', 'magic',
-      'boxer', 'selfie', 'rain', 'moonwalk', 'kungfu', 'guitar',
-      'jumping-jack', 'juggle', 'fishing', 'sweep', 'megaphone', 'workout'
+      'scooter', 'megaphone', 'selfie', 'coffee', 'laptop', 'sweep'
     ];
     var available = deck.filter(function (id) { return recentActions.indexOf(id) === -1; });
     if (!available.length) available = deck;
@@ -608,7 +610,7 @@
       try { window.dispatchEvent(new CustomEvent('honda:stickman-sfx', { detail: { action: kind, actId: id } })); } catch (e) {}
     })(actId);
     recentActions.push(actId);
-    if (recentActions.length > 10) recentActions.shift();
+    if (recentActions.length > 4) recentActions.shift();
 
     if (actId !== 'portal') setDimensionBehind(false);
 
@@ -1341,16 +1343,11 @@
           }
         } else {
           var actions = [
-            { pose: 'flip', msg: 'Salto dulu!', host: 'happy', confetti: true },
-            { pose: 'kungfu', msg: 'Hiyaaa!', host: 'surprised', confetti: false },
-            { pose: 'guitar', msg: 'Nge-rock!', host: 'tada', confetti: true },
-            { pose: 'juggle', msg: 'Juggling nih!', host: 'surprised', confetti: false },
-            { pose: 'handstand', msg: 'Jungkir balik!', host: 'surprised', confetti: true },
-            { pose: 'salute', msg: 'Siap Bos!', host: 'happy', confetti: false },
-            { pose: 'fly-jet', msg: 'Wuuush!', host: 'surprised', confetti: false, fly: true },
-            { pose: 'scooter', msg: 'Gas Honda!', host: 'happy', confetti: false, scooter: true },
-            { pose: 'shoot', msg: 'Dor! ✨', host: 'surprised', confetti: false, shoot: true },
-            { pose: 'portal', msg: 'Pindah dimensi!', host: 'surprised', confetti: false, portal: true }
+            { pose: 'salute', msg: 'Siap bantu!', host: 'happy', confetti: false },
+            { pose: 'cheer', msg: 'Cek promo yuk!', host: 'tada', confetti: false },
+            { pose: 'clap', msg: 'Mantap Kak!', host: 'happy', confetti: false },
+            { pose: 'megaphone', msg: 'Tanya DP aja!', host: 'promo', confetti: false },
+            { pose: 'scooter', msg: 'Gas Honda!', host: 'happy', confetti: false, scooter: true }
           ];
           var act = actions[Math.floor(Math.random() * actions.length)];
           if (act.fly) {
@@ -1411,7 +1408,7 @@
       var shortMotor = String(detail.motorName || '').replace(/^New |^All New /i, '').split(' ').slice(0, 2).join(' ');
       var text = shortMotor ? ('Cek ' + shortMotor + '!') : 'Simulasi baru!';
       var useFly = Math.random() < 0.35;
-      triggerReaction(Math.random() < 0.5 ? 'cheer' : 'megaphone', text, Math.random() < 0.55 ? 'picker' : 'result', 2100, true, useFly ? 'fly-jet' : null);
+      triggerReaction(Math.random() < 0.5 ? 'cheer' : 'megaphone', text, 'result', 2100, false, useFly ? 'fly-jet' : null);
     });
 
     var lastGreetReactAt = 0;
