@@ -1,0 +1,381 @@
+/* =========================================================
+   debug-logger.js — Perekam Log Aktivitas & Bug Simulator
+   Akses panel tersembunyi: ketuk logo "H" 5x cepat
+   ========================================================= */
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'honda-live-debug-log-v1';
+  var MAX_ENTRIES = 600;
+  var APP_VERSION = 'v37';
+
+  var entries = [];
+  var activeFilter = 'all';
+  var tapCount = 0;
+  var tapTimer = null;
+
+  function loadEntries() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      var parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.slice(-MAX_ENTRIES) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveEntries() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries.slice(-MAX_ENTRIES)));
+    } catch (e) {
+      // Jika storage penuh, buang separuh entri terlama lalu coba simpan ulang
+      entries = entries.slice(-Math.max(100, Math.floor(MAX_ENTRIES / 2)));
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); } catch (e2) {}
+    }
+  }
+
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+
+  function formatTime(d) {
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+  }
+
+  function formatFilenameTime(d) {
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+      '_' + pad2(d.getHours()) + pad2(d.getMinutes());
+  }
+
+  function trimState(st) {
+    if (!st || typeof st !== 'object') return null;
+    return {
+      motorName: st.motorName || null,
+      dp: typeof st.dp === 'number' ? st.dp : null,
+      tenor: typeof st.tenor === 'number' ? st.tenor : null,
+      cicilan: typeof st.cicilan === 'number' ? st.cicilan : null,
+      isCash: !!st.isCash
+    };
+  }
+
+  function sameState(a, b) {
+    if (!a || !b) return false;
+    return a.motorName === b.motorName &&
+      a.dp === b.dp &&
+      a.tenor === b.tenor &&
+      a.cicilan === b.cicilan &&
+      !!a.isCash === !!b.isCash;
+  }
+
+  function record(type, data) {
+    var d = new Date();
+    var entry = Object.assign({
+      id: d.getTime().toString(36) + '-' + Math.floor(Math.random() * 1000).toString(36),
+      ts: d.toISOString(),
+      t: formatTime(d),
+      type: String(type || 'log')
+    }, data || {});
+
+    entries.push(entry);
+    if (entries.length > MAX_ENTRIES) {
+      entries = entries.slice(-MAX_ENTRIES);
+    }
+    saveEntries();
+
+    var panel = document.getElementById('honda-debug-modal');
+    if (panel && panel.classList.contains('is-open')) {
+      renderPanelContent();
+    }
+    return entry;
+  }
+
+  function getStats() {
+    var s = { total: entries.length, sim: 0, changed: 0, noChange: 0, unrecognized: 0, info: 0, dropped: 0, error: 0 };
+    for (var i = 0; i < entries.length; i++) {
+      var e = entries[i];
+      if (e.type === 'sim') {
+        s.sim++;
+        if (e.changed === false) s.noChange++;
+        else if (e.changed === true) s.changed++;
+      } else if (e.type === 'unrecognized') {
+        s.unrecognized++;
+      } else if (e.type === 'info') {
+        s.info++;
+      } else if (e.type === 'dropped') {
+        s.dropped++;
+      } else if (e.type === 'error') {
+        s.error++;
+      }
+    }
+    return s;
+  }
+
+  function exportJson() {
+    var d = new Date();
+    var payload = {
+      app: 'honda-live-simulator',
+      version: APP_VERSION,
+      exportedAt: d.toISOString(),
+      userAgent: navigator.userAgent,
+      screen: { width: window.innerWidth, height: window.innerHeight },
+      stats: getStats(),
+      entries: entries
+    };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'honda-live-log-' + formatFilenameTime(d) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () {
+      if (a.parentNode) a.parentNode.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 300);
+  }
+
+  function clear() {
+    entries = [];
+    try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    renderPanelContent();
+  }
+
+  function escHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function fmtMoneyShort(n) {
+    if (typeof n !== 'number' || !isFinite(n)) return '-';
+    return 'Rp ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  function fmtStateLine(st) {
+    if (!st) return '-';
+    if (st.isCash) return (st.motorName || '?') + ' · CASH';
+    return (st.motorName || '?') + ' · DP ' + fmtMoneyShort(st.dp) + ' · ' + (st.tenor || '-') + 'bln · ' + fmtMoneyShort(st.cicilan);
+  }
+
+  function matchesFilter(e) {
+    if (activeFilter === 'all') return true;
+    if (activeFilter === 'no_change') return e.type === 'sim' && e.changed === false;
+    return e.type === activeFilter;
+  }
+
+  function badgeInfo(e) {
+    if (e.type === 'unrecognized') return { label: 'TAK DIPAHAMI', bg: '#FF9500', color: '#fff' };
+    if (e.type === 'sim' && e.changed === false) return { label: 'TIDAK BERUBAH', bg: '#FF3B30', color: '#fff' };
+    if (e.type === 'sim') return { label: e.contextCarryover ? 'LANJUT KONTEKS' : 'BERUBAH', bg: '#34C759', color: '#fff' };
+    if (e.type === 'info') return { label: 'INFO: ' + String(e.topic || '').toUpperCase(), bg: '#007AFF', color: '#fff' };
+    if (e.type === 'dropped') return { label: 'SPAM/DUP', bg: '#8E8E93', color: '#fff' };
+    if (e.type === 'error') return { label: 'ERROR', bg: '#D70015', color: '#fff' };
+    if (e.type === 'ws') return { label: 'WS', bg: '#5856D6', color: '#fff' };
+    return { label: String(e.type || 'LOG').toUpperCase(), bg: '#64748B', color: '#fff' };
+  }
+
+  function injectStyles() {
+    if (document.getElementById('honda-debug-style')) return;
+    var st = document.createElement('style');
+    st.id = 'honda-debug-style';
+    st.textContent = [
+      '#honda-debug-modal{position:fixed;inset:0;z-index:2147483645;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,0.48);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:12px;}',
+      '#honda-debug-modal.is-open{display:flex;}',
+      '.hdbg-card{width:100%;max-width:560px;max-height:84vh;background:var(--surface,#fff);color:var(--text,#111);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,0.3);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(128,128,128,0.2);font-family:inherit;}',
+      '.hdbg-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid rgba(128,128,128,0.16);}',
+      '.hdbg-title{font-size:14px;font-weight:800;letter-spacing:-0.01em;}',
+      '.hdbg-sub{font-size:10.5px;opacity:0.68;font-weight:600;}',
+      '.hdbg-close{border:none;background:rgba(128,128,128,0.16);color:inherit;width:28px;height:28px;border-radius:999px;font-size:16px;font-weight:700;cursor:pointer;display:grid;place-items:center;}',
+      '.hdbg-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 14px 6px;}',
+      '.hdbg-stat{background:rgba(128,128,128,0.09);border-radius:10px;padding:6px 4px;text-align:center;}',
+      '.hdbg-stat strong{display:block;font-size:15px;font-weight:800;line-height:1.1;}',
+      '.hdbg-stat span{font-size:9.5px;opacity:0.72;font-weight:600;}',
+      '.hdbg-filters{display:flex;gap:5px;padding:4px 14px 8px;overflow-x:auto;}',
+      '.hdbg-pill{border:1px solid rgba(128,128,128,0.22);background:transparent;color:inherit;padding:4px 9px;border-radius:999px;font-size:10.5px;font-weight:700;white-space:nowrap;cursor:pointer;}',
+      '.hdbg-pill.is-active{background:#E60012;border-color:#E60012;color:#fff;}',
+      '.hdbg-list{flex:1;overflow-y:auto;padding:4px 14px 10px;display:flex;flex-direction:column;gap:6px;min-height:160px;}',
+      '.hdbg-empty{text-align:center;opacity:0.55;font-size:12px;padding:28px 10px;}',
+      '.hdbg-item{background:rgba(128,128,128,0.07);border-radius:11px;padding:7px 9px;font-size:11px;line-height:1.35;}',
+      '.hdbg-item-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px;}',
+      '.hdbg-badge{font-size:8.5px;font-weight:800;padding:2px 6px;border-radius:999px;letter-spacing:0.2px;}',
+      '.hdbg-time{font-size:9.5px;opacity:0.6;font-weight:600;}',
+      '.hdbg-msg{font-weight:700;word-break:break-word;}',
+      '.hdbg-diff{font-size:10px;opacity:0.78;margin-top:2px;word-break:break-word;}',
+      '.hdbg-foot{display:flex;gap:8px;padding:10px 14px 14px;border-top:1px solid rgba(128,128,128,0.16);}',
+      '.hdbg-btn{flex:1;border:none;border-radius:11px;padding:9px 10px;font-size:12px;font-weight:800;cursor:pointer;}',
+      '.hdbg-btn-dl{background:#E60012;color:#fff;}',
+      '.hdbg-btn-clear{background:rgba(128,128,128,0.16);color:inherit;flex:0 0 auto;padding:9px 14px;}'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+
+  function ensureModal() {
+    var modal = document.getElementById('honda-debug-modal');
+    if (modal) return modal;
+    injectStyles();
+    modal = document.createElement('div');
+    modal.id = 'honda-debug-modal';
+    modal.innerHTML = [
+      '<div class="hdbg-card" role="dialog" aria-label="Log Diagnostik Live">',
+      '  <div class="hdbg-head">',
+      '    <div><div class="hdbg-title">Log Aktivitas &amp; Bug</div><div class="hdbg-sub">Ketuk logo H 5× untuk buka · Maks ' + MAX_ENTRIES + ' entri</div></div>',
+      '    <button type="button" class="hdbg-close" id="hdbgClose" aria-label="Tutup">×</button>',
+      '  </div>',
+      '  <div class="hdbg-stats" id="hdbgStats"></div>',
+      '  <div class="hdbg-filters" id="hdbgFilters"></div>',
+      '  <div class="hdbg-list" id="hdbgList"></div>',
+      '  <div class="hdbg-foot">',
+      '    <button type="button" class="hdbg-btn hdbg-btn-dl" id="hdbgDownload">Download JSON</button>',
+      '    <button type="button" class="hdbg-btn hdbg-btn-clear" id="hdbgClear">Reset</button>',
+      '  </div>',
+      '</div>'
+    ].join('');
+    document.body.appendChild(modal);
+
+    modal.addEventListener('click', function (e) {
+      if (e.target === modal) closePanel();
+    });
+    modal.querySelector('#hdbgClose').addEventListener('click', closePanel);
+    modal.querySelector('#hdbgDownload').addEventListener('click', exportJson);
+    modal.querySelector('#hdbgClear').addEventListener('click', function () {
+      if (window.confirm('Hapus semua log yang tersimpan?')) clear();
+    });
+    modal.querySelector('#hdbgFilters').addEventListener('click', function (e) {
+      var btn = e.target.closest('.hdbg-pill');
+      if (!btn) return;
+      activeFilter = btn.getAttribute('data-filter') || 'all';
+      renderPanelContent();
+    });
+    return modal;
+  }
+
+  function renderPanelContent() {
+    var modal = document.getElementById('honda-debug-modal');
+    if (!modal) return;
+    var s = getStats();
+    modal.querySelector('#hdbgStats').innerHTML = [
+      '<div class="hdbg-stat"><strong>' + s.total + '</strong><span>Total</span></div>',
+      '<div class="hdbg-stat"><strong style="color:#FF9500">' + s.unrecognized + '</strong><span>Tak Dipahami</span></div>',
+      '<div class="hdbg-stat"><strong style="color:#FF3B30">' + s.noChange + '</strong><span>Tdk Berubah</span></div>',
+      '<div class="hdbg-stat"><strong style="color:#D70015">' + s.error + '</strong><span>Error JS</span></div>'
+    ].join('');
+
+    var filters = [
+      { id: 'all', label: 'Semua' },
+      { id: 'unrecognized', label: 'Tak Dipahami' },
+      { id: 'no_change', label: 'Tdk Berubah' },
+      { id: 'sim', label: 'Simulasi' },
+      { id: 'info', label: 'Info' },
+      { id: 'error', label: 'Error' }
+    ];
+    modal.querySelector('#hdbgFilters').innerHTML = filters.map(function (f) {
+      return '<button type="button" class="hdbg-pill' + (activeFilter === f.id ? ' is-active' : '') + '" data-filter="' + f.id + '">' + f.label + '</button>';
+    }).join('');
+
+    var listEl = modal.querySelector('#hdbgList');
+    var shown = entries.filter(matchesFilter).slice(-80).reverse();
+    if (!shown.length) {
+      listEl.innerHTML = '<div class="hdbg-empty">Belum ada entri untuk filter ini.</div>';
+      return;
+    }
+    listEl.innerHTML = shown.map(function (e) {
+      var b = badgeInfo(e);
+      var msg = '';
+      var diff = '';
+      if (e.type === 'error') {
+        msg = escHtml(e.message || 'Unknown error');
+        diff = escHtml((e.source || '') + (e.line ? ':' + e.line : ''));
+      } else if (e.type === 'ws') {
+        msg = 'WebSocket: ' + escHtml(e.event || '-');
+      } else {
+        msg = (e.user ? '@' + escHtml(e.user) + ': ' : '') + escHtml(e.comment || '');
+        if (e.merged) msg += ' <span style="opacity:0.6;font-weight:600">(gabung ' + e.fragmentsCount + ' chat)</span>';
+      }
+      if (e.type === 'sim') {
+        diff = 'Sebelum: ' + escHtml(fmtStateLine(e.before)) + '<br>Sesudah: ' + escHtml(fmtStateLine(e.after));
+      } else if (e.type === 'unrecognized') {
+        diff = 'Posisi saat ini: ' + escHtml(fmtStateLine(e.currentState));
+      } else if (e.type === 'dropped') {
+        diff = 'Alasan: ' + escHtml(e.reason || 'duplikat/spam');
+      }
+      return '<div class="hdbg-item">' +
+        '<div class="hdbg-item-top"><span class="hdbg-badge" style="background:' + b.bg + ';color:' + b.color + '">' + b.label + '</span><span class="hdbg-time">' + escHtml(e.t || '') + '</span></div>' +
+        '<div class="hdbg-msg">' + msg + '</div>' +
+        (diff ? '<div class="hdbg-diff">' + diff + '</div>' : '') +
+        '</div>';
+    }).join('');
+  }
+
+  function openPanel() {
+    var modal = ensureModal();
+    renderPanelContent();
+    modal.classList.add('is-open');
+  }
+
+  function closePanel() {
+    var modal = document.getElementById('honda-debug-modal');
+    if (modal) modal.classList.remove('is-open');
+  }
+
+  function togglePanel() {
+    var modal = document.getElementById('honda-debug-modal');
+    if (modal && modal.classList.contains('is-open')) closePanel();
+    else openPanel();
+  }
+
+  function attachSecretTap() {
+    var logo = document.querySelector('.brand-logo');
+    if (!logo || logo.dataset.dbgBound) return;
+    logo.dataset.dbgBound = '1';
+    logo.style.cursor = 'pointer';
+    logo.addEventListener('click', function () {
+      tapCount++;
+      clearTimeout(tapTimer);
+      if (tapCount >= 5) {
+        tapCount = 0;
+        if (navigator.vibrate) try { navigator.vibrate(25); } catch (e) {}
+        openPanel();
+        return;
+      }
+      tapTimer = setTimeout(function () { tapCount = 0; }, 2200);
+    });
+  }
+
+  // Tangkap error JS global otomatis
+  window.addEventListener('error', function (ev) {
+    record('error', {
+      message: ev.message || 'Script error',
+      source: ev.filename ? String(ev.filename).split('/').pop() : '',
+      line: ev.lineno || 0,
+      col: ev.colno || 0
+    });
+  });
+
+  window.addEventListener('unhandledrejection', function (ev) {
+    var reason = ev.reason;
+    record('error', {
+      message: 'Promise: ' + (reason && reason.message ? reason.message : String(reason || 'unknown')),
+      source: 'promise',
+      line: 0
+    });
+  });
+
+  entries = loadEntries();
+
+  window.HondaDebugLog = {
+    record: record,
+    trimState: trimState,
+    sameState: sameState,
+    getEntries: function () { return entries.slice(); },
+    getStats: getStats,
+    clear: clear,
+    exportJson: exportJson,
+    openPanel: openPanel,
+    closePanel: closePanel,
+    togglePanel: togglePanel
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attachSecretTap);
+  else attachSecretTap();
+})();

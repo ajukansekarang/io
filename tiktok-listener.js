@@ -29,6 +29,19 @@
   var userSpamMap = {};
   var globalContext = { motorName: null, tenor: null, dp: null, cicilan: null, isCash: false, updatedAt: 0 };
 
+  function dbgLog(type, data) {
+    if (window.HondaDebugLog && typeof window.HondaDebugLog.record === 'function') {
+      try { window.HondaDebugLog.record(type, data); } catch (e) {}
+    }
+  }
+  function dbgSnapState() {
+    if (typeof window.getLiveSimulationState !== 'function') return null;
+    try {
+      var st = window.getLiveSimulationState();
+      return (window.HondaDebugLog && window.HondaDebugLog.trimState) ? window.HondaDebugLog.trimState(st) : st;
+    } catch (e) { return null; }
+  }
+
   function isPortraitMobile() {
     return window.innerHeight > window.innerWidth && window.innerWidth <= 768;
   }
@@ -267,10 +280,12 @@
       userSpamMap[uKey] = rec;
     }
     if (rec.lastNorm === norm && (now - rec.lastAt) < USER_DUP_COOLDOWN_MS) {
+      dbgLog('dropped', { user: uKey, comment: String(text || '').trim(), reason: 'duplikat_4s' });
       return true;
     }
     rec.timestamps = rec.timestamps.filter(function (ts) { return (now - ts) <= USER_RATE_WINDOW_MS; });
     if (rec.timestamps.length >= USER_RATE_MAX_MSGS) {
+      dbgLog('dropped', { user: uKey, comment: String(text || '').trim(), reason: 'rate_limit' });
       return true;
     }
     rec.lastNorm = norm;
@@ -306,9 +321,36 @@
 
     var item = simQueue.shift();
     lastExecAt = Date.now();
+    var beforeSim = dbgSnapState();
     if (typeof window.setLiveSimulation === 'function') {
       window.setLiveSimulation(item.motorName, item.tenor, item.dp, item.cicilan, item.isCash);
     }
+    (function (snapItem, snapBefore) {
+      setTimeout(function () {
+        var afterSim = dbgSnapState();
+        var changed = null;
+        if (snapBefore && afterSim && window.HondaDebugLog && window.HondaDebugLog.sameState) {
+          changed = !window.HondaDebugLog.sameState(snapBefore, afterSim);
+        }
+        dbgLog('sim', {
+          user: snapItem.user,
+          comment: snapItem.comment,
+          merged: !!snapItem.merged,
+          fragmentsCount: snapItem.fragmentsCount || 1,
+          contextCarryover: !!snapItem.contextCarryover,
+          requested: {
+            motorName: snapItem.motorName,
+            tenor: snapItem.tenor,
+            dp: snapItem.dp,
+            cicilan: snapItem.cicilan,
+            isCash: !!snapItem.isCash
+          },
+          before: snapBefore,
+          after: afterSim,
+          changed: changed
+        });
+      }, 550);
+    })(item, beforeSim);
     try {
       window.dispatchEvent(new CustomEvent('honda:live-chat', {
         detail: {
@@ -408,6 +450,7 @@
     var pending = userPendingMap[uKey];
     if (!pending) return;
     clearTimeout(pending.timer);
+    var fragmentsCount = pending.fragments.length;
     var combinedText = pending.fragments.join(' ').replace(/\s+/g, ' ').trim();
     var displayUser = pending.user;
     delete userPendingMap[uKey];
@@ -422,12 +465,33 @@
     var infoTopic = detectInfoTopic(combinedText);
     var hasSimIntent = !!(parsed && parsed.hasIntent);
     if (infoTopic && (!hasSimIntent || infoTopic.topic === 'wa' || infoTopic.topic === 'alamat' || infoTopic.topic === 'syarat')) {
+      if (!hasSimIntent) {
+        dbgLog('info', {
+          user: displayUser,
+          comment: combinedText,
+          topic: infoTopic.topic,
+          merged: fragmentsCount > 1,
+          fragmentsCount: fragmentsCount
+        });
+      }
       try {
         window.dispatchEvent(new CustomEvent('honda:live-info', { detail: Object.assign({}, infoTopic, { user: displayUser, comment: combinedText }) }));
       } catch (e) {}
     }
 
-    if (!parsed || !parsed.hasIntent) return;
+    if (!parsed || !parsed.hasIntent) {
+      if (!infoTopic) {
+        dbgLog('unrecognized', {
+          user: displayUser,
+          comment: combinedText,
+          merged: fragmentsCount > 1,
+          fragmentsCount: fragmentsCount,
+          fallbackMotor: fallbackMotor,
+          currentState: dbgSnapState()
+        });
+      }
+      return;
+    }
 
     var prevUserCtx = (userContextMap[uKey] && (now - userContextMap[uKey].updatedAt) <= CONTEXT_TTL_MS)
       ? userContextMap[uKey]
@@ -499,7 +563,9 @@
       dp: nextCtx.dp,
       cicilan: nextCtx.cicilan,
       isCash: isCash,
-      contextCarryover: isVariantCarryover
+      contextCarryover: isVariantCarryover,
+      merged: fragmentsCount > 1,
+      fragmentsCount: fragmentsCount
     });
   }
 
@@ -572,10 +638,10 @@
     clearTimeout(reconnectTimer);
     renderStatusBar();
     try { ws = new WebSocket(WS_URL); } catch (e) { reconnectTimer = setTimeout(connectWS, RECONNECT_MS); return; }
-    ws.onopen = function () { renderStatusBar(); };
+    ws.onopen = function () { dbgLog('ws', { event: 'connected' }); renderStatusBar(); };
     ws.onmessage = function (ev) { handleServerMessage(ev.data); };
-    ws.onerror = function () { renderStatusBar(); };
-    ws.onclose = function () { isLiveConnected = false; renderStatusBar(); reconnectTimer = setTimeout(connectWS, RECONNECT_MS); };
+    ws.onerror = function () { dbgLog('ws', { event: 'error' }); renderStatusBar(); };
+    ws.onclose = function () { dbgLog('ws', { event: 'closed' }); isLiveConnected = false; renderStatusBar(); reconnectTimer = setTimeout(connectWS, RECONNECT_MS); };
   }
 
   window.setHondaAutoSim = function (v) { autoSimEnabled = !!v; renderStatusBar(); };
