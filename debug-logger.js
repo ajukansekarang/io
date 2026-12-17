@@ -7,7 +7,7 @@
 
   var STORAGE_KEY = 'honda-live-debug-log-v1';
   var MAX_ENTRIES = 600;
-  var APP_VERSION = 'v41';
+  var APP_VERSION = 'v42';
 
   var entries = [];
   var activeFilter = 'all';
@@ -219,7 +219,7 @@
     modal.innerHTML = [
       '<div class="hdbg-card" role="dialog" aria-label="Log Diagnostik Live">',
       '  <div class="hdbg-head">',
-      '    <div><div class="hdbg-title">Log Aktivitas &amp; Bug</div><div class="hdbg-sub">Ketuk logo H 5× untuk buka · Maks ' + MAX_ENTRIES + ' entri</div></div>',
+      '    <div><div class="hdbg-title">Log Aktivitas &amp; Bug</div><div class="hdbg-sub">Tahan logo H ~1 detik untuk buka · Maks ' + MAX_ENTRIES + ' entri</div></div>',
       '    <button type="button" class="hdbg-close" id="hdbgClose" aria-label="Tutup">×</button>',
       '  </div>',
       '  <div class="hdbg-stats" id="hdbgStats"></div>',
@@ -335,16 +335,51 @@
     if (!logo || logo.dataset.dbgBound) return;
     logo.dataset.dbgBound = '1';
     logo.style.cursor = 'pointer';
-    logo.addEventListener('click', function () {
-      tapCount++;
-      clearTimeout(tapTimer);
-      if (tapCount >= 5) {
-        tapCount = 0;
-        if (navigator.vibrate) try { navigator.vibrate(25); } catch (e) {}
+    logo.style.userSelect = 'none';
+    logo.style.webkitUserSelect = 'none';
+    logo.style.webkitTouchCallout = 'none';
+    logo.style.transition = 'transform 0.18s ease';
+
+    var holdTimer = null;
+    var holdTriggered = false;
+    var HOLD_MS = 800;
+
+    function startHold() {
+      cancelHold();
+      holdTriggered = false;
+      logo.style.transform = 'scale(0.92)';
+      holdTimer = setTimeout(function () {
+        holdTriggered = true;
+        logo.style.transform = '';
+        if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
         openPanel();
-        return;
+      }, HOLD_MS);
+    }
+
+    function cancelHold() {
+      if (holdTimer) {
+        clearTimeout(holdTimer);
+        holdTimer = null;
       }
-      tapTimer = setTimeout(function () { tapCount = 0; }, 2200);
+      logo.style.transform = '';
+    }
+
+    logo.addEventListener('touchstart', startHold, { passive: true });
+    logo.addEventListener('touchend', cancelHold, { passive: true });
+    logo.addEventListener('touchcancel', cancelHold, { passive: true });
+    logo.addEventListener('touchmove', cancelHold, { passive: true });
+    logo.addEventListener('mousedown', function (e) {
+      if (e.button === 0) startHold();
+    });
+    logo.addEventListener('mouseup', cancelHold);
+    logo.addEventListener('mouseleave', cancelHold);
+    logo.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    logo.addEventListener('click', function (e) {
+      if (holdTriggered) {
+        e.preventDefault();
+        e.stopPropagation();
+        holdTriggered = false;
+      }
     });
   }
 
