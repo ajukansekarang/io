@@ -149,6 +149,7 @@
       '  opacity: 0; pointer-events: none;',
       '  transition: opacity 0.16s ease, transform 0.22s cubic-bezier(.34,1.56,.64,1);',
       '}',
+      '#honda-stickman-bubble.is-below { bottom: auto; top: calc(100% + 5px); }',
       '#honda-stickman-bubble.is-visible {',
       '  opacity: 1; transform: translateX(-50%) translateY(0) scale(1);',
       '}',
@@ -339,6 +340,8 @@
   function showBubble(text, ms) {
     if (!bubbleEl || !text) return;
     bubbleEl.textContent = text;
+    if (currentAnchorKey === 'footer') bubbleEl.classList.add('is-below');
+    else bubbleEl.classList.remove('is-below');
     bubbleEl.classList.add('is-visible');
     clearTimeout(bubbleTimer);
     bubbleTimer = setTimeout(function () {
@@ -367,6 +370,9 @@
       }
     }
 
+    addRect('header', document.querySelector('.header'));
+    addRect('stack', document.querySelector('.main .stack'));
+    addRect('footer', document.querySelector('.live-ios-dealer-strip, .ios-dealer-strip'));
     addRect('picker', document.getElementById('openPicker'));
     addRect('result', document.getElementById('resultCard'));
     var dpSlider = document.getElementById('dpSlider');
@@ -409,6 +415,14 @@
     } else if (s === 'hide-right') {
       px = r.right - ACTOR_W * 0.28;
       py = r.top + Math.min(44, r.height * 0.45);
+    } else if (s === 'below') {
+      var rxB = typeof ratioX === 'number' ? ratioX : 0.5;
+      px = r.left + 12 + Math.max(0, r.width - ACTOR_W - 24) * rxB;
+      py = r.bottom + 12;
+    } else if (s === 'sky') {
+      var rxS = typeof ratioX === 'number' ? ratioX : 0.5;
+      px = r.left + 12 + Math.max(0, r.width - ACTOR_W - 24) * rxS;
+      py = Math.max(6, r.top - ACTOR_H - 2);
     } else {
       var rx = typeof ratioX === 'number' ? ratioX : 0.25;
       px = r.left + 12 + Math.max(0, r.width - ACTOR_W - 24) * rx;
@@ -416,6 +430,34 @@
     }
     var clamped = clampPointToViewport(px, py);
     return { x: clamped.x, y: clamped.y, key: key, side: s };
+  }
+
+  // Pilih titik di area layout yang benar-benar kosong (tanpa menutupi teks)
+  function getEmptySpaceSpot(ratioX) {
+    var anchors = getLayoutAnchors();
+    var vw = window.innerWidth;
+    var vh = window.innerHeight;
+    var isPortrait = vh > vw;
+    var rx = typeof ratioX === 'number' ? ratioX : (0.14 + Math.random() * 0.72);
+
+    if (isPortrait) {
+      // Prioritas 1: ruang terbuka tepat di bawah footer dealer strip (aman dari teks & di atas komentar Live)
+      if (anchors.footer && (vh - anchors.footer.bottom) > (ACTOR_H + 34)) {
+        return getSpotOnAnchor('footer', rx, 'below');
+      }
+      // Prioritas 2: ruang kosong di atas header
+      if (anchors.header && anchors.header.top > ACTOR_H + 8) {
+        return getSpotOnAnchor('header', rx, 'sky');
+      }
+      return getSpotOnAnchor('result', rx, 'sky');
+    } else {
+      // Landscape: langit kosong di atas kartu utama
+      if (anchors.stack && anchors.stack.top > ACTOR_H + 4) {
+        return getSpotOnAnchor('stack', rx, 'sky');
+      }
+      // Alternatif: tepi atas kartu merah (ruang terbuka di kanan atas)
+      return getSpotOnAnchor('result', 0.2 + Math.random() * 0.55, 'sky');
+    }
   }
 
   function getSliderThumbSpot(sliderId, anchorKey) {
@@ -522,13 +564,11 @@
 
   function pickFarScooterSpot(keys) {
     var anchors = getLayoutAnchors();
-    var list = anchors['result'] ? ['result'] : ((keys && keys.length) ? keys : Object.keys(anchors).filter(function (k) { return k !== 'island'; }));
     var bestSpot = null;
     var bestDist = -1;
     for (var i = 0; i < 6; i++) {
-      var k = list[Math.floor(Math.random() * list.length)];
-      var rx = pos.x < window.innerWidth * 0.5 ? (0.72 + Math.random() * 0.2) : (0.08 + Math.random() * 0.2);
-      var sp = getSpotOnAnchor(k, rx, 'top');
+      var rx = pos.x < window.innerWidth * 0.5 ? (0.70 + Math.random() * 0.22) : (0.08 + Math.random() * 0.22);
+      var sp = getEmptySpaceSpot(rx);
       var d = Math.hypot(sp.x - pos.x, sp.y - pos.y);
       if (d > bestDist) {
         bestDist = d;
@@ -1408,7 +1448,7 @@
       var shortMotor = String(detail.motorName || '').replace(/^New |^All New /i, '').split(' ').slice(0, 2).join(' ');
       var text = shortMotor ? ('Cek ' + shortMotor + '!') : 'Simulasi baru!';
       var useFly = Math.random() < 0.35;
-      triggerReaction(Math.random() < 0.5 ? 'cheer' : 'megaphone', text, 'result', 2100, false, useFly ? 'fly-jet' : null);
+      triggerReaction(Math.random() < 0.5 ? 'cheer' : 'megaphone', text, (window.innerHeight > window.innerWidth && getLayoutAnchors().footer) ? 'footer' : 'result', 2100, false, useFly ? 'fly-jet' : null);
     });
 
     var lastGreetReactAt = 0;
@@ -1502,7 +1542,7 @@
     bindSimulatorHooks();
 
     setTimeout(function () {
-      var initialSpot = getSpotOnAnchor('result', 0.2, 'top');
+      var initialSpot = getEmptySpaceSpot(0.18);
       pos.x = initialSpot.x;
       pos.y = initialSpot.y;
       target.x = initialSpot.x;
