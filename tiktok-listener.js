@@ -669,10 +669,10 @@
     clearTimeout(reconnectTimer);
     renderStatusBar();
     try { ws = new WebSocket(WS_URL); } catch (e) { reconnectTimer = setTimeout(connectWS, RECONNECT_MS); return; }
-    ws.onopen = function () { dbgLog('ws', { event: 'connected' }); renderStatusBar(); };
+    ws.onopen = function () { window.__hondaWsWasOpen = true; dbgLog('ws', { event: 'connected' }); try { window.dispatchEvent(new CustomEvent('honda:ws-sfx', { detail: { state: 'connected' } })); } catch (e) {} renderStatusBar(); };
     ws.onmessage = function (ev) { handleServerMessage(ev.data); };
     ws.onerror = function () { dbgLog('ws', { event: 'error' }); renderStatusBar(); };
-    ws.onclose = function () { dbgLog('ws', { event: 'closed' }); isLiveConnected = false; renderStatusBar(); reconnectTimer = setTimeout(connectWS, RECONNECT_MS); };
+    ws.onclose = function () { dbgLog('ws', { event: 'closed' }); if (window.__hondaWsWasOpen) { window.__hondaWsWasOpen = false; try { window.dispatchEvent(new CustomEvent('honda:ws-sfx', { detail: { state: 'closed' } })); } catch (e) {} } isLiveConnected = false; renderStatusBar(); reconnectTimer = setTimeout(connectWS, RECONNECT_MS); };
   }
 
   window.setHondaAutoSim = function (v) { autoSimEnabled = !!v; renderStatusBar(); };

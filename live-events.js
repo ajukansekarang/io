@@ -630,6 +630,9 @@
 
   function showIosLiveEvent(msg) {
     if (!msg || typeof msg !== 'object') return;
+    if (msg.eventType !== 'voice') {
+      try { window.dispatchEvent(new CustomEvent('honda:live-event', { detail: msg })); } catch (e) {}
+    }
     var meta = parseEventMeta(msg);
     var isPortrait = window.innerHeight > window.innerWidth && window.innerWidth <= 768;
     if (isPortrait) {

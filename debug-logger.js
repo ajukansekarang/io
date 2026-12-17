@@ -7,7 +7,7 @@
 
   var STORAGE_KEY = 'honda-live-debug-log-v1';
   var MAX_ENTRIES = 600;
-  var APP_VERSION = 'v48';
+  var APP_VERSION = 'v50';
 
   var entries = [];
   var activeFilter = 'all';
@@ -355,6 +355,7 @@
     var modal = ensureModal();
     renderPanelContent();
     modal.classList.add('is-open');
+    if (window.HondaSoundFX && window.HondaSoundFX.play) window.HondaSoundFX.play('peek');
   }
 
   function closePanel() {

@@ -322,6 +322,7 @@
       isPhasing = false;
       setPose(nextBehind ? 'hide' : 'cheer', 1900);
       showBubble(msgText || (nextBehind ? 'Tembus layar!' : 'Muncul lagi!'), 1500);
+      try { window.dispatchEvent(new CustomEvent('honda:stickman-sfx', { detail: { action: 'portal' } })); } catch (e) {}
       notifyHost('portal');
       if (nextBehind) {
         setTimeout(function () {
@@ -516,6 +517,7 @@
     dogChase.active = true;
     dogChase.until = performance.now() + (durationMs || 2400);
     if (dogEl) dogEl.classList.add('is-chasing');
+    try { window.dispatchEvent(new CustomEvent('honda:stickman-sfx', { detail: { action: 'dog' } })); } catch (e) {}
   }
 
   function pickFarScooterSpot(keys) {
@@ -583,6 +585,7 @@
 
     if (actId === 'scooter') {
       if (Math.random() < 0.45) {
+        try { window.dispatchEvent(new CustomEvent('honda:stickman-sfx', { detail: { action: 'scooter' } })); } catch (e) {}
         moveToSpot(pickFarScooterSpot(keys), 'crash', 1150, 'scooter');
         showBubble('Gas Honda~!', 1200);
         patrolQueue.push({ type: 'pose', pose: 'crash', dur: 1100, msg: 'Aduh! Gubrak!' });
@@ -595,6 +598,7 @@
       moveToSpot(pickFarScooterSpot(keys), 'cheer', 1100, 'skate');
       showBubble('Nge-skate~!', 1500);
     } else if (actId === 'shoot') {
+      try { window.dispatchEvent(new CustomEvent('honda:stickman-sfx', { detail: { action: 'shoot' } })); } catch (e) {}
       setPose('shoot', 1600);
       fireScreenShots();
       showBubble(Math.random() < 0.5 ? 'Dor! ✨' : 'Pew pew!', 1300);
@@ -642,6 +646,7 @@
       setPose('boxer', 2200);
       showBubble('Jab! Hook!', 1400);
     } else if (actId === 'selfie') {
+      try { window.dispatchEvent(new CustomEvent('honda:stickman-sfx', { detail: { action: 'selfie' } })); } catch (e) {}
       setPose('selfie', 2200);
       showBubble('Selfie dulu~', 1500);
     } else if (actId === 'rain') {
@@ -750,6 +755,7 @@
       rArm = 'M30,31 L42,24 L46,17';
       shadowOpacity = 0;
     } else if (currentPose === 'crash') {
+      if (!window.__lastCrashSfxAt || Date.now() - window.__lastCrashSfxAt > 2500) { window.__lastCrashSfxAt = Date.now(); try { window.dispatchEvent(new CustomEvent('honda:stickman-sfx', { detail: { action: 'crash' } })); } catch (e) {} }
       bodyY = 16;
       tiltDeg = -58;
       lLeg = 'M30,49 L22,55 L17,62';

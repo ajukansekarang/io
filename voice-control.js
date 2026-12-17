@@ -152,12 +152,16 @@
     if (recognition) {
       recognition.onstart = function () {
         isListening = true;
+        window.__hondaVoiceListening = true;
+        if (window.HondaSoundFX && window.HondaSoundFX.onVoiceStateChange) window.HondaSoundFX.onVoiceStateChange(true);
         micBtn.style.background = '#E60012';
         micBtn.style.color = '#FFF';
         try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: 'listening' } })); } catch (e) {}
       };
       recognition.onend = function () {
         isListening = false;
+        window.__hondaVoiceListening = false;
+        if (window.HondaSoundFX && window.HondaSoundFX.onVoiceStateChange) window.HondaSoundFX.onVoiceStateChange(false);
         micBtn.style.background = '';
         micBtn.style.color = '';
         try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: 'idle' } })); } catch (e) {}
@@ -178,6 +182,8 @@
       };
       recognition.onerror = function (event) {
         isListening = false;
+        window.__hondaVoiceListening = false;
+        if (window.HondaSoundFX && window.HondaSoundFX.onVoiceStateChange) window.HondaSoundFX.onVoiceStateChange(false);
         micBtn.style.background = '';
         micBtn.style.color = '';
         notify('Suara: ' + event.error);

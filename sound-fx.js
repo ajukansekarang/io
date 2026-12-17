@@ -194,6 +194,60 @@
       iosGlassNote(830.61, 0.07, 0.3, 0.09);   // G#5
       iosGlassNote(987.77, 0.14, 0.34, 0.09);  // B5
       iosGlassNote(1318.51, 0.21, 0.42, 0.08); // E6
+    },
+
+    // 12. Perubahan angka cicilan selesai (glass blip lembut, 1x per perubahan)
+    priceChange: function () {
+      if (!canPlay('price', 420)) return;
+      iosGlassNote(698.46, 0, 0.14, 0.068);    // F5
+      iosTone(1046.5, 0.035, 0.18, 0.048, null, 'sine'); // C6
+    },
+
+    // 13. Stickman SFX super halus berkarakter iOS
+    stickScooter: function () {
+      if (!canPlay('stick_scooter', 1800)) return;
+      iosTone(340, 0, 0.11, 0.055, 520, 'sine');
+      iosTone(520, 0.08, 0.09, 0.04, 620, 'sine');
+    },
+    stickCrash: function () {
+      if (!canPlay('stick_crash', 2000)) return;
+      iosTone(240, 0, 0.12, 0.08, 92, 'sine');
+      iosTone(180, 0.09, 0.14, 0.05, 130, 'sine');
+    },
+    stickPortal: function () {
+      if (!canPlay('stick_portal', 1800)) return;
+      iosGlassNote(659.25, 0, 0.22, 0.05);
+      iosGlassNote(987.77, 0.055, 0.26, 0.045);
+      iosTone(1479.98, 0.11, 0.3, 0.03, null, 'sine');
+    },
+    stickShoot: function () {
+      if (!canPlay('stick_shoot', 900)) return;
+      iosTone(760, 0, 0.055, 0.05, 320, 'sine');
+    },
+    stickDog: function () {
+      if (!canPlay('stick_dog', 2200)) return;
+      iosTone(290, 0, 0.06, 0.055, 390, 'sine');
+      iosTone(270, 0.09, 0.07, 0.05, 360, 'sine');
+    },
+    stickSelfie: function () {
+      if (!canPlay('stick_selfie', 1800)) return;
+      iosTone(1420, 0, 0.028, 0.048, 420, 'sine');
+      iosTone(1040, 0.022, 0.02, 0.03, 380, 'sine');
+    },
+
+    // 14. Status koneksi TikTok Live WebSocket & buka panel tersembunyi
+    wsConnected: function () {
+      if (!canPlay('ws', 800)) return;
+      iosGlassNote(783.99, 0, 0.16, 0.075);
+      iosGlassNote(987.77, 0.06, 0.24, 0.065);
+    },
+    wsDisconnected: function () {
+      if (!canPlay('ws', 800)) return;
+      iosTone(659.25, 0, 0.12, 0.06, 493.88, 'sine');
+    },
+    peek: function () {
+      if (!canPlay('peek', 250)) return;
+      iosGlassNote(880.0, 0, 0.12, 0.065);
     }
   };
 
@@ -236,6 +290,42 @@
     window.addEventListener('honda:live-event', function () {
       SFX.liveEvent();
     });
+
+    // Stickman mini-SFX halus
+    window.addEventListener('honda:stickman-sfx', function (ev) {
+      var act = ev && ev.detail && ev.detail.action;
+      if (act === 'scooter') SFX.stickScooter();
+      else if (act === 'crash') SFX.stickCrash();
+      else if (act === 'portal') SFX.stickPortal();
+      else if (act === 'shoot') SFX.stickShoot();
+      else if (act === 'dog') SFX.stickDog();
+      else if (act === 'selfie') SFX.stickSelfie();
+    });
+
+    window.addEventListener('honda:ws-sfx', function (ev) {
+      var st = ev && ev.detail && ev.detail.state;
+      if (st === 'connected') SFX.wsConnected();
+      else if (st === 'closed') SFX.wsDisconnected();
+    });
+
+    // Deteksi perubahan angka cicilan selesai (debounced agar hanya bunyi 1x halus saat angka final)
+    (function () {
+      var resEl = document.getElementById('resultValue');
+      if (!resEl || typeof MutationObserver !== 'function') return;
+      var lastSettled = (resEl.textContent || '').trim();
+      var settleTimer = null;
+      var obs = new MutationObserver(function () {
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(function () {
+          var nowText = (resEl.textContent || '').trim();
+          if (nowText && nowText !== lastSettled) {
+            lastSettled = nowText;
+            SFX.priceChange();
+          }
+        }, 420);
+      });
+      obs.observe(resEl, { childList: true, characterData: true, subtree: true });
+    })();
 
     // Interaksi slider DP & cicilan
     document.addEventListener('input', function (e) {
