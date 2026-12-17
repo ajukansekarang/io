@@ -414,12 +414,12 @@
     if (!low) return null;
 
     var hasStylo = /\b(stylo|stilo|styllo|styloo)\b/.test(low);
-    var hasTukarTambah = /\b(tukar tambah|tukertambah|trade\s*in|over kredit|oper kredit|motor lama)\b/.test(low);
-    var hasOngkir = /\b(ongkir|gratis ongkir|free ongkir|biaya kirim|pengiriman|kirim ke|bisa kirim|dianter|diantar)\b/.test(low);
+    var hasTukarTambah = /\b(tukar tambah|tukertambah|tuker tambah|tukertmbh|tkr tmbh|tkr tambah|trade\s*in|tradein|tt|over kredit|oper kredit|motor lama)\b/.test(low);
+    var hasOngkir = /\b(ongkir|ongkr|ongkirnya|ongkirna|gratis ongkir|grts ongkir|free ongkir|biaya kirim|pengiriman|kirim ke|bisa kirim|dianter|diantar)\b/.test(low);
     var hasAreaKtp = /\b(ktp luar|luar kota|luar bandung|luar bdg|luar jabar|ngontrak|kontrakan|kos|ngekos|kost|beda alamat|beda domisili|cover area|jabar|jawa barat|cimahi|kbb|bandung barat|kab bandung|kabupaten bandung)\b/.test(low);
-    var hasProses = /\b(proses|prosesnya|berapa lama|slik|bi checking|kol|survei|survey|acc|approve|aproval|lolos|ditolak|reject)\b/.test(low);
-    var hasSyarat = /\b(syarat|syaratnya|syaratna|syarat2|sarat|saratnya|persyaratan|berkas|berkasnya|berkasna|dokumen|dokumennya|ktp|kk|kartu keluarga|slip gaji|prosedur|perlu apa|butuh apa|bawa apa|apa aja syarat|syarat kredit|syarat pengajuan|cara kredit|cara pengajuan)\b/.test(low);
-    var hasStokWarna = /\b(ready|redi|redy|stok|stock|kosong|ada unit|indent|inden|warna|warnanya|warnana|kelir|doff|dop|matte|glossy|glosy)\b/.test(low);
+    var hasProses = /\b(proses|prosesnya|prosesna|prss|pross|berapa lama|slik|sliknya|slk|bi checking|bichecking|bi cek|kol|survei|survey|srvy|surve|surpey|acc|approve|aproval|lolos|ditolak|reject)\b/.test(low);
+    var hasSyarat = /\b(syarat|syaratnya|syaratna|syarat2|syrt|sarat|saratnya|saratna|persyaratan|berkas|berkasnya|berkasna|dokumen|dokumennya|ktp|kk|kartu keluarga|slip gaji|prosedur|perlu apa|butuh apa|bawa apa|apa aja syarat|syarat kredit|syarat pengajuan|cara kredit|cara pengajuan)\b/.test(low);
+    var hasStokWarna = /\b(ready|redi|redy|rdy|stok|stock|kosong|ada unit|indent|inden|indn|indenan|warna|warnanya|warnana|wrn|wrna|kelir|doff|dop|matte|glossy|glosy)\b/.test(low);
     var hasAlamat = /\b(alamat|alamatnya|alamatna|almt|lokasi|lokasinya|lokasina|lok|loc|location|dimana|di mana|dimna|dmna|dmana|dmn|palih mana|beulah mana|belah mana|ti mana|posisi|posisinya|posisina|domisili|daerah|daerahnya|daerahna|wilayah|wilayahnya|area|areanya|showroom|showroomnya|shoroom|showrom|sorum|sorom|dealer|dealernya|dealerna|deler|delernya|delerna|diler|dilernya|deeler|delear|dialer|toko|tokonya|kantor|kantornya|cabang|cabangnya|maps|map|gmaps|google maps|shareloc|share loc|serlok|bandung mana|bdg mana|cimahi mana|daerah mana)\b/.test(low) ||
       /\b(deler|dealer|diler|deeler|lokasi|alamat|showroom|sorum|daerah|wilayah|kota|bandung|bdg|cabang|toko|kantor|posisi|posisinya|eta)\s+mana\b/.test(low) ||
       /\bmana\s+(deler|dealer|diler|lokasi|alamat|showroom|tokonya|kantornya|cabangnya|lokasinya|alamatnya|a|aa|kang|teh|min|kak|bang|bro|bos)\b/.test(low);
@@ -619,12 +619,15 @@
     // Jika perintah sudah lengkap (motor + nominal/tenor/cash), tunggu sebentar; jika baru sepotong, beri jeda lebih lama untuk chat lanjutannya
     var ctxNow = getContextMotorForUser(uKey, now);
     var sameFamilySwitch = !!(previewParsed && previewParsed.motorName && ctxNow && getMotorFamily(previewParsed.motorName) === getMotorFamily(ctxNow) && previewParsed.motorName !== ctxNow);
-    var hasCompleteIntent = !!(previewParsed && previewParsed.motorName && (
-      sameFamilySwitch ||
-      previewParsed.tenor !== null ||
-      previewParsed.dp !== null ||
-      previewParsed.cicilan !== null ||
-      previewParsed.isCash
+    var hasCompleteIntent = !!(previewParsed && (
+      (previewParsed.motorName && (
+        sameFamilySwitch ||
+        previewParsed.tenor !== null ||
+        previewParsed.dp !== null ||
+        previewParsed.cicilan !== null ||
+        previewParsed.isCash
+      )) ||
+      (ctxNow && (previewParsed.isCash || previewParsed.wantsCredit))
     ));
     var hasInfoOnly = !!detectInfoTopic(combinedPreview);
     var waitMs = (hasCompleteIntent || hasInfoOnly) ? SPLIT_CHAT_COMPLETE_MS : SPLIT_CHAT_PARTIAL_MS;
