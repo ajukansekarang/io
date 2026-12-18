@@ -642,9 +642,12 @@
       '#resultCard.afk-spotlight-focus { box-shadow: 0 0 0 2.5px rgba(255,214,10,0.96), 0 14px 34px rgba(230,0,18,0.36) !important; }',
       '@media (orientation: portrait) and (max-width: 768px) {',
       '  #honda-afk-banner { top: calc(clamp(52px, 7.6dvh, 74px) - 34px + env(safe-area-inset-top)); font-size: 10.5px; padding: 5px 11px; }',
+      '  body.has-ps-deck #honda-afk-banner { top: auto !important; bottom: calc(296px + env(safe-area-inset-bottom) + 6px) !important; max-width: calc(100vw - 24px) !important; font-size: 10.5px; padding: 5px 12px; }',
       '}',
       '@media (orientation: landscape) and (max-height: 600px) {',
       '  #honda-afk-banner { top: 6px; font-size: 10.5px; padding: 4px 12px; }',
+      '  body.has-ps-landscape #honda-afk-banner { top: 15px !important; left: calc(max(54px, calc(env(safe-area-inset-left) + 12px)) + 48px) !important; right: auto !important; transform: translate3d(0, 0, 0) scale(1) !important; max-width: min(270px, calc(100vw - clamp(276px, 37vw, 355px) - 206px)) !important; font-size: 10px !important; padding: 4px 10px !important; }',
+      '  body.has-ps-landscape #honda-afk-banner:not(.is-visible) { transform: translate3d(0, -6px, 0) scale(0.96) !important; }',
       '}'
     ].join('\n');
     document.head.appendChild(st);
