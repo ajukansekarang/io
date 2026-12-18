@@ -1,16 +1,18 @@
 /* =========================================================
-   portrait-deck.js — Dual-Zone Broadcast + iOS Frosted Glass Deck (v81)
+   portrait-deck.js — Dual-Zone Broadcast + Minimal iOS Glass Deck (v82)
    Khusus PORTRAIT (@media orientation: portrait & max-width: 768px)
-   • Zona Atas  : Visual bersih read-only untuk penonton (frosted glass iOS)
-   • Zona Bawah : Area kontrol jempol host bergaya iOS 18 frosted glass blur
+   • Zona Atas  : Visual bersih 100% read-only (nol tombol klik)
+   • Zona Bawah : Kontrol utama ringkas + Sheet Pengaturan iOS frosted glass
    • Mode Landscape & Desktop: 100% tidak disentuh
    ========================================================= */
 (function () {
   'use strict';
 
   var DECK_ID = 'honda-ps-deck';
+  var SHEET_ID = 'honda-ps-settings';
   var STYLE_ID = 'honda-ps-deck-style';
   var deckEl = null;
+  var sheetEl = null;
   var syncTimer = null;
   var dpSyncing = false;
   var motorObs = null;
@@ -24,8 +26,7 @@
     var st = document.createElement('style');
     st.id = STYLE_ID;
     st.textContent = [
-      /* Default hidden di landscape & desktop */
-      '#' + DECK_ID + ' { display: none; }',
+      '#' + DECK_ID + ', #' + SHEET_ID + ' { display: none; }',
 
       '@media (orientation: portrait) and (max-width: 768px) {',
       '  /* ---- ZONA ATAS: Visual Penonton (Read-Only + iOS Glass) ---- */',
@@ -34,14 +35,13 @@
       '                radial-gradient(circle at 88% 22%, rgba(0,122,255,0.06), transparent 44%),',
       '                #F2F2F7 !important;',
       '  }',
-      '  [data-theme="dark"] body.has-ps-deck,',
       '  html[data-theme="dark"] body.has-ps-deck {',
       '    background: radial-gradient(circle at 15% 12%, rgba(255,59,48,0.14), transparent 45%),',
       '                radial-gradient(circle at 85% 24%, rgba(10,132,255,0.10), transparent 48%),',
       '                #0B0B0F !important;',
       '  }',
       '  body.has-ps-deck .main {',
-      '    padding-bottom: calc(44dvh + env(safe-area-inset-bottom) + 8px) !important;',
+      '    padding-bottom: calc(40dvh + env(safe-area-inset-bottom) + 8px) !important;',
       '  }',
       '  body.has-ps-deck .topbar,',
       '  body.has-ps-deck #openPicker,',
@@ -61,16 +61,10 @@
       '    border: 0.5px solid rgba(255, 255, 255, 0.12) !important;',
       '    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;',
       '  }',
-      '  body.has-ps-deck #openPicker {',
-      '    pointer-events: none !important;',
-      '    cursor: default !important;',
-      '  }',
       '  body.has-ps-deck #openPicker .picker-arrow { display: none !important; }',
       '  body.has-ps-deck #dpSlider,',
       '  body.has-ps-deck #cicilanSlider {',
-      '    pointer-events: none !important;',
-      '    height: 6px !important;',
-      '    border-radius: 999px !important;',
+      '    height: 6px !important; border-radius: 999px !important;',
       '  }',
       '  body.has-ps-deck #dpSlider::-webkit-slider-thumb,',
       '  body.has-ps-deck #cicilanSlider::-webkit-slider-thumb {',
@@ -81,8 +75,8 @@
       '    width: 0 !important; height: 0 !important; opacity: 0 !important; border: none !important;',
       '  }',
 
-      '  /* Sembunyikan kontrol duplikat di zona atas (dipindah ke Control Deck bawah) */',
-      '  body.has-ps-deck .stack > .card.d3 { display: none !important; }',
+      '  /* Sembunyikan kontrol lama di zona atas */',
+      '  body.has-ps-deck .stack > .card.d3,',
       '  body.has-ps-deck .live-bottom-actions,',
       '  body.has-ps-deck .live-actions-bar,',
       '  body.has-ps-deck .live-assist-bar,',
@@ -91,9 +85,12 @@
       '  body.has-ps-deck #themeToggle,',
       '  body.has-ps-deck #honda-auto-sim-btn,',
       '  body.has-ps-deck .disclaimer { display: none !important; }',
+
       '  /* Nol tombol klik di seluruh zona visual atas */',
       '  body.has-ps-deck .topbar,',
       '  body.has-ps-deck .topbar *,',
+      '  body.has-ps-deck #openPicker,',
+      '  body.has-ps-deck #openPicker *,',
       '  body.has-ps-deck #resultCard,',
       '  body.has-ps-deck #resultCard *,',
       '  body.has-ps-deck .live-ios-dealer-strip,',
@@ -106,39 +103,36 @@
       '  /* Sheet pilih motor dipindah rapi ke setengah bawah layar */',
       '  body.has-ps-deck .backdrop.is-open { background: rgba(0,0,0,0.08) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; pointer-events: none !important; }',
       '  body.has-ps-deck .sheet {',
-      '    top: auto !important;',
-      '    bottom: 0 !important;',
-      '    max-height: 46dvh !important;',
-      '    height: 46dvh !important;',
-      '    border-radius: 24px 24px 0 0 !important;',
+      '    top: auto !important; bottom: 0 !important;',
+      '    max-height: 46dvh !important; height: 46dvh !important;',
+      '    border-radius: 26px 26px 0 0 !important;',
       '    background: rgba(255, 255, 255, 0.84) !important;',
       '    backdrop-filter: blur(30px) saturate(190%) !important;',
       '    -webkit-backdrop-filter: blur(30px) saturate(190%) !important;',
       '    box-shadow: 0 -12px 36px rgba(0,0,0,0.14) !important;',
       '    padding-bottom: calc(10px + env(safe-area-inset-bottom)) !important;',
       '  }',
-      '  html[data-theme="dark"] body.has-ps-deck .sheet {',
-      '    background: rgba(24, 24, 28, 0.86) !important;',
-      '  }',
-      '  body.has-ps-deck.has-picker-open #' + DECK_ID + ' { opacity: 0; pointer-events: none; transform: translateY(16px); }',
+      '  html[data-theme="dark"] body.has-ps-deck .sheet { background: rgba(24, 24, 28, 0.86) !important; }',
+      '  body.has-ps-deck.has-picker-open #' + DECK_ID + ',',
+      '  body.has-ps-deck.has-settings-open #' + DECK_ID + ' { opacity: 0; pointer-events: none; transform: translateY(16px); }',
 
-      '  /* ---- ZONA BAWAH: iOS 18 Frosted Glass Control Deck ---- */',
+      '  /* ---- ZONA BAWAH: Deck Kontrol Utama Ringkas (iOS Frosted Glass) ---- */',
       '  #' + DECK_ID + ' {',
       '    position: fixed; left: 8px; right: 8px; bottom: calc(6px + env(safe-area-inset-bottom));',
       '    z-index: 900;',
       '    display: flex; flex-direction: column; gap: 7px;',
-      '    padding: 9px 11px 10px;',
+      '    padding: 9px 11px 11px;',
       '    border-radius: 26px;',
-      '    background: linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(246,246,250,0.62) 100%);',
+      '    background: linear-gradient(180deg, rgba(255,255,255,0.74) 0%, rgba(246,246,250,0.62) 100%);',
       '    backdrop-filter: blur(32px) saturate(195%);',
       '    -webkit-backdrop-filter: blur(32px) saturate(195%);',
-      '    border: 0.5px solid rgba(255,255,255,0.82);',
+      '    border: 0.5px solid rgba(255,255,255,0.84);',
       '    box-shadow: 0 12px 38px rgba(0,0,0,0.10), inset 0 1px 0 rgba(255,255,255,0.92);',
       '    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;',
       '    transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22,1,0.36,1);',
       '  }',
       '  html[data-theme="dark"] #' + DECK_ID + ' {',
-      '    background: linear-gradient(180deg, rgba(36,36,40,0.72) 0%, rgba(22,22,26,0.70) 100%);',
+      '    background: linear-gradient(180deg, rgba(36,36,40,0.74) 0%, rgba(22,22,26,0.72) 100%);',
       '    border: 0.5px solid rgba(255,255,255,0.14);',
       '    box-shadow: 0 16px 42px rgba(0,0,0,0.52), inset 0 1px 0 rgba(255,255,255,0.12);',
       '  }',
@@ -148,47 +142,39 @@
       '  }',
       '  html[data-theme="dark"] .psd-grabber { background: rgba(235,235,245,0.24); }',
       '  .psd-label {',
-      '    display: flex; align-items: center; justify-content: center; gap: 8px;',
-      '    font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;',
-      '    color: rgba(60,60,67,0.52); margin-top: -1px;',
+      '    text-align: center; font-size: 9px; font-weight: 700; letter-spacing: 0.08em;',
+      '    text-transform: uppercase; color: rgba(60,60,67,0.50); margin-top: -1px;',
       '  }',
-      '  html[data-theme="dark"] .psd-label { color: rgba(235,235,245,0.48); }',
+      '  html[data-theme="dark"] .psd-label { color: rgba(235,235,245,0.46); }',
 
-      '  /* Surface tombol iOS Frosted Glass */',
       '  .psd-btn {',
-      '    border: 0.5px solid rgba(255,255,255,0.75);',
-      '    background: rgba(255,255,255,0.58);',
-      '    color: #1C1C1E;',
+      '    border: 0.5px solid rgba(255,255,255,0.78);',
+      '    background: rgba(255,255,255,0.60); color: #1C1C1E;',
       '    border-radius: 13px; font-weight: 600; font-size: 12px;',
       '    display: flex; align-items: center; justify-content: center; gap: 5px;',
-      '    box-shadow: 0 2px 8px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.75);',
+      '    box-shadow: 0 2px 8px rgba(0,0,0,0.04), inset 0 1px 0 rgba(255,255,255,0.78);',
       '    cursor: pointer; -webkit-tap-highlight-color: transparent;',
       '    transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease;',
       '  }',
       '  html[data-theme="dark"] .psd-btn {',
       '    background: rgba(255,255,255,0.08); color: #F5F5F7;',
-      '    border-color: rgba(255,255,255,0.10);',
-      '    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);',
+      '    border-color: rgba(255,255,255,0.10); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);',
       '  }',
       '  .psd-btn:active { transform: scale(0.95); }',
 
-      '  /* Baris 1: Motor Switcher */',
       '  .psd-motor-row { display: grid; grid-template-columns: 38px 1fr 38px; gap: 6px; }',
-      '  .psd-motor-mid { height: 36px; padding: 0 10px; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
-      '  .psd-motor-nav { height: 36px; font-size: 18px; font-weight: 500; padding: 0; color: rgba(28,28,30,0.72); }',
+      '  .psd-motor-mid { height: 37px; padding: 0 10px; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+      '  .psd-motor-nav { height: 37px; font-size: 19px; font-weight: 500; padding: 0; color: rgba(28,28,30,0.72); }',
       '  html[data-theme="dark"] .psd-motor-nav { color: rgba(245,245,247,0.76); }',
 
-      '  /* Baris 2: Slider DP & Cicilan */',
       '  .psd-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }',
       '  .psd-sbox {',
-      '    background: rgba(255,255,255,0.54);',
-      '    border: 0.5px solid rgba(255,255,255,0.72);',
+      '    background: rgba(255,255,255,0.56); border: 0.5px solid rgba(255,255,255,0.74);',
       '    border-radius: 14px; padding: 6px 8px 7px;',
-      '    box-shadow: 0 2px 8px rgba(0,0,0,0.03), inset 0 1px 0 rgba(255,255,255,0.72);',
+      '    box-shadow: 0 2px 8px rgba(0,0,0,0.03), inset 0 1px 0 rgba(255,255,255,0.74);',
       '  }',
       '  html[data-theme="dark"] .psd-sbox {',
-      '    background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.10);',
-      '    box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);',
+      '    background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.10); box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);',
       '  }',
       '  .psd-shead { display: flex; justify-content: space-between; align-items: baseline; gap: 4px; margin-bottom: 4px; }',
       '  .psd-sname { font-size: 9.5px; font-weight: 600; color: rgba(60,60,67,0.62); }',
@@ -197,8 +183,7 @@
       '  html[data-theme="dark"] .psd-sval { color: #FF453A; }',
       '  .psd-srow { display: grid; grid-template-columns: 24px 1fr 24px; align-items: center; gap: 4px; }',
       '  .psd-nudge {',
-      '    width: 24px; height: 24px; border-radius: 999px;',
-      '    border: 0.5px solid rgba(0,0,0,0.06);',
+      '    width: 24px; height: 24px; border-radius: 999px; border: 0.5px solid rgba(0,0,0,0.06);',
       '    background: rgba(120,120,128,0.12); color: inherit; font-size: 14px; font-weight: 600;',
       '    display: grid; place-items: center; padding: 0; cursor: pointer;',
       '  }',
@@ -207,90 +192,119 @@
       '  .psd-range { width: 100%; margin: 0; accent-color: #E60012; height: 22px; }',
       '  html[data-theme="dark"] .psd-range { accent-color: #FF453A; }',
 
-      '  /* Baris 3: Segmented Tenor Control (iOS Style) */',
       '  .psd-tenors {',
       '    display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;',
-      '    padding: 3px; border-radius: 13px;',
-      '    background: rgba(118,118,128,0.12);',
+      '    padding: 3px; border-radius: 13px; background: rgba(118,118,128,0.12);',
       '  }',
       '  html[data-theme="dark"] .psd-tenors { background: rgba(118,118,128,0.22); }',
       '  .psd-tenor {',
-      '    height: 32px; border-radius: 10px; border: none;',
-      '    background: transparent; color: #1C1C1E; font-weight: 700; font-size: 12px; line-height: 1.05;',
+      '    height: 32px; border-radius: 10px; border: none; background: transparent;',
+      '    color: #1C1C1E; font-weight: 700; font-size: 12px; line-height: 1.05;',
       '    display: flex; flex-direction: column; align-items: center; justify-content: center;',
       '    cursor: pointer; padding: 0; transition: all 0.16s ease;',
       '  }',
       '  html[data-theme="dark"] .psd-tenor { color: rgba(245,245,247,0.88); }',
       '  .psd-tenor span { font-size: 8px; font-weight: 500; opacity: 0.62; }',
-      '  .psd-tenor.is-active {',
-      '    background: #FFFFFF; color: #D70015;',
-      '    box-shadow: 0 2px 8px rgba(0,0,0,0.10), 0 0.5px 1px rgba(0,0,0,0.06);',
-      '  }',
-      '  html[data-theme="dark"] .psd-tenor.is-active {',
-      '    background: rgba(255,255,255,0.18); color: #FF453A;',
-      '    box-shadow: 0 2px 8px rgba(0,0,0,0.35), inset 0 0.5px 0 rgba(255,255,255,0.16);',
-      '  }',
-      '  .psd-tenor.is-active span { opacity: 0.85; }',
+      '  .psd-tenor.is-active { background: #FFFFFF; color: #D70015; box-shadow: 0 2px 8px rgba(0,0,0,0.10), 0 0.5px 1px rgba(0,0,0,0.06); }',
+      '  html[data-theme="dark"] .psd-tenor.is-active { background: rgba(255,255,255,0.18); color: #FF453A; box-shadow: 0 2px 8px rgba(0,0,0,0.35), inset 0 0.5px 0 rgba(255,255,255,0.16); }',
       '  .psd-tenor:active { transform: scale(0.95); }',
 
-      '  /* Baris 4: 3 Aksi Utama */',
       '  .psd-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }',
       '  .psd-act { height: 37px; font-size: 12px; font-weight: 600; }',
-      '  .psd-act.is-promo-active {',
-      '    background: rgba(255,59,48,0.14); color: #D70015; border-color: rgba(255,59,48,0.28);',
-      '  }',
-      '  html[data-theme="dark"] .psd-act.is-promo-active {',
-      '    background: rgba(255,69,58,0.22); color: #FF6961; border-color: rgba(255,69,58,0.32);',
-      '  }',
+      '  .psd-act.is-promo-active { background: rgba(255,59,48,0.14); color: #D70015; border-color: rgba(255,59,48,0.28); }',
+      '  html[data-theme="dark"] .psd-act.is-promo-active { background: rgba(255,69,58,0.22); color: #FF6961; border-color: rgba(255,69,58,0.32); }',
       '  .psd-act.is-promo-muted { opacity: 0.58; }',
-      '  .psd-act.is-mic-active {',
-      '    background: rgba(255,59,48,0.16); color: #D70015; border-color: rgba(255,59,48,0.32);',
-      '  }',
+      '  .psd-act.is-mic-active { background: rgba(255,59,48,0.16); color: #D70015; border-color: rgba(255,59,48,0.32); }',
 
-      '  /* Baris 5: Utilitas Host iOS Subtle Pills (titik indikator status, bukan blok neon!) */',
-      '  .psd-utils { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }',
-      '  .psd-utils-2 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: -1px; }',
-      '  .psd-util {',
-      '    height: 29px; border-radius: 10px;',
-      '    border: 0.5px solid rgba(0,0,0,0.06);',
-      '    background: rgba(120,120,128,0.10);',
-      '    color: rgba(28,28,30,0.72);',
-      '    font-size: 9.5px; font-weight: 600;',
-      '    display: flex; align-items: center; justify-content: center; gap: 4px;',
-      '    cursor: pointer; white-space: nowrap; padding: 0 3px;',
-      '    transition: all 0.16s ease;',
+      '  /* Baris 5 Ringkas: hanya 3 tombol utama */',
+      '  .psd-quick { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 6px; }',
+      '  .psd-qbtn {',
+      '    height: 34px; border-radius: 12px; border: 0.5px solid rgba(0,0,0,0.06);',
+      '    background: rgba(120,120,128,0.11); color: rgba(28,28,30,0.78);',
+      '    font-size: 11px; font-weight: 600;',
+      '    display: flex; align-items: center; justify-content: center; gap: 6px;',
+      '    cursor: pointer; white-space: nowrap; transition: all 0.16s ease;',
       '  }',
-      '  html[data-theme="dark"] .psd-util {',
-      '    background: rgba(255,255,255,0.07); color: rgba(235,235,245,0.70);',
-      '    border-color: rgba(255,255,255,0.08);',
+      '  html[data-theme="dark"] .psd-qbtn { background: rgba(255,255,255,0.08); color: rgba(235,235,245,0.78); border-color: rgba(255,255,255,0.09); }',
+      '  .psd-qbtn:active { transform: scale(0.95); }',
+      '  .psd-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(142,142,147,0.48); flex-shrink: 0; transition: all 0.16s ease; }',
+      '  .psd-qbtn.is-on { background: rgba(255,255,255,0.84); color: #1C1C1E; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }',
+      '  html[data-theme="dark"] .psd-qbtn.is-on { background: rgba(255,255,255,0.18); color: #FFF; }',
+      '  .psd-qbtn.is-on .psd-dot { background: #30D158; box-shadow: 0 0 7px rgba(48,209,88,0.7); }',
+      '  .psd-qbtn.is-afk { background: rgba(255,159,10,0.16); color: #A64B00; border-color: rgba(255,159,10,0.32); }',
+      '  html[data-theme="dark"] .psd-qbtn.is-afk { background: rgba(255,159,10,0.22); color: #FFD60A; }',
+      '  .psd-qbtn.is-afk .psd-dot { background: #FF9F0A; box-shadow: 0 0 7px rgba(255,159,10,0.75); }',
+      '  .psd-qbtn.is-gear { background: rgba(0,122,255,0.10); color: #007AFF; border-color: rgba(0,122,255,0.18); }',
+      '  html[data-theme="dark"] .psd-qbtn.is-gear { background: rgba(10,132,255,0.18); color: #64D2FF; border-color: rgba(10,132,255,0.24); }',
+
+      '  /* ---- SHEET PENGATURAN FITUR (iOS Grouped Settings) ---- */',
+      '  #' + SHEET_ID + ' {',
+      '    position: fixed; left: 8px; right: 8px; bottom: calc(6px + env(safe-area-inset-bottom));',
+      '    z-index: 9990; max-height: 46dvh;',
+      '    display: flex; flex-direction: column;',
+      '    border-radius: 26px; overflow: hidden;',
+      '    background: linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(242,242,247,0.84) 100%);',
+      '    backdrop-filter: blur(34px) saturate(200%);',
+      '    -webkit-backdrop-filter: blur(34px) saturate(200%);',
+      '    border: 0.5px solid rgba(255,255,255,0.88);',
+      '    box-shadow: 0 18px 48px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.95);',
+      '    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;',
+      '    opacity: 0; pointer-events: none; transform: translateY(24px) scale(0.98);',
+      '    transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.22,1,0.36,1);',
       '  }',
-      '  .psd-util:active { transform: scale(0.95); }',
-      '  .psd-dot {',
-      '    width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0;',
-      '    background: rgba(142,142,147,0.48);',
-      '    transition: background 0.16s ease, box-shadow 0.16s ease;',
-      '  }',
-      '  .psd-util.is-on {',
-      '    background: rgba(255,255,255,0.78); color: #1C1C1E;',
-      '    border-color: rgba(0,0,0,0.07);',
-      '    box-shadow: 0 2px 6px rgba(0,0,0,0.05);',
-      '  }',
-      '  html[data-theme="dark"] .psd-util.is-on {',
-      '    background: rgba(255,255,255,0.16); color: #FFFFFF;',
+      '  html[data-theme="dark"] #' + SHEET_ID + ' {',
+      '    background: linear-gradient(180deg, rgba(36,36,40,0.90) 0%, rgba(22,22,26,0.90) 100%);',
       '    border-color: rgba(255,255,255,0.14);',
+      '    box-shadow: 0 20px 52px rgba(0,0,0,0.58), inset 0 1px 0 rgba(255,255,255,0.12);',
       '  }',
-      '  .psd-util.is-on .psd-dot { background: #30D158; box-shadow: 0 0 6px rgba(48,209,88,0.65); }',
-      '  .psd-util.is-afk {',
-      '    background: rgba(255,159,10,0.16); color: #B25000;',
-      '    border-color: rgba(255,159,10,0.30);',
+      '  body.has-ps-deck.has-settings-open #' + SHEET_ID + ' {',
+      '    opacity: 1; pointer-events: auto; transform: translateY(0) scale(1);',
       '  }',
-      '  html[data-theme="dark"] .psd-util.is-afk { background: rgba(255,159,10,0.22); color: #FFD60A; }',
-      '  .psd-util.is-afk .psd-dot { background: #FF9F0A; box-shadow: 0 0 6px rgba(255,159,10,0.7); }',
-      '  .psd-util.is-log {',
-      '    background: rgba(0,122,255,0.10); color: #007AFF;',
-      '    border-color: rgba(0,122,255,0.18);',
+      '  .pss-head {',
+      '    display: flex; align-items: center; justify-content: space-between;',
+      '    padding: 12px 14px 10px; border-bottom: 0.5px solid rgba(60,60,67,0.12);',
+      '    flex-shrink: 0;',
       '  }',
-      '  html[data-theme="dark"] .psd-util.is-log { background: rgba(10,132,255,0.18); color: #64D2FF; border-color: rgba(10,132,255,0.24); }',
+      '  html[data-theme="dark"] .pss-head { border-bottom-color: rgba(235,235,245,0.12); }',
+      '  .pss-title { font-size: 14px; font-weight: 700; color: #1C1C1E; }',
+      '  html[data-theme="dark"] .pss-title { color: #F5F5F7; }',
+      '  .pss-close {',
+      '    border: none; border-radius: 999px; padding: 5px 12px;',
+      '    background: rgba(120,120,128,0.14); color: #1C1C1E;',
+      '    font-size: 12px; font-weight: 600; cursor: pointer;',
+      '  }',
+      '  html[data-theme="dark"] .pss-close { background: rgba(255,255,255,0.14); color: #F5F5F7; }',
+      '  .pss-list { overflow-y: auto; padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 6px; -webkit-overflow-scrolling: touch; }',
+      '  .pss-row {',
+      '    display: flex; align-items: center; justify-content: space-between; gap: 10px;',
+      '    padding: 9px 12px; border-radius: 14px;',
+      '    background: rgba(255,255,255,0.68); border: 0.5px solid rgba(255,255,255,0.78);',
+      '  }',
+      '  html[data-theme="dark"] .pss-row { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.08); }',
+      '  .pss-info { min-width: 0; }',
+      '  .pss-name { font-size: 12.5px; font-weight: 600; color: #1C1C1E; line-height: 1.2; }',
+      '  html[data-theme="dark"] .pss-name { color: #F5F5F7; }',
+      '  .pss-desc { font-size: 10.5px; color: rgba(60,60,67,0.62); margin-top: 2px; line-height: 1.25; }',
+      '  html[data-theme="dark"] .pss-desc { color: rgba(235,235,245,0.56); }',
+      '  /* Native-style iOS Toggle Switch */',
+      '  .ios-sw {',
+      '    position: relative; width: 42px; height: 25px; border-radius: 999px; border: none;',
+      '    background: rgba(120,120,128,0.28); cursor: pointer; flex-shrink: 0;',
+      '    transition: background 0.2s ease; padding: 0;',
+      '  }',
+      '  .ios-sw::after {',
+      '    content: ""; position: absolute; top: 2px; left: 2px;',
+      '    width: 21px; height: 21px; border-radius: 50%; background: #FFFFFF;',
+      '    box-shadow: 0 2px 5px rgba(0,0,0,0.22); transition: transform 0.2s cubic-bezier(0.22,1,0.36,1);',
+      '  }',
+      '  .ios-sw.is-on { background: #34C759; }',
+      '  .ios-sw.is-on::after { transform: translateX(17px); }',
+      '  .ios-sw.is-afk.is-on { background: #FF9F0A; }',
+      '  .pss-action-btn {',
+      '    border: none; border-radius: 10px; padding: 6px 11px; flex-shrink: 0;',
+      '    background: rgba(0,122,255,0.12); color: #007AFF; font-size: 11px; font-weight: 700; cursor: pointer;',
+      '  }',
+      '  html[data-theme="dark"] .pss-action-btn { background: rgba(10,132,255,0.22); color: #64D2FF; }',
       '}'
     ].join('\n');
     document.head.appendChild(st);
@@ -310,8 +324,7 @@
     var cur = curEl ? (curEl.textContent || '').trim() : '';
     var idx = names.indexOf(cur);
     if (idx === -1) idx = 0;
-    var nextIdx = (idx + delta + names.length) % names.length;
-    var target = names[nextIdx];
+    var target = names[(idx + delta + names.length) % names.length];
 
     if (window.HondaSoundFX && window.HondaSoundFX.play) {
       try { window.HondaSoundFX.play('chip'); } catch (e) {}
@@ -319,10 +332,7 @@
 
     var items = document.querySelectorAll('#motorList .motor-item');
     for (var i = 0; i < items.length; i++) {
-      if ((items[i].textContent || '').indexOf(target) !== -1) {
-        items[i].click();
-        return;
-      }
+      if ((items[i].textContent || '').indexOf(target) !== -1) { items[i].click(); return; }
     }
     var opener = document.getElementById('openPicker');
     if (opener) {
@@ -330,10 +340,7 @@
       setTimeout(function () {
         var list = document.querySelectorAll('#motorList .motor-item');
         for (var j = 0; j < list.length; j++) {
-          if ((list[j].textContent || '').indexOf(target) !== -1) {
-            list[j].click();
-            return;
-          }
+          if ((list[j].textContent || '').indexOf(target) !== -1) { list[j].click(); return; }
         }
         var cls = document.getElementById('closePicker');
         if (cls) cls.click();
@@ -341,9 +348,16 @@
     }
   }
 
-  function buildDeck() {
-    if (deckEl) return deckEl;
+  function setSettingsOpen(open) {
+    document.body.classList.toggle('has-settings-open', !!open);
+    if (open) syncUtils();
+  }
+
+  function buildUI() {
+    if (deckEl) return;
     injectStyles();
+
+    // 1. Deck Kontrol Utama Ringkas
     deckEl = document.createElement('div');
     deckEl.id = DECK_ID;
     deckEl.setAttribute('aria-label', 'Area Kontrol Host');
@@ -379,24 +393,73 @@
       '  <button type="button" class="psd-btn psd-act" id="psdBtnRincian"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg><span>Rincian</span></button>',
       '  <button type="button" class="psd-btn psd-act" id="psdBtnSuara"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg><span>Mic</span></button>',
       '</div>',
-      '<div class="psd-utils">',
-      '  <button type="button" class="psd-util" id="psdUtilAfk" title="Mode Asisten AFK"><span class="psd-dot"></span><span>AFK</span></button>',
-      '  <button type="button" class="psd-util" id="psdUtilTts" title="Suara Klip Asisten AFK"><span class="psd-dot"></span><span>Suara AFK</span></button>',
-      '  <button type="button" class="psd-util" id="psdUtilAuto" title="Auto-Showcase Ganti Motor"><span class="psd-dot"></span><span>Auto</span></button>',
-      '  <button type="button" class="psd-util" id="psdUtilSim" title="Auto-Simulasi Komentar"><span class="psd-dot"></span><span>Simulasi</span></button>',
-      '</div>',
-      '<div class="psd-utils-2">',
-      '  <button type="button" class="psd-util" id="psdUtilSfx" title="Efek Suara Tombol"><span class="psd-dot"></span><span>SFX</span></button>',
-      '  <button type="button" class="psd-util" id="psdUtilTheme" title="Ganti Tema Gelap/Terang"><span id="psdThemeTxt">Tema</span></button>',
-      '  <button type="button" class="psd-util is-log" id="psdUtilLog" title="Pengaturan & Log Sistem"><span>Log</span></button>',
+      '<div class="psd-quick">',
+      '  <button type="button" class="psd-qbtn" id="psdQuickAfk"><span class="psd-dot"></span><span>AFK</span></button>',
+      '  <button type="button" class="psd-qbtn" id="psdQuickSim"><span class="psd-dot"></span><span>Auto Komen</span></button>',
+      '  <button type="button" class="psd-qbtn is-gear" id="psdOpenSettings"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Pengaturan</span></button>',
       '</div>'
     ].join('');
     document.body.appendChild(deckEl);
-    bindDeckEvents();
-    return deckEl;
+
+    // 2. Sheet Pengaturan Fitur (iOS Toggle Switches)
+    sheetEl = document.createElement('div');
+    sheetEl.id = SHEET_ID;
+    sheetEl.setAttribute('aria-label', 'Pengaturan Fitur');
+    sheetEl.innerHTML = [
+      '<div class="pss-head">',
+      '  <span class="pss-title">Pengaturan Fitur</span>',
+      '  <button type="button" class="pss-close" id="pssCloseBtn">Selesai</button>',
+      '</div>',
+      '<div class="pss-list">',
+      '  <div class="pss-row">',
+      '    <div class="pss-info"><div class="pss-name">Auto Komen (Cicilan Otomatis)</div><div class="pss-desc">Ubah motor, DP &amp; tenor otomatis dari komentar TikTok</div></div>',
+      '    <button type="button" class="ios-sw" id="swAutoKomen" aria-label="Toggle Auto Komen"></button>',
+      '  </div>',
+      '  <div class="pss-row">',
+      '    <div class="pss-info"><div class="pss-name">Asisten AFK</div><div class="pss-desc">Otomatis balas komentar &amp; ajak klik link di bio</div></div>',
+      '    <button type="button" class="ios-sw is-afk" id="swAfk" aria-label="Toggle Asisten AFK"></button>',
+      '  </div>',
+      '  <div class="pss-row">',
+      '    <div class="pss-info"><div class="pss-name">Suara AFK</div><div class="pss-desc">Putar 32 klip suara Zephyr (mati = mode diam/teks)</div></div>',
+      '    <button type="button" class="ios-sw" id="swSuaraAfk" aria-label="Toggle Suara AFK"></button>',
+      '  </div>',
+      '  <div class="pss-row">',
+      '    <div class="pss-info"><div class="pss-name">Auto Ganti Motor</div><div class="pss-desc">Ganti unit otomatis saat komentar lagi sepi</div></div>',
+      '    <button type="button" class="ios-sw" id="swAutoShowcase" aria-label="Toggle Auto Ganti Motor"></button>',
+      '  </div>',
+      '  <div class="pss-row">',
+      '    <div class="pss-info"><div class="pss-name">Efek Suara (SFX)</div><div class="pss-desc">Bunyi klik tombol &amp; notifikasi komentar masuk</div></div>',
+      '    <button type="button" class="ios-sw" id="swSfx" aria-label="Toggle SFX"></button>',
+      '  </div>',
+      '  <div class="pss-row">',
+      '    <div class="pss-info"><div class="pss-name">Mode Gelap</div><div class="pss-desc">Ubah tampilan layar terang atau gelap</div></div>',
+      '    <button type="button" class="ios-sw" id="swDark" aria-label="Toggle Mode Gelap"></button>',
+      '  </div>',
+      '  <div class="pss-row">',
+      '    <div class="pss-info"><div class="pss-name">Log Sistem</div><div class="pss-desc">Cek riwayat komentar, diagnosa suara &amp; error</div></div>',
+      '    <button type="button" class="pss-action-btn" id="btnOpenLog">Buka</button>',
+      '  </div>',
+      '</div>'
+    ].join('');
+    document.body.appendChild(sheetEl);
+
+    bindEvents();
   }
 
-  function bindDeckEvents() {
+  function toggleAutoKomen() {
+    var s = document.getElementById('honda-auto-sim-btn');
+    if (s) s.click();
+    setTimeout(syncUtils, 40);
+  }
+  function toggleAfk() {
+    if (window.HondaAfkMode) {
+      if (window.HondaAfkMode.unlockAudio) window.HondaAfkMode.unlockAudio();
+      window.HondaAfkMode.toggle();
+    }
+    syncUtils();
+  }
+
+  function bindEvents() {
     deckEl.querySelector('#psdOpenPicker').addEventListener('click', function () {
       var o = document.getElementById('openPicker');
       if (o) o.click();
@@ -420,72 +483,60 @@
       deckEl.querySelector('#' + minusId).addEventListener('click', function () {
         var real = document.getElementById(realSliderId);
         if (!real) return;
-        var st = Number(real.step) || 1;
-        var mn = Number(real.min) || 0;
-        pushVal(Math.max(mn, Number(real.value) - st));
+        pushVal(Math.max(Number(real.min) || 0, Number(real.value) - (Number(real.step) || 1)));
       });
       deckEl.querySelector('#' + plusId).addEventListener('click', function () {
         var real = document.getElementById(realSliderId);
         if (!real) return;
-        var st = Number(real.step) || 1;
-        var mx = Number(real.max) || 100;
-        pushVal(Math.min(mx, Number(real.value) + st));
+        pushVal(Math.min(Number(real.max) || 100, Number(real.value) + (Number(real.step) || 1)));
       });
     }
     wireSlider('psdDpRange', 'dpSlider', 'psdDpMinus', 'psdDpPlus');
     wireSlider('psdCicilRange', 'cicilanSlider', 'psdCicilMinus', 'psdCicilPlus');
 
-    // Klik delegated untuk Tenor agar tidak pernah pegang DOM node lama
     deckEl.querySelector('#psdTenors').addEventListener('click', function (e) {
       var btn = e.target.closest('.psd-tenor');
       if (!btn) return;
-      var tVal = btn.dataset.tenor;
-      var liveChip = document.querySelector('#tenorChips .tenor-chip[data-tenor="' + tVal + '"]');
-      if (liveChip) {
-        liveChip.click();
-        setTimeout(syncFromReal, 30);
-      }
+      var liveChip = document.querySelector('#tenorChips .tenor-chip[data-tenor="' + btn.dataset.tenor + '"]');
+      if (liveChip) { liveChip.click(); setTimeout(syncFromReal, 30); }
     });
 
-    // Promo — langsung tembak #promo-btn-float asli
     deckEl.querySelector('#psdBtnPromo').addEventListener('click', function () {
       var b = document.getElementById('promo-btn-float');
-      if (b) {
-        b.click();
-        setTimeout(syncActionsState, 50);
-      }
+      if (b) { b.click(); setTimeout(syncActionsState, 50); }
     });
-
-    // Rincian — langsung tembak [data-live-rincian="1"]
     deckEl.querySelector('#psdBtnRincian').addEventListener('click', function () {
       var b = document.querySelector('[data-live-rincian="1"]');
       if (b) b.click();
     });
-
-    // Mic Perintah Suara Host — langsung tembak #voice-btn-float
     deckEl.querySelector('#psdBtnSuara').addEventListener('click', function () {
       var b = document.getElementById('voice-btn-float');
-      if (b) {
-        b.click();
-        setTimeout(syncActionsState, 80);
-      }
+      if (b) { b.click(); setTimeout(syncActionsState, 80); }
     });
 
-    deckEl.querySelector('#psdUtilAfk').addEventListener('click', function () {
-      if (window.HondaAfkMode) {
-        if (window.HondaAfkMode.unlockAudio) window.HondaAfkMode.unlockAudio();
-        window.HondaAfkMode.toggle();
-      }
-      syncUtils();
-    });
-    deckEl.querySelector('#psdUtilTts').addEventListener('click', function () {
+    // Baris 5 Ringkas
+    deckEl.querySelector('#psdQuickAfk').addEventListener('click', toggleAfk);
+    deckEl.querySelector('#psdQuickSim').addEventListener('click', toggleAutoKomen);
+    deckEl.querySelector('#psdOpenSettings').addEventListener('click', function () { setSettingsOpen(true); });
+
+    // Sheet Pengaturan
+    sheetEl.querySelector('#pssCloseBtn').addEventListener('click', function () { setSettingsOpen(false); });
+    sheetEl.querySelector('#swAutoKomen').addEventListener('click', toggleAutoKomen);
+    sheetEl.querySelector('#swAfk').addEventListener('click', toggleAfk);
+    sheetEl.querySelector('#swSuaraAfk').addEventListener('click', function () {
       if (window.HondaAfkMode) {
         if (window.HondaAfkMode.unlockAudio) window.HondaAfkMode.unlockAudio();
         window.HondaAfkMode.setTtsEnabled(!window.HondaAfkMode.isTtsEnabled());
       }
       syncUtils();
     });
-    deckEl.querySelector('#psdUtilSfx').addEventListener('click', function () {
+    sheetEl.querySelector('#swAutoShowcase').addEventListener('click', function () {
+      if (window.HondaLiveBoost) {
+        window.HondaLiveBoost.setShowcaseEnabled(!window.HondaLiveBoost.isShowcaseEnabled());
+      }
+      syncUtils();
+    });
+    sheetEl.querySelector('#swSfx').addEventListener('click', function () {
       if (window.HondaSoundFX) {
         window.HondaSoundFX.unlock();
         window.HondaSoundFX.setEnabled(!window.HondaSoundFX.isEnabled());
@@ -493,23 +544,13 @@
       }
       syncUtils();
     });
-    deckEl.querySelector('#psdUtilAuto').addEventListener('click', function () {
-      if (window.HondaLiveBoost) {
-        window.HondaLiveBoost.setShowcaseEnabled(!window.HondaLiveBoost.isShowcaseEnabled());
-      }
-      syncUtils();
-    });
-    deckEl.querySelector('#psdUtilSim').addEventListener('click', function () {
-      var s = document.getElementById('honda-auto-sim-btn');
-      if (s) s.click();
-      setTimeout(syncUtils, 40);
-    });
-    deckEl.querySelector('#psdUtilTheme').addEventListener('click', function () {
+    sheetEl.querySelector('#swDark').addEventListener('click', function () {
       var t = document.getElementById('themeToggle');
       if (t) t.click();
       setTimeout(syncUtils, 40);
     });
-    deckEl.querySelector('#psdUtilLog').addEventListener('click', function () {
+    sheetEl.querySelector('#btnOpenLog').addEventListener('click', function () {
+      setSettingsOpen(false);
       if (window.HondaDebugLog) window.HondaDebugLog.openPanel();
     });
   }
@@ -551,37 +592,28 @@
       if (pTxt) pTxt.textContent = active ? 'Aktif' : 'Promo';
     }
     var mDst = deckEl.querySelector('#psdBtnSuara');
-    if (mDst) {
-      mDst.classList.toggle('is-mic-active', !!window.__hondaVoiceListening);
-    }
+    if (mDst) mDst.classList.toggle('is-mic-active', !!window.__hondaVoiceListening);
   }
 
   function syncUtils() {
-    if (!deckEl) return;
-    var uAfk = deckEl.querySelector('#psdUtilAfk');
-    var uTts = deckEl.querySelector('#psdUtilTts');
-    var uSfx = deckEl.querySelector('#psdUtilSfx');
-    var uAuto = deckEl.querySelector('#psdUtilAuto');
-    if (window.HondaAfkMode) {
-      uAfk.classList.toggle('is-afk', window.HondaAfkMode.isEnabled());
-      uTts.classList.toggle('is-on', window.HondaAfkMode.isTtsEnabled());
-    }
-    if (window.HondaSoundFX) {
-      uSfx.classList.toggle('is-on', window.HondaSoundFX.isEnabled());
-    }
-    if (window.HondaLiveBoost) {
-      uAuto.classList.toggle('is-on', window.HondaLiveBoost.isShowcaseEnabled());
-    }
-    var uSim = deckEl.querySelector('#psdUtilSim');
+    if (!deckEl || !sheetEl) return;
+    var afkOn = !!(window.HondaAfkMode && window.HondaAfkMode.isEnabled());
+    var ttsOn = !!(window.HondaAfkMode && window.HondaAfkMode.isTtsEnabled());
+    var scOn = !!(window.HondaLiveBoost && window.HondaLiveBoost.isShowcaseEnabled());
+    var sfxOn = !!(window.HondaSoundFX && window.HondaSoundFX.isEnabled());
     var sBtn = document.getElementById('honda-auto-sim-btn');
-    if (uSim && sBtn) {
-      uSim.classList.toggle('is-on', (sBtn.textContent || '').trim() === 'ON');
-    }
-    var tTxt = deckEl.querySelector('#psdThemeTxt');
-    if (tTxt) {
-      var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-      tTxt.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
-    }
+    var simOn = !!(sBtn && (sBtn.textContent || '').trim() === 'ON');
+    var darkOn = document.documentElement.getAttribute('data-theme') === 'dark';
+
+    deckEl.querySelector('#psdQuickAfk').classList.toggle('is-afk', afkOn);
+    deckEl.querySelector('#psdQuickSim').classList.toggle('is-on', simOn);
+
+    sheetEl.querySelector('#swAutoKomen').classList.toggle('is-on', simOn);
+    sheetEl.querySelector('#swAfk').classList.toggle('is-on', afkOn);
+    sheetEl.querySelector('#swSuaraAfk').classList.toggle('is-on', ttsOn);
+    sheetEl.querySelector('#swAutoShowcase').classList.toggle('is-on', scOn);
+    sheetEl.querySelector('#swSfx').classList.toggle('is-on', sfxOn);
+    sheetEl.querySelector('#swDark').classList.toggle('is-on', darkOn);
   }
 
   function syncFromReal() {
@@ -594,16 +626,10 @@
     var ciR = document.getElementById('cicilanSlider');
     var dpD = deckEl.querySelector('#psdDpRange');
     var ciD = deckEl.querySelector('#psdCicilRange');
-    if (dpR && dpD) {
-      dpD.min = dpR.min; dpD.max = dpR.max; dpD.step = dpR.step; dpD.value = dpR.value;
-    }
-    if (ciR && ciD) {
-      ciD.min = ciR.min; ciD.max = ciR.max; ciD.step = ciR.step; ciD.value = ciR.value;
-    }
-    var dpVal = (document.getElementById('dpValue') || {}).textContent || '—';
-    var ciVal = (document.getElementById('cicilanValueSmall') || {}).textContent || '—';
-    deckEl.querySelector('#psdDpVal').textContent = dpVal.trim();
-    deckEl.querySelector('#psdCicilVal').textContent = ciVal.trim();
+    if (dpR && dpD) { dpD.min = dpR.min; dpD.max = dpR.max; dpD.step = dpR.step; dpD.value = dpR.value; }
+    if (ciR && ciD) { ciD.min = ciR.min; ciD.max = ciR.max; ciD.step = ciR.step; ciD.value = ciR.value; }
+    deckEl.querySelector('#psdDpVal').textContent = ((document.getElementById('dpValue') || {}).textContent || '—').trim();
+    deckEl.querySelector('#psdCicilVal').textContent = ((document.getElementById('cicilanValueSmall') || {}).textContent || '—').trim();
 
     syncTenors();
     syncActionsState();
@@ -613,21 +639,17 @@
   function applyMode() {
     var active = isPortraitMobile();
     document.body.classList.toggle('has-ps-deck', active);
-    if (active) {
-      buildDeck();
-      syncFromReal();
-    }
+    if (!active) setSettingsOpen(false);
+    if (active) { buildUI(); syncFromReal(); }
   }
 
   function init() {
-    buildDeck();
+    buildUI();
     applyMode();
     window.addEventListener('resize', applyMode);
     window.addEventListener('orientationchange', applyMode);
     window.addEventListener('honda:afk-change', syncUtils);
-    syncTimer = setInterval(function () {
-      if (isPortraitMobile()) syncFromReal();
-    }, 350);
+    syncTimer = setInterval(function () { if (isPortraitMobile()) syncFromReal(); }, 350);
 
     var nameEl = document.getElementById('motorName');
     if (nameEl && typeof MutationObserver === 'function' && !motorObs) {
@@ -639,7 +661,9 @@
   window.HondaPortraitDeck = {
     sync: syncFromReal,
     isActive: isPortraitMobile,
-    stepMotor: stepMotor
+    stepMotor: stepMotor,
+    openSettings: function () { setSettingsOpen(true); },
+    closeSettings: function () { setSettingsOpen(false); }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
