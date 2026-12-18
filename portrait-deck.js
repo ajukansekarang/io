@@ -1,5 +1,5 @@
 /* =========================================================
-   portrait-deck.js — Dual-Zone Broadcast + Minimal iOS Glass Deck (v84)
+   portrait-deck.js — Dual-Zone Broadcast + Minimal iOS Glass Deck (v85)
    Khusus PORTRAIT (@media orientation: portrait & max-width: 768px)
    • Zona Atas  : Visual bersih 100% read-only (nol tombol klik)
    • Zona Bawah : Kontrol utama ringkas + Sheet Pengaturan iOS frosted glass
@@ -59,7 +59,7 @@
       '  body.has-ps-deck .main {',
       '    padding-bottom: calc(40dvh + env(safe-area-inset-bottom) + 8px) !important;',
       '  }',
-      '  body.has-ps-deck .topbar,',
+      '  body.has-ps-deck .header, body.has-ps-deck .topbar,',
       '  body.has-ps-deck #openPicker,',
       '  body.has-ps-deck .stack > .card.d2,',
       '  body.has-ps-deck .live-ios-dealer-strip {',
@@ -69,7 +69,7 @@
       '    border: 0.5px solid rgba(255, 255, 255, 0.85) !important;',
       '    box-shadow: 0 8px 22px rgba(24, 34, 64, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;',
       '  }',
-      '  html[data-theme="dark"] body.has-ps-deck .topbar,',
+      '  html[data-theme="dark"] body.has-ps-deck .header, body.has-ps-deck .topbar,',
       '  html[data-theme="dark"] body.has-ps-deck #openPicker,',
       '  html[data-theme="dark"] body.has-ps-deck .stack > .card.d2,',
       '  html[data-theme="dark"] body.has-ps-deck .live-ios-dealer-strip {',
@@ -103,8 +103,8 @@
       '  body.has-ps-deck .disclaimer { display: none !important; }',
 
       '  /* Nol tombol klik di seluruh zona visual atas */',
-      '  body.has-ps-deck .topbar,',
-      '  body.has-ps-deck .topbar *,',
+      '  body.has-ps-deck .header, body.has-ps-deck .topbar,',
+      '  body.has-ps-deck .header *, body.has-ps-deck .topbar *,',
       '  body.has-ps-deck #openPicker,',
       '  body.has-ps-deck #openPicker *,',
       '  body.has-ps-deck #resultCard,',
@@ -114,7 +114,7 @@
       '  body.has-ps-deck #iosDealerWaBtn,',
       '  body.has-ps-deck .stack > .card.d2,',
       '  body.has-ps-deck .stack > .card.d2 * { pointer-events: none !important; cursor: default !important; }',
-      '  body.has-ps-deck .topbar { padding-right: 12px !important; }',
+      '  body.has-ps-deck .header, body.has-ps-deck .topbar { padding-right: 14px !important; }',
 
       '  /* ---- SISTEM ANIMASI SERAGAM (iOS UIKit Curve) ---- */',
       '  @keyframes psdCardSwap {',
@@ -492,7 +492,7 @@
   function toggleAutoKomen() {
     var s = document.getElementById('honda-auto-sim-btn');
     if (s) s.click();
-    setTimeout(syncUtils, 40);
+    syncUtils();
   }
   function toggleAfk() {
     if (window.HondaAfkMode) {
@@ -590,7 +590,7 @@
     sheetEl.querySelector('#swDark').addEventListener('click', function () {
       var t = document.getElementById('themeToggle');
       if (t) t.click();
-      setTimeout(syncUtils, 40);
+      syncUtils();
     });
     sheetEl.querySelector('#btnOpenLog').addEventListener('click', function () {
       setSettingsOpen(false);
