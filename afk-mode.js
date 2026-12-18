@@ -1,19 +1,18 @@
 /* =========================================================
-   afk-mode.js — Mode Istirahat / AFK Pintar Pengganti Sales (v71)
-   Suara: 24 klip Zephyr Bandung–Sunda (Web Audio API dari afk-audio-pack.js)
-   Fix iOS Safari: unlock AudioContext sinkron di touchstart/pointerdown/click
-                   + silent buffer prime SEBELUM timer long-press 750ms
-   Fitur:
-     • Loop interaksi otonom tanpa hening (~7.5 menit unik/putaran)
-     • Respon komentar TikTok Live kontekstual (honda:live-info & honda:live-chat)
-     • Deck-shuffle 20 klip anti-pengulangan + cooldown per topik
-     • Efek suara (sound-fx.js) tetap aktif & selaras
+   afk-mode.js — Mode AFK Pintar & Responsif Real-Time (v73)
+   Suara: 24 klip Zephyr Bandung–Sunda (silence-trimmed, EQ, loudnorm)
+   Baru di v73:
+     • Jeda napas rapat & natural (0.65–1.2 dtk) + trim hening awal/akhir MP3
+     • Respon komentar LANGSUNG (fade-out 180ms klip idle lalu balas ~0.25 dtk)
+     • Sadar perubahan layar (#motorName MutationObserver -> spotlight motor cocok)
+     • Lock anti-potong 4.5 dtk saat sedang membalas komentar penonton
+     • Unlock AudioContext sinkron iOS Safari (tetap utuh dari v71)
    ========================================================= */
 (function () {
   'use strict';
 
   var PREF_KEY = 'honda-afk-pref-v2';
-  var AUDIO_VER = 'v=71';
+  var AUDIO_VER = 'v=73';
   var PRESETS = [
     'Istirahat sebentar · Klik link di bio untuk chat WA',
     'Kembali 5 menit lagi · Geser/komen motor yang dicari ya!',
@@ -21,30 +20,30 @@
   ];
 
   var CLIPS = {
-    welcome_1: { id: 'welcome_1', label: 'Sambutan 1', group: 'welcome', src: 'audio/afk_welcome_1.mp3' },
-    welcome_2: { id: 'welcome_2', label: 'Sambutan 2', group: 'welcome', src: 'audio/afk_welcome_2.mp3' },
-    idle_1: { id: 'idle_1', label: 'Sapaan Live', group: 'engage', src: 'audio/afk_idle_1.mp3' },
-    engage_shy: { id: 'engage_shy', label: 'Ajak Chat WA', group: 'engage', src: 'audio/afk_engage_shy.mp3' },
-    engage_harian: { id: 'engage_harian', label: 'Tanya Kebutuhan', group: 'engage', src: 'audio/afk_engage_harian.mp3' },
-    keep_watching: { id: 'keep_watching', label: 'Jangan Scroll Dulu', group: 'engage', src: 'audio/afk_keep_watching.mp3' },
-    idle_2: { id: 'idle_2', label: 'Syarat & Proses', group: 'faq', src: 'audio/afk_idle_2.mp3' },
-    faq_slik: { id: 'faq_slik', label: 'Info SLIK & Survei', group: 'faq', src: 'audio/afk_faq_slik.mp3' },
-    faq_area: { id: 'faq_area', label: 'Area & Free Ongkir', group: 'faq', src: 'audio/afk_faq_area.mp3' },
-    stnk_bpkb: { id: 'stnk_bpkb', label: 'Surat STNK & BPKB', group: 'faq', src: 'audio/afk_stnk_bpkb.mp3' },
-    garansi_servis: { id: 'garansi_servis', label: 'Garansi & AHASS', group: 'faq', src: 'audio/afk_garansi_servis.mp3' },
-    cash_credit: { id: 'cash_credit', label: 'Cash vs Kredit', group: 'faq', src: 'audio/afk_cash_credit.mp3' },
-    promo_dp: { id: 'promo_dp', label: 'Promo & DP Ringan', group: 'sales', src: 'audio/afk_promo_dp.mp3' },
-    objection_mahal: { id: 'objection_mahal', label: 'Atur Budget Cicilan', group: 'sales', src: 'audio/afk_objection_mahal.mp3' },
-    indent_why: { id: 'indent_why', label: 'Kenapa Stylo Inden', group: 'spot', src: 'audio/afk_indent_why.mp3' },
-    stylo: { id: 'stylo', label: 'Info Stylo 160', group: 'spot', src: 'audio/afk_stylo.mp3' },
-    spot_beat_scoopy: { id: 'spot_beat_scoopy', label: 'Info BeAT & Scoopy', group: 'spot', src: 'audio/afk_spot_beat_scoopy.mp3' },
-    spot_genio_vario125: { id: 'spot_genio_vario125', label: 'Info Genio & Vario 125', group: 'spot', src: 'audio/afk_spot_genio_vario125.mp3' },
-    spot_pcx_vario: { id: 'spot_pcx_vario', label: 'Info Vario 160 & PCX', group: 'spot', src: 'audio/afk_spot_pcx_vario.mp3' },
-    spot_adv_sport: { id: 'spot_adv_sport', label: 'Info ADV & Sport', group: 'spot', src: 'audio/afk_spot_adv_sport.mp3' },
-    closing: { id: 'closing', label: 'Tukar Tambah & Bonus', group: 'closing', src: 'audio/afk_closing.mp3' },
-    dealer_trust: { id: 'dealer_trust', label: 'Daya Motor Cibiru', group: 'closing', src: 'audio/afk_dealer_trust.mp3' },
-    reply_greet: { id: 'reply_greet', label: 'Balas Sapaan', group: 'reply', src: 'audio/afk_reply_greet.mp3' },
-    reply_sim: { id: 'reply_sim', label: 'Balas Simulasi', group: 'reply', src: 'audio/afk_reply_sim.mp3' }
+    welcome_1: { id: 'welcome_1', label: 'Sambutan 1', group: 'welcome' },
+    welcome_2: { id: 'welcome_2', label: 'Sambutan 2', group: 'welcome' },
+    idle_1: { id: 'idle_1', label: 'Sapaan Live', group: 'engage' },
+    engage_shy: { id: 'engage_shy', label: 'Ajak Chat WA', group: 'engage' },
+    engage_harian: { id: 'engage_harian', label: 'Tanya Kebutuhan', group: 'engage' },
+    keep_watching: { id: 'keep_watching', label: 'Jangan Scroll Dulu', group: 'engage' },
+    idle_2: { id: 'idle_2', label: 'Syarat & Proses', group: 'faq' },
+    faq_slik: { id: 'faq_slik', label: 'Info SLIK & Survei', group: 'faq' },
+    faq_area: { id: 'faq_area', label: 'Area & Free Ongkir', group: 'faq' },
+    stnk_bpkb: { id: 'stnk_bpkb', label: 'Surat STNK & BPKB', group: 'faq' },
+    garansi_servis: { id: 'garansi_servis', label: 'Garansi & AHASS', group: 'faq' },
+    cash_credit: { id: 'cash_credit', label: 'Cash vs Kredit', group: 'faq' },
+    promo_dp: { id: 'promo_dp', label: 'Promo & DP Ringan', group: 'sales' },
+    objection_mahal: { id: 'objection_mahal', label: 'Atur Budget Cicilan', group: 'sales' },
+    indent_why: { id: 'indent_why', label: 'Kenapa Stylo Inden', group: 'spot' },
+    stylo: { id: 'stylo', label: 'Info Stylo 160', group: 'spot' },
+    spot_beat_scoopy: { id: 'spot_beat_scoopy', label: 'Info BeAT & Scoopy', group: 'spot' },
+    spot_genio_vario125: { id: 'spot_genio_vario125', label: 'Info Genio & Vario 125', group: 'spot' },
+    spot_pcx_vario: { id: 'spot_pcx_vario', label: 'Info Vario 160 & PCX', group: 'spot' },
+    spot_adv_sport: { id: 'spot_adv_sport', label: 'Info ADV & Sport', group: 'spot' },
+    closing: { id: 'closing', label: 'Tukar Tambah & Bonus', group: 'closing' },
+    dealer_trust: { id: 'dealer_trust', label: 'Daya Motor Cibiru', group: 'closing' },
+    reply_greet: { id: 'reply_greet', label: 'Balas Sapaan', group: 'reply' },
+    reply_sim: { id: 'reply_sim', label: 'Balas Simulasi', group: 'reply' }
   };
 
   var WELCOME_ORDER = ['welcome_1', 'welcome_2'];
@@ -81,20 +80,26 @@
   var bannerEl = null;
   var lastWelcomeIdx = -1;
   var lastClipId = '';
+  var lastObservedMotor = '';
   var lastSpokenAt = {};
   var deck = [];
   var pendingReplyClip = null;
+  var pendingScreenClip = null;
+  var replyLockUntil = 0;
+  var activeIsReply = false;
   var nextLoopTimer = null;
+  var interruptTimer = null;
   var micWatchTimer = null;
   var bannerRestoreTimer = null;
+  var motorObs = null;
   var isSpeaking = false;
   var lastStatus = 'Siap · Zephyr Bandung (24 klip)';
 
   var audioCtx = null;
   var audioUnlocked = false;
   var activeSource = null;
+  var activeGain = null;
   var decodedCache = {};
-  var htmlPlayer = null;
   var currentClip = null;
   var playToken = 0;
 
@@ -139,8 +144,6 @@
     return audioCtx;
   }
 
-  // Kunci iOS Safari: unlock + mainkan buffer hening 1-sample DI DALAM user gesture asli
-  // sehingga setTimeout (long-press 750ms) dan loop otomatis tetap diizinkan bersuara!
   function unlockAudioFromGesture() {
     var ctx = getAudioCtx();
     if (!ctx) return false;
@@ -197,21 +200,36 @@
     deck = arr;
   }
 
-  function pickNextIdleClip() {
-    if (!deck.length) shuffleDeck();
-    var snap = readLiveSnapshot();
-    var now = Date.now();
-    if (snap.isStylo && (!lastSpokenAt.stylo || now - lastSpokenAt.stylo > 90000)) {
-      var sIdx = deck.indexOf('stylo');
-      if (sIdx !== -1) deck.splice(sIdx, 1);
-      return 'stylo';
+  function motorToSpotlightClip(motorName) {
+    var m = String(motorName || '').toLowerCase();
+    if (/stylo/.test(m)) return 'stylo';
+    if (/beat|scoopy/.test(m)) return 'spot_beat_scoopy';
+    if (/genio|vario 125/.test(m)) return 'spot_genio_vario125';
+    if (/vario|pcx/.test(m)) return 'spot_pcx_vario';
+    if (/adv|cbr|cb150|crf|sonic|gtr/.test(m)) return 'spot_adv_sport';
+    return '';
+  }
+
+  function pickNextClip() {
+    if (pendingReplyClip) {
+      var rId = pendingReplyClip;
+      pendingReplyClip = null;
+      return { id: rId, isReply: true };
     }
-    return deck.shift();
+    if (pendingScreenClip) {
+      var sId = pendingScreenClip;
+      pendingScreenClip = null;
+      var sIdx = deck.indexOf(sId);
+      if (sIdx !== -1) deck.splice(sIdx, 1);
+      return { id: sId, isReply: false };
+    }
+    if (!deck.length) shuffleDeck();
+    return { id: deck.shift(), isReply: false };
   }
 
   function chooseWithCooldown(preferredId) {
     var now = Date.now();
-    var cooldownMs = 50000;
+    var cooldownMs = 45000;
     if (!lastSpokenAt[preferredId] || now - lastSpokenAt[preferredId] > cooldownMs) {
       return preferredId;
     }
@@ -222,128 +240,80 @@
         return alt;
       }
     }
-    return pickNextIdleClip();
+    return preferredId;
   }
 
-  function clearNextLoopTimer() {
-    if (nextLoopTimer) {
-      clearTimeout(nextLoopTimer);
-      nextLoopTimer = null;
-    }
+  function clearTimers() {
+    if (nextLoopTimer) { clearTimeout(nextLoopTimer); nextLoopTimer = null; }
+    if (interruptTimer) { clearTimeout(interruptTimer); interruptTimer = null; }
   }
 
   function scheduleNextInteraction(delayMs) {
-    clearNextLoopTimer();
+    if (nextLoopTimer) { clearTimeout(nextLoopTimer); nextLoopTimer = null; }
     if (!pref.enabled || !pref.tts) return;
     if (window.__hondaVoiceListening) {
-      nextLoopTimer = setTimeout(function () { scheduleNextInteraction(1500); }, 1500);
+      nextLoopTimer = setTimeout(function () { scheduleNextInteraction(1200); }, 1200);
       return;
     }
+    // Jeda napas rapat & natural (0.65–1.2 dtk), dan super cepat (0.28 dtk) untuk balasan komentar
     var wait = typeof delayMs === 'number'
       ? delayMs
-      : (pendingReplyClip ? 900 : (3000 + Math.floor(Math.random() * 1500)));
+      : (pendingReplyClip ? 280 : (650 + Math.floor(Math.random() * 550)));
 
     nextLoopTimer = setTimeout(function () {
       nextLoopTimer = null;
       if (!pref.enabled || !pref.tts || isSpeaking) return;
       if (window.__hondaVoiceListening) {
-        scheduleNextInteraction(1500);
+        scheduleNextInteraction(1200);
         return;
       }
       if (document.hidden) {
-        scheduleNextInteraction(3000);
+        scheduleNextInteraction(2500);
         return;
       }
-      if (pendingReplyClip) {
-        var rId = pendingReplyClip;
-        pendingReplyClip = null;
-        if (window.HondaSoundFX && window.HondaSoundFX.play) {
-          try { window.HondaSoundFX.play('info'); } catch (e) {}
-        }
-        playClip(rId);
-      } else {
-        playClip(pickNextIdleClip());
+      var next = pickNextClip();
+      if (next.isReply && window.HondaSoundFX && window.HondaSoundFX.play) {
+        try { window.HondaSoundFX.play('info'); } catch (e) {}
       }
+      playClip(next.id, next.isReply);
     }, wait);
   }
 
   function onClipFinished(clip) {
     setSpeakingUI(false);
+    activeIsReply = false;
     emitStatus('Selesai · ' + (clip ? clip.label : 'Zephyr Bandung'));
     if (pref.enabled && pref.tts) scheduleNextInteraction();
   }
 
-  function getHtmlPlayer() {
-    if (htmlPlayer) return htmlPlayer;
-    if (typeof window.Audio === 'undefined') return null;
-    htmlPlayer = new Audio();
-    htmlPlayer.preload = 'auto';
-    htmlPlayer.volume = 1.0;
-    try { htmlPlayer.setAttribute('playsinline', ''); } catch (e) {}
-    htmlPlayer.addEventListener('playing', function () {
-      setSpeakingUI(true);
-      emitStatus('Berbicara · ' + (currentClip ? currentClip.label : 'Zephyr Bandung'));
-    });
-    htmlPlayer.addEventListener('ended', function () {
-      onClipFinished(currentClip);
-    });
-    htmlPlayer.addEventListener('error', function () {
-      setSpeakingUI(false);
-      emitStatus('Gagal memutar · ' + (currentClip ? currentClip.label : 'audio'));
-      if (pref.enabled && pref.tts) scheduleNextInteraction(5000);
-    });
-    return htmlPlayer;
-  }
-
-  function stopCurrentPlayback() {
+  function stopCurrentPlayback(fadeMs) {
     playToken++;
-    clearNextLoopTimer();
-    if (activeSource) {
-      try {
-        activeSource.onended = null;
-        activeSource.stop(0);
-      } catch (e) {}
-      activeSource = null;
-    }
-    if (htmlPlayer) {
-      try {
-        htmlPlayer.pause();
-        htmlPlayer.currentTime = 0;
-      } catch (e) {}
-    }
-  }
-
-  function playViaHtmlFallback(clip, b64, token) {
-    var p = getHtmlPlayer();
-    if (!p) {
-      setSpeakingUI(false);
-      emitStatus('Browser tidak mendukung Audio');
-      return;
-    }
-    var src = b64 ? ('data:audio/mpeg;base64,' + b64) : (clip.src + '?' + AUDIO_VER);
-    try {
-      p.pause();
-      p.setAttribute('src', src);
-      p.load();
-      var pr = p.play();
-      if (pr && typeof pr.then === 'function') {
-        pr.catch(function (err) {
-          if (token !== playToken) return;
-          if (err && err.name === 'AbortError') return;
-          setSpeakingUI(false);
-          var msg = (err && err.name === 'NotAllowedError')
-            ? 'Autoplay diblokir — ketuk layar / tahan asisten lagi'
-            : 'Gagal memutar · ' + clip.label + ' (' + ((err && err.name) || 'error') + ')';
-          emitStatus(msg);
-        });
+    clearTimers();
+    var src = activeSource;
+    var gain = activeGain;
+    activeSource = null;
+    activeGain = null;
+    if (src) {
+      try { src.onended = null; } catch (e) {}
+      if (fadeMs && gain && audioCtx && audioCtx.state === 'running') {
+        try {
+          var now = audioCtx.currentTime;
+          gain.gain.cancelScheduledValues(now);
+          gain.gain.setValueAtTime(gain.gain.value, now);
+          gain.gain.linearRampToValueAtTime(0.001, now + fadeMs / 1000);
+          setTimeout(function () {
+            try { src.stop(0); } catch (e) {}
+          }, fadeMs + 25);
+        } catch (e) {
+          try { src.stop(0); } catch (e2) {}
+        }
+      } else {
+        try { src.stop(0); } catch (e) {}
       }
-    } catch (err) {
-      setSpeakingUI(false);
-      emitStatus('Error Audio: ' + (err && err.message ? err.message : 'unknown'));
     }
   }
 
-  function startDecodedBuffer(buf, clip, token) {
+  function startDecodedBuffer(buf, clip, token, isReply) {
     if (token !== playToken) return;
     var ctx = getAudioCtx();
     if (!ctx) return;
@@ -351,24 +321,33 @@
       if (ctx.state === 'suspended') {
         try { ctx.resume(); } catch (e) {}
       }
+      var gain = ctx.createGain();
+      gain.gain.value = 1.0;
+      gain.connect(ctx.destination);
+
       var src = ctx.createBufferSource();
       src.buffer = buf;
-      src.connect(ctx.destination);
+      src.connect(gain);
+
       activeSource = src;
+      activeGain = gain;
+      activeIsReply = !!isReply;
+      if (isReply) replyLockUntil = Date.now() + 4500;
+
       src.onended = function () {
-        if (activeSource === src) activeSource = null;
+        if (activeSource === src) { activeSource = null; activeGain = null; }
         if (token === playToken) onClipFinished(clip);
       };
       src.start(0);
       setSpeakingUI(true);
-      emitStatus('Berbicara · ' + clip.label + (ctx.state === 'running' ? '' : ' (ketuk layar)'));
+      emitStatus((isReply ? 'Membalas · ' : 'Berbicara · ') + clip.label);
     } catch (err) {
       setSpeakingUI(false);
-      emitStatus('Gagal memutar · ' + clip.label + ' (' + ((err && err.name) || 'error') + ')');
+      emitStatus('Gagal memutar · ' + clip.label);
     }
   }
 
-  function playClip(clipId) {
+  function playClip(clipId, isReply) {
     var clip = CLIPS[clipId];
     if (!clip) {
       emitStatus('Klip tidak ditemukan: ' + clipId);
@@ -379,37 +358,74 @@
       return false;
     }
 
-    stopCurrentPlayback();
+    stopCurrentPlayback(0);
     var token = playToken;
     currentClip = clip;
     lastClipId = clip.id;
     lastSpokenAt[clip.id] = Date.now();
     syncStickman(clip);
-    emitStatus('Memutar · ' + clip.label);
+    emitStatus((isReply ? 'Membalas · ' : 'Memutar · ') + clip.label);
 
     var b64 = (window.HONDA_AFK_AUDIO_PACK && window.HONDA_AFK_AUDIO_PACK[clip.id]) || '';
     var ctx = b64 ? getAudioCtx() : null;
 
     if (b64 && ctx && typeof ctx.decodeAudioData === 'function') {
       if (decodedCache[clip.id]) {
-        startDecodedBuffer(decodedCache[clip.id], clip, token);
+        startDecodedBuffer(decodedCache[clip.id], clip, token, isReply);
       } else {
         try {
           var arrBuf = base64ToArrayBuffer(b64);
           ctx.decodeAudioData(arrBuf, function (decoded) {
             decodedCache[clip.id] = decoded;
-            startDecodedBuffer(decoded, clip, token);
+            startDecodedBuffer(decoded, clip, token, isReply);
           }, function () {
-            if (token === playToken) playViaHtmlFallback(clip, b64, token);
+            if (token === playToken) {
+              setSpeakingUI(false);
+              emitStatus('Gagal decode · ' + clip.label);
+            }
           });
         } catch (err) {
-          playViaHtmlFallback(clip, b64, token);
+          setSpeakingUI(false);
+          emitStatus('Error Audio: ' + (err && err.message ? err.message : 'unknown'));
         }
       }
     } else {
-      playViaHtmlFallback(clip, b64, token);
+      setSpeakingUI(false);
+      emitStatus('Audio pack belum siap');
     }
     return true;
+  }
+
+  // Respon komentar prioritas tinggi: fade-out klip idle (180ms) lalu langsung balas (~220ms)
+  function respondToCommentNow(preferredId, reasonLabel, userName) {
+    if (!pref.enabled || !pref.tts) return;
+    var chosen = chooseWithCooldown(preferredId);
+    var who = userName ? ('@' + String(userName).replace(/^@/, '') + ' · ') : '';
+    flashBannerText(who + reasonLabel, 4800);
+    if (window.StickmanBuddy && typeof window.StickmanBuddy.react === 'function') {
+      try { window.StickmanBuddy.react('clap', (userName ? '@' + String(userName).replace(/^@/, '').slice(0, 12) : 'Respon!'), 'footer', false); } catch (e) {}
+    }
+
+    var canInterrupt = isSpeaking && !activeIsReply && Date.now() > replyLockUntil;
+    if (canInterrupt) {
+      pendingReplyClip = null;
+      stopCurrentPlayback(180);
+      setSpeakingUI(false);
+      interruptTimer = setTimeout(function () {
+        interruptTimer = null;
+        if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) return;
+        if (window.HondaSoundFX && window.HondaSoundFX.play) {
+          try { window.HondaSoundFX.play('info'); } catch (e) {}
+        }
+        playClip(chosen, true);
+      }, 220);
+    } else if (!isSpeaking) {
+      pendingReplyClip = chosen;
+      scheduleNextInteraction(220);
+    } else {
+      // Sedang membalas komentar lain -> antre rapi agar tidak saling memotong
+      pendingReplyClip = chosen;
+    }
   }
 
   function injectStyles() {
@@ -446,18 +462,14 @@
       '  background: #34C759; box-shadow: 0 0 8px rgba(52, 199, 89, 0.9);',
       '  animation: afkSpeakPulse 0.65s ease-in-out infinite;',
       '}',
-      '@keyframes afkPulse {',
-      '  0%, 100% { transform: scale(1); opacity: 1; }',
-      '  50%      { transform: scale(1.28); opacity: 0.55; }',
-      '}',
-      '@keyframes afkSpeakPulse {',
-      '  0%, 100% { transform: scale(1); opacity: 1; }',
-      '  50%      { transform: scale(1.42); opacity: 0.72; }',
-      '}',
+      '@keyframes afkPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.28); opacity: 0.55; } }',
+      '@keyframes afkSpeakPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.42); opacity: 0.72; } }',
       '#honda-afk-banner .afk-text { overflow: hidden; text-overflow: ellipsis; }',
       '#honda-afk-banner .afk-tap { font-size: 9.5px; opacity: 0.65; font-weight: 600; flex-shrink: 0; }',
       'body.has-picker-open #honda-afk-banner { display: none !important; }',
       '#honda-dynamic-island-host.afk-di-pressing { transform: scale(0.90) !important; border-color: rgba(255,159,10,0.85) !important; box-shadow: 0 0 14px rgba(255,159,10,0.55) !important; }',
+      '#honda-dynamic-island-host.afk-di-speaking { border-color: rgba(52,199,89,0.72) !important; box-shadow: 0 0 14px rgba(52,199,89,0.38) !important; transition: border-color 0.25s ease, box-shadow 0.25s ease; }',
+      'body.afk-is-on #honda-dynamic-island-host { border-color: rgba(255,159,10,0.55); }',
       '@media (orientation: portrait) and (max-width: 768px) {',
       '  #honda-afk-banner { top: calc(clamp(52px, 7.6dvh, 74px) - 34px + env(safe-area-inset-top)); font-size: 10.5px; padding: 5px 11px; }',
       '}',
@@ -499,28 +511,70 @@
     bannerRestoreTimer = setTimeout(function () {
       bannerRestoreTimer = null;
       if (pref.enabled) updateBannerText();
-    }, durationMs || 6500);
+    }, durationMs || 6000);
   }
 
+  var hostPulseTimer = null;
+  function syncCoHostVisuals(on) {
+    var di = document.getElementById('honda-dynamic-island-host');
+    if (document.body) {
+      document.body.classList.toggle('afk-is-on', !!pref.enabled);
+      document.body.classList.toggle('afk-is-speaking', !!on);
+    }
+    if (di) di.classList.toggle('afk-di-speaking', !!on);
+  }
   function setSpeakingUI(on) {
     isSpeaking = !!on;
     if (bannerEl) bannerEl.classList.toggle('is-speaking', isSpeaking);
-    if (on && typeof window.triggerHondaAssistant === 'function') {
-      try { window.triggerHondaAssistant('happy', 1800); } catch (e) {}
+    syncCoHostVisuals(isSpeaking);
+    if (hostPulseTimer) { clearInterval(hostPulseTimer); hostPulseTimer = null; }
+    if (on) {
+      if (typeof window.triggerHondaAssistant === 'function') {
+        try { window.triggerHondaAssistant('happy', 2200); } catch (e) {}
+      }
+      hostPulseTimer = setInterval(function () {
+        if (!isSpeaking || !pref.enabled) {
+          clearInterval(hostPulseTimer); hostPulseTimer = null;
+          return;
+        }
+        if (typeof window.triggerHondaAssistant === 'function') {
+          try { window.triggerHondaAssistant('happy', 1600); } catch (e) {}
+        }
+      }, 3200);
     }
   }
 
-  function syncStickman(clip) {
+  var COHOST_CHOREO = {
+    welcome_1:          ['salute',    'Wilujeng sumping!'],
+    welcome_2:          ['clap',      'Aku temenin dulu!'],
+    idle_1:             ['megaphone', 'Komen motornya!'],
+    engage_shy:         ['selfie',    'Chat WA di bio!'],
+    engage_harian:      ['coffee',    'Buat kerja/kuliah?'],
+    keep_watching:      ['megaphone', 'Jangan scroll dulu!'],
+    idle_2:             ['laptop',    'Cukup KTP & KK!'],
+    faq_slik:           ['laptop',    'Cek SLIK & survei'],
+    faq_area:           ['salute',    'Free ongkir BDG!'],
+    stnk_bpkb:          ['salute',    'STNK/BPKB resmi'],
+    garansi_servis:     ['cheer',     'Garansi & AHASS'],
+    cash_credit:        ['laptop',    'Cash / kredit oke!'],
+    promo_dp:           ['megaphone', 'Cek DP di layar!'],
+    objection_mahal:    ['coffee',    'Atur sesuai budget'],
+    indent_why:         ['selfie',    'Stylo favorit bgt!'],
+    stylo:              ['scooter',   'Inden 3–7 mgg!'],
+    spot_beat_scoopy:   ['scooter',   'Irit & lincah!'],
+    spot_genio_vario125:['scooter',   'Stylish harian!'],
+    spot_pcx_vario:     ['scooter',   'Lega & bertenaga!'],
+    spot_adv_sport:     ['scooter',   'Siap tanjakan!'],
+    closing:            ['cheer',     'Bonus lengkap!'],
+    dealer_trust:       ['salute',    'Daya Motor Cibiru'],
+    reply_greet:        ['clap',      'Halo Kak! Euy!'],
+    reply_sim:          ['clap',      'Sudah dihitung!']
+  };
+  function syncStickman(clip, customMsg) {
     if (!window.StickmanBuddy || typeof window.StickmanBuddy.react !== 'function') return;
-    var msg = 'Cek link di bio!';
-    var action = 'megaphone';
-    if (clip && (clip.id === 'stylo' || clip.id === 'indent_why')) msg = 'Inden 3–7 mgg!';
-    else if (clip && clip.id === 'closing') { msg = 'Bonus lengkap!'; action = 'cheer'; }
-    else if (clip && clip.id === 'faq_area') { msg = 'Free ongkir BDG!'; action = 'salute'; }
-    else if (clip && clip.id === 'reply_greet') { msg = 'Wilujeng sumping!'; action = 'clap'; }
-    else if (clip && clip.id === 'reply_sim') { msg = 'Sudah dihitung!'; action = 'clap'; }
-    else if (clip && clip.id === 'idle_2') msg = 'Cukup KTP & KK!';
-    else if (clip && clip.id === 'dealer_trust') { msg = 'Daya Motor Cibiru'; action = 'salute'; }
+    var pair = (clip && COHOST_CHOREO[clip.id]) || ['megaphone', 'Cek link di bio!'];
+    var action = pair[0];
+    var msg = customMsg || pair[1];
     try { window.StickmanBuddy.react(action, msg, 'footer', false); } catch (e) {}
   }
 
@@ -529,28 +583,14 @@
     var dpEl = document.getElementById('dpValue');
     var resEl = document.getElementById('resultValue');
     var activeChip = document.querySelector('.tenor-chip.is-active');
-
     var motor = nameEl ? (nameEl.textContent || '').trim() : '';
-    var dp = dpEl ? (dpEl.textContent || '').trim() : '';
-    var cicilanRaw = resEl ? (resEl.textContent || '').trim() : '';
-    var cicilan = cicilanRaw.replace(/\s*\/bln/i, '').trim();
-    var tenorMatch = activeChip ? (activeChip.textContent || '').match(/\d+/) : null;
-    var tenor = tenorMatch ? tenorMatch[0] : '';
-    var isStylo = /stylo/i.test(motor);
-
-    return { motor: motor, dp: dp, cicilan: cicilan, tenor: tenor, isStylo: isStylo };
-  }
-
-  function queueContextualReply(preferredId, reasonLabel) {
-    if (!pref.enabled || !pref.tts) return;
-    var chosen = chooseWithCooldown(preferredId);
-    if (reasonLabel) flashBannerText('Respon komentar: ' + reasonLabel, 4500);
-    if (isSpeaking) {
-      pendingReplyClip = chosen;
-    } else {
-      pendingReplyClip = chosen;
-      scheduleNextInteraction(600);
-    }
+    return {
+      motor: motor,
+      dp: dpEl ? (dpEl.textContent || '').trim() : '',
+      cicilan: resEl ? (resEl.textContent || '').replace(/\s*\/bln/i, '').trim() : '',
+      tenor: activeChip ? ((activeChip.textContent || '').match(/\d+/) || [''])[0] : '',
+      isStylo: /stylo/i.test(motor)
+    };
   }
 
   function mapInfoEventToClip(detail) {
@@ -573,19 +613,34 @@
 
   function onLiveInfo(ev) {
     if (!pref.enabled || !pref.tts) return;
-    var mapped = mapInfoEventToClip(ev && ev.detail);
-    queueContextualReply(mapped.id, mapped.label);
+    var detail = (ev && ev.detail) || {};
+    var mapped = mapInfoEventToClip(detail);
+    respondToCommentNow(mapped.id, mapped.label, detail.user);
   }
 
   function onLiveChat(ev) {
     if (!pref.enabled || !pref.tts) return;
-    var motor = String((ev && ev.detail && ev.detail.motorName) || '').toLowerCase();
-    if (/stylo/.test(motor)) return queueContextualReply('stylo', 'Stylo 160');
-    if (/beat|scoopy/.test(motor)) return queueContextualReply('spot_beat_scoopy', 'BeAT / Scoopy');
-    if (/genio|vario 125/.test(motor)) return queueContextualReply('spot_genio_vario125', 'Genio / Vario 125');
-    if (/vario|pcx/.test(motor)) return queueContextualReply('spot_pcx_vario', 'Vario 160 / PCX');
-    if (/adv|cbr|cb150|crf|sonic|gtr/.test(motor)) return queueContextualReply('spot_adv_sport', 'ADV / Sport');
-    queueContextualReply('reply_sim', 'Simulasi layar');
+    var detail = (ev && ev.detail) || {};
+    var spotId = motorToSpotlightClip(detail.motorName) || 'reply_sim';
+    var label = detail.motorName ? ('Simulasi ' + detail.motorName) : 'Simulasi layar';
+    respondToCommentNow(spotId, label, detail.user);
+  }
+
+  function startScreenAwareness() {
+    var nameEl = document.getElementById('motorName') || document.querySelector('.picker-name');
+    if (!nameEl || typeof MutationObserver !== 'function' || motorObs) return;
+    lastObservedMotor = (nameEl.textContent || '').trim();
+    motorObs = new MutationObserver(function () {
+      if (!pref.enabled || !pref.tts) return;
+      var nowMotor = (nameEl.textContent || '').trim();
+      if (!nowMotor || nowMotor === lastObservedMotor) return;
+      lastObservedMotor = nowMotor;
+      var spot = motorToSpotlightClip(nowMotor);
+      if (spot && (!lastSpokenAt[spot] || Date.now() - lastSpokenAt[spot] > 60000)) {
+        pendingScreenClip = spot;
+      }
+    });
+    motorObs.observe(nameEl, { childList: true, characterData: true, subtree: true });
   }
 
   function speakWelcome(force) {
@@ -593,8 +648,9 @@
     var idx = (lastWelcomeIdx + 1) % WELCOME_ORDER.length;
     lastWelcomeIdx = idx;
     pendingReplyClip = null;
-    flashBannerText('Halo Kak! Wilujeng sumping · Klik link di bio', 7000);
-    return playClip(WELCOME_ORDER[idx]);
+    pendingScreenClip = null;
+    flashBannerText('Halo Kak! Wilujeng sumping · Klik link di bio', 6500);
+    return playClip(WELCOME_ORDER[idx], false);
   }
 
   function speakCurrent(force) {
@@ -604,12 +660,15 @@
       return false;
     }
     if (!force && (!pref.enabled || !pref.tts)) return false;
-    return playClip(pickNextIdleClip());
+    var next = pickNextClip();
+    return playClip(next.id, next.isReply);
   }
 
   function stopSpeech() {
     pendingReplyClip = null;
-    stopCurrentPlayback();
+    pendingScreenClip = null;
+    activeIsReply = false;
+    stopCurrentPlayback(0);
     setSpeakingUI(false);
     emitStatus('Berhenti');
   }
@@ -618,11 +677,12 @@
     if (micWatchTimer) clearInterval(micWatchTimer);
     micWatchTimer = setInterval(function () {
       if (window.__hondaVoiceListening && isSpeaking) {
-        stopCurrentPlayback();
+        stopCurrentPlayback(0);
         setSpeakingUI(false);
         emitStatus('Mic aktif — Suara dijeda');
       }
     }, 280);
+    startScreenAwareness();
   }
 
   function stopWatchers() {
@@ -638,6 +698,7 @@
     ensureBanner();
     updateBannerText();
     bannerEl.classList.toggle('is-on', next);
+    syncCoHostVisuals(isSpeaking);
 
     if (next) {
       unlockAudioFromGesture();
@@ -666,7 +727,7 @@
     pref.tts = !!val;
     savePref();
     if (!pref.tts) stopSpeech();
-    else if (pref.enabled) { unlockAudioFromGesture(); scheduleNextInteraction(800); }
+    else if (pref.enabled) { unlockAudioFromGesture(); scheduleNextInteraction(400); }
     try { window.dispatchEvent(new CustomEvent('honda:afk-change', { detail: { enabled: pref.enabled, tts: pref.tts } })); } catch (e) {}
   }
 
@@ -681,10 +742,10 @@
   function getActiveVoiceInfo() {
     var hasPack = !!(window.HONDA_AFK_AUDIO_PACK && Object.keys(window.HONDA_AFK_AUDIO_PACK).length);
     return {
-      name: hasPack ? 'Zephyr Bandung-Sunda (24 klip)' : 'Zephyr Bandung-Sunda (file audio/)',
+      name: hasPack ? 'Zephyr Bandung-Sunda (24 klip)' : 'Zephyr Bandung-Sunda',
       lang: 'id-ID',
       local: true,
-      mode: hasPack ? 'webaudio-pack' : 'audio-file'
+      mode: hasPack ? 'webaudio-pack' : 'none'
     };
   }
 
@@ -706,7 +767,6 @@
     document.addEventListener('pointerdown', function (e) {
       var di = getDI(e.target);
       if (!di) return;
-      // KRUSIAL untuk iOS Safari: unlock AudioContext DI SINI (sebelum setTimeout 750ms)
       unlockAudioFromGesture();
       fired = false;
       startX = e.clientX || 0;
@@ -765,7 +825,7 @@
     speakClip: playClip,
     stopSpeech: stopSpeech,
     unlockAudio: unlockAudioFromGesture,
-    queueContextualReply: queueContextualReply,
+    respondToCommentNow: respondToCommentNow,
     getPresetIdx: function () { return pref.presetIdx; },
     getPresets: function () { return PRESETS.slice(); },
     setPreset: setPreset,
@@ -773,6 +833,7 @@
     getClips: function () { return Object.keys(CLIPS).map(function (k) { return CLIPS[k]; }); },
     getDeckRemaining: function () { return deck.slice(); },
     getPendingReply: function () { return pendingReplyClip; },
+    getPendingScreenClip: function () { return pendingScreenClip; },
     getLastClipId: function () { return lastClipId; },
     getStatus: function () { return lastStatus; },
     readLiveSnapshot: readLiveSnapshot
