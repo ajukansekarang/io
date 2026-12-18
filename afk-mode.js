@@ -1,7 +1,7 @@
 /* =========================================================
-   afk-mode.js — Mode AFK Pintar & Responsif Real-Time (v78)
+   afk-mode.js — Mode AFK Pintar & Responsif Real-Time (v79)
    Suara: 32 klip Zephyr Bandung–Sunda (silence-trimmed, EQ, loudnorm)
-   Baru di v78:
+   Baru di v79:
      • Jeda napas rapat & natural (0.65–1.2 dtk) + trim hening awal/akhir MP3
      • Respon komentar LANGSUNG (fade-out 180ms klip idle lalu balas ~0.25 dtk)
      • Sadar perubahan layar (#motorName MutationObserver -> spotlight motor cocok)
@@ -12,7 +12,6 @@
   'use strict';
 
   var PREF_KEY = 'honda-afk-pref-v2';
-  var AUDIO_VER = 'v=78';
   var PRESETS = [
     'Istirahat sebentar · Klik link di bio untuk chat WA',
     'Kembali 5 menit lagi · Geser/komen motor yang dicari ya!',
@@ -83,7 +82,15 @@
     spot_beat_scoopy: ['spot_genio_vario125', 'engage_harian'],
     spot_genio_vario125: ['spot_beat_scoopy', 'promo_dp'],
     spot_pcx_vario: ['spot_adv_sport', 'reply_sim'],
-    spot_adv_sport: ['spot_pcx_vario', 'keep_watching']
+    spot_adv_sport: ['spot_pcx_vario', 'keep_watching'],
+    funnel_save_wa: ['funnel_repeat_cta', 'dealer_trust'],
+    funnel_hitung_privasi: ['funnel_konsul_gratis', 'engage_shy'],
+    funnel_unit_terbatas: ['funnel_save_wa', 'funnel_repeat_cta'],
+    funnel_konsul_gratis: ['funnel_hitung_privasi', 'objection_mahal'],
+    funnel_cek_slik_wa: ['faq_slik', 'idle_2'],
+    funnel_antar_rumah: ['faq_area', 'dealer_trust'],
+    funnel_keluarga: ['funnel_konsul_gratis', 'funnel_save_wa'],
+    funnel_repeat_cta: ['funnel_save_wa', 'funnel_unit_terbatas']
   };
 
   var pref = loadPref();
