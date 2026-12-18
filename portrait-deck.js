@@ -422,6 +422,9 @@
       '  .psd-ws-badge.is-live .psd-ws-dot { background: #30D158; box-shadow: 0 0 6px rgba(48,209,88,0.75); }',
       '  .psd-ws-badge.is-live { color: #248A3D; }',
       '  html[data-theme="dark"] .psd-ws-badge.is-live { color: #30D158; }',
+      '  .psd-ws-badge.is-standby .psd-ws-dot { background: #FF9F0A; box-shadow: 0 0 6px rgba(255,159,10,0.75); }',
+      '  .psd-ws-badge.is-standby { color: #B25E00; }',
+      '  html[data-theme="dark"] .psd-ws-badge.is-standby { color: #FFD60A; }',
       '  .pss-stats {',
       '    padding: 8px 12px; border-radius: 12px;',
       '    background: rgba(0,122,255,0.08); border: 0.5px solid rgba(0,122,255,0.16);',
@@ -716,6 +719,9 @@
       '  body.has-ps-landscape .psd-ws-badge.is-live .psd-ws-dot { background: #30D158; box-shadow: 0 0 6px rgba(48,209,88,0.75); }',
       '  body.has-ps-landscape .psd-ws-badge.is-live { color: #248A3D; }',
       '  html[data-theme="dark"] body.has-ps-landscape .psd-ws-badge.is-live { color: #30D158; }',
+      '  body.has-ps-landscape .psd-ws-badge.is-standby .psd-ws-dot { background: #FF9F0A; box-shadow: 0 0 6px rgba(255,159,10,0.75); }',
+      '  body.has-ps-landscape .psd-ws-badge.is-standby { color: #B25E00; }',
+      '  html[data-theme="dark"] body.has-ps-landscape .psd-ws-badge.is-standby { color: #FFD60A; }',
       '  body.has-ps-landscape .psd-btn {',
       '    border: 0.5px solid rgba(255,255,255,0.78);',
       '    background: rgba(255,255,255,0.62); color: #1C1C1E;',
@@ -1296,11 +1302,16 @@
   }
   function bindLiveMetaEvents() {
     window.addEventListener('honda:ws-state', function (e) {
-      var ok = !!(e.detail && e.detail.connected);
+      var d = e.detail || {};
+      var wsOk = !!d.connected;
+      var ttOk = !!(wsOk && d.tiktokConnected);
       var b = document.getElementById('psdWsBadge');
       var t = document.getElementById('psdWsTxt');
-      if (b) b.classList.toggle('is-live', ok);
-      if (t) t.textContent = ok ? 'Live Terhubung' : 'Live Offline';
+      if (b) {
+        b.classList.toggle('is-live', ttOk);
+        b.classList.toggle('is-standby', wsOk && !ttOk);
+      }
+      if (t) t.textContent = ttOk ? 'Live Terhubung' : (wsOk ? 'Menunggu TikTok' : 'Live Offline');
     });
     window.addEventListener('honda:queue-update', function (e) {
       ensureStageMeta();

@@ -246,7 +246,7 @@
     var dGreen = document.getElementById('honda-dot-green');
     var btn = document.getElementById('honda-auto-sim-btn');
     var wsReady = ws && ws.readyState === 1;
-    try { window.dispatchEvent(new CustomEvent('honda:ws-state', { detail: { connected: !!wsReady } })); } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent('honda:ws-state', { detail: { connected: !!wsReady, tiktokConnected: !!(wsReady && isLiveConnected) } })); } catch (e) {}
 
     [dRed, dYellow, dGreen].forEach(function (d) {
       if (!d) return;
