@@ -400,6 +400,15 @@
         var sr = strip.getBoundingClientRect();
         if (sr.bottom > 0) minY = Math.round(sr.bottom + 34);
       }
+      ['honda-ios-chat-toast', 'honda-ios-reply-toast'].forEach(function (tid) {
+        var te = document.getElementById(tid);
+        if (te && te.classList.contains('is-visible')) {
+          var tr = te.getBoundingClientRect();
+          if (tr.height > 10 && tr.bottom > 0) {
+            minY = Math.max(minY, Math.round(tr.bottom + 28));
+          }
+        }
+      });
       if (deck) {
         var dr = deck.getBoundingClientRect();
         if (dr.top > 0) maxY = Math.round(dr.top - ACTOR_H - 6);
@@ -1551,6 +1560,7 @@
 
     window.addEventListener('resize', function () { setTimeout(realignToCurrentAnchor, 120); });
     window.addEventListener('orientationchange', function () { setTimeout(realignToCurrentAnchor, 260); });
+    window.addEventListener('honda:live-chat', function () { setTimeout(realignToCurrentAnchor, 180); });
   }
 
   function boot() {

@@ -39,14 +39,23 @@
     return null;
   }
 
+  function fmtCompactRp(n) {
+    n = Number(n) || 0;
+    if (n >= 1000000) {
+      var jt = (n / 1000000);
+      var s = (Math.abs(jt - Math.round(jt)) < 0.05) ? String(Math.round(jt)) : jt.toFixed(1).replace('.', ',');
+      return s + 'jt';
+    }
+    return Math.round(n / 1000) + 'rb';
+  }
   function formatSummaryLabel(motorName, parsed) {
     var parts = [motorName];
     if (parsed.isCash) {
       parts.push('CASH');
       return parts.join(' · ');
     }
-    if (parsed.dp) parts.push('DP ' + Math.round(parsed.dp / 1000) + 'rb');
-    if (parsed.cicilan) parts.push('Cicil ' + Math.round(parsed.cicilan / 1000) + 'rb');
+    if (parsed.dp) parts.push('DP ' + fmtCompactRp(parsed.dp));
+    if (parsed.cicilan) parts.push(fmtCompactRp(parsed.cicilan) + '/bln');
     if (parsed.tenor) parts.push(parsed.tenor + ' bln');
     return parts.join(' · ');
   }
@@ -104,7 +113,7 @@
         var finalSt = (typeof window.getLiveSimulationState === 'function') ? window.getLiveSimulationState() : null;
         var summaryTxt = formatSummaryLabel(targetMotor, bestParsed);
         if (finalSt && !finalSt.isCash) {
-          summaryTxt = targetMotor + ' · DP ' + Math.round(finalSt.dp / 1000) + 'rb · Cicil ' + Math.round(finalSt.cicilan / 1000) + 'rb (' + finalSt.tenor + ' bln)';
+          summaryTxt = targetMotor + ' · DP ' + fmtCompactRp(finalSt.dp) + ' · ' + fmtCompactRp(finalSt.cicilan) + '/bln';
         }
         notify('Suara → ' + summaryTxt);
         try {
