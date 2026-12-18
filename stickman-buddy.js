@@ -1331,6 +1331,35 @@
     }
 
     if (actorEl) {
+      if (document.body && document.body.classList.contains('has-ps-deck') && !isDragging) {
+        var liveMinY = 24;
+        var liveMaxY = window.innerHeight - ACTOR_H - 12;
+        var stripEl = document.querySelector('.live-ios-dealer-strip, .ios-dealer-strip');
+        if (stripEl) {
+          var sRect = stripEl.getBoundingClientRect();
+          if (sRect.bottom > 0) liveMinY = Math.round(sRect.bottom + 14);
+        }
+        ['honda-ios-chat-toast', 'honda-ios-reply-toast'].forEach(function (tid) {
+          var te = document.getElementById(tid);
+          if (te && te.classList.contains('is-visible')) {
+            var tr = te.getBoundingClientRect();
+            if (tr.height > 10 && tr.bottom > 0) liveMinY = Math.max(liveMinY, Math.round(tr.bottom + 10));
+          }
+        });
+        var deckElLive = document.getElementById('honda-ps-deck');
+        if (deckElLive) {
+          var dRect = deckElLive.getBoundingClientRect();
+          if (dRect.top > 0) liveMaxY = Math.round(dRect.top - ACTOR_H - 26);
+        }
+        var afkElLive = document.getElementById('honda-afk-banner');
+        if (afkElLive && afkElLive.classList.contains('is-visible')) {
+          var aRect = afkElLive.getBoundingClientRect();
+          if (aRect.top > 0) liveMaxY = Math.min(liveMaxY, Math.round(aRect.top - ACTOR_H - 26));
+        }
+        if (liveMaxY < liveMinY) liveMaxY = liveMinY;
+        if (pos.y < liveMinY) pos.y = liveMinY;
+        if (pos.y > liveMaxY) pos.y = liveMaxY;
+      }
       actorEl.style.transform = 'translate3d(' + pos.x.toFixed(1) + 'px,' + pos.y.toFixed(1) + 'px,0)';
     }
     if (dogEl && dogChase.active) {

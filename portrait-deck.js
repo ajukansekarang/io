@@ -1,5 +1,5 @@
 /* =========================================================
-   portrait-deck.js — Dual-Zone Broadcast + Minimal iOS Glass Deck (v95)
+   portrait-deck.js — Dual-Zone Broadcast + Minimal iOS Glass Deck (v98)
    Khusus PORTRAIT (@media orientation: portrait & max-width: 768px)
    • Zona Atas  : Visual bersih 100% read-only (nol tombol klik)
    • Zona Bawah : Kontrol utama ringkas + Sheet Pengaturan iOS frosted glass
@@ -487,6 +487,8 @@
       '    box-shadow: 0 6px 16px rgba(0,0,0,0.36), inset 0 1px 0 rgba(255,255,255,0.08) !important;',
       '  }',
       '  body.has-ps-landscape .header .brand-logo { width: 28px !important; height: 28px !important; font-size: 14px !important; border-radius: 9px !important; }',
+      '  body.has-ps-landscape .header .brand-text { transition: opacity 0.22s ease; }',
+      '  body.has-ps-landscape.afk-is-on:has(#honda-afk-banner.is-visible) .header .brand-text { opacity: 0 !important; }',
       '  body.has-ps-landscape .header .brand-text strong { font-size: 11px !important; line-height: 1.15 !important; }',
       '  body.has-ps-landscape .header .brand-text span { font-size: 9.5px !important; line-height: 1.15 !important; }',
       '  /* Wadah visual kiri (override grid 2 kolom lama dari index.html) */',
