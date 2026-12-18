@@ -7,7 +7,7 @@
 
   var STORAGE_KEY = 'honda-live-debug-log-v1';
   var MAX_ENTRIES = 600;
-  var APP_VERSION = 'v75';
+  var APP_VERSION = 'v76';
 
   var entries = [];
   var activeFilter = 'all';
@@ -245,7 +245,7 @@
       '      <button type="button" id="hdbgAfkToggle" style="border:none;border-radius:8px;padding:4px 9px;font-size:10px;font-weight:800;background:#8E8E93;color:#fff;cursor:pointer;">OFF</button>' +
       '    </div>' +
       '  </div>',
-      '  <div id="hdbgAfkStatus" style="flex-shrink:0;padding:3px 14px 6px;border-bottom:1px solid rgba(128,128,128,0.14);font-size:10px;color:#8E8E93;">Suara: Siap · Zephyr Bandung (24 klip)</div>',
+      '  <div id="hdbgAfkStatus" style="flex-shrink:0;padding:3px 14px 6px;border-bottom:1px solid rgba(128,128,128,0.14);font-size:10px;color:#8E8E93;">Suara: Siap · Zephyr Bandung (32 klip)</div>',
       '  <div class="hdbg-stats" id="hdbgStats"></div>',
       '  <div class="hdbg-filters" id="hdbgFilters"></div>',
       '  <div class="hdbg-list" id="hdbgList"></div>',

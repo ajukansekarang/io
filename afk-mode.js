@@ -1,7 +1,7 @@
 /* =========================================================
-   afk-mode.js — Mode AFK Pintar & Responsif Real-Time (v75)
-   Suara: 24 klip Zephyr Bandung–Sunda (silence-trimmed, EQ, loudnorm)
-   Baru di v75:
+   afk-mode.js — Mode AFK Pintar & Responsif Real-Time (v76)
+   Suara: 32 klip Zephyr Bandung–Sunda (silence-trimmed, EQ, loudnorm)
+   Baru di v76:
      • Jeda napas rapat & natural (0.65–1.2 dtk) + trim hening awal/akhir MP3
      • Respon komentar LANGSUNG (fade-out 180ms klip idle lalu balas ~0.25 dtk)
      • Sadar perubahan layar (#motorName MutationObserver -> spotlight motor cocok)
@@ -12,7 +12,7 @@
   'use strict';
 
   var PREF_KEY = 'honda-afk-pref-v2';
-  var AUDIO_VER = 'v=75';
+  var AUDIO_VER = 'v=76';
   var PRESETS = [
     'Istirahat sebentar · Klik link di bio untuk chat WA',
     'Kembali 5 menit lagi · Geser/komen motor yang dicari ya!',
@@ -43,7 +43,15 @@
     closing: { id: 'closing', label: 'Tukar Tambah & Bonus', group: 'closing' },
     dealer_trust: { id: 'dealer_trust', label: 'Daya Motor Cibiru', group: 'closing' },
     reply_greet: { id: 'reply_greet', label: 'Balas Sapaan', group: 'reply' },
-    reply_sim: { id: 'reply_sim', label: 'Balas Simulasi', group: 'reply' }
+    reply_sim: { id: 'reply_sim', label: 'Balas Simulasi', group: 'reply' },
+    funnel_save_wa: { id: 'funnel_save_wa', label: 'Simpan WA di Bio', group: 'funnel' },
+    funnel_hitung_privasi: { id: 'funnel_hitung_privasi', label: 'Konsul Privat WA', group: 'funnel' },
+    funnel_unit_terbatas: { id: 'funnel_unit_terbatas', label: 'Stok Warna Terbatas', group: 'funnel' },
+    funnel_konsul_gratis: { id: 'funnel_konsul_gratis', label: 'Konsul Gratis WA', group: 'funnel' },
+    funnel_cek_slik_wa: { id: 'funnel_cek_slik_wa', label: 'Cek SLIK via WA', group: 'funnel' },
+    funnel_antar_rumah: { id: 'funnel_antar_rumah', label: 'Antar ke Rumah', group: 'funnel' },
+    funnel_keluarga: { id: 'funnel_keluarga', label: 'Diskusi Keluarga', group: 'funnel' },
+    funnel_repeat_cta: { id: 'funnel_repeat_cta', label: 'CTA Link Bio', group: 'funnel' }
   };
 
   var WELCOME_ORDER = ['welcome_1', 'welcome_2'];
@@ -52,7 +60,9 @@
     'idle_2', 'faq_slik', 'faq_area', 'stnk_bpkb', 'garansi_servis', 'cash_credit',
     'promo_dp', 'objection_mahal', 'indent_why', 'stylo',
     'spot_beat_scoopy', 'spot_genio_vario125', 'spot_pcx_vario', 'spot_adv_sport',
-    'closing', 'dealer_trust'
+    'closing', 'dealer_trust',
+    'funnel_save_wa', 'funnel_hitung_privasi', 'funnel_unit_terbatas', 'funnel_konsul_gratis',
+    'funnel_cek_slik_wa', 'funnel_antar_rumah', 'funnel_keluarga', 'funnel_repeat_cta'
   ];
 
   var ALT_MAP = {
@@ -96,7 +106,7 @@
   var dynamicWatchdog = null;
   var lastUserReplyAt = {};
   var isSpeaking = false;
-  var lastStatus = 'Siap · Zephyr Bandung (24 klip)';
+  var lastStatus = 'Siap · Zephyr Bandung (32 klip)';
 
   var audioCtx = null;
   var audioUnlocked = false;
@@ -367,6 +377,7 @@
     lastClipId = clip.id;
     lastSpokenAt[clip.id] = Date.now();
     syncStickman(clip);
+    spotlightForClip(clip.id);
     emitStatus((isReply ? 'Membalas · ' : 'Memutar · ') + clip.label);
 
     var b64 = (window.HONDA_AFK_AUDIO_PACK && window.HONDA_AFK_AUDIO_PACK[clip.id]) || '';
@@ -431,6 +442,75 @@
     }
   }
 
+
+  var spotlightTimers = [];
+  var activeSpotlightEl = null;
+
+  function clearSpotlightTimers() {
+    while (spotlightTimers.length) clearTimeout(spotlightTimers.pop());
+  }
+
+  function clearSpotlight() {
+    clearSpotlightTimers();
+    if (activeSpotlightEl) {
+      activeSpotlightEl.classList.remove('afk-spotlight-focus');
+      activeSpotlightEl = null;
+    }
+    var stuck = document.querySelectorAll('.afk-spotlight-focus');
+    for (var i = 0; i < stuck.length; i++) stuck[i].classList.remove('afk-spotlight-focus');
+  }
+
+  function resolveSpotlightTarget(kind) {
+    if (kind === 'motor') return document.getElementById('openPicker');
+    if (kind === 'dp') {
+      var dpVal = document.getElementById('dpValue');
+      return (dpVal && dpVal.closest) ? dpVal.closest('.card') : dpVal;
+    }
+    if (kind === 'cicilan') return document.getElementById('resultCard');
+    return null;
+  }
+
+  function highlightSection(kind) {
+    if (!pref.enabled) return false;
+    var el = resolveSpotlightTarget(kind);
+    if (activeSpotlightEl && activeSpotlightEl !== el) {
+      activeSpotlightEl.classList.remove('afk-spotlight-focus');
+    }
+    if (el) {
+      el.classList.add('afk-spotlight-focus');
+      activeSpotlightEl = el;
+      return true;
+    }
+    activeSpotlightEl = null;
+    return false;
+  }
+
+  function runSpotlightTour(steps) {
+    clearSpotlightTimers();
+    if (!Array.isArray(steps) || !steps.length) return;
+    steps.forEach(function (st) {
+      var t = setTimeout(function () {
+        if (!pref.enabled) return;
+        if (st.kind) highlightSection(st.kind);
+        else clearSpotlight();
+      }, st.atMs || 0);
+      spotlightTimers.push(t);
+    });
+  }
+
+  function spotlightForClip(clipId) {
+    if (!clipId) return;
+    if (/^(stylo|indent_why|spot_|funnel_unit_terbatas)/.test(clipId)) {
+      runSpotlightTour([{ kind: 'motor', atMs: 120 }, { kind: null, atMs: 5200 }]);
+    } else if (/^(promo_dp|objection_mahal|idle_2|funnel_hitung_privasi|funnel_cek_slik_wa|faq_slik)/.test(clipId)) {
+      runSpotlightTour([{ kind: 'dp', atMs: 120 }, { kind: 'cicilan', atMs: 2800 }, { kind: null, atMs: 6200 }]);
+    } else if (/^(cash_credit|reply_sim|closing|funnel_keluarga)/.test(clipId)) {
+      runSpotlightTour([{ kind: 'cicilan', atMs: 120 }, { kind: null, atMs: 5200 }]);
+    } else if (/^(funnel_save_wa|funnel_repeat_cta|funnel_konsul_gratis|dealer_trust)/.test(clipId)) {
+      runSpotlightTour([{ kind: 'motor', atMs: 150 }, { kind: 'cicilan', atMs: 2100 }, { kind: null, atMs: 4600 }]);
+    }
+  }
+
   function injectStyles() {
     if (document.getElementById('honda-afk-style')) return;
     var st = document.createElement('style');
@@ -473,6 +553,8 @@
       '#honda-dynamic-island-host.afk-di-pressing { transform: scale(0.90) !important; border-color: rgba(255,159,10,0.85) !important; box-shadow: 0 0 14px rgba(255,159,10,0.55) !important; }',
       '#honda-dynamic-island-host.afk-di-speaking { border-color: rgba(52,199,89,0.72) !important; box-shadow: 0 0 14px rgba(52,199,89,0.38) !important; transition: border-color 0.25s ease, box-shadow 0.25s ease; }',
       'body.afk-is-on #honda-dynamic-island-host { border-color: rgba(255,159,10,0.55); }',
+      '.afk-spotlight-focus { position: relative; z-index: 25 !important; transform: scale(1.028) !important; box-shadow: 0 0 0 2.5px rgba(255,196,46,0.94), 0 12px 30px rgba(230,0,18,0.28) !important; transition: transform 0.32s cubic-bezier(0.22,1,0.36,1), box-shadow 0.32s ease !important; }',
+      '#resultCard.afk-spotlight-focus { box-shadow: 0 0 0 2.5px rgba(255,214,10,0.96), 0 14px 34px rgba(230,0,18,0.36) !important; }',
       '@media (orientation: portrait) and (max-width: 768px) {',
       '  #honda-afk-banner { top: calc(clamp(52px, 7.6dvh, 74px) - 34px + env(safe-area-inset-top)); font-size: 10.5px; padding: 5px 11px; }',
       '}',
@@ -571,7 +653,15 @@
     closing:            ['cheer',     'Bonus lengkap!'],
     dealer_trust:       ['salute',    'Daya Motor Cibiru'],
     reply_greet:        ['clap',      'Halo Kak! Euy!'],
-    reply_sim:          ['clap',      'Sudah dihitung!']
+    reply_sim:             ['clap',      'Sudah dihitung!'],
+    funnel_save_wa:        ['selfie',    'Save WA di bio!'],
+    funnel_hitung_privasi: ['coffee',    'Privasi aman di WA'],
+    funnel_unit_terbatas:  ['megaphone', 'Warna favorit cepat'],
+    funnel_konsul_gratis:  ['salute',    'Tanya gratis WA!'],
+    funnel_cek_slik_wa:    ['laptop',    'Cek SLIK via WA'],
+    funnel_antar_rumah:    ['scooter',   'Diantar ke rumah!'],
+    funnel_keluarga:       ['coffee',    'Minta rincian WA'],
+    funnel_repeat_cta:     ['cheer',     'Tap link di bio!']
   };
   function syncStickman(clip, customMsg) {
     if (!window.StickmanBuddy || typeof window.StickmanBuddy.react !== 'function') return;
@@ -786,6 +876,12 @@
     if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) return false;
     var who = userName ? ('@' + String(userName).replace(/^@/, '') + ' · ') : '';
     flashBannerText(who + replyObj.banner, 5500);
+    runSpotlightTour([
+      { kind: 'motor', atMs: 150 },
+      { kind: 'dp', atMs: 2000 },
+      { kind: 'cicilan', atMs: 4000 },
+      { kind: null, atMs: 7000 }
+    ]);
     if (window.StickmanBuddy && typeof window.StickmanBuddy.react === 'function') {
       try { window.StickmanBuddy.react('clap', replyObj.shortBubble || 'Sudah dihitung!', 'footer', false); } catch (e) {}
     }
@@ -942,6 +1038,7 @@
     pendingScreenClip = null;
     activeIsReply = false;
     cancelDynamicSpeech();
+    clearSpotlight();
     stopCurrentPlayback(0);
     setSpeakingUI(false);
     emitStatus('Berhenti');
@@ -1016,7 +1113,7 @@
   function getActiveVoiceInfo() {
     var hasPack = !!(window.HONDA_AFK_AUDIO_PACK && Object.keys(window.HONDA_AFK_AUDIO_PACK).length);
     return {
-      name: hasPack ? 'Zephyr Bandung-Sunda (24 klip)' : 'Zephyr Bandung-Sunda',
+      name: hasPack ? 'Zephyr Bandung-Sunda (32 klip)' : 'Zephyr Bandung-Sunda',
       lang: 'id-ID',
       local: true,
       mode: hasPack ? 'webaudio-pack' : 'none'
@@ -1084,7 +1181,7 @@
     bindAssistantLongPress();
     window.addEventListener('honda:live-info', onLiveInfo);
     window.addEventListener('honda:live-chat', onLiveChat);
-    emitStatus('Siap · Zephyr Bandung (24 klip)');
+    emitStatus('Siap · Zephyr Bandung (32 klip)');
   }
 
   window.HondaAfkMode = {
@@ -1113,7 +1210,10 @@
     readLiveSnapshot: readLiveSnapshot,
     buildDynamicSimReply: buildDynamicSimReply,
     humanizeRpShort: humanizeRpShort,
-    buildContextualFaqReply: buildContextualFaqReply
+    buildContextualFaqReply: buildContextualFaqReply,
+    highlightSection: highlightSection,
+    runSpotlightTour: runSpotlightTour,
+    clearSpotlight: clearSpotlight
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
