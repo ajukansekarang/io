@@ -1,5 +1,5 @@
 /* =========================================================
-   portrait-deck.js — Dual-Zone Broadcast + Minimal iOS Glass Deck (v82)
+   portrait-deck.js — Dual-Zone Broadcast + Minimal iOS Glass Deck (v83)
    Khusus PORTRAIT (@media orientation: portrait & max-width: 768px)
    • Zona Atas  : Visual bersih 100% read-only (nol tombol klik)
    • Zona Bawah : Kontrol utama ringkas + Sheet Pengaturan iOS frosted glass
@@ -30,15 +30,23 @@
 
       '@media (orientation: portrait) and (max-width: 768px) {',
       '  /* ---- ZONA ATAS: Visual Penonton (Read-Only + iOS Glass) ---- */',
-      '  body.has-ps-deck {',
-      '    background: radial-gradient(circle at 12% 10%, rgba(255,59,48,0.08), transparent 42%),',
-      '                radial-gradient(circle at 88% 22%, rgba(0,122,255,0.06), transparent 44%),',
-      '                #F2F2F7 !important;',
+      '  html:has(body.has-ps-deck), body.has-ps-deck {',
+      '    background-color: #E7ECF5 !important;',
+      '    background-image: radial-gradient(at 8% 6%, rgba(255,59,48,0.20) 0px, transparent 48%),',
+      '                      radial-gradient(at 92% 14%, rgba(0,122,255,0.18) 0px, transparent 50%),',
+      '                      radial-gradient(at 22% 58%, rgba(175,82,222,0.14) 0px, transparent 52%),',
+      '                      radial-gradient(at 86% 82%, rgba(255,149,0,0.14) 0px, transparent 48%),',
+      '                      linear-gradient(165deg, #EEF1F8 0%, #E1E7F2 50%, #EBE7F2 100%) !important;',
+      '    background-attachment: fixed !important;',
       '  }',
-      '  html[data-theme="dark"] body.has-ps-deck {',
-      '    background: radial-gradient(circle at 15% 12%, rgba(255,59,48,0.14), transparent 45%),',
-      '                radial-gradient(circle at 85% 24%, rgba(10,132,255,0.10), transparent 48%),',
-      '                #0B0B0F !important;',
+      '  html[data-theme="dark"]:has(body.has-ps-deck), html[data-theme="dark"] body.has-ps-deck {',
+      '    background-color: #090B12 !important;',
+      '    background-image: radial-gradient(at 10% 8%, rgba(255,59,48,0.26) 0px, transparent 48%),',
+      '                      radial-gradient(at 90% 18%, rgba(10,132,255,0.22) 0px, transparent 52%),',
+      '                      radial-gradient(at 18% 68%, rgba(191,90,242,0.16) 0px, transparent 50%),',
+      '                      radial-gradient(at 84% 86%, rgba(255,159,10,0.12) 0px, transparent 46%),',
+      '                      linear-gradient(165deg, #0D101B 0%, #090A10 55%, #110E18 100%) !important;',
+      '    background-attachment: fixed !important;',
       '  }',
       '  body.has-ps-deck .main {',
       '    padding-bottom: calc(40dvh + env(safe-area-inset-bottom) + 8px) !important;',
@@ -47,11 +55,11 @@
       '  body.has-ps-deck #openPicker,',
       '  body.has-ps-deck .stack > .card.d2,',
       '  body.has-ps-deck .live-ios-dealer-strip {',
-      '    background: rgba(255, 255, 255, 0.72) !important;',
-      '    backdrop-filter: blur(24px) saturate(180%) !important;',
-      '    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;',
-      '    border: 0.5px solid rgba(255, 255, 255, 0.75) !important;',
-      '    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.85) !important;',
+      '    background: linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.78) 100%) !important;',
+      '    backdrop-filter: none !important;',
+      '    -webkit-backdrop-filter: none !important;',
+      '    border: 0.5px solid rgba(255, 255, 255, 0.85) !important;',
+      '    box-shadow: 0 8px 22px rgba(24, 34, 64, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.92) !important;',
       '  }',
       '  html[data-theme="dark"] body.has-ps-deck .topbar,',
       '  html[data-theme="dark"] body.has-ps-deck #openPicker,',
@@ -107,14 +115,15 @@
       '    max-height: 46dvh !important; height: 46dvh !important;',
       '    border-radius: 26px 26px 0 0 !important;',
       '    background: rgba(255, 255, 255, 0.84) !important;',
-      '    backdrop-filter: blur(30px) saturate(190%) !important;',
-      '    -webkit-backdrop-filter: blur(30px) saturate(190%) !important;',
+      '    backdrop-filter: blur(12px) saturate(140%) !important;',
+      '    -webkit-backdrop-filter: blur(12px) saturate(140%) !important;',
       '    box-shadow: 0 -12px 36px rgba(0,0,0,0.14) !important;',
       '    padding-bottom: calc(10px + env(safe-area-inset-bottom)) !important;',
       '  }',
       '  html[data-theme="dark"] body.has-ps-deck .sheet { background: rgba(24, 24, 28, 0.86) !important; }',
       '  body.has-ps-deck.has-picker-open #' + DECK_ID + ',',
       '  body.has-ps-deck.has-settings-open #' + DECK_ID + ' { opacity: 0; pointer-events: none; transform: translateY(16px); }',
+      '  body.has-ps-deck.has-settings-open #honda-stickman-layer { opacity: 0 !important; pointer-events: none !important; }',
 
       '  /* ---- ZONA BAWAH: Deck Kontrol Utama Ringkas (iOS Frosted Glass) ---- */',
       '  #' + DECK_ID + ' {',
@@ -124,8 +133,9 @@
       '    padding: 9px 11px 11px;',
       '    border-radius: 26px;',
       '    background: linear-gradient(180deg, rgba(255,255,255,0.74) 0%, rgba(246,246,250,0.62) 100%);',
-      '    backdrop-filter: blur(32px) saturate(195%);',
-      '    -webkit-backdrop-filter: blur(32px) saturate(195%);',
+      '    backdrop-filter: blur(12px) saturate(145%);',
+      '    -webkit-backdrop-filter: blur(12px) saturate(145%);',
+      '    transform: translateZ(0); will-change: transform;',
       '    border: 0.5px solid rgba(255,255,255,0.84);',
       '    box-shadow: 0 12px 38px rgba(0,0,0,0.10), inset 0 1px 0 rgba(255,255,255,0.92);',
       '    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;',
@@ -240,12 +250,13 @@
       '  /* ---- SHEET PENGATURAN FITUR (iOS Grouped Settings) ---- */',
       '  #' + SHEET_ID + ' {',
       '    position: fixed; left: 8px; right: 8px; bottom: calc(6px + env(safe-area-inset-bottom));',
-      '    z-index: 9990; max-height: 46dvh;',
+      '    z-index: 2147483000; max-height: 46dvh;',
       '    display: flex; flex-direction: column;',
       '    border-radius: 26px; overflow: hidden;',
       '    background: linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(242,242,247,0.84) 100%);',
-      '    backdrop-filter: blur(34px) saturate(200%);',
-      '    -webkit-backdrop-filter: blur(34px) saturate(200%);',
+      '    backdrop-filter: blur(14px) saturate(145%);',
+      '    -webkit-backdrop-filter: blur(14px) saturate(145%);',
+      '    transform: translateZ(0); will-change: transform;',
       '    border: 0.5px solid rgba(255,255,255,0.88);',
       '    box-shadow: 0 18px 48px rgba(0,0,0,0.18), inset 0 1px 0 rgba(255,255,255,0.95);',
       '    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;',
@@ -274,7 +285,7 @@
       '    font-size: 12px; font-weight: 600; cursor: pointer;',
       '  }',
       '  html[data-theme="dark"] .pss-close { background: rgba(255,255,255,0.14); color: #F5F5F7; }',
-      '  .pss-list { overflow-y: auto; padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 6px; -webkit-overflow-scrolling: touch; }',
+      '  .pss-list { overflow-y: auto; padding: 8px 12px 14px; display: flex; flex-direction: column; gap: 6px; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; contain: layout paint; transform: translateZ(0); }',
       '  .pss-row {',
       '    display: flex; align-items: center; justify-content: space-between; gap: 10px;',
       '    padding: 9px 12px; border-radius: 14px;',
@@ -649,7 +660,7 @@
     window.addEventListener('resize', applyMode);
     window.addEventListener('orientationchange', applyMode);
     window.addEventListener('honda:afk-change', syncUtils);
-    syncTimer = setInterval(function () { if (isPortraitMobile()) syncFromReal(); }, 350);
+    syncTimer = setInterval(function () { if (isPortraitMobile() && !document.body.classList.contains('has-settings-open')) syncFromReal(); }, 700);
 
     var nameEl = document.getElementById('motorName');
     if (nameEl && typeof MutationObserver === 'function' && !motorObs) {
