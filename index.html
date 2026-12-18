@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#E60012">
+  <meta name="theme-color" content="#E7ECF5">
   <title>Simulasi Kredit Honda — Bandung</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,6 +16,8 @@
       var saved = localStorage.getItem('honda-theme');
       var theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       document.documentElement.setAttribute('data-theme', theme);
+      var m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute('content', theme === 'dark' ? '#090B12' : '#E7ECF5');
     } catch(e){ document.documentElement.setAttribute('data-theme','light'); }
   })();
   </script>
@@ -537,7 +539,7 @@
   <div class="series-chips" id="seriesChips"></div>
   <div class="motor-list" id="motorList"></div>
 </div>
-<script src="data.js?v=85"></script>
+<script src="data.js?v=86"></script>
 <script>
 (function(){
   'use strict';
@@ -1015,7 +1017,7 @@
   function updateThemeColor(){
     var theme = document.documentElement.getAttribute('data-theme');
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#0A0A0A' : '#E60012');
+    if (meta) meta.setAttribute('content', theme === 'dark' ? '#090B12' : '#E7ECF5');
   }
   document.getElementById('themeToggle').addEventListener('click', function(){
     var current = document.documentElement.getAttribute('data-theme'), next = current === 'dark' ? 'light' : 'dark';
@@ -1028,23 +1030,23 @@
   buildTenorChips(); updateUI();
 })();
 </script>
-<script src="debug-logger.js?v=85"></script>
-<script src="consumer-insights.js?v=85"></script>
-<script src="sound-fx.js?v=85"></script>
-<script src="live-boost.js?v=85"></script>
-<script src="showroom-polish.js?v=85"></script>
-<script src="portrait-deck.js?v=85"></script>
-<script src="afk-audio-pack.js?v=85"></script>
-<script src="afk-mode.js?v=85"></script>
-<script src="virtual-host.js?v=85"></script>
-<script src="stickman-buddy.js?v=85"></script>
-<script src="voice-dictionary.js?v=85"></script>
-<script src="voice-rules.js?v=85"></script>
-<script src="live-assist.js?v=85"></script>
-<script src="live-events.js?v=85"></script>
-<script src="promo-rules.js?v=85"></script>
-<script src="promo-control.js?v=85"></script>
-<script src="voice-control.js?v=85"></script>
-<script src="tiktok-listener.js?v=85"></script>
+<script src="debug-logger.js?v=86"></script>
+<script src="consumer-insights.js?v=86"></script>
+<script src="sound-fx.js?v=86"></script>
+<script src="live-boost.js?v=86"></script>
+<script src="showroom-polish.js?v=86"></script>
+<script src="portrait-deck.js?v=86"></script>
+<script src="afk-audio-pack.js?v=86"></script>
+<script src="afk-mode.js?v=86"></script>
+<script src="virtual-host.js?v=86"></script>
+<script src="stickman-buddy.js?v=86"></script>
+<script src="voice-dictionary.js?v=86"></script>
+<script src="voice-rules.js?v=86"></script>
+<script src="live-assist.js?v=86"></script>
+<script src="live-events.js?v=86"></script>
+<script src="promo-rules.js?v=86"></script>
+<script src="promo-control.js?v=86"></script>
+<script src="voice-control.js?v=86"></script>
+<script src="tiktok-listener.js?v=86"></script>
 </body>
 </html>
