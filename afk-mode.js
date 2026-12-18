@@ -1,18 +1,19 @@
 /* =========================================================
-   afk-mode.js — Mode Istirahat / AFK Interaktif Tanpa Hening (v70)
-   Suara: 14 klip Zephyr Bandung–Sunda (Web Audio API dari afk-audio-pack.js)
+   afk-mode.js — Mode Istirahat / AFK Pintar Pengganti Sales (v71)
+   Suara: 24 klip Zephyr Bandung–Sunda (Web Audio API dari afk-audio-pack.js)
+   Fix iOS Safari: unlock AudioContext sinkron di touchstart/pointerdown/click
+                   + silent buffer prime SEBELUM timer long-press 750ms
    Fitur:
-     • Loop interaksi otomatis tanpa hening (jeda napas alami 3–4.5 dtk)
+     • Loop interaksi otonom tanpa hening (~7.5 menit unik/putaran)
      • Respon komentar TikTok Live kontekstual (honda:live-info & honda:live-chat)
-     • Deck-shuffle anti-pengulangan + cooldown per topik
+     • Deck-shuffle 20 klip anti-pengulangan + cooldown per topik
      • Efek suara (sound-fx.js) tetap aktif & selaras
-     • Sinkron Dynamic Island · Stickman · Auto-Showcase · Auto-mute saat mic
    ========================================================= */
 (function () {
   'use strict';
 
   var PREF_KEY = 'honda-afk-pref-v2';
-  var AUDIO_VER = 'v=70';
+  var AUDIO_VER = 'v=71';
   var PRESETS = [
     'Istirahat sebentar · Klik link di bio untuk chat WA',
     'Kembali 5 menit lagi · Geser/komen motor yang dicari ya!',
@@ -25,51 +26,72 @@
     idle_1: { id: 'idle_1', label: 'Sapaan Live', group: 'engage', src: 'audio/afk_idle_1.mp3' },
     engage_shy: { id: 'engage_shy', label: 'Ajak Chat WA', group: 'engage', src: 'audio/afk_engage_shy.mp3' },
     engage_harian: { id: 'engage_harian', label: 'Tanya Kebutuhan', group: 'engage', src: 'audio/afk_engage_harian.mp3' },
+    keep_watching: { id: 'keep_watching', label: 'Jangan Scroll Dulu', group: 'engage', src: 'audio/afk_keep_watching.mp3' },
     idle_2: { id: 'idle_2', label: 'Syarat & Proses', group: 'faq', src: 'audio/afk_idle_2.mp3' },
     faq_slik: { id: 'faq_slik', label: 'Info SLIK & Survei', group: 'faq', src: 'audio/afk_faq_slik.mp3' },
     faq_area: { id: 'faq_area', label: 'Area & Free Ongkir', group: 'faq', src: 'audio/afk_faq_area.mp3' },
+    stnk_bpkb: { id: 'stnk_bpkb', label: 'Surat STNK & BPKB', group: 'faq', src: 'audio/afk_stnk_bpkb.mp3' },
+    garansi_servis: { id: 'garansi_servis', label: 'Garansi & AHASS', group: 'faq', src: 'audio/afk_garansi_servis.mp3' },
+    cash_credit: { id: 'cash_credit', label: 'Cash vs Kredit', group: 'faq', src: 'audio/afk_cash_credit.mp3' },
+    promo_dp: { id: 'promo_dp', label: 'Promo & DP Ringan', group: 'sales', src: 'audio/afk_promo_dp.mp3' },
+    objection_mahal: { id: 'objection_mahal', label: 'Atur Budget Cicilan', group: 'sales', src: 'audio/afk_objection_mahal.mp3' },
+    indent_why: { id: 'indent_why', label: 'Kenapa Stylo Inden', group: 'spot', src: 'audio/afk_indent_why.mp3' },
     stylo: { id: 'stylo', label: 'Info Stylo 160', group: 'spot', src: 'audio/afk_stylo.mp3' },
     spot_beat_scoopy: { id: 'spot_beat_scoopy', label: 'Info BeAT & Scoopy', group: 'spot', src: 'audio/afk_spot_beat_scoopy.mp3' },
-    spot_pcx_vario: { id: 'spot_pcx_vario', label: 'Info Vario & PCX', group: 'spot', src: 'audio/afk_spot_pcx_vario.mp3' },
+    spot_genio_vario125: { id: 'spot_genio_vario125', label: 'Info Genio & Vario 125', group: 'spot', src: 'audio/afk_spot_genio_vario125.mp3' },
+    spot_pcx_vario: { id: 'spot_pcx_vario', label: 'Info Vario 160 & PCX', group: 'spot', src: 'audio/afk_spot_pcx_vario.mp3' },
+    spot_adv_sport: { id: 'spot_adv_sport', label: 'Info ADV & Sport', group: 'spot', src: 'audio/afk_spot_adv_sport.mp3' },
     closing: { id: 'closing', label: 'Tukar Tambah & Bonus', group: 'closing', src: 'audio/afk_closing.mp3' },
+    dealer_trust: { id: 'dealer_trust', label: 'Daya Motor Cibiru', group: 'closing', src: 'audio/afk_dealer_trust.mp3' },
     reply_greet: { id: 'reply_greet', label: 'Balas Sapaan', group: 'reply', src: 'audio/afk_reply_greet.mp3' },
     reply_sim: { id: 'reply_sim', label: 'Balas Simulasi', group: 'reply', src: 'audio/afk_reply_sim.mp3' }
   };
 
   var WELCOME_ORDER = ['welcome_1', 'welcome_2'];
   var IDLE_POOL = [
-    'idle_1', 'idle_2', 'engage_shy', 'engage_harian',
-    'faq_slik', 'faq_area', 'spot_beat_scoopy', 'spot_pcx_vario',
-    'stylo', 'closing'
+    'idle_1', 'engage_shy', 'engage_harian', 'keep_watching',
+    'idle_2', 'faq_slik', 'faq_area', 'stnk_bpkb', 'garansi_servis', 'cash_credit',
+    'promo_dp', 'objection_mahal', 'indent_why', 'stylo',
+    'spot_beat_scoopy', 'spot_genio_vario125', 'spot_pcx_vario', 'spot_adv_sport',
+    'closing', 'dealer_trust'
   ];
 
-  // Alternatif kontekstual jika klip utama baru saja diputar (<50 dtk)
   var ALT_MAP = {
-    stylo: ['engage_shy', 'idle_2'],
-    faq_slik: ['idle_2', 'faq_area'],
-    faq_area: ['idle_2', 'closing'],
-    closing: ['engage_shy', 'idle_2'],
-    idle_2: ['faq_slik', 'faq_area'],
-    reply_greet: ['idle_1', 'engage_harian'],
-    reply_sim: ['engage_shy', 'closing'],
-    spot_beat_scoopy: ['engage_harian', 'reply_sim'],
-    spot_pcx_vario: ['engage_harian', 'reply_sim']
+    stylo: ['indent_why', 'promo_dp'],
+    indent_why: ['stylo', 'dealer_trust'],
+    faq_slik: ['idle_2', 'objection_mahal'],
+    faq_area: ['dealer_trust', 'idle_2'],
+    closing: ['dealer_trust', 'promo_dp'],
+    idle_2: ['faq_slik', 'cash_credit'],
+    stnk_bpkb: ['garansi_servis', 'dealer_trust'],
+    garansi_servis: ['stnk_bpkb', 'dealer_trust'],
+    cash_credit: ['promo_dp', 'objection_mahal'],
+    promo_dp: ['objection_mahal', 'cash_credit'],
+    objection_mahal: ['promo_dp', 'engage_shy'],
+    dealer_trust: ['engage_shy', 'keep_watching'],
+    reply_greet: ['idle_1', 'keep_watching'],
+    reply_sim: ['objection_mahal', 'promo_dp'],
+    spot_beat_scoopy: ['spot_genio_vario125', 'engage_harian'],
+    spot_genio_vario125: ['spot_beat_scoopy', 'promo_dp'],
+    spot_pcx_vario: ['spot_adv_sport', 'reply_sim'],
+    spot_adv_sport: ['spot_pcx_vario', 'keep_watching']
   };
 
   var pref = loadPref();
   var bannerEl = null;
   var lastWelcomeIdx = -1;
   var lastClipId = '';
-  var lastSpokenAt = {}; // clipId -> timestamp ms
+  var lastSpokenAt = {};
   var deck = [];
   var pendingReplyClip = null;
   var nextLoopTimer = null;
   var micWatchTimer = null;
   var bannerRestoreTimer = null;
   var isSpeaking = false;
-  var lastStatus = 'Siap · Zephyr Bandung (14 klip)';
+  var lastStatus = 'Siap · Zephyr Bandung (24 klip)';
 
   var audioCtx = null;
+  var audioUnlocked = false;
   var activeSource = null;
   var decodedCache = {};
   var htmlPlayer = null;
@@ -117,6 +139,44 @@
     return audioCtx;
   }
 
+  // Kunci iOS Safari: unlock + mainkan buffer hening 1-sample DI DALAM user gesture asli
+  // sehingga setTimeout (long-press 750ms) dan loop otomatis tetap diizinkan bersuara!
+  function unlockAudioFromGesture() {
+    var ctx = getAudioCtx();
+    if (!ctx) return false;
+    try {
+      if (ctx.state === 'suspended') {
+        var r = ctx.resume();
+        if (r && typeof r.catch === 'function') r.catch(function () {});
+      }
+      if (!audioUnlocked || ctx.state !== 'running') {
+        var buf = ctx.createBuffer(1, 1, 22050);
+        var src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        src.start(0);
+        audioUnlocked = true;
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function bindGlobalUnlock() {
+    function onGesture() {
+      unlockAudioFromGesture();
+      if (audioCtx && audioCtx.state === 'running' && audioUnlocked) {
+        document.removeEventListener('touchstart', onGesture, true);
+        document.removeEventListener('pointerdown', onGesture, true);
+        document.removeEventListener('click', onGesture, true);
+      }
+    }
+    document.addEventListener('touchstart', onGesture, { passive: true, capture: true });
+    document.addEventListener('pointerdown', onGesture, { passive: true, capture: true });
+    document.addEventListener('click', onGesture, { passive: true, capture: true });
+  }
+
   function base64ToArrayBuffer(b64) {
     var binary = window.atob(b64);
     var len = binary.length;
@@ -131,7 +191,6 @@
       var j = Math.floor(Math.random() * (i + 1));
       var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
     }
-    // Pastikan klip pertama putaran baru tidak sama dengan klip terakhir yang baru diputar
     if (arr.length > 1 && arr[0] === lastClipId) {
       var swap = arr[0]; arr[0] = arr[arr.length - 1]; arr[arr.length - 1] = swap;
     }
@@ -140,7 +199,6 @@
 
   function pickNextIdleClip() {
     if (!deck.length) shuffleDeck();
-    // Jika motor yang tampil sekarang Stylo & belum dibahas > 90 dtk, selipkan Stylo
     var snap = readLiveSnapshot();
     var now = Date.now();
     if (snap.isStylo && (!lastSpokenAt.stylo || now - lastSpokenAt.stylo > 90000)) {
@@ -204,8 +262,7 @@
         }
         playClip(rId);
       } else {
-        var nextId = pickNextIdleClip();
-        playClip(nextId);
+        playClip(pickNextIdleClip());
       }
     }, wait);
   }
@@ -213,9 +270,7 @@
   function onClipFinished(clip) {
     setSpeakingUI(false);
     emitStatus('Selesai · ' + (clip ? clip.label : 'Zephyr Bandung'));
-    if (pref.enabled && pref.tts) {
-      scheduleNextInteraction();
-    }
+    if (pref.enabled && pref.tts) scheduleNextInteraction();
   }
 
   function getHtmlPlayer() {
@@ -277,7 +332,7 @@
           if (err && err.name === 'AbortError') return;
           setSpeakingUI(false);
           var msg = (err && err.name === 'NotAllowedError')
-            ? 'Autoplay diblokir — ketuk Tes Suara / tahan asisten'
+            ? 'Autoplay diblokir — ketuk layar / tahan asisten lagi'
             : 'Gagal memutar · ' + clip.label + ' (' + ((err && err.name) || 'error') + ')';
           emitStatus(msg);
         });
@@ -293,6 +348,9 @@
     var ctx = getAudioCtx();
     if (!ctx) return;
     try {
+      if (ctx.state === 'suspended') {
+        try { ctx.resume(); } catch (e) {}
+      }
       var src = ctx.createBufferSource();
       src.buffer = buf;
       src.connect(ctx.destination);
@@ -303,7 +361,7 @@
       };
       src.start(0);
       setSpeakingUI(true);
-      emitStatus('Berbicara · ' + clip.label);
+      emitStatus('Berbicara · ' + clip.label + (ctx.state === 'running' ? '' : ' (ketuk layar)'));
     } catch (err) {
       setSpeakingUI(false);
       emitStatus('Gagal memutar · ' + clip.label + ' (' + ((err && err.name) || 'error') + ')');
@@ -456,12 +514,13 @@
     if (!window.StickmanBuddy || typeof window.StickmanBuddy.react !== 'function') return;
     var msg = 'Cek link di bio!';
     var action = 'megaphone';
-    if (clip && clip.id === 'stylo') msg = 'Inden 3–7 mgg!';
+    if (clip && (clip.id === 'stylo' || clip.id === 'indent_why')) msg = 'Inden 3–7 mgg!';
     else if (clip && clip.id === 'closing') { msg = 'Bonus lengkap!'; action = 'cheer'; }
     else if (clip && clip.id === 'faq_area') { msg = 'Free ongkir BDG!'; action = 'salute'; }
     else if (clip && clip.id === 'reply_greet') { msg = 'Wilujeng sumping!'; action = 'clap'; }
     else if (clip && clip.id === 'reply_sim') { msg = 'Sudah dihitung!'; action = 'clap'; }
     else if (clip && clip.id === 'idle_2') msg = 'Cukup KTP & KK!';
+    else if (clip && clip.id === 'dealer_trust') { msg = 'Daya Motor Cibiru'; action = 'salute'; }
     try { window.StickmanBuddy.react(action, msg, 'footer', false); } catch (e) {}
   }
 
@@ -497,13 +556,19 @@
   function mapInfoEventToClip(detail) {
     var text = ((detail && detail.topic) || '') + ' ' + ((detail && detail.comment) || '');
     var t = text.toLowerCase();
-    if (/stylo|inden|indent|ready|stok|stock/.test(t)) return { id: 'stylo', label: 'Info Stylo / Stok' };
+    if (/stylo|inden|indent/.test(t)) return { id: /kenapa|lama|kok/.test(t) ? 'indent_why' : 'stylo', label: 'Info Stylo 160' };
+    if (/stnk|bpkb|surat|faktur|plat/.test(t)) return { id: 'stnk_bpkb', label: 'Surat & BPKB' };
+    if (/garansi|servis|service|ahass|oli/.test(t)) return { id: 'garansi_servis', label: 'Garansi & AHASS' };
+    if (/cash|tunai|kredit/.test(t)) return { id: 'cash_credit', label: 'Cash vs Kredit' };
+    if (/mahal|berat|kemahalan|kegedean/.test(t)) return { id: 'objection_mahal', label: 'Atur Budget Cicilan' };
+    if (/promo|diskon|potongan|dp murah|dp ringan/.test(t)) return { id: 'promo_dp', label: 'Promo & DP Ringan' };
     if (/slik|bi check|survei|survey|acc|lolos|tolak/.test(t)) return { id: 'faq_slik', label: 'Info SLIK & Survei' };
     if (/ongkir|kirim|bandung|kbb|cimahi|area|jabar|luar kota|lokasi|alamat/.test(t)) return { id: 'faq_area', label: 'Area & Ongkir' };
-    if (/tukar|tambah|tt\b|bonus|hadiah|helm|jas hujan|toolkit|plat/.test(t)) return { id: 'closing', label: 'Tukar Tambah & Bonus' };
+    if (/tukar|tambah|tt\b|bonus|hadiah|helm|jas hujan|toolkit/.test(t)) return { id: 'closing', label: 'Tukar Tambah & Bonus' };
+    if (/dealer|cibiru|daya motor|wa\b|whatsapp|nomor|kontak/.test(t)) return { id: 'dealer_trust', label: 'Daya Motor Cibiru' };
     if (/syarat|ktp|kk|berkas|proses|berapa hari/.test(t)) return { id: 'idle_2', label: 'Syarat & Proses' };
     if (/halo|hai|hi\b|assalam|sampurasun|punten|hadir|wilujeng|greet|sapa/.test(t)) return { id: 'reply_greet', label: 'Sapa Penonton' };
-    return { id: 'engage_shy', label: 'Ajak Chat WA' };
+    return { id: 'keep_watching', label: 'Sapa & Ajak Komen' };
   }
 
   function onLiveInfo(ev) {
@@ -517,7 +582,9 @@
     var motor = String((ev && ev.detail && ev.detail.motorName) || '').toLowerCase();
     if (/stylo/.test(motor)) return queueContextualReply('stylo', 'Stylo 160');
     if (/beat|scoopy/.test(motor)) return queueContextualReply('spot_beat_scoopy', 'BeAT / Scoopy');
-    if (/vario|pcx|adv/.test(motor)) return queueContextualReply('spot_pcx_vario', 'Vario / PCX');
+    if (/genio|vario 125/.test(motor)) return queueContextualReply('spot_genio_vario125', 'Genio / Vario 125');
+    if (/vario|pcx/.test(motor)) return queueContextualReply('spot_pcx_vario', 'Vario 160 / PCX');
+    if (/adv|cbr|cb150|crf|sonic|gtr/.test(motor)) return queueContextualReply('spot_adv_sport', 'ADV / Sport');
     queueContextualReply('reply_sim', 'Simulasi layar');
   }
 
@@ -531,13 +598,13 @@
   }
 
   function speakCurrent(force) {
+    unlockAudioFromGesture();
     if (window.__hondaVoiceListening) {
       emitStatus('Mic aktif — Suara dijeda');
       return false;
     }
     if (!force && (!pref.enabled || !pref.tts)) return false;
-    var clipId = pickNextIdleClip();
-    return playClip(clipId);
+    return playClip(pickNextIdleClip());
   }
 
   function stopSpeech() {
@@ -573,6 +640,7 @@
     bannerEl.classList.toggle('is-on', next);
 
     if (next) {
+      unlockAudioFromGesture();
       shuffleDeck();
       startWatchers();
       if (window.HondaLiveBoost && window.HondaLiveBoost.setShowcaseEnabled) {
@@ -598,7 +666,7 @@
     pref.tts = !!val;
     savePref();
     if (!pref.tts) stopSpeech();
-    else if (pref.enabled) scheduleNextInteraction(800);
+    else if (pref.enabled) { unlockAudioFromGesture(); scheduleNextInteraction(800); }
     try { window.dispatchEvent(new CustomEvent('honda:afk-change', { detail: { enabled: pref.enabled, tts: pref.tts } })); } catch (e) {}
   }
 
@@ -613,7 +681,7 @@
   function getActiveVoiceInfo() {
     var hasPack = !!(window.HONDA_AFK_AUDIO_PACK && Object.keys(window.HONDA_AFK_AUDIO_PACK).length);
     return {
-      name: hasPack ? 'Zephyr Bandung-Sunda (14 klip)' : 'Zephyr Bandung-Sunda (file audio/)',
+      name: hasPack ? 'Zephyr Bandung-Sunda (24 klip)' : 'Zephyr Bandung-Sunda (file audio/)',
       lang: 'id-ID',
       local: true,
       mode: hasPack ? 'webaudio-pack' : 'audio-file'
@@ -638,6 +706,8 @@
     document.addEventListener('pointerdown', function (e) {
       var di = getDI(e.target);
       if (!di) return;
+      // KRUSIAL untuk iOS Safari: unlock AudioContext DI SINI (sebelum setTimeout 750ms)
+      unlockAudioFromGesture();
       fired = false;
       startX = e.clientX || 0;
       startY = e.clientY || 0;
@@ -676,10 +746,11 @@
   function init() {
     ensureBanner();
     updateBannerText();
+    bindGlobalUnlock();
     bindAssistantLongPress();
     window.addEventListener('honda:live-info', onLiveInfo);
     window.addEventListener('honda:live-chat', onLiveChat);
-    emitStatus('Siap · Zephyr Bandung (14 klip)');
+    emitStatus('Siap · Zephyr Bandung (24 klip)');
   }
 
   window.HondaAfkMode = {
@@ -693,6 +764,7 @@
     speakWelcome: speakWelcome,
     speakClip: playClip,
     stopSpeech: stopSpeech,
+    unlockAudio: unlockAudioFromGesture,
     queueContextualReply: queueContextualReply,
     getPresetIdx: function () { return pref.presetIdx; },
     getPresets: function () { return PRESETS.slice(); },
