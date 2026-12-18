@@ -246,6 +246,7 @@
     var dGreen = document.getElementById('honda-dot-green');
     var btn = document.getElementById('honda-auto-sim-btn');
     var wsReady = ws && ws.readyState === 1;
+    try { window.dispatchEvent(new CustomEvent('honda:ws-state', { detail: { connected: !!wsReady } })); } catch (e) {}
 
     [dRed, dYellow, dGreen].forEach(function (d) {
       if (!d) return;
@@ -327,6 +328,7 @@
     }
 
     var item = simQueue.shift();
+    try { window.dispatchEvent(new CustomEvent('honda:queue-update', { detail: { servingUser: item.user || '', servingMotor: item.motorName || '', queueLength: simQueue.length } })); } catch (e) {}
     lastExecAt = Date.now();
     var beforeSim = dbgSnapState();
     if (typeof window.setLiveSimulation === 'function') {
@@ -383,6 +385,7 @@
       simQueue.shift();
     }
     simQueue.push(item);
+    try { window.dispatchEvent(new CustomEvent('honda:queue-update', { detail: { queueLength: simQueue.length } })); } catch (e) {}
     processSimQueue();
   }
 

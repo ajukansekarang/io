@@ -389,9 +389,24 @@
   function clampPointToViewport(x, y) {
     var vw = window.innerWidth;
     var vh = window.innerHeight;
+    var minY = 24;
+    var maxY = vh - ACTOR_H - 4;
+    if (document.body && document.body.classList.contains('has-ps-deck')) {
+      var strip = document.querySelector('.live-ios-dealer-strip, .ios-dealer-strip');
+      var deck = document.getElementById('honda-ps-deck');
+      if (strip) {
+        var sr = strip.getBoundingClientRect();
+        if (sr.bottom > 0) minY = Math.round(sr.bottom + 34);
+      }
+      if (deck) {
+        var dr = deck.getBoundingClientRect();
+        if (dr.top > 0) maxY = Math.round(dr.top - ACTOR_H - 6);
+      }
+      if (maxY < minY) { minY = Math.max(24, maxY - 2); }
+    }
     return {
-      x: Math.max(4, Math.min(vw - ACTOR_W - 4, x)),
-      y: Math.max(24, Math.min(vh - ACTOR_H - 4, y))
+      x: Math.max(6, Math.min(vw - ACTOR_W - 6, x)),
+      y: Math.max(minY, Math.min(maxY, y))
     };
   }
 

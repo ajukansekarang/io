@@ -1,5 +1,5 @@
 /* =========================================================
-   portrait-deck.js — Dual-Zone Broadcast + Minimal iOS Glass Deck (v85)
+   portrait-deck.js — Dual-Zone Broadcast + Minimal iOS Glass Deck (v87)
    Khusus PORTRAIT (@media orientation: portrait & max-width: 768px)
    • Zona Atas  : Visual bersih 100% read-only (nol tombol klik)
    • Zona Bawah : Kontrol utama ringkas + Sheet Pengaturan iOS frosted glass
@@ -348,6 +348,42 @@
       '    background: rgba(0,122,255,0.12); color: #007AFF; font-size: 11px; font-weight: 700; cursor: pointer;',
       '  }',
       '  html[data-theme="dark"] .pss-action-btn { background: rgba(10,132,255,0.22); color: #64D2FF; }',
+      '  /* v87: TikTok-safe Bio badge, Trust Ticker, Serving Pill, WS Dot, Session Summary */',
+      '  body.has-ps-deck #iosDealerWaBtn { font-size: 0 !important; gap: 6px !important; padding: 6px 12px !important; }',
+      '  body.has-ps-deck #iosDealerWaBtn::after { content: "Klik Link di Bio"; font-size: 11px; font-weight: 800; letter-spacing: -0.01em; line-height: 1; }',
+      '  #psdStageMeta { grid-column: 1 / -1; width: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 2px; pointer-events: none; }',
+      '  .psd-ticker {',
+      '    display: flex; align-items: center; justify-content: center; gap: 6px;',
+      '    padding: 7px 12px; border-radius: 12px; min-height: 30px;',
+      '    background: linear-gradient(180deg, rgba(255,255,255,0.78) 0%, rgba(255,255,255,0.62) 100%);',
+      '    border: 0.5px solid rgba(255,255,255,0.82);',
+      '    box-shadow: 0 4px 12px rgba(24,34,64,0.05);',
+      '    font-size: 11px; font-weight: 700; color: rgba(28,28,30,0.82); text-align: center;',
+      '    transition: opacity 0.28s ease, transform 0.28s ease;',
+      '  }',
+      '  html[data-theme="dark"] .psd-ticker { background: rgba(28,28,32,0.72); border-color: rgba(255,255,255,0.12); color: rgba(245,245,247,0.88); }',
+      '  .psd-ticker.is-fade { opacity: 0; transform: translateY(3px); }',
+      '  .psd-serving {',
+      '    align-self: center; display: none; align-items: center; gap: 6px;',
+      '    padding: 4px 11px; border-radius: 999px;',
+      '    background: rgba(0,122,255,0.12); border: 0.5px solid rgba(0,122,255,0.22);',
+      '    color: #0066D6; font-size: 10.5px; font-weight: 700; white-space: nowrap;',
+      '  }',
+      '  html[data-theme="dark"] .psd-serving { background: rgba(10,132,255,0.22); color: #7CC4FF; border-color: rgba(10,132,255,0.34); }',
+      '  .psd-serving.is-show { display: inline-flex; }',
+      '  .psd-label-row { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; margin-top: -1px; }',
+      '  .psd-ws-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 700; color: rgba(60,60,67,0.58); }',
+      '  html[data-theme="dark"] .psd-ws-badge { color: rgba(235,235,245,0.56); }',
+      '  .psd-ws-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(142,142,147,0.55); }',
+      '  .psd-ws-badge.is-live .psd-ws-dot { background: #30D158; box-shadow: 0 0 6px rgba(48,209,88,0.75); }',
+      '  .psd-ws-badge.is-live { color: #248A3D; }',
+      '  html[data-theme="dark"] .psd-ws-badge.is-live { color: #30D158; }',
+      '  .pss-stats {',
+      '    padding: 8px 12px; border-radius: 12px;',
+      '    background: rgba(0,122,255,0.08); border: 0.5px solid rgba(0,122,255,0.16);',
+      '    font-size: 11px; font-weight: 600; color: #005BB5; line-height: 1.35;',
+      '  }',
+      '  html[data-theme="dark"] .pss-stats { background: rgba(10,132,255,0.16); color: #8AC8FF; border-color: rgba(10,132,255,0.28); }',
       '}'
     ].join('\n');
     document.head.appendChild(st);
@@ -406,7 +442,10 @@
     deckEl.setAttribute('aria-label', 'Area Kontrol Host');
     deckEl.innerHTML = [
       '<div class="psd-grabber"></div>',
-      '<div class="psd-label">Area Kontrol Host</div>',
+      '<div class="psd-label-row">' +
+      '  <span class="psd-label">Area Kontrol Host</span>' +
+      '  <span class="psd-ws-badge" id="psdWsBadge"><span class="psd-ws-dot"></span><span id="psdWsTxt">Live Offline</span></span>' +
+      '</div>',
       '<div class="psd-motor-row">',
       '  <button type="button" class="psd-btn psd-motor-nav" id="psdPrevMotor" aria-label="Motor sebelumnya">‹</button>',
       '  <button type="button" class="psd-btn psd-motor-mid" id="psdOpenPicker">Ganti Motor</button>',
@@ -454,6 +493,7 @@
       '  <button type="button" class="pss-close" id="pssCloseBtn">Selesai</button>',
       '</div>',
       '<div class="pss-list">',
+      '  <div class="pss-stats" id="pssStatsBox">Sesi ini: 0 komentar · Belum ada motor ditanya</div>',
       '  <div class="pss-row">',
       '    <div class="pss-info"><div class="pss-name">Auto Komen (Cicilan Otomatis)</div><div class="pss-desc">Ubah motor, DP &amp; tenor otomatis dari komentar TikTok</div></div>',
       '    <button type="button" class="ios-sw" id="swAutoKomen" aria-label="Toggle Auto Komen"></button>',
@@ -694,15 +734,92 @@
     var active = isPortraitMobile();
     document.body.classList.toggle('has-ps-deck', active);
     if (!active) setSettingsOpen(false);
-    if (active) { buildUI(); syncFromReal(); }
+    if (active) { buildUI(); ensureStageMeta(); syncFromReal(); }
   }
 
+  var TICKER_LINES = [
+    'Ketik: PCX DP 10jt 3th — langsung dihitung',
+    'Syarat cukup KTP & KK · Proses 1–2 hari',
+    'Bonus helm, jas hujan, toolkit, cairan ban & cover plat',
+    'Free ongkir Bandung Raya (Kota, Kab. Bandung & KBB)',
+    'Stok rata-rata ready · Stylo inden 3–7 minggu',
+    'Minat unit ini? Langsung klik link di bio ya!'
+  ];
+  var tickerIdx = 0;
+  var tickerTimer = null;
+  var servingHideTimer = null;
+  var sessionStats = { comments: 0, motors: {} };
+  function updateStatsBox() {
+    var box = document.getElementById('pssStatsBox');
+    if (!box) return;
+    var topName = '', topCount = 0;
+    Object.keys(sessionStats.motors).forEach(function (k) {
+      if (sessionStats.motors[k] > topCount) { topCount = sessionStats.motors[k]; topName = k; }
+    });
+    box.textContent = 'Sesi ini: ' + sessionStats.comments + ' komentar' + (topName ? ' · Paling dicari: ' + topName + ' (' + topCount + '×)' : ' · Belum ada motor ditanya');
+  }
+  function ensureStageMeta() {
+    if (document.getElementById('psdStageMeta')) return;
+    var strip = document.querySelector('.live-ios-dealer-strip, .ios-dealer-strip');
+    if (!strip || !strip.parentNode) return;
+    var meta = document.createElement('div');
+    meta.id = 'psdStageMeta';
+    meta.innerHTML = '<div class="psd-serving" id="psdServingPill"></div><div class="psd-ticker" id="psdTickerBox"></div>';
+    var target = strip.parentNode || document.querySelector('.stack');
+    if (target && target.parentNode && target.id === 'resultCard') { target.after(meta); } else { strip.after(meta); }
+    var tBox = meta.querySelector('#psdTickerBox');
+    if (tBox) tBox.textContent = TICKER_LINES[0];
+    if (!tickerTimer) {
+      tickerTimer = setInterval(function () {
+        var el = document.getElementById('psdTickerBox');
+        if (!el || !isPortraitMobile()) return;
+        el.classList.add('is-fade');
+        setTimeout(function () {
+          tickerIdx = (tickerIdx + 1) % TICKER_LINES.length;
+          el.textContent = TICKER_LINES[tickerIdx];
+          el.classList.remove('is-fade');
+        }, 280);
+      }, 4500);
+    }
+  }
+  function bindLiveMetaEvents() {
+    window.addEventListener('honda:ws-state', function (e) {
+      var ok = !!(e.detail && e.detail.connected);
+      var b = document.getElementById('psdWsBadge');
+      var t = document.getElementById('psdWsTxt');
+      if (b) b.classList.toggle('is-live', ok);
+      if (t) t.textContent = ok ? 'Live Terhubung' : 'Live Offline';
+    });
+    window.addEventListener('honda:queue-update', function (e) {
+      ensureStageMeta();
+      var d = e.detail || {};
+      var pill = document.getElementById('psdServingPill');
+      if (!pill) return;
+      var parts = [];
+      if (d.servingUser) parts.push('Melayani @' + String(d.servingUser).replace(/^@/, ''));
+      if (d.queueLength > 0) parts.push('Antrian ' + d.queueLength);
+      if (parts.length) {
+        pill.textContent = parts.join(' · ');
+        pill.classList.add('is-show');
+        clearTimeout(servingHideTimer);
+        servingHideTimer = setTimeout(function () { pill.classList.remove('is-show'); }, 7000);
+      }
+    });
+    window.addEventListener('honda:live-chat', function (e) {
+      var d = e.detail || {};
+      sessionStats.comments += 1;
+      if (d.motorName) sessionStats.motors[d.motorName] = (sessionStats.motors[d.motorName] || 0) + 1;
+      updateStatsBox();
+    });
+  }
   function init() {
     buildUI();
     applyMode();
     window.addEventListener('resize', applyMode);
     window.addEventListener('orientationchange', applyMode);
     window.addEventListener('honda:afk-change', syncUtils);
+    bindLiveMetaEvents();
+    if (isPortraitMobile()) setTimeout(ensureStageMeta, 400);
     syncTimer = setInterval(function () { if (isPortraitMobile() && !document.body.classList.contains('has-settings-open')) syncFromReal(); }, 700);
 
     var nameEl = document.getElementById('motorName');

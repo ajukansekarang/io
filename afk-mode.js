@@ -99,7 +99,49 @@
   var lastClipId = '';
   var lastObservedMotor = '';
   var lastSpokenAt = {};
+  loadAfkHistory();
   var deck = [];
+  var HIST_KEY = 'honda-afk-history-v1';
+  var recentClips = [];
+  var hasWelcomedSession = false;
+  var wakeLockSentinel = null;
+  function loadAfkHistory() {
+    try {
+      var raw = localStorage.getItem(HIST_KEY);
+      if (!raw) return;
+      var h = JSON.parse(raw);
+      if (Array.isArray(h.recent)) recentClips = h.recent.slice(-10);
+      if (h.lastSpoken && typeof h.lastSpoken === 'object') {
+        var now = Date.now();
+        Object.keys(h.lastSpoken).forEach(function (k) {
+          if (now - Number(h.lastSpoken[k]) < 1800000) lastSpokenAt[k] = Number(h.lastSpoken[k]);
+        });
+      }
+    } catch (e) {}
+  }
+  function saveAfkHistory(id) {
+    if (id) {
+      recentClips = recentClips.filter(function (c) { return c !== id; });
+      recentClips.push(id);
+      if (recentClips.length > 10) recentClips = recentClips.slice(-10);
+    }
+    try { localStorage.setItem(HIST_KEY, JSON.stringify({ recent: recentClips, lastSpoken: lastSpokenAt })); } catch (e) {}
+  }
+  function requestWakeLock() {
+    if (!('wakeLock' in navigator) || !pref.enabled) return;
+    try {
+      navigator.wakeLock.request('screen').then(function (s) {
+        wakeLockSentinel = s;
+        s.addEventListener('release', function () { wakeLockSentinel = null; });
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function releaseWakeLock() {
+    if (wakeLockSentinel) { try { wakeLockSentinel.release(); } catch (e) {} wakeLockSentinel = null; }
+  }
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && pref.enabled && !wakeLockSentinel) requestWakeLock();
+  });
   var pendingReplyClip = null;
   var pendingScreenClip = null;
   var replyLockUntil = 0;
@@ -275,7 +317,7 @@
 
   function chooseWithCooldown(preferredId) {
     var now = Date.now();
-    var cooldownMs = 45000;
+    var cooldownMs = 240000;
     if (!lastSpokenAt[preferredId] || now - lastSpokenAt[preferredId] > cooldownMs) {
       return preferredId;
     }
@@ -409,6 +451,7 @@
     currentClip = clip;
     lastClipId = clip.id;
     lastSpokenAt[clip.id] = Date.now();
+    saveAfkHistory(clip.id);
     syncStickman(clip);
     spotlightForClip(clip.id);
     emitStatus((isReply ? 'Membalas · ' : 'Memutar · ') + clip.label);
@@ -1145,7 +1188,8 @@
 
     if (next) {
       unlockAudioFromGesture();
-      shuffleDeck();
+      requestWakeLock();
+      if (!deck.length) shuffleDeck();
       startWatchers();
       if (window.HondaLiveBoost && window.HondaLiveBoost.setShowcaseEnabled) {
         window.HondaLiveBoost.setShowcaseEnabled(true);
@@ -1156,8 +1200,22 @@
       if (window.HondaSoundFX && window.HondaSoundFX.play) {
         window.HondaSoundFX.play('toggleOn');
       }
-      if (pref.tts) speakWelcome(true);
+      if (pref.tts) {
+        if (!hasWelcomedSession) {
+          hasWelcomedSession = true;
+          speakWelcome(true);
+        } else {
+          var resumePick = pickNextClip();
+          if (resumePick && resumePick.id) {
+            flashBannerText('Lanjut nemenin live · Klik link di bio', 5500);
+            playClip(resumePick.id, resumePick.isReply);
+          } else {
+            speakWelcome(true);
+          }
+        }
+      }
     } else {
+      releaseWakeLock();
       stopWatchers();
       if (window.HondaSoundFX && window.HondaSoundFX.play) {
         window.HondaSoundFX.play('toggleOff');
@@ -1275,6 +1333,8 @@
     getActiveVoiceInfo: getActiveVoiceInfo,
     getClips: function () { return Object.keys(CLIPS).map(function (k) { return CLIPS[k]; }); },
     getDeckRemaining: function () { return deck.slice(); },
+    getRecentClips: function () { return recentClips.slice(); },
+    hasWakeLock: function () { return !!wakeLockSentinel; },
     getPendingReply: function () { return pendingReplyClip; },
     getPendingScreenClip: function () { return pendingScreenClip; },
     getLastClipId: function () { return lastClipId; },
