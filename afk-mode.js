@@ -1,7 +1,7 @@
 /* =========================================================
-   afk-mode.js — Mode AFK Pintar & Responsif Real-Time (v73)
+   afk-mode.js — Mode AFK Pintar & Responsif Real-Time (v75)
    Suara: 24 klip Zephyr Bandung–Sunda (silence-trimmed, EQ, loudnorm)
-   Baru di v73:
+   Baru di v75:
      • Jeda napas rapat & natural (0.65–1.2 dtk) + trim hening awal/akhir MP3
      • Respon komentar LANGSUNG (fade-out 180ms klip idle lalu balas ~0.25 dtk)
      • Sadar perubahan layar (#motorName MutationObserver -> spotlight motor cocok)
@@ -12,7 +12,7 @@
   'use strict';
 
   var PREF_KEY = 'honda-afk-pref-v2';
-  var AUDIO_VER = 'v=73';
+  var AUDIO_VER = 'v=75';
   var PRESETS = [
     'Istirahat sebentar · Klik link di bio untuk chat WA',
     'Kembali 5 menit lagi · Geser/komen motor yang dicari ya!',
@@ -92,6 +92,9 @@
   var micWatchTimer = null;
   var bannerRestoreTimer = null;
   var motorObs = null;
+  var dynamicSpeakTimer = null;
+  var dynamicWatchdog = null;
+  var lastUserReplyAt = {};
   var isSpeaking = false;
   var lastStatus = 'Siap · Zephyr Bandung (24 klip)';
 
@@ -593,6 +596,262 @@
     };
   }
 
+
+  function humanizeRpShort(str) {
+    if (!str) return '';
+    var num = parseInt(String(str).replace(/[^\d]/g, ''), 10);
+    if (!num || !isFinite(num)) return '';
+    if (num >= 1000000) {
+      var jt = Math.round((num / 1000000) * 10) / 10;
+      var w = Math.floor(jt);
+      var f = Math.round((jt - w) * 10);
+      if (f === 0) return w + ' juta';
+      if (f === 5 && w >= 1) return w + ' setengah juta';
+      return w + ' koma ' + f + ' juta';
+    }
+    if (num >= 1000) return Math.round(num / 1000) + ' ribu';
+    return String(num);
+  }
+
+  function pronounceMotor(name) {
+    return String(name || '')
+      .replace(/\bNew\b/gi, '')
+      .replace(/\bBeAT\b/gi, 'Bit')
+      .replace(/\bPCX\b/gi, 'Pi Si Eks')
+      .replace(/\bStylo\b/gi, 'Stailo')
+      .replace(/\bADV\b/gi, 'Ey Di Vi')
+      .replace(/\bCBS-?ISS\b/gi, 'si bi es')
+      .replace(/\bCBS\b/gi, 'si bi es')
+      .replace(/\bABS\b/gi, 'a be es')
+      .replace(/\bISS\b/gi, 'i es es')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function formatTenorShort(tenor) {
+    var n = parseInt(String(tenor || '').replace(/[^\d]/g, ''), 10);
+    if (!n) return '';
+    if (n >= 12 && n % 12 === 0) return (n / 12) + ' tahun';
+    return n + ' bulan';
+  }
+
+  var simReplyCounter = 0;
+  var infoReplyCounter = 0;
+
+  function buildDynamicSimReply(detail, snap) {
+    var motorRaw = (detail && detail.motorName) || (snap && snap.motor) || 'Honda';
+    var motorSpoken = pronounceMotor(motorRaw);
+    var who = (detail && detail.user) ? ('Kak ' + String(detail.user).replace(/^@/, '').slice(0, 14)) : 'Kak';
+    var intent = (detail && detail.intent) || {};
+    var isCash = !!intent.isCash;
+    var isCarryover = !!intent.contextCarryover;
+    var isStylo = /stylo/i.test(motorRaw);
+
+    var dpStr = (typeof intent.dp === 'number') ? humanizeRpShort(intent.dp) : humanizeRpShort(snap && snap.dp);
+    var cicilStr = (typeof intent.cicilan === 'number') ? humanizeRpShort(intent.cicilan) : humanizeRpShort(snap && snap.cicilan);
+    var tenorStr = intent.tenor ? formatTenorShort(intent.tenor) : formatTenorShort(snap && snap.tenor);
+
+    var idx = simReplyCounter++;
+
+    if (isCash) {
+      var cashTemplates = isStylo ? [
+        'Siap ' + who + ', buat ' + motorSpoken + ' cash sudah tampil di layar ya. Karena unit Stailo inden tiga sampai tujuh minggu, yuk amankan antreannya lewat link di bio!',
+        'Oke ' + who + ', harga cash ' + motorSpoken + ' bisa dicek di layar. Biar nggak kehabisan antrean inden tiga sampai tujuh minggu, langsung chat WhatsApp di link bio aja atuh!'
+      ] : [
+        'Siap ' + who + ', buat ' + motorSpoken + ' cash sudah tampil di layar ya. Unit rata-rata ready, kalau cocok gaskeun chat WhatsApp lewat link di bio!',
+        'Oke ' + who + ', ini hitungan cash ' + motorSpoken + '. Area Bandung Raya mah free ongkir euy, info ketersediaan warna langsung klik link di bio!',
+        'Siap ' + who + ', pembelian cash ' + motorSpoken + ' dilayani di Daya Motor Cibiru. Boleh langsung simpan nomor WhatsApp kita di link bio nya!'
+      ];
+      return {
+        text: cashTemplates[idx % cashTemplates.length],
+        banner: motorRaw + ' · CASH',
+        shortBubble: 'CASH di layar!'
+      };
+    }
+
+    var stockNote = isStylo ? 'Untuk Stailo inden tiga sampai tujuh minggu ya.' : 'Bandung Raya sudah free ongkir.';
+    var core = 'buat ' + motorSpoken +
+      (dpStr ? ', DP ' + dpStr : '') +
+      (cicilStr ? ', cicilan ' + cicilStr + ' per bulan' : '') +
+      (tenorStr ? ', tenor ' + tenorStr : '');
+
+    var templates;
+    if (isCarryover && tenorStr) {
+      templates = [
+        'Nah ' + who + ', kalau ganti ke tenor ' + tenorStr + ' ' + core + '. ' + stockNote + ' Enak banget kan? Klik link di bio kalau cocok!',
+        'Siap ' + who + ', langsung aku ubah ke ' + tenorStr + ' ya. Jadi ' + core + '. Mau coba tenor lain tinggal komen lagi aja atuh!',
+        'Udah berubah nih ' + who + '! Di tenor ' + tenorStr + ', ' + core + '. ' + stockNote + ' Sok dicek di layar nya!'
+      ];
+    } else if (isCarryover && dpStr) {
+      templates = [
+        'Siap ' + who + ', kalau DP diubah ke ' + dpStr + ', ' + core + '. ' + stockNote + ' Cocok mah gaskeun link di bio!',
+        'Langsung ketemu nih ' + who + '! Dengan DP ' + dpStr + ', ' + core + '. Kalau mau sesuaikan lagi, tinggal tulis di komentar ya!'
+      ];
+    } else {
+      templates = [
+        'Siap ' + who + ', ' + core + '. ' + stockNote + ' Cocok? Klik link di bio ya!',
+        'Ini hitungannya ' + who + ': ' + core + '. Syarat cuma foto ka-te-pe dan ka-ka, proses satu sampai dua hari. Gaskeun link di bio!',
+        'Oke ' + who + ', udah tampil di layar nih, ' + core + '. ' + stockNote + ' Mau tanya warna atau promo, chat WhatsApp di link bio aja atuh!',
+        'Beres ' + who + '! Simulasi ' + core + '. Bonusnya lengkap lho, helm, jas hujan, toolkit, cairan ban, sama cover plat. Sok klik link di bio nya!'
+      ];
+    }
+
+    var bubble = (cicilStr ? cicilStr + '/bln' : 'Cek layar!') + (tenorStr ? ' · ' + tenorStr : '');
+    var banner = motorRaw + (dpStr ? ' · DP ' + dpStr : '') + (cicilStr ? ' · ' + cicilStr + '/bln' : '');
+    return {
+      text: templates[idx % templates.length],
+      banner: banner,
+      shortBubble: bubble.slice(0, 22)
+    };
+  }
+
+  // Jawaban kontekstual mendalam untuk pertanyaan bebas / kebijakan khusus di live
+  function buildContextualFaqReply(detail) {
+    var comment = String((detail && detail.comment) || '').toLowerCase();
+    var who = (detail && detail.user) ? ('Kak ' + String(detail.user).replace(/^@/, '').slice(0, 14) + ', ') : 'Kak, ';
+    var idx = infoReplyCounter++;
+
+    if (/warna|color|pilihan|cat/.test(comment)) {
+      var arr = [
+        who + 'pilihan warna terbaru tiap tipe bisa beda-beda tergantung stok dealer ya. Klik link di bio biar dicekin warna ready hari ini lewat WhatsApp!',
+        'Siap ' + who + 'soal ketersediaan warna paling pas langsung dicek admin di link bio ya, nanti difotoin unit yang ready!'
+      ];
+      return { text: arr[idx % arr.length], banner: 'Cek Stok Warna', shortBubble: 'Cek warna di bio!' };
+    }
+    if (/dp\s*0|tanpa\s*dp|nol|gratis\s*dp/.test(comment)) {
+      return {
+        text: 'Siap ' + who + 'buat simulasi DP paling ringan, ketentuannya mengikuti hasil cek Slik dan promo aktif bulan ini ya. Langsung chat WhatsApp di link bio biar dicekin opsi paling pas!',
+        banner: 'Info DP Ringan',
+        shortBubble: 'Cek promo di bio!'
+      };
+    }
+    if (/tenor|berapa\s*tahun|bulan\s*aja|maksimal|paling\s*lama/.test(comment)) {
+      return {
+        text: 'Oke ' + who + 'pilihan tenor bisa langsung digeser dan dipilih di layar simulasi ya, mulai dari tenor pendek sampai panjang sesuai budget. Kalau mau rekomendasi paling ringan, sok klik link di bio!',
+        banner: 'Pilihan Tenor',
+        shortBubble: 'Geser tenor layar!'
+      };
+    }
+    if (/luar\s*(kota|bandung)|ktp\s*luar|domisili|beda\s*ktp|ngontrak|kos/.test(comment)) {
+      return {
+        text: 'Siap ' + who + 'area utama kami Jawa Barat, khususnya Bandung Kota, Kabupaten Bandung, dan Bandung Barat sudah free ongkir. Kalau luar area itu ada ketentuan khusus, langsung konsultasi santai di link bio ya!',
+        banner: 'Domisili & Area',
+        shortBubble: 'Cek syarat area!'
+      };
+    }
+    if (/atas\s*nama|ortu|orang\s*tua|istri|suami|keluarga|pacar/.test(comment)) {
+      return {
+        text: 'Tenang ' + who + 'pengajuan atas nama anggota keluarga dalam satu ka-ka bisa dibantu dicek dulu sesuai aturan leasing ya. Tinggal tanya lewat WhatsApp di link bio aja atuh!',
+        banner: 'Info Atas Nama',
+        shortBubble: 'Bantu cek di WA!'
+      };
+    }
+    if (/angsuran\s*pertama|jatuh\s*tempo|bayar\s*kapan|tgl|tanggal/.test(comment)) {
+      return {
+        text: 'Siap ' + who + 'jadwal angsuran pertama dan tanggal jatuh tempo akan dijelaskan transparan waktu survei dan serah terima unit ya. Detailnya boleh tanya langsung di link bio!',
+        banner: 'Info Jatuh Tempo',
+        shortBubble: 'Transparan di WA!'
+      };
+    }
+    return null;
+  }
+
+  function pickQuickIdVoice() {
+    if (typeof window.speechSynthesis === 'undefined') return null;
+    var voices = window.speechSynthesis.getVoices() || [];
+    var best = null, bestScore = -1;
+    for (var i = 0; i < voices.length; i++) {
+      var v = voices[i];
+      var lang = (v.lang || '').toLowerCase();
+      var name = (v.name || '').toLowerCase();
+      if (lang.indexOf('id') !== 0 && name.indexOf('indonesia') === -1) continue;
+      var s = 10;
+      if (lang === 'id-id' || lang === 'id_id') s += 10;
+      if (/natural|neural|wavenet|enhanced|premium/.test(name)) s += 20;
+      if (/google/.test(name)) s += 12;
+      if (s > bestScore) { bestScore = s; best = v; }
+    }
+    return best;
+  }
+
+  function cancelDynamicSpeech() {
+    if (dynamicSpeakTimer) { clearTimeout(dynamicSpeakTimer); dynamicSpeakTimer = null; }
+    if (dynamicWatchdog) { clearTimeout(dynamicWatchdog); dynamicWatchdog = null; }
+    try { if (typeof window.speechSynthesis !== 'undefined') window.speechSynthesis.cancel(); } catch (e) {}
+  }
+
+  // Bicara jawaban singkat kontekstual; jika browser tidak mendukung TTS (mis. Brave Android),
+  // otomatis jatuh ke klip studio Zephyr yang paling relevan agar tidak pernah hening.
+  function speakDynamicOrFallback(replyObj, fallbackClipId, userName) {
+    if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) return false;
+    var who = userName ? ('@' + String(userName).replace(/^@/, '') + ' · ') : '';
+    flashBannerText(who + replyObj.banner, 5500);
+    if (window.StickmanBuddy && typeof window.StickmanBuddy.react === 'function') {
+      try { window.StickmanBuddy.react('clap', replyObj.shortBubble || 'Sudah dihitung!', 'footer', false); } catch (e) {}
+    }
+
+    var canTts = (typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined');
+    if (!canTts) {
+      respondToCommentNow(fallbackClipId || 'reply_sim', replyObj.banner, userName);
+      return true;
+    }
+
+    stopCurrentPlayback(160);
+    cancelDynamicSpeech();
+    if (window.HondaSoundFX && window.HondaSoundFX.play) {
+      try { window.HondaSoundFX.play('info'); } catch (e) {}
+    }
+
+    var started = false;
+    var finishDynamic = function (statusMsg) {
+      if (dynamicWatchdog) { clearTimeout(dynamicWatchdog); dynamicWatchdog = null; }
+      activeIsReply = false;
+      setSpeakingUI(false);
+      emitStatus(statusMsg || 'Selesai · Respon komentar');
+      if (pref.enabled && pref.tts) scheduleNextInteraction(550);
+    };
+
+    dynamicSpeakTimer = setTimeout(function () {
+      dynamicSpeakTimer = null;
+      if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) return;
+      try {
+        var syn = window.speechSynthesis;
+        var u = new SpeechSynthesisUtterance(replyObj.text);
+        var v = pickQuickIdVoice();
+        if (v) { u.voice = v; u.lang = v.lang || 'id-ID'; } else { u.lang = 'id-ID'; }
+        u.rate = 1.03;
+        u.pitch = 1.06;
+        u.volume = 1.0;
+
+        u.onstart = function () {
+          started = true;
+          activeIsReply = true;
+          replyLockUntil = Date.now() + 4500;
+          setSpeakingUI(true);
+          emitStatus('Menjawab · ' + replyObj.banner);
+        };
+        u.onend = function () { finishDynamic('Selesai · ' + replyObj.banner); };
+        u.onerror = function () {
+          if (!started) {
+            respondToCommentNow(fallbackClipId || 'reply_sim', replyObj.banner, userName);
+          } else {
+            finishDynamic('Selesai · ' + replyObj.banner);
+          }
+        };
+
+        window.__hondaAfkDynUtterance = u;
+        syn.speak(u);
+        try { if (syn.paused) syn.resume(); } catch (e) {}
+
+        var maxMs = Math.min(9000, Math.max(3800, replyObj.text.length * 75));
+        dynamicWatchdog = setTimeout(function () { finishDynamic('Selesai · ' + replyObj.banner); }, maxMs);
+      } catch (e) {
+        respondToCommentNow(fallbackClipId || 'reply_sim', replyObj.banner, userName);
+      }
+    }, 200);
+    return true;
+  }
+
   function mapInfoEventToClip(detail) {
     var text = ((detail && detail.topic) || '') + ' ' + ((detail && detail.comment) || '');
     var t = text.toLowerCase();
@@ -615,15 +874,29 @@
     if (!pref.enabled || !pref.tts) return;
     var detail = (ev && ev.detail) || {};
     var mapped = mapInfoEventToClip(detail);
-    respondToCommentNow(mapped.id, mapped.label, detail.user);
+    var deep = buildContextualFaqReply(detail);
+    if (deep) {
+      speakDynamicOrFallback(deep, mapped.id, detail.user);
+    } else {
+      respondToCommentNow(mapped.id, mapped.label, detail.user);
+    }
   }
 
   function onLiveChat(ev) {
     if (!pref.enabled || !pref.tts) return;
     var detail = (ev && ev.detail) || {};
-    var spotId = motorToSpotlightClip(detail.motorName) || 'reply_sim';
-    var label = detail.motorName ? ('Simulasi ' + detail.motorName) : 'Simulasi layar';
-    respondToCommentNow(spotId, label, detail.user);
+    var uKey = String(detail.user || '_anon').toLowerCase();
+    var now = Date.now();
+    if (lastUserReplyAt[uKey] && now - lastUserReplyAt[uKey] < 6000) return;
+    lastUserReplyAt[uKey] = now;
+
+    var fallbackId = motorToSpotlightClip(detail.motorName) || 'reply_sim';
+    setTimeout(function () {
+      if (!pref.enabled || !pref.tts) return;
+      var snap = readLiveSnapshot();
+      var replyObj = buildDynamicSimReply(detail, snap);
+      speakDynamicOrFallback(replyObj, fallbackId, detail.user);
+    }, 420);
   }
 
   function startScreenAwareness() {
@@ -668,6 +941,7 @@
     pendingReplyClip = null;
     pendingScreenClip = null;
     activeIsReply = false;
+    cancelDynamicSpeech();
     stopCurrentPlayback(0);
     setSpeakingUI(false);
     emitStatus('Berhenti');
@@ -836,7 +1110,10 @@
     getPendingScreenClip: function () { return pendingScreenClip; },
     getLastClipId: function () { return lastClipId; },
     getStatus: function () { return lastStatus; },
-    readLiveSnapshot: readLiveSnapshot
+    readLiveSnapshot: readLiveSnapshot,
+    buildDynamicSimReply: buildDynamicSimReply,
+    humanizeRpShort: humanizeRpShort,
+    buildContextualFaqReply: buildContextualFaqReply
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
