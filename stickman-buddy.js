@@ -1352,13 +1352,17 @@
           if (dRect.top > 0) liveMaxY = Math.round(dRect.top - ACTOR_H - 26);
         }
         var afkElLive = document.getElementById('honda-afk-banner');
-        if (afkElLive && afkElLive.classList.contains('is-visible')) {
+        if (afkElLive && afkElLive.classList.contains('is-on')) {
           var aRect = afkElLive.getBoundingClientRect();
-          if (aRect.top > 0) liveMaxY = Math.min(liveMaxY, Math.round(aRect.top - ACTOR_H - 26));
+          if (aRect.top > 0) liveMaxY = Math.min(liveMaxY, Math.round(aRect.top - ACTOR_H - 14));
         }
         if (liveMaxY < liveMinY) liveMaxY = liveMinY;
         if (pos.y < liveMinY) pos.y = liveMinY;
         if (pos.y > liveMaxY) pos.y = liveMaxY;
+        var bEl = document.getElementById('honda-stickman-bubble');
+        if (bEl && bEl.classList.contains('is-below') && (pos.y + ACTOR_H + 30 > (afkElLive && afkElLive.classList.contains('is-on') ? afkElLive.getBoundingClientRect().top : (deckElLive ? deckElLive.getBoundingClientRect().top : window.innerHeight)))) {
+          bEl.classList.remove('is-below');
+        }
       }
       actorEl.style.transform = 'translate3d(' + pos.x.toFixed(1) + 'px,' + pos.y.toFixed(1) + 'px,0)';
     }
