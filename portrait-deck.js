@@ -1,5 +1,5 @@
 /* =========================================================
-   portrait-deck.js — Dual-Zone Broadcast + Minimal iOS Glass Deck (v94)
+   portrait-deck.js — Dual-Zone Broadcast + Minimal iOS Glass Deck (v95)
    Khusus PORTRAIT (@media orientation: portrait & max-width: 768px)
    • Zona Atas  : Visual bersih 100% read-only (nol tombol klik)
    • Zona Bawah : Kontrol utama ringkas + Sheet Pengaturan iOS frosted glass
@@ -451,9 +451,9 @@
       '    background-attachment: fixed !important;',
       '  }',
       '  body.has-ps-landscape {',
-      '    --psd-deck-w: clamp(284px, 38vw, 370px);',
-      '    --psd-pad-l: max(38px, calc(env(safe-area-inset-left) + 8px));',
-      '    --psd-pad-r: max(38px, calc(env(safe-area-inset-right) + 8px));',
+      '    --psd-deck-w: clamp(276px, 37vw, 355px);',
+      '    --psd-pad-l: max(54px, calc(env(safe-area-inset-left) + 12px));',
+      '    --psd-pad-r: max(54px, calc(env(safe-area-inset-right) + 12px));',
       '    --psd-gap: 10px;',
       '    display: flex !important;',
       '    flex-direction: column !important;',
@@ -487,7 +487,7 @@
       '    box-shadow: 0 6px 16px rgba(0,0,0,0.36), inset 0 1px 0 rgba(255,255,255,0.08) !important;',
       '  }',
       '  body.has-ps-landscape .header .brand-logo { width: 28px !important; height: 28px !important; font-size: 14px !important; border-radius: 9px !important; }',
-      '  body.has-ps-landscape .header .brand-text strong { font-size: 12.5px !important; line-height: 1.15 !important; }',
+      '  body.has-ps-landscape .header .brand-text strong { font-size: 11px !important; line-height: 1.15 !important; }',
       '  body.has-ps-landscape .header .brand-text span { font-size: 9.5px !important; line-height: 1.15 !important; }',
       '  /* Wadah visual kiri (override grid 2 kolom lama dari index.html) */',
       '  body.has-ps-landscape .main {',
@@ -668,9 +668,9 @@
       '  body.has-ps-landscape #' + DECK_ID + ' {',
       '    position: fixed;',
       '    top: 8px; bottom: 8px;',
-      '    right: var(--psd-pad-r, max(38px, calc(env(safe-area-inset-right) + 8px)));',
+      '    right: var(--psd-pad-r, max(54px, calc(env(safe-area-inset-right) + 12px)));',
       '    left: auto;',
-      '    width: var(--psd-deck-w, clamp(284px, 38vw, 370px));',
+      '    width: var(--psd-deck-w, clamp(276px, 37vw, 355px));',
       '    z-index: 900;',
       '    display: flex; flex-direction: column; justify-content: space-between; gap: 6px;',
       '    padding: 9px 10px 10px;',
@@ -787,8 +787,8 @@
       '  body.has-ps-landscape.has-settings-open #' + DECK_ID + ' { opacity: 0; pointer-events: none; transform: translateX(18px); }',
       '  body.has-ps-landscape #' + SHEET_ID + ' {',
       '    position: fixed; top: 8px; bottom: 8px;',
-      '    right: var(--psd-pad-r, max(38px, calc(env(safe-area-inset-right) + 8px))); left: auto;',
-      '    width: var(--psd-deck-w, clamp(284px, 38vw, 370px)); max-height: calc(100dvh - 16px);',
+      '    right: var(--psd-pad-r, max(54px, calc(env(safe-area-inset-right) + 12px))); left: auto;',
+      '    width: var(--psd-deck-w, clamp(276px, 37vw, 355px)); max-height: calc(100dvh - 16px);',
       '    z-index: 2147483000; display: flex; flex-direction: column;',
       '    border-radius: 22px; overflow: hidden;',
       '    background: linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(242,242,247,0.84) 100%);',
@@ -833,8 +833,8 @@
       '  body.has-ps-landscape .backdrop.is-open { background: rgba(0,0,0,0.14) !important; pointer-events: auto !important; }',
       '  body.has-ps-landscape .sheet {',
       '    top: 8px !important; bottom: 8px !important;',
-      '    right: var(--psd-pad-r, max(38px, calc(env(safe-area-inset-right) + 8px))) !important; left: auto !important;',
-      '    width: var(--psd-deck-w, clamp(284px, 38vw, 370px)) !important; max-width: var(--psd-deck-w, clamp(284px, 38vw, 370px)) !important;',
+      '    right: var(--psd-pad-r, max(54px, calc(env(safe-area-inset-right) + 12px))) !important; left: auto !important;',
+      '    width: var(--psd-deck-w, clamp(276px, 37vw, 355px)) !important; max-width: var(--psd-deck-w, clamp(276px, 37vw, 355px)) !important;',
       '    max-height: calc(100dvh - 16px) !important; height: calc(100dvh - 16px) !important;',
       '    border-radius: 22px !important;',
       '    background: rgba(255, 255, 255, 0.88) !important;',

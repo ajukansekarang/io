@@ -236,8 +236,9 @@
         card.style.left = Math.round(lsRect.left + 8) + 'px';
         card.style.right = 'auto';
         card.style.width = Math.round(lsRect.width - 16) + 'px';
+        var dsR = dealerStrip ? dealerStrip.getBoundingClientRect() : null;
         card.style.top = 'auto';
-        card.style.bottom = aRect ? Math.max(12, Math.round(vh - aRect.bottom + 2)) + 'px' : '14px';
+        card.style.bottom = (dsR && dsR.top > 0) ? Math.max(12, Math.round(vh - dsR.top + 4)) + 'px' : (aRect ? Math.max(12, Math.round(vh - aRect.bottom + 2)) + 'px' : '14px');
         return;
       }
     } else if (resCard) {
@@ -275,13 +276,15 @@
     var headerEl = document.querySelector('.header');
     var hostEl = document.getElementById('honda-dynamic-island-host');
 
-    if (isLandscape && document.body.classList.contains('has-ps-landscape') && headerEl) {
-      /* Mode Landscape Dual-Zone: Tampilkan pill event tepat di bawah header kiri agar tidak menutupi kartu merah maupun mata host */
-      var lhRect = headerEl.getBoundingClientRect();
-      if (lhRect.width > 80) {
-        pill.style.maxWidth = Math.min(Math.round(lhRect.width - 24), 280) + 'px';
-        pill.style.top = Math.round(lhRect.bottom + 4) + 'px';
-        pill.style.left = Math.round(lhRect.left + lhRect.width / 2) + 'px';
+    if (isLandscape && document.body.classList.contains('has-ps-landscape')) {
+      /* Mode Landscape Dual-Zone: Taruh pill event rapi di ruang kosong kanan dalam kartu motor (#openPicker) agar tidak menutupi teks apapun */
+      var pickerEl = document.getElementById('openPicker');
+      if (pickerEl) {
+        var pkR = pickerEl.getBoundingClientRect();
+        var maxEvW = Math.max(96, Math.min(186, Math.round(pkR.width * 0.43)));
+        pill.style.maxWidth = maxEvW + 'px';
+        pill.style.top = Math.round(pkR.top + (pkR.height / 2) - 11) + 'px';
+        pill.style.left = Math.round(pkR.right - 10 - (maxEvW / 2)) + 'px';
         return;
       }
     }
