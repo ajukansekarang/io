@@ -1,5 +1,5 @@
 /* =========================================================
-   portrait-deck.js — Dual-Zone Broadcast + Minimal iOS Glass Deck (v93)
+   portrait-deck.js — Dual-Zone Broadcast + Minimal iOS Glass Deck (v94)
    Khusus PORTRAIT (@media orientation: portrait & max-width: 768px)
    • Zona Atas  : Visual bersih 100% read-only (nol tombol klik)
    • Zona Bawah : Kontrol utama ringkas + Sheet Pengaturan iOS frosted glass
@@ -163,26 +163,25 @@
 
       '  /* ---- SISTEM ANIMASI SERAGAM (iOS UIKit Curve) ---- */',
       '  @keyframes psdCardSwap {',
-      '    0% { opacity: 0.42; transform: translate3d(0, 6px, 0) scale(0.985); }',
+      '    0% { opacity: 0.80; transform: translate3d(0, 3px, 0) scale(0.992); }',
       '    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }',
       '  }',
       '  @keyframes psdNumTick {',
-      '    0% { opacity: 0.65; transform: translate3d(0, 4px, 0) scale(0.97); }',
+      '    0% { opacity: 0.76; transform: translate3d(0, 2px, 0) scale(0.985); }',
       '    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }',
       '  }',
-      '  body.has-ps-deck .psd-swap { animation: psdCardSwap 0.30s cubic-bezier(0.32, 0.72, 0, 1) both; }',
-      '  body.has-ps-deck .psd-tick { animation: psdNumTick 0.24s cubic-bezier(0.32, 0.72, 0, 1) both; }',
-      '  body.has-ps-deck #openPicker,',
-      '  body.has-ps-deck #resultCard,',
+      '  body.has-ps-deck .psd-swap { animation: psdCardSwap 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }',
+      '  body.has-ps-deck .psd-tick { animation: psdNumTick 0.20s cubic-bezier(0.22, 1, 0.36, 1) both; }',
       '  body.has-ps-deck .stack > .card.d2,',
       '  body.has-ps-deck .live-ios-dealer-strip {',
-      '    transition: transform 0.30s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.24s ease, box-shadow 0.28s ease, background 0.28s ease !important;',
+      '    transition: box-shadow 0.26s ease, background 0.26s ease !important;',
       '  }',
       '  body.has-ps-deck #resultValue { display: inline-block; transform-origin: center; }',
       '  body.has-ps-deck.has-picker-open #honda-stickman-layer { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.18s ease !important; }',
       '  body.has-ps-deck #honda-stickman-layer { transition: opacity 0.22s ease; }',
       '  /* Sheet pilih motor dipindah rapi ke setengah bawah layar */',
-      '  body.has-ps-deck .backdrop.is-open { background: rgba(0,0,0,0.08) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; pointer-events: none !important; }',
+      '  body.has-ps-deck .backdrop { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important; }',
+      '  body.has-ps-deck .backdrop.is-open { background: rgba(0,0,0,0.14) !important; pointer-events: auto !important; }',
       '  body.has-ps-deck .sheet {',
       '    top: auto !important; bottom: 0 !important;',
       '    max-height: 46dvh !important; height: 46dvh !important;',
@@ -192,8 +191,8 @@
       '    -webkit-backdrop-filter: blur(12px) saturate(140%) !important;',
       '    box-shadow: 0 -12px 36px rgba(0,0,0,0.14) !important;',
       '    padding-bottom: calc(10px + env(safe-area-inset-bottom)) !important;',
-      '    transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.24s ease !important;',
-      '    transform: translate3d(0, 108%, 0) !important; opacity: 0.92 !important;',
+      '    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;',
+      '    transform: translate3d(0, 104%, 0) !important; opacity: 0 !important;',
       '    will-change: transform;',
       '  }',
       '  body.has-ps-deck .sheet.is-open { transform: translate3d(0, 0, 0) !important; opacity: 1 !important; }',
@@ -655,15 +654,15 @@
       '  body.has-ps-landscape .stack > .card.d2, body.has-ps-landscape .stack > .card.d2 * { pointer-events: none !important; cursor: default !important; }',
       '  /* Animasi halus seragam dengan Portrait */',
       '  @keyframes psdCardSwap {',
-      '    0% { opacity: 0.42; transform: translate3d(0, 6px, 0) scale(0.985); }',
+      '    0% { opacity: 0.80; transform: translate3d(0, 3px, 0) scale(0.992); }',
       '    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }',
       '  }',
       '  @keyframes psdNumTick {',
-      '    0% { opacity: 0.65; transform: translate3d(0, 4px, 0) scale(0.97); }',
+      '    0% { opacity: 0.76; transform: translate3d(0, 2px, 0) scale(0.985); }',
       '    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }',
       '  }',
-      '  body.has-ps-landscape .psd-swap { animation: psdCardSwap 0.30s cubic-bezier(0.32, 0.72, 0, 1) both; }',
-      '  body.has-ps-landscape .psd-tick { animation: psdNumTick 0.24s cubic-bezier(0.32, 0.72, 0, 1) both; }',
+      '  body.has-ps-landscape .psd-swap { animation: psdCardSwap 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }',
+      '  body.has-ps-landscape .psd-tick { animation: psdNumTick 0.20s cubic-bezier(0.22, 1, 0.36, 1) both; }',
       '  body.has-ps-landscape #resultValue { display: inline-block; transform-origin: center; }',
       '  /* ---- ZONA KANAN: Deck Kontrol Host Samping (proporsional iOS Glass) ---- */',
       '  body.has-ps-landscape #' + DECK_ID + ' {',
@@ -830,7 +829,8 @@
       '  body.has-ps-landscape .pss-stats { padding: 7px 11px; border-radius: 11px; background: rgba(0,122,255,0.08); border: 0.5px solid rgba(0,122,255,0.16); font-size: 10.5px; font-weight: 600; color: #005BB5; line-height: 1.35; }',
       '  html[data-theme="dark"] body.has-ps-landscape .pss-stats { background: rgba(10,132,255,0.16); color: #8AC8FF; border-color: rgba(10,132,255,0.28); }',
       '  /* Picker motor tampil di sisi kanan supaya visual kiri tetap kelihatan */',
-      '  body.has-ps-landscape .backdrop.is-open { background: rgba(0,0,0,0.08) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; pointer-events: none !important; }',
+      '  body.has-ps-landscape .backdrop { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important; }',
+      '  body.has-ps-landscape .backdrop.is-open { background: rgba(0,0,0,0.14) !important; pointer-events: auto !important; }',
       '  body.has-ps-landscape .sheet {',
       '    top: 8px !important; bottom: 8px !important;',
       '    right: var(--psd-pad-r, max(38px, calc(env(safe-area-inset-right) + 8px))) !important; left: auto !important;',
@@ -841,7 +841,8 @@
       '    backdrop-filter: blur(12px) saturate(140%) !important; -webkit-backdrop-filter: blur(12px) saturate(140%) !important;',
       '    box-shadow: 0 16px 44px rgba(0,0,0,0.18) !important;',
       '    transform: translate3d(calc(100% + 60px), 0, 0) !important; opacity: 0 !important;',
-      '    transition: transform 0.34s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.24s ease !important;',
+      '    will-change: transform, opacity;',
+      '    transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;',
       '  }',
       '  body.has-ps-landscape .sheet.is-open { transform: translate3d(0, 0, 0) !important; opacity: 1 !important; }',
       '  html[data-theme="dark"] body.has-ps-landscape .sheet { background: rgba(24, 24, 28, 0.90) !important; }',
@@ -870,21 +871,13 @@
       try { window.HondaSoundFX.play('chip'); } catch (e) {}
     }
 
+    if (typeof window.HondaSelectMotor === 'function' && window.HondaSelectMotor(target)) {
+      syncFromReal();
+      return;
+    }
     var items = document.querySelectorAll('#motorList .motor-item');
     for (var i = 0; i < items.length; i++) {
       if ((items[i].textContent || '').indexOf(target) !== -1) { items[i].click(); return; }
-    }
-    var opener = document.getElementById('openPicker');
-    if (opener) {
-      opener.click();
-      setTimeout(function () {
-        var list = document.querySelectorAll('#motorList .motor-item');
-        for (var j = 0; j < list.length; j++) {
-          if ((list[j].textContent || '').indexOf(target) !== -1) { list[j].click(); return; }
-        }
-        var cls = document.getElementById('closePicker');
-        if (cls) cls.click();
-      }, 60);
     }
   }
 

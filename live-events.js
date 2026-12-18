@@ -226,6 +226,20 @@
         }
         return;
       }
+    } else if (document.body.classList.contains('has-ps-landscape')) {
+      /* Mode Landscape Dual-Zone: Dock komentar rapi di dasar panel kiri (di atas strip dealer / ticker), tidak menimpa bar DP/Cicilan atau #resultCard */
+      var lsAnchor = document.querySelector('#psdStageMeta') || dealerStrip || document.querySelector('.main .stack');
+      var lsStack = document.querySelector('.main .stack');
+      if (lsStack) {
+        var lsRect = lsStack.getBoundingClientRect();
+        var aRect = lsAnchor ? lsAnchor.getBoundingClientRect() : null;
+        card.style.left = Math.round(lsRect.left + 8) + 'px';
+        card.style.right = 'auto';
+        card.style.width = Math.round(lsRect.width - 16) + 'px';
+        card.style.top = 'auto';
+        card.style.bottom = aRect ? Math.max(12, Math.round(vh - aRect.bottom + 2)) + 'px' : '14px';
+        return;
+      }
     } else if (resCard) {
       /* Mode Landscape: Tampilkan tepat di bawah kartu hasil (mengambang di tepi bawah/ruang kosong) agar bagian atas kartu hasil & asisten bebas */
       var rRect = resCard.getBoundingClientRect();
@@ -261,6 +275,16 @@
     var headerEl = document.querySelector('.header');
     var hostEl = document.getElementById('honda-dynamic-island-host');
 
+    if (isLandscape && document.body.classList.contains('has-ps-landscape') && headerEl) {
+      /* Mode Landscape Dual-Zone: Tampilkan pill event tepat di bawah header kiri agar tidak menutupi kartu merah maupun mata host */
+      var lhRect = headerEl.getBoundingClientRect();
+      if (lhRect.width > 80) {
+        pill.style.maxWidth = Math.min(Math.round(lhRect.width - 24), 280) + 'px';
+        pill.style.top = Math.round(lhRect.bottom + 4) + 'px';
+        pill.style.left = Math.round(lhRect.left + lhRect.width / 2) + 'px';
+        return;
+      }
+    }
     if (isLandscape && resCard) {
       /* Mode Landscape: Posisikan pill event di tepi atas-kiri kartu hasil, menjauhi asisten mata di kanan */
       var rRect = resCard.getBoundingClientRect();
@@ -431,6 +455,21 @@
       }
     }
 
+    // Landscape Dual-Zone: tempatkan rapi di atas komentar masuk dalam panel kiri (ikut safe-margin 38px)
+    if (document.body.classList.contains('has-ps-landscape')) {
+      var lsStk = document.querySelector('.main .stack');
+      if (lsStk) {
+        var lsR = lsStk.getBoundingClientRect();
+        var cVis = chatCard && chatCard.classList.contains('is-visible');
+        var cR = cVis ? chatCard.getBoundingClientRect() : null;
+        card.style.left = Math.round(lsR.left + 8) + 'px';
+        card.style.right = 'auto';
+        card.style.width = Math.round(lsR.width - 16) + 'px';
+        card.style.top = 'auto';
+        card.style.bottom = (cR && cR.height > 10) ? Math.round(vh - cR.top + 6) + 'px' : '48px';
+        return;
+      }
+    }
     // Landscape / Desktop: tempatkan di sisi kiri bawah agar tidak menabrak #honda-ios-chat-toast di kanan
     var stackEl = document.querySelector('.main .stack');
     if (stackEl) {

@@ -420,11 +420,10 @@
     .series-row .motor-item-emoji{width:54px;height:40px}
     .motor-list{padding:0 12px 10px}
   }
-  body.has-picker-open #honda-dynamic-island-host { visibility: hidden !important; }
   body.has-picker-open #honda-dynamic-island-host,
   body.has-picker-open #honda-stickman-layer,
   body.has-picker-open #honda-auto-sim-btn,
-  body.has-picker-open #honda-live-dots { display: none !important; }
+  body.has-picker-open #honda-live-dots { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important; }
 </style>
 </head>
 <body>
@@ -539,7 +538,7 @@
   <div class="series-chips" id="seriesChips"></div>
   <div class="motor-list" id="motorList"></div>
 </div>
-<script src="data.js?v=93"></script>
+<script src="data.js?v=94"></script>
 <script>
 (function(){
   'use strict';
@@ -946,20 +945,38 @@
       var ml = document.getElementById('motorList'); if (ml) ml.scrollTop = 0;
     });
   }
+  var pickerRenderedOnce = false;
   function openPicker(){
     activeSeriesId = 'all';
     document.getElementById('sheetSearch').value = '';
-    renderMotorList('');
-    document.getElementById('backdrop').classList.add('is-open');
-    document.getElementById('sheet').classList.add('is-open');
+    if (!pickerRenderedOnce || document.getElementById('motorList').children.length === 0) {
+      renderMotorList('');
+      pickerRenderedOnce = true;
+    } else {
+      renderMotorList('');
+    }
     document.body.classList.add('has-picker-open');
     document.body.style.overflow = 'hidden';
-    setTimeout(function(){
-      var sel = document.querySelector('#motorList .motor-item.is-selected');
-      if (sel && sel.scrollIntoView) { try { sel.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch(e){} }
-    }, 60);
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        document.getElementById('backdrop').classList.add('is-open');
+        document.getElementById('sheet').classList.add('is-open');
+        var sel = document.querySelector('#motorList .motor-item.is-selected');
+        if (sel && sel.scrollIntoView) { try { sel.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch(e){} }
+      });
+    });
   }
   function closePicker(){ document.getElementById('backdrop').classList.remove('is-open'); document.getElementById('sheet').classList.remove('is-open'); document.body.classList.remove('has-picker-open'); document.body.style.overflow = ''; }
+  window.HondaSelectMotor = function(name){
+    if (!name || typeof DATA_MOTOR === 'undefined' || !DATA_MOTOR[name]) return false;
+    state.isCash = false;
+    state.motorName = name;
+    state.dpIndex = getDefaultDpIndex(state.motorName);
+    availableTenors = getAvailableTenors(state.motorName);
+    if (availableTenors.indexOf(state.tenor) === -1 && availableTenors.length) { state.tenor = availableTenors[availableTenors.length - 1]; }
+    buildTenorChips(); updateUI();
+    return true;
+  };
   document.getElementById('openPicker').addEventListener('click', openPicker);
   document.getElementById('closePicker').addEventListener('click', closePicker);
   document.getElementById('backdrop').addEventListener('click', closePicker);
@@ -1030,23 +1047,23 @@
   buildTenorChips(); updateUI();
 })();
 </script>
-<script src="debug-logger.js?v=93"></script>
-<script src="consumer-insights.js?v=93"></script>
-<script src="sound-fx.js?v=93"></script>
-<script src="live-boost.js?v=93"></script>
-<script src="showroom-polish.js?v=93"></script>
-<script src="portrait-deck.js?v=93"></script>
-<script src="afk-audio-pack.js?v=93"></script>
-<script src="afk-mode.js?v=93"></script>
-<script src="virtual-host.js?v=93"></script>
-<script src="stickman-buddy.js?v=93"></script>
-<script src="voice-dictionary.js?v=93"></script>
-<script src="voice-rules.js?v=93"></script>
-<script src="live-assist.js?v=93"></script>
-<script src="live-events.js?v=93"></script>
-<script src="promo-rules.js?v=93"></script>
-<script src="promo-control.js?v=93"></script>
-<script src="voice-control.js?v=93"></script>
-<script src="tiktok-listener.js?v=93"></script>
+<script src="debug-logger.js?v=94"></script>
+<script src="consumer-insights.js?v=94"></script>
+<script src="sound-fx.js?v=94"></script>
+<script src="live-boost.js?v=94"></script>
+<script src="showroom-polish.js?v=94"></script>
+<script src="portrait-deck.js?v=94"></script>
+<script src="afk-audio-pack.js?v=94"></script>
+<script src="afk-mode.js?v=94"></script>
+<script src="virtual-host.js?v=94"></script>
+<script src="stickman-buddy.js?v=94"></script>
+<script src="voice-dictionary.js?v=94"></script>
+<script src="voice-rules.js?v=94"></script>
+<script src="live-assist.js?v=94"></script>
+<script src="live-events.js?v=94"></script>
+<script src="promo-rules.js?v=94"></script>
+<script src="promo-control.js?v=94"></script>
+<script src="voice-control.js?v=94"></script>
+<script src="tiktok-listener.js?v=94"></script>
 </body>
 </html>
