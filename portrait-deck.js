@@ -1,5 +1,5 @@
 /* =========================================================
-   portrait-deck.js — Dual-Zone Broadcast + Minimal iOS Glass Deck (v87)
+   portrait-deck.js — Dual-Zone Broadcast + Minimal iOS Glass Deck (v88)
    Khusus PORTRAIT (@media orientation: portrait & max-width: 768px)
    • Zona Atas  : Visual bersih 100% read-only (nol tombol klik)
    • Zona Bawah : Kontrol utama ringkas + Sheet Pengaturan iOS frosted glass
@@ -100,6 +100,7 @@
       '  body.has-ps-deck #liveAssistBar,',
       '  body.has-ps-deck #themeToggle,',
       '  body.has-ps-deck #honda-auto-sim-btn,',
+      '  body.has-ps-deck #honda-ws-dots-pill,',
       '  body.has-ps-deck .disclaimer { display: none !important; }',
 
       '  /* Nol tombol klik di seluruh zona visual atas */',
