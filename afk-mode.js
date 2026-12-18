@@ -1,7 +1,7 @@
 /* =========================================================
-   afk-mode.js — Mode AFK Pintar & Responsif Real-Time (v77)
+   afk-mode.js — Mode AFK Pintar & Responsif Real-Time (v78)
    Suara: 32 klip Zephyr Bandung–Sunda (silence-trimmed, EQ, loudnorm)
-   Baru di v77:
+   Baru di v78:
      • Jeda napas rapat & natural (0.65–1.2 dtk) + trim hening awal/akhir MP3
      • Respon komentar LANGSUNG (fade-out 180ms klip idle lalu balas ~0.25 dtk)
      • Sadar perubahan layar (#motorName MutationObserver -> spotlight motor cocok)
@@ -12,7 +12,7 @@
   'use strict';
 
   var PREF_KEY = 'honda-afk-pref-v2';
-  var AUDIO_VER = 'v=77';
+  var AUDIO_VER = 'v=78';
   var PRESETS = [
     'Istirahat sebentar · Klik link di bio untuk chat WA',
     'Kembali 5 menit lagi · Geser/komen motor yang dicari ya!',
@@ -223,6 +223,16 @@
     return '';
   }
 
+  function clipMatchesScreenMotor(clipId, motorName) {
+    var m = String(motorName || '').toLowerCase();
+    if (clipId === 'stylo' || clipId === 'indent_why') return /stylo/.test(m);
+    if (clipId === 'spot_beat_scoopy') return /beat|scoopy/.test(m);
+    if (clipId === 'spot_genio_vario125') return /genio|vario\s*125/.test(m);
+    if (clipId === 'spot_pcx_vario') return /vario\s*160|pcx/.test(m);
+    if (clipId === 'spot_adv_sport') return /adv|cbr|cb150|crf|sonic|gtr/.test(m);
+    return true; // klip umum/netral selalu cocok dengan motor apa saja di layar
+  }
+
   function pickNextClip() {
     if (pendingReplyClip) {
       var rId = pendingReplyClip;
@@ -237,7 +247,23 @@
       return { id: sId, isReply: false };
     }
     if (!deck.length) shuffleDeck();
-    return { id: deck.shift(), isReply: false };
+    var snapNow = readLiveSnapshot();
+    var currentMotor = (snapNow && snapNow.motor) || '';
+    for (var i = 0; i < deck.length; i++) {
+      var cand = deck[i];
+      if (clipMatchesScreenMotor(cand, currentMotor)) {
+        deck.splice(i, 1);
+        return { id: cand, isReply: false };
+      }
+    }
+    shuffleDeck();
+    for (var j = 0; j < deck.length; j++) {
+      if (clipMatchesScreenMotor(deck[j], currentMotor)) {
+        var picked = deck.splice(j, 1)[0];
+        return { id: picked, isReply: false };
+      }
+    }
+    return { id: 'promo_dp', isReply: false };
   }
 
   function chooseWithCooldown(preferredId) {
@@ -500,14 +526,23 @@
 
   function spotlightForClip(clipId) {
     if (!clipId) return;
-    if (/^(stylo|indent_why|spot_|funnel_unit_terbatas)/.test(clipId)) {
-      runSpotlightTour([{ kind: 'motor', atMs: 120 }, { kind: null, atMs: 5200 }]);
+    var snap = readLiveSnapshot();
+    var motorOnScreen = (snap && snap.motor) || '';
+    if (/^(stylo|indent_why|spot_)/.test(clipId)) {
+      // Hanya highlight kartu motor JIKA tipe di layar benar-benar cocok dengan klip!
+      if (clipMatchesScreenMotor(clipId, motorOnScreen)) {
+        runSpotlightTour([{ kind: 'motor', atMs: 120 }, { kind: null, atMs: 5200 }]);
+      } else {
+        clearSpotlight();
+      }
     } else if (/^(promo_dp|objection_mahal|idle_2|funnel_hitung_privasi|funnel_cek_slik_wa|faq_slik)/.test(clipId)) {
       runSpotlightTour([{ kind: 'dp', atMs: 120 }, { kind: 'cicilan', atMs: 2800 }, { kind: null, atMs: 6200 }]);
-    } else if (/^(cash_credit|reply_sim|closing|funnel_keluarga)/.test(clipId)) {
+    } else if (/^(cash_credit|reply_sim|closing|funnel_keluarga|funnel_unit_terbatas)/.test(clipId)) {
       runSpotlightTour([{ kind: 'cicilan', atMs: 120 }, { kind: null, atMs: 5200 }]);
     } else if (/^(funnel_save_wa|funnel_repeat_cta|funnel_konsul_gratis|dealer_trust)/.test(clipId)) {
-      runSpotlightTour([{ kind: 'motor', atMs: 150 }, { kind: 'cicilan', atMs: 2100 }, { kind: null, atMs: 4600 }]);
+      runSpotlightTour([{ kind: 'cicilan', atMs: 150 }, { kind: null, atMs: 4200 }]);
+    } else {
+      clearSpotlight();
     }
   }
 
@@ -1243,7 +1278,8 @@
     buildContextualFaqReply: buildContextualFaqReply,
     highlightSection: highlightSection,
     runSpotlightTour: runSpotlightTour,
-    clearSpotlight: clearSpotlight
+    clearSpotlight: clearSpotlight,
+    clipMatchesScreenMotor: clipMatchesScreenMotor
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
