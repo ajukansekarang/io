@@ -107,8 +107,9 @@
     var vw = window.innerWidth;
     var vh = window.innerHeight;
     var isPortrait = vh > vw && vw <= 768;
+    var isLandscapeMobile = vw > vh && vh <= 600;
 
-    if (isPortrait) {
+    if (isPortrait || isLandscapeMobile) {
       var header = document.querySelector('.header');
       if (header) {
         var rightSlot = document.getElementById('honda-header-right-slot');

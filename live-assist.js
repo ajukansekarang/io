@@ -17,7 +17,8 @@
     var actionsRow = document.querySelector('.live-bottom-actions');
     var dealerStrip = document.querySelector('.live-ios-dealer-strip');
 
-    if (isPortraitMobile() && stack) {
+    var isLandscapeDual = window.matchMedia && window.matchMedia('(orientation: landscape) and (max-height: 600px)').matches;
+    if ((isPortraitMobile() || isLandscapeDual) && stack) {
       if (actionsRow && actionsRow.parentNode !== stack) stack.appendChild(actionsRow);
       if (dealerStrip && dealerStrip.parentNode !== stack) stack.appendChild(dealerStrip);
     } else {
