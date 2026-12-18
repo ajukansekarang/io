@@ -1,7 +1,7 @@
 /* =========================================================
-   afk-mode.js — Mode AFK Pintar & Responsif Real-Time (v76)
+   afk-mode.js — Mode AFK Pintar & Responsif Real-Time (v77)
    Suara: 32 klip Zephyr Bandung–Sunda (silence-trimmed, EQ, loudnorm)
-   Baru di v76:
+   Baru di v77:
      • Jeda napas rapat & natural (0.65–1.2 dtk) + trim hening awal/akhir MP3
      • Respon komentar LANGSUNG (fade-out 180ms klip idle lalu balas ~0.25 dtk)
      • Sadar perubahan layar (#motorName MutationObserver -> spotlight motor cocok)
@@ -12,7 +12,7 @@
   'use strict';
 
   var PREF_KEY = 'honda-afk-pref-v2';
-  var AUDIO_VER = 'v=76';
+  var AUDIO_VER = 'v=77';
   var PRESETS = [
     'Istirahat sebentar · Klik link di bio untuk chat WA',
     'Kembali 5 menit lagi · Geser/komen motor yang dicari ya!',
@@ -706,14 +706,23 @@
   function pronounceMotor(name) {
     return String(name || '')
       .replace(/\bNew\b/gi, '')
+      .replace(/\bAll\b/gi, '')
       .replace(/\bBeAT\b/gi, 'Bit')
+      .replace(/\bScoopy\b/gi, 'Skupi')
       .replace(/\bPCX\b/gi, 'Pi Si Eks')
       .replace(/\bStylo\b/gi, 'Stailo')
       .replace(/\bADV\b/gi, 'Ey Di Vi')
-      .replace(/\bCBS-?ISS\b/gi, 'si bi es')
+      .replace(/\bCBR\b/gi, 'Ce Be Er')
+      .replace(/\bCB150X\b/gi, 'Ce Be seratus lima puluh eks')
+      .replace(/\bCB150R\b/gi, 'Ce Be seratus lima puluh er')
+      .replace(/\bCRF\b/gi, 'Ce Er Ef')
+      .replace(/\bCBS-?ISS\b/gi, 'si bi es i es es')
       .replace(/\bCBS\b/gi, 'si bi es')
       .replace(/\bABS\b/gi, 'a be es')
       .replace(/\bISS\b/gi, 'i es es')
+      .replace(/\bDeluxe\b/gi, 'Delaks')
+      .replace(/\bStreet\b/gi, 'Strit')
+      .replace(/\bRoadSync\b/gi, 'Rodsing')
       .replace(/\s+/g, ' ')
       .trim();
   }
@@ -737,9 +746,14 @@
     var isCarryover = !!intent.contextCarryover;
     var isStylo = /stylo/i.test(motorRaw);
 
-    var dpStr = (typeof intent.dp === 'number') ? humanizeRpShort(intent.dp) : humanizeRpShort(snap && snap.dp);
-    var cicilStr = (typeof intent.cicilan === 'number') ? humanizeRpShort(intent.cicilan) : humanizeRpShort(snap && snap.cicilan);
-    var tenorStr = intent.tenor ? formatTenorShort(intent.tenor) : formatTenorShort(snap && snap.tenor);
+    var domMotor = (snap && snap.motor) ? snap.motor.toLowerCase() : '';
+    var reqMotor = String((detail && detail.motorName) || '').toLowerCase();
+    var domMatches = !reqMotor || !domMotor || domMotor.indexOf(reqMotor.split(' ')[0]) !== -1 || reqMotor.indexOf(domMotor.split(' ')[0]) !== -1;
+
+    var dpStr = (domMatches && snap && snap.dp) ? humanizeRpShort(snap.dp) : ((typeof intent.dp === 'number' && intent.dp > 0) ? humanizeRpShort(intent.dp) : '');
+    var cicilStr = (domMatches && snap && snap.cicilan) ? humanizeRpShort(snap.cicilan) : ((typeof intent.cicilan === 'number' && intent.cicilan > 0) ? humanizeRpShort(intent.cicilan) : '');
+    var tenorStr = (domMatches && snap && snap.tenor) ? formatTenorShort(snap.tenor) : (intent.tenor ? formatTenorShort(intent.tenor) : '');
+    var mention = (detail && detail.user) ? (' ya @' + String(detail.user).replace(/^@/, '').slice(0, 18)) : ' ya';
 
     var idx = simReplyCounter++;
 
@@ -779,10 +793,10 @@
       ];
     } else {
       templates = [
-        'Siap ' + who + ', ' + core + '. ' + stockNote + ' Cocok? Klik link di bio ya!',
-        'Ini hitungannya ' + who + ': ' + core + '. Syarat cuma foto ka-te-pe dan ka-ka, proses satu sampai dua hari. Gaskeun link di bio!',
-        'Oke ' + who + ', udah tampil di layar nih, ' + core + '. ' + stockNote + ' Mau tanya warna atau promo, chat WhatsApp di link bio aja atuh!',
-        'Beres ' + who + '! Simulasi ' + core + '. Bonusnya lengkap lho, helm, jas hujan, toolkit, cairan ban, sama cover plat. Sok klik link di bio nya!'
+        'Oke untuk ' + motorSpoken + (dpStr ? ', DP ' + dpStr : '') + (cicilStr ? ', cicilannya di ' + cicilStr + ' per bulan' : '') + (tenorStr ? ', tenor ' + tenorStr : '') + '. Kalau minat bisa klik link di bio' + mention + '!',
+        'Siap ' + who + ', ' + core + '. ' + stockNote + ' Kalau cocok, langsung klik link di bio' + mention + '!',
+        'Ini hitungannya ' + who + ': ' + core + '. Syarat cuma foto ka-te-pe dan ka-ka, proses satu sampai dua hari. Minat? Klik link di bio' + mention + '!',
+        'Oke ' + who + ', udah tampil di layar nih, ' + core + '. ' + stockNote + ' Sok chat WhatsApp lewat link di bio' + mention + '!'
       ];
     }
 
@@ -939,6 +953,14 @@
         syn.speak(u);
         try { if (syn.paused) syn.resume(); } catch (e) {}
 
+        // Jika 900ms belum mulai bicara (mis. iOS TTS hening/diblokir), langsung fallback ke klip Zephyr netral!
+        setTimeout(function () {
+          if (!started && activeIsReply === false && pref.enabled && pref.tts) {
+            try { syn.cancel(); } catch (e) {}
+            respondToCommentNow(fallbackClipId || 'reply_sim', replyObj.banner, userName);
+          }
+        }, 900);
+
         var maxMs = Math.min(9000, Math.max(3800, replyObj.text.length * 75));
         dynamicWatchdog = setTimeout(function () { finishDynamic('Selesai · ' + replyObj.banner); }, maxMs);
       } catch (e) {
@@ -969,6 +991,10 @@
   function onLiveInfo(ev) {
     if (!pref.enabled || !pref.tts) return;
     var detail = (ev && ev.detail) || {};
+    var uKey = 'info:' + String(detail.user || '_anon').toLowerCase();
+    var now = Date.now();
+    if (lastUserReplyAt[uKey] && now - lastUserReplyAt[uKey] < 5000) return;
+    lastUserReplyAt[uKey] = now;
     var mapped = mapInfoEventToClip(detail);
     var deep = buildContextualFaqReply(detail);
     if (deep) {
@@ -986,13 +1012,16 @@
     if (lastUserReplyAt[uKey] && now - lastUserReplyAt[uKey] < 6000) return;
     lastUserReplyAt[uKey] = now;
 
-    var fallbackId = motorToSpotlightClip(detail.motorName) || 'reply_sim';
+    // Kunci segera agar MutationObserver tidak menyelipkan klip campur (mis. spot_pcx_vario) saat menunggu DOM 580ms
+    replyLockUntil = Date.now() + 8000;
+    pendingScreenClip = null;
+    var fallbackId = 'reply_sim';
     setTimeout(function () {
       if (!pref.enabled || !pref.tts) return;
       var snap = readLiveSnapshot();
       var replyObj = buildDynamicSimReply(detail, snap);
       speakDynamicOrFallback(replyObj, fallbackId, detail.user);
-    }, 420);
+    }, 580);
   }
 
   function startScreenAwareness() {
@@ -1004,6 +1033,7 @@
       var nowMotor = (nameEl.textContent || '').trim();
       if (!nowMotor || nowMotor === lastObservedMotor) return;
       lastObservedMotor = nowMotor;
+      if (activeIsReply || Date.now() < replyLockUntil + 8000) return;
       var spot = motorToSpotlightClip(nowMotor);
       if (spot && (!lastSpokenAt[spot] || Date.now() - lastSpokenAt[spot] > 60000)) {
         pendingScreenClip = spot;
