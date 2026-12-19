@@ -1019,6 +1019,7 @@
   var LOCAL_TTS_URL = 'http://127.0.0.1:8081/tts';
   var LOCAL_TTS_HEALTH_URL = 'http://127.0.0.1:8081/health';
   var localTtsDownUntil = 0;
+  var GOOGLE_TTS_SPEED = 1.18; // lebih gesit & natural seperti host live
   var ttsState = { online: false, engine: 'offline', mode: 'offline' };
 
   function emitTtsState(online, engine, mode) {
@@ -1071,6 +1072,7 @@
         var engHdr = '';
         try { engHdr = (resp.headers && resp.headers.get && resp.headers.get('X-TTS-Engine')) || ''; } catch (e) {}
         var cleanEng = engHdr.replace(/^cache:/i, '') || 'google-id';
+        ttsState.lastRespEng = cleanEng;
         emitTtsState(true, cleanEng, ttsState.mode || cleanEng);
         return resp.arrayBuffer();
       })
@@ -1085,6 +1087,9 @@
             gain.connect(ctx.destination);
             var src = ctx.createBufferSource();
             src.buffer = decoded;
+            if (ttsState.lastRespEng === 'google-id') {
+              src.playbackRate.value = GOOGLE_TTS_SPEED;
+            }
             src.connect(gain);
             activeSource = src;
             activeGain = gain;
