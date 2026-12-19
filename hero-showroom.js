@@ -1091,6 +1091,52 @@
       /* Summary strip number roll */
       '.hs-sum-v.is-rolling { animation: hsRollIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }',
       '@media (prefers-reduced-motion: reduce) { .hs-spotlight, .hs-watermark, .hs-ghost-prev, .hs-ghost-next, .hs-pedestal-shadow, .hs-bike-img, #resultCard::after, #iosDealerWaBtn::before { animation: none !important; } }',
+      /* === BORDER BEAM (Magic UI/shadcn inspired, zero-dep pure CSS) === */
+      '@property --hs-beam-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }',
+      '@keyframes hsBorderBeam { 0% { --hs-beam-angle: 0deg; } 100% { --hs-beam-angle: 360deg; } }',
+      '@keyframes hsCellSpring { 0% { opacity: 0.55; transform: translate3d(0, 6px, 0) scale(0.96); } 68% { opacity: 1; transform: translate3d(0, -1px, 0) scale(1.015); } 100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }',
+      'html body.has-ps-deck #resultCard::before, html body.has-ps-landscape #resultCard::before {',
+      '  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 2;',
+      '  background: conic-gradient(from var(--hs-beam-angle), transparent 0deg, transparent 275deg, rgba(255,255,255,0.68) 322deg, rgba(110,31,52,0.85) 348deg, transparent 360deg);',
+      '  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);',
+      '  -webkit-mask-composite: xor; mask-composite: exclude;',
+      '  animation: hsBorderBeam 6.5s linear infinite;',
+      '}',
+      'html body.has-ps-deck .hs-summary-strip.is-stagger .hs-sum-cell, html body.has-ps-landscape .hs-summary-strip.is-stagger .hs-sum-cell { animation: hsCellSpring 0.38s cubic-bezier(0.34, 1.48, 0.64, 1) both; }',
+      'html body.has-ps-deck .hs-summary-strip.is-stagger .hs-sum-cell:nth-child(2), html body.has-ps-landscape .hs-summary-strip.is-stagger .hs-sum-cell:nth-child(2) { animation-delay: 0.045s; }',
+      'html body.has-ps-deck .hs-summary-strip.is-stagger .hs-sum-cell:nth-child(3), html body.has-ps-landscape .hs-summary-strip.is-stagger .hs-sum-cell:nth-child(3) { animation-delay: 0.09s; }',
+      '@media (prefers-reduced-motion: reduce) { #resultCard::before { animation: none !important; opacity: 0 !important; } }',
+      /* === CINEMATIC SHOWROOM ENGINE v164 (120fps pure GPU) === */
+      '@keyframes hsMoteRise {',
+      '  0%   { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.6); }',
+      '  25%  { opacity: 0.34; }',
+      '  75%  { opacity: 0.22; }',
+      '  100% { opacity: 0; transform: translate3d(var(--mx, 10px), -110px, 0) scale(1.1); }',
+      '}',
+      '@keyframes hsLaserSweep {',
+      '  0%   { opacity: 0; transform: translate3d(-110%, 0, 0) scaleX(0.35); }',
+      '  30%  { opacity: 0.95; transform: translate3d(0, 0, 0) scaleX(1); }',
+      '  100% { opacity: 0; transform: translate3d(110%, 0, 0) scaleX(0.35); }',
+      '}',
+      '@keyframes hsSpotFlare {',
+      '  0%   { opacity: 0.65; transform: translate3d(-50%, 0, 0) scale(0.92); }',
+      '  35%  { opacity: 1;    transform: translate3d(-50%, 0, 0) scale(1.18); }',
+      '  100% { opacity: 0.72; transform: translate3d(-50%, 0, 0) scale(1); }',
+      '}',
+      '@keyframes hsRippleOut {',
+      '  0%   { opacity: 0.42; transform: translate(-50%, -50%) scale(0); }',
+      '  100% { opacity: 0;    transform: translate(-50%, -50%) scale(2.8); }',
+      '}',
+      '.hs-motes { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }',
+      '.hs-mote { position: absolute; bottom: 18%; width: 2.5px; height: 2.5px; border-radius: 50%; background: rgba(255,255,255,0.85); will-change: transform, opacity; animation: hsMoteRise var(--md, 9s) linear infinite; animation-delay: var(--ml, 0s); }',
+      '.hs-mote.is-ox { background: rgba(110,31,52,0.95); width: 3px; height: 3px; }',
+      '.hs-floor-laser { position: absolute; left: 6%; right: 6%; bottom: 14px; height: 1.5px; border-radius: 99px; pointer-events: none; z-index: 10; opacity: 0; background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.95) 50%, transparent 100%); will-change: transform, opacity; }',
+      '.hs-floor-laser.is-fire { animation: hsLaserSweep 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards; }',
+      '.hs-spotlight.is-flare { animation: hsSpotFlare 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important; }',
+      '.hs-ripple-host { position: relative; overflow: hidden; }',
+      '.hs-ripple-dot { position: absolute; width: 42px; height: 42px; border-radius: 50%; pointer-events: none; z-index: 30; background: radial-gradient(circle, rgba(255,255,255,0.55) 0%, rgba(110,31,52,0.28) 55%, transparent 72%); animation: hsRippleOut 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards; will-change: transform, opacity; }',
+      'html body.has-ps-deck .hs-bike-stage { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); }',
+      '@media (prefers-reduced-motion: reduce) { .hs-mote, .hs-floor-laser, .hs-ripple-dot { display: none !important; animation: none !important; } }',
       'body:not(.has-ps-deck):not(.has-ps-landscape) .hs-bg-layer,',
       'body:not(.has-ps-deck):not(.has-ps-landscape) .hs-specs-row,',
       'body:not(.has-ps-deck):not(.has-ps-landscape) .hs-bike-stage,',
@@ -1141,6 +1187,29 @@
       stage.innerHTML = '<div class="hs-pedestal-shadow"></div><img class="hs-bike-img" id="hsBikeImg" alt="Honda">';
       picker.appendChild(stage);
     }
+    var motes = picker.querySelector('.hs-motes');
+    if (!motes) {
+      motes = document.createElement('div');
+      motes.className = 'hs-motes';
+      var specsM = [
+        { l: '18%', d: '8.5s', dl: '0s', mx: '12px', ox: false },
+        { l: '34%', d: '10.2s', dl: '-3s', mx: '-10px', ox: true },
+        { l: '52%', d: '9.4s', dl: '-5.5s', mx: '8px', ox: false },
+        { l: '69%', d: '11.0s', dl: '-2s', mx: '-14px', ox: false },
+        { l: '82%', d: '8.8s', dl: '-6.5s', mx: '9px', ox: true }
+      ];
+      motes.innerHTML = specsM.map(function (m) {
+        return '<span class="hs-mote' + (m.ox ? ' is-ox' : '') + '" style="left:' + m.l + ';--md:' + m.d + ';--ml:' + m.dl + ';--mx:' + m.mx + '"></span>';
+      }).join('');
+      picker.appendChild(motes);
+    }
+    var laser = picker.querySelector('.hs-floor-laser');
+    if (!laser) {
+      laser = document.createElement('div');
+      laser.className = 'hs-floor-laser';
+      laser.id = 'hsFloorLaser';
+      picker.appendChild(laser);
+    }
 
     // Minimalist 3-column summary strip right below #resultCard
     var resCard = document.getElementById('resultCard');
@@ -1180,21 +1249,54 @@
     if (sDp && dpEl) sDp.textContent = formatCompactRp(dpEl.textContent);
     if (sTn && tnEl) sTn.textContent = String(tnEl.textContent || '-').trim().replace(/bulan/i, 'bln');
 
-    // Trigger roll animation when installment number changes
+    // Smooth Number Ticker (Anime.js / Magic UI style, tabular-nums zero jitter)
     var rv = document.getElementById('resultValue');
-    if (rv) {
+    if (rv && !rv.__hsTicking) {
       var cur = String(rv.textContent || '').trim();
       if (cur && cur !== lastResultVal) {
+        var parseNum = function (t) { var d = String(t || '').replace(/[^0-9]/g, ''); return d ? parseInt(d, 10) : 0; };
+        var fromNum = parseNum(lastResultVal);
+        var toNum = parseNum(cur);
+        var suffix = (cur.match(/\s*\/\s*bln.*$/i) || [''])[0];
         lastResultVal = cur;
-        rv.classList.remove('is-rolling');
-        void rv.offsetWidth;
-        rv.classList.add('is-rolling');
+
+        var strip = document.getElementById('hsSummaryStrip');
+        if (strip) {
+          strip.classList.remove('is-stagger');
+          void strip.offsetWidth;
+          strip.classList.add('is-stagger');
+        }
         [sOtr, sDp, sTn].forEach(function (el) {
           if (!el) return;
           el.classList.remove('is-rolling');
           void el.offsetWidth;
           el.classList.add('is-rolling');
         });
+
+        var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!prefersReduced && fromNum > 0 && toNum > 0 && fromNum !== toNum && Math.abs(toNum - fromNum) < 25000000) {
+          rv.__hsTicking = true;
+          var startT = performance.now();
+          var dur = 360;
+          var fmtRp = function (n) { return 'Rp ' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+          var step = function (now) {
+            var p = Math.min(1, (now - startT) / dur);
+            var eased = p === 1 ? 1 : 1 - Math.pow(2, -10 * p); // easeOutExpo
+            var val = fromNum + (toNum - fromNum) * eased;
+            rv.textContent = p === 1 ? cur : (fmtRp(val) + suffix);
+            if (p < 1) {
+              requestAnimationFrame(step);
+            } else {
+              rv.__hsTicking = false;
+              lastResultVal = cur;
+            }
+          };
+          requestAnimationFrame(step);
+        } else {
+          rv.classList.remove('is-rolling');
+          void rv.offsetWidth;
+          rv.classList.add('is-rolling');
+        }
       }
     }
   }
@@ -1230,6 +1332,18 @@
           dom.specs.classList.remove('is-pop');
           void dom.specs.offsetWidth;
           dom.specs.classList.add('is-pop');
+        }
+        var laserEl = document.getElementById('hsFloorLaser');
+        if (laserEl) {
+          laserEl.classList.remove('is-fire');
+          void laserEl.offsetWidth;
+          laserEl.classList.add('is-fire');
+        }
+        var spotEl = dom.picker && dom.picker.querySelector('.hs-spotlight');
+        if (spotEl) {
+          spotEl.classList.remove('is-flare');
+          void spotEl.offsetWidth;
+          spotEl.classList.add('is-flare');
         }
       }
       var bScale = idx >= 0 ? getBikeScale(motorName) : 1;
@@ -1468,6 +1582,39 @@
     }, hold);
   }
 
+  function bindTactileEngine() {
+    if (window.__hsTactileBound) return;
+    window.__hsTactileBound = true;
+    var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    // 1. Luxury tap ripple on key buttons (GPU scale+opacity, auto-cleaned)
+    document.addEventListener('pointerdown', function (ev) {
+      var btn = ev.target && ev.target.closest && ev.target.closest('.psd-tenor, .psd-act, .psd-qbtn, .psd-motor-nav, #iosDealerWaBtn, #openPicker');
+      if (!btn || btn.id === 'openPicker') return;
+      var rect = btn.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      btn.classList.add('hs-ripple-host');
+      var dot = document.createElement('span');
+      dot.className = 'hs-ripple-dot';
+      dot.style.left = (ev.clientX - rect.left) + 'px';
+      dot.style.top = (ev.clientY - rect.top) + 'px';
+      btn.appendChild(dot);
+      setTimeout(function () { if (dot.parentNode) dot.parentNode.removeChild(dot); }, 500);
+    }, { passive: true });
+
+    // 2. Subtle tactile showroom parallax shift on pointer move over hero
+    document.addEventListener('pointermove', function (ev) {
+      var picker = document.getElementById('openPicker');
+      if (!picker || ev.pointerType === 'touch') return;
+      var rect = picker.getBoundingClientRect();
+      if (ev.clientY < rect.top || ev.clientY > rect.bottom) return;
+      var nx = ((ev.clientX - rect.left) / Math.max(1, rect.width)) - 0.5;
+      picker.style.setProperty('--hs-bx', (nx * 10).toFixed(1) + 'px');
+      picker.style.setProperty('--hs-wx', (-nx * 14).toFixed(1) + 'px');
+    }, { passive: true });
+  }
+
   function bindEdgePeek() {
     window.addEventListener('honda:afk-speak', function (ev) {
       var raw = String((ev && ev.detail && ev.detail.text) || '');
@@ -1525,6 +1672,7 @@
     syncHero();
     bindObservers();
     bindEdgePeek();
+    bindTactileEngine();
   }
 
   window.HondaHeroShowroom = { sync: syncHero, pulseParallax: pulseParallax };
