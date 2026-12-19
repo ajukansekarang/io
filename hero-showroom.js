@@ -1,5 +1,5 @@
 /* =========================================================
-   hero-showroom.js — True iOS Liquid Glass Hero Showroom (v135)
+   hero-showroom.js — True iOS Liquid Glass Hero Showroom (v137)
    - Referensi kaca: 1000028610.jpg (ultra-bening, hairline 1px, inner glow)
    - 18 cut-out ULTRA-HD dari motor hd.zip (pelek & jari-jari 100% utuh)
    - Fix logo Honda kepotong, regex VARIO EVO 160 / RoadSync / Deluxe SK / Nitro
@@ -12,7 +12,7 @@
   'use strict';
 
   var STYLE_ID = 'honda-hero-showroom-css';
-  var HERO_VER = '136';
+  var HERO_VER = '136'; // PNGs cleaned in v136
 
   var HERO_CUTOUTS = [
     { rx: /stylo\s*160.*cbs/i, src: 'hero-stylo-cbs.png?v=' + HERO_VER },
@@ -100,7 +100,7 @@
     var st = document.createElement('style');
     st.id = STYLE_ID;
     st.textContent = [
-      '/* === TRUE iOS LIQUID GLASS HERO SHOWROOM (v135) === */',
+      '/* === TRUE iOS LIQUID GLASS HERO SHOWROOM (v137) === */',
       '@keyframes hsFloat {',
       '  0%, 100% { transform: translate3d(0, 0, 0); }',
       '  50% { transform: translate3d(0, -3px, 0); }',
@@ -140,7 +140,7 @@
       '    backdrop-filter: none !important;',
       '    -webkit-backdrop-filter: none !important;',
       '    padding: 0 4px !important;',
-      '    gap: 6px !important;',
+      '    gap: 4px !important;',
       '  }',
 
       /* 1. HEADER TRUE LIQUID GLASS (logo Honda tidak kepotong, Dynamic Island presisi tengah) */
@@ -169,12 +169,12 @@
       '  html body.has-ps-deck .header .brand { display: contents !important; }',
       '  html body.has-ps-deck .header .brand-logo {',
       '    grid-column: 1 !important; grid-row: 1 !important; justify-self: start !important; align-self: center !important;',
-      '    width: 44px !important; height: 34px !important; padding: 1px !important; overflow: visible !important;',
+      '    width: auto !important; min-width: 52px !important; height: 34px !important; padding: 2px 0 !important; overflow: visible !important;',
       '    background: transparent !important; border: none !important; box-shadow: none !important;',
       '    display: flex !important; align-items: center !important; justify-content: flex-start !important;',
       '  }',
       '  html body.has-ps-deck .header .brand-logo img {',
-      '    width: auto !important; height: 100% !important; max-width: 44px !important; object-fit: contain !important;',
+      '    width: auto !important; height: 30px !important; max-width: none !important; object-fit: contain !important;',
       '    filter: drop-shadow(0 1px 2px rgba(34,12,20,0.38)) !important;',
       '  }',
       '  html body.has-ps-deck .header #honda-dynamic-island-host {',
@@ -252,8 +252,8 @@
       '  .hs-vchip {',
       '    display: inline-flex; align-items: center; gap: 4px;',
       '    padding: 2.5px 8px 2.5px 6px; border-radius: 999px;',
-      '    font-size: 8.5px; font-weight: 700; letter-spacing: 0.01em; color: #FFFFFF;',
-      '    background: rgba(255,255,255,0.16);',
+      '    font-size: 9px; font-weight: 800; letter-spacing: 0.01em; color: #FFFFFF;',
+      '    background: rgba(92,30,48,0.46);',
       '    border: 0.75px solid rgba(255,255,255,0.42);',
       '    box-shadow: inset 0 1px 0 rgba(255,255,255,0.34);',
       '    white-space: nowrap;',
@@ -285,7 +285,7 @@
 
       /* Motor ULTRA-HD Break-Out 3D dengan floating breath halus */
       '  .hs-bike-wrap {',
-      '    position: absolute; right: -8px; bottom: -22px; width: 204px; height: 192px;',
+      '    position: absolute; right: -8px; bottom: -20px; width: 196px; height: 184px;',
       '    display: flex; align-items: flex-end; justify-content: flex-end;',
       '    pointer-events: none; z-index: 9;',
       '    transform: translate3d(var(--hs-bx, 0px), var(--hs-by, 0px), 0);',
@@ -314,7 +314,7 @@
       '  html body.has-ps-deck #resultCard {',
       '    position: relative !important;',
       '    z-index: 4 !important;',
-      '    padding: 10px 104px 10px 16px !important;',
+      '    padding: 8px 104px 8px 16px !important;',
       '    border-radius: 18px !important;',
       '    text-align: left !important;',
       '    background: linear-gradient(125deg, rgba(94,28,50,0.82) 0%, rgba(56,16,31,0.88) 100%) !important;',
@@ -372,7 +372,12 @@
       '  html body.has-ps-deck .live-ios-dealer-strip span {',
       '    color: #FFFFFF !important;',
       '  }',
-      '  html body.has-ps-deck .live-info-bar, html body.has-ps-deck .syarat-bar {',
+      '  html body.has-ps-deck .psd-ticker {',
+  '    color: #FFFFFF !important; font-weight: 700 !important; font-size: 10.5px !important;',
+  '    background: rgba(255,255,255,0.16) !important; border: 0.75px solid rgba(255,255,255,0.34) !important;',
+  '    padding: 4px 10px !important; text-shadow: 0 1px 3px rgba(30,10,18,0.35) !important;',
+  '  }',
+  '  html body.has-ps-deck .live-info-bar, html body.has-ps-deck .syarat-bar {',
       '    padding: 4px 10px !important; font-size: 10px !important;',
       '    background: rgba(255,255,255,0.14) !important;',
       '    border: 0.75px solid rgba(255,255,255,0.34) !important;',
