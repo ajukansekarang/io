@@ -850,12 +850,11 @@
 
     if (isCash) {
       var cashTemplates = isStylo ? [
-        'Siap ' + who + ', buat ' + motorSpoken + ' cash sudah tampil di layar ya. Karena unit Stailo inden tiga sampai tujuh minggu, yuk amankan antreannya lewat link di bio!',
-        'Oke ' + who + ', harga cash ' + motorSpoken + ' bisa dicek di layar. Biar nggak kehabisan antrean inden tiga sampai tujuh minggu, langsung chat WhatsApp di link bio aja atuh!'
+        'Siap ' + who + ', ' + motorSpoken + ' cash di layar ya. Stailo inden 3 sampai 7 minggu, cek link di bio!',
+        'Oke ' + who + ', cash ' + motorSpoken + ' udah tampil. Antreannya via link di bio ya!'
       ] : [
-        'Siap ' + who + ', buat ' + motorSpoken + ' cash sudah tampil di layar ya. Unit rata-rata ready, kalau cocok gaskeun chat WhatsApp lewat link di bio!',
-        'Oke ' + who + ', ini hitungan cash ' + motorSpoken + '. Area Bandung Raya mah free ongkir euy, info ketersediaan warna langsung klik link di bio!',
-        'Siap ' + who + ', pembelian cash ' + motorSpoken + ' dilayani di Daya Motor Cibiru. Boleh langsung simpan nomor WhatsApp kita di link bio nya!'
+        'Siap ' + who + ', ' + motorSpoken + ' cash di layar ya. Minat? Klik link di bio!',
+        'Oke ' + who + ', harga cash ' + motorSpoken + ' udah tampil. Free ongkir Bandung Raya!'
       ];
       return {
         text: cashTemplates[idx % cashTemplates.length],
@@ -864,30 +863,28 @@
       };
     }
 
-    var stockNote = isStylo ? 'Untuk Stailo inden tiga sampai tujuh minggu ya.' : 'Bandung Raya sudah free ongkir.';
-    var core = 'buat ' + motorSpoken +
+    var core = motorSpoken +
       (dpStr ? ', DP ' + dpStr : '') +
       (cicilStr ? ', cicilan ' + cicilStr + ' per bulan' : '') +
       (tenorStr ? ', tenor ' + tenorStr : '');
+    var styloShort = isStylo ? ' Inden 3–7 minggu.' : '';
 
     var templates;
     if (isCarryover && tenorStr) {
       templates = [
-        'Nah ' + who + ', kalau ganti ke tenor ' + tenorStr + ' ' + core + '. ' + stockNote + ' Enak banget kan? Klik link di bio kalau cocok!',
-        'Siap ' + who + ', langsung aku ubah ke ' + tenorStr + ' ya. Jadi ' + core + '. Mau coba tenor lain tinggal komen lagi aja atuh!',
-        'Udah berubah nih ' + who + '! Di tenor ' + tenorStr + ', ' + core + '. ' + stockNote + ' Sok dicek di layar nya!'
+        'Oke ' + who + ', ' + core + '.' + styloShort + ' Cek layar ya!',
+        'Udah diubah nih ' + who + ': ' + core + '.' + styloShort
       ];
     } else if (isCarryover && dpStr) {
       templates = [
-        'Siap ' + who + ', kalau DP diubah ke ' + dpStr + ', ' + core + '. ' + stockNote + ' Cocok mah gaskeun link di bio!',
-        'Langsung ketemu nih ' + who + '! Dengan DP ' + dpStr + ', ' + core + '. Kalau mau sesuaikan lagi, tinggal tulis di komentar ya!'
+        'Siap ' + who + ', ' + core + '.' + styloShort + ' Minat klik bio ya!',
+        'Jadi segini ' + who + ': ' + core + '.' + styloShort
       ];
     } else {
       templates = [
-        'Oke untuk ' + motorSpoken + (dpStr ? ', DP ' + dpStr : '') + (cicilStr ? ', cicilannya di ' + cicilStr + ' per bulan' : '') + (tenorStr ? ', tenor ' + tenorStr : '') + '. Kalau minat bisa klik link di bio' + mention + '!',
-        'Siap ' + who + ', ' + core + '. ' + stockNote + ' Kalau cocok, langsung klik link di bio' + mention + '!',
-        'Ini hitungannya ' + who + ': ' + core + '. Syarat cuma foto ka-te-pe dan ka-ka, proses satu sampai dua hari. Minat? Klik link di bio' + mention + '!',
-        'Oke ' + who + ', udah tampil di layar nih, ' + core + '. ' + stockNote + ' Sok chat WhatsApp lewat link di bio' + mention + '!'
+        'Oke ' + who + ', ' + core + '.' + styloShort + ' Minat klik bio ya!',
+        'Siap ' + who + ', ' + core + '.' + styloShort + ' Cek link di bio' + mention + '!',
+        'Nih ' + who + ', ' + core + '.' + styloShort
       ];
     }
 
@@ -913,14 +910,14 @@
       var mSpoken = mName ? pronounceMotor(mName) : '';
       if (/stylo/i.test(mName) || /stylo/i.test(comment)) {
         return {
-          text: 'Siap ' + who + 'untuk Stylo 160 lagi inden sekitar tiga sampai tujuh minggu ya. Klik link di bio buat cek estimasi terbaru lewat WhatsApp!',
+          text: 'Siap ' + who + 'Stailo 160 lagi inden 3 sampai 7 minggu ya. Cek antrean di bio!',
           banner: 'Stok Stylo · Inden 3–7 Mgg',
           shortBubble: 'Stylo inden 3–7 mgg!'
         };
       }
       var unitLabel = mSpoken ? ('unit ' + mSpoken) : 'unit yang dicari';
       return {
-        text: 'Siap ' + who + unitLabel + ' rata-rata ready, buat pastiin stok dan warna hari ini langsung klik link di bio ya!',
+        text: 'Siap ' + who + unitLabel + ' rata-rata ready. Cek warna di link bio ya!',
         banner: mName ? ('Cek Stok · ' + mName) : 'Cek Stok Unit',
         shortBubble: 'Cek stok di bio!'
       };
@@ -970,8 +967,8 @@
     }
     if (detail && detail.topic === 'general') {
       var genReplies = [
-        'Makasih komennya ' + who + 'kalau mau dicekin cicilan atau stok motor, tulis aja tipe sama DP-nya ya!',
-        'Siap ' + who + 'tanya apa aja boleh banget! Kalau butuh hitungan cepat atau info unit, klik link di bio ya!'
+        'Makasih ' + who + 'mau cek cicilan? Tulis tipe dan DP ya!',
+        'Siap ' + who + 'tanya tipe atau DP langsung aja komen ya!'
       ];
       return {
         text: genReplies[idx % genReplies.length],
@@ -1024,7 +1021,7 @@
     var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
     var abortTimer = setTimeout(function () {
       if (ctrl) { try { ctrl.abort(); } catch (e) {} }
-    }, 2400);
+    }, 8000);
 
     var url = LOCAL_TTS_URL + '?text=' + encodeURIComponent(text);
     fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
