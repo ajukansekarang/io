@@ -1,5 +1,5 @@
 /* =========================================================
-   hero-showroom.js — True iOS Liquid Glass Hero Showroom (v137)
+   hero-showroom.js — True iOS Liquid Glass Hero Showroom (v138)
    - Referensi kaca: 1000028610.jpg (ultra-bening, hairline 1px, inner glow)
    - 18 cut-out ULTRA-HD dari motor hd.zip (pelek & jari-jari 100% utuh)
    - Fix logo Honda kepotong, regex VARIO EVO 160 / RoadSync / Deluxe SK / Nitro
@@ -100,7 +100,7 @@
     var st = document.createElement('style');
     st.id = STYLE_ID;
     st.textContent = [
-      '/* === TRUE iOS LIQUID GLASS HERO SHOWROOM (v137) === */',
+      '/* === TRUE iOS LIQUID GLASS HERO SHOWROOM (v138) === */',
       '@keyframes hsFloat {',
       '  0%, 100% { transform: translate3d(0, 0, 0); }',
       '  50% { transform: translate3d(0, -3px, 0); }',
@@ -230,6 +230,27 @@
       '  html[data-theme="dark"] .hs-spotlight {',
       '    background: radial-gradient(ellipse at 64% 46%, rgba(220,152,164,0.22) 0%, transparent 66%);',
       '  }',
+      /* Studio Spotlight Cone + Rim Backlight di belakang motor */
+      '  .hs-backlight {',
+      '    position: absolute; right: -4%; bottom: -8%; width: 70%; height: 118%; pointer-events: none; z-index: 1;',
+      '    background:',
+      '      radial-gradient(ellipse 56% 52% at 62% 58%, rgba(255,244,246,0.44) 0%, rgba(255,220,228,0.16) 44%, transparent 74%),',
+      '      radial-gradient(ellipse 40% 34% at 68% 36%, rgba(255,255,255,0.28) 0%, transparent 70%);',
+      '    transform: translate3d(var(--hs-px, 0px), var(--hs-py, 0px), 0);',
+      '    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);',
+      '  }',
+      '  html[data-theme="dark"] .hs-backlight {',
+      '    background:',
+      '      radial-gradient(ellipse 58% 54% at 62% 58%, rgba(235,175,188,0.34) 0%, rgba(168,78,100,0.16) 46%, transparent 74%),',
+      '      radial-gradient(ellipse 42% 36% at 68% 34%, rgba(255,236,240,0.20) 0%, transparent 70%);',
+      '  }',
+      '  .hs-floor-beam {',
+      '    position: absolute; right: -2%; bottom: 0; width: 64%; height: 26%; pointer-events: none; z-index: 1;',
+      '    background: radial-gradient(ellipse at 54% 100%, rgba(255,245,247,0.36) 0%, transparent 72%);',
+      '  }',
+      '  html[data-theme="dark"] .hs-floor-beam {',
+      '    background: radial-gradient(ellipse at 54% 100%, rgba(226,158,172,0.24) 0%, transparent 72%);',
+      '  }',
       '  .hs-watermark {',
       '    position: absolute; top: 8px; left: 12px; right: 12px; text-align: center;',
       '    font-size: 52px; font-weight: 900; letter-spacing: -0.05em; line-height: 0.9;',
@@ -293,15 +314,20 @@
       '    will-change: transform;',
       '  }',
       '  .hs-ground-shadow {',
-      '    position: absolute; left: 18%; right: 8%; bottom: 12px; height: 12px; border-radius: 50%;',
-      '    background: radial-gradient(ellipse at center, rgba(18,6,12,0.50) 0%, transparent 74%);',
+      '    position: absolute; left: 10%; right: 2%; bottom: 6px; height: 22px; border-radius: 50%;',
+      '    background: radial-gradient(ellipse at center, rgba(14,4,9,0.68) 0%, rgba(24,8,16,0.34) 48%, transparent 76%);',
       '    animation: hsShadowBreath 4.8s ease-in-out infinite;',
       '    pointer-events: none; z-index: 0;',
+      '  }',
+      '  .hs-rear-shadow {',
+      '    position: absolute; left: 14%; right: 10%; bottom: 18%; height: 68%; border-radius: 50%;',
+      '    background: radial-gradient(ellipse at 48% 58%, rgba(22,7,14,0.38) 0%, transparent 70%);',
+      '    filter: blur(8px); pointer-events: none; z-index: 0;',
       '  }',
       '  .hs-bike-img {',
       '    position: relative; z-index: 1;',
       '    max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block;',
-      '    filter: drop-shadow(0 10px 14px rgba(18,6,12,0.42));',
+      '    filter: drop-shadow(0 14px 16px rgba(16,5,10,0.52)) drop-shadow(-8px -2px 18px rgba(255,240,244,0.16));',
       '    animation: hsFloat 4.8s ease-in-out infinite;',
       '  }',
       /* Emblem minimalis transparan untuk unit yang belum punya cut-out (ZERO kotak putih salah foto!) */
@@ -372,7 +398,7 @@
       '  html body.has-ps-deck .live-ios-dealer-strip span {',
       '    color: #FFFFFF !important;',
       '  }',
-      '  html body.has-ps-deck .psd-ticker {',
+      '  html body.has-ps-deck #psdTickerBox, html body.has-ps-deck .psd-ticker {',
   '    color: #FFFFFF !important; font-weight: 700 !important; font-size: 10.5px !important;',
   '    background: rgba(255,255,255,0.16) !important; border: 0.75px solid rgba(255,255,255,0.34) !important;',
   '    padding: 4px 10px !important; text-shadow: 0 1px 3px rgba(30,10,18,0.35) !important;',
@@ -400,7 +426,7 @@
     if (!bg) {
       bg = document.createElement('div');
       bg.className = 'hs-bg-layer';
-      bg.innerHTML = '<div class="hs-spotlight"></div><div class="hs-watermark" id="hsWatermark">HONDA</div>';
+      bg.innerHTML = '<div class="hs-spotlight"></div><div class="hs-backlight"></div><div class="hs-floor-beam"></div><div class="hs-watermark" id="hsWatermark">HONDA</div>';
       picker.insertBefore(bg, picker.firstChild);
     }
     var specs = picker.querySelector('.hs-specs-col');
@@ -414,7 +440,7 @@
     if (!bikeWrap) {
       bikeWrap = document.createElement('div');
       bikeWrap.className = 'hs-bike-wrap';
-      bikeWrap.innerHTML = '<div class="hs-ground-shadow"></div><img class="hs-bike-img" id="hsBikeImg" alt="Honda">';
+      bikeWrap.innerHTML = '<div class="hs-rear-shadow"></div><div class="hs-ground-shadow"></div><img class="hs-bike-img" id="hsBikeImg" alt="Honda">';
       picker.appendChild(bikeWrap);
     }
     return {
