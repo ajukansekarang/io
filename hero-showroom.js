@@ -1,20 +1,17 @@
 /* =========================================================
-   hero-showroom.js — 3D Break-Out Hero Showroom (v133)
-   Dibangun 1:1 mengikuti blueprint disetujui user (1000028539.jpg):
-   - Header iOS simetris: Logo Honda (kiri) | Dynamic Island (tengah) | Judul (kanan)
-   - Hero Stage besar (#openPicker) dengan watermark raksasa, 4 chip vertikal kiri,
-     judul + OTR kiri-bawah, dan motor BESAR hadap kanan menembus tipis atas stage
-     + roda depan menembus ke tepi kanan kartu hasil cicilan (#resultCard)
-   - #resultCard compact 2-baris rata kiri (Rp X /bln + pill /hari, DP · Tenor)
-     sehingga roda depan motor 0% menutupi angka
-   - Mendukung Light (Satin Dusty Rose) & Dark (Royal Wine Cinema)
-   - Zero nested backdrop-filter (tetap 60fps di Android)
+   hero-showroom.js — 3D Break-Out Parallax Showroom (v134)
+   - Header iOS 1 baris sejajar: Honda (kiri) | Dynamic Island (tengah) | Judul (kanan)
+   - Tinggi Portrait presisi sehingga Info Bar + Dealer Strip 100% terlihat utuh di atas Host Deck
+   - 14 cut-out PNG HD bersih (zero segitiga putih bawah ban)
+   - Animasi hidup 60fps: subtle floating breath + studio rim sheen + 3D multi-layer parallax
+   - Judul motor panjang (ADV 160 ABS ROADSYNC) tidak terpotong
+   - Zero nested backdrop-filter (tetap ringan di Android)
    ========================================================= */
 (function () {
   'use strict';
 
   var STYLE_ID = 'honda-hero-showroom-css';
-  var HERO_VER = '133';
+  var HERO_VER = '134';
 
   var HERO_CUTOUTS = [
     { rx: /stylo\s*160.*cbs/i, src: 'hero-stylo-cbs.png?v=' + HERO_VER },
@@ -95,7 +92,22 @@
     var st = document.createElement('style');
     st.id = STYLE_ID;
     st.textContent = [
-      '/* === HERO SHOWROOM 1:1 BLUEPRINT (v133) === */',
+      '/* === HERO SHOWROOM 3D PARALLAX (v134) === */',
+      '@keyframes hsFloat {',
+      '  0%, 100% { transform: translate3d(0, 0, 0); }',
+      '  50% { transform: translate3d(0, -3.5px, 0); }',
+      '}',
+      '@keyframes hsShadowBreath {',
+      '  0%, 100% { transform: scaleX(1) scaleY(1); opacity: 0.44; }',
+      '  50% { transform: scaleX(0.92) scaleY(0.88); opacity: 0.30; }',
+      '}',
+      '@keyframes hsSheen {',
+      '  0% { transform: translate3d(-120%, 0, 0) skewX(-22deg); opacity: 0; }',
+      '  18% { opacity: 0.52; }',
+      '  42% { transform: translate3d(220%, 0, 0) skewX(-22deg); opacity: 0; }',
+      '  100% { transform: translate3d(220%, 0, 0) skewX(-22deg); opacity: 0; }',
+      '}',
+
       /* Light Mode: Satin Dusty Rose */
       'html:has(body.has-ps-deck), body.has-ps-deck {',
       '  background-color: #B48490 !important;',
@@ -118,7 +130,7 @@
       '}',
 
       '@media (orientation: portrait) and (max-width: 768px) {',
-      '  body.has-ps-deck .main .stack {',
+      '  html body.has-ps-deck .main .stack {',
       '    overflow: visible !important;',
       '    background: transparent !important;',
       '    border: none !important;',
@@ -126,218 +138,234 @@
       '    backdrop-filter: none !important;',
       '    -webkit-backdrop-filter: none !important;',
       '    padding: 0 4px !important;',
-      '    gap: 8px !important;',
+      '    gap: 6px !important;',
       '  }',
 
-      /* 1. HEADER iOS SIMETRIS: Honda (kiri) | Dynamic Island (tengah) | Judul (kanan) */
+      /* 1. HEADER iOS 1 BARIS SEJAJAR (Honda kiri | Dynamic Island tengah | Judul kanan) */
       '  html body.has-ps-deck .header {',
       '    position: relative !important;',
-      '    z-index: 12 !important;',
+      '    z-index: 20 !important;',
       '    display: grid !important;',
       '    grid-template-columns: 1fr auto 1fr !important;',
+      '    grid-template-rows: auto !important;',
       '    align-items: center !important;',
       '    gap: 8px !important;',
-      '    padding: 7px 14px !important;',
-      '    min-height: 48px !important;',
-      '    border-radius: 18px !important;',
-      '    background: linear-gradient(160deg, rgba(255,246,248,0.52) 0%, rgba(220,182,192,0.34) 100%) !important;',
-      '    border: 0.75px solid rgba(255,250,252,0.68) !important;',
-      '    box-shadow: inset 0 1px 0 rgba(255,255,255,0.78), 0 8px 20px -12px rgba(34,12,20,0.32) !important;',
+      '    padding: 5px 12px !important;',
+      '    min-height: 44px !important;',
+      '    height: 44px !important;',
+      '    box-sizing: border-box !important;',
+      '    border-radius: 16px !important;',
+      '    background: linear-gradient(160deg, rgba(255,246,248,0.62) 0%, rgba(224,186,196,0.44) 100%) !important;',
+      '    border: 0.75px solid rgba(255,250,252,0.72) !important;',
+      '    box-shadow: inset 0 1px 0 rgba(255,255,255,0.80), 0 6px 16px -10px rgba(34,12,20,0.32) !important;',
       '  }',
       '  html[data-theme="dark"] body.has-ps-deck .header {',
-      '    background: linear-gradient(160deg, rgba(96,36,54,0.42) 0%, rgba(36,16,24,0.64) 100%) !important;',
-      '    border: 0.75px solid rgba(241,221,224,0.18) !important;',
+      '    background: linear-gradient(160deg, rgba(96,36,54,0.46) 0%, rgba(36,16,24,0.68) 100%) !important;',
+      '    border: 0.75px solid rgba(241,221,224,0.20) !important;',
       '  }',
-      '  html body.has-ps-deck .header .brand {',
-      '    display: contents !important;',
-      '  }',
+      '  html body.has-ps-deck .header .brand { display: contents !important; }',
       '  html body.has-ps-deck .header .brand-logo {',
-      '    grid-column: 1 !important; justify-self: start !important;',
-      '    width: 42px !important; height: 32px !important; padding: 0 !important;',
+      '    grid-column: 1 !important; grid-row: 1 !important; justify-self: start !important; align-self: center !important;',
+      '    width: 38px !important; height: 28px !important; padding: 0 !important;',
       '    background: transparent !important; border: none !important; box-shadow: none !important;',
       '  }',
       '  html body.has-ps-deck .header .brand-logo img {',
       '    filter: brightness(0.28) sepia(0.55) hue-rotate(305deg) saturate(2.1) drop-shadow(0 1px 1px rgba(255,255,255,0.45)) !important;',
       '  }',
+      '  html[data-theme="dark"] body.has-ps-deck .header .brand-logo img {',
+      '    filter: brightness(1) drop-shadow(0 1px 2px rgba(0,0,0,0.45)) !important;',
+      '  }',
+      '  html body.has-ps-deck .header #honda-dynamic-island-host {',
+      '    grid-column: 2 !important; grid-row: 1 !important; justify-self: center !important; align-self: center !important;',
+      '    position: relative !important; top: 0 !important; left: 0 !important; right: auto !important; bottom: auto !important;',
+      '    transform: none !important; margin: 0 !important; z-index: 22 !important;',
+      '  }',
       '  html body.has-ps-deck .header .brand-text {',
-      '    grid-column: 3 !important; justify-self: end !important; text-align: right !important;',
+      '    grid-column: 3 !important; grid-row: 1 !important; justify-self: end !important; align-self: center !important;',
+      '    text-align: right !important;',
       '  }',
       '  html body.has-ps-deck .header .brand-text strong {',
-      '    font-size: 11px !important; line-height: 1.15 !important; font-weight: 800 !important;',
+      '    display: block !important; font-size: 10.5px !important; line-height: 1.12 !important; font-weight: 800 !important;',
       '    color: #2D111C !important; white-space: normal !important; max-width: 96px !important;',
       '  }',
       '  html[data-theme="dark"] body.has-ps-deck .header .brand-text strong { color: #F5E6E9 !important; }',
-      '  html[data-theme="dark"] body.has-ps-deck .header .brand-logo img { filter: brightness(1) drop-shadow(0 1px 2px rgba(0,0,0,0.45)) !important; }',
       '  html body.has-ps-deck .header .brand-text span { display: none !important; }',
-      '  html body.has-ps-deck .header #liveToastHost, html body.has-ps-deck .header .island-wrap, html body.has-ps-deck .header > .status-pill, html body.has-ps-deck .header > *:not(.brand) {',
-      '    grid-column: 2 !important; justify-self: center !important;',
-      '  }',
+      '  html body.has-ps-deck .header #themeToggle { display: none !important; }',
 
-      /* 2. HERO STAGE CARD (#openPicker) — Panggung raksasa tempat motor tampil bintang utama! */
+      /* 2. HERO STAGE (#openPicker) — Padat 176px supaya Info Bar + Dealer Strip 100% utuh! */
       '  html body.has-ps-deck #openPicker {',
       '    position: relative !important;',
       '    overflow: visible !important;',
-      '    height: 212px !important; min-height: 212px !important;',
-      '    margin-top: 2px !important;',
-      '    margin-bottom: 4px !important;',
-      '    padding: 14px 16px !important;',
-      '    border-radius: 24px !important;',
+      '    height: 176px !important;',
+      '    min-height: 176px !important;',
+      '    margin: 0 !important;',
+      '    padding: 10px 14px 12px 14px !important;',
+      '    border-radius: 22px !important;',
       '    display: flex !important;',
       '    align-items: flex-end !important;',
       '    justify-content: flex-start !important;',
-      '    background: linear-gradient(155deg, rgba(255,247,249,0.52) 0%, rgba(228,194,204,0.34) 55%, rgba(190,138,152,0.30) 100%) !important;',
-      '    border: 0.75px solid rgba(255,250,252,0.72) !important;',
-      '    box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.80), inset 0 -2px 12px rgba(66,27,41,0.12), 0 16px 32px -14px rgba(34,12,20,0.36) !important;',
+      '    background: linear-gradient(155deg, rgba(255,247,249,0.58) 0%, rgba(228,194,204,0.38) 55%, rgba(190,138,152,0.34) 100%) !important;',
+      '    border: 0.75px solid rgba(255,250,252,0.74) !important;',
+      '    box-shadow: inset 0 1.5px 1px rgba(255,255,255,0.82), inset 0 -2px 10px rgba(66,27,41,0.12), 0 14px 28px -14px rgba(34,12,20,0.36) !important;',
       '    z-index: 6 !important;',
       '  }',
       '  html[data-theme="dark"] body.has-ps-deck #openPicker {',
-      '    background: linear-gradient(155deg, rgba(102,38,57,0.46) 0%, rgba(54,22,33,0.62) 56%, rgba(22,10,15,0.80) 100%) !important;',
+      '    background: linear-gradient(155deg, rgba(102,38,57,0.48) 0%, rgba(54,22,33,0.64) 56%, rgba(22,10,15,0.82) 100%) !important;',
       '    border: 0.75px solid rgba(241,221,224,0.22) !important;',
-      '    box-shadow: inset 0 1.5px 1px rgba(241,221,224,0.24), inset 0 -2px 14px rgba(0,0,0,0.48), 0 18px 36px -12px rgba(0,0,0,0.62) !important;',
+      '    box-shadow: inset 0 1.5px 1px rgba(241,221,224,0.24), inset 0 -2px 12px rgba(0,0,0,0.48), 0 16px 32px -12px rgba(0,0,0,0.62) !important;',
       '  }',
 
-      /* Background terkunci rapi di dalam radius 24px (spotlight + watermark raksasa) */
+      /* Background terkunci di dalam border-radius 22px */
       '  .hs-bg-layer {',
-      '    position: absolute; inset: 0; border-radius: 24px; overflow: hidden; pointer-events: none; z-index: 0;',
+      '    position: absolute; inset: 0; border-radius: 22px; overflow: hidden; pointer-events: none; z-index: 0;',
       '  }',
       '  .hs-spotlight {',
-      '    position: absolute; top: -20%; left: 10%; width: 85%; height: 140%;',
-      '    background: radial-gradient(ellipse at 65% 42%, rgba(255,244,246,0.48) 0%, transparent 66%);',
+      '    position: absolute; top: -18%; left: 14%; width: 82%; height: 140%;',
+      '    background: radial-gradient(ellipse at 64% 46%, rgba(255,244,246,0.52) 0%, transparent 66%);',
       '    transform: translate3d(var(--hs-px, 0px), var(--hs-py, 0px), 0);',
       '    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);',
       '  }',
       '  html[data-theme="dark"] .hs-spotlight {',
-      '    background: radial-gradient(ellipse at 65% 42%, rgba(218,148,160,0.26) 0%, transparent 66%);',
+      '    background: radial-gradient(ellipse at 64% 46%, rgba(218,148,160,0.30) 0%, transparent 66%);',
       '  }',
-      /* Watermark raksasa persis blueprint (PCX 160 / STYLO 160 melintang di belakang motor) */
+      '  .hs-sheen {',
+      '    position: absolute; top: 0; left: 0; width: 42%; height: 100%;',
+      '    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.26) 50%, transparent 100%);',
+      '    animation: hsSheen 6.8s ease-in-out infinite;',
+      '  }',
+      '  html[data-theme="dark"] .hs-sheen {',
+      '    background: linear-gradient(90deg, transparent 0%, rgba(241,221,224,0.14) 50%, transparent 100%);',
+      '  }',
       '  .hs-watermark {',
-      '    position: absolute; top: 10px; left: 12px; right: 12px; text-align: center;',
-      '    font-size: 62px; font-weight: 900; letter-spacing: -0.05em; line-height: 0.9;',
-      '    background: linear-gradient(180deg, rgba(112,43,64,0.82) 0%, rgba(166,76,97,0.34) 100%);',
+      '    position: absolute; top: 8px; left: 12px; right: 12px; text-align: center;',
+      '    font-size: 54px; font-weight: 900; letter-spacing: -0.05em; line-height: 0.9;',
+      '    background: linear-gradient(180deg, rgba(112,43,64,0.72) 0%, rgba(166,76,97,0.22) 100%);',
       '    -webkit-background-clip: text; background-clip: text; color: transparent;',
       '    white-space: nowrap; overflow: hidden;',
       '    transform: translate3d(var(--hs-wx, 0px), 0, 0);',
       '    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);',
       '  }',
       '  html[data-theme="dark"] .hs-watermark {',
-      '    background: linear-gradient(180deg, rgba(241,221,224,0.40) 0%, rgba(210,139,150,0.10) 100%);',
+      '    background: linear-gradient(180deg, rgba(241,221,224,0.36) 0%, rgba(210,139,150,0.08) 100%);',
       '    -webkit-background-clip: text; background-clip: text; color: transparent;',
       '  }',
 
       /* 4 Chip spesifikasi vertikal di kiri */
       '  .hs-specs-col {',
-      '    position: absolute; left: 14px; top: 54px; z-index: 5;',
-      '    display: flex; flex-direction: column; align-items: flex-start; gap: 5px; pointer-events: none;',
+      '    position: absolute; left: 12px; top: 38px; z-index: 5;',
+      '    display: flex; flex-direction: column; align-items: flex-start; gap: 4px; pointer-events: none;',
       '  }',
       '  .hs-vchip {',
       '    display: inline-flex; align-items: center; gap: 4px;',
-      '    padding: 3.5px 9px 3.5px 7px; border-radius: 999px;',
-      '    font-size: 9px; font-weight: 700; letter-spacing: 0.01em; color: #FFFFFF;',
-      '    background: rgba(118,62,78,0.68);',
+      '    padding: 2.5px 8px 2.5px 6px; border-radius: 999px;',
+      '    font-size: 8.5px; font-weight: 700; letter-spacing: 0.01em; color: #FFFFFF;',
+      '    background: rgba(112,52,70,0.74);',
       '    border: 0.6px solid rgba(255,244,246,0.38);',
-      '    box-shadow: 0 3px 10px -4px rgba(30,10,18,0.32);',
+      '    box-shadow: 0 2px 8px -3px rgba(30,10,18,0.32);',
       '    white-space: nowrap;',
       '  }',
-      '  .hs-vchip svg { width: 10px; height: 10px; flex-shrink: 0; opacity: 0.92; }',
-      '  .hs-vchip.is-ready { background: rgba(74,116,86,0.78); border-color: rgba(215,255,225,0.40); }',
-      '  .hs-vchip.is-indent { background: rgba(168,94,22,0.82); border-color: rgba(255,232,196,0.42); }',
+      '  .hs-vchip svg { width: 9px; height: 9px; flex-shrink: 0; opacity: 0.94; }',
+      '  .hs-vchip.is-ready { background: rgba(58,118,74,0.84); border-color: rgba(215,255,225,0.40); }',
+      '  .hs-vchip.is-indent { background: rgba(168,94,22,0.86); border-color: rgba(255,232,196,0.42); }',
       '  html[data-theme="dark"] .hs-vchip { background: rgba(241,221,224,0.16); color: #F5E6E9; border-color: rgba(241,221,224,0.22); }',
-      '  html[data-theme="dark"] .hs-vchip.is-ready { background: rgba(48,209,88,0.24); color: #8EF5A8; border-color: rgba(48,209,88,0.40); }',
+      '  html[data-theme="dark"] .hs-vchip.is-ready { background: rgba(48,209,88,0.26); color: #8EF5A8; border-color: rgba(48,209,88,0.40); }',
       '  html[data-theme="dark"] .hs-vchip.is-indent { background: rgba(255,159,10,0.26); color: #FFD480; border-color: rgba(255,159,10,0.42); }',
 
-      /* Judul & OTR di kiri-bawah stage */
+      /* Judul & OTR kiri-bawah stage — ukuran pas supaya nama panjang tidak terpotong! */
       '  html body.has-ps-deck #openPicker .picker-body {',
-      '    position: relative; z-index: 6; max-width: 58%; text-align: left; gap: 1px !important;',
+      '    position: relative; z-index: 6; max-width: 56%; text-align: left; gap: 1px !important;',
       '  }',
       '  html body.has-ps-deck #openPicker .picker-label, html body.has-ps-deck #openPicker .picker-arrow { display: none !important; }',
+      '  html body.has-ps-deck #openPicker #motorEmoji { display: none !important; }',
+      '  html body.has-ps-deck #openPicker #honda-stock-badge { display: none !important; }',
       '  html body.has-ps-deck #openPicker #motorName {',
-      '    font-size: 17px !important; font-weight: 900 !important; letter-spacing: -0.025em; line-height: 1.08;',
-      '    color: #FFFFFF !important;',
-      '    text-shadow: 0 2px 10px rgba(34,12,20,0.58) !important;',
+      '    font-size: 13.5px !important; font-weight: 900 !important; letter-spacing: -0.02em; line-height: 1.08;',
+      '    color: #FFFFFF !important; white-space: normal !important;',
+      '    text-shadow: 0 2px 8px rgba(34,12,20,0.62) !important;',
       '  }',
       '  html body.has-ps-deck #openPicker #motorPrice {',
-      '    font-size: 11px !important; font-weight: 700 !important;',
+      '    font-size: 10.5px !important; font-weight: 700 !important;',
       '    color: rgba(255,246,248,0.92) !important;',
-      '    text-shadow: 0 1px 6px rgba(34,12,20,0.48) !important;',
+      '    text-shadow: 0 1px 6px rgba(34,12,20,0.52) !important;',
       '  }',
-      '  html body.has-ps-deck #openPicker #motorEmoji { display: none !important; }',
-  '  html body.has-ps-deck #openPicker #honda-stock-badge { display: none !important; }',
 
-      /* Motor BESAR Break-Out 3D:
-         - Spion nembus super tipis ke atas tepi stage (zero nabrak Header!)
-         - Roda depan menembus keluar bawah-kanan MELAYANG di atas tepi kanan #resultCard! */
+      /* Motor BESAR Break-Out 3D dengan subtle idle float + shadow breath */
       '  .hs-bike-wrap {',
-      '    position: absolute; right: -6px; bottom: -26px; width: 238px; height: 228px;',
+      '    position: absolute; right: -8px; bottom: -22px; width: 204px; height: 194px;',
       '    display: flex; align-items: flex-end; justify-content: flex-end;',
       '    pointer-events: none; z-index: 9;',
       '    transform: translate3d(var(--hs-bx, 0px), var(--hs-by, 0px), 0);',
-      '    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);',
+      '    transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);',
       '    will-change: transform;',
       '  }',
       '  .hs-ground-shadow {',
-      '    position: absolute; left: 20%; right: 6%; bottom: 18px; height: 18px; border-radius: 50%;',
-      '    background: radial-gradient(ellipse at center, rgba(24,8,14,0.42) 0%, transparent 74%);',
+      '    position: absolute; left: 18%; right: 8%; bottom: 12px; height: 14px; border-radius: 50%;',
+      '    background: radial-gradient(ellipse at center, rgba(20,6,12,0.52) 0%, transparent 74%);',
+      '    animation: hsShadowBreath 4.8s ease-in-out infinite;',
       '    pointer-events: none; z-index: 0;',
       '  }',
       '  .hs-bike-img {',
       '    position: relative; z-index: 1;',
       '    max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block;',
-      '    filter: drop-shadow(0 14px 18px rgba(24,8,14,0.46));',
+      '    filter: drop-shadow(0 10px 14px rgba(18,6,12,0.44));',
+      '    animation: hsFloat 4.8s ease-in-out infinite;',
       '  }',
       '  .hs-bike-img.is-fallback {',
-      '    width: 162px; height: 162px; border-radius: 22px; margin: 0 18px 46px 0; padding: 8px; box-sizing: border-box;',
+      '    width: 128px; height: 128px; border-radius: 18px; margin: 0 12px 32px 0; padding: 6px; box-sizing: border-box;',
       '    background: #F7ECEE; border: 1px solid rgba(255,255,255,0.85);',
       '  }',
 
-      /* 3. KARTU HASIL CICILAN COMPACT (#resultCard) — Rata Kiri! Area kanan lega untuk roda depan motor */
+      /* 3. KARTU HASIL CICILAN COMPACT (#resultCard) — Rata Kiri, 0% nutupin roda depan */
       '  html body.has-ps-deck #resultCard {',
       '    position: relative !important;',
       '    z-index: 4 !important;',
-      '    padding: 12px 104px 12px 16px !important;',
-      '    border-radius: 18px !important;',
+      '    padding: 9px 106px 9px 14px !important;',
+      '    border-radius: 16px !important;',
       '    text-align: left !important;',
       '    background: linear-gradient(110deg, #5B1E33 0%, #481728 58%, #36101E 100%) !important;',
       '    border: 0.75px solid rgba(255,222,230,0.22) !important;',
-      '    box-shadow: inset 0 1px 0 rgba(255,255,255,0.20), 0 12px 26px -12px rgba(28,8,16,0.52) !important;',
-      '    display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 3px !important;',
+      '    box-shadow: inset 0 1px 0 rgba(255,255,255,0.20), 0 10px 22px -12px rgba(28,8,16,0.52) !important;',
+      '    display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 2px !important;',
       '  }',
       '  html body.has-ps-deck #resultCard .result-label { display: none !important; }',
-      '  html body.has-ps-deck #resultCard .result-main {',
-      '    display: flex !important; align-items: baseline !important; flex-wrap: nowrap !important; gap: 4px !important;',
-      '    justify-content: flex-start !important;',
-      '  }',
       '  html body.has-ps-deck #resultCard #resultValue {',
-      '    font-size: 26px !important; font-weight: 900 !important; letter-spacing: -0.03em !important; line-height: 1.05 !important;',
+      '    font-size: 24px !important; font-weight: 900 !important; letter-spacing: -0.03em !important; line-height: 1.05 !important;',
+      '    margin: 0 !important;',
       '  }',
-      '  html body.has-ps-deck #resultCard #resultValue small { font-size: 13px !important; font-weight: 700 !important; }',
-      '  html body.has-ps-deck #resultCard .result-daily, html body.has-ps-deck #resultCard #resDaily {',
-      '    font-size: 9.5px !important; padding: 2px 8px !important; margin: 2px 0 0 0 !important;',
+      '  html body.has-ps-deck #resultCard #resultValue small { font-size: 12px !important; font-weight: 700 !important; }',
+      '  html body.has-ps-deck #resultCard .live-per-day {',
+      '    font-size: 9px !important; padding: 1.5px 7px !important; margin: 2px 0 0 0 !important;',
       '    background: rgba(255,255,255,0.14) !important; border: 0.6px solid rgba(255,255,255,0.22) !important;',
       '  }',
       '  html body.has-ps-deck #resultCard #resMeta {',
       '    width: auto !important; border-top: none !important; padding-top: 2px !important; margin-top: 1px !important;',
-      '    display: flex !important; gap: 10px !important; justify-content: flex-start !important;',
-      '    font-size: 10.5px !important; opacity: 0.90 !important; flex-direction: row !important; align-items: center !important;',
+      '    display: flex !important; flex-direction: row !important; align-items: center !important; gap: 10px !important;',
+      '    font-size: 10px !important; opacity: 0.90 !important;',
       '  }',
 
-      /* 4. SLIDER & DEALER STRIP — iOS frosted dusty rose / dark wine glass */
+      /* 4. Padatkan slider + dealer strip agar SEMUA muat utuh di atas Host Deck! */
       '  html body.has-ps-deck .stack > .card.d2 {',
-      '    background: linear-gradient(180deg, rgba(255,247,249,0.44) 0%, rgba(220,182,192,0.28) 100%) !important;',
+      '    padding: 6px 9px !important;',
+      '    background: linear-gradient(180deg, rgba(255,247,249,0.46) 0%, rgba(220,182,192,0.30) 100%) !important;',
       '    border: 0.75px solid rgba(255,250,252,0.58) !important;',
-      '    border-radius: 16px !important;',
+      '    border-radius: 14px !important;',
       '  }',
       '  html[data-theme="dark"] body.has-ps-deck .stack > .card.d2 {',
       '    background: linear-gradient(180deg, rgba(96,36,54,0.32) 0%, rgba(34,15,22,0.58) 100%) !important;',
       '    border: 0.75px solid rgba(241,221,224,0.16) !important;',
       '  }',
       '  html body.has-ps-deck .live-ios-dealer-strip {',
-      '    background: linear-gradient(180deg, rgba(255,247,249,0.48) 0%, rgba(220,182,192,0.30) 100%) !important;',
+      '    padding: 5px 10px !important;',
+      '    background: linear-gradient(180deg, rgba(255,247,249,0.50) 0%, rgba(220,182,192,0.32) 100%) !important;',
       '    border: 0.75px solid rgba(255,250,252,0.62) !important;',
-      '    border-radius: 15px !important;',
+      '    border-radius: 14px !important;',
       '  }',
       '  html[data-theme="dark"] body.has-ps-deck .live-ios-dealer-strip {',
       '    background: linear-gradient(180deg, rgba(96,36,54,0.32) 0%, rgba(34,15,22,0.58) 100%) !important;',
       '    border: 0.75px solid rgba(241,221,224,0.16) !important;',
+      '  }',
+      '  html body.has-ps-deck .live-info-bar, html body.has-ps-deck .syarat-bar {',
+      '    padding: 4px 10px !important; font-size: 10px !important;',
       '  }',
       '}',
 
@@ -356,7 +384,7 @@
     if (!bg) {
       bg = document.createElement('div');
       bg.className = 'hs-bg-layer';
-      bg.innerHTML = '<div class="hs-spotlight"></div><div class="hs-watermark" id="hsWatermark">HONDA</div>';
+      bg.innerHTML = '<div class="hs-spotlight"></div><div class="hs-sheen"></div><div class="hs-watermark" id="hsWatermark">HONDA</div>';
       picker.insertBefore(bg, picker.firstChild);
     }
     var specs = picker.querySelector('.hs-specs-col');
@@ -417,14 +445,14 @@
     }
     if (motorName !== lastMotor) {
       lastMotor = motorName;
-      pulseParallax(6);
+      pulseParallax(7);
     }
   }
 
   function pulseParallax(offset) {
     var picker = document.getElementById('openPicker');
     if (!picker) return;
-    var o = Number(offset) || 5;
+    var o = Number(offset) || 6;
     picker.style.setProperty('--hs-bx', o + 'px');
     picker.style.setProperty('--hs-by', (-Math.abs(o) * 0.25) + 'px');
     picker.style.setProperty('--hs-wx', (-o * 0.9) + 'px');
@@ -435,7 +463,7 @@
       picker.style.setProperty('--hs-by', '0px');
       picker.style.setProperty('--hs-wx', '0px');
       picker.style.setProperty('--hs-px', '0px');
-    }, 320);
+    }, 340);
   }
 
   function bindObservers() {
