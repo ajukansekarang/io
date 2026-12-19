@@ -1,5 +1,5 @@
 /* =========================================================
-   hero-showroom.js — Dual-Tone Monochrome Studio Showroom (v147)
+   hero-showroom.js — Dual-Tone Monochrome Studio Showroom (v148)
    - Palet dual-tone eksklusif: #0B0B0B / #1A1A1A / #333333 (top studio)
      + #D9D9D9 / #FFFFFF / frosted iOS glass (lower cards)
    - 23 cut-out studio seragam 640x460 (semua hadap kanan, ground line sama)
@@ -130,7 +130,7 @@
     var st = document.createElement('style');
     st.id = STYLE_ID;
     st.textContent = [
-      '/* === DUAL-TONE MONOCHROME STUDIO SHOWROOM (v147) === */',
+      '/* === DUAL-TONE MONOCHROME STUDIO SHOWROOM (v148) === */',
       '@keyframes hsFloat {',
       '  0%, 100% { transform: translate3d(0, 0, 0); }',
       '  50% { transform: translate3d(0, -3px, 0); }',
@@ -485,6 +485,42 @@
       '  html body.has-ps-deck #psdBlurBtn { background: rgba(0,0,0,0.08) !important; color: #111111 !important; }',
       '  html body.has-ps-deck #psdBlurBtn.is-on { background: #111111 !important; color: #FFFFFF !important; }',
       '  html[data-theme="dark"] body.has-ps-deck #psdBlurBtn { background: rgba(255,255,255,0.14) !important; color: #FFFFFF !important; }',
+      /* Pure Neutral White-Silver Controls (LIGHT MODE) — hapus 100% gradasi pink showroom-polish.js! */
+      '  html body.has-ps-deck .psd-btn,',
+      '  html body.has-ps-deck .psd-sbox,',
+      '  html body.has-ps-deck .psd-sbtn,',
+      '  html body.has-ps-deck .psd-qbtn,',
+      '  html body.has-ps-deck .psd-act,',
+      '  html body.has-ps-deck .psd-motor-nav,',
+      '  html body.has-ps-deck .psd-motor-mid {',
+      '    background: #F4F4F6 !important;',
+      '    background-image: none !important;',
+      '    border: 0.75px solid rgba(0,0,0,0.08) !important;',
+      '    color: #111111 !important;',
+      '    box-shadow: inset 0 1px 0 rgba(255,255,255,0.90), 0 2px 6px -2px rgba(0,0,0,0.08) !important;',
+      '  }',
+      '  html body.has-ps-deck .psd-tenors {',
+      '    background: #EAEAEF !important; background-image: none !important;',
+      '    border: 0.75px solid rgba(0,0,0,0.07) !important; box-shadow: none !important;',
+      '  }',
+      '  html body.has-ps-deck .psd-qbtn.is-on {',
+      '    background: #FFFFFF !important; background-image: none !important;',
+      '    border: 0.75px solid rgba(0,0,0,0.12) !important;',
+      '    box-shadow: 0 2px 8px rgba(0,0,0,0.08) !important;',
+      '  }',
+      '  html[data-theme="dark"] body.has-ps-deck .psd-sbtn,',
+      '  html[data-theme="dark"] body.has-ps-deck .psd-act,',
+      '  html[data-theme="dark"] body.has-ps-deck .psd-motor-nav,',
+      '  html[data-theme="dark"] body.has-ps-deck .psd-motor-mid {',
+      '    background: rgba(255,255,255,0.07) !important; background-image: none !important;',
+      '    border: 0.75px solid rgba(255,255,255,0.12) !important; color: #FFFFFF !important;',
+      '    box-shadow: inset 0 1px 0 rgba(255,255,255,0.09) !important;',
+      '  }',
+      '  html[data-theme="dark"] body.has-ps-deck .psd-btn,',
+      '  html[data-theme="dark"] body.has-ps-deck .psd-sbox,',
+      '  html[data-theme="dark"] body.has-ps-deck .psd-qbtn {',
+      '    background-image: none !important;',
+      '  }',
       /* Pure Neutral Graphite Controls — hapus 100% sisa tint burgundy di tombol deck! */
       '  html[data-theme="dark"] body.has-ps-deck .psd-btn,',
       '  html[data-theme="dark"] body.has-ps-deck .psd-sbox,',
