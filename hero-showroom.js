@@ -1,5 +1,5 @@
 /* =========================================================
-   hero-showroom.js — 3D Break-Out Hero Showroom (v132)
+   hero-showroom.js — 3D Break-Out Hero Showroom (v133)
    Dibangun 1:1 mengikuti blueprint disetujui user (1000028539.jpg):
    - Header iOS simetris: Logo Honda (kiri) | Dynamic Island (tengah) | Judul (kanan)
    - Hero Stage besar (#openPicker) dengan watermark raksasa, 4 chip vertikal kiri,
@@ -14,7 +14,7 @@
   'use strict';
 
   var STYLE_ID = 'honda-hero-showroom-css';
-  var HERO_VER = '132';
+  var HERO_VER = '133';
 
   var HERO_CUTOUTS = [
     { rx: /stylo\s*160.*cbs/i, src: 'hero-stylo-cbs.png?v=' + HERO_VER },
@@ -95,7 +95,7 @@
     var st = document.createElement('style');
     st.id = STYLE_ID;
     st.textContent = [
-      '/* === HERO SHOWROOM 1:1 BLUEPRINT (v132) === */',
+      '/* === HERO SHOWROOM 1:1 BLUEPRINT (v133) === */',
       /* Light Mode: Satin Dusty Rose */
       'html:has(body.has-ps-deck), body.has-ps-deck {',
       '  background-color: #B48490 !important;',
@@ -130,7 +130,7 @@
       '  }',
 
       /* 1. HEADER iOS SIMETRIS: Honda (kiri) | Dynamic Island (tengah) | Judul (kanan) */
-      '  body.has-ps-deck .header {',
+      '  html body.has-ps-deck .header {',
       '    position: relative !important;',
       '    z-index: 12 !important;',
       '    display: grid !important;',
@@ -148,35 +148,36 @@
       '    background: linear-gradient(160deg, rgba(96,36,54,0.42) 0%, rgba(36,16,24,0.64) 100%) !important;',
       '    border: 0.75px solid rgba(241,221,224,0.18) !important;',
       '  }',
-      '  body.has-ps-deck .header .brand {',
+      '  html body.has-ps-deck .header .brand {',
       '    display: contents !important;',
       '  }',
-      '  body.has-ps-deck .header .brand-logo {',
+      '  html body.has-ps-deck .header .brand-logo {',
       '    grid-column: 1 !important; justify-self: start !important;',
       '    width: 42px !important; height: 32px !important; padding: 0 !important;',
       '    background: transparent !important; border: none !important; box-shadow: none !important;',
       '  }',
-      '  body.has-ps-deck .header .brand-logo img {',
-      '    filter: drop-shadow(0 1px 2px rgba(66,27,41,0.28)) !important;',
+      '  html body.has-ps-deck .header .brand-logo img {',
+      '    filter: brightness(0.28) sepia(0.55) hue-rotate(305deg) saturate(2.1) drop-shadow(0 1px 1px rgba(255,255,255,0.45)) !important;',
       '  }',
-      '  body.has-ps-deck .header .brand-text {',
+      '  html body.has-ps-deck .header .brand-text {',
       '    grid-column: 3 !important; justify-self: end !important; text-align: right !important;',
       '  }',
-      '  body.has-ps-deck .header .brand-text strong {',
+      '  html body.has-ps-deck .header .brand-text strong {',
       '    font-size: 11px !important; line-height: 1.15 !important; font-weight: 800 !important;',
       '    color: #2D111C !important; white-space: normal !important; max-width: 96px !important;',
       '  }',
       '  html[data-theme="dark"] body.has-ps-deck .header .brand-text strong { color: #F5E6E9 !important; }',
-      '  body.has-ps-deck .header .brand-text span { display: none !important; }',
-      '  body.has-ps-deck .header #liveToastHost, body.has-ps-deck .header .island-wrap, body.has-ps-deck .header > .status-pill, body.has-ps-deck .header > *:not(.brand) {',
+      '  html[data-theme="dark"] body.has-ps-deck .header .brand-logo img { filter: brightness(1) drop-shadow(0 1px 2px rgba(0,0,0,0.45)) !important; }',
+      '  html body.has-ps-deck .header .brand-text span { display: none !important; }',
+      '  html body.has-ps-deck .header #liveToastHost, html body.has-ps-deck .header .island-wrap, html body.has-ps-deck .header > .status-pill, html body.has-ps-deck .header > *:not(.brand) {',
       '    grid-column: 2 !important; justify-self: center !important;',
       '  }',
 
       /* 2. HERO STAGE CARD (#openPicker) — Panggung raksasa tempat motor tampil bintang utama! */
-      '  body.has-ps-deck #openPicker {',
+      '  html body.has-ps-deck #openPicker {',
       '    position: relative !important;',
       '    overflow: visible !important;',
-      '    min-height: 212px !important;',
+      '    height: 212px !important; min-height: 212px !important;',
       '    margin-top: 2px !important;',
       '    margin-bottom: 4px !important;',
       '    padding: 14px 16px !important;',
@@ -225,7 +226,7 @@
 
       /* 4 Chip spesifikasi vertikal di kiri */
       '  .hs-specs-col {',
-      '    position: absolute; left: 12px; top: 68px; z-index: 4;',
+      '    position: absolute; left: 14px; top: 54px; z-index: 5;',
       '    display: flex; flex-direction: column; align-items: flex-start; gap: 5px; pointer-events: none;',
       '  }',
       '  .hs-vchip {',
@@ -245,27 +246,28 @@
       '  html[data-theme="dark"] .hs-vchip.is-indent { background: rgba(255,159,10,0.26); color: #FFD480; border-color: rgba(255,159,10,0.42); }',
 
       /* Judul & OTR di kiri-bawah stage */
-      '  body.has-ps-deck #openPicker .picker-body {',
+      '  html body.has-ps-deck #openPicker .picker-body {',
       '    position: relative; z-index: 6; max-width: 58%; text-align: left; gap: 1px !important;',
       '  }',
-      '  body.has-ps-deck #openPicker .picker-label, body.has-ps-deck #openPicker .picker-arrow { display: none !important; }',
-      '  body.has-ps-deck #openPicker #motorName {',
+      '  html body.has-ps-deck #openPicker .picker-label, html body.has-ps-deck #openPicker .picker-arrow { display: none !important; }',
+      '  html body.has-ps-deck #openPicker #motorName {',
       '    font-size: 17px !important; font-weight: 900 !important; letter-spacing: -0.025em; line-height: 1.08;',
       '    color: #FFFFFF !important;',
       '    text-shadow: 0 2px 10px rgba(34,12,20,0.58) !important;',
       '  }',
-      '  body.has-ps-deck #openPicker #motorPrice {',
+      '  html body.has-ps-deck #openPicker #motorPrice {',
       '    font-size: 11px !important; font-weight: 700 !important;',
       '    color: rgba(255,246,248,0.92) !important;',
       '    text-shadow: 0 1px 6px rgba(34,12,20,0.48) !important;',
       '  }',
-      '  body.has-ps-deck #openPicker #motorEmoji { display: none !important; }',
+      '  html body.has-ps-deck #openPicker #motorEmoji { display: none !important; }',
+  '  html body.has-ps-deck #openPicker #honda-stock-badge { display: none !important; }',
 
       /* Motor BESAR Break-Out 3D:
          - Spion nembus super tipis ke atas tepi stage (zero nabrak Header!)
          - Roda depan menembus keluar bawah-kanan MELAYANG di atas tepi kanan #resultCard! */
       '  .hs-bike-wrap {',
-      '    position: absolute; right: -10px; bottom: -36px; width: 256px; height: 244px;',
+      '    position: absolute; right: -6px; bottom: -26px; width: 238px; height: 228px;',
       '    display: flex; align-items: flex-end; justify-content: flex-end;',
       '    pointer-events: none; z-index: 9;',
       '    transform: translate3d(var(--hs-bx, 0px), var(--hs-by, 0px), 0);',
@@ -288,7 +290,7 @@
       '  }',
 
       /* 3. KARTU HASIL CICILAN COMPACT (#resultCard) — Rata Kiri! Area kanan lega untuk roda depan motor */
-      '  body.has-ps-deck #resultCard {',
+      '  html body.has-ps-deck #resultCard {',
       '    position: relative !important;',
       '    z-index: 4 !important;',
       '    padding: 12px 104px 12px 16px !important;',
@@ -299,27 +301,27 @@
       '    box-shadow: inset 0 1px 0 rgba(255,255,255,0.20), 0 12px 26px -12px rgba(28,8,16,0.52) !important;',
       '    display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 3px !important;',
       '  }',
-      '  body.has-ps-deck #resultCard .result-label { display: none !important; }',
-      '  body.has-ps-deck #resultCard .result-main {',
+      '  html body.has-ps-deck #resultCard .result-label { display: none !important; }',
+      '  html body.has-ps-deck #resultCard .result-main {',
       '    display: flex !important; align-items: baseline !important; flex-wrap: nowrap !important; gap: 4px !important;',
       '    justify-content: flex-start !important;',
       '  }',
-      '  body.has-ps-deck #resultCard #resultValue {',
+      '  html body.has-ps-deck #resultCard #resultValue {',
       '    font-size: 26px !important; font-weight: 900 !important; letter-spacing: -0.03em !important; line-height: 1.05 !important;',
       '  }',
-      '  body.has-ps-deck #resultCard #resultValue small { font-size: 13px !important; font-weight: 700 !important; }',
-      '  body.has-ps-deck #resultCard .result-daily, body.has-ps-deck #resultCard #resDaily {',
+      '  html body.has-ps-deck #resultCard #resultValue small { font-size: 13px !important; font-weight: 700 !important; }',
+      '  html body.has-ps-deck #resultCard .result-daily, html body.has-ps-deck #resultCard #resDaily {',
       '    font-size: 9.5px !important; padding: 2px 8px !important; margin: 2px 0 0 0 !important;',
       '    background: rgba(255,255,255,0.14) !important; border: 0.6px solid rgba(255,255,255,0.22) !important;',
       '  }',
-      '  body.has-ps-deck #resultCard #resMeta {',
+      '  html body.has-ps-deck #resultCard #resMeta {',
       '    width: auto !important; border-top: none !important; padding-top: 2px !important; margin-top: 1px !important;',
       '    display: flex !important; gap: 10px !important; justify-content: flex-start !important;',
       '    font-size: 10.5px !important; opacity: 0.90 !important; flex-direction: row !important; align-items: center !important;',
       '  }',
 
       /* 4. SLIDER & DEALER STRIP — iOS frosted dusty rose / dark wine glass */
-      '  body.has-ps-deck .stack > .card.d2 {',
+      '  html body.has-ps-deck .stack > .card.d2 {',
       '    background: linear-gradient(180deg, rgba(255,247,249,0.44) 0%, rgba(220,182,192,0.28) 100%) !important;',
       '    border: 0.75px solid rgba(255,250,252,0.58) !important;',
       '    border-radius: 16px !important;',
@@ -328,7 +330,7 @@
       '    background: linear-gradient(180deg, rgba(96,36,54,0.32) 0%, rgba(34,15,22,0.58) 100%) !important;',
       '    border: 0.75px solid rgba(241,221,224,0.16) !important;',
       '  }',
-      '  body.has-ps-deck .live-ios-dealer-strip {',
+      '  html body.has-ps-deck .live-ios-dealer-strip {',
       '    background: linear-gradient(180deg, rgba(255,247,249,0.48) 0%, rgba(220,182,192,0.30) 100%) !important;',
       '    border: 0.75px solid rgba(255,250,252,0.62) !important;',
       '    border-radius: 15px !important;',
