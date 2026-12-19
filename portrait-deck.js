@@ -71,6 +71,17 @@
       '.psd-tts-badge.is-browser .psd-tts-dot { background: #FF9F0A; box-shadow: 0 0 6px rgba(255,159,10,0.72); }',
       '.psd-tts-badge.is-browser { color: #B25E00; }',
       '  html[data-theme="dark"] .psd-tts-badge.is-browser { color: #FFD60A; }',
+      '/* v127: Mode Blur Kontrol Host (tampilan live bersih, tombol tetap 1-tap untuk buka) */',
+      '#psdBlurBtn { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 18px; border-radius: 999px; border: 0; background: rgba(112,43,64,0.10); color: rgba(60,60,67,0.72); cursor: pointer; padding: 0; margin-right: 4px; transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease; }',
+      'html[data-theme="dark"] #psdBlurBtn { background: rgba(241,221,224,0.14); color: rgba(241,221,224,0.82); }',
+      '#psdBlurBtn:active { transform: scale(0.9); }',
+      '#psdBlurBtn.is-on { background: rgba(112,43,64,0.88); color: #F1DDE0; }',
+      'html[data-theme="dark"] #psdBlurBtn.is-on { background: rgba(210,139,150,0.85); color: #1D1015; }',
+      '#honda-ps-deck > :not(.psd-label-row):not(.psd-grabber) { transition: filter 0.24s ease, opacity 0.24s ease; }',
+      '#honda-ps-deck.is-blurred > :not(.psd-label-row):not(.psd-grabber) { filter: blur(9px) !important; opacity: 0.18 !important; pointer-events: none !important; user-select: none !important; }',
+      '#honda-ps-deck.is-blurred { background: linear-gradient(165deg, rgba(255,250,252,0.28) 0%, rgba(241,221,224,0.18) 100%) !important; border-color: rgba(255,255,255,0.34) !important; box-shadow: 0 8px 24px -10px rgba(66,27,41,0.16) !important; }',
+      'html[data-theme="dark"] #honda-ps-deck.is-blurred { background: linear-gradient(165deg, rgba(66,27,41,0.22) 0%, rgba(29,16,21,0.28) 100%) !important; border-color: rgba(241,221,224,0.12) !important; box-shadow: none !important; }',
+      '.psd-grabber { cursor: pointer; }',
       '/* v120: Mode indikator senyap (titik & ikon saja, tanpa teks teknis) */',
       '.psd-label-row { justify-content: flex-end !important; min-height: 10px; }',
       '.psd-label { display: none !important; }',
@@ -991,6 +1002,9 @@
       '<div class="psd-label-row">' +
       '  <span class="psd-label">Area Kontrol Host</span>' +
       '  <span class="psd-status-pair">' +
+      '    <button type="button" id="psdBlurBtn" aria-label="Blur Kontrol" title="Blur Kontrol Host">' +
+      '      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>' +
+      '    </button>' +
       '    <span class="psd-tts-badge" id="psdTtsBadge" title="Status Suara"><span class="psd-tts-dot"></span><span id="psdTtsTxt">Klip Lokal</span></span>' +
       '    <span class="psd-ws-badge" id="psdWsBadge" title="Status Live"><span class="psd-ws-dot"></span><span id="psdWsTxt">Live Offline</span></span>' +
       '  </span>' +
@@ -1058,6 +1072,10 @@
       '  <div class="pss-row">',
       '    <div class="pss-info"><div class="pss-name">Auto Ganti Motor</div><div class="pss-desc">Ganti unit otomatis saat komentar lagi sepi</div></div>',
       '    <button type="button" class="ios-sw" id="swAutoShowcase" aria-label="Toggle Auto Ganti Motor"></button>',
+      '  </div>',
+      '  <div class="pss-row">',
+      '    <div class="pss-info"><div class="pss-name">Blur Kontrol Host</div><div class="pss-desc">Samarkan panel tombol agar layar live lebih bersih</div></div>',
+      '    <button type="button" class="ios-sw" id="swDeckBlur" aria-label="Toggle Blur Kontrol Host"></button>',
       '  </div>',
       '  <div class="pss-row">',
       '    <div class="pss-info"><div class="pss-name">Efek Suara (SFX)</div><div class="pss-desc">Bunyi klik tombol &amp; notifikasi komentar masuk</div></div>',
@@ -1162,6 +1180,42 @@
       }
       syncUtils();
     });
+    var DECK_BLUR_KEY = 'honda-deck-blur-v1';
+    function applyDeckBlur(on) {
+      var isOn = !!on;
+      deckEl.classList.toggle('is-blurred', isOn);
+      var bb = deckEl.querySelector('#psdBlurBtn');
+      if (bb) {
+        bb.classList.toggle('is-on', isOn);
+        bb.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+        bb.innerHTML = isOn
+          ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c6.5 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3.5 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>'
+          : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+      }
+      var swb = sheetEl.querySelector('#swDeckBlur');
+      if (swb) swb.classList.toggle('is-on', isOn);
+      try { localStorage.setItem(DECK_BLUR_KEY, isOn ? '1' : '0'); } catch (e) {}
+    }
+    try { applyDeckBlur(localStorage.getItem(DECK_BLUR_KEY) === '1'); } catch (e) {}
+    var blurBtnEl = deckEl.querySelector('#psdBlurBtn');
+    if (blurBtnEl) {
+      blurBtnEl.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        applyDeckBlur(!deckEl.classList.contains('is-blurred'));
+      });
+    }
+    var grabEl = deckEl.querySelector('.psd-grabber');
+    if (grabEl) {
+      grabEl.addEventListener('click', function () {
+        applyDeckBlur(!deckEl.classList.contains('is-blurred'));
+      });
+    }
+    var swDeckBlurEl = sheetEl.querySelector('#swDeckBlur');
+    if (swDeckBlurEl) {
+      swDeckBlurEl.addEventListener('click', function () {
+        applyDeckBlur(!deckEl.classList.contains('is-blurred'));
+      });
+    }
     sheetEl.querySelector('#swAutoShowcase').addEventListener('click', function () {
       if (window.HondaLiveBoost) {
         window.HondaLiveBoost.setShowcaseEnabled(!window.HondaLiveBoost.isShowcaseEnabled());
