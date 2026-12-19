@@ -106,7 +106,7 @@
       '}',
       'body.hp-voice-on #hp-di-eq { display: inline-flex; }',
       '#hp-di-eq i {',
-      '  display: block; width: 2px; height: 4px; border-radius: 2px; background: #FF453A;',
+      '  display: block; width: 2px; height: 4px; border-radius: 2px; background: #D28B96;',
       '  animation: hpEqBar 0.72s ease-in-out infinite;',
       '}',
       '#hp-di-eq i:nth-child(2) { animation-delay: 0.16s; height: 9px; }',

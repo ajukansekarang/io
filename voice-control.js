@@ -163,7 +163,7 @@
         isListening = true;
         window.__hondaVoiceListening = true;
         if (window.HondaSoundFX && window.HondaSoundFX.onVoiceStateChange) window.HondaSoundFX.onVoiceStateChange(true);
-        micBtn.style.background = '#E60012';
+        micBtn.style.background = '#702B40';
         micBtn.style.color = '#FFF';
         try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: 'listening' } })); } catch (e) {}
       };

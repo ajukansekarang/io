@@ -17,8 +17,8 @@
     style.id = 'promo-control-style';
     style.textContent = [
       '#promo-btn-float.is-muted { opacity: 0.62; }',
-      '#promo-btn-float.active { background: #E60012 !important; color: #FFF !important; opacity: 1 !important; box-shadow: 0 3px 10px rgba(230,0,18,0.35) !important; }',
-      '[data-theme="dark"] #promo-btn-float.active { background: #FF3B30 !important; color: #FFF !important; }'
+      '#promo-btn-float.active { background: #702B40 !important; color: #FFF !important; opacity: 1 !important; box-shadow: 0 3px 10px rgba(66,27,41,0.38) !important; }',
+      '[data-theme="dark"] #promo-btn-float.active { background: #A64C61 !important; color: #FFF !important; }'
     ].join('\n');
     document.head.appendChild(style);
   }
@@ -144,7 +144,7 @@
         dpValueEl.innerHTML =
           '<span style="text-decoration:line-through;color:var(--text-3);font-size:13px;font-weight:600;">' +
           formatRp(trueDp) +
-          '</span><br><span style="color:#E60012;font-size:20px;font-weight:900;">' +
+          '</span><br><span style="color:#702B40;font-size:20px;font-weight:900;">' +
           formatRp(newDp) +
           '</span>';
       }
