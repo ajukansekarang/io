@@ -942,11 +942,35 @@
       '        0%, 100% { opacity: 1; transform: scale(1); }',
       '        50% { opacity: 0.45; transform: scale(1.28); }',
       '      }',
+      '@keyframes hsEpHover {',
+      '  0%, 100% { transform: translate3d(0, 0, 0) rotate(-1deg); }',
+      '  50%      { transform: translate3d(0, -5px, 0) rotate(1.2deg); }',
+      '}',
+      '@keyframes hsEpRing {',
+      '  0%, 100% { transform: scaleX(1); opacity: 0.72; }',
+      '  50%      { transform: scaleX(0.76); opacity: 0.38; }',
+      '}',
+      '@keyframes hsEpCore {',
+      '  0%, 100% { opacity: 0.72; transform: scale(1); }',
+      '  50%      { opacity: 1;    transform: scale(1.18); }',
+      '}',
+      '@keyframes hsEpTapPop {',
+      '  0%   { transform: scale(1) rotate(0deg); }',
+      '  40%  { transform: scale(1.22) rotate(-8deg); }',
+      '  75%  { transform: scale(0.96) rotate(4deg); }',
+      '  100% { transform: scale(1) rotate(0deg); }',
+      '}',
+      '.hs-ep-hover-ring { transform-origin: 28px 56px; animation: hsEpRing 2.6s ease-in-out infinite; }',
+      '.hs-ep-core { transform-origin: 28px 41px; animation: hsEpCore 1.8s ease-in-out infinite; }',
+      '#hsEdgePeek[data-talking="1"] .hs-ep-core { animation: hsEpCore 0.55s ease-in-out infinite; }',
+      '#hsEdgePeek .hs-ep-actor.is-pop { animation: hsEpTapPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) !important; }',
+      '.hs-ep-bubble { position: relative; overflow: hidden; }',
+      '.hs-ep-bubble::after { content: ""; position: absolute; inset: 0; width: 46%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.22), transparent); animation: hsCardSheen 4.4s ease-in-out infinite; pointer-events: none; }',
       '      #hsEdgePeek {',
       '        position: fixed; z-index: 2147483640; pointer-events: none;',
       '        display: flex; flex-direction: column-reverse; gap: 4px;',
       '        will-change: transform, opacity; opacity: 0;',
-      '        transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;',
+      '        transition: transform 0.52s cubic-bezier(0.34, 1.48, 0.64, 1), opacity 0.26s ease;',
       '        backface-visibility: hidden;',
       '      }',
       '      body:has(.live-popup-modal.show) #hsEdgePeek { opacity: 0 !important; pointer-events: none !important; }',
@@ -964,22 +988,22 @@
       '        pointer-events: auto; cursor: pointer;',
       '        display: flex; align-items: center; justify-content: center;',
       '        will-change: transform;',
-      '        animation: hsEpBreathe 2.8s ease-in-out infinite;',
+      '        animation: hsEpHover 2.6s ease-in-out infinite;',
       '        -webkit-tap-highlight-color: transparent;',
       '      }',
       '      #hsEdgePeek.side-right .hs-ep-icon { transform: scaleX(-1); }',
       '      .hs-ep-icon {',
-      '        width: 34px; height: 42px; display: block; flex-shrink: 0; overflow: visible;',
-      '        filter: drop-shadow(0 5px 10px rgba(0,0,0,0.42));',
+      '        width: 44px; height: 50px; display: block; flex-shrink: 0; overflow: visible;',
+      '        will-change: transform;',
       '      }',
-      '      .hs-ep-head { transform-origin: 21px 16px; animation: hsEpHeadTilt 4.2s ease-in-out infinite; }',
-      '      .hs-ep-eyes { transform-origin: 21px 16px; animation: hsEpBlink 3.6s ease-in-out infinite; }',
+      '      .hs-ep-head { transform-origin: 28px 20px; animation: hsEpHeadTilt 4s ease-in-out infinite; }',
+      '      .hs-ep-eyes { transform-origin: 28px 18.5px; animation: hsEpBlink 3.4s ease-in-out infinite; }',
       '      .hs-ep-mouth-talk { display: none; transform-origin: 21px 21px; }',
       '      #hsEdgePeek[data-talking="1"] .hs-ep-mouth-idle { display: none; }',
       '      #hsEdgePeek[data-talking="1"] .hs-ep-mouth-talk { display: block; animation: hsEpTalkMouth 0.24s ease-in-out infinite; }',
-      '      .hs-ep-arm-l { transform-origin: 12px 27px; }',
-      '      .hs-ep-arm-r { transform-origin: 30px 27px; }',
-      '      .hs-ep-live-dot { transform-origin: 32px 17px; animation: hsEpLiveDot 1.1s ease-in-out infinite; }',
+      '      .hs-ep-arm-l { transform-origin: 16px 36px; }',
+      '      .hs-ep-arm-r { transform-origin: 40px 36px; }',
+      '      .hs-ep-live-dot { transform-origin: center; animation: hsEpLiveDot 1.1s ease-in-out infinite; }',
       '      /* Variasi gesture interaktif */',
       '      #hsEdgePeek[data-pose="wave"] .hs-ep-arm-r { animation: hsEpWave 0.65s ease-in-out infinite; }',
       '      #hsEdgePeek[data-pose="cheer"] .hs-ep-actor { animation: hsEpBounce 0.52s ease-in-out infinite; }',
@@ -1263,36 +1287,77 @@
     el.setAttribute('data-talking', '0');
     el.innerHTML =
       '<div class="hs-ep-actor" id="hsEpActor" title="Tap untuk sapa host">' +
-        '<svg class="hs-ep-icon" viewBox="0 0 42 52" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-          '<g class="hs-ep-legs">' +
-            '<path d="M16 39V47M26 39V47" stroke="#141416" stroke-width="4.2" stroke-linecap="round"/>' +
-            '<path d="M16 39V47M26 39V47" stroke="#FFFFFF" stroke-width="0.9" stroke-linecap="round" opacity="0.45"/>' +
-          '</g>' +
+        '<svg class="hs-ep-icon" viewBox="0 0 56 64" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<defs>' +
+            '<linearGradient id="hcShell" x1="12" y1="6" x2="44" y2="34" gradientUnits="userSpaceOnUse">' +
+              '<stop offset="0%" stop-color="#FFFFFF"/>' +
+              '<stop offset="55%" stop-color="#E4E4EA"/>' +
+              '<stop offset="100%" stop-color="#B8B8C2"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="hcSuit" x1="16" y1="30" x2="40" y2="52" gradientUnits="userSpaceOnUse">' +
+              '<stop offset="0%" stop-color="#6E1F34"/>' +
+              '<stop offset="52%" stop-color="#4A1120"/>' +
+              '<stop offset="100%" stop-color="#2A0812"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="hcVisor" x1="15" y1="13" x2="41" y2="27" gradientUnits="userSpaceOnUse">' +
+              '<stop offset="0%" stop-color="#1E1E24"/>' +
+              '<stop offset="100%" stop-color="#09090B"/>' +
+            '</linearGradient>' +
+            '<linearGradient id="hcRing" x1="14" y1="56" x2="42" y2="56" gradientUnits="userSpaceOnUse">' +
+              '<stop offset="0%" stop-color="rgba(255,255,255,0)"/>' +
+              '<stop offset="50%" stop-color="rgba(255,255,255,0.85)"/>' +
+              '<stop offset="100%" stop-color="rgba(255,255,255,0)"/>' +
+            '</linearGradient>' +
+          '</defs>' +
+          /* Floating magnetic hover shadow ring (no stick legs!) */
+          '<ellipse class="hs-ep-hover-ring" cx="28" cy="57" rx="13" ry="3.2" fill="rgba(0,0,0,0.45)"/>' +
+          '<ellipse class="hs-ep-hover-ring" cx="28" cy="56" rx="11" ry="1.8" stroke="url(#hcRing)" stroke-width="1.2"/>' +
+          /* Left articulated capsule arm */
           '<g class="hs-ep-arm-l">' +
-            '<path d="M12 27L6 34" stroke="#4A1120" stroke-width="4.6" stroke-linecap="round"/>' +
-            '<circle cx="5.5" cy="34.5" r="2.6" fill="#FFFFFF" stroke="#141416" stroke-width="1.2"/>' +
+            '<path d="M16 36C12 37.5 10 41 11.5 45" stroke="url(#hcSuit)" stroke-width="5.2" stroke-linecap="round"/>' +
+            '<circle cx="11.5" cy="45.5" r="3" fill="url(#hcShell)" stroke="#1E1E24" stroke-width="1"/>' +
           '</g>' +
+          /* Right articulated capsule arm */
           '<g class="hs-ep-arm-r">' +
-            '<path d="M30 27L36 22" stroke="#4A1120" stroke-width="4.6" stroke-linecap="round"/>' +
-            '<circle cx="36.5" cy="21.5" r="2.6" fill="#FFFFFF" stroke="#141416" stroke-width="1.2"/>' +
+            '<path d="M40 36C44 34 46.5 30 46 25.5" stroke="url(#hcSuit)" stroke-width="5.2" stroke-linecap="round"/>' +
+            '<circle cx="46" cy="25" r="3" fill="url(#hcShell)" stroke="#1E1E24" stroke-width="1"/>' +
           '</g>' +
-          '<path d="M12 27C12 23.8 14.8 22 21 22C27.2 22 30 23.8 30 27V38.5C30 39.8 28.8 40.5 27.5 40.5H14.5C13.2 40.5 12 39.8 12 38.5V27Z" fill="#4A1120" stroke="#FFFFFF" stroke-width="1.5"/>' +
-          '<path d="M17.2 22.8L21 29.2L24.8 22.8Z" fill="#FFFFFF"/>' +
-          '<rect x="19.8" y="29" width="2.4" height="7" rx="1.2" fill="#141416" opacity="0.5"/>' +
+          /* Executive Deep Oxblood chassis / torso */
+          '<path d="M17 33.5C17 30.8 20.5 29.5 28 29.5C35.5 29.5 39 30.8 39 33.5L36.8 46.8C36.4 49 34.4 50.5 32.1 50.5H23.9C21.6 50.5 19.6 49 19.2 46.8L17 33.5Z" fill="url(#hcSuit)" stroke="rgba(255,255,255,0.65)" stroke-width="1.15"/>' +
+          /* Metallic collar / V-lapel */
+          '<path d="M22.2 30.2L28 36.2L33.8 30.2" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/>' +
+          /* Glowing chest core diamond */
+          '<path class="hs-ep-core" d="M28 38.2L30.8 41L28 43.8L25.2 41Z" fill="#FFFFFF"/>' +
+          /* Lower obsidian thrusters base */
+          '<rect x="22" y="50.2" width="12" height="2.8" rx="1.4" fill="#1A1A1E" stroke="rgba(255,255,255,0.35)" stroke-width="0.7"/>' +
+          /* Pearl-Titanium head shell */
           '<g class="hs-ep-head">' +
-            '<path d="M11 14C11 7.8 15.2 4.5 21 4.5C26.8 4.5 31 7.8 31 14C31 19.8 26.8 23.2 21 23.2C15.2 23.2 11 19.8 11 14Z" fill="#FFFFFF" stroke="#141416" stroke-width="1.5"/>' +
-            '<path d="M12.5 11.2C13.4 7.6 16.5 5.4 21 5.4C25.5 5.4 28.6 7.6 29.5 11.2C27.2 9.2 24.3 8.4 21 8.4C17.7 8.4 14.8 9.2 12.5 11.2Z" fill="#141416"/>' +
+            /* Side headset pods */
+            '<rect x="9.5" y="16" width="3.8" height="7.5" rx="1.9" fill="#1E1E24" stroke="rgba(255,255,255,0.6)" stroke-width="0.9"/>' +
+            '<rect x="42.7" y="16" width="3.8" height="7.5" rx="1.9" fill="#1E1E24" stroke="rgba(255,255,255,0.6)" stroke-width="0.9"/>' +
+            '<circle class="hs-ep-live-dot" cx="44.6" cy="18.2" r="1.4" fill="#30D158"/>' +
+            /* Antenna accent */
+            '<path d="M28 7.5V4" stroke="rgba(255,255,255,0.75)" stroke-width="1.3" stroke-linecap="round"/>' +
+            '<circle class="hs-ep-live-dot" cx="28" cy="3.5" r="1.7" fill="#FFFFFF"/>' +
+            /* Helmet dome */
+            '<rect x="12.5" y="7.5" width="31" height="22" rx="11" fill="url(#hcShell)" stroke="rgba(255,255,255,0.9)" stroke-width="1.2"/>' +
+            /* Curved Obsidian OLED Visor */
+            '<rect x="15.8" y="12" width="24.4" height="13.5" rx="6.7" fill="url(#hcVisor)" stroke="rgba(255,255,255,0.22)" stroke-width="0.8"/>' +
+            /* Glossy specular glass reflection on visor */
+            '<path d="M19 14.4C22 13.1 29 12.9 33 13.8" stroke="rgba(255,255,255,0.34)" stroke-width="1.15" stroke-linecap="round"/>' +
+            /* Glowing LED Eyes */
             '<g class="hs-ep-eyes">' +
-              '<rect x="15.8" y="13.2" width="2.6" height="3.6" rx="1.3" fill="#141416"/>' +
-              '<rect x="23.6" y="13.2" width="2.6" height="3.6" rx="1.3" fill="#141416"/>' +
-              '<circle cx="16.6" cy="14.1" r="0.7" fill="#FFFFFF"/>' +
-              '<circle cx="24.4" cy="14.1" r="0.7" fill="#FFFFFF"/>' +
+              '<rect x="21.2" y="16" width="3.6" height="5" rx="1.8" fill="#FFFFFF"/>' +
+              '<rect x="31.2" y="16" width="3.6" height="5" rx="1.8" fill="#FFFFFF"/>' +
             '</g>' +
-            '<path class="hs-ep-mouth-idle" d="M18 18.6Q21 20.8 24 18.6" stroke="#141416" stroke-width="1.5" stroke-linecap="round" fill="none"/>' +
-            '<ellipse class="hs-ep-mouth-talk" cx="21" cy="19.1" rx="2.7" ry="1.8" fill="#4A1120"/>' +
-            '<circle cx="31.5" cy="15.2" r="2.2" fill="#141416" stroke="#FFFFFF" stroke-width="1"/>' +
-            '<path d="M31.5 17.2L26.2 19.6" stroke="#141416" stroke-width="1.3" stroke-linecap="round"/>' +
-            '<circle class="hs-ep-live-dot" cx="32" cy="15.2" r="1.2" fill="#30D158"/>' +
+            /* Talking visor voicewave bar (only shown when talking) */
+            '<g class="hs-ep-mouth-talk">' +
+              '<rect x="24.5" y="21.2" width="1.6" height="2.4" rx="0.8" fill="#30D158"/>' +
+              '<rect x="27.2" y="20.4" width="1.6" height="3.6" rx="0.8" fill="#FFFFFF"/>' +
+              '<rect x="29.9" y="21.2" width="1.6" height="2.4" rx="0.8" fill="#30D158"/>' +
+            '</g>' +
+            /* Subtle idle visor smile curve */
+            '<path class="hs-ep-mouth-idle" d="M25.2 21.8Q28 23.3 30.8 21.8" stroke="rgba(255,255,255,0.58)" stroke-width="1.1" stroke-linecap="round" fill="none"/>' +
           '</g>' +
         '</svg>' +
       '</div>' +
@@ -1307,6 +1372,10 @@
     if (actor) {
       actor.addEventListener('click', function () {
         var tips = ['Gas Honda!', 'Cek DP minim!', 'Siap bantu kak!', 'Ada promo BeAT!'];
+        actor.classList.remove('is-pop');
+        void actor.offsetWidth;
+        actor.classList.add('is-pop');
+        setTimeout(function () { actor.classList.remove('is-pop'); }, 440);
         triggerEdgePeek(tips[epIdx % tips.length], undefined, 'cheer', false, 3200);
       });
     }
