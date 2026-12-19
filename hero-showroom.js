@@ -856,13 +856,13 @@
       '      }',
       '      #hsEdgePeek {',
       '        position: fixed; z-index: 2147483640; pointer-events: none;',
-      '        display: flex; align-items: center; gap: 6px;',
+      '        display: flex; flex-direction: column-reverse; gap: 4px;',
       '        will-change: transform, opacity; opacity: 0;',
       '        transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;',
       '        backface-visibility: hidden;',
       '      }',
-      '      #hsEdgePeek.side-left { left: 0; flex-direction: row; transform: translate3d(-115%, 0, 0); }',
-      '      #hsEdgePeek.side-right { right: 0; flex-direction: row-reverse; transform: translate3d(115%, 0, 0); }',
+      '      #hsEdgePeek.side-left { left: 0; align-items: flex-start; transform: translate3d(-115%, 0, 0); }',
+      '      #hsEdgePeek.side-right { right: 0; align-items: flex-end; transform: translate3d(115%, 0, 0); }',
       '      #hsEdgePeek.is-showing.side-left { opacity: 1; transform: translate3d(6px, 0, 0); }',
       '      #hsEdgePeek.is-showing.side-right { opacity: 1; transform: translate3d(-6px, 0, 0); }',
       '      body.has-ps-landscape #hsEdgePeek.is-showing.side-left {',
@@ -880,7 +880,7 @@
       '      }',
       '      #hsEdgePeek.side-right .hs-ep-icon { transform: scaleX(-1); }',
       '      .hs-ep-icon {',
-      '        width: 42px; height: 52px; display: block; flex-shrink: 0; overflow: visible;',
+      '        width: 34px; height: 42px; display: block; flex-shrink: 0; overflow: visible;',
       '        filter: drop-shadow(0 5px 10px rgba(0,0,0,0.42));',
       '      }',
       '      .hs-ep-head { transform-origin: 21px 16px; animation: hsEpHeadTilt 4.2s ease-in-out infinite; }',
@@ -902,9 +902,9 @@
       '      #hsEdgePeek[data-pose="think"] .hs-ep-arm-r { transform: rotate(-118deg) translate(-2px, -3px); }',
       '      #hsEdgePeek[data-pose="bounce"] .hs-ep-actor { animation: hsEpBounce 0.72s ease-in-out infinite; }',
       '      .hs-ep-bubble {',
-      '        display: inline-flex; align-items: center; gap: 5px;',
-      '        padding: 5px 10px; border-radius: 999px; font-size: 10px; font-weight: 700;',
-      '        white-space: nowrap; letter-spacing: -0.01em; line-height: 1.1;',
+      '        display: inline-flex; align-items: center; gap: 4px; max-width: 112px;',
+      '        padding: 4px 8px; border-radius: 10px; font-size: 9px; font-weight: 700;',
+      '        white-space: normal; text-align: center; letter-spacing: -0.01em; line-height: 1.15;',
       '        background: rgba(15,15,18,0.95); color: #FFFFFF;',
       '        border: 1px solid rgba(255,255,255,0.24);',
       '        box-shadow: 0 6px 16px rgba(0,0,0,0.34);',
@@ -1195,24 +1195,30 @@
     var sum = document.getElementById('hsSummaryStrip');
     var dealerBar = document.getElementById('iosDealerBar');
 
-    var hdrBottom = hdr ? Math.round(hdr.getBoundingClientRect().bottom + 6) : 138;
-    var maxSafeY = dealerBar ? Math.round(dealerBar.getBoundingClientRect().top - 58) : (window.innerHeight - 250);
+    var nameEl = document.getElementById('motorName');
+    var hdrBottom = hdr ? Math.round(hdr.getBoundingClientRect().bottom + 10) : 142;
+    var titleBottom = nameEl ? Math.round(nameEl.getBoundingClientRect().bottom + 12) : (hdrBottom + 48);
+    var resTop = res ? Math.round(res.getBoundingClientRect().top) : (window.innerHeight - 280);
+    var minSafeY = Math.max(hdrBottom, titleBottom);
+    var maxSafeY = Math.max(minSafeY, resTop - 78);
+    var midY = Math.round((minSafeY + maxSafeY) / 2);
 
+    // Hanya area kosong studio gelap di kiri/kanan samping motor (anti nabrak judul, logo, harga, OTR/DP/Tenor)
     var spots = isPort ? [
-      { side: 'left',  top: hdrBottom },                                                      // DI BAWAH header (tidak nutup logo!)
-      { side: 'right', top: hero ? Math.round(hero.getBoundingClientRect().top + 54) : 196 }, // kanan area hero
-      { side: 'left',  top: res ? Math.round(res.getBoundingClientRect().top + 18) : 392 },   // kiri kartu cicilan
-      { side: 'right', top: sum ? Math.round(sum.getBoundingClientRect().top - 6) : 478 }     // kanan ringkasan OTR/DP/Tenor
+      { side: 'left',  top: minSafeY }, // kiri atas area kosong samping motor
+      { side: 'right', top: minSafeY }, // kanan atas area kosong samping motor
+      { side: 'left',  top: midY },     // kiri tengah area kosong samping motor
+      { side: 'right', top: midY }      // kanan tengah area kosong samping motor
     ] : [
-      { side: 'left',  top: hdrBottom },
-      { side: 'left',  top: res ? Math.round(res.getBoundingClientRect().top + 8) : 230 }
+      { side: 'left',  top: minSafeY },
+      { side: 'left',  top: midY }
     ];
 
     var pickIdx = (typeof spotForce === 'number' ? spotForce : epIdx) % spots.length;
     var pick = spots[pickIdx];
     epIdx++;
 
-    var safeTop = Math.max(hdrBottom, Math.min(maxSafeY, pick.top));
+    var safeTop = Math.max(minSafeY, Math.min(maxSafeY, pick.top));
     el.classList.remove('is-showing', 'side-left', 'side-right');
     el.classList.add(pick.side === 'right' ? 'side-right' : 'side-left');
     el.setAttribute('data-pose', pose || 'wave');
