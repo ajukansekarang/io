@@ -205,7 +205,7 @@
       '  background-color: #EBEBED !important;',
       '  background-image:',
       '    radial-gradient(ellipse 90% 34% at 50% 18%, rgba(255,255,255,0.14) 0%, transparent 62%),',
-      '    linear-gradient(180deg, #0B0B0B 0%, #171717 28%, #28282A 43%, #E8E8EC 43.3%, #F4F4F6 68%, #DFDFE4 100%) !important;',
+      '    linear-gradient(180deg, #0B0B0B 0%, #161618 32%, #242428 49%, #EBEBEF 49.4%, #F4F4F6 74%, #E4E4E9 100%) !important;',
       '  background-attachment: fixed !important;',
       '}',
       /* Dark Mode: Full Obsidian Studio (#0B0B0B -> #1A1A1A) */
@@ -220,7 +220,7 @@
       '@media (orientation: portrait) and (max-width: 768px) {',
       /* HAPUS TOTAL double layout box di belakang konten! */
       '  html body.has-ps-deck .main {',
-      '    padding: max(68px, calc(env(safe-area-inset-top, 0px) + 54px)) 12px calc(38dvh + env(safe-area-inset-bottom) + 6px) !important;',
+      '    padding: max(56px, calc(env(safe-area-inset-top, 0px) + 46px)) 14px calc(30dvh + env(safe-area-inset-bottom) + 12px) !important;',
       '    max-width: 480px !important;',
       '    margin: 0 auto !important;',
       '    box-sizing: border-box !important;',
@@ -234,7 +234,7 @@
       '    -webkit-backdrop-filter: none !important;',
       '    border-radius: 0 !important;',
       '    padding: 0 !important;',
-      '    gap: 8px !important;',
+      '    gap: clamp(9px, 1.45dvh, 15px) !important;',
       '  }',
 
       /* 1. HEADER — Lebar 100% sejajar persis dengan kartu bawah (margin 12px kiri-kanan) */
@@ -301,8 +301,8 @@
       '  html[data-theme="dark"] body.has-ps-deck #openPicker {',
       '    position: relative !important;',
       '    overflow: visible !important;',
-      '    height: 234px !important;',
-      '    min-height: 234px !important;',
+      '    height: clamp(238px, 31dvh, 304px) !important;',
+      '    min-height: 238px !important;',
       '    margin: 0 !important;',
       '    padding: 0 !important;',
       '    border-radius: 0 !important;',
@@ -365,7 +365,7 @@
 
       /* Main Hero Motorcycle — BESAR, tegak, menapak kuat di atas bayangan lantai studio */
       '  .hs-bike-stage {',
-      '    position: relative; z-index: 9; width: 308px; height: 192px;',
+      '    position: relative; z-index: 9; width: clamp(308px, 84vw, 372px); height: clamp(192px, 24dvh, 246px);',
       '    display: flex; align-items: flex-end; justify-content: center;',
       '    margin-bottom: -14px; pointer-events: none;',
       '    transform: translate3d(var(--hs-bx, 0px), 0, 0);',
@@ -405,7 +405,7 @@
       /* 3. KARTU HASIL CICILAN (#resultCard) — Focal point nomor 1 (pijakan motor!) */
       '  html body.has-ps-deck #resultCard {',
       '    position: relative !important; z-index: 6 !important;',
-      '    margin: 0 !important; padding: 14px 16px 10px !important;',
+      '    margin: 0 !important; padding: clamp(14px, 2.2dvh, 22px) 18px clamp(12px, 1.6dvh, 16px) !important;',
       '    border-radius: 20px !important;',
       '    background: linear-gradient(180deg, #1F1F22 0%, #0D0D0F 100%) !important;',
       '    border: 0.75px solid rgba(255,255,255,0.16) !important;',
@@ -441,7 +441,7 @@
       '    grid-column: 1 / -1 !important; display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px !important; width: 100% !important; box-sizing: border-box !important;',
       '  }',
       '  .hs-sum-cell {',
-      '    padding: 8px 6px; border-radius: 14px; text-align: center;',
+      '    padding: clamp(8px, 1.3dvh, 13px) 6px; border-radius: 14px; text-align: center;',
       '    background: rgba(255,255,255,0.78);',
       '    border: 0.75px solid rgba(0,0,0,0.08);',
       '    box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 4px 12px -8px rgba(0,0,0,0.16);',
@@ -464,7 +464,7 @@
       /* 5. TICKER & DEALER STRIP — iOS Monochrome Frosted Glass */
       '  html body.has-ps-deck #psdTickerBox, html body.has-ps-deck .psd-ticker {',
       '    padding: 5px 10px !important; border-radius: 12px !important; font-size: 10px !important; font-weight: 600 !important;',
-      '    background: rgba(255,255,255,0.68) !important; border: 0.75px solid rgba(0,0,0,0.07) !important;',
+      '    background: #FFFFFF !important; border: 0.75px solid rgba(0,0,0,0.08) !important;',
       '    color: #333333 !important; text-shadow: none !important;',
       '  }',
       '  html[data-theme="dark"] body.has-ps-deck #psdTickerBox, html[data-theme="dark"] body.has-ps-deck .psd-ticker {',
@@ -473,7 +473,7 @@
       '  }',
       '  html body.has-ps-deck .live-ios-dealer-strip {',
       '    padding: 6px 10px !important; border-radius: 15px !important;',
-      '    background: rgba(255,255,255,0.84) !important; border: 0.75px solid rgba(0,0,0,0.08) !important;',
+      '    background: #FFFFFF !important; border: 0.75px solid rgba(0,0,0,0.08) !important;',
       '    box-shadow: inset 0 1px 0 rgba(255,255,255,0.96), 0 4px 12px -8px rgba(0,0,0,0.14) !important;',
       '  }',
       '  html body.has-ps-deck .live-ios-dealer-strip strong { color: #0B0B0B !important; }',
@@ -1095,12 +1095,11 @@
       '@property --hs-beam-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }',
       '@keyframes hsBorderBeam { 0% { --hs-beam-angle: 0deg; } 100% { --hs-beam-angle: 360deg; } }',
       '@keyframes hsCellSpring { 0% { opacity: 0.55; transform: translate3d(0, 6px, 0) scale(0.96); } 68% { opacity: 1; transform: translate3d(0, -1px, 0) scale(1.015); } 100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }',
+      '@keyframes hsRimGlide { 0% { transform: translate3d(-120%, 0, 0); opacity: 0; } 20% { opacity: 1; } 60% { transform: translate3d(260%, 0, 0); opacity: 0; } 100% { transform: translate3d(260%, 0, 0); opacity: 0; } }',
       'html body.has-ps-deck #resultCard::before, html body.has-ps-landscape #resultCard::before {',
-      '  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 2;',
-      '  background: conic-gradient(from var(--hs-beam-angle), transparent 0deg, transparent 275deg, rgba(255,255,255,0.68) 322deg, rgba(110,31,52,0.85) 348deg, transparent 360deg);',
-      '  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);',
-      '  -webkit-mask-composite: xor; mask-composite: exclude;',
-      '  animation: hsBorderBeam 6.5s linear infinite;',
+      '  content: ""; position: absolute; top: 0; left: 0; width: 42%; height: 1.5px; pointer-events: none; z-index: 3;',
+      '  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.85) 55%, rgba(110,31,52,0.85) 85%, transparent 100%);',
+      '  animation: hsRimGlide 5.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;',
       '}',
       'html body.has-ps-deck .hs-summary-strip.is-stagger .hs-sum-cell, html body.has-ps-landscape .hs-summary-strip.is-stagger .hs-sum-cell { animation: hsCellSpring 0.38s cubic-bezier(0.34, 1.48, 0.64, 1) both; }',
       'html body.has-ps-deck .hs-summary-strip.is-stagger .hs-sum-cell:nth-child(2), html body.has-ps-landscape .hs-summary-strip.is-stagger .hs-sum-cell:nth-child(2) { animation-delay: 0.045s; }',
@@ -1249,17 +1248,15 @@
     if (sDp && dpEl) sDp.textContent = formatCompactRp(dpEl.textContent);
     if (sTn && tnEl) sTn.textContent = String(tnEl.textContent || '-').trim().replace(/bulan/i, 'bln');
 
-    // Smooth Number Ticker (Anime.js / Magic UI style, tabular-nums zero jitter)
+    // Pure GPU roll animation (NEVER overwrite rv.textContent so Rupiah ALWAYS matches slider 100%!)
     var rv = document.getElementById('resultValue');
-    if (rv && !rv.__hsTicking) {
+    if (rv) {
       var cur = String(rv.textContent || '').trim();
       if (cur && cur !== lastResultVal) {
-        var parseNum = function (t) { var d = String(t || '').replace(/[^0-9]/g, ''); return d ? parseInt(d, 10) : 0; };
-        var fromNum = parseNum(lastResultVal);
-        var toNum = parseNum(cur);
-        var suffix = (cur.match(/\s*\/\s*bln.*$/i) || [''])[0];
         lastResultVal = cur;
-
+        rv.classList.remove('is-rolling');
+        void rv.offsetWidth;
+        rv.classList.add('is-rolling');
         var strip = document.getElementById('hsSummaryStrip');
         if (strip) {
           strip.classList.remove('is-stagger');
@@ -1272,31 +1269,6 @@
           void el.offsetWidth;
           el.classList.add('is-rolling');
         });
-
-        var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (!prefersReduced && fromNum > 0 && toNum > 0 && fromNum !== toNum && Math.abs(toNum - fromNum) < 25000000) {
-          rv.__hsTicking = true;
-          var startT = performance.now();
-          var dur = 360;
-          var fmtRp = function (n) { return 'Rp ' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
-          var step = function (now) {
-            var p = Math.min(1, (now - startT) / dur);
-            var eased = p === 1 ? 1 : 1 - Math.pow(2, -10 * p); // easeOutExpo
-            var val = fromNum + (toNum - fromNum) * eased;
-            rv.textContent = p === 1 ? cur : (fmtRp(val) + suffix);
-            if (p < 1) {
-              requestAnimationFrame(step);
-            } else {
-              rv.__hsTicking = false;
-              lastResultVal = cur;
-            }
-          };
-          requestAnimationFrame(step);
-        } else {
-          rv.classList.remove('is-rolling');
-          void rv.offsetWidth;
-          rv.classList.add('is-rolling');
-        }
       }
     }
   }
