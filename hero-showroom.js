@@ -205,7 +205,7 @@
       '  background-color: #EBEBED !important;',
       '  background-image:',
       '    radial-gradient(ellipse 90% 34% at 50% 18%, rgba(255,255,255,0.14) 0%, transparent 62%),',
-      '    linear-gradient(180deg, #0B0B0B 0%, #171717 26%, #242428 42%, #EBEBEF 42.3%, #F4F4F6 72%, #E4E4E9 100%) !important;',
+      '    linear-gradient(180deg, #0B0B0B 0%, #171717 28%, #242428 44%, #EBEBEF 44.3%, #F4F4F6 72%, #E4E4E9 100%) !important;',
       '  background-attachment: fixed !important;',
       '}',
       /* Dark Mode: Full Obsidian Studio (#0B0B0B -> #1A1A1A) */
@@ -220,8 +220,7 @@
       '@media (orientation: portrait) and (max-width: 768px) {',
       /* HAPUS TOTAL double layout box di belakang konten! */
       '  html body.has-ps-deck .main {',
-      '    min-height: 100dvh !important; display: flex !important; flex-direction: column !important;',
-      '    padding: max(62px, calc(env(safe-area-inset-top, 0px) + 50px)) 12px calc(31dvh + env(safe-area-inset-bottom) + 14px) !important;',
+      '    padding: max(68px, calc(env(safe-area-inset-top, 0px) + 54px)) 12px calc(36dvh + env(safe-area-inset-bottom) + 8px) !important;',
       '    max-width: 100% !important; width: 100% !important;',
       '    margin: 0 auto !important;',
       '    box-sizing: border-box !important;',
@@ -235,9 +234,15 @@
       '    -webkit-backdrop-filter: none !important;',
       '    border-radius: 0 !important;',
       '    padding: 0 !important;',
-      '    flex: 1 1 auto !important; display: flex !important; flex-direction: column !important;',
-      '    justify-content: space-between !important; gap: 10px !important;',
+      '    display: flex !important; flex-direction: column !important;',
+      '    justify-content: flex-start !important; gap: 8px !important;',
       '  }',
+      '  /* Explicit Portrait vertical order matching reference 1000029162.jpg 1:1 */',
+      '  html body.has-ps-deck .main .stack > #openPicker { order: 1 !important; }',
+      '  html body.has-ps-deck .main .stack > #resultCard { order: 2 !important; }',
+      '  html body.has-ps-deck .main .stack > #psdTickerBox { order: 3 !important; }',
+      '  html body.has-ps-deck .main .stack > #hsSummaryStrip { order: 4 !important; }',
+      '  html body.has-ps-deck .main .stack > #iosDealerBar, html body.has-ps-deck .main .stack > .live-ios-dealer-strip { order: 5 !important; }',
 
       /* 1. HEADER — Lebar 100% sejajar persis dengan kartu bawah (margin 12px kiri-kanan) */
       '  html body.has-ps-deck .header,',
@@ -303,7 +308,7 @@
       '  html[data-theme="dark"] body.has-ps-deck #openPicker {',
       '    position: relative !important;',
       '    overflow: visible !important;',
-      '    height: clamp(234px, 32dvh, 318px) !important;',
+      '    height: 234px !important;',
       '    min-height: 234px !important;',
       '    margin: 0 !important;',
       '    padding: 0 !important;',
@@ -367,7 +372,7 @@
 
       /* Main Hero Motorcycle — BESAR, tegak, menapak kuat di atas bayangan lantai studio */
       '  .hs-bike-stage {',
-      '    position: relative; z-index: 9; width: clamp(308px, 84vw, 372px); height: clamp(192px, 24dvh, 246px);',
+      '    position: relative; z-index: 9; width: 308px; height: 192px;',
       '    display: flex; align-items: flex-end; justify-content: center;',
       '    margin-bottom: -14px; pointer-events: none;',
       '    transform: translate3d(var(--hs-bx, 0px), 0, 0);',
@@ -407,7 +412,7 @@
       /* 3. KARTU HASIL CICILAN (#resultCard) — Focal point nomor 1 (pijakan motor!) */
       '  html body.has-ps-deck #resultCard {',
       '    position: relative !important; z-index: 6 !important;',
-      '    margin: 0 !important; padding: clamp(14px, 2.2dvh, 22px) 18px clamp(12px, 1.6dvh, 16px) !important;',
+      '    margin: 0 !important; padding: 14px 16px 10px !important;',
       '    border-radius: 20px !important;',
       '    background: linear-gradient(180deg, #1F1F22 0%, #0D0D0F 100%) !important;',
       '    border: 0.75px solid rgba(255,255,255,0.16) !important;',
@@ -443,7 +448,7 @@
       '    grid-column: 1 / -1 !important; display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px !important; width: 100% !important; box-sizing: border-box !important;',
       '  }',
       '  .hs-sum-cell {',
-      '    padding: clamp(8px, 1.3dvh, 13px) 6px; border-radius: 14px; text-align: center;',
+      '    padding: 8px 6px; border-radius: 14px; text-align: center;',
       '    background: rgba(255,255,255,0.78);',
       '    border: 0.75px solid rgba(0,0,0,0.08);',
       '    box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 4px 12px -8px rgba(0,0,0,0.16);',
