@@ -1,5 +1,5 @@
 /* =========================================================
-   hero-showroom.js — Dual-Tone Monochrome Studio Showroom (v141)
+   hero-showroom.js — Dual-Tone Monochrome Studio Showroom (v142)
    - Palet dual-tone eksklusif: #0B0B0B / #1A1A1A / #333333 (top studio)
      + #D9D9D9 / #FFFFFF / frosted iOS glass (lower cards)
    - 23 cut-out studio seragam 640x460 (semua hadap kanan, ground line sama)
@@ -129,7 +129,7 @@
     var st = document.createElement('style');
     st.id = STYLE_ID;
     st.textContent = [
-      '/* === DUAL-TONE MONOCHROME STUDIO SHOWROOM (v141) === */',
+      '/* === DUAL-TONE MONOCHROME STUDIO SHOWROOM (v142) === */',
       '@keyframes hsFloat {',
       '  0%, 100% { transform: translate3d(0, 0, 0); }',
       '  50% { transform: translate3d(0, -3px, 0); }',
@@ -239,12 +239,13 @@
       '  html body.has-ps-deck .header #themeToggle { display: none !important; }',
 
       /* 2. IMMERSIVE BORDERLESS HERO STAGE (#openPicker) — TANPA kotak, full panggung studio! */
+      '  html body.has-ps-deck #openPicker, html body.has-ps-deck #resultCard, html body.has-ps-deck #psdTickerBox, html body.has-ps-deck .live-ios-dealer-strip { grid-column: 1 / -1 !important; width: 100% !important; box-sizing: border-box !important; }',
       '  html body.has-ps-deck #openPicker,',
       '  html[data-theme="dark"] body.has-ps-deck #openPicker {',
       '    position: relative !important;',
       '    overflow: visible !important;',
-      '    height: 214px !important;',
-      '    min-height: 214px !important;',
+      '    height: 234px !important;',
+      '    min-height: 234px !important;',
       '    margin: 0 !important;',
       '    padding: 0 !important;',
       '    border-radius: 0 !important;',
@@ -307,7 +308,7 @@
 
       /* Main Hero Motorcycle — BESAR, tegak, menapak kuat di atas bayangan lantai studio */
       '  .hs-bike-stage {',
-      '    position: relative; z-index: 9; width: 264px; height: 164px;',
+      '    position: relative; z-index: 9; width: 308px; height: 192px;',
       '    display: flex; align-items: flex-end; justify-content: center;',
       '    margin-bottom: -14px; pointer-events: none;',
       '    transform: translate3d(var(--hs-bx, 0px), 0, 0);',
@@ -380,7 +381,7 @@
       /* 4. SEMBUNYIKAN 2 SLIDER ATAS REDUNDAN -> Ganti Summary Strip 3-kolom Minimalis! */
       '  html body.has-ps-deck .stack > .card.d2 { display: none !important; }',
       '  .hs-summary-strip {',
-      '    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; box-sizing: border-box;',
+      '    grid-column: 1 / -1 !important; display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 6px !important; width: 100% !important; box-sizing: border-box !important;',
       '  }',
       '  .hs-sum-cell {',
       '    padding: 8px 6px; border-radius: 14px; text-align: center;',
@@ -393,7 +394,7 @@
       '    color: #6B6B6B; line-height: 1.1;',
       '  }',
       '  .hs-sum-v {',
-      '    font-size: 13px; font-weight: 800; letter-spacing: -0.02em; color: #0B0B0B; margin-top: 2px;',
+      '    font-size: 13.5px; font-weight: 800; letter-spacing: -0.025em; color: #0B0B0B; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;',
       '  }',
       '  html[data-theme="dark"] .hs-sum-cell {',
       '    background: rgba(255,255,255,0.06);',
@@ -458,6 +459,49 @@
       '  }',
       '  html[data-theme="dark"] body.has-ps-deck .psd-tenor-btn.is-active {',
       '    background: #FFFFFF !important; color: #0B0B0B !important; border-color: #FFFFFF !important;',
+      '  }',
+      /* 7. FULL MONOCHROME OVERRIDE: Sliders, Tenor, Buttons, Blur & Settings Sheet (hapus total sisa burgundy!) */
+      '  html body.has-ps-deck, html body.has-ps-deck * {',
+      '    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif !important;',
+      '  }',
+      '  html body.has-ps-deck .psd-sval { color: #111111 !important; font-weight: 800 !important; }',
+      '  html[data-theme="dark"] body.has-ps-deck .psd-sval { color: #FFFFFF !important; }',
+      '  html body.has-ps-deck .psd-range { accent-color: #111111 !important; }',
+      '  html[data-theme="dark"] body.has-ps-deck .psd-range { accent-color: #FFFFFF !important; }',
+      '  html body.has-ps-deck .psd-tenor.is-active {',
+      '    background: #111111 !important; color: #FFFFFF !important; border-color: #111111 !important;',
+      '    box-shadow: 0 3px 10px rgba(0,0,0,0.22) !important;',
+      '  }',
+      '  html[data-theme="dark"] body.has-ps-deck .psd-tenor.is-active {',
+      '    background: #FFFFFF !important; color: #0B0B0B !important; border-color: #FFFFFF !important;',
+      '  }',
+      '  html body.has-ps-deck .psd-act.is-promo-active, html body.has-ps-deck .psd-act.is-mic-active {',
+      '    background: #111111 !important; color: #FFFFFF !important; border-color: #111111 !important;',
+      '  }',
+      '  html[data-theme="dark"] body.has-ps-deck .psd-act.is-promo-active, html[data-theme="dark"] body.has-ps-deck .psd-act.is-mic-active {',
+      '    background: #FFFFFF !important; color: #0B0B0B !important; border-color: #FFFFFF !important;',
+      '  }',
+      '  html body.has-ps-deck #psdBlurBtn { background: rgba(0,0,0,0.08) !important; color: #111111 !important; }',
+      '  html body.has-ps-deck #psdBlurBtn.is-on { background: #111111 !important; color: #FFFFFF !important; }',
+      '  html[data-theme="dark"] body.has-ps-deck #psdBlurBtn { background: rgba(255,255,255,0.14) !important; color: #FFFFFF !important; }',
+      /* Settings Sheet (#honda-ps-settings) -> Matte Obsidian Monochrome */
+      '  html body.has-ps-deck #honda-ps-settings {',
+      '    background: rgba(248,248,250,0.96) !important; border-top: 0.75px solid rgba(0,0,0,0.10) !important;',
+      '  }',
+      '  html[data-theme="dark"] body.has-ps-deck #honda-ps-settings {',
+      '    background: rgba(16,16,18,0.96) !important; border-top: 0.75px solid rgba(255,255,255,0.14) !important;',
+      '  }',
+      '  html[data-theme="dark"] body.has-ps-deck .pss-row {',
+      '    background: rgba(255,255,255,0.06) !important; border-color: rgba(255,255,255,0.10) !important;',
+      '  }',
+      /* Notification Toasts selalu di atas host agar tidak tertutup */
+      '  html body.has-ps-deck #honda-ios-chat-toast, html body.has-ps-deck #honda-ios-reply-toast {',
+      '    z-index: 2147483645 !important;',
+      '  }',
+      /* AFK host pulse subtle saat mode AFK aktif */
+      '  html body.has-ps-deck.afk-is-on #honda-dynamic-island-host {',
+      '    border-color: rgba(255,255,255,0.48) !important;',
+      '    box-shadow: 0 0 12px rgba(255,255,255,0.16) !important;',
       '  }',
       '}',
 

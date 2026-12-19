@@ -52,9 +52,9 @@
     style.id = 'honda-stickman-styles';
     style.textContent = [
       ':root {',
-      '  --sm-ink: #1A1A1A;',
+      '  --sm-ink: #111111;',
       '  --sm-fill: #FFFFFF;',
-      '  --sm-accent: #333333;',
+      '  --sm-accent: #222224;',
       '  --sm-gold: #FFCC00;',
       '  --sm-green: #34C759;',
       '  --sm-blue: #007AFF;',
@@ -62,9 +62,9 @@
       '  --sm-bubble-fg: #FFFFFF;',
       '}',
       ':root[data-theme="dark"] {',
-      '  --sm-ink: #A8A8AE;',
+      '  --sm-ink: #C8C8CE;',
       '  --sm-fill: #1E1E20;',
-      '  --sm-accent: #424246;',
+      '  --sm-accent: #3A3A3E;',
       '  --sm-gold: #FFD60A;',
       '  --sm-green: #30D158;',
       '  --sm-blue: #0A84FF;',
@@ -1655,4 +1655,19 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+
+  // v142: Sinkronkan gerak host stickman saat mode AFK berbicara
+  window.addEventListener('honda:afk-speak', function () {
+    try {
+      if (typeof triggerAction === 'function') triggerAction('wave');
+    } catch (e) {}
+  });
+  window.addEventListener('honda:virtual-host', function (ev) {
+    try {
+      var st = ev && ev.detail && ev.detail.state;
+      if (st === 'reading' || st === 'promo') {
+        if (typeof triggerAction === 'function') triggerAction(st === 'promo' ? 'cheer' : 'think');
+      }
+    } catch (e) {}
+  });
 })();
