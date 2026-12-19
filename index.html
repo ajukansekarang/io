@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#F1DDE0">
+  <meta name="theme-color" content="#0B0B0B">
   <title>Simulasi Kredit Honda — Bandung</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,14 +17,14 @@
       var theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
       document.documentElement.setAttribute('data-theme', theme);
       var m = document.querySelector('meta[name="theme-color"]');
-      if (m) m.setAttribute('content', theme === 'dark' ? '#1D1015' : '#F1DDE0');
+      if (m) m.setAttribute('content', '#0B0B0B');
     } catch(e){ document.documentElement.setAttribute('data-theme','light'); }
   })();
   </script>
 
   <style>
   :root,:root[data-theme="light"]{
-    --bg:#F1DDE0;--surface:#FFF9FA;--surface-2:#F8ECEE;
+    --bg:#0B0B0B;--surface:#FFFFFF;--surface-2:#F2F2F4;
     --text:#1D1015;--text-2:#5B3542;--text-3:#7E5563;
     --border:rgba(112,43,64,0.10);--border-strong:rgba(112,43,64,0.18);
     --accent:#702B40;--accent-2:#421B29;--accent-text:#FFFFFF;
@@ -35,7 +35,7 @@
     --shadow-accent:inset 0 1px 0 rgba(241,221,224,0.30),0 12px 30px rgba(66,27,41,0.32);
   }
   :root[data-theme="dark"]{
-    --bg:#1D1015;--surface:#2C141D;--surface-2:#421B29;
+    --bg:#0B0B0B;--surface:#161618;--surface-2:#222224;
     --text:#F1DDE0;--text-2:#D28B96;--text-3:#B67985;
     --border:rgba(210,139,150,0.16);--border-strong:rgba(210,139,150,0.28);
     --accent:#A64C61;--accent-2:#702B40;--accent-text:#F1DDE0;
@@ -429,7 +429,7 @@
 <body>
 <header class="header">
   <div class="brand">
-    <div class="brand-logo"><img src="logo-honda-wing.png?v=143" alt="Honda" style="width:auto;height:100%;max-width:none;object-fit:contain;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.28));"></div>
+    <div class="brand-logo"><img src="logo-honda-wing.png?v=144" alt="Honda" style="width:auto;height:100%;max-width:none;object-fit:contain;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.28));"></div>
     <div class="brand-text">
       <strong>Cek Cicilan Kamu Disini</strong>
       <span>Daya Motor Cibiru · Bandung</span>
@@ -538,7 +538,7 @@
   <div class="series-chips" id="seriesChips"></div>
   <div class="motor-list" id="motorList"></div>
 </div>
-<script src="data.js?v=143"></script>
+<script src="data.js?v=144"></script>
 <script>
 (function(){
   'use strict';
@@ -1038,7 +1038,7 @@
   function updateThemeColor(){
     var theme = document.documentElement.getAttribute('data-theme');
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#1D1015' : '#F1DDE0');
+    if (meta) meta.setAttribute('content', '#0B0B0B');
   }
   document.getElementById('themeToggle').addEventListener('click', function(){
     var current = document.documentElement.getAttribute('data-theme'), next = current === 'dark' ? 'light' : 'dark';
@@ -1051,24 +1051,24 @@
   buildTenorChips(); updateUI();
 })();
 </script>
-<script src="debug-logger.js?v=143"></script>
-<script src="consumer-insights.js?v=143"></script>
-<script src="sound-fx.js?v=143"></script>
-<script src="live-boost.js?v=143"></script>
-<script src="showroom-polish.js?v=143"></script>
-<script src="portrait-deck.js?v=143"></script>
-<script src="afk-audio-pack.js?v=143"></script>
-<script src="afk-mode.js?v=143"></script>
-<script src="virtual-host.js?v=143"></script>
-<script src="stickman-buddy.js?v=143"></script>
-<script src="voice-dictionary.js?v=143"></script>
-<script src="voice-rules.js?v=143"></script>
-<script src="live-assist.js?v=143"></script>
-<script src="live-events.js?v=143"></script>
-<script src="promo-rules.js?v=143"></script>
-<script src="promo-control.js?v=143"></script>
-<script src="voice-control.js?v=143"></script>
-<script src="tiktok-listener.js?v=143"></script>
-<script src="hero-showroom.js?v=143"></script>
+<script src="debug-logger.js?v=144"></script>
+<script src="consumer-insights.js?v=144"></script>
+<script src="sound-fx.js?v=144"></script>
+<script src="live-boost.js?v=144"></script>
+<script src="showroom-polish.js?v=144"></script>
+<script src="portrait-deck.js?v=144"></script>
+<script src="afk-audio-pack.js?v=144"></script>
+<script src="afk-mode.js?v=144"></script>
+<script src="virtual-host.js?v=144"></script>
+<script src="stickman-buddy.js?v=144"></script>
+<script src="voice-dictionary.js?v=144"></script>
+<script src="voice-rules.js?v=144"></script>
+<script src="live-assist.js?v=144"></script>
+<script src="live-events.js?v=144"></script>
+<script src="promo-rules.js?v=144"></script>
+<script src="promo-control.js?v=144"></script>
+<script src="voice-control.js?v=144"></script>
+<script src="tiktok-listener.js?v=144"></script>
+<script src="hero-showroom.js?v=144"></script>
 </body>
 </html>

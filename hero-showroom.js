@@ -1,5 +1,5 @@
 /* =========================================================
-   hero-showroom.js — Dual-Tone Monochrome Studio Showroom (v143)
+   hero-showroom.js — Dual-Tone Monochrome Studio Showroom (v144)
    - Palet dual-tone eksklusif: #0B0B0B / #1A1A1A / #333333 (top studio)
      + #D9D9D9 / #FFFFFF / frosted iOS glass (lower cards)
    - 23 cut-out studio seragam 640x460 (semua hadap kanan, ground line sama)
@@ -129,7 +129,7 @@
     var st = document.createElement('style');
     st.id = STYLE_ID;
     st.textContent = [
-      '/* === DUAL-TONE MONOCHROME STUDIO SHOWROOM (v143) === */',
+      '/* === DUAL-TONE MONOCHROME STUDIO SHOWROOM (v144) === */',
       '@keyframes hsFloat {',
       '  0%, 100% { transform: translate3d(0, 0, 0); }',
       '  50% { transform: translate3d(0, -3px, 0); }',
@@ -484,6 +484,32 @@
       '  html body.has-ps-deck #psdBlurBtn { background: rgba(0,0,0,0.08) !important; color: #111111 !important; }',
       '  html body.has-ps-deck #psdBlurBtn.is-on { background: #111111 !important; color: #FFFFFF !important; }',
       '  html[data-theme="dark"] body.has-ps-deck #psdBlurBtn { background: rgba(255,255,255,0.14) !important; color: #FFFFFF !important; }',
+      /* Pure Neutral Graphite Controls — hapus 100% sisa tint burgundy di tombol deck! */
+      '  html[data-theme="dark"] body.has-ps-deck .psd-btn,',
+      '  html[data-theme="dark"] body.has-ps-deck .psd-sbox,',
+      '  html[data-theme="dark"] body.has-ps-deck .psd-qbtn,',
+      '  html[data-theme="dark"] body.has-ps-landscape .psd-btn,',
+      '  html[data-theme="dark"] body.has-ps-landscape .psd-sbox,',
+      '  html[data-theme="dark"] body.has-ps-landscape .psd-qbtn {',
+      '    background: rgba(255,255,255,0.07) !important;',
+      '    border-color: rgba(255,255,255,0.12) !important;',
+      '    color: rgba(255,255,255,0.92) !important;',
+      '    box-shadow: inset 0 1px 0 rgba(255,255,255,0.09) !important;',
+      '  }',
+      '  html[data-theme="dark"] body.has-ps-deck .psd-tenors,',
+      '  html[data-theme="dark"] body.has-ps-landscape .psd-tenors {',
+      '    background: rgba(255,255,255,0.06) !important; border: 0.75px solid rgba(255,255,255,0.10) !important;',
+      '  }',
+      '  html[data-theme="dark"] body.has-ps-deck .psd-qbtn.is-on,',
+      '  html[data-theme="dark"] body.has-ps-landscape .psd-qbtn.is-on {',
+      '    background: rgba(255,255,255,0.14) !important; border-color: rgba(255,255,255,0.22) !important;',
+      '  }',
+      '  html body.has-ps-deck .psd-qbtn.is-gear, html[data-theme="dark"] body.has-ps-deck .psd-qbtn.is-gear {',
+      '    background: rgba(128,128,136,0.14) !important; color: inherit !important; border-color: rgba(128,128,136,0.26) !important;',
+      '  }',
+      '  html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-logo {',
+      '    background: #141416 !important; border: 0.5px solid rgba(255,255,255,0.14) !important;',
+      '  }',
       /* Settings Sheet (#honda-ps-settings) -> Matte Obsidian Monochrome */
       '  html body.has-ps-deck #honda-ps-settings {',
       '    background: rgba(248,248,250,0.96) !important; border-top: 0.75px solid rgba(0,0,0,0.10) !important;',
