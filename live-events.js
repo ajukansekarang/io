@@ -104,13 +104,13 @@
       '.h-chat-avatar {',
       '  width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0;',
       '  display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #FFF;',
-      '  background: linear-gradient(135deg, #A64C61 0%, #702B40 100%);',
+      '  background: linear-gradient(135deg, #4A1120 0%, #4A1120 100%);',
       '}',
       '.h-chat-body { flex: 1; min-width: 0; }',
       '.h-chat-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 1px; }',
-      '.h-chat-user { font-size: 10.5px; font-weight: 800; color: #702B40; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+      '.h-chat-user { font-size: 10.5px; font-weight: 800; color: #4A1120; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
       ':root[data-theme="dark"] .h-chat-user { color: #FF6961; }',
-      '.h-chat-badge { font-size: 8.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: rgba(112, 43, 64, 0.12); color: #702B40; }',
+      '.h-chat-badge { font-size: 8.5px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: rgba(74,17,32, 0.12); color: #4A1120; }',
       '.h-chat-msg { font-size: 11.5px; font-weight: 700; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
       '#honda-ios-reply-toast {',
       '  position: fixed; z-index: 2147483645;',
@@ -176,8 +176,8 @@
       '.header .brand-text { min-width: 0; flex: 1; overflow: hidden; transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1); }',
       '.header .brand-text strong, .header .brand-text span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
       '.header .brand-text.is-swapping { opacity: 0; transform: translateY(-3px); }',
-      '.header .brand-text.is-live-info strong { color: #702B40; }',
-      ':root[data-theme="dark"] .header .brand-text.is-live-info strong { color: #F1DDE0; }',
+      '.header .brand-text.is-live-info strong { color: #4A1120; }',
+      ':root[data-theme="dark"] .header .brand-text.is-live-info strong { color: #F4F4F6; }',
       '@keyframes hondaInfoStripPulse {',
       '  0%, 100% { box-shadow: 0 4px 14px rgba(0,0,0,0.08); transform: scale(1); }',
       '  35% { box-shadow: 0 0 0 3px rgba(52,199,89,0.55), 0 8px 22px rgba(52,199,89,0.28); transform: scale(1.018); }',
@@ -621,7 +621,7 @@
     var rawType = String((msg && (msg.eventType || msg.event || msg.action || msg.kind)) || 'join').toLowerCase();
     var user = escapeHtml((msg && (msg.user || msg.nickname || msg.uniqueId)) || 'Penonton');
     if (msg && msg.text) {
-      return { priority: 2, mood: 'surprised', icon: '★', bg: 'linear-gradient(135deg, #A64C61, #702B40)', html: escapeHtml(msg.text) };
+      return { priority: 2, mood: 'surprised', icon: '★', bg: 'linear-gradient(135deg, #4A1120, #4A1120)', html: escapeHtml(msg.text) };
     }
     if (rawType.indexOf('follow') !== -1) {
       return { priority: 4, mood: 'happy', icon: '＋', bg: 'linear-gradient(135deg, #FF2D55, #FF375F)', html: '<strong>' + user + '</strong> mengikuti' };
@@ -630,7 +630,7 @@
       return { priority: 3, mood: 'tada', icon: '↗', bg: 'linear-gradient(135deg, #28CD41, #34C759)', html: '<strong>' + user + '</strong> membagikan live' };
     }
     if (rawType.indexOf('like') !== -1) {
-      return { priority: 2, mood: 'happy', icon: '♥', bg: 'linear-gradient(135deg, #A64C61, #D28B96)', html: '<strong>' + user + '</strong> tap-tap layar' };
+      return { priority: 2, mood: 'happy', icon: '♥', bg: 'linear-gradient(135deg, #4A1120, #2A2A2E)', html: '<strong>' + user + '</strong> tap-tap layar' };
     }
     return { priority: 1, mood: 'surprised', icon: '👋', bg: 'linear-gradient(135deg, #007AFF, #32ADE6)', html: '<strong>' + user + '</strong> bergabung' };
   }

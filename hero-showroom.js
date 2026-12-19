@@ -363,7 +363,7 @@
       '    color: rgba(255,255,255,0.54) !important; margin: 0 !important;',
       '  }',
       '  html body.has-ps-deck #resultCard #resultValue {',
-      '    font-size: 30px !important; font-weight: 900 !important; letter-spacing: -0.035em !important;',
+      '    font-size: 30px !important; font-weight: 900 !important; letter-spacing: -0.035em !important; font-variant-numeric: tabular-nums !important;',
       '    line-height: 1.05 !important; color: #FFFFFF !important; margin: 0 !important;',
       '    justify-content: center !important;',
       '  }',
@@ -372,10 +372,10 @@
       '    font-size: 13px !important; font-weight: 600 !important; color: rgba(255,255,255,0.62) !important;',
       '  }',
       '  html body.has-ps-deck #resultCard .live-per-day {',
-      '    font-size: 10px !important; font-weight: 600 !important; padding: 2px 9px !important;',
-      '    margin: 2px 0 0 !important; border-radius: 999px !important;',
-      '    background: #702B40 !important; border: 0.5px solid #8A3A53 !important;',
-      '    color: rgba(255,255,255,0.82) !important;',
+      '    font-size: 10px !important; font-weight: 600 !important; padding: 3px 11px !important;',
+      '    margin: 5px 0 0 !important; border-radius: 999px !important; letter-spacing: 0.01em !important;',
+      '    background: rgba(255,255,255,0.08) !important; border: 0.75px solid rgba(255,255,255,0.16) !important;',
+      '    color: rgba(255,255,255,0.88) !important; font-variant-numeric: tabular-nums !important;',
       '  }',
       '  html body.has-ps-deck #resultCard #resMeta { display: none !important; }',
 
@@ -433,8 +433,8 @@
       '  html body.has-ps-deck #iosDealerWaBtn,',
       '  html[data-theme="dark"] body.has-ps-deck #iosDealerWaBtn,',
       '  html body.has-ps-landscape #iosDealerWaBtn {',
-      '    background: #702B40 !important; border: 0.75px solid #8A3A53 !important;',
-      '    color: #FFFFFF !important; box-shadow: 0 4px 12px rgba(112,43,64,0.38) !important;',
+      '    background: #4A1120 !important; border: 0.75px solid #631B2E !important;',
+      '    color: #FFFFFF !important; box-shadow: 0 4px 12px rgba(74,17,32,0.38) !important;',
       '  }',
       '  html body.has-ps-deck #iosDealerWaBtn::after,',
       '  html[data-theme="dark"] body.has-ps-deck #iosDealerWaBtn::after,',
@@ -467,20 +467,20 @@
       '  }',
       '  html body.has-ps-deck .psd-sval { color: #111111 !important; font-weight: 800 !important; }',
       '  html[data-theme="dark"] body.has-ps-deck .psd-sval { color: #FFFFFF !important; }',
-      '  html body.has-ps-deck .psd-range { accent-color: #702B40 !important; }',
-      '  html[data-theme="dark"] body.has-ps-deck .psd-range { accent-color: #9E3F5B !important; }',
+      '  html body.has-ps-deck .psd-range { accent-color: #4A1120 !important; }',
+      '  html[data-theme="dark"] body.has-ps-deck .psd-range { accent-color: #6E1F34 !important; }',
       '  html body.has-ps-deck .psd-tenor.is-active {',
-      '    background: #702B40 !important; color: #FFFFFF !important; border-color: #8A3A53 !important;',
-      '    box-shadow: 0 3px 10px rgba(112,43,64,0.34) !important;',
+      '    background: #4A1120 !important; color: #FFFFFF !important; border-color: #631B2E !important;',
+      '    box-shadow: 0 3px 10px rgba(74,17,32,0.34) !important;',
       '  }',
       '  html[data-theme="dark"] body.has-ps-deck .psd-tenor.is-active {',
-      '    background: #702B40 !important; color: #FFFFFF !important; border-color: #8A3A53 !important;',
+      '    background: #4A1120 !important; color: #FFFFFF !important; border-color: #631B2E !important;',
       '  }',
       '  html body.has-ps-deck .psd-act.is-promo-active, html body.has-ps-deck .psd-act.is-mic-active {',
-      '    background: #702B40 !important; color: #FFFFFF !important; border-color: #8A3A53 !important;',
+      '    background: #4A1120 !important; color: #FFFFFF !important; border-color: #631B2E !important;',
       '  }',
       '  html[data-theme="dark"] body.has-ps-deck .psd-act.is-promo-active, html[data-theme="dark"] body.has-ps-deck .psd-act.is-mic-active {',
-      '    background: #702B40 !important; color: #FFFFFF !important; border-color: #8A3A53 !important;',
+      '    background: #4A1120 !important; color: #FFFFFF !important; border-color: #631B2E !important;',
       '  }',
       '  html body.has-ps-deck #psdBlurBtn { background: rgba(0,0,0,0.08) !important; color: #111111 !important; }',
       '  html body.has-ps-deck #psdBlurBtn.is-on { background: #111111 !important; color: #FFFFFF !important; }',
@@ -545,7 +545,7 @@
       '    background: rgba(128,128,136,0.14) !important; color: inherit !important; border-color: rgba(128,128,136,0.26) !important;',
       '  }',
       '  html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-logo {',
-      '    background: #702B40 !important; border: 0.5px solid rgba(255,255,255,0.22) !important;',
+      '    background: #4A1120 !important; border: 0.5px solid rgba(255,255,255,0.22) !important;',
       '  }',
       /* Settings Sheet (#honda-ps-settings) -> Matte Obsidian Monochrome */
       '  html body.has-ps-deck #honda-ps-settings {',
@@ -660,8 +660,9 @@
       '  html body.has-ps-landscape #resultCard #resultValue { color: #FFFFFF !important; font-size: 24px !important; justify-content: center !important; }',
       '  html body.has-ps-landscape #resultCard #resMeta { display: none !important; }',
       '  html body.has-ps-landscape #resultCard .live-per-day {',
-      '    background: #702B40 !important; border: 0.5px solid #8A3A53 !important; color: #FFFFFF !important;',
-      '    font-size: 8.5px !important; padding: 1.5px 8px !important; margin: 2px 0 0 !important;',
+      '    background: rgba(255,255,255,0.08) !important; border: 0.75px solid rgba(255,255,255,0.16) !important;',
+      '    color: rgba(255,255,255,0.88) !important; font-variant-numeric: tabular-nums !important;',
+      '    font-size: 8.5px !important; padding: 2px 9px !important; margin: 3px 0 0 !important;',
       '  }',
       '  html body.has-ps-landscape .stack > .card.d2 { display: none !important; }',
       /* 3-Column Summary Strip (OTR Cash · DP · Tenor) in Landscape dark obsidian */
@@ -680,11 +681,11 @@
       '  html body.has-ps-landscape .live-ios-dealer-strip strong { color: #FFFFFF !important; }',
       '  html body.has-ps-landscape .live-ios-dealer-strip span { color: rgba(255,255,255,0.68) !important; }',
       '  html body.has-ps-landscape .live-ios-dealer-strip .ios-dealer-logo {',
-      '    background: #702B40 !important; border: 0.5px solid rgba(255,255,255,0.22) !important;',
+      '    background: #4A1120 !important; border: 0.5px solid rgba(255,255,255,0.22) !important;',
       '  }',
       '  html body.has-ps-landscape #iosDealerWaBtn {',
-      '    background: #702B40 !important; border: 0.75px solid #8A3A53 !important; color: #FFFFFF !important;',
-      '    box-shadow: 0 4px 12px rgba(112,43,64,0.40) !important;',
+      '    background: #4A1120 !important; border: 0.75px solid #631B2E !important; color: #FFFFFF !important;',
+      '    box-shadow: 0 4px 12px rgba(74,17,32,0.40) !important;',
       '  }',
       '  html body.has-ps-landscape #iosDealerWaBtn::after { color: #FFFFFF !important; text-shadow: none !important; }',
       '  /* Right Host Control Deck: 100% serasi Obsidian Gelap (0% pink/abu pucat!) */',
@@ -706,7 +707,7 @@
       '  }',
       '  html body.has-ps-landscape .psd-slabel { color: rgba(255,255,255,0.62) !important; }',
       '  html body.has-ps-landscape .psd-sval { color: #FFFFFF !important; font-weight: 800 !important; }',
-      '  html body.has-ps-landscape .psd-range { accent-color: #9E3F5B !important; }',
+      '  html body.has-ps-landscape .psd-range { accent-color: #6E1F34 !important; }',
       '  html body.has-ps-landscape .psd-tenors {',
       '    background: rgba(255,255,255,0.06) !important; border: 0.75px solid rgba(255,255,255,0.12) !important;',
       '  }',
@@ -714,7 +715,7 @@
       '  html body.has-ps-landscape .psd-tenor.is-active,',
       '  html body.has-ps-landscape .psd-act.is-promo-active,',
       '  html body.has-ps-landscape .psd-act.is-mic-active {',
-      '    background: #702B40 !important; color: #FFFFFF !important; border-color: #8A3A53 !important;',
+      '    background: #4A1120 !important; color: #FFFFFF !important; border-color: #631B2E !important;',
       '  }',
       '  html body.has-ps-landscape .psd-qbtn.is-gear {',
       '    background: rgba(255,255,255,0.10) !important; color: #FFFFFF !important; border-color: rgba(255,255,255,0.18) !important;',
@@ -738,7 +739,7 @@
       '    background: #141416 !important; color: #FFFFFF !important;',
       '    border: 0.75px solid rgba(255,255,255,0.14) !important;',
       '  }',
-      '  #liveModal .popup-brand { color: #702B40 !important; letter-spacing: 0.08em !important; }',
+      '  #liveModal .popup-brand { color: #4A1120 !important; letter-spacing: 0.08em !important; }',
       '  html[data-theme="dark"] #liveModal .popup-brand { color: #D9D9D9 !important; }',
       '  #liveModal .popup-cicilan {',
       '    background: #111111 !important; color: #FFFFFF !important;',
@@ -751,16 +752,16 @@
       '  html[data-theme="dark"] #liveModal .popup-syarat-box {',
       '    background: rgba(255,255,255,0.06) !important; border: 0.75px solid rgba(255,255,255,0.10) !important;',
       '  }',
-      '  #liveModal .popup-syarat-title { color: #702B40 !important; font-weight: 800 !important; }',
+      '  #liveModal .popup-syarat-title { color: #4A1120 !important; font-weight: 800 !important; }',
       '  html[data-theme="dark"] #liveModal .popup-syarat-title { color: #FFFFFF !important; }',
       '  #liveModal .popup-wa {',
-      '    background: #702B40 !important; border: 0.75px solid #8A3A53 !important;',
+      '    background: #4A1120 !important; border: 0.75px solid #631B2E !important;',
       '    color: #FFFFFF !important; border-radius: 14px !important;',
-      '    box-shadow: 0 6px 16px rgba(112,43,64,0.34) !important;',
+      '    box-shadow: 0 6px 16px rgba(74,17,32,0.34) !important;',
       '  }',
       '  #liveModal .popup-wa * { color: #FFFFFF !important; }',
 
-      /* #sheet (Pilih Motor) -> Monochrome Obsidian/White + solid #702B40 active */
+      /* #sheet (Pilih Motor) -> Monochrome Obsidian/White + solid #4A1120 active */
       '  #sheet {',
       '    background: #FFFFFF !important; border-top: 0.75px solid rgba(0,0,0,0.10) !important;',
       '  }',
@@ -780,7 +781,7 @@
       '    background: rgba(255,255,255,0.08) !important; color: #E5E5EA !important; border-color: rgba(255,255,255,0.12) !important;',
       '  }',
       '  #sheet .cat-chip.is-active, #sheet .sheet-chip.is-active {',
-      '    background: #702B40 !important; color: #FFFFFF !important; border-color: #8A3A53 !important;',
+      '    background: #4A1120 !important; color: #FFFFFF !important; border-color: #631B2E !important;',
       '  }',
       '  #sheet .motor-card, #sheet .sheet-item {',
       '    background: #F8F8FA !important; border: 0.75px solid rgba(0,0,0,0.08) !important;',
@@ -789,10 +790,10 @@
       '    background: rgba(255,255,255,0.05) !important; border: 0.75px solid rgba(255,255,255,0.10) !important;',
       '  }',
       '  #sheet .motor-card.is-selected, #sheet .sheet-item.is-selected {',
-      '    border: 1.5px solid #702B40 !important; background: #FFFFFF !important;',
+      '    border: 1.5px solid #4A1120 !important; background: #FFFFFF !important;',
       '  }',
       '  html[data-theme="dark"] #sheet .motor-card.is-selected, html[data-theme="dark"] #sheet .sheet-item.is-selected {',
-      '    border: 1.5px solid #9E3F5B !important; background: rgba(112,43,64,0.18) !important;',
+      '    border: 1.5px solid #6E1F34 !important; background: rgba(74,17,32,0.18) !important;',
       '  }',
       '  /* Clean top event pill styling so it pops cleanly below header */',
       '  #honda-live-event-pill {',
@@ -920,7 +921,7 @@
       '        animation: hsEpEqBar 0.45s ease-in-out infinite;',
       '      }',
       '      .hs-ep-eq i:nth-child(2) { animation-delay: 0.12s; background: #FFFFFF; }',
-      '      .hs-ep-eq i:nth-child(3) { animation-delay: 0.24s; background: #702B40; }',
+      '      .hs-ep-eq i:nth-child(3) { animation-delay: 0.24s; background: #4A1120; }',
       '      html[data-theme="dark"] .hs-ep-eq i:nth-child(2) { background: #0B0B0B; }',
       '      .hs-ep-tag {',
       '        width: 5px; height: 5px; border-radius: 50%; background: #30D158; flex-shrink: 0;',
@@ -1134,14 +1135,14 @@
             '<path d="M16 39V47M26 39V47" stroke="#FFFFFF" stroke-width="0.9" stroke-linecap="round" opacity="0.45"/>' +
           '</g>' +
           '<g class="hs-ep-arm-l">' +
-            '<path d="M12 27L6 34" stroke="#702B40" stroke-width="4.6" stroke-linecap="round"/>' +
+            '<path d="M12 27L6 34" stroke="#4A1120" stroke-width="4.6" stroke-linecap="round"/>' +
             '<circle cx="5.5" cy="34.5" r="2.6" fill="#FFFFFF" stroke="#141416" stroke-width="1.2"/>' +
           '</g>' +
           '<g class="hs-ep-arm-r">' +
-            '<path d="M30 27L36 22" stroke="#702B40" stroke-width="4.6" stroke-linecap="round"/>' +
+            '<path d="M30 27L36 22" stroke="#4A1120" stroke-width="4.6" stroke-linecap="round"/>' +
             '<circle cx="36.5" cy="21.5" r="2.6" fill="#FFFFFF" stroke="#141416" stroke-width="1.2"/>' +
           '</g>' +
-          '<path d="M12 27C12 23.8 14.8 22 21 22C27.2 22 30 23.8 30 27V38.5C30 39.8 28.8 40.5 27.5 40.5H14.5C13.2 40.5 12 39.8 12 38.5V27Z" fill="#702B40" stroke="#FFFFFF" stroke-width="1.5"/>' +
+          '<path d="M12 27C12 23.8 14.8 22 21 22C27.2 22 30 23.8 30 27V38.5C30 39.8 28.8 40.5 27.5 40.5H14.5C13.2 40.5 12 39.8 12 38.5V27Z" fill="#4A1120" stroke="#FFFFFF" stroke-width="1.5"/>' +
           '<path d="M17.2 22.8L21 29.2L24.8 22.8Z" fill="#FFFFFF"/>' +
           '<rect x="19.8" y="29" width="2.4" height="7" rx="1.2" fill="#141416" opacity="0.5"/>' +
           '<g class="hs-ep-head">' +
@@ -1154,7 +1155,7 @@
               '<circle cx="24.4" cy="14.1" r="0.7" fill="#FFFFFF"/>' +
             '</g>' +
             '<path class="hs-ep-mouth-idle" d="M18 18.6Q21 20.8 24 18.6" stroke="#141416" stroke-width="1.5" stroke-linecap="round" fill="none"/>' +
-            '<ellipse class="hs-ep-mouth-talk" cx="21" cy="19.1" rx="2.7" ry="1.8" fill="#702B40"/>' +
+            '<ellipse class="hs-ep-mouth-talk" cx="21" cy="19.1" rx="2.7" ry="1.8" fill="#4A1120"/>' +
             '<circle cx="31.5" cy="15.2" r="2.2" fill="#141416" stroke="#FFFFFF" stroke-width="1"/>' +
             '<path d="M31.5 17.2L26.2 19.6" stroke="#141416" stroke-width="1.3" stroke-linecap="round"/>' +
             '<circle class="hs-ep-live-dot" cx="32" cy="15.2" r="1.2" fill="#30D158"/>' +
