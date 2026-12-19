@@ -39,8 +39,8 @@
   var dragStartPos = { x: 0, y: 0 };
   var lastTapAt = 0;
 
-  var ACTOR_W = 28;
-  var ACTOR_H = 35;
+  var ACTOR_W = 24;
+  var ACTOR_H = 30;
   var isBehindLayout = false;
   var isPhasing = false;
   var dogEl = null;
@@ -52,9 +52,9 @@
     style.id = 'honda-stickman-styles';
     style.textContent = [
       ':root {',
-      '  --sm-ink: #18181B;',
+      '  --sm-ink: #1A1A1A;',
       '  --sm-fill: #FFFFFF;',
-      '  --sm-accent: #702B40;',
+      '  --sm-accent: #333333;',
       '  --sm-gold: #FFCC00;',
       '  --sm-green: #34C759;',
       '  --sm-blue: #007AFF;',
@@ -62,9 +62,9 @@
       '  --sm-bubble-fg: #FFFFFF;',
       '}',
       ':root[data-theme="dark"] {',
-      '  --sm-ink: #F4F4F5;',
-      '  --sm-fill: #18181B;',
-      '  --sm-accent: #D28B96;',
+      '  --sm-ink: #A8A8AE;',
+      '  --sm-fill: #1E1E20;',
+      '  --sm-accent: #424246;',
       '  --sm-gold: #FFD60A;',
       '  --sm-green: #30D158;',
       '  --sm-blue: #0A84FF;',
@@ -80,7 +80,7 @@
       '#honda-stickman-layer.is-behind-layout { z-index: 2 !important; }',
       '#honda-stickman-actor {',
       '  position: fixed; left: 0; top: 0;',
-      '  width: 28px; height: 35px;',
+      '  width: 24px; height: 30px;',
       '  pointer-events: auto; cursor: grab;',
       '  touch-action: none; user-select: none; -webkit-user-select: none;',
       '  will-change: transform, opacity;',
