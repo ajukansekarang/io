@@ -1360,8 +1360,15 @@
         if (pos.y < liveMinY) pos.y = liveMinY;
         if (pos.y > liveMaxY) pos.y = liveMaxY;
         var bEl = document.getElementById('honda-stickman-bubble');
-        if (bEl && bEl.classList.contains('is-below') && (pos.y + ACTOR_H + 30 > (afkElLive && afkElLive.classList.contains('is-on') ? afkElLive.getBoundingClientRect().top : (deckElLive ? deckElLive.getBoundingClientRect().top : window.innerHeight)))) {
-          bEl.classList.remove('is-below');
+        if (bEl) {
+          var stackElLive = document.querySelector('.main .stack');
+          var topLimitLive = stackElLive ? stackElLive.getBoundingClientRect().bottom : 0;
+          var botLimitLive = afkElLive && afkElLive.classList.contains('is-on') ? afkElLive.getBoundingClientRect().top : (deckElLive ? deckElLive.getBoundingClientRect().top : window.innerHeight);
+          if (pos.y - 38 < topLimitLive && pos.y + ACTOR_H + 34 <= botLimitLive) {
+            bEl.classList.add('is-below');
+          } else if (pos.y + ACTOR_H + 30 > botLimitLive) {
+            bEl.classList.remove('is-below');
+          }
         }
       }
       actorEl.style.transform = 'translate3d(' + pos.x.toFixed(1) + 'px,' + pos.y.toFixed(1) + 'px,0)';

@@ -160,7 +160,7 @@
       '    gap: 10px !important;',
       '    min-height: 0 !important;',
       '  }',
-      '  body.has-ps-deck #openPicker #motorEmoji { width: 58px !important; height: 44px !important; flex-shrink: 0 !important; border-radius: 11px !important; }',
+      '  body.has-ps-deck #openPicker #motorEmoji { width: 68px !important; height: 52px !important; flex-shrink: 0 !important; border-radius: 12px !important; }',
       '  body.has-ps-deck #openPicker .picker-body { display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 2px !important; }',
       '  body.has-ps-deck #openPicker .picker-arrow { display: none !important; }',
       '  body.has-ps-deck #dpSlider,',
