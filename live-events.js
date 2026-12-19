@@ -303,8 +303,8 @@
       /* Mode Portrait: Tampilkan pill compact tepat di bawah header, tidak menumpuk di atas judul maupun asisten mata */
       var hRect = headerEl.getBoundingClientRect();
       if (hRect.width > 80) {
-        pill.style.maxWidth = Math.min(Math.round(hRect.width - 24), 290) + 'px';
-        pill.style.top = Math.round(hRect.bottom + 5) + 'px';
+        pill.style.maxWidth = Math.min(Math.round(hRect.width - 28), 320) + 'px';
+        pill.style.top = Math.round(hRect.bottom + 8) + 'px'; pill.style.zIndex = '2147483645';
         pill.style.left = Math.round(hRect.left + hRect.width / 2) + 'px';
         return;
       }

@@ -238,7 +238,7 @@
     dealerStrip.className = 'live-ios-dealer-strip';
     dealerStrip.innerHTML = [
       '<div class="ios-dealer-left">',
-      '  <div class="ios-dealer-badge-icon"><img src="logo-honda-wing.png?v=145" alt="Honda" style="width:15px;height:auto;display:block;"></div>',
+      '  <div class="ios-dealer-badge-icon"><img src="logo-honda-wing.png?v=146" alt="Honda" style="width:15px;height:auto;display:block;"></div>',
       '  <div class="ios-dealer-info">',
       '    <span class="ios-dealer-title">Dion · Daya Motor Cibiru</span>',
       '    <span class="ios-dealer-sub">Sales Konsultan · Dion Prayoga</span>',
