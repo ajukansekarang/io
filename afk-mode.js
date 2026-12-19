@@ -1006,7 +1006,36 @@
   // Bicara jawaban singkat kontekstual; jika browser tidak mendukung TTS (mis. Brave Android),
   // otomatis jatuh ke klip studio Zephyr yang paling relevan agar tidak pernah hening.
   var LOCAL_TTS_URL = 'http://127.0.0.1:8081/tts';
+  var LOCAL_TTS_HEALTH_URL = 'http://127.0.0.1:8081/health';
   var localTtsDownUntil = 0;
+  var ttsState = { online: false, engine: 'offline', mode: 'offline' };
+
+  function emitTtsState(online, engine, mode) {
+    ttsState = { online: !!online, engine: engine || (online ? 'google-id' : 'offline'), mode: mode || engine || 'offline' };
+    try { window.dispatchEvent(new CustomEvent('honda:tts-state', { detail: Object.assign({}, ttsState) })); } catch (e) {}
+  }
+
+  function probeLocalTtsHealth() {
+    if (typeof fetch !== 'function') return;
+    var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 1500);
+    fetch(LOCAL_TTS_HEALTH_URL, ctrl ? { signal: ctrl.signal } : undefined)
+      .then(function (r) {
+        clearTimeout(t);
+        if (!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : 0));
+        return r.json();
+      })
+      .then(function (j) {
+        localTtsDownUntil = 0;
+        var m = (j && j.mode) ? String(j.mode) : 'google-id';
+        var eng = (ttsState.online && ttsState.engine && ttsState.engine !== 'offline') ? ttsState.engine : m;
+        emitTtsState(true, eng, m);
+      })
+      .catch(function () {
+        clearTimeout(t);
+        emitTtsState(false, 'offline', 'offline');
+      });
+  }
 
   function tryLocalNeuralTts(text, token, replyObj, onDone, onFail) {
     if (typeof fetch !== 'function' || Date.now() < localTtsDownUntil) {
@@ -1028,6 +1057,10 @@
       .then(function (resp) {
         clearTimeout(abortTimer);
         if (!resp || !resp.ok) throw new Error('HTTP ' + (resp ? resp.status : 0));
+        var engHdr = '';
+        try { engHdr = (resp.headers && resp.headers.get && resp.headers.get('X-TTS-Engine')) || ''; } catch (e) {}
+        var cleanEng = engHdr.replace(/^cache:/i, '') || 'google-id';
+        emitTtsState(true, cleanEng, ttsState.mode || cleanEng);
         return resp.arrayBuffer();
       })
       .then(function (arrBuf) {
@@ -1063,7 +1096,8 @@
       .catch(function () {
         clearTimeout(abortTimer);
         // Backoff 12 detik jika server TTS lokal belum menyala agar respon tetap cepat
-        localTtsDownUntil = Date.now() + 12000;
+        localTtsDownUntil = Date.now() + 8000;
+        emitTtsState(false, 'offline', 'offline');
         if (token === playToken) onFail();
       });
   }
@@ -1244,7 +1278,7 @@
       var snap = readLiveSnapshot();
       var replyObj = buildDynamicSimReply(detail, snap);
       speakDynamicOrFallback(replyObj, fallbackId, detail.user);
-    }, 580);
+    }, 220);
   }
 
   function startScreenAwareness() {
@@ -1450,6 +1484,8 @@
     try { if (typeof window.speechSynthesis !== 'undefined') window.speechSynthesis.getVoices(); } catch (e) {}
     window.addEventListener('honda:live-info', onLiveInfo);
     window.addEventListener('honda:live-chat', onLiveChat);
+    setTimeout(probeLocalTtsHealth, 600);
+    setInterval(probeLocalTtsHealth, 12000);
     emitStatus('Siap · Zephyr Bandung (32 klip)');
   }
 
@@ -1474,6 +1510,8 @@
     getDeckRemaining: function () { return deck.slice(); },
     getRecentClips: function () { return recentClips.slice(); },
     hasWakeLock: function () { return !!wakeLockSentinel; },
+    getTtsState: function () { return Object.assign({}, ttsState); },
+    probeTtsHealth: probeLocalTtsHealth,
     getPendingReply: function () { return pendingReplyClip; },
     getPendingScreenClip: function () { return pendingScreenClip; },
     getLastClipId: function () { return lastClipId; },

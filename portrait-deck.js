@@ -425,6 +425,16 @@
       '  .psd-ws-badge.is-standby .psd-ws-dot { background: #FF9F0A; box-shadow: 0 0 6px rgba(255,159,10,0.75); }',
       '  .psd-ws-badge.is-standby { color: #B25E00; }',
       '  html[data-theme="dark"] .psd-ws-badge.is-standby { color: #FFD60A; }',
+      '  .psd-status-pair { display: inline-flex; align-items: center; gap: 8px; }',
+      '  .psd-tts-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 9px; font-weight: 700; color: rgba(60,60,67,0.52); }',
+      '  html[data-theme="dark"] .psd-tts-badge { color: rgba(235,235,245,0.52); }',
+      '  .psd-tts-dot { width: 5.5px; height: 5.5px; border-radius: 50%; background: rgba(142,142,147,0.5); }',
+      '  .psd-tts-badge.is-zephyr .psd-tts-dot { background: #30D158; box-shadow: 0 0 6px rgba(48,209,88,0.75); }',
+      '  .psd-tts-badge.is-zephyr { color: #248A3D; }',
+      '  html[data-theme="dark"] .psd-tts-badge.is-zephyr { color: #30D158; }',
+      '  .psd-tts-badge.is-google .psd-tts-dot { background: #0A84FF; box-shadow: 0 0 6px rgba(10,132,255,0.65); }',
+      '  .psd-tts-badge.is-google { color: #0066CC; }',
+      '  html[data-theme="dark"] .psd-tts-badge.is-google { color: #64D2FF; }',
       '  .pss-stats {',
       '    padding: 8px 12px; border-radius: 12px;',
       '    background: rgba(0,122,255,0.08); border: 0.5px solid rgba(0,122,255,0.16);',
@@ -959,7 +969,10 @@
       '<div class="psd-grabber"></div>',
       '<div class="psd-label-row">' +
       '  <span class="psd-label">Area Kontrol Host</span>' +
-      '  <span class="psd-ws-badge" id="psdWsBadge"><span class="psd-ws-dot"></span><span id="psdWsTxt">Live Offline</span></span>' +
+      '  <span class="psd-status-pair">' +
+      '    <span class="psd-tts-badge" id="psdTtsBadge"><span class="psd-tts-dot"></span><span id="psdTtsTxt">TTS HP</span></span>' +
+      '    <span class="psd-ws-badge" id="psdWsBadge"><span class="psd-ws-dot"></span><span id="psdWsTxt">Live Offline</span></span>' +
+      '  </span>' +
       '</div>',
       '<div class="psd-motor-row">',
       '  <button type="button" class="psd-btn psd-motor-nav" id="psdPrevMotor" aria-label="Motor sebelumnya">‹</button>',
@@ -1301,6 +1314,22 @@
     }
   }
   function bindLiveMetaEvents() {
+    window.addEventListener('honda:tts-state', function (e) {
+      var d = e.detail || {};
+      var tb = document.getElementById('psdTtsBadge');
+      var tt = document.getElementById('psdTtsTxt');
+      var eng = String(d.engine || d.mode || '').toLowerCase();
+      var isOnline = !!d.online;
+      var isZephyr = isOnline && eng.indexOf('gemini') !== -1;
+      var isGoogle = isOnline && !isZephyr;
+      if (tb) {
+        tb.classList.toggle('is-zephyr', isZephyr);
+        tb.classList.toggle('is-google', isGoogle);
+      }
+      if (tt) {
+        tt.textContent = isZephyr ? 'Zephyr AI' : (isGoogle ? 'Google ID' : 'TTS HP');
+      }
+    });
     window.addEventListener('honda:ws-state', function (e) {
       var d = e.detail || {};
       var wsOk = !!d.connected;
