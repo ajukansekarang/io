@@ -6,7 +6,6 @@
 (function () {
   'use strict';
 
-  var SHOWCASE_KEY = 'honda-showcase-enabled-v1';
   var IDLE_START_MS = 65000;
   var CYCLE_MS = 14000;
 
@@ -171,9 +170,29 @@
   }
 
   function setShowcaseEnabled(val) {
-    showcaseEnabled = !!val;
+    var next = !!val;
+    if (next && !showcaseEnabled) {
+      lastActivityAt = Date.now();
+    }
+    showcaseEnabled = next;
     try { localStorage.setItem(SHOWCASE_KEY_V2, showcaseEnabled ? '1' : '0'); } catch (e) {}
     if (!showcaseEnabled) isShowcasing = false;
+  }
+
+  function getShowcaseState() {
+    var blocked = !!(window.__hondaVoiceListening || isOverlayOpen() || (document.body && document.body.classList.contains('afk-is-speaking')));
+    var idleMs = Math.max(0, Date.now() - lastActivityAt);
+    var idleRemainingMs = Math.max(0, IDLE_START_MS - idleMs);
+    var active = showcaseEnabled && !blocked && idleRemainingMs === 0;
+    return {
+      enabled: showcaseEnabled,
+      blocked: blocked,
+      active: active,
+      idleMs: idleMs,
+      idleRemainingMs: idleRemainingMs,
+      cycleMs: CYCLE_MS,
+      isShowcasing: isShowcasing
+    };
   }
 
   function bindActivityListeners() {
@@ -198,6 +217,8 @@
     isShowcaseEnabled: function () { return showcaseEnabled; },
     setShowcaseEnabled: setShowcaseEnabled,
     isShowcasing: function () { return isShowcasing; },
+    isOverlayOpen: isOverlayOpen,
+    getShowcaseState: getShowcaseState,
     getFaqLines: function () { return FAQ_LINES.slice(); }
   };
 

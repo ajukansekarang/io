@@ -286,10 +286,13 @@
     showcaseTimer = setInterval(function () {
       ensureDynamicIslandEq();
       syncVoiceClass();
-      var boostOn = window.HondaLiveBoost && typeof window.HondaLiveBoost.isShowcaseEnabled === 'function'
-        ? window.HondaLiveBoost.isShowcaseEnabled()
-        : false;
-      updateShowcaseProgress(boostOn && !window.__hondaVoiceListening);
+      var showcaseActive = false;
+      if (window.HondaLiveBoost && typeof window.HondaLiveBoost.getShowcaseState === 'function') {
+        showcaseActive = !!window.HondaLiveBoost.getShowcaseState().active;
+      } else if (window.HondaLiveBoost && typeof window.HondaLiveBoost.isShowcaseEnabled === 'function') {
+        showcaseActive = !!(window.HondaLiveBoost.isShowcaseEnabled() && !window.__hondaVoiceListening && !(document.body && document.body.classList.contains('afk-is-speaking')));
+      }
+      updateShowcaseProgress(showcaseActive);
     }, 450);
 
     // Highlight ringan saat klik chip tenor
