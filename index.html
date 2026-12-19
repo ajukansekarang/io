@@ -538,7 +538,7 @@
   <div class="series-chips" id="seriesChips"></div>
   <div class="motor-list" id="motorList"></div>
 </div>
-<script src="data.js?v=110"></script>
+<script src="data.js?v=111"></script>
 <script>
 (function(){
   'use strict';
@@ -767,6 +767,7 @@
     state.motorName = targetMotor;
     state.isCash = !!isCashRequest;
     if (state.isCash) {
+      window.__hondaTargetSim = { motor: targetMotor, dp: 0, cicilan: 0, tenor: state.tenor, isCash: true, at: Date.now() };
       updateUI();
       return true;
     }
@@ -819,6 +820,9 @@
       targetIdx = minAllowedIdx;
     }
 
+    var finalDp = opts[targetIdx] || 0;
+    var finalCicilan = getCicilan(targetMotor, finalDp, state.tenor) || 0;
+    window.__hondaTargetSim = { motor: targetMotor, dp: finalDp, cicilan: finalCicilan, tenor: state.tenor, isCash: false, at: Date.now() };
     var startIdx = motorChanged ? targetIdx : (typeof state.dpIndex === 'number' ? state.dpIndex : 0);
     state.dpIndex = targetIdx;
     updateUI();
@@ -1047,23 +1051,23 @@
   buildTenorChips(); updateUI();
 })();
 </script>
-<script src="debug-logger.js?v=110"></script>
-<script src="consumer-insights.js?v=110"></script>
-<script src="sound-fx.js?v=110"></script>
-<script src="live-boost.js?v=110"></script>
-<script src="showroom-polish.js?v=110"></script>
-<script src="portrait-deck.js?v=110"></script>
-<script src="afk-audio-pack.js?v=110"></script>
-<script src="afk-mode.js?v=110"></script>
-<script src="virtual-host.js?v=110"></script>
-<script src="stickman-buddy.js?v=110"></script>
-<script src="voice-dictionary.js?v=110"></script>
-<script src="voice-rules.js?v=110"></script>
-<script src="live-assist.js?v=110"></script>
-<script src="live-events.js?v=110"></script>
-<script src="promo-rules.js?v=110"></script>
-<script src="promo-control.js?v=110"></script>
-<script src="voice-control.js?v=110"></script>
-<script src="tiktok-listener.js?v=110"></script>
+<script src="debug-logger.js?v=111"></script>
+<script src="consumer-insights.js?v=111"></script>
+<script src="sound-fx.js?v=111"></script>
+<script src="live-boost.js?v=111"></script>
+<script src="showroom-polish.js?v=111"></script>
+<script src="portrait-deck.js?v=111"></script>
+<script src="afk-audio-pack.js?v=111"></script>
+<script src="afk-mode.js?v=111"></script>
+<script src="virtual-host.js?v=111"></script>
+<script src="stickman-buddy.js?v=111"></script>
+<script src="voice-dictionary.js?v=111"></script>
+<script src="voice-rules.js?v=111"></script>
+<script src="live-assist.js?v=111"></script>
+<script src="live-events.js?v=111"></script>
+<script src="promo-rules.js?v=111"></script>
+<script src="promo-control.js?v=111"></script>
+<script src="voice-control.js?v=111"></script>
+<script src="tiktok-listener.js?v=111"></script>
 </body>
 </html>

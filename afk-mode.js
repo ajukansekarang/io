@@ -428,6 +428,7 @@
         if (token === playToken) onClipFinished(clip);
       };
       src.start(0);
+      emitTtsState(ttsState.online, 'clip:zephyr', ttsState.mode);
       setSpeakingUI(true);
       emitStatus((isReply ? 'Membalas · ' : 'Berbicara · ') + clip.label);
     } catch (err) {
@@ -761,6 +762,16 @@
   }
 
   function readLiveSnapshot() {
+    var t = window.__hondaTargetSim;
+    if (t && t.motor && (Date.now() - (t.at || 0) < 4000)) {
+      return {
+        motor: t.motor,
+        dp: t.isCash ? '' : String(t.dp || ''),
+        cicilan: t.isCash ? '' : String(t.cicilan || ''),
+        tenor: String(t.tenor || ''),
+        isStylo: /stylo/i.test(t.motor)
+      };
+    }
     var nameEl = document.getElementById('motorName') || document.querySelector('.picker-name');
     var dpEl = document.getElementById('dpValue');
     var resEl = document.getElementById('resultValue');
@@ -1028,7 +1039,7 @@
       .then(function (j) {
         localTtsDownUntil = 0;
         var m = (j && j.mode) ? String(j.mode) : 'google-id';
-        var eng = (ttsState.online && ttsState.engine && ttsState.engine !== 'offline') ? ttsState.engine : m;
+        var eng = isSpeaking ? ttsState.engine : ('ready:' + m);
         emitTtsState(true, eng, m);
       })
       .catch(function () {
@@ -1141,8 +1152,9 @@
           started = true;
           activeIsReply = true;
           replyLockUntil = Date.now() + 4500;
+          emitTtsState(ttsState.online, 'browser-tts', ttsState.mode);
           setSpeakingUI(true);
-          emitStatus('Menjawab · ' + replyObj.banner);
+          emitStatus('TTS HP · ' + replyObj.banner);
         };
         u.onend = function () { finishDynamic('Selesai · ' + replyObj.banner); };
         u.onerror = function () {
@@ -1278,7 +1290,7 @@
       var snap = readLiveSnapshot();
       var replyObj = buildDynamicSimReply(detail, snap);
       speakDynamicOrFallback(replyObj, fallbackId, detail.user);
-    }, 220);
+    }, 60);
   }
 
   function startScreenAwareness() {

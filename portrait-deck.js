@@ -435,6 +435,12 @@
       '  .psd-tts-badge.is-google .psd-tts-dot { background: #0A84FF; box-shadow: 0 0 6px rgba(10,132,255,0.65); }',
       '  .psd-tts-badge.is-google { color: #0066CC; }',
       '  html[data-theme="dark"] .psd-tts-badge.is-google { color: #64D2FF; }',
+      '  .psd-tts-badge.is-clip .psd-tts-dot { background: #AF52DE; box-shadow: 0 0 6px rgba(175,82,222,0.72); }',
+      '  .psd-tts-badge.is-clip { color: #7C22A8; }',
+      '  html[data-theme="dark"] .psd-tts-badge.is-clip { color: #BF5AF2; }',
+      '  .psd-tts-badge.is-browser .psd-tts-dot { background: #FF9F0A; box-shadow: 0 0 6px rgba(255,159,10,0.72); }',
+      '  .psd-tts-badge.is-browser { color: #B25E00; }',
+      '  html[data-theme="dark"] .psd-tts-badge.is-browser { color: #FFD60A; }',
       '  .pss-stats {',
       '    padding: 8px 12px; border-radius: 12px;',
       '    background: rgba(0,122,255,0.08); border: 0.5px solid rgba(0,122,255,0.16);',
@@ -970,7 +976,7 @@
       '<div class="psd-label-row">' +
       '  <span class="psd-label">Area Kontrol Host</span>' +
       '  <span class="psd-status-pair">' +
-      '    <span class="psd-tts-badge" id="psdTtsBadge"><span class="psd-tts-dot"></span><span id="psdTtsTxt">TTS HP</span></span>' +
+      '    <span class="psd-tts-badge" id="psdTtsBadge"><span class="psd-tts-dot"></span><span id="psdTtsTxt">Klip Lokal</span></span>' +
       '    <span class="psd-ws-badge" id="psdWsBadge"><span class="psd-ws-dot"></span><span id="psdWsTxt">Live Offline</span></span>' +
       '  </span>' +
       '</div>',
@@ -1318,16 +1324,28 @@
       var d = e.detail || {};
       var tb = document.getElementById('psdTtsBadge');
       var tt = document.getElementById('psdTtsTxt');
-      var eng = String(d.engine || d.mode || '').toLowerCase();
+      var eng = String(d.engine || '').toLowerCase();
       var isOnline = !!d.online;
-      var isZephyr = isOnline && eng.indexOf('gemini') !== -1;
-      var isGoogle = isOnline && !isZephyr;
+      var isClip = eng === 'clip:zephyr';
+      var isBrowser = eng === 'browser-tts';
+      var isAiZephyr = eng === 'gemini:zephyr' || eng.indexOf('gemini') === 0;
+      var isGoogle = eng === 'google-id';
+      var isReadyAi = eng.indexOf('ready:gemini') === 0;
+      var isReadyGoogle = eng.indexOf('ready:google') === 0;
       if (tb) {
-        tb.classList.toggle('is-zephyr', isZephyr);
-        tb.classList.toggle('is-google', isGoogle);
+        tb.classList.toggle('is-zephyr', isAiZephyr || isReadyAi);
+        tb.classList.toggle('is-google', isGoogle || isReadyGoogle);
+        tb.classList.toggle('is-clip', isClip);
+        tb.classList.toggle('is-browser', isBrowser);
       }
       if (tt) {
-        tt.textContent = isZephyr ? 'Zephyr AI' : (isGoogle ? 'Google ID' : 'TTS HP');
+        if (isClip) tt.textContent = 'Klip Zephyr';
+        else if (isAiZephyr) tt.textContent = 'AI Zephyr';
+        else if (isGoogle) tt.textContent = 'Google ID';
+        else if (isBrowser) tt.textContent = 'TTS HP';
+        else if (isReadyAi) tt.textContent = 'AI Siap';
+        else if (isReadyGoogle) tt.textContent = 'Google Siap';
+        else tt.textContent = isOnline ? 'Server TTS' : 'Klip Lokal';
       }
     });
     window.addEventListener('honda:ws-state', function (e) {
