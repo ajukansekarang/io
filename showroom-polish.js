@@ -470,6 +470,8 @@
       '  box-shadow: inset 0 1px 2px rgba(255,245,247,0.52), inset 0 -2px 5px rgba(66,27,41,0.22), 0 6px 14px -4px rgba(0,0,0,0.42) !important;',
       '}',
       '.picker-emoji img {',
+      '  width: 100% !important; height: 100% !important;',
+      '  object-fit: contain !important; padding: 0 !important; display: block !important;',
       '  mix-blend-mode: multiply !important;',
       '  filter: contrast(1.04) saturate(1.05) !important;',
       '}'
