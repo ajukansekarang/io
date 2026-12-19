@@ -117,14 +117,14 @@
   }
   .picker:active{transform:scale(.98)}
   .picker-emoji{
-    width:52px;height:52px;border-radius:14px;flex-shrink:0;
+    width:68px;height:52px;border-radius:14px;flex-shrink:0;
     background:#FFFFFF;color:var(--accent);border:0.5px solid var(--border-strong);
     display:grid;place-items:center;font-size:24px;
     transition: transform 0.3s ease;
     overflow:hidden;
   }
   .picker-emoji img, .motor-item-emoji img{
-    width:100%;height:100%;object-fit:cover;display:block;
+    width:100%;height:100%;object-fit:contain;padding:2px;display:block;
   }
   .picker.changing .picker-emoji { transform: rotate(-12deg) scale(0.9); }
   .picker-body{flex:1;min-width:0; transition: opacity 0.2s ease;}
@@ -429,10 +429,10 @@
 <body>
 <header class="header">
   <div class="brand">
-    <div class="brand-logo">H</div>
+    <div class="brand-logo"><img src="logo-honda-wing.png?v=118" alt="Honda" style="width:24px;height:auto;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,0.22));"></div>
     <div class="brand-text">
       <strong>Cek Cicilan Kamu Disini</strong>
-      <span>Honda Motor · Bandung</span>
+      <span>Daya Motor Cibiru · Bandung</span>
     </div>
   </div>
   <button class="theme-toggle" id="themeToggle" aria-label="Ganti tema">
@@ -538,7 +538,7 @@
   <div class="series-chips" id="seriesChips"></div>
   <div class="motor-list" id="motorList"></div>
 </div>
-<script src="data.js?v=116"></script>
+<script src="data.js?v=118"></script>
 <script>
 (function(){
   'use strict';
@@ -1051,23 +1051,23 @@
   buildTenorChips(); updateUI();
 })();
 </script>
-<script src="debug-logger.js?v=116"></script>
-<script src="consumer-insights.js?v=116"></script>
-<script src="sound-fx.js?v=116"></script>
-<script src="live-boost.js?v=116"></script>
-<script src="showroom-polish.js?v=116"></script>
-<script src="portrait-deck.js?v=116"></script>
-<script src="afk-audio-pack.js?v=116"></script>
-<script src="afk-mode.js?v=116"></script>
-<script src="virtual-host.js?v=116"></script>
-<script src="stickman-buddy.js?v=116"></script>
-<script src="voice-dictionary.js?v=116"></script>
-<script src="voice-rules.js?v=116"></script>
-<script src="live-assist.js?v=116"></script>
-<script src="live-events.js?v=116"></script>
-<script src="promo-rules.js?v=116"></script>
-<script src="promo-control.js?v=116"></script>
-<script src="voice-control.js?v=116"></script>
-<script src="tiktok-listener.js?v=116"></script>
+<script src="debug-logger.js?v=118"></script>
+<script src="consumer-insights.js?v=118"></script>
+<script src="sound-fx.js?v=118"></script>
+<script src="live-boost.js?v=118"></script>
+<script src="showroom-polish.js?v=118"></script>
+<script src="portrait-deck.js?v=118"></script>
+<script src="afk-audio-pack.js?v=118"></script>
+<script src="afk-mode.js?v=118"></script>
+<script src="virtual-host.js?v=118"></script>
+<script src="stickman-buddy.js?v=118"></script>
+<script src="voice-dictionary.js?v=118"></script>
+<script src="voice-rules.js?v=118"></script>
+<script src="live-assist.js?v=118"></script>
+<script src="live-events.js?v=118"></script>
+<script src="promo-rules.js?v=118"></script>
+<script src="promo-control.js?v=118"></script>
+<script src="voice-control.js?v=118"></script>
+<script src="tiktok-listener.js?v=118"></script>
 </body>
 </html>

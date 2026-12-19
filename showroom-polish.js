@@ -456,6 +456,20 @@
       '.psd-qbtn.is-gear {',
       '  background: linear-gradient(180deg, rgba(100,180,255,0.26) 0%, rgba(10,132,255,0.14) 100%) !important;',
       '  border-color: rgba(10,132,255,0.34) !important;',
+      '}',
+      '.picker-emoji {',
+      '  background: linear-gradient(145deg, rgba(255,250,252,0.90) 0%, rgba(241,221,224,0.72) 100%) !important;',
+      '  border: 0.75px solid rgba(255,255,255,0.88) !important;',
+      '  box-shadow: inset 0 1px 1px rgba(255,255,255,0.90), 0 4px 10px -4px rgba(66,27,41,0.18) !important;',
+      '}',
+      'html[data-theme="dark"] .picker-emoji {',
+      '  background: linear-gradient(145deg, rgba(241,221,224,0.88) 0%, rgba(210,139,150,0.48) 100%) !important;',
+      '  border: 0.75px solid rgba(241,221,224,0.42) !important;',
+      '  box-shadow: inset 0 1px 2px rgba(255,245,247,0.52), inset 0 -2px 5px rgba(66,27,41,0.22), 0 6px 14px -4px rgba(0,0,0,0.42) !important;',
+      '}',
+      '.picker-emoji img {',
+      '  mix-blend-mode: multiply !important;',
+      '  filter: contrast(1.04) saturate(1.05) !important;',
       '}'
     ].join('\n');
     document.head.appendChild(st);
