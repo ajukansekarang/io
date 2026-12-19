@@ -1,5 +1,5 @@
 /* =========================================================
-   hero-showroom.js — Dual-Tone Monochrome Studio Showroom (v146)
+   hero-showroom.js — Dual-Tone Monochrome Studio Showroom (v147)
    - Palet dual-tone eksklusif: #0B0B0B / #1A1A1A / #333333 (top studio)
      + #D9D9D9 / #FFFFFF / frosted iOS glass (lower cards)
    - 23 cut-out studio seragam 640x460 (semua hadap kanan, ground line sama)
@@ -103,7 +103,8 @@
     if (/smart\s*key|keyless|prestige|stylish|abs|road\s*sync/.test(low)) out.push({ label: 'Smart Key' });
     else if (/\biss\b/.test(low)) out.push({ label: 'ISS' });
 
-    if (/stylo/.test(low)) out.push({ label: 'INDEN', cls: 'is-indent' });
+    var hasPhoto = findCutoutIdx(name) >= 0;
+    if (/stylo/.test(low) || !hasPhoto) out.push({ label: 'INDEN', cls: 'is-indent' });
     else out.push({ label: 'READY', cls: 'is-ready' });
     return out.slice(0, 4);
   }
@@ -129,7 +130,7 @@
     var st = document.createElement('style');
     st.id = STYLE_ID;
     st.textContent = [
-      '/* === DUAL-TONE MONOCHROME STUDIO SHOWROOM (v146) === */',
+      '/* === DUAL-TONE MONOCHROME STUDIO SHOWROOM (v147) === */',
       '@keyframes hsFloat {',
       '  0%, 100% { transform: translate3d(0, 0, 0); }',
       '  50% { transform: translate3d(0, -3px, 0); }',
