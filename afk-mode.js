@@ -829,7 +829,9 @@
   function buildDynamicSimReply(detail, snap) {
     var motorRaw = (detail && detail.motorName) || (snap && snap.motor) || 'Honda';
     var motorSpoken = pronounceMotor(motorRaw);
-    var who = (detail && detail.user) ? ('Kak ' + String(detail.user).replace(/^@/, '').slice(0, 14)) : 'Kak';
+    var rawUser = String((detail && detail.user) || '').replace(/^@/, '').trim();
+    var isGenericUser = !rawUser || /^(suara|penonton|tester|anon|_anon)$/i.test(rawUser);
+    var who = isGenericUser ? 'Kak' : ('Kak ' + rawUser.slice(0, 14));
     var intent = (detail && detail.intent) || {};
     var isCash = !!intent.isCash;
     var isCarryover = !!intent.contextCarryover;
@@ -842,7 +844,7 @@
     var dpStr = (domMatches && snap && snap.dp) ? humanizeRpShort(snap.dp) : ((typeof intent.dp === 'number' && intent.dp > 0) ? humanizeRpShort(intent.dp) : '');
     var cicilStr = (domMatches && snap && snap.cicilan) ? humanizeRpShort(snap.cicilan) : ((typeof intent.cicilan === 'number' && intent.cicilan > 0) ? humanizeRpShort(intent.cicilan) : '');
     var tenorStr = (domMatches && snap && snap.tenor) ? formatTenorShort(snap.tenor) : (intent.tenor ? formatTenorShort(intent.tenor) : '');
-    var mention = (detail && detail.user) ? (' ya @' + String(detail.user).replace(/^@/, '').slice(0, 18)) : ' ya';
+    var mention = isGenericUser ? ' ya' : (' ya Kak ' + rawUser.slice(0, 14));
 
     var idx = simReplyCounter++;
 
@@ -901,7 +903,9 @@
   // Jawaban kontekstual mendalam untuk pertanyaan bebas / kebijakan khusus di live
   function buildContextualFaqReply(detail) {
     var comment = String((detail && detail.comment) || '').toLowerCase();
-    var who = (detail && detail.user) ? ('Kak ' + String(detail.user).replace(/^@/, '').slice(0, 14) + ', ') : 'Kak, ';
+    var rawFaqU = String((detail && detail.user) || '').replace(/^@/, '').trim();
+    var isGenFaqU = !rawFaqU || /^(suara|penonton|tester|anon|_anon)$/i.test(rawFaqU);
+    var who = isGenFaqU ? 'Kak, ' : ('Kak ' + rawFaqU.slice(0, 14) + ', ');
     var idx = infoReplyCounter++;
 
     if (detail && detail.topic === 'stok' || /\b(stok|stock|ready|redi|redy|ada\s*(ga+|gak|nggak|engga|teu|unit)|kosong)\b/.test(comment)) {
@@ -1071,16 +1075,31 @@
         syn.speak(u);
         try { if (syn.paused) syn.resume(); } catch (e) {}
 
-        // Jika 900ms belum mulai bicara (mis. iOS TTS hening/diblokir), langsung fallback ke klip Zephyr netral!
+        // Pancing resume Android/Chrome bila synthesis sempat pause
+        var myToken = playToken;
         setTimeout(function () {
-          if (!started && activeIsReply === false && pref.enabled && pref.tts) {
+          if (myToken !== playToken) return;
+          try { if (syn.paused) syn.resume(); } catch (e) {}
+        }, 260);
+        setTimeout(function () {
+          if (myToken !== playToken) return;
+          try { if (syn.paused) syn.resume(); } catch (e) {}
+        }, 900);
+
+        // Beri waktu 2.2 detik bagi TTS Android memanggil voice ID sebelum fallback ke klip template
+        setTimeout(function () {
+          if (myToken !== playToken) return;
+          if (!started && !syn.speaking && activeIsReply === false && pref.enabled && pref.tts) {
             try { syn.cancel(); } catch (e) {}
             respondToCommentNow(fallbackClipId || 'reply_sim', replyObj.banner, userName);
           }
-        }, 650);
+        }, 2200);
 
-        var maxMs = Math.min(6500, Math.max(3000, replyObj.text.length * 65));
-        dynamicWatchdog = setTimeout(function () { finishDynamic('Selesai · ' + replyObj.banner); }, maxMs);
+        var maxMs = Math.min(12500, Math.max(4500, replyObj.text.length * 95));
+        dynamicWatchdog = setTimeout(function () {
+          if (myToken !== playToken) return;
+          finishDynamic('Selesai · ' + replyObj.banner);
+        }, maxMs);
       } catch (e) {
         respondToCommentNow(fallbackClipId || 'reply_sim', replyObj.banner, userName);
       }
@@ -1344,6 +1363,7 @@
     updateBannerText();
     bindGlobalUnlock();
     bindAssistantLongPress();
+    try { if (typeof window.speechSynthesis !== 'undefined') window.speechSynthesis.getVoices(); } catch (e) {}
     window.addEventListener('honda:live-info', onLiveInfo);
     window.addEventListener('honda:live-chat', onLiveChat);
     emitStatus('Siap · Zephyr Bandung (32 klip)');
