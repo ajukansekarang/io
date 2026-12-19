@@ -1255,7 +1255,7 @@
     if (/ongkir|kirim|bandung|kbb|cimahi|area|jabar|luar kota|lokasi|alamat/.test(t)) return { id: 'faq_area', label: 'Area & Ongkir' };
     if (/tukar|tambah|tt\b|bonus|hadiah|helm|jas hujan|toolkit/.test(t)) return { id: 'closing', label: 'Tukar Tambah & Bonus' };
     if (/dealer|cibiru|daya motor|wa\b|whatsapp|nomor|kontak/.test(t)) return { id: 'dealer_trust', label: 'Daya Motor Cibiru' };
-    if (/syarat|ktp|kk|berkas|proses|berapa hari/.test(t)) return { id: 'idle_2', label: 'Syarat & Proses' };
+    if (/syarat|persyaratan|berkas|ktp|kk|proses|berapa hari/.test(t)) return { id: 'idle_2', label: 'Syarat & Proses' };
     if (/stok|stock|ready|redi|redy|ada\s*(ga+|gak|nggak|engga|teu|unit)|kosong/.test(t)) return { id: 'dealer_trust', label: 'Cek Stok Unit' };
     if (/halo|hai|hi\b|assalam|sampurasun|punten|hadir|wilujeng|greet|sapa/.test(t)) return { id: 'reply_greet', label: 'Sapa Penonton' };
     return { id: 'keep_watching', label: 'Sapa & Ajak Komen' };
@@ -1264,9 +1264,10 @@
   function onLiveInfo(ev) {
     if (!pref.enabled || !pref.tts) return;
     var detail = (ev && ev.detail) || {};
-    var uKey = 'info:' + String(detail.user || '_anon').toLowerCase();
+    var topicKey = String(detail.topic || 'general').toLowerCase();
+    var uKey = 'info:' + String(detail.user || '_anon').toLowerCase() + ':' + topicKey;
     var now = Date.now();
-    if (lastUserReplyAt[uKey] && now - lastUserReplyAt[uKey] < 2500) return;
+    if (lastUserReplyAt[uKey] && now - lastUserReplyAt[uKey] < 1500) return;
     lastUserReplyAt[uKey] = now;
     var mapped = mapInfoEventToClip(detail);
     var deep = buildContextualFaqReply(detail);
