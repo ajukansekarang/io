@@ -800,34 +800,133 @@
       '    background: rgba(20,20,22,0.92) !important; color: #FFFFFF !important;',
       '    border: 0.75px solid rgba(255,255,255,0.18) !important;',
       '  }',
-      /* 11. EXCLUSIVE 4-SPOT EDGE-PEEK CONCIERGE (v151) — 0% ganggu tengah layar! */
-      '@media (orientation: portrait) and (max-width: 768px) {',
-      '  html body.has-ps-deck #honda-stickman-layer { display: none !important; }',
-      '}',
-      '  #hsEdgePeek {',
-      '    position: fixed; z-index: 2147483640; pointer-events: none;',
-      '    display: flex; align-items: center; gap: 5px;',
-      '    will-change: transform, opacity; opacity: 0;',
-      '    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;',
-      '  }',
-      '  #hsEdgePeek.side-left { left: 0; flex-direction: row; transform: translate3d(-110%, 0, 0); }',
-      '  #hsEdgePeek.side-right { right: 0; flex-direction: row-reverse; transform: translate3d(110%, 0, 0); }',
-      '  #hsEdgePeek.is-showing.side-left { opacity: 1; transform: translate3d(4px, 0, 0); }',
-      '  #hsEdgePeek.is-showing.side-right { opacity: 1; transform: translate3d(-4px, 0, 0); }',
-      '  .hs-ep-icon {',
-      '    width: 26px; height: 32px; display: block; flex-shrink: 0;',
-      '    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.28));',
-      '  }',
-      '  .hs-ep-bubble {',
-      '    padding: 4px 9px; border-radius: 999px; font-size: 9.5px; font-weight: 700;',
-      '    white-space: nowrap; letter-spacing: -0.01em;',
-      '    background: rgba(17,17,19,0.92); color: #FFFFFF;',
-      '    border: 0.75px solid rgba(255,255,255,0.18);',
-      '    box-shadow: 0 4px 12px rgba(0,0,0,0.26);',
-      '  }',
-      '  html[data-theme="dark"] .hs-ep-bubble {',
-      '    background: #FFFFFF; color: #0B0B0B; border-color: rgba(255,255,255,0.3);',
-      '  }',
+      '      /* 11. EXCLUSIVE LIVE MINI-HOST CONCIERGE (v152) — hidup, kontras, 0% nutup header! */',
+      '      @media (orientation: portrait) and (max-width: 768px) {',
+      '        html body.has-ps-deck #honda-stickman-layer { display: none !important; }',
+      '      }',
+      '      @keyframes hsEpBreathe {',
+      '        0%, 100% { transform: translate3d(0, 0, 0) scale(1); }',
+      '        50% { transform: translate3d(0, -2px, 0) scale(1.02); }',
+      '      }',
+      '      @keyframes hsEpHeadTilt {',
+      '        0%, 100% { transform: rotate(0deg); }',
+      '        30% { transform: rotate(-5deg); }',
+      '        70% { transform: rotate(4deg); }',
+      '      }',
+      '      @keyframes hsEpBlink {',
+      '        0%, 44%, 48%, 100% { transform: scaleY(1); }',
+      '        46% { transform: scaleY(0.12); }',
+      '      }',
+      '      @keyframes hsEpTalkMouth {',
+      '        0%, 100% { transform: scaleY(0.35); opacity: 0.9; }',
+      '        50% { transform: scaleY(1.25); opacity: 1; }',
+      '      }',
+      '      @keyframes hsEpWave {',
+      '        0%, 100% { transform: rotate(0deg); }',
+      '        25% { transform: rotate(-28deg); }',
+      '        50% { transform: rotate(10deg); }',
+      '        75% { transform: rotate(-24deg); }',
+      '      }',
+      '      @keyframes hsEpCheer {',
+      '        0%, 100% { transform: rotate(0deg); }',
+      '        50% { transform: rotate(-38deg); }',
+      '      }',
+      '      @keyframes hsEpCheerR {',
+      '        0%, 100% { transform: rotate(0deg); }',
+      '        50% { transform: rotate(38deg); }',
+      '      }',
+      '      @keyframes hsEpPoint {',
+      '        0%, 100% { transform: rotate(-16deg); }',
+      '        50% { transform: rotate(-32deg); }',
+      '      }',
+      '      @keyframes hsEpBounce {',
+      '        0%, 100% { transform: translate3d(0, 0, 0); }',
+      '        40% { transform: translate3d(0, -6px, 0); }',
+      '        70% { transform: translate3d(0, -1px, 0); }',
+      '      }',
+      '      @keyframes hsEpEqBar {',
+      '        0%, 100% { transform: scaleY(0.35); }',
+      '        50% { transform: scaleY(1); }',
+      '      }',
+      '      @keyframes hsEpLiveDot {',
+      '        0%, 100% { opacity: 1; transform: scale(1); }',
+      '        50% { opacity: 0.45; transform: scale(1.28); }',
+      '      }',
+      '      #hsEdgePeek {',
+      '        position: fixed; z-index: 2147483640; pointer-events: none;',
+      '        display: flex; align-items: center; gap: 6px;',
+      '        will-change: transform, opacity; opacity: 0;',
+      '        transition: transform 0.46s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;',
+      '        backface-visibility: hidden;',
+      '      }',
+      '      #hsEdgePeek.side-left { left: 0; flex-direction: row; transform: translate3d(-115%, 0, 0); }',
+      '      #hsEdgePeek.side-right { right: 0; flex-direction: row-reverse; transform: translate3d(115%, 0, 0); }',
+      '      #hsEdgePeek.is-showing.side-left { opacity: 1; transform: translate3d(6px, 0, 0); }',
+      '      #hsEdgePeek.is-showing.side-right { opacity: 1; transform: translate3d(-6px, 0, 0); }',
+      '      body.has-ps-landscape #hsEdgePeek.is-showing.side-left {',
+      '        transform: translate3d(max(56px, calc(env(safe-area-inset-left, 0px) + 14px)), 0, 0);',
+      '      }',
+      '      body.has-ps-landscape #hsEdgePeek.is-showing.side-right {',
+      '        transform: translate3d(calc(-1 * max(56px, calc(env(safe-area-inset-right, 0px) + 14px))), 0, 0);',
+      '      }',
+      '      #hsEdgePeek .hs-ep-actor {',
+      '        pointer-events: auto; cursor: pointer;',
+      '        display: flex; align-items: center; justify-content: center;',
+      '        will-change: transform;',
+      '        animation: hsEpBreathe 2.8s ease-in-out infinite;',
+      '        -webkit-tap-highlight-color: transparent;',
+      '      }',
+      '      #hsEdgePeek.side-right .hs-ep-icon { transform: scaleX(-1); }',
+      '      .hs-ep-icon {',
+      '        width: 42px; height: 52px; display: block; flex-shrink: 0; overflow: visible;',
+      '        filter: drop-shadow(0 5px 10px rgba(0,0,0,0.42));',
+      '      }',
+      '      .hs-ep-head { transform-origin: 21px 16px; animation: hsEpHeadTilt 4.2s ease-in-out infinite; }',
+      '      .hs-ep-eyes { transform-origin: 21px 16px; animation: hsEpBlink 3.6s ease-in-out infinite; }',
+      '      .hs-ep-mouth-talk { display: none; transform-origin: 21px 21px; }',
+      '      #hsEdgePeek[data-talking="1"] .hs-ep-mouth-idle { display: none; }',
+      '      #hsEdgePeek[data-talking="1"] .hs-ep-mouth-talk { display: block; animation: hsEpTalkMouth 0.24s ease-in-out infinite; }',
+      '      .hs-ep-arm-l { transform-origin: 12px 27px; }',
+      '      .hs-ep-arm-r { transform-origin: 30px 27px; }',
+      '      .hs-ep-live-dot { transform-origin: 32px 17px; animation: hsEpLiveDot 1.1s ease-in-out infinite; }',
+      '      /* Variasi gesture interaktif */',
+      '      #hsEdgePeek[data-pose="wave"] .hs-ep-arm-r { animation: hsEpWave 0.65s ease-in-out infinite; }',
+      '      #hsEdgePeek[data-pose="cheer"] .hs-ep-actor { animation: hsEpBounce 0.52s ease-in-out infinite; }',
+      '      #hsEdgePeek[data-pose="cheer"] .hs-ep-arm-l { animation: hsEpCheer 0.45s ease-in-out infinite; }',
+      '      #hsEdgePeek[data-pose="cheer"] .hs-ep-arm-r { animation: hsEpCheerR 0.45s ease-in-out infinite; }',
+      '      #hsEdgePeek[data-pose="point"] .hs-ep-arm-r { animation: hsEpPoint 0.7s ease-in-out infinite; }',
+      '      #hsEdgePeek[data-pose="talk"] .hs-ep-arm-l { animation: hsEpWave 0.9s ease-in-out infinite; }',
+      '      #hsEdgePeek[data-pose="talk"] .hs-ep-head { animation: hsEpHeadTilt 1.6s ease-in-out infinite; }',
+      '      #hsEdgePeek[data-pose="think"] .hs-ep-arm-r { transform: rotate(-118deg) translate(-2px, -3px); }',
+      '      #hsEdgePeek[data-pose="bounce"] .hs-ep-actor { animation: hsEpBounce 0.72s ease-in-out infinite; }',
+      '      .hs-ep-bubble {',
+      '        display: inline-flex; align-items: center; gap: 5px;',
+      '        padding: 5px 10px; border-radius: 999px; font-size: 10px; font-weight: 700;',
+      '        white-space: nowrap; letter-spacing: -0.01em; line-height: 1.1;',
+      '        background: rgba(15,15,18,0.95); color: #FFFFFF;',
+      '        border: 1px solid rgba(255,255,255,0.24);',
+      '        box-shadow: 0 6px 16px rgba(0,0,0,0.34);',
+      '      }',
+      '      html[data-theme="dark"] .hs-ep-bubble {',
+      '        background: #FFFFFF; color: #0B0B0B; border-color: rgba(255,255,255,0.55);',
+      '      }',
+      '      .hs-ep-eq {',
+      '        display: none; align-items: flex-end; gap: 1.5px; height: 9px; flex-shrink: 0;',
+      '      }',
+      '      #hsEdgePeek[data-talking="1"] .hs-ep-eq { display: inline-flex; }',
+      '      .hs-ep-eq i {',
+      '        display: block; width: 2px; height: 9px; border-radius: 2px;',
+      '        background: #30D158; transform-origin: bottom center;',
+      '        animation: hsEpEqBar 0.45s ease-in-out infinite;',
+      '      }',
+      '      .hs-ep-eq i:nth-child(2) { animation-delay: 0.12s; background: #FFFFFF; }',
+      '      .hs-ep-eq i:nth-child(3) { animation-delay: 0.24s; background: #702B40; }',
+      '      html[data-theme="dark"] .hs-ep-eq i:nth-child(2) { background: #0B0B0B; }',
+      '      .hs-ep-tag {',
+      '        width: 5px; height: 5px; border-radius: 50%; background: #30D158; flex-shrink: 0;',
+      '        box-shadow: 0 0 0 2px rgba(48,209,88,0.22);',
+      '      }',
+      '      #hsEdgePeek[data-talking="1"] .hs-ep-tag { display: none; }',
       /* Sembunyikan hanya pada desktop lebar tanpa deck portrait/landscape */
       'body:not(.has-ps-deck):not(.has-ps-landscape) .hs-bg-layer,',
       'body:not(.has-ps-deck):not(.has-ps-landscape) .hs-specs-row,',
@@ -1007,8 +1106,17 @@
   }
 
   var epTimer = null;
+  var epTalkTimer = null;
   var epIdx = 0;
-  var EP_LINES = ['Siap bantu!', 'Cek cicilan!', 'Gas Honda!', 'Tanya aja ya!'];
+  var epLastMotor = '';
+  var EP_IDLE_SCRIPT = [
+    { text: 'Halo kak! Cek cicilan yuk', pose: 'wave', spot: 0 },
+    { text: 'Ketik unit & DP di komen', pose: 'point', spot: 1 },
+    { text: 'Proses cepat cukup KTP+KK', pose: 'bounce', spot: 2 },
+    { text: 'Chat WA? Klik link di bio', pose: 'cheer', spot: 3 },
+    { text: 'BeAT CBS ada promo nih!', pose: 'cheer', spot: 2 },
+    { text: 'Mau hitung ulang tenor?', pose: 'think', spot: 1 }
+  ];
 
   function ensureEdgePeek() {
     var el = document.getElementById('hsEdgePeek');
@@ -1016,75 +1124,167 @@
     el = document.createElement('div');
     el.id = 'hsEdgePeek';
     el.className = 'side-left';
+    el.setAttribute('data-pose', 'wave');
+    el.setAttribute('data-talking', '0');
     el.innerHTML =
-      '<svg class="hs-ep-icon" viewBox="0 0 28 36" fill="none" xmlns="http://www.w3.org/2000/svg">' +
-        '<circle cx="14" cy="9" r="6" fill="#18181B" stroke="#FFFFFF" stroke-width="1.6"/>' +
-        '<circle cx="12" cy="9" r="1.1" fill="#FFFFFF"/><circle cx="16" cy="9" r="1.1" fill="#FFFFFF"/>' +
-        '<path d="M8 22C8 17.5 10.6 15.5 14 15.5C17.4 15.5 20 17.5 20 22V26H8V22Z" fill="#702B40" stroke="#FFFFFF" stroke-width="1.4"/>' +
-        '<path d="M11 26V33M17 26V33" stroke="#18181B" stroke-width="3" stroke-linecap="round"/>' +
-      '</svg>' +
-      '<span class="hs-ep-bubble" id="hsEpBubble">Siap bantu!</span>';
+      '<div class="hs-ep-actor" id="hsEpActor" title="Tap untuk sapa host">' +
+        '<svg class="hs-ep-icon" viewBox="0 0 42 52" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+          '<g class="hs-ep-legs">' +
+            '<path d="M16 39V47M26 39V47" stroke="#141416" stroke-width="4.2" stroke-linecap="round"/>' +
+            '<path d="M16 39V47M26 39V47" stroke="#FFFFFF" stroke-width="0.9" stroke-linecap="round" opacity="0.45"/>' +
+          '</g>' +
+          '<g class="hs-ep-arm-l">' +
+            '<path d="M12 27L6 34" stroke="#702B40" stroke-width="4.6" stroke-linecap="round"/>' +
+            '<circle cx="5.5" cy="34.5" r="2.6" fill="#FFFFFF" stroke="#141416" stroke-width="1.2"/>' +
+          '</g>' +
+          '<g class="hs-ep-arm-r">' +
+            '<path d="M30 27L36 22" stroke="#702B40" stroke-width="4.6" stroke-linecap="round"/>' +
+            '<circle cx="36.5" cy="21.5" r="2.6" fill="#FFFFFF" stroke="#141416" stroke-width="1.2"/>' +
+          '</g>' +
+          '<path d="M12 27C12 23.8 14.8 22 21 22C27.2 22 30 23.8 30 27V38.5C30 39.8 28.8 40.5 27.5 40.5H14.5C13.2 40.5 12 39.8 12 38.5V27Z" fill="#702B40" stroke="#FFFFFF" stroke-width="1.5"/>' +
+          '<path d="M17.2 22.8L21 29.2L24.8 22.8Z" fill="#FFFFFF"/>' +
+          '<rect x="19.8" y="29" width="2.4" height="7" rx="1.2" fill="#141416" opacity="0.5"/>' +
+          '<g class="hs-ep-head">' +
+            '<path d="M11 14C11 7.8 15.2 4.5 21 4.5C26.8 4.5 31 7.8 31 14C31 19.8 26.8 23.2 21 23.2C15.2 23.2 11 19.8 11 14Z" fill="#FFFFFF" stroke="#141416" stroke-width="1.5"/>' +
+            '<path d="M12.5 11.2C13.4 7.6 16.5 5.4 21 5.4C25.5 5.4 28.6 7.6 29.5 11.2C27.2 9.2 24.3 8.4 21 8.4C17.7 8.4 14.8 9.2 12.5 11.2Z" fill="#141416"/>' +
+            '<g class="hs-ep-eyes">' +
+              '<rect x="15.8" y="13.2" width="2.6" height="3.6" rx="1.3" fill="#141416"/>' +
+              '<rect x="23.6" y="13.2" width="2.6" height="3.6" rx="1.3" fill="#141416"/>' +
+              '<circle cx="16.6" cy="14.1" r="0.7" fill="#FFFFFF"/>' +
+              '<circle cx="24.4" cy="14.1" r="0.7" fill="#FFFFFF"/>' +
+            '</g>' +
+            '<path class="hs-ep-mouth-idle" d="M18 18.6Q21 20.8 24 18.6" stroke="#141416" stroke-width="1.5" stroke-linecap="round" fill="none"/>' +
+            '<ellipse class="hs-ep-mouth-talk" cx="21" cy="19.1" rx="2.7" ry="1.8" fill="#702B40"/>' +
+            '<circle cx="31.5" cy="15.2" r="2.2" fill="#141416" stroke="#FFFFFF" stroke-width="1"/>' +
+            '<path d="M31.5 17.2L26.2 19.6" stroke="#141416" stroke-width="1.3" stroke-linecap="round"/>' +
+            '<circle class="hs-ep-live-dot" cx="32" cy="15.2" r="1.2" fill="#30D158"/>' +
+          '</g>' +
+        '</svg>' +
+      '</div>' +
+      '<span class="hs-ep-bubble">' +
+        '<span class="hs-ep-tag"></span>' +
+        '<span class="hs-ep-eq"><i></i><i></i><i></i></span>' +
+        '<span id="hsEpBubble">Siap bantu!</span>' +
+      '</span>';
     document.body.appendChild(el);
+
+    var actor = document.getElementById('hsEpActor');
+    if (actor) {
+      actor.addEventListener('click', function () {
+        var tips = ['Gas Honda!', 'Cek DP minim!', 'Siap bantu kak!', 'Ada promo BeAT!'];
+        triggerEdgePeek(tips[epIdx % tips.length], undefined, 'cheer', false, 3200);
+      });
+    }
     return el;
   }
 
-  function triggerEdgePeek(text, spotForce) {
-    if (!window.matchMedia('(orientation: portrait) and (max-width: 768px)').matches) return;
+  function triggerEdgePeek(text, spotForce, pose, isTalking, durationMs) {
+    var isPort = window.matchMedia('(orientation: portrait) and (max-width: 768px)').matches;
+    var isLand = document.body.classList.contains('has-ps-landscape');
+    if (!isPort && !isLand) return;
+
     var el = ensureEdgePeek();
     var bubble = document.getElementById('hsEpBubble');
     if (!el || !bubble) return;
 
-    // 4 exact spots circled by user: top-left (header), top-right (hero), mid-left (result), mid-right (summary strip)
     var hdr = document.querySelector('.header');
     var hero = document.getElementById('openPicker');
     var res = document.getElementById('resultCard');
     var sum = document.getElementById('hsSummaryStrip');
-    var spots = [
-      { side: 'left',  top: hdr ? Math.round(hdr.getBoundingClientRect().top + 8) : 96 },
-      { side: 'right', top: hero ? Math.round(hero.getBoundingClientRect().top + 28) : 164 },
-      { side: 'left',  top: res ? Math.round(res.getBoundingClientRect().top + 14) : 395 },
-      { side: 'right', top: sum ? Math.round(sum.getBoundingClientRect().top + 4) : 482 }
+    var dealerBar = document.getElementById('iosDealerBar');
+
+    var hdrBottom = hdr ? Math.round(hdr.getBoundingClientRect().bottom + 6) : 138;
+    var maxSafeY = dealerBar ? Math.round(dealerBar.getBoundingClientRect().top - 58) : (window.innerHeight - 250);
+
+    var spots = isPort ? [
+      { side: 'left',  top: hdrBottom },                                                      // DI BAWAH header (tidak nutup logo!)
+      { side: 'right', top: hero ? Math.round(hero.getBoundingClientRect().top + 54) : 196 }, // kanan area hero
+      { side: 'left',  top: res ? Math.round(res.getBoundingClientRect().top + 18) : 392 },   // kiri kartu cicilan
+      { side: 'right', top: sum ? Math.round(sum.getBoundingClientRect().top - 6) : 478 }     // kanan ringkasan OTR/DP/Tenor
+    ] : [
+      { side: 'left',  top: hdrBottom },
+      { side: 'left',  top: res ? Math.round(res.getBoundingClientRect().top + 8) : 230 }
     ];
-    var pick = spots[(typeof spotForce === 'number' ? spotForce : epIdx) % spots.length];
+
+    var pickIdx = (typeof spotForce === 'number' ? spotForce : epIdx) % spots.length;
+    var pick = spots[pickIdx];
     epIdx++;
 
+    var safeTop = Math.max(hdrBottom, Math.min(maxSafeY, pick.top));
     el.classList.remove('is-showing', 'side-left', 'side-right');
     el.classList.add(pick.side === 'right' ? 'side-right' : 'side-left');
-    el.style.top = Math.max(68, Math.min(window.innerHeight - 260, pick.top)) + 'px';
-    bubble.textContent = text || EP_LINES[epIdx % EP_LINES.length];
+    el.setAttribute('data-pose', pose || 'wave');
+    el.setAttribute('data-talking', isTalking ? '1' : '0');
+    el.style.top = safeTop + 'px';
+    bubble.textContent = text || EP_IDLE_SCRIPT[epIdx % EP_IDLE_SCRIPT.length].text;
 
     clearTimeout(epTimer);
+    clearTimeout(epTalkTimer);
     requestAnimationFrame(function () {
       el.classList.add('is-showing');
     });
+
+    var hold = durationMs || (isTalking ? 5000 : 3800);
+    if (isTalking) {
+      epTalkTimer = setTimeout(function () {
+        el.setAttribute('data-talking', '0');
+      }, Math.max(2200, hold - 400));
+    }
     epTimer = setTimeout(function () {
       el.classList.remove('is-showing');
-    }, 3200);
+      el.setAttribute('data-talking', '0');
+    }, hold);
   }
 
   function bindEdgePeek() {
     window.addEventListener('honda:afk-speak', function (ev) {
-      var txt = String((ev && ev.detail && ev.detail.text) || '').toLowerCase();
-      var msg = 'Siap bantu!';
-      var spot;
-      if (/bio|wa|chat|pesan|hubungi/.test(txt)) { msg = 'Link di bio!'; spot = 3; }
-      else if (/promo|diskon|hemat|subsidi/.test(txt)) { msg = 'Ada promo!'; spot = 2; }
-      else if (/cicil|dp|tenor|angsur/.test(txt)) { msg = 'Cek cicilan!'; spot = 2; }
-      else if (/inden|ready|stok/.test(txt)) { msg = 'Cek stok!'; spot = 1; }
-      triggerEdgePeek(msg, spot);
+      var raw = String((ev && ev.detail && ev.detail.text) || '');
+      var txt = raw.toLowerCase();
+      var msg = 'Lagi bahas unit ini!';
+      var pose = 'talk';
+      var spot = 0;
+      if (/bio|wa|chat|pesan|hubungi|nomor/.test(txt)) { msg = 'Klik link di bio ya!'; pose = 'cheer'; spot = 3; }
+      else if (/promo|diskon|hemat|subsidi|beat cbs/.test(txt)) { msg = 'Promo BeAT CBS aktif!'; pose = 'cheer'; spot = 2; }
+      else if (/cicil|dp|tenor|angsur|bulan|juta|ribu/.test(txt)) { msg = 'Cek simulasi cicilan!'; pose = 'point'; spot = 2; }
+      else if (/inden|ready|stok|estimasi/.test(txt)) { msg = 'Tanya stok? Komen aja!'; pose = 'think'; spot = 1; }
+      else if (/halo|hai|selamat|malam|siang|pagi|sore|gabung/.test(txt)) { msg = 'Halo yang baru gabung!'; pose = 'wave'; spot = 0; }
+      else if (/terima kasih|makasih|pamit/.test(txt)) { msg = 'Makasih sudah nonton!'; pose = 'wave'; spot = 3; }
+      var dur = Math.max(3800, Math.min(6800, raw.length * 68));
+      triggerEdgePeek(msg, spot, pose, true, dur);
     });
+
     window.addEventListener('honda:virtual-host', function (ev) {
       var st = ev && ev.detail && ev.detail.state;
-      if (st === 'promo') triggerEdgePeek('Ada promo!', 2);
-      else if (st === 'reading') triggerEdgePeek('Cek komentar!', 0);
-      else if (st === 'simulating') triggerEdgePeek('Hitung cicilan!', 1);
+      if (st === 'promo') triggerEdgePeek('Ada promo aktif!', 2, 'cheer', true, 4200);
+      else if (st === 'reading') triggerEdgePeek('Lagi baca komen...', 0, 'think', false, 3400);
+      else if (st === 'simulating') triggerEdgePeek('Hitungin cicilan!', 1, 'point', true, 3800);
+      else if (st === 'replying') triggerEdgePeek('Siap dijawab kak!', 0, 'talk', true, 4200);
     });
-    // Gentle periodic edge-peek every 18s when idle
+
+    // Reaksi hidup saat motor berganti
+    var nameEl = document.getElementById('motorName');
+    if (nameEl && window.MutationObserver) {
+      var moMotor = new MutationObserver(function () {
+        var cur = (nameEl.textContent || '').trim();
+        if (!cur || cur === epLastMotor) return;
+        epLastMotor = cur;
+        var shortName = cur.replace(/^(New|All New|Honda)\s+/i, '').split(' ').slice(0, 2).join(' ');
+        var isInden = !!document.querySelector('.hs-spec-chip.is-inden');
+        triggerEdgePeek(isInden ? (shortName + ' · INDEN') : ('Cek ' + shortName + '!'), 1, 'point', false, 3200);
+      });
+      moMotor.observe(nameEl, { childList: true, characterData: true, subtree: true });
+    }
+
+    // Idle loop hidup setiap 9.5 detik agar tidak kaku
     setInterval(function () {
       if (document.hidden) return;
-      triggerEdgePeek();
-    }, 18000);
-    setTimeout(function () { triggerEdgePeek('Halo kak!', 0); }, 2500);
+      var el = document.getElementById('hsEdgePeek');
+      if (el && el.getAttribute('data-talking') === '1') return;
+      var step = EP_IDLE_SCRIPT[epIdx % EP_IDLE_SCRIPT.length];
+      triggerEdgePeek(step.text, step.spot, step.pose, false, 3900);
+    }, 9500);
+
+    setTimeout(function () { triggerEdgePeek('Halo kak! Cek cicilan yuk', 0, 'wave', false, 3800); }, 1800);
   }
 
   function init() {
