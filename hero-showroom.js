@@ -157,8 +157,7 @@
       '}',
       '@keyframes hsBikeIn {',
       '  0%   { opacity: 0; transform: translate3d(24px, 0, 0) scale(calc(var(--hs-scale, 1) * 0.94)); }',
-      '  72%  { opacity: 1; transform: translate3d(-2px, 0, 0) scale(calc(var(--hs-scale, 1) * 1.012)); }',
-      '  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(var(--hs-scale, 1)); }',
+            '  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(var(--hs-scale, 1)); }',
       '}',
       '@keyframes hsSpotBreathe {',
       '  0%, 100% { opacity: 0.72; transform: translate3d(-50%, 0, 0) scale(1); }',
@@ -240,7 +239,7 @@
       '  /* Explicit Portrait vertical order matching reference 1000029162.jpg 1:1 */',
       '  html body.has-ps-deck .main .stack > #openPicker { order: 1 !important; }',
       '  html body.has-ps-deck .main .stack > #resultCard { order: 2 !important; }',
-      '  html body.has-ps-deck .main .stack > #psdTickerBox { order: 3 !important; }',
+      '  html body.has-ps-deck .main .stack > #psdStageMeta, html body.has-ps-deck .main .stack > #psdTickerBox { order: 3 !important; }',
       '  html body.has-ps-deck .main .stack > #hsSummaryStrip { order: 4 !important; }',
       '  html body.has-ps-deck .main .stack > #iosDealerBar, html body.has-ps-deck .main .stack > .live-ios-dealer-strip { order: 5 !important; }',
 
@@ -688,7 +687,7 @@
       /* Explicit vertical order: 1:1 mirror of Portrait Viewer Zone */
       '  html body.has-ps-landscape .main .stack > #openPicker { order: 1 !important; }',
       '  html body.has-ps-landscape .main .stack > #resultCard { order: 2 !important; }',
-      '  html body.has-ps-landscape .main .stack > #psdTickerBox { order: 3 !important; }',
+      '  html body.has-ps-landscape .main .stack > #psdStageMeta, html body.has-ps-landscape .main .stack > #psdTickerBox { order: 3 !important; }',
       '  html body.has-ps-landscape .main .stack > #hsSummaryStrip { order: 4 !important; }',
       '  html body.has-ps-landscape .main .stack > #iosDealerBar, html body.has-ps-landscape .main .stack > .live-ios-dealer-strip { order: 5 !important; }',
       '  html body.has-ps-landscape #openPicker {',
@@ -1152,6 +1151,43 @@
       'html body.has-ps-deck .hs-watermark, html body.has-ps-landscape .hs-watermark { animation: none !important; }',
       'html body.has-ps-deck .hs-ghost-prev, html body.has-ps-deck .hs-ghost-next, html body.has-ps-landscape .hs-ghost-prev, html body.has-ps-landscape .hs-ghost-next { animation: none !important; }',
       'html body.has-ps-deck #resultCard::after, html body.has-ps-landscape #resultCard::after { animation: hsCardSheen 7.5s cubic-bezier(0.4, 0, 0.2, 1) infinite !important; }',
+      /* === v171 LUXURY QUIET MOTION (zero cheesy pulses/sweeps) === */
+      'html body.has-ps-deck #resultCard::after, html body.has-ps-landscape #resultCard::after { display: none !important; animation: none !important; }',
+      'html body.has-ps-deck #iosDealerWaBtn::before, html body.has-ps-landscape #iosDealerWaBtn::before { display: none !important; animation: none !important; }',
+      'html body.has-ps-deck .hs-spotlight, html body.has-ps-landscape .hs-spotlight { animation: none !important; opacity: 0.90 !important; }',
+      'html body.has-ps-deck .hs-pedestal-shadow, html body.has-ps-landscape .hs-pedestal-shadow { animation: none !important; opacity: 0.90 !important; }',
+      'html body.has-ps-deck .hs-bike-img, html body.has-ps-landscape .hs-bike-img { animation: none !important; transform: translate3d(0, 0, 0) scale(var(--hs-scale, 1)); }',
+      'html body.has-ps-deck .hs-bike-img.is-switching, html body.has-ps-landscape .hs-bike-img.is-switching { animation: hsBikeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important; }',
+      '.hs-vchip.is-ready::before { animation: none !important; }',
+      '.hs-ep-bubble::after { display: none !important; animation: none !important; }',
+      '.hs-ep-core { animation: none !important; }',
+      '.hs-ep-hover-ring { animation: none !important; }',
+      '.hs-summary-strip.is-stagger .hs-sum-cell { animation: none !important; }',
+      '.hs-specs-row.is-pop .hs-vchip { animation: none !important; }',
+      '#hsEdgePeek.is-showing.side-left { transform: translate3d(8px, 0, 0) !important; }',
+      '#hsEdgePeek.is-showing.side-right { transform: translate3d(-8px, 0, 0) !important; }',
+      /* === v172 UNIFIED LUXURY MOTION LANGUAGE (cubic-bezier(0.22, 1, 0.36, 1)) === */
+      '@keyframes hsTitleGlide { 0% { opacity: 0; transform: translate3d(0, 6px, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }',
+      '@keyframes hsWmFade { 0% { opacity: 0; transform: translate3d(-12px, 0, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }',
+      '@keyframes hsSubFade { 0% { opacity: 0.45; transform: translate3d(0, 4px, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }',
+      /* Choreographed Motor Swap */
+      'html body.has-ps-deck .hs-bike-img.is-switching, html body.has-ps-landscape .hs-bike-img.is-switching { animation: hsBikeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both !important; }',
+      'html body.has-ps-deck #motorName.is-gliding, html body.has-ps-landscape #motorName.is-gliding { animation: hsTitleGlide 0.30s cubic-bezier(0.22, 1, 0.36, 1) both !important; }',
+      'html body.has-ps-deck .hs-watermark.is-wm-fade, html body.has-ps-landscape .hs-watermark.is-wm-fade { animation: hsWmFade 0.44s cubic-bezier(0.22, 1, 0.36, 1) both !important; }',
+      /* Refined Spec Chip Reveal (calm fade-rise, no bounce) */
+      'html body.has-ps-deck .hs-specs-row.is-pop .hs-vchip, html body.has-ps-landscape .hs-specs-row.is-pop .hs-vchip { animation: hsSubFade 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important; }',
+      'html body.has-ps-deck .hs-specs-row.is-pop .hs-vchip:nth-child(2) { animation-delay: 0.03s !important; }',
+      'html body.has-ps-deck .hs-specs-row.is-pop .hs-vchip:nth-child(3) { animation-delay: 0.06s !important; }',
+      'html body.has-ps-deck .hs-specs-row.is-pop .hs-vchip:nth-child(4) { animation-delay: 0.09s !important; }',
+      /* Calm Price & Summary Sync (never overwrites text!) */
+      'html body.has-ps-deck #resultCard #resultValue.is-rolling, html body.has-ps-landscape #resultCard #resultValue.is-rolling { animation: hsSubFade 0.24s cubic-bezier(0.22, 1, 0.36, 1) both !important; }',
+      'html body.has-ps-deck .hs-sum-v.is-rolling, html body.has-ps-landscape .hs-sum-v.is-rolling { animation: hsSubFade 0.26s cubic-bezier(0.22, 1, 0.36, 1) both !important; }',
+      /* Silky unified press & active transitions */
+      '.psd-tenor, .psd-act, .psd-qbtn, .psd-motor-nav, #iosDealerWaBtn { transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.20s cubic-bezier(0.22, 1, 0.36, 1), color 0.20s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.20s cubic-bezier(0.22, 1, 0.36, 1) !important; }',
+      '.psd-tenor:active, .psd-act:active, .psd-qbtn:active, .psd-motor-nav:active, #iosDealerWaBtn:active { transform: scale(0.97) !important; }',
+      /* Smooth native-feeling Rincian sheet */
+      '.live-popup-modal.show .live-popup-content { transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease !important; }',
+      '@media (prefers-reduced-motion: reduce) { .hs-bike-img.is-switching, #motorName.is-gliding, .hs-watermark.is-wm-fade, .hs-specs-row.is-pop .hs-vchip, #resultValue.is-rolling, .hs-sum-v.is-rolling { animation: none !important; } }',
       'body:not(.has-ps-deck):not(.has-ps-landscape) .hs-bg-layer,',
       'body:not(.has-ps-deck):not(.has-ps-landscape) .hs-specs-row,',
       'body:not(.has-ps-deck):not(.has-ps-landscape) .hs-bike-stage,',
@@ -1320,6 +1356,17 @@
           dom.specs.classList.remove('is-pop');
           void dom.specs.offsetWidth;
           dom.specs.classList.add('is-pop');
+        }
+        var nmEl = document.getElementById('motorName');
+        if (nmEl) {
+          nmEl.classList.remove('is-gliding');
+          void nmEl.offsetWidth;
+          nmEl.classList.add('is-gliding');
+        }
+        if (dom.wm) {
+          dom.wm.classList.remove('is-wm-fade');
+          void dom.wm.offsetWidth;
+          dom.wm.classList.add('is-wm-fade');
         }
         var laserEl = document.getElementById('hsFloorLaser');
         if (laserEl) {
