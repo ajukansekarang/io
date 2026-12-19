@@ -1,25 +1,30 @@
 /* =========================================================
-   tts-server.js — Server TTS Neural Lokal (Gratis, Tanpa API Key)
+   tts-server.js v3 — Server TTS Lokal (Gemini Zephyr + Fallback Google ID)
    Port: http://127.0.0.1:8081 (terpisah dari WebSocket TikTok 8080)
-   Voice default: id-ID-GadisNeural (alternatif: id-ID-ArdiNeural)
 
-   Cara jalankan (di Termux / PC):
-     1. npm install msedge-tts
-     2. node tts-server.js
-   Opsional ganti suara / port:
-     TTS_VOICE=id-ID-ArdiNeural TTS_PORT=8081 node tts-server.js
+   Jalur 1 (paling natural, suara persis sama 32 klip studio):
+     Gemini TTS "Zephyr" via GEMINI_API_KEY (tanpa ffmpeg, PCM -> WAV otomatis)
+   Jalur 2 (otomatis jika API key kosong / kuota habis / jaringan gagal):
+     Google TTS Indonesia (HTTPS, cepat < 0.5 dtk)
+
+   Cara jalankan di Termux:
+     GEMINI_API_KEY="AIza..." node ~/tts-server.js
+   (atau tanpa API key untuk mode fallback google-id saja):
+     node ~/tts-server.js
    ========================================================= */
 'use strict';
 
 const http = require('http');
+const https = require('https');
 const { URL } = require('url');
-const { MsEdgeTTS, OUTPUT_FORMAT } = require('msedge-tts');
 
 const PORT = Number(process.env.TTS_PORT || 8081);
 const HOST = process.env.TTS_HOST || '127.0.0.1';
-const DEFAULT_VOICE = process.env.TTS_VOICE || 'id-ID-GadisNeural';
+const GEMINI_API_KEY = String(process.env.GEMINI_API_KEY || '').trim();
+const GEMINI_VOICE = String(process.env.GEMINI_VOICE || 'Zephyr').trim() || 'Zephyr';
+const GEMINI_MODEL = String(process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts').trim();
 const MAX_TEXT_LEN = 320;
-const MAX_CACHE_ITEMS = 60;
+const MAX_CACHE_ITEMS = 80;
 
 const audioCache = new Map();
 
@@ -27,38 +32,179 @@ function setCors(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
-  // Izinkan halaman HTTPS (GitHub Pages) mengakses localhost HTTP di Chrome/Brave
   res.setHeader('Access-Control-Allow-Private-Network', 'true');
   res.setHeader('Cache-Control', 'no-store');
 }
 
-function cacheSet(key, buf) {
+function cacheSet(key, val) {
   if (audioCache.has(key)) audioCache.delete(key);
-  audioCache.set(key, buf);
+  audioCache.set(key, val);
   if (audioCache.size > MAX_CACHE_ITEMS) {
     const oldest = audioCache.keys().next().value;
     audioCache.delete(oldest);
   }
 }
 
-async function synthesizeMp3(text, voice) {
-  const key = voice + '::' + text;
-  if (audioCache.has(key)) return audioCache.get(key);
+// Bungkus raw PCM 16-bit mono 24kHz dari Gemini TTS menjadi file WAV valid (tanpa ffmpeg)
+function pcmToWav(pcmBuf, sampleRate, channels, bitsPerSample) {
+  const sr = sampleRate || 24000;
+  const ch = channels || 1;
+  const bps = bitsPerSample || 16;
+  const byteRate = sr * ch * (bps / 8);
+  const blockAlign = ch * (bps / 8);
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0);
+  header.writeUInt32LE(36 + pcmBuf.length, 4);
+  header.write('WAVE', 8);
+  header.write('fmt ', 12);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20); // PCM
+  header.writeUInt16LE(ch, 22);
+  header.writeUInt32LE(sr, 24);
+  header.writeUInt32LE(byteRate, 28);
+  header.writeUInt16LE(blockAlign, 32);
+  header.writeUInt16LE(bps, 34);
+  header.write('data', 36);
+  header.writeUInt32LE(pcmBuf.length, 40);
+  return Buffer.concat([header, pcmBuf]);
+}
 
-  const tts = new MsEdgeTTS();
-  await tts.setMetadata(voice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-  const { audioStream } = tts.toStream(text);
+function synthesizeGeminiZephyr(text) {
+  if (!GEMINI_API_KEY) return Promise.reject(new Error('GEMINI_API_KEY belum diset'));
 
-  const chunks = [];
-  await new Promise((resolve, reject) => {
-    audioStream.on('data', (chunk) => chunks.push(chunk));
-    audioStream.on('end', resolve);
-    audioStream.on('error', reject);
+  const payload = JSON.stringify({
+    contents: [
+      {
+        parts: [
+          {
+            text: 'Bacakan dengan nada ramah, santai, hangat, natural seperti host live showroom Honda Bandung yang sedang menyapa penonton (jangan baca instruksi ini, langsung baca kalimat berikut):\n' + text
+          }
+        ]
+      }
+    ],
+    generationConfig: {
+      responseModalities: ['AUDIO'],
+      speechConfig: {
+        voiceConfig: {
+          prebuiltVoiceConfig: {
+            voiceName: GEMINI_VOICE
+          }
+        }
+      }
+    }
   });
-  const buf = Buffer.concat(chunks);
-  if (!buf.length) throw new Error('Audio stream kosong');
-  cacheSet(key, buf);
-  return buf;
+
+  const path = '/v1beta/models/' + encodeURIComponent(GEMINI_MODEL) + ':generateContent?key=' + encodeURIComponent(GEMINI_API_KEY);
+  return new Promise((resolve, reject) => {
+    const req = https.request({
+      hostname: 'generativelanguage.googleapis.com',
+      port: 443,
+      path,
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Content-Length': Buffer.byteLength(payload)
+      }
+    }, (r) => {
+      const chunks = [];
+      r.on('data', (c) => chunks.push(c));
+      r.on('end', () => {
+        const raw = Buffer.concat(chunks).toString('utf8');
+        if (r.statusCode !== 200) {
+          reject(new Error('Gemini HTTP ' + r.statusCode + ': ' + raw.slice(0, 140)));
+          return;
+        }
+        try {
+          const json = JSON.parse(raw);
+          const part = json && json.candidates && json.candidates[0] && json.candidates[0].content && json.candidates[0].content.parts && json.candidates[0].content.parts[0];
+          const inline = part && part.inlineData;
+          if (!inline || !inline.data) throw new Error('Audio inlineData kosong');
+          const mime = String(inline.mimeType || '').toLowerCase();
+          const bin = Buffer.from(inline.data, 'base64');
+          if (mime.includes('wav') || mime.includes('mpeg') || mime.includes('mp3')) {
+            resolve({ buf: bin, contentType: mime.includes('wav') ? 'audio/wav' : 'audio/mpeg', engine: 'gemini:' + GEMINI_VOICE });
+            return;
+          }
+          const rateMatch = mime.match(/rate=(\d+)/);
+          const rate = rateMatch ? Number(rateMatch[1]) : 24000;
+          const wav = pcmToWav(bin, rate, 1, 16);
+          resolve({ buf: wav, contentType: 'audio/wav', engine: 'gemini:' + GEMINI_VOICE });
+        } catch (err) {
+          reject(err);
+        }
+      });
+      r.on('error', reject);
+    });
+    req.setTimeout(5200, () => { req.destroy(new Error('Gemini TTS timeout')); });
+    req.on('error', reject);
+    req.write(payload);
+    req.end();
+  });
+}
+
+function splitChunks(text, maxLen) {
+  const out = [];
+  let rest = String(text || '').trim();
+  while (rest.length > maxLen) {
+    let cut = rest.lastIndexOf(',', maxLen);
+    if (cut < 40) cut = rest.lastIndexOf(' ', maxLen);
+    if (cut < 40) cut = maxLen;
+    out.push(rest.slice(0, cut).trim());
+    rest = rest.slice(cut).replace(/^[,.\s]+/, '').trim();
+  }
+  if (rest) out.push(rest);
+  return out;
+}
+
+function fetchGoogleTtsChunk(chunk) {
+  const url = 'https://translate.google.com/translate_tts?ie=UTF-8&tl=id&client=tw-ob&q=' + encodeURIComponent(chunk);
+  return new Promise((resolve, reject) => {
+    const req = https.get(url, { headers: { 'User-Agent': 'Mozilla/5.0' } }, (r) => {
+      if (r.statusCode !== 200) {
+        r.resume();
+        reject(new Error('Google TTS HTTP ' + r.statusCode));
+        return;
+      }
+      const chunks = [];
+      r.on('data', (c) => chunks.push(c));
+      r.on('end', () => resolve(Buffer.concat(chunks)));
+      r.on('error', reject);
+    });
+    req.setTimeout(4000, () => { req.destroy(new Error('Google TTS timeout')); });
+    req.on('error', reject);
+  });
+}
+
+async function synthesizeGoogle(text) {
+  const parts = splitChunks(text, 180);
+  const bufs = [];
+  for (const p of parts) bufs.push(await fetchGoogleTtsChunk(p));
+  const buf = Buffer.concat(bufs);
+  if (!buf.length) throw new Error('Google TTS audio kosong');
+  return { buf, contentType: 'audio/mpeg', engine: 'google-id' };
+}
+
+async function synthesizeAudio(text) {
+  const key = (GEMINI_API_KEY ? GEMINI_VOICE : 'google') + '::' + text;
+  if (audioCache.has(key)) {
+    const hit = audioCache.get(key);
+    return { buf: hit.buf, contentType: hit.contentType, engine: 'cache:' + hit.engine };
+  }
+
+  if (GEMINI_API_KEY) {
+    try {
+      const out = await synthesizeGeminiZephyr(text);
+      cacheSet(key, out);
+      return out;
+    } catch (err) {
+      const msg = err && err.message ? err.message : String(err);
+      console.warn('[TTS] Gemini gagal (' + msg + '), fallback ke google-id...');
+    }
+  }
+
+  const fb = await synthesizeGoogle(text);
+  cacheSet(key, fb);
+  return fb;
 }
 
 const server = http.createServer(async (req, res) => {
@@ -80,7 +226,12 @@ const server = http.createServer(async (req, res) => {
 
   if (parsed.pathname === '/health') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
-    res.end(JSON.stringify({ ok: true, voice: DEFAULT_VOICE, cached: audioCache.size }));
+    res.end(JSON.stringify({
+      ok: true,
+      mode: GEMINI_API_KEY ? ('gemini:' + GEMINI_VOICE) : 'google-id',
+      fallback: 'google-id',
+      cached: audioCache.size
+    }));
     return;
   }
 
@@ -91,7 +242,6 @@ const server = http.createServer(async (req, res) => {
   }
 
   const text = String(parsed.searchParams.get('text') || '').trim().slice(0, MAX_TEXT_LEN);
-  const voice = String(parsed.searchParams.get('voice') || DEFAULT_VOICE).trim() || DEFAULT_VOICE;
   if (!text) {
     res.writeHead(400, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({ ok: false, error: 'Parameter text kosong' }));
@@ -99,13 +249,14 @@ const server = http.createServer(async (req, res) => {
   }
 
   try {
-    const mp3 = await synthesizeMp3(text, voice);
+    const out = await synthesizeAudio(text);
     res.writeHead(200, {
-      'Content-Type': 'audio/mpeg',
-      'Content-Length': mp3.length
+      'Content-Type': out.contentType,
+      'Content-Length': out.buf.length,
+      'X-TTS-Engine': out.engine
     });
-    res.end(mp3);
-    console.log(`[TTS] OK (${mp3.length}B) ${voice}: ${text.slice(0, 64)}`);
+    res.end(out.buf);
+    console.log(`[TTS] OK (${out.buf.length}B, ${out.engine}): ${text.slice(0, 64)}`);
   } catch (err) {
     console.error('[TTS] GAGAL:', err && err.message ? err.message : err);
     res.writeHead(502, { 'Content-Type': 'application/json' });
@@ -114,5 +265,6 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`Honda Neural TTS Server aktif di http://${HOST}:${PORT}/tts (voice: ${DEFAULT_VOICE})`);
+  const mode = GEMINI_API_KEY ? ('Gemini ' + GEMINI_VOICE + ' + fallback Google ID') : 'Google ID (set GEMINI_API_KEY untuk suara Zephyr)';
+  console.log(`Honda TTS Server v3 aktif di http://${HOST}:${PORT}/tts [${mode}]`);
 });
