@@ -48,7 +48,7 @@
       '.psd-label-row { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; margin-top: -1px; }',
       '.psd-ws-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 700; color: rgba(60,60,67,0.58); }',
       '  html[data-theme="dark"] .psd-ws-badge { color: rgba(235,235,245,0.56); }',
-      '.psd-ws-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(142,142,147,0.55); }',
+      '.psd-ws-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(142,142,147,0.55); display: block; }',
       '.psd-ws-badge.is-live .psd-ws-dot { background: #30D158; box-shadow: 0 0 6px rgba(48,209,88,0.75); }',
       '.psd-ws-badge.is-live { color: #248A3D; }',
       '  html[data-theme="dark"] .psd-ws-badge.is-live { color: #30D158; }',
@@ -58,7 +58,7 @@
       '.psd-status-pair { display: inline-flex; align-items: center; gap: 8px; }',
       '.psd-tts-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 9px; font-weight: 700; color: rgba(60,60,67,0.52); }',
       '  html[data-theme="dark"] .psd-tts-badge { color: rgba(235,235,245,0.52); }',
-      '.psd-tts-dot { width: 5.5px; height: 5.5px; border-radius: 50%; background: rgba(142,142,147,0.5); }',
+      '.psd-tts-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(142,142,147,0.5); display: block; }',
       '.psd-tts-badge.is-zephyr .psd-tts-dot { background: #30D158; box-shadow: 0 0 6px rgba(48,209,88,0.75); }',
       '.psd-tts-badge.is-zephyr { color: #248A3D; }',
       '  html[data-theme="dark"] .psd-tts-badge.is-zephyr { color: #30D158; }',
@@ -71,6 +71,14 @@
       '.psd-tts-badge.is-browser .psd-tts-dot { background: #FF9F0A; box-shadow: 0 0 6px rgba(255,159,10,0.72); }',
       '.psd-tts-badge.is-browser { color: #B25E00; }',
       '  html[data-theme="dark"] .psd-tts-badge.is-browser { color: #FFD60A; }',
+      '/* v120: Mode indikator senyap (titik & ikon saja, tanpa teks teknis) */',
+      '.psd-label-row { justify-content: flex-end !important; min-height: 10px; }',
+      '.psd-label { display: none !important; }',
+      '#psdTtsTxt, #psdWsTxt { display: none !important; }',
+      '#psdQuickAfk > span:not(.psd-dot), #psdQuickSim > span:not(.psd-dot), #psdOpenSettings > span { display: none !important; }',
+      '#psdQuickAfk, #psdQuickSim, #psdOpenSettings { justify-content: center !important; min-height: 32px !important; }',
+      '.psd-quick .psd-dot { width: 9px !important; height: 9px !important; }',
+      '#psdTtsBadge, #psdWsBadge { padding: 2px; }',
       '@media (orientation: portrait) and (max-width: 768px) {',
       '  /* ---- ZONA ATAS: Visual Penonton (Read-Only + iOS Glass) ---- */',
       '  html:has(body.has-ps-deck), body.has-ps-deck {',
@@ -91,8 +99,10 @@
       '                      linear-gradient(165deg, #2B131C 0%, #1D1015 55%, #14090D 100%) !important;',
       '    background-attachment: fixed !important;',
       '  }',
+      '  /* v120: Safe-zone atas Portrait agar tidak tertutup bar profil & Peringkat Harian TikTok Live */',
+      '  body.has-ps-deck .header { display: none !important; }',
       '  body.has-ps-deck .main {',
-      '    padding: 8px 8px calc(40dvh + env(safe-area-inset-bottom) + 8px) !important;',
+      '    padding: max(106px, calc(env(safe-area-inset-top, 0px) + 88px)) 8px calc(40dvh + env(safe-area-inset-bottom) + 8px) !important;',
       '  }',
       '  /* v90: Satukan seluruh Zona Atas jadi 1 wadah iOS Frosted Glass (serasi dengan deck bawah!) */',
       '  body.has-ps-deck .main .stack {',
@@ -731,7 +741,7 @@
       '  html[data-theme="dark"] body.has-ps-landscape .psd-label { color: rgba(235,235,245,0.48); }',
       '  body.has-ps-landscape .psd-ws-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 700; color: rgba(60,60,67,0.58); }',
       '  html[data-theme="dark"] body.has-ps-landscape .psd-ws-badge { color: rgba(235,235,245,0.56); }',
-      '  body.has-ps-landscape .psd-ws-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(142,142,147,0.55); }',
+      '  body.has-ps-landscape .psd-ws-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(142,142,147,0.55); display: block; }',
       '  body.has-ps-landscape .psd-ws-badge.is-live .psd-ws-dot { background: #30D158; box-shadow: 0 0 6px rgba(48,209,88,0.75); }',
       '  body.has-ps-landscape .psd-ws-badge.is-live { color: #248A3D; }',
       '  html[data-theme="dark"] body.has-ps-landscape .psd-ws-badge.is-live { color: #30D158; }',
@@ -976,8 +986,8 @@
       '<div class="psd-label-row">' +
       '  <span class="psd-label">Area Kontrol Host</span>' +
       '  <span class="psd-status-pair">' +
-      '    <span class="psd-tts-badge" id="psdTtsBadge"><span class="psd-tts-dot"></span><span id="psdTtsTxt">Klip Lokal</span></span>' +
-      '    <span class="psd-ws-badge" id="psdWsBadge"><span class="psd-ws-dot"></span><span id="psdWsTxt">Live Offline</span></span>' +
+      '    <span class="psd-tts-badge" id="psdTtsBadge" title="Status Suara"><span class="psd-tts-dot"></span><span id="psdTtsTxt">Klip Lokal</span></span>' +
+      '    <span class="psd-ws-badge" id="psdWsBadge" title="Status Live"><span class="psd-ws-dot"></span><span id="psdWsTxt">Live Offline</span></span>' +
       '  </span>' +
       '</div>',
       '<div class="psd-motor-row">',
@@ -1010,9 +1020,9 @@
       '  <button type="button" class="psd-btn psd-act" id="psdBtnSuara"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg><span>Mic</span></button>',
       '</div>',
       '<div class="psd-quick">',
-      '  <button type="button" class="psd-qbtn" id="psdQuickAfk"><span class="psd-dot"></span><span>AFK</span></button>',
-      '  <button type="button" class="psd-qbtn" id="psdQuickSim"><span class="psd-dot"></span><span>Auto Komen</span></button>',
-      '  <button type="button" class="psd-qbtn is-gear" id="psdOpenSettings"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Pengaturan</span></button>',
+      '  <button type="button" class="psd-qbtn" id="psdQuickAfk" aria-label="AFK" title="Mode AFK"><span class="psd-dot"></span><span>AFK</span></button>',
+      '  <button type="button" class="psd-qbtn" id="psdQuickSim" aria-label="Auto Komen" title="Auto Komen"><span class="psd-dot"></span><span>Auto Komen</span></button>',
+      '  <button type="button" class="psd-qbtn is-gear" id="psdOpenSettings" aria-label="Pengaturan" title="Pengaturan"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Pengaturan</span></button>',
       '</div>'
     ].join('');
     document.body.appendChild(deckEl);
