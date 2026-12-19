@@ -1,5 +1,5 @@
 /* =========================================================
-   hero-showroom.js — Dual-Tone Monochrome Studio Showroom (v149)
+   hero-showroom.js — Dual-Tone Monochrome Studio Showroom (v150)
    - Palet dual-tone eksklusif: #0B0B0B / #1A1A1A / #333333 (top studio)
      + #D9D9D9 / #FFFFFF / frosted iOS glass (lower cards)
    - 23 cut-out studio seragam 640x460 (semua hadap kanan, ground line sama)
@@ -130,7 +130,7 @@
     var st = document.createElement('style');
     st.id = STYLE_ID;
     st.textContent = [
-      '/* === DUAL-TONE MONOCHROME STUDIO SHOWROOM (v149) === */',
+      '/* === DUAL-TONE MONOCHROME STUDIO SHOWROOM (v150) === */',
       '@keyframes hsFloat {',
       '  0%, 100% { transform: translate3d(0, 0, 0); }',
       '  50% { transform: translate3d(0, -3px, 0); }',
@@ -768,6 +768,34 @@
       '    background: rgba(20,20,22,0.92) !important; color: #FFFFFF !important;',
       '    border: 0.75px solid rgba(255,255,255,0.18) !important;',
       '  }',
+      /* 11. EXCLUSIVE 4-SPOT EDGE-PEEK CONCIERGE (v150) — 0% ganggu tengah layar! */
+      '@media (orientation: portrait) and (max-width: 768px) {',
+      '  html body.has-ps-deck #honda-stickman-layer { display: none !important; }',
+      '}',
+      '  #hsEdgePeek {',
+      '    position: fixed; z-index: 2147483640; pointer-events: none;',
+      '    display: flex; align-items: center; gap: 5px;',
+      '    will-change: transform, opacity; opacity: 0;',
+      '    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;',
+      '  }',
+      '  #hsEdgePeek.side-left { left: 0; flex-direction: row; transform: translate3d(-110%, 0, 0); }',
+      '  #hsEdgePeek.side-right { right: 0; flex-direction: row-reverse; transform: translate3d(110%, 0, 0); }',
+      '  #hsEdgePeek.is-showing.side-left { opacity: 1; transform: translate3d(4px, 0, 0); }',
+      '  #hsEdgePeek.is-showing.side-right { opacity: 1; transform: translate3d(-4px, 0, 0); }',
+      '  .hs-ep-icon {',
+      '    width: 26px; height: 32px; display: block; flex-shrink: 0;',
+      '    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.28));',
+      '  }',
+      '  .hs-ep-bubble {',
+      '    padding: 4px 9px; border-radius: 999px; font-size: 9.5px; font-weight: 700;',
+      '    white-space: nowrap; letter-spacing: -0.01em;',
+      '    background: rgba(17,17,19,0.92); color: #FFFFFF;',
+      '    border: 0.75px solid rgba(255,255,255,0.18);',
+      '    box-shadow: 0 4px 12px rgba(0,0,0,0.26);',
+      '  }',
+      '  html[data-theme="dark"] .hs-ep-bubble {',
+      '    background: #FFFFFF; color: #0B0B0B; border-color: rgba(255,255,255,0.3);',
+      '  }',
       /* Non-portrait cleanup */
       '@media not all and (orientation: portrait) and (max-width: 768px) {',
       '  .hs-bg-layer, .hs-specs-row, .hs-bike-stage, .hs-ghost, .hs-summary-strip { display: none !important; }',
@@ -944,11 +972,93 @@
     });
   }
 
+  var epTimer = null;
+  var epIdx = 0;
+  var EP_LINES = ['Siap bantu!', 'Cek cicilan!', 'Gas Honda!', 'Tanya aja ya!'];
+
+  function ensureEdgePeek() {
+    var el = document.getElementById('hsEdgePeek');
+    if (el) return el;
+    el = document.createElement('div');
+    el.id = 'hsEdgePeek';
+    el.className = 'side-left';
+    el.innerHTML =
+      '<svg class="hs-ep-icon" viewBox="0 0 28 36" fill="none" xmlns="http://www.w3.org/2000/svg">' +
+        '<circle cx="14" cy="9" r="6" fill="#18181B" stroke="#FFFFFF" stroke-width="1.6"/>' +
+        '<circle cx="12" cy="9" r="1.1" fill="#FFFFFF"/><circle cx="16" cy="9" r="1.1" fill="#FFFFFF"/>' +
+        '<path d="M8 22C8 17.5 10.6 15.5 14 15.5C17.4 15.5 20 17.5 20 22V26H8V22Z" fill="#702B40" stroke="#FFFFFF" stroke-width="1.4"/>' +
+        '<path d="M11 26V33M17 26V33" stroke="#18181B" stroke-width="3" stroke-linecap="round"/>' +
+      '</svg>' +
+      '<span class="hs-ep-bubble" id="hsEpBubble">Siap bantu!</span>';
+    document.body.appendChild(el);
+    return el;
+  }
+
+  function triggerEdgePeek(text, spotForce) {
+    if (!window.matchMedia('(orientation: portrait) and (max-width: 768px)').matches) return;
+    var el = ensureEdgePeek();
+    var bubble = document.getElementById('hsEpBubble');
+    if (!el || !bubble) return;
+
+    // 4 exact spots circled by user: top-left (header), top-right (hero), mid-left (result), mid-right (summary strip)
+    var hdr = document.querySelector('.header');
+    var hero = document.getElementById('openPicker');
+    var res = document.getElementById('resultCard');
+    var sum = document.getElementById('hsSummaryStrip');
+    var spots = [
+      { side: 'left',  top: hdr ? Math.round(hdr.getBoundingClientRect().top + 8) : 96 },
+      { side: 'right', top: hero ? Math.round(hero.getBoundingClientRect().top + 28) : 164 },
+      { side: 'left',  top: res ? Math.round(res.getBoundingClientRect().top + 14) : 395 },
+      { side: 'right', top: sum ? Math.round(sum.getBoundingClientRect().top + 4) : 482 }
+    ];
+    var pick = spots[(typeof spotForce === 'number' ? spotForce : epIdx) % spots.length];
+    epIdx++;
+
+    el.classList.remove('is-showing', 'side-left', 'side-right');
+    el.classList.add(pick.side === 'right' ? 'side-right' : 'side-left');
+    el.style.top = Math.max(68, Math.min(window.innerHeight - 260, pick.top)) + 'px';
+    bubble.textContent = text || EP_LINES[epIdx % EP_LINES.length];
+
+    clearTimeout(epTimer);
+    requestAnimationFrame(function () {
+      el.classList.add('is-showing');
+    });
+    epTimer = setTimeout(function () {
+      el.classList.remove('is-showing');
+    }, 3200);
+  }
+
+  function bindEdgePeek() {
+    window.addEventListener('honda:afk-speak', function (ev) {
+      var txt = String((ev && ev.detail && ev.detail.text) || '').toLowerCase();
+      var msg = 'Siap bantu!';
+      var spot;
+      if (/bio|wa|chat|pesan|hubungi/.test(txt)) { msg = 'Link di bio!'; spot = 3; }
+      else if (/promo|diskon|hemat|subsidi/.test(txt)) { msg = 'Ada promo!'; spot = 2; }
+      else if (/cicil|dp|tenor|angsur/.test(txt)) { msg = 'Cek cicilan!'; spot = 2; }
+      else if (/inden|ready|stok/.test(txt)) { msg = 'Cek stok!'; spot = 1; }
+      triggerEdgePeek(msg, spot);
+    });
+    window.addEventListener('honda:virtual-host', function (ev) {
+      var st = ev && ev.detail && ev.detail.state;
+      if (st === 'promo') triggerEdgePeek('Ada promo!', 2);
+      else if (st === 'reading') triggerEdgePeek('Cek komentar!', 0);
+      else if (st === 'simulating') triggerEdgePeek('Hitung cicilan!', 1);
+    });
+    // Gentle periodic edge-peek every 18s when idle
+    setInterval(function () {
+      if (document.hidden) return;
+      triggerEdgePeek();
+    }, 18000);
+    setTimeout(function () { triggerEdgePeek('Halo kak!', 0); }, 2500);
+  }
+
   function init() {
     injectStyles();
     ensureHeroDom();
     syncHero();
     bindObservers();
+    bindEdgePeek();
   }
 
   window.HondaHeroShowroom = { sync: syncHero, pulseParallax: pulseParallax };
