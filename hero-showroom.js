@@ -14,11 +14,11 @@
   'use strict';
 
   var STYLE_ID = 'honda-hero-showroom-css';
-  var HERO_VER = '141';
+  var HERO_VER = '155';
 
   var HERO_CUTOUTS = [
     { rx: /beat.*street/i,                    src: 'hero-beat-street.png?v=' + HERO_VER },
-    { rx: /beat.*(deluxe|smart\s*key|\bsk\b)/i, src: 'hero-beat-sk.png?v=' + HERO_VER },
+    { rx: /beat.*(smart\s*key|\bsk\b)/i,       src: 'hero-beat-sk.png?v=' + HERO_VER },
     { rx: /beat.*iss/i,                       src: 'hero-beat-iss.png?v=' + HERO_VER },
     { rx: /beat/i,                            src: 'hero-beat-cbs.png?v=' + HERO_VER },
     { rx: /genio.*iss/i,                      src: 'hero-genio-iss.png?v=' + HERO_VER },
@@ -63,6 +63,7 @@
 
   function findCutoutIdx(name) {
     var s = String(name || '');
+    if (/genio.*red\s*blue/i.test(s)) return -1; // foto Genio merah-biru-putih belum tersedia
     for (var i = 0; i < HERO_CUTOUTS.length; i++) {
       if (HERO_CUTOUTS[i].rx.test(s)) return i;
     }
@@ -133,7 +134,7 @@
       '/* === DUAL-TONE MONOCHROME STUDIO SHOWROOM (v151) === */',
       '@keyframes hsFloat {',
       '  0%, 100% { transform: translate3d(0, 0, 0); }',
-      '  50% { transform: translate3d(0, -3px, 0); }',
+      '  50% { transform: translate3d(0, 0, 0) scale(1.007); }',
       '}',
       '@keyframes hsRollIn {',
       '  0%   { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.96); }',
@@ -324,7 +325,7 @@
       '    position: relative; z-index: 1;',
       '    width: 100%; height: 100%; object-fit: contain; display: block;',
       '    filter: drop-shadow(0 12px 18px rgba(0,0,0,0.62));',
-      '    animation: hsFloat 5s ease-in-out infinite;',
+      '    transform-origin: center bottom; animation: hsFloat 5s ease-in-out infinite;',
       '  }',
       '  .hs-bike-img.is-switching { animation: hsBikeIn 0.36s cubic-bezier(0.22, 1, 0.36, 1); }',
       '  .hs-bike-img.is-emblem { width: 88px; height: 88px; margin-bottom: 34px; opacity: 0.45; }',
