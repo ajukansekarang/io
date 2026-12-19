@@ -1656,18 +1656,31 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  // v142: Sinkronkan gerak host stickman saat mode AFK berbicara
-  window.addEventListener('honda:afk-speak', function () {
+  // v149: Host stickman ekspresif & variatif mengikuti gaya ngomong asisten AFK
+  var afkActs = ['wave', 'cheer', 'nod', 'dance', 'think', 'jump'];
+  var afkIdx = 0;
+  var afkLines = ['Cek ini kak!', 'Siap bantu!', 'Gas Honda!', 'Mantap nih!', 'Tanya aja ya!'];
+  window.addEventListener('honda:afk-speak', function (ev) {
     try {
-      if (typeof triggerAction === 'function') triggerAction('wave');
+      var txt = String((ev && ev.detail && ev.detail.text) || '').toLowerCase();
+      var act = afkActs[afkIdx % afkActs.length];
+      var say = afkLines[afkIdx % afkLines.length];
+      afkIdx++;
+      if (/bio|wa|chat|pesan|hubungi/.test(txt)) { act = 'point'; say = 'Link di bio!'; }
+      else if (/promo|diskon|hemat|subsidi/.test(txt)) { act = 'cheer'; say = 'Ada promo!'; }
+      else if (/cicil|dp|tenor|angsur/.test(txt)) { act = 'nod'; say = 'Cek cicilan!'; }
+      else if (/inden|ready|stok/.test(txt)) { act = 'think'; say = 'Cek stok!'; }
+      if (typeof triggerAction === 'function') triggerAction(act);
+      if (typeof showBubble === 'function') showBubble(say, 2100);
     } catch (e) {}
   });
   window.addEventListener('honda:virtual-host', function (ev) {
     try {
       var st = ev && ev.detail && ev.detail.state;
-      if (st === 'reading' || st === 'promo') {
-        if (typeof triggerAction === 'function') triggerAction(st === 'promo' ? 'cheer' : 'think');
-      }
+      if (st === 'reading') { if (typeof triggerAction === 'function') triggerAction('think'); }
+      else if (st === 'promo') { if (typeof triggerAction === 'function') triggerAction('cheer'); }
+      else if (st === 'simulating') { if (typeof triggerAction === 'function') triggerAction('nod'); }
+      else if (st === 'happy' || st === 'tada') { if (typeof triggerAction === 'function') triggerAction('dance'); }
     } catch (e) {}
   });
 })();
