@@ -1,5 +1,5 @@
 /* =========================================================
-   hero-showroom.js — True iOS Liquid Glass Hero Showroom (v138)
+   hero-showroom.js — True iOS Liquid Glass Hero Showroom (v139)
    - Referensi kaca: 1000028610.jpg (ultra-bening, hairline 1px, inner glow)
    - 18 cut-out ULTRA-HD dari motor hd.zip (pelek & jari-jari 100% utuh)
    - Fix logo Honda kepotong, regex VARIO EVO 160 / RoadSync / Deluxe SK / Nitro
@@ -100,7 +100,7 @@
     var st = document.createElement('style');
     st.id = STYLE_ID;
     st.textContent = [
-      '/* === TRUE iOS LIQUID GLASS HERO SHOWROOM (v138) === */',
+      '/* === TRUE iOS LIQUID GLASS HERO SHOWROOM (v139) === */',
       '@keyframes hsFloat {',
       '  0%, 100% { transform: translate3d(0, 0, 0); }',
       '  50% { transform: translate3d(0, -3px, 0); }',
@@ -117,7 +117,7 @@
       '    radial-gradient(ellipse 82% 42% at 14% 4%, rgba(255,228,234,0.42) 0%, transparent 56%),',
       '    radial-gradient(ellipse 72% 46% at 88% 20%, rgba(86,28,46,0.44) 0%, transparent 60%),',
       '    radial-gradient(ellipse 78% 46% at 16% 74%, rgba(112,43,64,0.36) 0%, transparent 64%),',
-      '    linear-gradient(158deg, #C396A2 0%, #9E6E7B 48%, #673A47 100%) !important;',
+      '    linear-gradient(158deg, #A97785 0%, #7D4C5A 48%, #47222E 100%) !important;',
       '  background-attachment: fixed !important;',
       '}',
       /* Dark Mode: Royal Wine Cinema */
@@ -398,7 +398,10 @@
       '  html body.has-ps-deck .live-ios-dealer-strip span {',
       '    color: #FFFFFF !important;',
       '  }',
-      '  html body.has-ps-deck #psdTickerBox, html body.has-ps-deck .psd-ticker {',
+      '  html body.has-ps-deck .stack > .card.d2 .card-sub, html body.has-ps-deck .live-ios-dealer-strip span, html body.has-ps-deck #psdTickerBox {',
+  '    color: rgba(255,255,255,0.96) !important; text-shadow: 0 1px 4px rgba(18,5,10,0.52) !important;',
+  '  }',
+  '  html body.has-ps-deck #psdTickerBox, html body.has-ps-deck .psd-ticker {',
   '    color: #FFFFFF !important; font-weight: 700 !important; font-size: 10.5px !important;',
   '    background: rgba(255,255,255,0.16) !important; border: 0.75px solid rgba(255,255,255,0.34) !important;',
   '    padding: 4px 10px !important; text-shadow: 0 1px 3px rgba(30,10,18,0.35) !important;',
