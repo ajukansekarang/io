@@ -96,7 +96,7 @@
     var rule = window.PROMO_RULES[motorName];
     if (!rule) {
       if (typeof window.showHondaLiveEvent === 'function') {
-        window.showHondaLiveEvent({ eventType: 'info', user: 'Promo', text: 'Promo khusus aktif di unit BeAT CBS' });
+        window.showHondaLiveEvent({ eventType: 'info', user: 'Promo', text: 'Promo hanya di BeAT CBS' });
       }
       try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: 'surprised', duration: 1500 } })); } catch (e) {}
       return;
