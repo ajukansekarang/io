@@ -343,10 +343,10 @@
       nextLoopTimer = setTimeout(function () { scheduleNextInteraction(1200); }, 1200);
       return;
     }
-    // Jeda napas rapat & natural (0.65–1.2 dtk), dan super cepat (0.28 dtk) untuk balasan komentar
+    // Jeda napas natural (3.8–6.2 dtk) agar tidak sibuk ngomong terus; balasan komentar tetap cepat (0.25 dtk)
     var wait = typeof delayMs === 'number'
       ? delayMs
-      : (pendingReplyClip ? 280 : (650 + Math.floor(Math.random() * 550)));
+      : (pendingReplyClip ? 250 : (3800 + Math.floor(Math.random() * 2400)));
 
     nextLoopTimer = setTimeout(function () {
       nextLoopTimer = null;
@@ -368,10 +368,11 @@
   }
 
   function onClipFinished(clip) {
+    var wasReply = activeIsReply;
     setSpeakingUI(false);
     activeIsReply = false;
     emitStatus('Selesai · ' + (clip ? clip.label : 'Zephyr Bandung'));
-    if (pref.enabled && pref.tts) scheduleNextInteraction();
+    if (pref.enabled && pref.tts) scheduleNextInteraction(wasReply ? 4500 : undefined);
   }
 
   function stopCurrentPlayback(fadeMs) {
@@ -496,7 +497,7 @@
       try { window.StickmanBuddy.react('clap', (userName ? '@' + String(userName).replace(/^@/, '').slice(0, 12) : 'Respon!'), 'footer', false); } catch (e) {}
     }
 
-    var canInterrupt = isSpeaking && !activeIsReply && Date.now() > replyLockUntil;
+    var canInterrupt = isSpeaking && !activeIsReply;
     if (canInterrupt) {
       pendingReplyClip = null;
       stopCurrentPlayback(180);
@@ -903,6 +904,24 @@
     var who = (detail && detail.user) ? ('Kak ' + String(detail.user).replace(/^@/, '').slice(0, 14) + ', ') : 'Kak, ';
     var idx = infoReplyCounter++;
 
+    if (detail && detail.topic === 'stok' || /\b(stok|stock|ready|redi|redy|ada\s*(ga+|gak|nggak|engga|teu|unit)|kosong)\b/.test(comment)) {
+      var mName = String((detail && detail.motorName) || '').trim();
+      var mSpoken = mName ? pronounceMotor(mName) : '';
+      if (/stylo/i.test(mName) || /stylo/i.test(comment)) {
+        return {
+          text: 'Siap ' + who + 'untuk Stylo 160 lagi inden sekitar tiga sampai tujuh minggu ya. Klik link di bio buat cek estimasi terbaru lewat WhatsApp!',
+          banner: 'Stok Stylo · Inden 3–7 Mgg',
+          shortBubble: 'Stylo inden 3–7 mgg!'
+        };
+      }
+      var unitLabel = mSpoken ? ('unit ' + mSpoken) : 'unit yang dicari';
+      return {
+        text: 'Siap ' + who + unitLabel + ' rata-rata ready, buat pastiin stok dan warna hari ini langsung klik link di bio ya!',
+        banner: mName ? ('Cek Stok · ' + mName) : 'Cek Stok Unit',
+        shortBubble: 'Cek stok di bio!'
+      };
+    }
+
     if (/warna|color|pilihan|cat/.test(comment)) {
       var arr = [
         who + 'pilihan warna terbaru tiap tipe bisa beda-beda tergantung stok dealer ya. Klik link di bio biar dicekin warna ready hari ini lewat WhatsApp!',
@@ -943,6 +962,17 @@
         text: 'Siap ' + who + 'jadwal angsuran pertama dan tanggal jatuh tempo akan dijelaskan transparan waktu survei dan serah terima unit ya. Detailnya boleh tanya langsung di link bio!',
         banner: 'Info Jatuh Tempo',
         shortBubble: 'Transparan di WA!'
+      };
+    }
+    if (detail && detail.topic === 'general') {
+      var genReplies = [
+        'Makasih komennya ' + who + 'kalau mau dicekin cicilan atau stok motor, tulis aja tipe sama DP-nya ya!',
+        'Siap ' + who + 'tanya apa aja boleh banget! Kalau butuh hitungan cepat atau info unit, klik link di bio ya!'
+      ];
+      return {
+        text: genReplies[idx % genReplies.length],
+        banner: 'Respon Komentar',
+        shortBubble: 'Makasih komennya!'
       };
     }
     return null;
@@ -1006,7 +1036,7 @@
       activeIsReply = false;
       setSpeakingUI(false);
       emitStatus(statusMsg || 'Selesai · Respon komentar');
-      if (pref.enabled && pref.tts) scheduleNextInteraction(550);
+      if (pref.enabled && pref.tts) scheduleNextInteraction(4500);
     };
 
     dynamicSpeakTimer = setTimeout(function () {
@@ -1047,9 +1077,9 @@
             try { syn.cancel(); } catch (e) {}
             respondToCommentNow(fallbackClipId || 'reply_sim', replyObj.banner, userName);
           }
-        }, 900);
+        }, 650);
 
-        var maxMs = Math.min(9000, Math.max(3800, replyObj.text.length * 75));
+        var maxMs = Math.min(6500, Math.max(3000, replyObj.text.length * 65));
         dynamicWatchdog = setTimeout(function () { finishDynamic('Selesai · ' + replyObj.banner); }, maxMs);
       } catch (e) {
         respondToCommentNow(fallbackClipId || 'reply_sim', replyObj.banner, userName);
@@ -1072,6 +1102,7 @@
     if (/tukar|tambah|tt\b|bonus|hadiah|helm|jas hujan|toolkit/.test(t)) return { id: 'closing', label: 'Tukar Tambah & Bonus' };
     if (/dealer|cibiru|daya motor|wa\b|whatsapp|nomor|kontak/.test(t)) return { id: 'dealer_trust', label: 'Daya Motor Cibiru' };
     if (/syarat|ktp|kk|berkas|proses|berapa hari/.test(t)) return { id: 'idle_2', label: 'Syarat & Proses' };
+    if (/stok|stock|ready|redi|redy|ada\s*(ga+|gak|nggak|engga|teu|unit)|kosong/.test(t)) return { id: 'dealer_trust', label: 'Cek Stok Unit' };
     if (/halo|hai|hi\b|assalam|sampurasun|punten|hadir|wilujeng|greet|sapa/.test(t)) return { id: 'reply_greet', label: 'Sapa Penonton' };
     return { id: 'keep_watching', label: 'Sapa & Ajak Komen' };
   }
@@ -1081,7 +1112,7 @@
     var detail = (ev && ev.detail) || {};
     var uKey = 'info:' + String(detail.user || '_anon').toLowerCase();
     var now = Date.now();
-    if (lastUserReplyAt[uKey] && now - lastUserReplyAt[uKey] < 5000) return;
+    if (lastUserReplyAt[uKey] && now - lastUserReplyAt[uKey] < 2500) return;
     lastUserReplyAt[uKey] = now;
     var mapped = mapInfoEventToClip(detail);
     var deep = buildContextualFaqReply(detail);
@@ -1095,13 +1126,14 @@
   function onLiveChat(ev) {
     if (!pref.enabled || !pref.tts) return;
     var detail = (ev && ev.detail) || {};
+    if (detail.intent && detail.intent.skipAutoSpeak) return;
     var uKey = String(detail.user || '_anon').toLowerCase();
     var now = Date.now();
-    if (lastUserReplyAt[uKey] && now - lastUserReplyAt[uKey] < 6000) return;
+    if (lastUserReplyAt[uKey] && now - lastUserReplyAt[uKey] < 3000) return;
     lastUserReplyAt[uKey] = now;
 
-    // Kunci segera agar MutationObserver tidak menyelipkan klip campur (mis. spot_pcx_vario) saat menunggu DOM 580ms
-    replyLockUntil = Date.now() + 8000;
+    // Kunci sebentar agar MutationObserver tidak menyelipkan klip campur saat menunggu DOM 580ms
+    replyLockUntil = Date.now() + 2500;
     pendingScreenClip = null;
     var fallbackId = 'reply_sim';
     setTimeout(function () {
@@ -1195,7 +1227,7 @@
       if (!deck.length) shuffleDeck();
       startWatchers();
       if (window.HondaLiveBoost && window.HondaLiveBoost.setShowcaseEnabled) {
-        window.HondaLiveBoost.setShowcaseEnabled(true);
+        window.HondaLiveBoost.setShowcaseEnabled(false);
       }
       if (typeof window.triggerHondaAssistant === 'function') {
         try { window.triggerHondaAssistant('happy', 1600); } catch (e) {}

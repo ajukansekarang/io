@@ -48,15 +48,16 @@ window.VOICE_RULES = (function () {
     { keys: ['sonic se', 'sonic r se'], name: 'SONIC 150 R SE Racing Red & Matte Black' },
     { keys: ['sonic'], name: 'NEW SONIC 150 Standar MMC' },
     { keys: ['cb 150 x se', 'cbx se'], name: 'CB 150 X SE' },
-    { keys: ['cb 150 x std', 'cbx'], name: 'CB 150 X STD' },
+    { keys: ['cb 150 x std', 'cb150x', 'cbx'], name: 'CB 150 X STD' },
     { keys: ['streetfire se', 'cb 150 r se'], name: 'ALL NEW CB 150 R STREETFIRE SE' },
-    { keys: ['streetfire', 'cb 150 r'], name: 'ALL NEW CB 150 R STREETFIRE STD' },
+    { keys: ['streetfire', 'cb 150 r', 'cb150r'], name: 'ALL NEW CB 150 R STREETFIRE STD' },
     { keys: ['cbr 250 rr qs', 'cbr 250 qs'], name: 'NEW CBR 250 RR QS RACING RED & TRI-COLOR' },
     { keys: ['cbr 250 abs'], name: 'NEW CBR 250 RR ABS MYSTIQUE BLUE' },
     { keys: ['cbr 250 std', 'cbr 250'], name: 'NEW CBR 250 RR STANDAR BLACK FREEDOM' },
     { keys: ['cbr 150 abs'], name: 'CBR 150 R ABS - BK' },
     { keys: ['cbr 150', 'cbr'], name: 'CBR 150 R STD - BK' },
     { keys: ['crf rally', 'crf 250 rally'], name: 'CRF 250 RALLY' },
+    { keys: ['crf150l', 'crf 150l', 'crf 150', 'crf150'], name: 'CRF150L' },
     { keys: ['crf', 'crf 250'], name: 'CRF 250 L' },
     { keys: ['verza cw'], name: 'CB150 VERZA CW' },
     { keys: ['verza'], name: 'CB150 VERZA STD' },
@@ -75,9 +76,11 @@ window.VOICE_RULES = (function () {
       // Gabungkan angka pemisah ribuan (misal 3.000.000 atau 850.000 atau 1,500,000) sebelum tanda baca dihapus
       .replace(/\b(\d{1,3})[.,](\d{3})[.,](\d{3})\b/g, '$1$2$3')
       .replace(/\b(\d{1,3})[.,](\d{3})\b/g, '$1$2')
-      // Konversi desimal koma menjadi titik (misal 2,5 jt -> 2.5 jt)
+      // Konversi desimal koma menjadi titik & lindungi titik desimal (misal 2,5 jt / 2.5 jt)
       .replace(/(\d),(\d)/g, '$1.$2')
+      .replace(/(\d)\.(\d)/g, '$1__DOT__$2')
       .replace(/[.,?!:;()\[\]"'\/\\-]/g, ' ')
+      .replace(/__DOT__/g, '.')
       .replace(/\s+/g, ' ');
 
     if (window.VOICE_DICTIONARY && typeof window.VOICE_DICTIONARY === 'object') {
@@ -365,7 +368,7 @@ window.VOICE_RULES = (function () {
     }
 
     // Pola D: angka 3 digit setelah kata kunci DP / cicilan (misal "cicilan 850", "angsuran 900") -> ribu
-    var reContextualHundreds = /\b(dp|cicilan|per bulan|budget)\s+(\d{3})\b/g;
+    var reContextualHundreds = /\b(dp|cicilan|per bulan|budget)\s+(\d{3})\b(?!\.)/g;
     while ((m = reContextualHundreds.exec(normStr)) !== null) {
       var overlapD = results.some(function (r) { return m.index >= r.index && m.index < r.end; });
       if (overlapD) continue;
@@ -376,7 +379,7 @@ window.VOICE_RULES = (function () {
     }
 
     // Pola E: angka satuan/puluhan langsung setelah kata kunci DP / cicilan tanpa satuan (misal "dp 4", "dp 3", "cicilan 1")
-    var reContextualUnits = /\b(dp|cicilan|per bulan|budget)\s+(\d{1,2})\b(?!\s*(?:bulan|bln|tahun|thn|kali|juta|ribu))/g;
+    var reContextualUnits = /\b(dp|cicilan|per bulan|budget)\s+(\d{1,2})\b(?!\.|\s*(?:bulan|bln|tahun|thn|kali|juta|ribu))/g;
     while ((m = reContextualUnits.exec(normStr)) !== null) {
       var overlapE = results.some(function (r) { return m.index >= r.index && m.index < r.end; });
       if (overlapE) continue;

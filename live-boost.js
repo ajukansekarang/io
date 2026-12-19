@@ -28,11 +28,12 @@
     'Stok ready · Stylo inden 3–7 minggu'
   ];
 
+  var SHOWCASE_KEY_V2 = 'honda-showcase-enabled-v2';
   var showcaseEnabled = (function () {
     try {
-      var v = localStorage.getItem(SHOWCASE_KEY);
-      return v === null ? true : v === '1';
-    } catch (e) { return true; }
+      var v = localStorage.getItem(SHOWCASE_KEY_V2);
+      return v === '1';
+    } catch (e) { return false; }
   })();
 
   var lastActivityAt = Date.now();
@@ -122,7 +123,7 @@
   }
 
   function stepShowcase(forceNow) {
-    if (!forceNow && (!showcaseEnabled || window.__hondaVoiceListening || isOverlayOpen())) return;
+    if (!forceNow && (!showcaseEnabled || window.__hondaVoiceListening || isOverlayOpen() || (document.body && document.body.classList.contains('afk-is-speaking')))) return;
     if (!forceNow && (Date.now() - lastActivityAt < IDLE_START_MS)) return;
     if (typeof window.setLiveSimulation !== 'function') return;
 
@@ -171,7 +172,7 @@
 
   function setShowcaseEnabled(val) {
     showcaseEnabled = !!val;
-    try { localStorage.setItem(SHOWCASE_KEY, showcaseEnabled ? '1' : '0'); } catch (e) {}
+    try { localStorage.setItem(SHOWCASE_KEY_V2, showcaseEnabled ? '1' : '0'); } catch (e) {}
     if (!showcaseEnabled) isShowcasing = false;
   }
 
