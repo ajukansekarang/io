@@ -17,7 +17,7 @@
     listening:  { capsuleW: 68, capsuleH: 25, lookX: 0,    lookY: 0,    eyeScaleX: 1,    eyeScaleY: 1,    pupilScale: 1,    glow: 'rgba(255, 69, 58, 0.72)', anim: 'di-anim-pulse' },
     promo:      { capsuleW: 74, capsuleH: 26, lookX: 0,    lookY: -0.8, eyeScaleX: 1.18, eyeScaleY: 0.85, pupilScale: 1.15, glow: 'rgba(255,149,0,0.65)',   anim: 'di-anim-bounce' },
     surprised:  { capsuleW: 68, capsuleH: 27, lookX: 0,    lookY: -0.5, eyeScaleX: 1.22, eyeScaleY: 1.24, pupilScale: 0.82, glow: 'rgba(175,82,222,0.55)',  anim: 'di-anim-pop' },
-    happy:      { capsuleW: 70, capsuleH: 25, lookX: 0,    lookY: -1.1, eyeScaleX: 1.12, eyeScaleY: 0.56, pupilScale: 1.05, glow: 'rgba(255,45,85,0.55)',   anim: 'di-anim-bounce' }
+    happy:      { capsuleW: 70, capsuleH: 25, lookX: 0,    lookY: -1.1, eyeScaleX: 1.12, eyeScaleY: 0.56, pupilScale: 1.05, glow: 'rgba(74,17,32,0.55)',   anim: 'di-anim-bounce' }
   };
 
   function injectDynamicIslandStyles() {
@@ -66,7 +66,7 @@
       '.di-eyes-wrap { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 0 7px; pointer-events: none; flex-shrink: 0; }',
       '.di-eyes-wrap::before, .di-eyes-wrap::after {',
       '  content: ""; position: absolute; bottom: -1px; width: 6px; height: 3.5px; border-radius: 999px;',
-      '  background: rgba(255, 118, 150, 0.52); filter: blur(0.4px);',
+      '  background: transparent; display: none;',
       '}',
       '.di-eyes-wrap::before { left: 0; }',
       '.di-eyes-wrap::after { right: 0; }',
@@ -93,11 +93,11 @@
       '  width: 3px; height: 5px; border-radius: 99px;',
       '  animation: diSiriBar 0.7s ease-in-out infinite;',
       '}',
-      '.di-siri-wave span:nth-child(1) { background: #FF3B30; animation-delay: 0s; }',
-      '.di-siri-wave span:nth-child(2) { background: #FF9500; animation-delay: 0.14s; }',
-      '.di-siri-wave span:nth-child(3) { background: #5AC8FA; animation-delay: 0.28s; }',
-      '.di-siri-wave span:nth-child(4) { background: #AF52DE; animation-delay: 0.12s; }',
-      '.di-siri-wave span:nth-child(5) { background: #34C759; animation-delay: 0.24s; }'
+      '.di-siri-wave span:nth-child(1) { background: rgba(255,255,255,0.65); animation-delay: 0s; }',
+      '.di-siri-wave span:nth-child(2) { background: #FFFFFF; animation-delay: 0.14s; }',
+      '.di-siri-wave span:nth-child(3) { background: #6E1F34; animation-delay: 0.28s; }',
+      '.di-siri-wave span:nth-child(4) { background: #FFFFFF; animation-delay: 0.12s; }',
+      '.di-siri-wave span:nth-child(5) { background: rgba(255,255,255,0.65); animation-delay: 0.24s; }'
     ].join('\n');
     document.head.appendChild(style);
   }

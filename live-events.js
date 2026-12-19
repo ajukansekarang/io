@@ -624,7 +624,7 @@
       return { priority: 2, mood: 'surprised', icon: '★', bg: 'linear-gradient(135deg, #4A1120, #4A1120)', html: escapeHtml(msg.text) };
     }
     if (rawType.indexOf('follow') !== -1) {
-      return { priority: 4, mood: 'happy', icon: '＋', bg: 'linear-gradient(135deg, #FF2D55, #FF375F)', html: '<strong>' + user + '</strong> mengikuti' };
+      return { priority: 4, mood: 'happy', icon: '＋', bg: 'linear-gradient(135deg, #4A1120, #2A2A2E)', html: '<strong>' + user + '</strong> mengikuti' };
     }
     if (rawType.indexOf('share') !== -1) {
       return { priority: 3, mood: 'tada', icon: '↗', bg: 'linear-gradient(135deg, #28CD41, #34C759)', html: '<strong>' + user + '</strong> membagikan live' };

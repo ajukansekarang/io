@@ -104,7 +104,7 @@
         '.ios-dealer-left { display: flex; align-items: center; gap: 8px; min-width: 0; }',
         '.ios-dealer-badge-icon {',
         '  width: 24px; height: 24px; border-radius: 7px; flex-shrink: 0;',
-        '  background: linear-gradient(145deg, #4A1120 0%, #4A1120 100%); color: #FFFFFF; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 2px 6px rgba(66,27,41,0.28);',
+        '  background: linear-gradient(145deg, #4A1120 0%, #4A1120 100%); color: #FFFFFF; box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 2px 6px rgba(20,20,22,0.28);',
         '  display: grid; place-items: center; font-size: 11px; font-weight: 900;',
         '}',
         '[data-theme="dark"] .ios-dealer-badge-icon { background: linear-gradient(145deg, #4A1120 0%, #2E0913 100%); color: #F4F4F6; }',
@@ -143,7 +143,7 @@
         '[data-theme="dark"] .popup-row span { color: #98989D; }',
         '.popup-row strong { font-size: 14.5px; font-weight: 800; }',
         '.popup-cicilan { font-size: 28px; font-weight: 900; color: #4A1120; text-align: center; margin: 10px 0; padding: 12px; background: rgba(17,17,19,0.06); border: 0.75px solid rgba(0,0,0,0.08); border-radius: 14px; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }',
-        '[data-theme="dark"] .popup-cicilan { background: rgba(166,76,97,0.22); color: #F4F4F6; }',
+        '[data-theme="dark"] .popup-cicilan { background: rgba(74,17,32,0.22); color: #F4F4F6; }',
         '.popup-syarat-box { text-align: left; background: #F5F5F7; padding: 12px 14px; border-radius: 14px; }',
         '[data-theme="dark"] .popup-syarat-box { background: #2C2C2E; }',
         '.popup-syarat-title { font-size: 11px; font-weight: 800; color: #4A1120; margin-bottom: 4px; letter-spacing: 0.04em; }',
@@ -238,7 +238,7 @@
     dealerStrip.className = 'live-ios-dealer-strip';
     dealerStrip.innerHTML = [
       '<div class="ios-dealer-left">',
-      '  <div class="ios-dealer-badge-icon"><img src="logo-honda-wing.png?v=153" alt="Honda" style="width:15px;height:auto;display:block;"></div>',
+      '  <div class="ios-dealer-badge-icon"><img src="logo-honda-wing.png?v=154" alt="Honda" style="width:15px;height:auto;display:block;"></div>',
       '  <div class="ios-dealer-info">',
       '    <span class="ios-dealer-title">Dion · Daya Motor Cibiru</span>',
       '    <span class="ios-dealer-sub">Sales Konsultan · Dion Prayoga</span>',
