@@ -101,7 +101,7 @@
       '  }',
       '  /* v122: Safe-zone atas Portrait + kartu ringkas agar stickman punya ruang bebas di Live */',
       '  body.has-ps-deck .main {',
-      '    padding: max(84px, calc(env(safe-area-inset-top, 0px) + 68px)) 8px calc(40dvh + env(safe-area-inset-bottom) + 8px) !important;',
+      '    padding: max(98px, calc(env(safe-area-inset-top, 0px) + 82px)) 8px calc(40dvh + env(safe-area-inset-bottom) + 8px) !important;',
       '  }',
       '  /* v90: Satukan seluruh Zona Atas jadi 1 wadah iOS Frosted Glass (serasi dengan deck bawah!) */',
       '  body.has-ps-deck .main .stack {',
