@@ -141,7 +141,47 @@
       '  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }',
       '}',
       '@keyframes hsBikeIn {',
-      '  0%   { opacity: 0; transform: translate3d(18px, 4px, 0) scale(0.95); }',
+      '  0%   { opacity: 0; transform: translate3d(24px, 0, 0) scale(0.95); }',
+      '  72%  { opacity: 1; transform: translate3d(-2px, 0, 0) scale(1.01); }',
+      '  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }',
+      '}',
+      '@keyframes hsSpotBreathe {',
+      '  0%, 100% { opacity: 0.72; transform: translate3d(-50%, 0, 0) scale(1); }',
+      '  50%      { opacity: 1;    transform: translate3d(-50%, 0, 0) scale(1.10); }',
+      '}',
+      '@keyframes hsWmDrift {',
+      '  0%, 100% { transform: translate3d(-8px, 0, 0); }',
+      '  50%      { transform: translate3d(8px, 0, 0); }',
+      '}',
+      '@keyframes hsGhostSwayL {',
+      '  0%, 100% { transform: translate3d(0, 0, 0); }',
+      '  50%      { transform: translate3d(5px, 0, 0); }',
+      '}',
+      '@keyframes hsGhostSwayR {',
+      '  0%, 100% { transform: translate3d(0, 0, 0); }',
+      '  50%      { transform: translate3d(-5px, 0, 0); }',
+      '}',
+      '@keyframes hsCardSheen {',
+      '  0%   { transform: translate3d(-130%, 0, 0) skewX(-18deg); opacity: 0; }',
+      '  12%  { opacity: 1; }',
+      '  38%  { transform: translate3d(280%, 0, 0) skewX(-18deg); opacity: 0; }',
+      '  100% { transform: translate3d(280%, 0, 0) skewX(-18deg); opacity: 0; }',
+      '}',
+      '@keyframes hsCtaPulse {',
+      '  0%   { transform: scale(1);    opacity: 0.55; }',
+      '  70%  { transform: scale(1.09, 1.24); opacity: 0; }',
+      '  100% { transform: scale(1.09, 1.24); opacity: 0; }',
+      '}',
+      '@keyframes hsShadowBreathe {',
+      '  0%, 100% { opacity: 0.85; transform: scaleX(1); }',
+      '  50%      { opacity: 1;    transform: scaleX(1.03); }',
+      '}',
+      '@keyframes hsReadyDot {',
+      '  0%, 100% { opacity: 1; transform: scale(1); }',
+      '  50%      { opacity: 0.45; transform: scale(1.32); }',
+      '}',
+      '@keyframes hsChipIn {',
+      '  0%   { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.94); }',
       '  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }',
       '}',
 
@@ -277,7 +317,7 @@
       '    font-size: 56px; font-weight: 900; letter-spacing: -0.04em; line-height: 0.9;',
       '    color: rgba(255,255,255,0.08); white-space: nowrap; overflow: hidden;',
       '    transform: translate3d(var(--hs-wx, 0px), 0, 0);',
-      '    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);',
+      '    will-change: transform;',
       '  }',
 
       /* 4 Chip spesifikasi horizontal di KIRI ATAS — 0% tabrakan dengan judul / motor! */
@@ -302,7 +342,7 @@
       '  .hs-ghost {',
       '    position: absolute; bottom: 26px; width: 138px; height: 100px;',
       '    object-fit: contain; pointer-events: none; z-index: 2;',
-      '    opacity: 0.22; filter: blur(1.4px) saturate(0.2) brightness(0.72);',
+      '    opacity: 0.19; filter: saturate(0.18) brightness(0.72);',
       '    transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);',
       '  }',
       '  .hs-ghost-prev { left: -46px; }',
@@ -324,7 +364,7 @@
       '  .hs-bike-img {',
       '    position: relative; z-index: 1;',
       '    width: 100%; height: 100%; object-fit: contain; display: block;',
-      '    filter: drop-shadow(0 12px 18px rgba(0,0,0,0.62));',
+      '    /* grounded pedestal shadow used instead of live drop-shadow for 120fps */',
       '    transform-origin: center bottom; animation: hsFloat 5s ease-in-out infinite;',
       '  }',
       '  .hs-bike-img.is-switching { animation: hsBikeIn 0.36s cubic-bezier(0.22, 1, 0.36, 1); }',
@@ -979,6 +1019,39 @@
       '      }',
       '      #hsEdgePeek[data-talking="1"] .hs-ep-tag { display: none; }',
       /* Sembunyikan hanya pada desktop lebar tanpa deck portrait/landscape */
+      /* === LIVING SHOWROOM 120FPS MOTION SUITE (v159) — GPU transform+opacity only === */
+      'html body.has-ps-deck .hs-spotlight, html body.has-ps-landscape .hs-spotlight { animation: hsSpotBreathe 6.5s ease-in-out infinite !important; will-change: transform, opacity; }',
+      'html body.has-ps-deck .hs-watermark, html body.has-ps-landscape .hs-watermark { animation: hsWmDrift 11s ease-in-out infinite !important; will-change: transform; }',
+      'html body.has-ps-deck .hs-ghost-prev, html body.has-ps-landscape .hs-ghost-prev { animation: hsGhostSwayL 7.5s ease-in-out infinite !important; will-change: transform; }',
+      'html body.has-ps-deck .hs-ghost-next, html body.has-ps-landscape .hs-ghost-next { animation: hsGhostSwayR 7.5s ease-in-out infinite !important; will-change: transform; }',
+      'html body.has-ps-deck .hs-pedestal-shadow, html body.has-ps-landscape .hs-pedestal-shadow { animation: hsShadowBreathe 5s ease-in-out infinite !important; will-change: transform, opacity; }',
+      /* Metallic Obsidian sheen sweep across #resultCard */
+      'html body.has-ps-deck #resultCard, html body.has-ps-landscape #resultCard { position: relative !important; overflow: hidden !important; }',
+      'html body.has-ps-deck #resultCard::after, html body.has-ps-landscape #resultCard::after {',
+      '  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 42%; pointer-events: none; z-index: 0;',
+      '  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.09) 50%, transparent 100%);',
+      '  animation: hsCardSheen 6.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;',
+      '  will-change: transform, opacity;',
+      '}',
+      'html body.has-ps-deck #resultCard > *, html body.has-ps-landscape #resultCard > * { position: relative; z-index: 1; }',
+      /* Subtle Deep Oxblood pulse halo on Klik Link di Bio CTA */
+      'html body.has-ps-deck #iosDealerWaBtn, html body.has-ps-landscape #iosDealerWaBtn { position: relative !important; overflow: visible !important; }',
+      'html body.has-ps-deck #iosDealerWaBtn::before, html body.has-ps-landscape #iosDealerWaBtn::before {',
+      '  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;',
+      '  border: 1px solid rgba(110,31,52,0.75); animation: hsCtaPulse 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;',
+      '}',
+      /* Tactile press spring on controls */
+      '.psd-tenor:active, .psd-act:active, .psd-qbtn:active, .psd-motor-nav:active, #iosDealerWaBtn:active { transform: scale(0.95) !important; transition: transform 0.1s ease !important; }',
+      /* Animated spec chips on unit change */
+      '.hs-specs-row.is-pop .hs-vchip { animation: hsChipIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both; }',
+      '.hs-specs-row.is-pop .hs-vchip:nth-child(2) { animation-delay: 0.05s; }',
+      '.hs-specs-row.is-pop .hs-vchip:nth-child(3) { animation-delay: 0.10s; }',
+      '.hs-specs-row.is-pop .hs-vchip:nth-child(4) { animation-delay: 0.15s; }',
+      /* Ready indicator dot heartbeat */
+      '.hs-vchip.is-ready::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #30D158; display: inline-block; animation: hsReadyDot 1.8s ease-in-out infinite; }',
+      /* Summary strip number roll */
+      '.hs-sum-v.is-rolling { animation: hsRollIn 0.28s cubic-bezier(0.22, 1, 0.36, 1); }',
+      '@media (prefers-reduced-motion: reduce) { .hs-spotlight, .hs-watermark, .hs-ghost-prev, .hs-ghost-next, .hs-pedestal-shadow, .hs-bike-img, #resultCard::after, #iosDealerWaBtn::before { animation: none !important; } }',
       'body:not(.has-ps-deck):not(.has-ps-landscape) .hs-bg-layer,',
       'body:not(.has-ps-deck):not(.has-ps-landscape) .hs-specs-row,',
       'body:not(.has-ps-deck):not(.has-ps-landscape) .hs-bike-stage,',
@@ -1077,6 +1150,12 @@
         rv.classList.remove('is-rolling');
         void rv.offsetWidth;
         rv.classList.add('is-rolling');
+        [sOtr, sDp, sTn].forEach(function (el) {
+          if (!el) return;
+          el.classList.remove('is-rolling');
+          void el.offsetWidth;
+          el.classList.add('is-rolling');
+        });
       }
     }
   }
@@ -1108,6 +1187,11 @@
         dom.img.classList.remove('is-switching');
         void dom.img.offsetWidth;
         dom.img.classList.add('is-switching');
+        if (dom.specs) {
+          dom.specs.classList.remove('is-pop');
+          void dom.specs.offsetWidth;
+          dom.specs.classList.add('is-pop');
+        }
       }
       dom.img.classList.toggle('is-emblem', idx < 0);
       dom.img.alt = motorName;

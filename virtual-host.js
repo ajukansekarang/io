@@ -31,8 +31,8 @@
       '@keyframes diPop    { 0%{transform:scale(0.88)} 50%{transform:scale(1.12)} 100%{transform:scale(1)} }',
       '@keyframes diScan   { 0%,100%{transform:translateX(0)} 30%{transform:translateX(-2px)} 70%{transform:translateX(2px)} }',
       '@keyframes diSiriBar {',
-      '  0%,100% { height: 4px; opacity: 0.75; }',
-      '  50% { height: 15px; opacity: 1; }',
+      '  0%,100% { transform: scaleY(0.28); opacity: 0.72; }',
+      '  50% { transform: scaleY(1); opacity: 1; }',
       '}',
       '#honda-dynamic-island-host {',
       '  position: fixed !important;',
@@ -90,14 +90,15 @@
       '}',
       '#honda-dynamic-island-host.is-listening .di-siri-wave { display: inline-flex; }',
       '.di-siri-wave span {',
-      '  width: 3px; height: 5px; border-radius: 99px;',
+      '  width: 3px; height: 15px; border-radius: 99px; transform-origin: center center; will-change: transform, opacity;',
       '  animation: diSiriBar 0.7s ease-in-out infinite;',
       '}',
       '.di-siri-wave span:nth-child(1) { background: rgba(255,255,255,0.65); animation-delay: 0s; }',
       '.di-siri-wave span:nth-child(2) { background: #FFFFFF; animation-delay: 0.14s; }',
       '.di-siri-wave span:nth-child(3) { background: #6E1F34; animation-delay: 0.28s; }',
       '.di-siri-wave span:nth-child(4) { background: #FFFFFF; animation-delay: 0.12s; }',
-      '.di-siri-wave span:nth-child(5) { background: rgba(255,255,255,0.65); animation-delay: 0.24s; }'
+      '.di-siri-wave span:nth-child(5) { background: rgba(255,255,255,0.65); animation-delay: 0.24s; }',
+      '@media (prefers-reduced-motion: reduce) { #honda-dynamic-island-host, .di-siri-wave span { animation: none !important; } }'
     ].join('\n');
     document.head.appendChild(style);
   }
