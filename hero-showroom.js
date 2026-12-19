@@ -1,5 +1,5 @@
 /* =========================================================
-   hero-showroom.js — Dual-Tone Monochrome Studio Showroom (v144)
+   hero-showroom.js — Dual-Tone Monochrome Studio Showroom (v145)
    - Palet dual-tone eksklusif: #0B0B0B / #1A1A1A / #333333 (top studio)
      + #D9D9D9 / #FFFFFF / frosted iOS glass (lower cards)
    - 23 cut-out studio seragam 640x460 (semua hadap kanan, ground line sama)
@@ -129,7 +129,7 @@
     var st = document.createElement('style');
     st.id = STYLE_ID;
     st.textContent = [
-      '/* === DUAL-TONE MONOCHROME STUDIO SHOWROOM (v144) === */',
+      '/* === DUAL-TONE MONOCHROME STUDIO SHOWROOM (v145) === */',
       '@keyframes hsFloat {',
       '  0%, 100% { transform: translate3d(0, 0, 0); }',
       '  50% { transform: translate3d(0, -3px, 0); }',
@@ -373,7 +373,7 @@
       '  html body.has-ps-deck #resultCard .live-per-day {',
       '    font-size: 10px !important; font-weight: 600 !important; padding: 2px 9px !important;',
       '    margin: 2px 0 0 !important; border-radius: 999px !important;',
-      '    background: rgba(255,255,255,0.09) !important; border: 0.5px solid rgba(255,255,255,0.16) !important;',
+      '    background: #702B40 !important; border: 0.5px solid #8A3A53 !important;',
       '    color: rgba(255,255,255,0.82) !important;',
       '  }',
       '  html body.has-ps-deck #resultCard #resMeta { display: none !important; }',
@@ -429,15 +429,15 @@
       '  html[data-theme="dark"] body.has-ps-deck .live-ios-dealer-strip span { color: rgba(255,255,255,0.68) !important; }',
 
       /* Tombol Klik Link di Bio — Kontras AAA di Light & Dark Mode! */
-      '  html body.has-ps-deck #iosDealerWaBtn {',
-      '    background: #111111 !important; border: 0.75px solid #111111 !important;',
-      '    color: #FFFFFF !important; box-shadow: 0 3px 8px rgba(0,0,0,0.22) !important;',
+      '  html body.has-ps-deck #iosDealerWaBtn,',
+      '  html[data-theme="dark"] body.has-ps-deck #iosDealerWaBtn,',
+      '  html body.has-ps-landscape #iosDealerWaBtn {',
+      '    background: #702B40 !important; border: 0.75px solid #8A3A53 !important;',
+      '    color: #FFFFFF !important; box-shadow: 0 4px 12px rgba(112,43,64,0.38) !important;',
       '  }',
-      '  html body.has-ps-deck #iosDealerWaBtn::after { color: #FFFFFF !important; text-shadow: none !important; }',
-      '  html[data-theme="dark"] body.has-ps-deck #iosDealerWaBtn {',
-      '    background: #FFFFFF !important; border: 0.75px solid #FFFFFF !important; color: #0B0B0B !important;',
-      '  }',
-      '  html[data-theme="dark"] body.has-ps-deck #iosDealerWaBtn::after { color: #0B0B0B !important; text-shadow: none !important; }',
+      '  html body.has-ps-deck #iosDealerWaBtn::after,',
+      '  html[data-theme="dark"] body.has-ps-deck #iosDealerWaBtn::after,',
+      '  html body.has-ps-landscape #iosDealerWaBtn::after { color: #FFFFFF !important; text-shadow: none !important; }',
 
       /* 6. HOST DECK — Monochrome iOS Glass & Asas Clickable (nyaman ditekan) */
       '  html body.has-ps-deck #honda-ps-deck {',
@@ -466,20 +466,20 @@
       '  }',
       '  html body.has-ps-deck .psd-sval { color: #111111 !important; font-weight: 800 !important; }',
       '  html[data-theme="dark"] body.has-ps-deck .psd-sval { color: #FFFFFF !important; }',
-      '  html body.has-ps-deck .psd-range { accent-color: #111111 !important; }',
-      '  html[data-theme="dark"] body.has-ps-deck .psd-range { accent-color: #FFFFFF !important; }',
+      '  html body.has-ps-deck .psd-range { accent-color: #702B40 !important; }',
+      '  html[data-theme="dark"] body.has-ps-deck .psd-range { accent-color: #9E3F5B !important; }',
       '  html body.has-ps-deck .psd-tenor.is-active {',
-      '    background: #111111 !important; color: #FFFFFF !important; border-color: #111111 !important;',
-      '    box-shadow: 0 3px 10px rgba(0,0,0,0.22) !important;',
+      '    background: #702B40 !important; color: #FFFFFF !important; border-color: #8A3A53 !important;',
+      '    box-shadow: 0 3px 10px rgba(112,43,64,0.34) !important;',
       '  }',
       '  html[data-theme="dark"] body.has-ps-deck .psd-tenor.is-active {',
-      '    background: #FFFFFF !important; color: #0B0B0B !important; border-color: #FFFFFF !important;',
+      '    background: #702B40 !important; color: #FFFFFF !important; border-color: #8A3A53 !important;',
       '  }',
       '  html body.has-ps-deck .psd-act.is-promo-active, html body.has-ps-deck .psd-act.is-mic-active {',
-      '    background: #111111 !important; color: #FFFFFF !important; border-color: #111111 !important;',
+      '    background: #702B40 !important; color: #FFFFFF !important; border-color: #8A3A53 !important;',
       '  }',
       '  html[data-theme="dark"] body.has-ps-deck .psd-act.is-promo-active, html[data-theme="dark"] body.has-ps-deck .psd-act.is-mic-active {',
-      '    background: #FFFFFF !important; color: #0B0B0B !important; border-color: #FFFFFF !important;',
+      '    background: #702B40 !important; color: #FFFFFF !important; border-color: #8A3A53 !important;',
       '  }',
       '  html body.has-ps-deck #psdBlurBtn { background: rgba(0,0,0,0.08) !important; color: #111111 !important; }',
       '  html body.has-ps-deck #psdBlurBtn.is-on { background: #111111 !important; color: #FFFFFF !important; }',
@@ -508,7 +508,7 @@
       '    background: rgba(128,128,136,0.14) !important; color: inherit !important; border-color: rgba(128,128,136,0.26) !important;',
       '  }',
       '  html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-logo {',
-      '    background: #141416 !important; border: 0.5px solid rgba(255,255,255,0.14) !important;',
+      '    background: #702B40 !important; border: 0.5px solid rgba(255,255,255,0.22) !important;',
       '  }',
       /* Settings Sheet (#honda-ps-settings) -> Matte Obsidian Monochrome */
       '  html body.has-ps-deck #honda-ps-settings {',
@@ -582,11 +582,11 @@
       '  }',
       '  html body.has-ps-landscape #iosDealerWaBtn::after { color: #0B0B0B !important; text-shadow: none !important; }',
       '  html body.has-ps-landscape .psd-sval { color: #FFFFFF !important; }',
-      '  html body.has-ps-landscape .psd-range { accent-color: #FFFFFF !important; }',
+      '  html body.has-ps-landscape .psd-range { accent-color: #9E3F5B !important; }',
       '  html body.has-ps-landscape .psd-tenor.is-active,',
       '  html body.has-ps-landscape .psd-act.is-promo-active,',
       '  html body.has-ps-landscape .psd-act.is-mic-active {',
-      '    background: #FFFFFF !important; color: #0B0B0B !important; border-color: #FFFFFF !important;',
+      '    background: #702B40 !important; color: #FFFFFF !important; border-color: #8A3A53 !important;',
       '  }',
       '  html body.has-ps-landscape #honda-ps-settings {',
       '    background: rgba(16,16,18,0.96) !important; border-top: 0.75px solid rgba(255,255,255,0.14) !important;',
