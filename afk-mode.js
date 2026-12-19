@@ -1024,7 +1024,7 @@
     var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
     var abortTimer = setTimeout(function () {
       if (ctrl) { try { ctrl.abort(); } catch (e) {} }
-    }, 6500);
+    }, 2400);
 
     var url = LOCAL_TTS_URL + '?text=' + encodeURIComponent(text);
     fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
