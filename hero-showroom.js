@@ -1,5 +1,5 @@
 /* =========================================================
-   hero-showroom.js — True iOS Liquid Glass Hero Showroom (v139)
+   hero-showroom.js — True iOS Liquid Glass Hero Showroom (v140)
    - Referensi kaca: 1000028610.jpg (ultra-bening, hairline 1px, inner glow)
    - 18 cut-out ULTRA-HD dari motor hd.zip (pelek & jari-jari 100% utuh)
    - Fix logo Honda kepotong, regex VARIO EVO 160 / RoadSync / Deluxe SK / Nitro
@@ -12,10 +12,10 @@
   'use strict';
 
   var STYLE_ID = 'honda-hero-showroom-css';
-  var HERO_VER = '136'; // PNGs cleaned in v136
+  var HERO_VER = '136'; // Base PNGs v136; stylo-cbs updated v140
 
   var HERO_CUTOUTS = [
-    { rx: /stylo\s*160.*cbs/i, src: 'hero-stylo-cbs.png?v=' + HERO_VER },
+    { rx: /stylo\s*160.*cbs/i, src: 'hero-stylo-cbs.png?v=140' },
     { rx: /stylo\s*160/i, src: 'hero-stylo-160.png?v=' + HERO_VER },
     { rx: /pcx\s*160.*road\s*sync/i, src: 'hero-pcx-roadsync.png?v=' + HERO_VER },
     { rx: /pcx\s*160.*cbs/i, src: 'hero-pcx-cbs.png?v=' + HERO_VER },
@@ -26,8 +26,8 @@
     { rx: /vario\s*(?:evo\s*)?160.*abs/i, src: 'hero-vario-evo-abs.png?v=' + HERO_VER },
     { rx: /vario\s*(?:evo\s*)?160/i, src: 'hero-vario-evo-cbs.png?v=' + HERO_VER },
     { rx: /vario\s*125/i, src: 'hero-vario-125.png?v=' + HERO_VER },
-    { rx: /scoopy.*(fashion|energetic)/i, src: 'hero-scoopy-fashion.png?v=' + HERO_VER },
-    { rx: /scoopy/i, src: 'hero-scoopy-ps.png?v=' + HERO_VER },
+    { rx: /scoopy.*(fashion|energetic)/i, src: 'hero-scoopy-fashion.png?v=' + HERO_VER, flip: true },
+    { rx: /scoopy/i, src: 'hero-scoopy-ps.png?v=' + HERO_VER, flip: true },
     { rx: /genio/i, src: 'hero-genio-iss.png?v=' + HERO_VER },
     { rx: /beat.*street/i, src: 'hero-beat-street.png?v=' + HERO_VER },
     { rx: /beat.*(deluxe|smart\s*key)/i, src: 'hero-beat-deluxe-sk.png?v=' + HERO_VER },
@@ -38,7 +38,7 @@
   function findCutout(name) {
     var s = String(name || '');
     for (var i = 0; i < HERO_CUTOUTS.length; i++) {
-      if (HERO_CUTOUTS[i].rx.test(s)) return HERO_CUTOUTS[i].src;
+      if (HERO_CUTOUTS[i].rx.test(s)) return HERO_CUTOUTS[i];
     }
     return null;
   }
@@ -100,7 +100,7 @@
     var st = document.createElement('style');
     st.id = STYLE_ID;
     st.textContent = [
-      '/* === TRUE iOS LIQUID GLASS HERO SHOWROOM (v139) === */',
+      '/* === TRUE iOS LIQUID GLASS HERO SHOWROOM (v140) === */',
       '@keyframes hsFloat {',
       '  0%, 100% { transform: translate3d(0, 0, 0); }',
       '  50% { transform: translate3d(0, -3px, 0); }',
@@ -139,7 +139,7 @@
       '    box-shadow: none !important;',
       '    backdrop-filter: none !important;',
       '    -webkit-backdrop-filter: none !important;',
-      '    padding: 0 4px !important;',
+      '    padding: 0 !important;',
       '    gap: 4px !important;',
       '  }',
 
@@ -147,14 +147,17 @@
       '  html body.has-ps-deck .header {',
       '    position: relative !important;',
       '    z-index: 20 !important;',
+      '    width: calc(100% - 16px) !important;',
+      '    max-width: 464px !important;',
+      '    margin: 4px auto 0 !important;',
       '    display: grid !important;',
       '    grid-template-columns: 1fr auto 1fr !important;',
       '    grid-template-rows: auto !important;',
       '    align-items: center !important;',
       '    gap: 8px !important;',
-      '    padding: 6px 13px !important;',
-      '    min-height: 48px !important;',
-      '    height: 48px !important;',
+      '    padding: 6px 12px !important;',
+      '    min-height: 46px !important;',
+      '    height: 46px !important;',
       '    box-sizing: border-box !important;',
       '    border-radius: 18px !important;',
       '    background: linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.08) 100%) !important;',
@@ -288,13 +291,13 @@
 
       /* Judul & OTR kiri-bawah */
       '  html body.has-ps-deck #openPicker .picker-body {',
-      '    position: relative; z-index: 6; max-width: 56%; text-align: left; gap: 1px !important;',
+      '    position: relative; z-index: 6; max-width: 51%; padding-right: 4px; text-align: left; gap: 1px !important;',
       '  }',
       '  html body.has-ps-deck #openPicker .picker-label, html body.has-ps-deck #openPicker .picker-arrow { display: none !important; }',
       '  html body.has-ps-deck #openPicker #motorEmoji { display: none !important; }',
       '  html body.has-ps-deck #openPicker #honda-stock-badge { display: none !important; }',
       '  html body.has-ps-deck #openPicker #motorName {',
-      '    font-size: 13.5px !important; font-weight: 900 !important; letter-spacing: -0.02em; line-height: 1.08;',
+      '    font-size: 12.5px !important; font-weight: 900 !important; letter-spacing: -0.02em; line-height: 1.12;',
       '    color: #FFFFFF !important; white-space: normal !important;',
       '    text-shadow: 0 2px 8px rgba(34,12,20,0.50) !important;',
       '  }',
@@ -306,7 +309,7 @@
 
       /* Motor ULTRA-HD Break-Out 3D dengan floating breath halus */
       '  .hs-bike-wrap {',
-      '    position: absolute; right: -8px; bottom: -20px; width: 196px; height: 184px;',
+      '    position: absolute; right: -2px; bottom: -10px; width: 172px; height: 158px;',
       '    display: flex; align-items: flex-end; justify-content: flex-end;',
       '    pointer-events: none; z-index: 9;',
       '    transform: translate3d(var(--hs-bx, 0px), var(--hs-by, 0px), 0);',
@@ -324,6 +327,11 @@
       '    background: radial-gradient(ellipse at 48% 58%, rgba(22,7,14,0.38) 0%, transparent 70%);',
       '    filter: blur(8px); pointer-events: none; z-index: 0;',
       '  }',
+      '  .hs-bike-orient {',
+      '    position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: flex-end;',
+      '    width: 100%; height: 100%; transition: transform 0.2s ease;',
+      '  }',
+      '  .hs-bike-orient.is-flip { transform: scaleX(-1); }',
       '  .hs-bike-img {',
       '    position: relative; z-index: 1;',
       '    max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block;',
@@ -406,6 +414,16 @@
   '    background: rgba(255,255,255,0.16) !important; border: 0.75px solid rgba(255,255,255,0.34) !important;',
   '    padding: 4px 10px !important; text-shadow: 0 1px 3px rgba(30,10,18,0.35) !important;',
   '  }',
+  '  html body.has-ps-deck #iosDealerWaBtn {',
+  '    background: rgba(48,209,88,0.34) !important;',
+  '    border: 0.75px solid rgba(190,255,212,0.58) !important;',
+  '    color: #FFFFFF !important;',
+  '    box-shadow: inset 0 1px 0 rgba(255,255,255,0.32) !important;',
+  '  }',
+  '  html body.has-ps-deck #iosDealerWaBtn::after {',
+  '    color: #FFFFFF !important;',
+  '    text-shadow: 0 1px 3px rgba(8,42,18,0.55) !important;',
+  '  }',
   '  html body.has-ps-deck .live-info-bar, html body.has-ps-deck .syarat-bar {',
       '    padding: 4px 10px !important; font-size: 10px !important;',
       '    background: rgba(255,255,255,0.14) !important;',
@@ -443,7 +461,7 @@
     if (!bikeWrap) {
       bikeWrap = document.createElement('div');
       bikeWrap.className = 'hs-bike-wrap';
-      bikeWrap.innerHTML = '<div class="hs-rear-shadow"></div><div class="hs-ground-shadow"></div><img class="hs-bike-img" id="hsBikeImg" alt="Honda">';
+      bikeWrap.innerHTML = '<div class="hs-rear-shadow"></div><div class="hs-ground-shadow"></div><div class="hs-bike-orient" id="hsBikeOrient"><img class="hs-bike-img" id="hsBikeImg" alt="Honda"></div>';
       picker.appendChild(bikeWrap);
     }
     return {
@@ -471,12 +489,14 @@
     }
     if (dom.img) {
       var cut = findCutout(motorName);
-      if (cut) {
-        if (dom.img.getAttribute('data-src') !== cut) {
-          dom.img.src = cut;
-          dom.img.setAttribute('data-src', cut);
+      var orient = document.getElementById('hsBikeOrient');
+      if (cut && cut.src) {
+        if (dom.img.getAttribute('data-src') !== cut.src) {
+          dom.img.src = cut.src;
+          dom.img.setAttribute('data-src', cut.src);
         }
         dom.img.classList.remove('is-emblem');
+        if (orient) orient.classList.toggle('is-flip', !!cut.flip);
       } else {
         var emblem = 'logo-honda-wing.png?v=' + HERO_VER;
         if (dom.img.getAttribute('data-src') !== emblem) {
@@ -484,6 +504,7 @@
           dom.img.setAttribute('data-src', emblem);
         }
         dom.img.classList.add('is-emblem');
+        if (orient) orient.classList.remove('is-flip');
       }
       dom.img.alt = motorName;
     }

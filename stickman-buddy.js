@@ -39,8 +39,8 @@
   var dragStartPos = { x: 0, y: 0 };
   var lastTapAt = 0;
 
-  var ACTOR_W = 38;
-  var ACTOR_H = 48;
+  var ACTOR_W = 28;
+  var ACTOR_H = 35;
   var isBehindLayout = false;
   var isPhasing = false;
   var dogEl = null;
@@ -80,7 +80,7 @@
       '#honda-stickman-layer.is-behind-layout { z-index: 2 !important; }',
       '#honda-stickman-actor {',
       '  position: fixed; left: 0; top: 0;',
-      '  width: 38px; height: 48px;',
+      '  width: 28px; height: 35px;',
       '  pointer-events: auto; cursor: grab;',
       '  touch-action: none; user-select: none; -webkit-user-select: none;',
       '  will-change: transform, opacity;',
@@ -143,13 +143,14 @@
       '  transform: translateX(-50%) translateY(4px) scale(0.85);',
       '  background: var(--sm-bubble-bg); color: var(--sm-bubble-fg);',
       '  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;',
-      '  font-size: 10.5px; font-weight: 700; line-height: 1.2;',
-      '  padding: 5px 9px; border-radius: 999px; white-space: nowrap;',
+      '  font-size: 8.5px; font-weight: 700; line-height: 1.15;',
+      '  padding: 2.5px 7px; border-radius: 999px; white-space: nowrap;',
       '  box-shadow: 0 4px 12px rgba(0,0,0,0.2);',
       '  opacity: 0; pointer-events: none;',
       '  transition: opacity 0.16s ease, transform 0.22s cubic-bezier(.34,1.56,.64,1);',
       '}',
       '#honda-stickman-bubble.is-below { bottom: auto; top: calc(100% + 5px); }',
+      'body.has-ps-deck #honda-stickman-bubble { bottom: auto !important; top: calc(100% + 4px) !important; }',
       '#honda-stickman-bubble.is-visible {',
       '  opacity: 1; transform: translateX(-50%) translateY(0) scale(1);',
       '}',
@@ -398,7 +399,7 @@
       var deck = document.getElementById('honda-ps-deck');
       if (strip) {
         var sr = strip.getBoundingClientRect();
-        if (sr.bottom > 0) minY = Math.round(sr.bottom + 34);
+        if (sr.bottom > 0) minY = Math.round(sr.bottom + 4);
       }
       ['honda-ios-chat-toast', 'honda-ios-reply-toast'].forEach(function (tid) {
         var te = document.getElementById(tid);
@@ -411,12 +412,12 @@
       });
       if (deck) {
         var dr = deck.getBoundingClientRect();
-        if (dr.top > 0) maxY = Math.round(dr.top - ACTOR_H - 6);
+        if (dr.top > 0) maxY = Math.round(dr.top - ACTOR_H - 2);
       }
       if (maxY < minY) { minY = Math.max(24, maxY - 2); }
     }
     return {
-      x: Math.max(6, Math.min(vw - ACTOR_W - 6, x)),
+      x: Math.max(8, Math.min(vw - ACTOR_W - 12, x)),
       y: Math.max(minY, Math.min(maxY, y))
     };
   }
@@ -1349,7 +1350,7 @@
         var deckElLive = document.getElementById('honda-ps-deck');
         if (deckElLive) {
           var dRect = deckElLive.getBoundingClientRect();
-          if (dRect.top > 0) liveMaxY = Math.round(dRect.top - ACTOR_H - 26);
+          if (dRect.top > 0) liveMaxY = Math.round(dRect.top - ACTOR_H - 36);
         }
         var afkElLive = document.getElementById('honda-afk-banner');
         if (afkElLive && afkElLive.classList.contains('is-on')) {
