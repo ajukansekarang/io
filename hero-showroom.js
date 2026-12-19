@@ -70,6 +70,21 @@
     return -1;
   }
 
+
+  // Skala proporsional showroom dunia nyata (ban tetap menapak 1 garis lantai!)
+  function getBikeScale(name) {
+    var s = String(name || '').toLowerCase();
+    if (/\badv\b/.test(s)) return 1.05;     // Maxi Adventure 160 (terbesar/tertinggi)
+    if (/\bpcx\b/.test(s)) return 1.03;     // Maxi Cruiser 160 (lebar & panjang)
+    if (/stylo/.test(s)) return 0.96;        // Classic Premium 160
+    if (/vario.*160|evo/.test(s)) return 0.95; // Sporty 160
+    if (/vario/.test(s)) return 0.91;        // Mid-size 125
+    if (/scoopy/.test(s)) return 0.87;       // Compact Retro 110 (bodi bulat)
+    if (/genio/.test(s)) return 0.84;        // Compact Entry 110
+    if (/beat/.test(s)) return 0.83;         // Compact Ringan 110 (terkecil)
+    return 0.92;
+  }
+
   function makeWatermark(name) {
     var s = String(name || '').replace(/^(all\s+new|new)\s+/i, '').trim();
     if (/pcx\s*160/i.test(s)) return 'PCX 160';
@@ -133,17 +148,17 @@
     st.textContent = [
       '/* === DUAL-TONE MONOCHROME STUDIO SHOWROOM (v151) === */',
       '@keyframes hsFloat {',
-      '  0%, 100% { transform: translate3d(0, 0, 0); }',
-      '  50% { transform: translate3d(0, 0, 0) scale(1.007); }',
+      '  0%, 100% { transform: translate3d(0, 0, 0) scale(var(--hs-scale, 1)); }',
+      '  50% { transform: translate3d(0, 0, 0) scale(calc(var(--hs-scale, 1) * 1.008)); }',
       '}',
       '@keyframes hsRollIn {',
       '  0%   { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.96); }',
       '  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }',
       '}',
       '@keyframes hsBikeIn {',
-      '  0%   { opacity: 0; transform: translate3d(24px, 0, 0) scale(0.95); }',
-      '  72%  { opacity: 1; transform: translate3d(-2px, 0, 0) scale(1.01); }',
-      '  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }',
+      '  0%   { opacity: 0; transform: translate3d(24px, 0, 0) scale(calc(var(--hs-scale, 1) * 0.94)); }',
+      '  72%  { opacity: 1; transform: translate3d(-2px, 0, 0) scale(calc(var(--hs-scale, 1) * 1.012)); }',
+      '  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(var(--hs-scale, 1)); }',
       '}',
       '@keyframes hsSpotBreathe {',
       '  0%, 100% { opacity: 0.72; transform: translate3d(-50%, 0, 0) scale(1); }',
@@ -173,8 +188,8 @@
       '  100% { transform: scale(1.09, 1.24); opacity: 0; }',
       '}',
       '@keyframes hsShadowBreathe {',
-      '  0%, 100% { opacity: 0.85; transform: scaleX(1); }',
-      '  50%      { opacity: 1;    transform: scaleX(1.03); }',
+      '  0%, 100% { opacity: 0.85; transform: scaleX(var(--hs-shadow-scale, 1)); }',
+      '  50%      { opacity: 1;    transform: scaleX(calc(var(--hs-shadow-scale, 1) * 1.03)); }',
       '}',
       '@keyframes hsReadyDot {',
       '  0%, 100% { opacity: 1; transform: scale(1); }',
@@ -368,7 +383,7 @@
       '    transform-origin: center bottom; animation: hsFloat 5s ease-in-out infinite;',
       '  }',
       '  .hs-bike-img.is-switching { animation: hsBikeIn 0.36s cubic-bezier(0.22, 1, 0.36, 1); }',
-      '  .hs-bike-img.is-emblem { width: 88px; height: 88px; margin-bottom: 34px; opacity: 0.45; }',
+      '  .hs-bike-img.is-emblem { --hs-scale: 1 !important; width: 88px; height: 88px; margin-bottom: 34px; opacity: 0.45; }',
 
       /* Sembunyikan elemen picker bawaan yang bertabrakan */
       '  html body.has-ps-deck #openPicker .picker-label,',
@@ -723,7 +738,7 @@
       '    object-fit: contain !important; display: block !important;',
       '    transform-origin: center bottom !important; animation: hsFloat 5s ease-in-out infinite !important;',
       '  }',
-      '  html body.has-ps-landscape .hs-bike-img.is-emblem { width: 62px !important; height: 62px !important; margin-bottom: 22px !important; opacity: 0.45 !important; }',
+      '  html body.has-ps-landscape .hs-bike-img.is-emblem { --hs-scale: 1 !important; width: 62px !important; height: 62px !important; margin-bottom: 22px !important; opacity: 0.45 !important; }',
       '  html body.has-ps-landscape .hs-sum-cell { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; text-align: center !important; }',
       '  html body.has-ps-landscape #openPicker #motorEmoji,',
       '  html body.has-ps-landscape #openPicker .picker-label,',
@@ -1216,6 +1231,13 @@
           void dom.specs.offsetWidth;
           dom.specs.classList.add('is-pop');
         }
+      }
+      var bScale = idx >= 0 ? getBikeScale(motorName) : 1;
+      dom.img.style.setProperty('--hs-scale', String(bScale));
+      if (dom.img.parentNode) {
+        dom.img.parentNode.style.setProperty('--hs-shadow-scale', String(Math.max(0.76, Math.min(1.06, bScale))));
+        var sh = dom.img.parentNode.querySelector('.hs-pedestal-shadow');
+        if (sh) sh.style.transform = 'scaleX(' + Math.max(0.76, Math.min(1.06, bScale)).toFixed(2) + ')';
       }
       dom.img.classList.toggle('is-emblem', idx < 0);
       dom.img.alt = motorName;
