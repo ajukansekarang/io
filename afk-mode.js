@@ -1008,20 +1008,71 @@
 
   // Bicara jawaban singkat kontekstual; jika browser tidak mendukung TTS (mis. Brave Android),
   // otomatis jatuh ke klip studio Zephyr yang paling relevan agar tidak pernah hening.
-  function speakDynamicOrFallback(replyObj, fallbackClipId, userName) {
-    if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) return false;
-    var who = userName ? ('@' + String(userName).replace(/^@/, '') + ' · ') : '';
-    flashBannerText(who + replyObj.banner, 5500);
-    runSpotlightTour([
-      { kind: 'motor', atMs: 150 },
-      { kind: 'dp', atMs: 2000 },
-      { kind: 'cicilan', atMs: 4000 },
-      { kind: null, atMs: 7000 }
-    ]);
-    if (window.StickmanBuddy && typeof window.StickmanBuddy.react === 'function') {
-      try { window.StickmanBuddy.react('clap', replyObj.shortBubble || 'Sudah dihitung!', 'footer', false); } catch (e) {}
-    }
+  var LOCAL_TTS_URL = 'http://127.0.0.1:8081/tts';
+  var localTtsDownUntil = 0;
 
+  function tryLocalNeuralTts(text, token, replyObj, onDone, onFail) {
+    if (typeof fetch !== 'function' || Date.now() < localTtsDownUntil) {
+      onFail();
+      return;
+    }
+    var ctx = getAudioCtx();
+    if (!ctx || typeof ctx.decodeAudioData !== 'function') {
+      onFail();
+      return;
+    }
+    var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+    var abortTimer = setTimeout(function () {
+      if (ctrl) { try { ctrl.abort(); } catch (e) {} }
+    }, 2400);
+
+    var url = LOCAL_TTS_URL + '?text=' + encodeURIComponent(text);
+    fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
+      .then(function (resp) {
+        clearTimeout(abortTimer);
+        if (!resp || !resp.ok) throw new Error('HTTP ' + (resp ? resp.status : 0));
+        return resp.arrayBuffer();
+      })
+      .then(function (arrBuf) {
+        if (token !== playToken || !pref.enabled || !pref.tts || window.__hondaVoiceListening) return;
+        ctx.decodeAudioData(arrBuf, function (decoded) {
+          if (token !== playToken || !pref.enabled || !pref.tts || window.__hondaVoiceListening) return;
+          try {
+            if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+            var gain = ctx.createGain();
+            gain.gain.value = 1.0;
+            gain.connect(ctx.destination);
+            var src = ctx.createBufferSource();
+            src.buffer = decoded;
+            src.connect(gain);
+            activeSource = src;
+            activeGain = gain;
+            activeIsReply = true;
+            replyLockUntil = Date.now() + 2500;
+            src.onended = function () {
+              if (activeSource === src) { activeSource = null; activeGain = null; }
+              if (token === playToken) onDone('Selesai · ' + replyObj.banner);
+            };
+            src.start(0);
+            setSpeakingUI(true);
+            emitStatus('Neural TTS · ' + replyObj.banner);
+          } catch (e) {
+            onFail();
+          }
+        }, function () {
+          onFail();
+        });
+      })
+      .catch(function () {
+        clearTimeout(abortTimer);
+        // Backoff 12 detik jika server TTS lokal belum menyala agar respon tetap cepat
+        localTtsDownUntil = Date.now() + 12000;
+        if (token === playToken) onFail();
+      });
+  }
+
+  function speakBrowserTtsOrClip(replyObj, fallbackClipId, userName) {
+    if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) return false;
     var canTts = (typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined');
     if (!canTts) {
       respondToCommentNow(fallbackClipId || 'reply_sim', replyObj.banner, userName);
@@ -1104,6 +1155,42 @@
         respondToCommentNow(fallbackClipId || 'reply_sim', replyObj.banner, userName);
       }
     }, 200);
+    return true;
+  }
+
+  function speakDynamicOrFallback(replyObj, fallbackClipId, userName) {
+    if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) return false;
+    var who = userName ? ('@' + String(userName).replace(/^@/, '') + ' · ') : '';
+    flashBannerText(who + replyObj.banner, 5500);
+    runSpotlightTour([
+      { kind: 'motor', atMs: 150 },
+      { kind: 'dp', atMs: 2000 },
+      { kind: 'cicilan', atMs: 4000 },
+      { kind: null, atMs: 7000 }
+    ]);
+    if (window.StickmanBuddy && typeof window.StickmanBuddy.react === 'function') {
+      try { window.StickmanBuddy.react('clap', replyObj.shortBubble || 'Sudah dihitung!', 'footer', false); } catch (e) {}
+    }
+
+    stopCurrentPlayback(160);
+    cancelDynamicSpeech();
+    if (window.HondaSoundFX && window.HondaSoundFX.play) {
+      try { window.HondaSoundFX.play('info'); } catch (e) {}
+    }
+
+    var myToken = playToken;
+    var onDone = function (statusMsg) {
+      activeIsReply = false;
+      setSpeakingUI(false);
+      emitStatus(statusMsg || 'Selesai · Respon komentar');
+      if (pref.enabled && pref.tts) scheduleNextInteraction(4500);
+    };
+    var onFail = function () {
+      if (myToken !== playToken || !pref.enabled || !pref.tts || window.__hondaVoiceListening) return;
+      speakBrowserTtsOrClip(replyObj, fallbackClipId, userName);
+    };
+
+    tryLocalNeuralTts(replyObj.text, myToken, replyObj, onDone, onFail);
     return true;
   }
 
