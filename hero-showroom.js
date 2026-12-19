@@ -1,5 +1,5 @@
 /* =========================================================
-   hero-showroom.js — Dual-Tone Monochrome Studio Showroom (v150)
+   hero-showroom.js — Dual-Tone Monochrome Studio Showroom (v151)
    - Palet dual-tone eksklusif: #0B0B0B / #1A1A1A / #333333 (top studio)
      + #D9D9D9 / #FFFFFF / frosted iOS glass (lower cards)
    - 23 cut-out studio seragam 640x460 (semua hadap kanan, ground line sama)
@@ -130,7 +130,7 @@
     var st = document.createElement('style');
     st.id = STYLE_ID;
     st.textContent = [
-      '/* === DUAL-TONE MONOCHROME STUDIO SHOWROOM (v150) === */',
+      '/* === DUAL-TONE MONOCHROME STUDIO SHOWROOM (v151) === */',
       '@keyframes hsFloat {',
       '  0%, 100% { transform: translate3d(0, 0, 0); }',
       '  50% { transform: translate3d(0, -3px, 0); }',
@@ -618,29 +618,61 @@
       '  html body.has-ps-landscape .di-eye { width: 5px !important; height: 5px !important; border-radius: 50% !important; background: rgba(255,255,255,0.90) !important; box-shadow: none !important; }',
       '  /* Left Viewer Zone: SEMUA teks putih kontras tinggi (0% teks gelap hilang!) */',
       '  html body.has-ps-landscape .main .stack { background: transparent !important; border: none !important; box-shadow: none !important; }',
-      '  html body.has-ps-landscape #openPicker,',
-      '  html body.has-ps-landscape .stack > .card.d2,',
+      /* Landscape LEFT Viewer Zone: 1:1 ikut model PORTRAIT (borderless hero + ghost carousel + 3-col strip!) */
+      '  html body.has-ps-landscape .main .stack { display: flex !important; flex-direction: column !important; gap: 5px !important; align-items: stretch !important; }',
+      '  html body.has-ps-landscape #openPicker {',
+      '    position: relative !important; overflow: visible !important;',
+      '    height: 148px !important; min-height: 148px !important; padding: 0 !important; margin: 0 !important;',
+      '    background: transparent !important; border: none !important; box-shadow: none !important;',
+      '    display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: flex-end !important;',
+      '  }',
+      '  html body.has-ps-landscape #openPicker #motorEmoji,',
+      '  html body.has-ps-landscape #openPicker .picker-label,',
+      '  html body.has-ps-landscape #openPicker .picker-arrow,',
+      '  html body.has-ps-landscape #openPicker #motorPrice,',
+      '  html body.has-ps-landscape #openPicker #honda-stock-badge { display: none !important; }',
+      '  html body.has-ps-landscape #openPicker .picker-body {',
+      '    position: absolute !important; top: 20px !important; left: 0 !important; right: 0 !important; z-index: 11 !important;',
+      '    text-align: center !important; align-items: center !important; gap: 0 !important;',
+      '  }',
+      '  html body.has-ps-landscape #openPicker #motorName {',
+      '    color: #FFFFFF !important; font-size: 13.5px !important; font-weight: 800 !important;',
+      '    text-shadow: 0 2px 8px rgba(0,0,0,0.6) !important; white-space: nowrap !important;',
+      '  }',
+      '  html body.has-ps-landscape .hs-specs-row { top: 0 !important; gap: 4px !important; }',
+      '  html body.has-ps-landscape .hs-vchip { font-size: 7.5px !important; padding: 2px 6px !important; }',
+      '  html body.has-ps-landscape .hs-watermark { top: 10px !important; font-size: 38px !important; }',
+      '  html body.has-ps-landscape .hs-spotlight { width: 220px !important; height: 140px !important; top: 8% !important; }',
+      '  html body.has-ps-landscape .hs-ghost { width: 92px !important; height: 68px !important; bottom: 16px !important; }',
+      '  html body.has-ps-landscape .hs-ghost-prev { left: -24px !important; }',
+      '  html body.has-ps-landscape .hs-ghost-next { right: -24px !important; }',
+      '  html body.has-ps-landscape .hs-bike-stage { width: 206px !important; height: 122px !important; margin-bottom: -10px !important; }',
+      '  html body.has-ps-landscape .hs-bike-img.is-emblem { width: 62px !important; height: 62px !important; margin-bottom: 22px !important; }',
+      '  html body.has-ps-landscape .hs-pedestal-shadow { height: 14px !important; bottom: 5px !important; }',
+      /* Result card & hide redundant upper DP/Cicilan sliders */
+      '  html body.has-ps-landscape #resultCard {',
+      '    padding: 8px 14px 7px !important; border-radius: 16px !important;',
+      '    background: linear-gradient(180deg, #1E1E22 0%, #0E0E10 100%) !important;',
+      '    border: 0.75px solid rgba(255,255,255,0.18) !important;',
+      '    display: flex !important; flex-direction: column !important; align-items: center !important; text-align: center !important;',
+      '  }',
+      '  html body.has-ps-landscape #resultCard .result-label { color: rgba(255,255,255,0.58) !important; font-size: 8px !important; }',
+      '  html body.has-ps-landscape #resultCard #resultValue { color: #FFFFFF !important; font-size: 24px !important; justify-content: center !important; }',
+      '  html body.has-ps-landscape #resultCard #resMeta { display: none !important; }',
+      '  html body.has-ps-landscape #resultCard .live-per-day {',
+      '    background: #702B40 !important; border: 0.5px solid #8A3A53 !important; color: #FFFFFF !important;',
+      '    font-size: 8.5px !important; padding: 1.5px 8px !important; margin: 2px 0 0 !important;',
+      '  }',
+      '  html body.has-ps-landscape .stack > .card.d2 { display: none !important; }',
+      /* 3-Column Summary Strip (OTR Cash · DP · Tenor) in Landscape dark obsidian */
+      '  html body.has-ps-landscape .hs-summary-strip { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 5px !important; width: 100% !important; }',
+      '  html body.has-ps-landscape .hs-sum-cell { padding: 5px 4px !important; border-radius: 11px !important; background: rgba(255,255,255,0.06) !important; border: 0.75px solid rgba(255,255,255,0.12) !important; box-shadow: none !important; }',
+      '  html body.has-ps-landscape .hs-sum-k { font-size: 7.5px !important; color: rgba(255,255,255,0.55) !important; }',
+      '  html body.has-ps-landscape .hs-sum-v { font-size: 11px !important; color: #FFFFFF !important; }',
       '  html body.has-ps-landscape .live-ios-dealer-strip {',
       '    background: rgba(255,255,255,0.07) !important; background-image: none !important;',
       '    border: 0.75px solid rgba(255,255,255,0.14) !important; box-shadow: none !important;',
       '  }',
-      '  html body.has-ps-landscape #openPicker .picker-label { color: rgba(255,255,255,0.58) !important; }',
-      '  html body.has-ps-landscape #openPicker #motorName { color: #FFFFFF !important; font-weight: 800 !important; }',
-      '  html body.has-ps-landscape #openPicker #motorPrice { color: rgba(255,255,255,0.78) !important; }',
-      '  html body.has-ps-landscape #resultCard {',
-      '    background: linear-gradient(180deg, #1E1E22 0%, #0E0E10 100%) !important;',
-      '    border: 0.75px solid rgba(255,255,255,0.18) !important;',
-      '  }',
-      '  html body.has-ps-landscape #resultCard .result-label,',
-      '  html body.has-ps-landscape #resultCard .result-meta-label { color: rgba(255,255,255,0.58) !important; }',
-      '  html body.has-ps-landscape #resultCard #resultValue,',
-      '  html body.has-ps-landscape #resultCard .result-meta-value { color: #FFFFFF !important; }',
-      '  html body.has-ps-landscape #resultCard .live-per-day {',
-      '    background: #702B40 !important; border: 0.5px solid #8A3A53 !important; color: #FFFFFF !important;',
-      '  }',
-      '  html body.has-ps-landscape .stack > .card.d2 .card-label { color: rgba(255,255,255,0.62) !important; }',
-      '  html body.has-ps-landscape .stack > .card.d2 .card-value { color: #FFFFFF !important; font-weight: 800 !important; }',
-      '  html body.has-ps-landscape .stack > .card.d2 .range-labels span { color: rgba(255,255,255,0.58) !important; }',
       '  html body.has-ps-landscape #psdTickerBox, html body.has-ps-landscape .psd-ticker {',
       '    background: rgba(255,255,255,0.06) !important; border: 0.75px solid rgba(255,255,255,0.12) !important;',
       '    color: rgba(255,255,255,0.86) !important; text-shadow: none !important;',
@@ -768,7 +800,7 @@
       '    background: rgba(20,20,22,0.92) !important; color: #FFFFFF !important;',
       '    border: 0.75px solid rgba(255,255,255,0.18) !important;',
       '  }',
-      /* 11. EXCLUSIVE 4-SPOT EDGE-PEEK CONCIERGE (v150) — 0% ganggu tengah layar! */
+      /* 11. EXCLUSIVE 4-SPOT EDGE-PEEK CONCIERGE (v151) — 0% ganggu tengah layar! */
       '@media (orientation: portrait) and (max-width: 768px) {',
       '  html body.has-ps-deck #honda-stickman-layer { display: none !important; }',
       '}',
@@ -796,10 +828,12 @@
       '  html[data-theme="dark"] .hs-ep-bubble {',
       '    background: #FFFFFF; color: #0B0B0B; border-color: rgba(255,255,255,0.3);',
       '  }',
-      /* Non-portrait cleanup */
-      '@media not all and (orientation: portrait) and (max-width: 768px) {',
-      '  .hs-bg-layer, .hs-specs-row, .hs-bike-stage, .hs-ghost, .hs-summary-strip { display: none !important; }',
-      '}'
+      /* Sembunyikan hanya pada desktop lebar tanpa deck portrait/landscape */
+      'body:not(.has-ps-deck):not(.has-ps-landscape) .hs-bg-layer,',
+      'body:not(.has-ps-deck):not(.has-ps-landscape) .hs-specs-row,',
+      'body:not(.has-ps-deck):not(.has-ps-landscape) .hs-bike-stage,',
+      'body:not(.has-ps-deck):not(.has-ps-landscape) .hs-ghost,',
+      'body:not(.has-ps-deck):not(.has-ps-landscape) .hs-summary-strip { display: none !important; }'
     ].join('\n');
     document.head.appendChild(st);
   }
