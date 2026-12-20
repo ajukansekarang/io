@@ -300,6 +300,45 @@
       '  }',
       '  .psd-btn:active { transform: scale(0.95); }',
 
+      '  .psd-inbox-wrap { margin-bottom: 6px; border-radius: 10px; background: rgba(0,0,0,0.04); border: 0.75px solid rgba(0,0,0,0.07); overflow: hidden; }',
+      '  html[data-theme="dark"] .psd-inbox-wrap { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.10); }',
+      '  .psd-inbox-bar { width: 100%; display: flex; align-items: center; gap: 6px; padding: 5px 8px; border: 0; background: transparent; cursor: pointer; text-align: left; }',
+      '  .psd-inbox-dot { width: 6px; height: 6px; border-radius: 50%; background: #4A1120; flex: 0 0 auto; }',
+      '  .psd-inbox-txt { flex: 1; min-width: 0; font-size: 10.5px; color: #1D1D1F; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+      '  html[data-theme="dark"] .psd-inbox-txt { color: rgba(245,245,247,0.90); }',
+      '  .psd-inbox-txt strong { color: #4A1120; font-weight: 800; margin-right: 3px; }',
+      '  html[data-theme="dark"] .psd-inbox-txt strong { color: #FFFFFF; }',
+      '  .psd-inbox-cnt { flex: 0 0 auto; font-size: 9.5px; font-weight: 800; color: #FFFFFF; background: #4A1120; border-radius: 99px; padding: 1px 6px; display: none; }',
+      '  .psd-inbox-cnt.has-q { display: inline-block; }',
+      '  .psd-inbox-chev { flex: 0 0 auto; font-size: 10px; opacity: 0.55; }',
+      '  .psd-inbox-drawer { display: none; border-top: 0.5px solid rgba(0,0,0,0.08); background: rgba(255,255,255,0.94); }',
+      '  html[data-theme="dark"] .psd-inbox-drawer { border-top-color: rgba(255,255,255,0.10); background: rgba(22,22,26,0.95); }',
+      '  .psd-inbox-wrap.is-open .psd-inbox-drawer { display: block; }',
+      '  .psd-inbox-tools { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px; border-bottom: 0.5px solid rgba(0,0,0,0.06); }',
+      '  html[data-theme="dark"] .psd-inbox-tools { border-bottom-color: rgba(255,255,255,0.08); }',
+      '  .psd-inbox-tabs { display: flex; gap: 4px; }',
+      '  .psd-itab { border: 0; background: rgba(0,0,0,0.06); color: #1D1D1F; font-size: 9.5px; font-weight: 700; padding: 3px 8px; border-radius: 99px; cursor: pointer; }',
+      '  html[data-theme="dark"] .psd-itab { background: rgba(255,255,255,0.10); color: rgba(245,245,247,0.85); }',
+      '  .psd-itab.is-on { background: #4A1120; color: #FFFFFF; }',
+      '  .psd-iread-all { border: 0; background: transparent; color: #4A1120; font-size: 9.5px; font-weight: 700; padding: 2px 4px; cursor: pointer; }',
+      '  html[data-theme="dark"] .psd-iread-all { color: rgba(255,255,255,0.80); }',
+      '  .psd-inbox-list { max-height: 154px; overflow-y: auto; }',
+      '  .psd-icard { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 0.5px solid rgba(0,0,0,0.06); }',
+      '  html[data-theme="dark"] .psd-icard { border-bottom-color: rgba(255,255,255,0.07); }',
+      '  .psd-icard:last-child { border-bottom: 0; }',
+      '  .psd-icard.is-read { opacity: 0.52; }',
+      '  .psd-icard-main { flex: 1; min-width: 0; border: 0; background: transparent; padding: 0; text-align: left; cursor: pointer; }',
+      '  .psd-icard-top { display: flex; align-items: center; gap: 5px; font-size: 10px; color: #1D1D1F; }',
+      '  html[data-theme="dark"] .psd-icard-top { color: rgba(245,245,247,0.92); }',
+      '  .psd-icard-top strong { color: #4A1120; font-weight: 800; max-width: 82px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+      '  html[data-theme="dark"] .psd-icard-top strong { color: #FFFFFF; }',
+      '  .psd-icard-motor { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; opacity: 0.80; }',
+      '  .psd-icard-badge { flex: 0 0 auto; font-size: 8.5px; font-weight: 800; padding: 1px 5px; border-radius: 5px; background: rgba(0,0,0,0.07); color: #3A3A3C; text-transform: uppercase; }',
+      '  .psd-icard-badge.is-dup { background: rgba(160,60,30,0.12); color: #7A2312; }',
+      '  .psd-icard-res { margin-top: 2px; font-size: 11px; font-weight: 800; color: #4A1120; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+      '  html[data-theme="dark"] .psd-icard-res { color: #FFFFFF; }',
+      '  .psd-icard-chk { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 99px; border: 1px solid rgba(74,17,32,0.22); background: transparent; color: #4A1120; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; }',
+      '  .psd-icard.is-read .psd-icard-chk { background: #4A1120; color: #FFFFFF; border-color: #4A1120; }',
       '  .psd-motor-row { display: grid; grid-template-columns: 38px 1fr 38px; gap: 6px; }',
       '  .psd-motor-mid { height: 37px; padding: 0 10px; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
       '  .psd-motor-nav { height: 37px; font-size: 19px; font-weight: 500; padding: 0; color: rgba(28,28,30,0.72); }',
@@ -460,7 +499,7 @@
       '  html[data-theme="dark"] .pss-action-btn { background: rgba(10,132,255,0.22); color: #64D2FF; }',
       '  /* v87: TikTok-safe Bio badge, Trust Ticker, Serving Pill, WS Dot, Session Summary */',
       '  body.has-ps-deck #iosDealerWaBtn { font-size: 0 !important; gap: 6px !important; padding: 6px 12px !important; }',
-      '  body.has-ps-deck #iosDealerWaBtn::after { content: "Klik Link di Bio"; font-size: 11px; font-weight: 800; letter-spacing: -0.01em; line-height: 1; }',
+      '  body.has-ps-deck #iosDealerWaBtn::after { content: "0851-5507-0692"; font-size: 11px; font-weight: 800; letter-spacing: -0.01em; line-height: 1; }',
       '  #psdStageMeta { grid-column: 1 / -1; width: 100%; display: flex; flex-direction: column; gap: 6px; margin-top: 2px; pointer-events: none; }',
       '  .psd-ticker {',
       '    display: flex; align-items: center; justify-content: center; gap: 6px;',
@@ -687,7 +726,7 @@
       '    min-height: 0 !important;',
       '  }',
       '  body.has-ps-landscape #iosDealerWaBtn { font-size: 0 !important; gap: 5px !important; padding: 5px 10px !important; }',
-      '  body.has-ps-landscape #iosDealerWaBtn::after { content: "Klik Link di Bio"; font-size: 10px; font-weight: 800; letter-spacing: -0.01em; line-height: 1; }',
+      '  body.has-ps-landscape #iosDealerWaBtn::after { content: "0851-5507-0692"; font-size: 10px; font-weight: 800; letter-spacing: -0.01em; line-height: 1; }',
       '  body.has-ps-landscape #psdStageMeta { grid-column: 1 / -1 !important; grid-row: 4 !important; width: 100%; display: flex; flex-direction: column; gap: 3px; margin: 0; flex-shrink: 0; pointer-events: none; }',
       '  body.has-ps-landscape .psd-ticker {',
       '    display: flex; align-items: center; justify-content: center; gap: 6px;',
@@ -1023,6 +1062,24 @@
       '    <span class="psd-ws-badge" id="psdWsBadge" title="Status Live"><span class="psd-ws-dot"></span><span id="psdWsTxt">Live Offline</span></span>' +
       '  </span>' +
       '</div>',
+      '<div class="psd-inbox-wrap" id="psdInboxWrap">',
+      '  <button type="button" class="psd-inbox-bar" id="psdInboxBar">',
+      '    <span class="psd-inbox-dot"></span>',
+      '    <span class="psd-inbox-txt" id="psdInboxLatest">Menunggu komentar masuk…</span>',
+      '    <span class="psd-inbox-cnt" id="psdInboxCnt">0</span>',
+      '    <span class="psd-inbox-chev" id="psdInboxChev">▾</span>',
+      '  </button>',
+      '  <div class="psd-inbox-drawer" id="psdInboxDrawer">',
+      '    <div class="psd-inbox-tools">',
+      '      <div class="psd-inbox-tabs">',
+      '        <button type="button" class="psd-itab is-on" data-filter="all">Semua</button>',
+      '        <button type="button" class="psd-itab" data-filter="unread">Belum Dibaca</button>',
+      '      </div>',
+      '      <button type="button" class="psd-iread-all" id="psdInboxReadAll">Tandai Semua</button>',
+      '    </div>',
+      '    <div class="psd-inbox-list" id="psdInboxList"></div>',
+      '  </div>',
+      '</div>',
       '<div class="psd-motor-row">',
       '  <button type="button" class="psd-btn psd-motor-nav" id="psdPrevMotor" aria-label="Motor sebelumnya">‹</button>',
       '  <button type="button" class="psd-btn psd-motor-mid" id="psdOpenPicker">Ganti Motor</button>',
@@ -1329,6 +1386,153 @@
     sheetEl.querySelector('#btnOpenLog').addEventListener('click', function () {
       setSettingsOpen(false);
       if (window.HondaDebugLog) window.HondaDebugLog.openPanel();
+    });
+
+    // v183 Mini Card Rincian Live Inbox inside Host Deck (calculated + mark read + filter)
+    var inboxItems = [];
+    var inboxFilter = 'all';
+    var inboxWrap = deckEl.querySelector('#psdInboxWrap');
+    var inboxBar = deckEl.querySelector('#psdInboxBar');
+    var inboxLatest = deckEl.querySelector('#psdInboxLatest');
+    var inboxCnt = deckEl.querySelector('#psdInboxCnt');
+    var inboxChev = deckEl.querySelector('#psdInboxChev');
+    var inboxList = deckEl.querySelector('#psdInboxList');
+    var inboxReadAll = deckEl.querySelector('#psdInboxReadAll');
+    var queueLen = 0;
+    function escHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function fmtRp(n) {
+      var v = Math.round(Number(n) || 0);
+      return v > 0 ? 'Rp ' + v.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
+    }
+    function fmtJt(n) {
+      var v = Number(n) || 0;
+      if (v <= 0) return '';
+      var jt = v / 1000000;
+      return 'DP ' + (jt % 1 === 0 ? jt.toFixed(0) : jt.toFixed(1).replace('.', ',')) + 'jt';
+    }
+    function shortMotor(name) {
+      return String(name || '').replace(/^(All New|New|NEW)\s+/i, '').replace(/\s+STANDAR\s+/i, ' ').trim();
+    }
+    function buildSummaryLine(it) {
+      if (!it.motorName) return escHtml(it.comment);
+      if (it.isCash) return 'CASH OTR → ' + (fmtRp(it.otr) || 'Cek pricelist');
+      var parts = [];
+      if (it.dp) parts.push(fmtJt(it.dp));
+      if (it.tenor) parts.push(it.tenor + ' bln');
+      var head = parts.length ? parts.join(' · ') + ' → ' : '';
+      return head + (it.cicilan ? fmtRp(it.cicilan) + '/bln' : escHtml(it.comment));
+    }
+    function updateBadge() {
+      if (!inboxCnt) return;
+      var unread = inboxItems.filter(function (x) { return !x.read; }).length;
+      if (queueLen > 0) {
+        inboxCnt.textContent = '+' + queueLen;
+        inboxCnt.classList.add('has-q');
+      } else if (unread > 0) {
+        inboxCnt.textContent = String(unread);
+        inboxCnt.classList.add('has-q');
+      } else {
+        inboxCnt.classList.remove('has-q');
+      }
+    }
+    function renderInbox() {
+      if (!inboxList || !inboxLatest) return;
+      updateBadge();
+      if (!inboxItems.length) {
+        inboxLatest.innerHTML = 'Menunggu komentar masuk…';
+        inboxList.innerHTML = '<div style="padding:10px;text-align:center;font-size:10px;opacity:0.55;">Belum ada komentar masuk</div>';
+        return;
+      }
+      var top = inboxItems[0];
+      var topRes = top.motorName ? (shortMotor(top.motorName) + ' · ' + (top.isCash ? fmtRp(top.otr) : (top.cicilan ? fmtRp(top.cicilan) + '/bln' : top.comment))) : top.comment;
+      inboxLatest.innerHTML = '<strong>@' + escHtml(top.user) + '</strong>' + escHtml(topRes);
+      var rows = inboxItems.map(function (it, idx) {
+        return { it: it, idx: idx };
+      }).filter(function (r) {
+        return inboxFilter === 'all' ? true : !r.it.read;
+      });
+      if (!rows.length) {
+        inboxList.innerHTML = '<div style="padding:10px;text-align:center;font-size:10px;opacity:0.55;">Semua komentar sudah dibaca ✓</div>';
+        return;
+      }
+      inboxList.innerHTML = rows.map(function (r) {
+        var it = r.it;
+        var bCls = it.status === 'duplikat' ? ' is-dup' : '';
+        var bTxt = it.status === 'duplikat' ? 'dup' : (it.status === 'manual' ? 'tap' : 'auto');
+        var mTxt = it.motorName ? shortMotor(it.motorName) : 'Komentar';
+        return '<div class="psd-icard' + (it.read ? ' is-read' : '') + '">' +
+          '<button type="button" class="psd-icard-main" data-idx="' + r.idx + '">' +
+          '  <div class="psd-icard-top"><strong>@' + escHtml(it.user) + '</strong><span class="psd-icard-motor">' + escHtml(mTxt) + '</span><span class="psd-icard-badge' + bCls + '">' + bTxt + '</span></div>' +
+          '  <div class="psd-icard-res">' + buildSummaryLine(it) + '</div>' +
+          '</button>' +
+          '<button type="button" class="psd-icard-chk" data-chk="' + r.idx + '" aria-label="Tandai dibaca">' + (it.read ? '✓' : '·') + '</button>' +
+          '</div>';
+      }).join('');
+    }
+    if (inboxBar && inboxWrap) {
+      inboxBar.addEventListener('click', function () {
+        var open = inboxWrap.classList.toggle('is-open');
+        if (inboxChev) inboxChev.textContent = open ? '▴' : '▾';
+        if (open) renderInbox();
+      });
+    }
+    if (inboxWrap) {
+      inboxWrap.querySelectorAll('.psd-itab').forEach(function (tb) {
+        tb.addEventListener('click', function () {
+          inboxFilter = tb.dataset.filter || 'all';
+          inboxWrap.querySelectorAll('.psd-itab').forEach(function (x) { x.classList.toggle('is-on', x === tb); });
+          renderInbox();
+        });
+      });
+    }
+    if (inboxReadAll) {
+      inboxReadAll.addEventListener('click', function () {
+        inboxItems.forEach(function (x) { x.read = true; });
+        renderInbox();
+      });
+    }
+    if (inboxList) {
+      inboxList.addEventListener('click', function (ev) {
+        var chk = ev.target && ev.target.closest && ev.target.closest('[data-chk]');
+        if (chk) {
+          var ci = inboxItems[Number(chk.dataset.chk)];
+          if (ci) { ci.read = !ci.read; renderInbox(); }
+          return;
+        }
+        var btn = ev.target && ev.target.closest && ev.target.closest('.psd-icard-main');
+        if (!btn) return;
+        var it = inboxItems[Number(btn.dataset.idx)];
+        if (!it) return;
+        it.read = true;
+        if (window.HondaLiveSimulateManual) window.HondaLiveSimulateManual(it.comment, it.user);
+        renderInbox();
+        if (inboxWrap) inboxWrap.classList.remove('is-open');
+        if (inboxChev) inboxChev.textContent = '▾';
+      });
+    }
+    window.addEventListener('honda:inbox-comment', function (ev) {
+      var d = ev && ev.detail;
+      if (!d || !d.comment) return;
+      inboxItems.unshift({
+        user: d.user || 'penonton',
+        comment: d.comment,
+        status: d.status || 'masuk',
+        motorName: d.motorName || '',
+        dp: d.dp || null,
+        tenor: d.tenor || null,
+        cicilan: d.cicilan || null,
+        otr: d.otr || 0,
+        isCash: !!d.isCash,
+        read: false
+      });
+      if (inboxItems.length > 15) inboxItems.length = 15;
+      renderInbox();
+    });
+    window.addEventListener('honda:queue-update', function (ev) {
+      queueLen = (ev && ev.detail && Number(ev.detail.queueLength)) || 0;
+      updateBadge();
     });
   }
 

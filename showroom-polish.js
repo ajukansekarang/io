@@ -322,7 +322,7 @@
       '    radial-gradient(ellipse 76% 38% at 22% 58%, rgba(180,180,188,0.48) 0%, transparent 64%),',
       '    radial-gradient(ellipse 55% 44% at 82% 80%, rgba(74,17,32,0.34) 0%, transparent 58%),',
       '    linear-gradient(148deg, #F4F4F6 0%, #EAEAEF 36%, #D4D4DC 68%, #AEAEB6 100%) !important;',
-      '  background-attachment: fixed !important;',
+      '  background-attachment: scroll !important;',
       '}',
       'html[data-theme="dark"]:has(body.has-ps-deck), html[data-theme="dark"] body.has-ps-deck,',
       'html[data-theme="dark"]:has(body.has-ps-landscape), html[data-theme="dark"] body.has-ps-landscape {',
@@ -333,7 +333,7 @@
       '    radial-gradient(ellipse 72% 40% at 26% 62%, rgba(74,17,32,0.58) 0%, transparent 64%),',
       '    radial-gradient(ellipse 60% 42% at 85% 84%, rgba(20,20,22,0.82) 0%, transparent 60%),',
       '    linear-gradient(148deg, #3A1724 0%, #0B0B0B 48%, #12080C 100%) !important;',
-      '  background-attachment: fixed !important;',
+      '  background-attachment: scroll !important;',
       '}',
 
       /* 2. Optical Glass Slabs (Main Container & Host Control Deck) */

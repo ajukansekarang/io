@@ -7,13 +7,13 @@
   var WS_URL = 'ws://127.0.0.1:8080';
   var RECONNECT_MS = 4000;
   var CONTEXT_TTL_MS = 180000;
-  var EXEC_COOLDOWN_MS = 650;
+  var EXEC_COOLDOWN_MS = 2400;
   var SPLIT_CHAT_PARTIAL_MS = 1350;
   var SPLIT_CHAT_COMPLETE_MS = 420;
-  var USER_DUP_COOLDOWN_MS = 4000;
-  var USER_RATE_WINDOW_MS = 5000;
-  var USER_RATE_MAX_MSGS = 5;
-  var MAX_QUEUE_SIZE = 6;
+  var USER_DUP_COOLDOWN_MS = 15000;
+  var USER_RATE_WINDOW_MS = 12000;
+  var USER_RATE_MAX_MSGS = 2;
+  var MAX_QUEUE_SIZE = 12;
 
   var ws = null;
   var reconnectTimer = null;
@@ -216,7 +216,7 @@
         var parts = item.split(':');
         var dot = document.createElement('span');
         dot.id = 'honda-dot-' + parts[0];
-        dot.style.cssText = 'width:7px;height:7px;border-radius:50%;background:' + parts[1] + ';transition:all 0.2s ease;';
+        dot.style.cssText = 'width:7px;height:7px;border-radius:50%;background:' + parts[1] + ';transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease;';
         dotsPill.appendChild(dot);
       });
       document.body.appendChild(dotsPill);
@@ -288,7 +288,7 @@
       userSpamMap[uKey] = rec;
     }
     if (rec.lastNorm === norm && (now - rec.lastAt) < USER_DUP_COOLDOWN_MS) {
-      dbgLog('dropped', { user: uKey, comment: String(text || '').trim(), reason: 'duplikat_4s' });
+      dbgLog('dropped', { user: uKey, comment: String(text || '').trim(), reason: 'duplikat_15s' });
       return true;
     }
     rec.timestamps = rec.timestamps.filter(function (ts) { return (now - ts) <= USER_RATE_WINDOW_MS; });
@@ -578,7 +578,7 @@
       : null;
     var prevGlobalCtx = (now - globalContext.updatedAt <= CONTEXT_TTL_MS) ? globalContext : null;
 
-    var motorName = parsed.motorName;
+    var motorName = fixLiveMotorMatch(combinedText, parsed.motorName);
     var tenor = parsed.tenor;
     var dp = parsed.dp;
     var cicilan = parsed.cicilan;
@@ -588,8 +588,6 @@
       var refCtx = null;
       if (prevUserCtx && (!prevUserCtx.motorName || getMotorFamily(prevUserCtx.motorName) === getMotorFamily(motorName))) {
         refCtx = prevUserCtx;
-      } else if (prevGlobalCtx && prevGlobalCtx.motorName && getMotorFamily(prevGlobalCtx.motorName) === getMotorFamily(motorName)) {
-        refCtx = prevGlobalCtx;
       }
       if (refCtx) {
         if (tenor === null && refCtx.tenor !== null) tenor = refCtx.tenor;
@@ -616,6 +614,9 @@
     if (parsed.wantsCredit && isCash === false && dp === null && cicilan === null && prevUserCtx) {
       if (tenor === null) tenor = prevUserCtx.lastTenor || prevUserCtx.tenor || null;
       dp = prevUserCtx.lastDp || prevUserCtx.dp || null;
+    }
+    if (!isCash && (tenor === null || tenor === undefined)) {
+      tenor = 35; // v182: selalu reset ke default 35 bln jika penonton tidak menyebut tenor
     }
     var savedCreditDp = !isCash ? dp : (prevUserCtx ? prevUserCtx.lastDp : null);
     var savedCreditTenor = !isCash ? tenor : (prevUserCtx ? prevUserCtx.lastTenor : null);
@@ -651,13 +652,97 @@
     });
   }
 
+  function calcLiveInboxSummary(text) {
+    var fallbackMotor = getActiveMotorFallback();
+    var parsed = (window.VOICE_RULES && window.VOICE_RULES.parseCommand)
+      ? window.VOICE_RULES.parseCommand(String(text || ''), fallbackMotor)
+      : { motorName: fallbackMotor, tenor: null, dp: null, cicilan: null, isCash: false };
+    var mName = fixLiveMotorMatch(text, parsed && parsed.motorName ? parsed.motorName : null);
+    if (!mName || !window.DATA_MOTOR || !window.DATA_MOTOR[mName]) {
+      return { motorName: '', dp: null, tenor: null, cicilan: null, otr: 0, isCash: !!(parsed && parsed.isCash) };
+    }
+    var m = window.DATA_MOTOR[mName];
+    var otr = Number(m.harga || m.otr || 0) || 0;
+    var tbl = m.tabel || m.dp || {};
+    var dps = Object.keys(tbl).map(Number).filter(isFinite).sort(function (a, b) { return a - b; });
+    if (parsed && parsed.isCash) {
+      return { motorName: mName, dp: null, tenor: null, cicilan: null, otr: otr, isCash: true };
+    }
+    var tenor = (parsed && parsed.tenor !== null && parsed.tenor !== undefined) ? Number(parsed.tenor) : 35;
+    if (!dps.length) {
+      return { motorName: mName, dp: parsed.dp || null, tenor: tenor, cicilan: null, otr: otr, isCash: false };
+    }
+    // Snap tenor to nearest valid key in first DP row
+    var availT = Object.keys(tbl[String(dps[0])] || {}).map(Number).filter(isFinite).sort(function (a, b) { return a - b; });
+    if (availT.length && availT.indexOf(tenor) === -1) {
+      tenor = availT.reduce(function (best, cur) {
+        return Math.abs(cur - tenor) < Math.abs(best - tenor) ? cur : best;
+      }, availT[0]);
+    }
+    var chosenDp = dps[0];
+    if (parsed && parsed.dp !== null && parsed.dp !== undefined) {
+      chosenDp = dps.reduce(function (best, cur) {
+        return Math.abs(cur - parsed.dp) < Math.abs(best - parsed.dp) ? cur : best;
+      }, dps[0]);
+    } else if (parsed && parsed.cicilan !== null && parsed.cicilan !== undefined) {
+      chosenDp = dps.reduce(function (best, cur) {
+        var cCur = Number((tbl[String(cur)] || {})[String(tenor)] || 0);
+        var cBest = Number((tbl[String(best)] || {})[String(tenor)] || 0);
+        return Math.abs(cCur - parsed.cicilan) < Math.abs(cBest - parsed.cicilan) ? cur : best;
+      }, dps[0]);
+    }
+    var cicilan = Number((tbl[String(chosenDp)] || {})[String(tenor)] || 0) || 0;
+    return { motorName: mName, dp: chosenDp, tenor: tenor, cicilan: cicilan, otr: otr, isCash: false };
+  }
+
+  function emitInboxComment(user, text, status) {
+    try {
+      var summary = calcLiveInboxSummary(text);
+      window.dispatchEvent(new CustomEvent('honda:inbox-comment', {
+        detail: {
+          user: String(user || 'penonton'),
+          comment: String(text || '').trim(),
+          status: status || 'masuk',
+          ts: Date.now(),
+          motorName: summary.motorName,
+          dp: summary.dp,
+          tenor: summary.tenor,
+          cicilan: summary.cicilan,
+          otr: summary.otr,
+          isCash: !!summary.isCash
+        }
+      }));
+    } catch (e) {}
+  }
+
+  function fixLiveMotorMatch(rawText, matchedName) {
+    var s = String(rawText || '').toLowerCase();
+    if (!window.DATA_MOTOR) return matchedName;
+    if (/\bcbr\b/.test(s) && /black\s*freedom/.test(s) && window.DATA_MOTOR['NEW CBR 250 RR STANDAR BLACK FREEDOM']) {
+      return 'NEW CBR 250 RR STANDAR BLACK FREEDOM';
+    }
+    if (/\bbeat\b/.test(s)) {
+      if (/(keyl?e?ss?|smart\s*key)/.test(s) && window.DATA_MOTOR['New BeAT CBS ISS DELUXE SMARTKEY']) {
+        return 'New BeAT CBS ISS DELUXE SMARTKEY';
+      }
+      if (/(de?u?l[eu]x[e]?|dlx)/.test(s) && window.DATA_MOTOR['New BeAT CBS ISS DELUXE']) {
+        return 'New BeAT CBS ISS DELUXE';
+      }
+    }
+    if (/\bvario\b/.test(s) && /\biss\b/.test(s) && !/160|evo|street/.test(s) && window.DATA_MOTOR['All New Vario 125 CBS ISS']) {
+      return 'All New Vario 125 CBS ISS';
+    }
+    return matchedName;
+  }
+
   function dispatchCommentToSim(text, user) {
-    if (!autoSimEnabled) return;
     var now = Date.now();
     var displayUser = String(user || 'penonton').trim() || 'penonton';
     var uKey = displayUser.toLowerCase();
-
-    if (isSpamOrDuplicate(uKey, text, now)) return;
+    var isDup = isSpamOrDuplicate(uKey, text, now);
+    emitInboxComment(displayUser, text, isDup ? 'duplikat' : (autoSimEnabled ? 'antri' : 'manual'));
+    if (!autoSimEnabled) return;
+    if (isDup) return;
 
     var pending = userPendingMap[uKey];
     if (!pending) {
@@ -753,4 +838,21 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
   window.addEventListener('load', function () { applyLayoutOnce(true); positionFloatingControls(); });
+  window.HondaLiveSimulateManual = function (text, user) {
+    var fallbackMotor = getActiveMotorFallback();
+    var parsed = (window.VOICE_RULES && window.VOICE_RULES.parseCommand)
+      ? window.VOICE_RULES.parseCommand(String(text || ''), fallbackMotor)
+      : { motorName: fallbackMotor, tenor: null, dp: null, cicilan: null, isCash: false };
+    var mName = fixLiveMotorMatch(text, parsed.motorName || fallbackMotor);
+    if (!mName) return;
+    var t = (!parsed.isCash && (parsed.tenor === null || parsed.tenor === undefined)) ? 35 : parsed.tenor;
+    if (typeof window.setLiveSimulation === 'function') {
+      window.setLiveSimulation(mName, t, parsed.dp, parsed.cicilan, !!parsed.isCash);
+    }
+    try {
+      window.dispatchEvent(new CustomEvent('honda:live-chat', {
+        detail: { user: String(user || 'host'), comment: String(text || ''), motorName: mName, intent: { dp: parsed.dp, cicilan: parsed.cicilan, tenor: t, isCash: !!parsed.isCash, contextCarryover: false, keepReplyToast: false, skipAutoSpeak: true } }
+      }));
+    } catch (e) {}
+  };
 })();
