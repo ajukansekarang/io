@@ -1314,13 +1314,21 @@
     if (sTn && tnEl) sTn.textContent = tnTxt;
     var hDp = document.getElementById('hsHeroDp');
     var hOtr = document.getElementById('hsHeroOtr');
+    var promoSt = (typeof window.__getHondaPromoState === 'function') ? window.__getHondaPromoState() : null;
+    var isPrOn = !!(promoSt && promoSt.active);
+    var hDpLbl = hDp && hDp.parentNode ? hDp.parentNode.querySelector('.hs-hm-k') : null;
+    var hOtrLbl = hOtr && hOtr.parentNode ? hOtr.parentNode.querySelector('.hs-hm-k') : null;
+    if (hDpLbl) hDpLbl.textContent = (isPrOn && !promoSt.isCash) ? 'DP Promo' : 'DP Sistem';
+    if (hOtrLbl) hOtrLbl.textContent = (isPrOn && promoSt.isCash) ? 'Cash Promo' : 'Cash OTR';
     if (hDp) hDp.textContent = dpTxt;
     if (hOtr) hOtr.textContent = otrEl ? String(otrEl.textContent || '-').trim().replace(/^OTR\s*/i, '').replace(/\s+/g, ' ') : '-';
 
     if (document.body.classList.contains('has-ps-deck')) {
       var rLbl = document.querySelector('#resultCard .result-label');
       var vwName = window.__hondaActiveViewerName ? (' · @' + String(window.__hondaActiveViewerName).replace(/^@+/, '').slice(0, 14)) : '';
-      if (rLbl && tnTxt && tnTxt !== '-') rLbl.textContent = 'CICILAN · ' + tnTxt.toUpperCase() + vwName;
+      if (rLbl && tnTxt && tnTxt !== '-') {
+        rLbl.textContent = (isPrOn ? (promoSt.isCash ? 'CASH PROMO' : 'CICILAN PROMO · ' + tnTxt.toUpperCase()) : ('CICILAN · ' + tnTxt.toUpperCase())) + vwName;
+      }
     }
 
     // Pure GPU roll animation (NEVER overwrite rv.textContent so Rupiah ALWAYS matches slider 100%!)

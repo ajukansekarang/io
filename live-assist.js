@@ -246,7 +246,7 @@
     dealerStrip.className = 'live-ios-dealer-strip';
     dealerStrip.innerHTML = [
       '<div class="ios-dealer-left">',
-      '  <div class="ios-dealer-badge-icon"><img src="logo-honda-wing.png?v=232" alt="Honda" style="width:15px;height:auto;display:block;"></div>',
+      '  <div class="ios-dealer-badge-icon"><img src="logo-honda-wing.png?v=233" alt="Honda" style="width:15px;height:auto;display:block;"></div>',
       '  <div class="ios-dealer-info">',
       '    <span class="ios-dealer-title">Dion · Daya Motor Cibiru</span>',
       '    <span class="ios-dealer-sub">Sales Konsultan · Dion Prayoga</span>',
@@ -275,7 +275,7 @@
       '  <button class="popup-close" type="button" onclick="document.getElementById(\'liveModal\').classList.remove(\'show\')">✕</button>',
       '  <div class="popup-grid">',
       '    <div class="popup-left">',
-      '      <div class="popup-head"><img class="popup-wing" src="logo-honda-wing.png?v=232" alt="Honda"><div class="popup-brand">Daya Motor Cibiru · Bandung</div></div>',
+      '      <div class="popup-head"><img class="popup-wing" src="logo-honda-wing.png?v=233" alt="Honda"><div class="popup-brand">Daya Motor Cibiru · Bandung</div></div>',
       '      <div class="popup-motor" id="popup-motor">New BeAT CBS</div>',
       '      <div class="popup-cicilan">',
       '        <div id="popup-cicilan-title" class="popup-cicilan-kicker">CICILAN PER BULAN</div>',
@@ -327,76 +327,63 @@
     var modalEl = document.getElementById('liveModal');
     if (!motorEl || !otrEl || !dpElement || !tenorEl || !resultTextEl || !modalEl) return;
 
-    var motor = motorEl.textContent;
-    var otr = otrEl.textContent.replace('OTR ', '');
+    var fmtIdr = function (n) { return 'Rp ' + Math.max(0, Math.round(Number(n) || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+    var pSt = (typeof window.__getHondaPromoState === 'function') ? window.__getHondaPromoState() : null;
+    var isCash = pSt ? !!pSt.isCash : (String(resultTextEl.textContent || '').indexOf('CASH') !== -1);
+    var isPrOn = !!(pSt && pSt.active);
+    var motor = pSt && pSt.motorName ? pSt.motorName : motorEl.textContent;
+    var otr = (pSt && pSt.trueOtr > 0) ? fmtIdr(isPrOn && pSt.cashDiscount ? pSt.netOtr : pSt.trueOtr) : otrEl.textContent.replace('OTR ', '');
+    var tenor = pSt && pSt.tenor ? (pSt.tenor + ' bln') : tenorEl.textContent;
     var dpText = dpElement.innerText || dpElement.textContent;
     var matches = dpText.match(/Rp\s*[\d.]+/g);
-    var dp = matches ? matches[matches.length - 1] : dpText;
-    var tenor = tenorEl.textContent;
-    var resultText = resultTextEl.textContent;
-    var isCash = resultText.indexOf('CASH') !== -1;
-    var cicilan = resultText.replace('/bln', '').replace(' CASH', '');
+    var fallbackDp = matches ? matches[matches.length - 1] : dpText;
+    var dpHtml = isCash
+      ? 'TUNAI / CASH'
+      : (pSt && isPrOn
+          ? '<span style="text-decoration:line-through;opacity:0.5;font-size:11px;margin-right:6px;">' + fmtIdr(pSt.trueDp) + '</span>' + fmtIdr(pSt.newDp)
+          : (pSt && pSt.trueDp > 0 ? fmtIdr(pSt.trueDp) : fallbackDp));
+    var cicilan = pSt
+      ? (isCash ? fmtIdr(isPrOn ? pSt.netOtr : pSt.trueOtr) : fmtIdr(isPrOn ? pSt.newCicilan : pSt.trueCicilan))
+      : String(resultTextEl.textContent || '').replace('/bln', '').replace(' CASH', '');
 
     document.getElementById('popup-motor').textContent = motor;
     document.getElementById('popup-otr').textContent = otr;
-    document.getElementById('popup-dp').textContent = isCash ? 'TUNAI / CASH' : dp;
+    document.getElementById('popup-dp').innerHTML = dpHtml;
     document.getElementById('popup-tenor').textContent = isCash ? '-' : tenor;
 
     var titleEl = document.getElementById('popup-cicilan-title');
-    if (titleEl) titleEl.textContent = isCash ? 'HARGA PEMBELIAN CASH (OTR)' : 'CICILAN PER BULAN';
+    if (titleEl) {
+      titleEl.textContent = isCash
+        ? (isPrOn ? 'HARGA CASH PROMO' : 'HARGA PEMBELIAN CASH (OTR)')
+        : (isPrOn ? 'CICILAN PROMO · ' + tenor.toUpperCase() : 'CICILAN PER BULAN');
+    }
     document.getElementById('popup-cicilan-val').textContent = cicilan;
 
     var pBtn = document.getElementById('popup-promo-btn');
     var pNote = document.getElementById('popup-promo-note');
     if (pBtn && pNote) {
-      var mNm = String(motorEl.textContent || '').trim();
-      var dpSliderEl = document.getElementById('dpSlider');
-      var parseDpIdr = function (txt) {
-        var s = String(txt || '').toLowerCase();
-        var mJt = s.match(/(\d+(?:[.,]\d+)?)\s*(?:jt|juta)/);
-        if (mJt) return Math.round(parseFloat(mJt[1].replace(',', '.')) * 1000000);
-        var mRb = s.match(/(\d+(?:[.,]\d+)?)\s*(?:rb|ribu)/);
-        if (mRb) return Math.round(parseFloat(mRb[1].replace(',', '.')) * 1000);
-        return parseInt(s.replace(/[^0-9]/g, ''), 10) || 0;
-      };
-      var dpNum = (dpSliderEl && !isCash && Number(dpSliderEl.value) > 0)
-        ? Math.round(Number(dpSliderEl.value))
-        : parseDpIdr(dpElement.textContent);
-      var tnNum = String(tenorEl.textContent || '').replace(/[^0-9]/g, '');
-      var prRule = (window.PROMO_RULES && window.PROMO_RULES[mNm]) ? window.PROMO_RULES[mNm] : null;
-      var prTenor = (!isCash && prRule && prRule.promos && prRule.promos[tnNum]) ? prRule.promos[tnNum] : null;
-      var cashPromo = (isCash && prRule && prRule.cashDiscount > 0) ? prRule.cashDiscount : 0;
-      var eligible = !!(cashPromo > 0 || (prRule && prTenor && dpNum >= (prRule.triggerDpMin || 0)));
-      var fmtIdr = function (n) { return 'Rp ' + Math.max(0, Math.round(Number(n) || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+      var eligible = !!(pSt && pSt.eligible);
       pBtn.classList.toggle('is-eligible', eligible);
-      pBtn.classList.remove('is-active');
-      pNote.classList.remove('is-show');
-      if (cashPromo > 0) {
-        var otrNum = parseInt(String(otrEl.textContent || '0').replace(/[^0-9]/g, ''), 10) || 0;
-        var netOtr = Math.max(0, otrNum - cashPromo);
-        pBtn.textContent = 'Lihat Promo Cash';
-        pBtn.__promoActiveTxt = 'Promo Cash Aktif ✓';
-        pBtn.__promoIdleTxt = 'Lihat Promo Cash';
-        pNote.textContent = 'Promo Resmi ' + mNm + ' (Cash): Potongan ' + fmtIdr(cashPromo) + ' → OTR Netto ' + fmtIdr(netOtr);
-      } else if (eligible) {
-        var subDp = prTenor.subsidiDp || 0;
-        var dCic = prTenor.diskonCicilan || 0;
-        var cicNum = parseInt(String(resultTextEl.textContent || '0').replace(/[^0-9]/g, ''), 10) || 0;
-        var netDp = Math.max(0, dpNum - subDp);
-        var netCic = Math.max(0, cicNum - dCic);
-        pBtn.textContent = 'Lihat Promo ' + tnNum + ' Bln';
-        pBtn.__promoActiveTxt = 'Promo ' + tnNum + ' Bln Aktif ✓';
-        pBtn.__promoIdleTxt = 'Lihat Promo ' + tnNum + ' Bln';
-        var parts = ['Subsidi DP ' + fmtIdr(subDp) + ' → Bayar DP ' + fmtIdr(netDp)];
-        if (dCic > 0) parts.push('Diskon Cicilan ' + fmtIdr(dCic) + '/bln → ' + fmtIdr(netCic) + '/bln');
-        pNote.textContent = 'Promo Resmi ' + mNm + ' (' + tnNum + ' bln): ' + parts.join(' · ');
+      pBtn.classList.toggle('is-active', !!(eligible && isPrOn));
+      pNote.classList.toggle('is-show', !!(eligible && isPrOn));
+      if (eligible) {
+        if (isCash) {
+          pBtn.textContent = isPrOn ? 'Cash Promo Aktif ✓' : 'Aktifkan Cash Promo';
+          pNote.textContent = 'Promo Resmi ' + motor + ' (Cash): Potongan ' + fmtIdr(pSt.cashDiscount) + ' → OTR Netto ' + fmtIdr(pSt.netOtr);
+        } else {
+          pBtn.textContent = isPrOn ? ('Aktif · ' + pSt.tenor + ' Bln ✓') : ('Aktifkan · ' + pSt.tenor + ' Bln');
+          var parts = ['Subsidi DP ' + fmtIdr(pSt.subDp) + ' → Bayar DP ' + fmtIdr(pSt.newDp)];
+          if (pSt.dCic > 0) parts.push('Diskon Cicilan ' + fmtIdr(pSt.dCic) + '/bln → ' + fmtIdr(pSt.newCicilan) + '/bln');
+          pNote.textContent = 'Promo Resmi ' + motor + ' (' + pSt.tenor + ' bln): ' + parts.join(' · ');
+        }
       }
       if (!pBtn.__promoBound) {
         pBtn.__promoBound = true;
         pBtn.addEventListener('click', function () {
-          var on = pBtn.classList.toggle('is-active');
-          pNote.classList.toggle('is-show', on);
-          pBtn.textContent = on ? (pBtn.__promoActiveTxt || 'Promo Aktif ✓') : (pBtn.__promoIdleTxt || 'Lihat Promo');
+          if (typeof window.__toggleHondaPromo === 'function') {
+            window.__toggleHondaPromo();
+          }
+          openPopup();
         });
       }
     }
