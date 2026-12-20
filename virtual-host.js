@@ -11,7 +11,7 @@
 
   var ASSISTANT_DATA = {
     idle:       { capsuleW: 62, capsuleH: 24, lookX: 0,    lookY: 0.4,  eyeScaleX: 1,    eyeScaleY: 1,    pupilScale: 1,    glow: 'rgba(255,255,255,0.16)', anim: '' },
-    reading:    { capsuleW: 70, capsuleH: 25, lookX: -2.4, lookY: -0.3, eyeScaleX: 1.06, eyeScaleY: 0.90, pupilScale: 1.08, glow: 'rgba(0,122,255,0.45)',   anim: 'di-anim-tilt' },
+    reading:    { capsuleW: 70, capsuleH: 25, lookX: -2.4, lookY: -0.3, eyeScaleX: 1.06, eyeScaleY: 0.90, pupilScale: 1.08, glow: 'rgba(110,31,52,0.52)',   anim: 'di-anim-tilt' },
     simulating: { capsuleW: 68, capsuleH: 25, lookX: 2.0,  lookY: 0.8,  eyeScaleX: 0.96, eyeScaleY: 0.92, pupilScale: 1.02, glow: 'rgba(255,204,0,0.45)',   anim: 'di-anim-scan' },
     tada:       { capsuleW: 74, capsuleH: 26, lookX: 0,    lookY: -1.0, eyeScaleX: 1.14, eyeScaleY: 0.52, pupilScale: 1.10, glow: 'rgba(52,199,89,0.55)',   anim: 'di-anim-bounce' },
     listening:  { capsuleW: 68, capsuleH: 25, lookX: 0,    lookY: 0,    eyeScaleX: 1,    eyeScaleY: 1,    pupilScale: 1,    glow: 'rgba(255, 69, 58, 0.72)', anim: 'di-anim-pulse' },

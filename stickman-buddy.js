@@ -57,7 +57,7 @@
       '  --sm-accent: #222224;',
       '  --sm-gold: #FFCC00;',
       '  --sm-green: #34C759;',
-      '  --sm-blue: #007AFF;',
+      '  --sm-blue: #4A1120;',
       '  --sm-bubble-bg: rgba(24, 24, 27, 0.92);',
       '  --sm-bubble-fg: #FFFFFF;',
       '}',
@@ -67,7 +67,7 @@
       '  --sm-accent: #3A3A3E;',
       '  --sm-gold: #FFD60A;',
       '  --sm-green: #30D158;',
-      '  --sm-blue: #0A84FF;',
+      '  --sm-blue: #6E1F34;',
       '  --sm-bubble-bg: rgba(255, 255, 255, 0.94);',
       '  --sm-bubble-fg: #111113;',
       '}',
@@ -244,7 +244,7 @@
 
   function spawnConfetti(count) {
     if (!confettiWrapEl) return;
-    var colors = ['#E60012', '#FFCC00', '#34C759', '#007AFF', '#FF2D55'];
+    var colors = ['#FFFFFF', '#A1A1AA', '#4A1120', '#6E1F34', '#E60012'];
     var total = count || 10;
     for (var i = 0; i < total; i++) {
       var dot = document.createElement('span');

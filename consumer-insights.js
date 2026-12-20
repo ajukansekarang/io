@@ -260,7 +260,7 @@
       '.hins-chip{background:rgba(128,128,128,0.11);border-radius:999px;padding:3px 8px;font-size:10.5px;font-weight:700;}',
       '.hins-row{background:rgba(128,128,128,0.07);border-radius:9px;padding:6px 8px;margin-bottom:4px;line-height:1.35;}',
       '.hins-foot{display:flex;gap:8px;padding:10px 14px 14px;border-top:1px solid rgba(128,128,128,0.16);}',
-      '.hins-btn{flex:1;border:none;border-radius:11px;padding:9px 10px;font-size:12px;font-weight:800;cursor:pointer;background:#007AFF;color:#fff;}'
+      '.hins-btn{flex:1;border:none;border-radius:11px;padding:9px 10px;font-size:12px;font-weight:800;cursor:pointer;background:#4A1120;color:#fff;border:0.5px solid #631B2E;}'
     ].join('\n');
     document.head.appendChild(st);
   }

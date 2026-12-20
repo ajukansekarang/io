@@ -636,7 +636,7 @@
       '@keyframes afkSpeakPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.42); opacity: 0.72; } }',
       '#honda-afk-banner .afk-text { overflow: hidden; text-overflow: ellipsis; }',
       '#honda-afk-banner .afk-tap { font-size: 9.5px; opacity: 0.65; font-weight: 600; flex-shrink: 0; }',
-      'body.has-picker-open #honda-afk-banner { display: none !important; }',
+      'body.has-picker-open #honda-afk-banner, body.has-settings-open #honda-afk-banner { display: none !important; }',
       '#honda-dynamic-island-host.afk-di-pressing { transform: scale(0.90) !important; border-color: rgba(255,159,10,0.85) !important; box-shadow: 0 0 14px rgba(255,159,10,0.55) !important; }',
       '#honda-dynamic-island-host.afk-di-speaking { border-color: rgba(52,199,89,0.72) !important; box-shadow: 0 0 14px rgba(52,199,89,0.38) !important; transition: border-color 0.25s ease, box-shadow 0.25s ease; }',
       'body.afk-is-on #honda-dynamic-island-host { border-color: rgba(255,159,10,0.55); }',
