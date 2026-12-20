@@ -219,7 +219,7 @@
       '@media (orientation: portrait) and (max-width: 768px) {',
       /* HAPUS TOTAL double layout box di belakang konten! */
       '  html body.has-ps-deck .main {',
-      '    padding: max(70px, calc(env(safe-area-inset-top, 0px) + 58px)) 12px calc(36dvh + env(safe-area-inset-bottom) + 8px) !important;',
+      '    padding: max(78px, calc(env(safe-area-inset-top, 0px) + 64px)) 12px calc(38dvh + env(safe-area-inset-bottom) + 10px) !important;',
       '    max-width: 100% !important; width: 100% !important;',
       '    margin: 0 auto !important;',
       '    box-sizing: border-box !important;',

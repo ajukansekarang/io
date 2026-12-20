@@ -433,13 +433,10 @@
 
     if (isPortrait) {
       if (document.body.classList.contains('has-ps-deck')) {
-        var chatVisD = chatCard && chatCard.classList.contains('is-visible');
-        var chatRectD = chatVisD ? chatCard.getBoundingClientRect() : null;
-        var replyTop = (chatRectD && chatRectD.height > 10) ? Math.round(chatRectD.bottom + 6) : 58;
         card.style.left = '12px';
         card.style.right = 'auto';
         card.style.width = (vw - 24) + 'px';
-        card.style.top = replyTop + 'px';
+        card.style.top = 'calc(env(safe-area-inset-top, 0px) + 6px)';
         card.style.bottom = 'auto';
         card.style.maxHeight = '48px';
         return;
