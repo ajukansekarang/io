@@ -1471,7 +1471,7 @@
     function ensureThemeEngineV243() {
       var old = document.getElementById('honda-theme-engine-v238');
       if (old && old.parentNode) old.parentNode.removeChild(old);
-      var id = 'honda-theme-engine-v247';
+      var id = 'honda-theme-engine-v248';
       var st = document.getElementById(id);
       if (!st) {
         st = document.createElement('style');
@@ -2332,6 +2332,25 @@
           'html[data-ui-style="emboss"] body.has-ps-deck .hs-info-card, html[data-ui-style="emboss"] body.has-ps-landscape .hs-info-card { background: linear-gradient(145deg, #272B34 0%, #15171C 100%) !important; border: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 10px 10px 24px rgba(0,0,0,0.80), -4px -4px 10px rgba(255,255,255,0.055), inset 0 1px 0 rgba(255,255,255,0.12) !important; }',
           'html[data-ui-style="emboss"] body.has-ps-deck #resultCard, html[data-ui-style="emboss"] body.has-ps-landscape #resultCard { background: linear-gradient(145deg, #2A2E38 0%, #15171D 100%) !important; border: 0 !important; box-shadow: 8px 10px 22px rgba(0,0,0,0.80), -3px -3px 10px rgba(255,255,255,0.07), inset 0 1.5px 0 rgba(255,255,255,0.13), inset 0 -1.5px 2px rgba(0,0,0,0.48) !important; }',
           'html[data-ui-style="emboss"] body.has-ps-deck #live-per-day, html[data-ui-style="emboss"] body.has-ps-landscape #live-per-day { background: #14161B !important; border: 0 !important; color: rgba(244,245,247,0.88) !important; box-shadow: inset 2.5px 2.5px 5px rgba(0,0,0,0.82), inset -1.5px -1.5px 3px rgba(255,255,255,0.06) !important; }',
+          /* --- 7G. v248 Sculpted Emboss Sliders (.psd-range, .psd-nudge, #honda-slider-loupe) --- */
+          'html[data-ui-style="emboss"] body.has-ps-deck .psd-sbox, html[data-ui-style="emboss"] body.has-ps-deck .psd-srow { overflow: visible !important; }',
+          /* Light Emboss recessed groove track with live oxblood fill */
+          'html[data-ui-style="emboss"]:not([data-theme="dark"]) body.has-ps-deck .psd-range, html[data-ui-style="emboss"]:not([data-theme="dark"]) body.has-ps-landscape .psd-range { -webkit-appearance: none !important; appearance: none !important; height: 10px !important; border-radius: 999px !important; border: 0 !important; outline: none !important; background: linear-gradient(90deg, #741A33 0%, #4A1120 var(--pct, 0%), #CFD5E0 var(--pct, 0%), #D8DDE6 100%) !important; box-shadow: inset 2.5px 2.5px 5px rgba(132,143,164,0.68), inset -2px -2px 4px rgba(255,255,255,0.92) !important; cursor: pointer; }',
+          /* Dark Emboss recessed groove track with live oxblood fill */
+          'html[data-ui-style="emboss"][data-theme="dark"] body.has-ps-deck .psd-range, html[data-ui-style="emboss"][data-theme="dark"] body.has-ps-landscape .psd-range { -webkit-appearance: none !important; appearance: none !important; height: 10px !important; border-radius: 999px !important; border: 0 !important; outline: none !important; background: linear-gradient(90deg, #7A1B36 0%, #4A1120 var(--pct, 0%), #101216 var(--pct, 0%), #14171C 100%) !important; box-shadow: inset 2.5px 2.5px 5px rgba(0,0,0,0.88), inset -1.5px -1.5px 3px rgba(255,255,255,0.05) !important; cursor: pointer; }',
+          /* 3D Dome Thumbs (Light & Dark) */
+          'html[data-ui-style="emboss"]:not([data-theme="dark"]) body.has-ps-deck .psd-range::-webkit-slider-thumb, html[data-ui-style="emboss"]:not([data-theme="dark"]) body.has-ps-landscape .psd-range::-webkit-slider-thumb { -webkit-appearance: none !important; appearance: none !important; width: 22px !important; height: 22px !important; border-radius: 50% !important; background: radial-gradient(circle at 32% 28%, #8F2442 0%, #581426 56%, #340A16 100%) !important; border: 2px solid #F1F4F9 !important; box-shadow: 3px 3px 7px rgba(105,115,134,0.62), -2px -2px 5px rgba(255,255,255,0.92), inset 0 1px 2px rgba(255,255,255,0.28) !important; cursor: pointer; }',
+          'html[data-ui-style="emboss"][data-theme="dark"] body.has-ps-deck .psd-range::-webkit-slider-thumb, html[data-ui-style="emboss"][data-theme="dark"] body.has-ps-landscape .psd-range::-webkit-slider-thumb { -webkit-appearance: none !important; appearance: none !important; width: 22px !important; height: 22px !important; border-radius: 50% !important; background: radial-gradient(circle at 32% 28%, #962646 0%, #5A1527 56%, #310914 100%) !important; border: 2px solid #262A33 !important; box-shadow: 3px 3px 8px rgba(0,0,0,0.85), -1.5px -1.5px 4px rgba(255,255,255,0.08), inset 0 1px 2px rgba(255,255,255,0.26) !important; cursor: pointer; }',
+          'html[data-ui-style="emboss"]:not([data-theme="dark"]) body.has-ps-deck .psd-range::-moz-range-thumb { width: 22px !important; height: 22px !important; border-radius: 50% !important; background: radial-gradient(circle at 32% 28%, #8F2442 0%, #581426 56%, #340A16 100%) !important; border: 2px solid #F1F4F9 !important; box-shadow: 3px 3px 7px rgba(105,115,134,0.62), -2px -2px 5px rgba(255,255,255,0.92) !important; cursor: pointer; }',
+          'html[data-ui-style="emboss"][data-theme="dark"] body.has-ps-deck .psd-range::-moz-range-thumb { width: 22px !important; height: 22px !important; border-radius: 50% !important; background: radial-gradient(circle at 32% 28%, #962646 0%, #5A1527 56%, #310914 100%) !important; border: 2px solid #262A33 !important; box-shadow: 3px 3px 8px rgba(0,0,0,0.85), -1.5px -1.5px 4px rgba(255,255,255,0.08) !important; cursor: pointer; }',
+          /* Sculpted borderless - / + nudge buttons */
+          'html[data-ui-style="emboss"]:not([data-theme="dark"]) body.has-ps-deck .psd-nudge { background: linear-gradient(145deg, #EEF1F6 0%, #D4DAE3 100%) !important; border: 0 !important; color: #1C1C1E !important; box-shadow: 3px 3px 7px rgba(145,155,172,0.58), -2.5px -2.5px 6px rgba(255,255,255,0.94) !important; }',
+          'html[data-ui-style="emboss"]:not([data-theme="dark"]) body.has-ps-deck .psd-nudge:active { box-shadow: inset 2px 2px 4px rgba(140,150,168,0.62), inset -1.5px -1.5px 3px rgba(255,255,255,0.90) !important; }',
+          'html[data-ui-style="emboss"][data-theme="dark"] body.has-ps-deck .psd-nudge { background: linear-gradient(145deg, #272B34 0%, #171A20 100%) !important; border: 0 !important; color: #F4F5F7 !important; box-shadow: 3.5px 3.5px 8px rgba(0,0,0,0.78), -2px -2px 5px rgba(255,255,255,0.05) !important; }',
+          'html[data-ui-style="emboss"][data-theme="dark"] body.has-ps-deck .psd-nudge:active { box-shadow: inset 2px 2px 5px rgba(0,0,0,0.85), inset -1.5px -1.5px 3px rgba(255,255,255,0.05) !important; }',
+          /* Sculpted floating loupe tooltip */
+          'html[data-ui-style="emboss"]:not([data-theme="dark"]) #honda-slider-loupe { background: linear-gradient(145deg, #F0F3F8 0%, #D5DAE4 100%) !important; border: 0 !important; color: #1C1C1E !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 6px 8px 18px rgba(130,140,160,0.58), -3px -3px 8px rgba(255,255,255,0.96) !important; }',
+          'html[data-ui-style="emboss"][data-theme="dark"] #honda-slider-loupe { background: linear-gradient(145deg, #2B2F39 0%, #171A20 100%) !important; border: 0 !important; color: #F4F5F7 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 6px 8px 20px rgba(0,0,0,0.82), -3px -3px 8px rgba(255,255,255,0.055) !important; }',
           'html[data-ui-style="emboss"][data-theme="dark"] #honda-ps-deck,',
           'html[data-ui-style="emboss"][data-theme="dark"] #' + SHEET_ID + ',',
           'html[data-ui-style="emboss"][data-theme="dark"] #' + SHEET_ID + ' .pss-head,',
@@ -2817,8 +2836,8 @@
     var ciR = document.getElementById('cicilanSlider');
     var dpD = deckEl.querySelector('#psdDpRange');
     var ciD = deckEl.querySelector('#psdCicilRange');
-    if (dpR && dpD) { dpD.min = dpR.min; dpD.max = dpR.max; dpD.step = dpR.step; dpD.value = dpR.value; }
-    if (ciR && ciD) { ciD.min = ciR.min; ciD.max = ciR.max; ciD.step = ciR.step; ciD.value = ciR.value; }
+    if (dpR && dpD) { dpD.min = dpR.min; dpD.max = dpR.max; dpD.step = dpR.step; dpD.value = dpR.value; var _dpMin = Number(dpR.min) || 0, _dpMax = Number(dpR.max) || 100; dpD.style.setProperty('--pct', (_dpMax > _dpMin ? (((Number(dpR.value) - _dpMin) / (_dpMax - _dpMin)) * 100) : 0).toFixed(2) + '%'); }
+    if (ciR && ciD) { ciD.min = ciR.min; ciD.max = ciR.max; ciD.step = ciR.step; ciD.value = ciR.value; var _ciMin = Number(ciR.min) || 0, _ciMax = Number(ciR.max) || 100; ciD.style.setProperty('--pct', (_ciMax > _ciMin ? (((Number(ciR.value) - _ciMin) / (_ciMax - _ciMin)) * 100) : 0).toFixed(2) + '%'); }
     deckEl.querySelector('#psdDpVal').textContent = ((document.getElementById('dpValue') || {}).textContent || '—').trim();
     deckEl.querySelector('#psdCicilVal').textContent = ((document.getElementById('cicilanValueSmall') || {}).textContent || '—').trim();
 
