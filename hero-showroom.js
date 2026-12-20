@@ -411,22 +411,22 @@
       /* 3. KARTU HASIL CICILAN (#resultCard) — Focal point nomor 1 (pijakan motor!) */
       '  html body.has-ps-deck #resultCard {',
       '    position: relative !important; z-index: 6 !important;',
-      '    margin: 0 !important; padding: 8px 16px !important; box-sizing: border-box !important;',
+      '    margin: 0 !important; padding: 6px 14px !important; box-sizing: border-box !important;',
       '    border-radius: 18px !important;',
       '    background: linear-gradient(180deg, #1F1F22 0%, #0D0D0F 100%) !important;',
       '    border: 0.75px solid rgba(255,255,255,0.16) !important;',
       '    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 12px 24px -12px rgba(0,0,0,0.45) !important;',
       '    display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important;',
-      '    text-align: center !important; gap: 2px !important;',
+      '    text-align: center !important; gap: 1px !important;',
       '  }',
       '  html body.has-ps-deck #resultCard.bump-result { transform: none !important; }',
       '  html body.has-ps-deck #resultCard .result-label {',
-      '    display: block !important; font-size: 9px !important; font-weight: 700 !important; line-height: 1.2 !important;',
+      '    display: block !important; font-size: 8.5px !important; font-weight: 700 !important; line-height: 1.1 !important;',
       '    letter-spacing: 0.08em !important; text-transform: uppercase !important;',
       '    color: rgba(255,255,255,0.58) !important; margin: 0 !important; padding: 0 !important; flex-shrink: 0 !important; transform: none !important;',
       '  }',
       '  html body.has-ps-deck #resultCard #resultValue {',
-      '    font-size: 26px !important; font-weight: 900 !important; letter-spacing: -0.035em !important; font-variant-numeric: tabular-nums !important;',
+      '    font-size: 25px !important; font-weight: 900 !important; letter-spacing: -0.035em !important; font-variant-numeric: tabular-nums !important;',
       '    line-height: 1.06 !important; color: #FFFFFF !important; margin: 0 !important; padding: 0 !important; flex-shrink: 0 !important;',
       '    justify-content: center !important;',
       '  }',
@@ -435,8 +435,8 @@
       '    font-size: 13px !important; font-weight: 600 !important; color: rgba(255,255,255,0.62) !important;',
       '  }',
       '  html body.has-ps-deck #resultCard .live-per-day {',
-      '    font-size: 9.5px !important; font-weight: 600 !important; padding: 2px 10px !important;',
-      '    margin: 2px 0 0 !important; border-radius: 999px !important; letter-spacing: 0.01em !important; flex-shrink: 0 !important;',
+      '    font-size: 9.5px !important; font-weight: 600 !important; padding: 2px 9px !important;',
+      '    margin: 1px 0 0 !important; border-radius: 999px !important; letter-spacing: 0.01em !important; flex-shrink: 0 !important; line-height: 1.2 !important;',
       '    background: rgba(255,255,255,0.08) !important; border: 0.75px solid rgba(255,255,255,0.16) !important;',
       '    color: rgba(255,255,255,0.88) !important; font-variant-numeric: tabular-nums !important;',
       '  }',
@@ -1112,7 +1112,7 @@
       '#hsEdgePeek.is-showing.side-right { transform: translate3d(-8px, 0, 0) !important; }',
       '@media (prefers-reduced-motion: reduce) { .hs-spotlight, .hs-watermark, .hs-ghost-prev, .hs-ghost-next, .hs-pedestal-shadow, .hs-bike-img, #resultCard::after, .hs-vchip.is-ready::before, .hs-ep-hover-ring, .hs-ep-core { animation: none !important; } }',
       /* === v175 LIVE COLLISION GUARDS === */
-      'html body.has-ps-deck #resultCard { height: 76px !important; min-height: 76px !important; max-height: 76px !important; flex: 0 0 76px !important; justify-content: center !important; overflow: hidden !important; box-sizing: border-box !important; }',
+      'html body.has-ps-deck #resultCard { height: 80px !important; min-height: 80px !important; max-height: 80px !important; flex: 0 0 80px !important; justify-content: center !important; overflow: hidden !important; box-sizing: border-box !important; }',
       'html body.has-ps-deck #resultCard > .live-bottom-actions, html body.has-ps-deck #resultCard > .live-ios-dealer-strip, html body.has-ps-deck #resultCard > .live-info-bar { display: none !important; }',
       'html body.has-ps-deck .header .brand-text, html body.has-ps-landscape .header .brand-text { max-width: 148px !important; overflow: hidden !important; }',
       'html body.has-ps-deck .header .brand-text strong, html body.has-ps-deck .header .brand-text span, html body.has-ps-landscape .header .brand-text strong, html body.has-ps-landscape .header .brand-text span { white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }',
@@ -1800,4 +1800,36 @@
   if (document.documentElement.classList.contains('is-liquid-glass')) {
     setTimeout(function () { syncLiquidGlassState(true, _lgCurInt, _lgCurBlur); }, 0);
   }
+
+  // v195 bike swipe on stage (#openPicker) -> next/prev motor
+  (function initBikeSwipe() {
+    var bind = function () {
+      var st = document.getElementById('openPicker');
+      if (!st || st.dataset.hsSwipeBound) return;
+      st.dataset.hsSwipeBound = '1';
+      var sx = 0, sy = 0, active = false;
+      st.addEventListener('touchstart', function (ev) {
+        var t = ev.touches && ev.touches[0];
+        if (!t) return;
+        sx = t.clientX; sy = t.clientY; active = true;
+      }, { passive: true });
+      st.addEventListener('touchend', function (ev) {
+        if (!active) return;
+        active = false;
+        var t = ev.changedTouches && ev.changedTouches[0];
+        if (!t) return;
+        var dx = t.clientX - sx, dy = t.clientY - sy;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.45) {
+          var btn = document.getElementById(dx < 0 ? 'psdNextMotor' : 'psdPrevMotor');
+          if (btn) {
+            if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {}
+            btn.click();
+          }
+        }
+      }, { passive: true });
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+    else bind();
+    setTimeout(bind, 1200);
+  })();
 })();

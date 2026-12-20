@@ -338,10 +338,16 @@
       '  .psd-iread-all { border: 0; background: transparent; color: #4A1120; font-size: 9.5px; font-weight: 700; padding: 2px 4px; cursor: pointer; }',
       '  html[data-theme="dark"] .psd-iread-all { color: rgba(255,255,255,0.80); }',
       '  .psd-inbox-list { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }',
-      '  .psd-icard { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 0.5px solid rgba(0,0,0,0.06); }',
+      '  .psd-icard { display: flex; align-items: center; gap: 6px; padding: 7px 10px 7px 9px; border-left: 3px solid #4A1120; border-bottom: 0.5px solid rgba(0,0,0,0.06); transition: opacity 0.2s ease, border-color 0.2s ease; }',
       '  html[data-theme="dark"] .psd-icard { border-bottom-color: rgba(255,255,255,0.07); }',
       '  .psd-icard:last-child { border-bottom: 0; }',
-      '  .psd-icard.is-read { opacity: 0.52; }',
+      '  .psd-icard.is-read { opacity: 0.48; border-left-color: transparent; }',
+      '  .psd-icard-done { flex: 0 0 auto; width: 18px; text-align: center; font-size: 11px; font-weight: 800; color: #4A1120; opacity: 0; transition: opacity 0.2s ease; }',
+      '  html[data-theme="dark"] .psd-icard-done { color: rgba(255,255,255,0.75); }',
+      '  .psd-icard.is-read .psd-icard-done { opacity: 1; }',
+      '  .psd-qmode-btn { border: 0.75px solid rgba(0,0,0,0.12); background: rgba(0,0,0,0.05); color: #1D1D1F; font-size: 9.5px; font-weight: 800; padding: 3px 8px; border-radius: 99px; cursor: pointer; white-space: nowrap; }',
+      '  html[data-theme="dark"] .psd-qmode-btn { border-color: rgba(255,255,255,0.14); background: rgba(255,255,255,0.08); color: rgba(245,245,247,0.88); }',
+      '  .psd-qmode-btn.is-queue { background: #4A1120; border-color: #631B2E; color: #FFFFFF; }',
       '  .psd-icard-main { flex: 1; min-width: 0; border: 0; background: transparent; padding: 0; text-align: left; cursor: pointer; }',
       '  .psd-icard-top { display: flex; align-items: center; gap: 5px; font-size: 10px; color: #1D1D1F; }',
       '  html[data-theme="dark"] .psd-icard-top { color: rgba(245,245,247,0.92); }',
@@ -1127,7 +1133,10 @@
       '              <button type="button" class="psd-itab is-on" data-filter="all">Semua</button>',
       '              <button type="button" class="psd-itab" data-filter="unread">Belum dicek</button>',
       '            </div>',
-      '            <button type="button" class="psd-iread-all" id="psdInboxReadAll">Bersihkan</button>',
+      '            <div style="display:flex;align-items:center;gap:5px;">',
+      '              <button type="button" class="psd-qmode-btn" id="psdQueueModeBtn" title="Mode Auto atau Antri">Auto</button>',
+      '              <button type="button" class="psd-iread-all" id="psdInboxReadAll">Bersihkan</button>',
+      '            </div>',
       '          </div>',
       '          <div class="psd-inbox-list" id="psdInboxList"></div>',
       '        </div>',
@@ -1434,26 +1443,78 @@
         setDeckPage(Number(tb.dataset.page) || 0);
       });
     });
-    // Swipe left/right between Kontrol & Komen (ignores range slider drags!)
-    if (slidesVp) {
-      var sx = 0, sy = 0, dragging = false;
+    // v195 Real-time 1:1 finger-tracking swipe between Kontrol & Komen (ignores range slider drags!)
+    var slidesTrack = deckEl.querySelector('#psdSlidesTrack');
+    if (slidesVp && slidesTrack) {
+      var sx = 0, sy = 0, dragging = false, lockedAxis = null, lastDx = 0;
       slidesVp.addEventListener('touchstart', function (ev) {
         if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.closest('.psd-sbox'))) { dragging = false; return; }
         var t = ev.touches && ev.touches[0];
         if (!t) return;
-        sx = t.clientX; sy = t.clientY; dragging = true;
+        sx = t.clientX; sy = t.clientY; lastDx = 0; lockedAxis = null; dragging = true;
       }, { passive: true });
-      slidesVp.addEventListener('touchend', function (ev) {
+      slidesVp.addEventListener('touchmove', function (ev) {
         if (!dragging) return;
-        dragging = false;
-        var t = ev.changedTouches && ev.changedTouches[0];
+        var t = ev.touches && ev.touches[0];
         if (!t) return;
         var dx = t.clientX - sx;
         var dy = t.clientY - sy;
-        if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-          setDeckPage(dx < 0 ? 1 : 0);
+        if (!lockedAxis) {
+          if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
+            lockedAxis = Math.abs(dx) > Math.abs(dy) * 1.15 ? 'x' : 'y';
+            if (lockedAxis === 'x') slidesTrack.style.transition = 'none';
+          }
+        }
+        if (lockedAxis === 'x') {
+          lastDx = dx;
+          var vw = slidesVp.clientWidth || 320;
+          var base = curPage === 1 ? -vw : 0;
+          var nextX = Math.max(-vw * 1.08, Math.min(vw * 0.08, base + dx));
+          slidesTrack.style.transform = 'translate3d(' + nextX + 'px, 0, 0)';
         }
       }, { passive: true });
+      slidesVp.addEventListener('touchend', function () {
+        if (!dragging) return;
+        dragging = false;
+        slidesTrack.style.transition = '';
+        slidesTrack.style.transform = '';
+        if (lockedAxis === 'x') {
+          var vw = slidesVp.clientWidth || 320;
+          var thresh = Math.max(44, vw * 0.16);
+          if (Math.abs(lastDx) > thresh) {
+            var nextPage = lastDx < 0 ? 1 : 0;
+            if (nextPage !== curPage && navigator.vibrate) try { navigator.vibrate(10); } catch (e) {}
+            setDeckPage(nextPage);
+          }
+        }
+        lockedAxis = null;
+      }, { passive: true });
+    }
+    // v195 Auto / Antri toggle synced with window.setHondaAutoSim & #psdQuickSim
+    var qModeBtn = deckEl.querySelector('#psdQueueModeBtn');
+    var qModeIsAuto = true;
+    function renderQModeBtn() {
+      if (!qModeBtn) return;
+      qModeBtn.textContent = qModeIsAuto ? 'Auto' : 'Antri';
+      qModeBtn.classList.toggle('is-queue', !qModeIsAuto);
+      qModeBtn.title = qModeIsAuto ? 'Otomatis ganti layar saat komentar masuk' : 'Antri di daftar Komen (tap untuk tampilkan)';
+    }
+    try {
+      var savedQm = localStorage.getItem('hondaLiveQueueMode');
+      if (savedQm === 'antri') qModeIsAuto = false;
+    } catch (e) {}
+    if (qModeBtn) {
+      qModeBtn.addEventListener('click', function () {
+        qModeIsAuto = !qModeIsAuto;
+        try { localStorage.setItem('hondaLiveQueueMode', qModeIsAuto ? 'auto' : 'antri'); } catch (e) {}
+        if (typeof window.setHondaAutoSim === 'function') window.setHondaAutoSim(qModeIsAuto);
+        if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
+        renderQModeBtn();
+      });
+      renderQModeBtn();
+      setTimeout(function () {
+        if (!qModeIsAuto && typeof window.setHondaAutoSim === 'function') window.setHondaAutoSim(false);
+      }, 900);
     }
 
     function escHtml(s) {
@@ -1521,7 +1582,7 @@
           '  <div class="psd-icard-top"><strong>@' + escHtml(it.user) + '</strong><span class="psd-icard-motor">' + escHtml(mTxt) + '</span><span class="psd-icard-badge' + bCls + '">' + bTxt + '</span></div>' +
           '  <div class="psd-icard-res">' + buildSummaryLine(it) + '</div>' +
           '</button>' +
-          '<button type="button" class="psd-icard-chk" data-chk="' + r.idx + '" aria-label="Tandai sudah dicek" style="min-width:34px;font-size:10px;font-weight:800;">' + (it.read ? '✓' : 'Cek') + '</button>' +
+          '<span class="psd-icard-done" aria-hidden="true">' + (it.read ? '✓' : '') + '</span>' +
           '</div>';
       }).join('');
     }
@@ -1553,6 +1614,7 @@
         var it = inboxItems[Number(btn.dataset.idx)];
         if (!it) return;
         it.read = true;
+        if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
         if (window.HondaLiveSimulateManual) window.HondaLiveSimulateManual(it.comment, it.user);
         renderInbox();
       });

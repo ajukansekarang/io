@@ -551,7 +551,15 @@
     document.getElementById('hReplyBadge').textContent = badgeMap[detail.topic] || 'Balasan';
     document.getElementById('hReplyMsg').textContent = replyText;
     var chatCard = document.getElementById('honda-ios-chat-toast');
-    if (chatCard && chatCard.classList.contains('is-visible')) syncChatCardPosition(chatCard);
+    var isPortraitSingle = window.innerHeight > window.innerWidth && window.innerWidth <= 768;
+    if (chatCard && chatCard.classList.contains('is-visible')) {
+      if (isPortraitSingle) {
+        chatCard.classList.remove('is-visible');
+        chatCard.classList.add('is-hiding');
+      } else {
+        syncChatCardPosition(chatCard);
+      }
+    }
     syncReplyCardPosition(card);
 
     clearTimeout(replyHideTimer);

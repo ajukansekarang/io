@@ -293,7 +293,7 @@
           var bolt = document.createElement('span');
           bolt.className = 'sm-shot-bolt';
           bolt.textContent = symbols[idx % symbols.length];
-          bolt.style.color = idx === 0 ? '#FFCC00' : (idx === 1 ? '#38BDF8' : '#FF3B30');
+          bolt.style.color = idx === 0 ? '#FFCC00' : (idx === 1 ? '#6E1F34' : '#FF3B30');
           bolt.style.left = Math.round(startX) + 'px';
           bolt.style.top = Math.round(startY + (idx - 1) * 4) + 'px';
           var dist = 90 + Math.random() * 110;
@@ -928,7 +928,7 @@
       lArm = 'M30,31 L24,38 L27,' + (42 + typ).toFixed(1);
       rArm = 'M30,31 L36,38 L33,' + (42 - typ).toFixed(1);
       extraSvg =
-        '<polygon points="24,45 36,45 39,37 27,37" fill="#38BDF8" stroke="var(--sm-ink)" stroke-width="1.3"/>' +
+        '<polygon points="24,45 36,45 39,37 27,37" fill="#94A3B8" stroke="var(--sm-ink)" stroke-width="1.3"/>' +
         '<rect x="23" y="45" width="14" height="2.4" rx="1" fill="var(--sm-ink)"/>';
     } else if (currentPose === 'soccer') {
       var kck = Math.abs(Math.sin(t * 8));
@@ -975,8 +975,8 @@
       extraSvg =
         '<line x1="38" y1="14" x2="38" y2="-8" stroke="var(--sm-ink)" stroke-width="1.8"/>' +
         '<path d="M22,-6 Q38,-22 54,-6 Q46,-9 38,-6 Q30,-9 22,-6 Z" fill="var(--sm-accent)" stroke="var(--sm-ink)" stroke-width="1.6"/>' +
-        '<line x1="16" y1="' + (drop).toFixed(1) + '" x2="15" y2="' + (drop + 5).toFixed(1) + '" stroke="#38BDF8" stroke-width="1.4" stroke-linecap="round"/>' +
-        '<line x1="52" y1="' + ((drop + 9) % 18).toFixed(1) + '" x2="51" y2="' + (((drop + 9) % 18) + 5).toFixed(1) + '" stroke="#38BDF8" stroke-width="1.4" stroke-linecap="round"/>';
+        '<line x1="16" y1="' + (drop).toFixed(1) + '" x2="15" y2="' + (drop + 5).toFixed(1) + '" stroke="#94A3B8" stroke-width="1.4" stroke-linecap="round"/>' +
+        '<line x1="52" y1="' + ((drop + 9) % 18).toFixed(1) + '" x2="51" y2="' + (((drop + 9) % 18) + 5).toFixed(1) + '" stroke="#94A3B8" stroke-width="1.4" stroke-linecap="round"/>';
     } else if (currentPose === 'shoot') {
       tiltDeg = -5;
       lArm = 'M30,31 L22,40 L19,47';
