@@ -1114,8 +1114,7 @@
       '  </div>',
       '</div>',
       '<div class="psd-tenors" id="psdTenors"></div>',
-      '<div class="psd-actions psd-actions-4">',
-      '  <button type="button" class="psd-btn psd-act" id="psdBtnRincian"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg><span>Rincian</span></button>',
+      '<div class="psd-actions psd-actions-3">',
       '  <button type="button" class="psd-btn psd-act" id="psdBtnSuara"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg><span>Mic</span></button>',
       '  <button type="button" class="psd-btn psd-qbtn" id="psdQuickAfk" aria-label="AFK" title="Mode AFK"><span class="psd-dot"></span><span>AFK</span></button>',
       '  <button type="button" class="psd-btn psd-qbtn is-gear" id="psdOpenSettings" aria-label="Pengaturan" title="Pengaturan"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Atur</span></button>',
@@ -1360,7 +1359,7 @@
       var b = document.getElementById('promo-btn-float');
       if (b) { b.click(); setTimeout(syncActionsState, 50); }
     });
-    deckEl.querySelector('#psdBtnRincian').addEventListener('click', function () {
+    (deckEl.querySelector('#psdBtnRincian') || {addEventListener:function(){}}).addEventListener('click', function () {
       var b = document.querySelector('[data-live-rincian="1"]');
       if (b) b.click();
     });
