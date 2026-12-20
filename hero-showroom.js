@@ -152,9 +152,10 @@
       '  50% { transform: translate3d(0, 0, 0) scale(calc(var(--hs-scale, 1) * 1.008)); }',
       '}',
       '@keyframes hsRollIn {',
-      '  0%   { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.96); }',
+      '  0% { opacity: 0.22; transform: translate3d(0, 7px, 0) scale(0.96); }',
+      '  60% { opacity: 1; transform: translate3d(0, -1px, 0) scale(1.012); }',
       '  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }',
-      '}',
+      '},',,
       '@keyframes hsBikeIn {',
       '  0% { opacity: 0; transform: translate3d(24px, 4px, 0) scale(calc(var(--hs-scale, 1) * 0.955)); }',
       '  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(var(--hs-scale, 1)); }',
@@ -435,7 +436,7 @@
       '    line-height: 1.06 !important; color: #FFFFFF !important; margin: 0 !important; padding: 0 !important; flex-shrink: 0 !important;',
       '    justify-content: center !important;',
       '  }',
-      '  html body.has-ps-deck #resultCard #resultValue.is-rolling { animation: hsRollIn 0.34s cubic-bezier(0.22, 1, 0.36, 1); }',
+      '  html body.has-ps-deck #resultCard #resultValue.is-rolling { animation: hsRollIn 0.46s cubic-bezier(0.22, 1, 0.36, 1) both; }',
       '  html body.has-ps-deck #resultCard #resultValue small {',
       '    font-size: 13px !important; font-weight: 600 !important; color: rgba(255,255,255,0.62) !important;',
       '  }',
@@ -1402,9 +1403,13 @@
       if (changed) {
         dom.img.src = src;
         dom.img.setAttribute('data-src', src);
-        dom.img.classList.remove('is-switching');
-        void dom.img.offsetWidth;
-        dom.img.classList.add('is-switching');
+        var nowSw = Date.now();
+        if (!dom.img._lastSwAt || (nowSw - dom.img._lastSwAt) > 180) {
+          dom.img._lastSwAt = nowSw;
+          dom.img.classList.remove('is-switching');
+          void dom.img.offsetWidth;
+          dom.img.classList.add('is-switching');
+        }
         if (dom.specs) {
           dom.specs.classList.remove('is-pop');
           void dom.specs.offsetWidth;

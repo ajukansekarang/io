@@ -1058,7 +1058,7 @@
     }
   }
 
-  function setSettingsOpen(open) {
+  function setSettingsOpen(open) { if (window.__hideSliderLoupe) window.__hideSliderLoupe();
     document.body.classList.toggle('has-settings-open', !!open);
     if (open) syncUtils();
   }
@@ -1314,7 +1314,7 @@
   }
 
   function bindEvents() {
-    deckEl.querySelector('#psdOpenPicker').addEventListener('click', function () {
+    deckEl.querySelector('#psdOpenPicker').addEventListener('click', function () { if (window.__hideSliderLoupe) window.__hideSliderLoupe();
       var o = document.getElementById('openPicker');
       if (o) o.click();
     });
@@ -2219,13 +2219,19 @@
       }
     }
 
+    function forceHide() {
+      clearTimeout(hideTimer);
+      loupe.classList.remove('is-on');
+      lastHapticVal = null;
+    }
+    window.__hideSliderLoupe = forceHide;
+
     function scheduleHide() {
       clearTimeout(hideTimer);
-      hideTimer = setTimeout(function () {
-        loupe.classList.remove('is-on');
-        lastHapticVal = null;
-      }, 220);
+      hideTimer = setTimeout(forceHide, 140);
     }
+    window.addEventListener('blur', forceHide, { passive: true });
+    document.addEventListener('visibilitychange', forceHide, { passive: true });
 
     function bindLoupe(id, mode) {
       var inp = document.getElementById(id);
