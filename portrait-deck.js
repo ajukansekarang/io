@@ -1471,7 +1471,7 @@
     function ensureThemeEngineV243() {
       var old = document.getElementById('honda-theme-engine-v238');
       if (old && old.parentNode) old.parentNode.removeChild(old);
-      var id = 'honda-theme-engine-v245';
+      var id = 'honda-theme-engine-v246';
       var st = document.getElementById(id);
       if (!st) {
         st = document.createElement('style');
@@ -2319,6 +2319,10 @@
           'html[data-ui-style="emboss"][data-theme="dark"] body.has-ps-deck .psd-qbtn:not(.is-afk):not(.is-on) {',
           '  color: #F4F5F7 !important;',
           '}',
+          /* --- 7E. v246 Crisp Status Badge Above Stage & Pedestal Shadow --- */
+          'html body.has-ps-deck #hsStatusBadge, html body.has-ps-landscape #hsStatusBadge { z-index: 15 !important; }',
+          'html[data-ui-style="emboss"] body.has-ps-deck #hsStatusBadge.is-ready, html[data-ui-style="emboss"] body.has-ps-landscape #hsStatusBadge.is-ready { background: linear-gradient(145deg, #163021 0%, #0F2117 100%) !important; border: 0.75px solid rgba(48,209,88,0.44) !important; color: #DCFFE5 !important; box-shadow: 0 4px 12px rgba(0,0,0,0.62), inset 0 1px 0 rgba(255,255,255,0.10) !important; }',
+          'html[data-ui-style="emboss"] body.has-ps-deck #hsStatusBadge.is-indent, html[data-ui-style="emboss"] body.has-ps-landscape #hsStatusBadge.is-indent { background: linear-gradient(145deg, #332512 0%, #23190B 100%) !important; border: 0.75px solid rgba(255,159,10,0.48) !important; color: #FFEBBD !important; box-shadow: 0 4px 12px rgba(0,0,0,0.62), inset 0 1px 0 rgba(255,255,255,0.10) !important; }',
           'html[data-ui-style="emboss"][data-theme="dark"] #honda-ps-deck,',
           'html[data-ui-style="emboss"][data-theme="dark"] #' + SHEET_ID + ',',
           'html[data-ui-style="emboss"][data-theme="dark"] #' + SHEET_ID + ' .pss-head,',

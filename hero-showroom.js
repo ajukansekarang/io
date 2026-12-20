@@ -458,7 +458,7 @@
       '  .hs-hm-v { font-size: 16.5px; font-weight: 800; letter-spacing: -0.025em; color: #FFFFFF; font-variant-numeric: tabular-nums; white-space: nowrap; }',
       '  .hs-hm-v.is-cash { font-size: 13.5px; font-weight: 700; color: rgba(255,255,255,0.92); letter-spacing: -0.02em; }',
       '  .hs-status-badge { display: none; }',
-      '  html body.has-ps-deck .hs-status-badge, html body.has-ps-landscape .hs-status-badge { position: absolute; left: 50%; bottom: 13px; transform: translateX(-50%); z-index: 6; display: inline-flex; align-items: center; gap: 6px; padding: 3.5px 12px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: 0.03em; white-space: nowrap; pointer-events: none; -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%); box-shadow: 0 4px 12px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.16); transition: opacity 0.25s ease, transform 0.25s ease; }',
+      '  html body.has-ps-deck .hs-status-badge, html body.has-ps-landscape .hs-status-badge { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 15; display: inline-flex; align-items: center; gap: 6px; padding: 3.5px 12px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: 0.03em; white-space: nowrap; pointer-events: none; -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%); box-shadow: 0 4px 12px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.16); transition: opacity 0.25s ease, transform 0.25s ease; }',
       '  .hs-status-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }',
       '  .hs-status-badge.is-ready { background: rgba(18,140,74,0.20); border: 0.75px solid rgba(110,245,155,0.38); color: #DCFFE5; }',
       '  .hs-status-badge.is-ready::before { background: #30D158; box-shadow: 0 0 8px rgba(48,209,88,0.65); animation: hsReadyDot 3.4s ease-in-out infinite; }',
@@ -2012,7 +2012,7 @@
     if (kind === 'lokasi') {
       return (
         '<div class="hs-info-card" role="dialog" aria-label="Lokasi Dealer">' +
-        '  <div class="hs-ic-map-wrap"><img class="hs-ic-map-img" src="dealer-map-cibiru.jpg?v=245" alt="Peta Daya Motor Cibiru"></div>' +
+        '  <div class="hs-ic-map-wrap"><img class="hs-ic-map-img" src="dealer-map-cibiru.jpg?v=246" alt="Peta Daya Motor Cibiru"></div>' +
         '  <div class="hs-ic-foot">' +
         '    <div><div class="hs-ic-t1">Daya Motor Cibiru</div><div class="hs-ic-t2">3P8C+5J Cibiru Hilir · Bandung Timur</div></div>' +
         '    <span class="hs-ic-wa">0851-5507-0692</span>' +
