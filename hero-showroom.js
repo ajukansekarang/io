@@ -1138,6 +1138,11 @@
       '#hsEdgePeek.is-showing.side-left { transform: translate3d(8px, 0, 0) !important; }',
       '#hsEdgePeek.is-showing.side-right { transform: translate3d(-8px, 0, 0) !important; }',
       '@media (prefers-reduced-motion: reduce) { .hs-spotlight, .hs-watermark, .hs-ghost-prev, .hs-ghost-next, .hs-pedestal-shadow, .hs-bike-img, #resultCard::after, .hs-vchip.is-ready::before, .hs-ep-hover-ring, .hs-ep-core { animation: none !important; } }',
+      '/* === v205 RETINA / HD iOS TYPOGRAPHY & SHARPNESS === */',
+      'html, body, #honda-ps-deck, #resultCard, .header { -webkit-font-smoothing: antialiased !important; -moz-osx-font-smoothing: grayscale !important; text-rendering: optimizeLegibility !important; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif !important; }',
+      '#resultValue, #hsHeroDp, #hsHeroOtr, .psd-sval, .psd-icard-res strong, .live-per-day { font-variant-numeric: tabular-nums !important; }',
+      '.hs-bike-img { image-rendering: auto !important; -webkit-backface-visibility: hidden !important; backface-visibility: hidden !important; }',
+      'html body.has-ps-deck #resultCard { box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 12px 26px -12px rgba(0,0,0,0.48) !important; border: 0.5px solid rgba(255,255,255,0.20) !important; }',
       /* === v175 LIVE COLLISION GUARDS === */
       'html body.has-ps-deck #resultCard { height: 84px !important; min-height: 84px !important; max-height: 84px !important; flex: 0 0 84px !important; justify-content: center !important; overflow: hidden !important; box-sizing: border-box !important; }',
       'html body.has-ps-deck #resultCard > .live-bottom-actions, html body.has-ps-deck #resultCard > .live-ios-dealer-strip, html body.has-ps-deck #resultCard > .live-info-bar { display: none !important; }',

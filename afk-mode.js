@@ -402,6 +402,42 @@
     }
   }
 
+  var masterBusInput = null;
+  function getCleanMasterBus(ctx) {
+    if (!ctx) return null;
+    if (masterBusInput && masterBusInput.context === ctx) return masterBusInput;
+    try {
+      var hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 85;
+      hp.Q.value = 0.7;
+
+      var lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 11500;
+      lp.Q.value = 0.7;
+
+      var comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -14;
+      comp.knee.value = 12;
+      comp.ratio.value = 4;
+      comp.attack.value = 0.004;
+      comp.release.value = 0.14;
+
+      var out = ctx.createGain();
+      out.gain.value = 0.80;
+
+      hp.connect(lp);
+      lp.connect(comp);
+      comp.connect(out);
+      out.connect(ctx.destination);
+      masterBusInput = hp;
+      return hp;
+    } catch (e) {
+      return ctx.destination;
+    }
+  }
+
   function startDecodedBuffer(buf, clip, token, isReply) {
     if (token !== playToken) return;
     var ctx = getAudioCtx();
@@ -411,8 +447,10 @@
         try { ctx.resume(); } catch (e) {}
       }
       var gain = ctx.createGain();
-      gain.gain.value = 1.0;
-      gain.connect(ctx.destination);
+      var nowT = ctx.currentTime || 0;
+      gain.gain.setValueAtTime(0.001, nowT);
+      gain.gain.linearRampToValueAtTime(0.88, nowT + 0.018);
+      gain.connect(getCleanMasterBus(ctx) || ctx.destination);
 
       var src = ctx.createBufferSource();
       src.buffer = buf;
@@ -1084,8 +1122,10 @@
           try {
             if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
             var gain = ctx.createGain();
-            gain.gain.value = 1.0;
-            gain.connect(ctx.destination);
+            var nowT2 = ctx.currentTime || 0;
+            gain.gain.setValueAtTime(0.001, nowT2);
+            gain.gain.linearRampToValueAtTime(0.88, nowT2 + 0.018);
+            gain.connect(getCleanMasterBus(ctx) || ctx.destination);
             var src = ctx.createBufferSource();
             src.buffer = decoded;
             if (ttsState.lastRespEng === 'google-id') {
