@@ -765,6 +765,9 @@
   window.addEventListener('honda:live-info', function (ev) {
     var d = (ev && ev.detail) || {};
     if (!d.text) return;
+    if (typeof window.normalizeHondaInfoCardTopic === 'function' && window.normalizeHondaInfoCardTopic(d.topic)) {
+      return;
+    }
     var prio = (d.topic === 'greet' || d.topic === 'general') ? 3 : ((d.topic === 'promo' || d.topic === 'stok') ? 7 : ((d.topic === 'tukar_tambah' || d.topic === 'ongkir' || d.topic === 'area' || d.topic === 'proses') ? 8 : 10));
     if (prio < currentEventPriority && headerTextTimer) return;
     currentEventPriority = prio;
