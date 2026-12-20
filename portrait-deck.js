@@ -1114,15 +1114,11 @@
       '  </div>',
       '</div>',
       '<div class="psd-tenors" id="psdTenors"></div>',
-      '<div class="psd-actions">',
-      '  <button type="button" class="psd-btn psd-act" id="psdBtnPromo"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg><span id="psdPromoTxt">Promo</span></button>',
+      '<div class="psd-actions psd-actions-4">',
       '  <button type="button" class="psd-btn psd-act" id="psdBtnRincian"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></svg><span>Rincian</span></button>',
       '  <button type="button" class="psd-btn psd-act" id="psdBtnSuara"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg><span>Mic</span></button>',
-      '</div>',
-      '<div class="psd-quick">',
-      '  <button type="button" class="psd-qbtn" id="psdQuickAfk" aria-label="AFK" title="Mode AFK"><span class="psd-dot"></span><span>AFK</span></button>',
-      '  <button type="button" class="psd-qbtn" id="psdQuickSim" aria-label="Auto Komen" title="Auto Komen"><span class="psd-dot"></span><span>Auto Komen</span></button>',
-      '  <button type="button" class="psd-qbtn is-gear" id="psdOpenSettings" aria-label="Pengaturan" title="Pengaturan"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Pengaturan</span></button>',
+      '  <button type="button" class="psd-btn psd-qbtn" id="psdQuickAfk" aria-label="AFK" title="Mode AFK"><span class="psd-dot"></span><span>AFK</span></button>',
+      '  <button type="button" class="psd-btn psd-qbtn is-gear" id="psdOpenSettings" aria-label="Pengaturan" title="Pengaturan"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Atur</span></button>',
       '</div>',
       '    </div>',
       '    <div class="psd-slide psd-slide-inbox">',
@@ -1159,14 +1155,6 @@
       '<div class="pss-list">',
       '  <div class="pss-stats" id="pssStatsBox">Sesi ini: 0 komentar · Belum ada motor ditanya</div>',
       '  <div class="pss-row">',
-      '    <div class="pss-info"><div class="pss-name">Auto Komen (Cicilan Otomatis)</div><div class="pss-desc">Ubah motor, DP &amp; tenor otomatis dari komentar TikTok</div></div>',
-      '    <button type="button" class="ios-sw" id="swAutoKomen" aria-label="Toggle Auto Komen"></button>',
-      '  </div>',
-      '  <div class="pss-row">',
-      '    <div class="pss-info"><div class="pss-name">Asisten AFK</div><div class="pss-desc">Otomatis balas komentar &amp; ajak klik link di bio</div></div>',
-      '    <button type="button" class="ios-sw is-afk" id="swAfk" aria-label="Toggle Asisten AFK"></button>',
-      '  </div>',
-      '  <div class="pss-row">',
       '    <div class="pss-info"><div class="pss-name">Suara AFK</div><div class="pss-desc">Putar 32 klip suara Zephyr (mati = mode diam/teks)</div></div>',
       '    <button type="button" class="ios-sw" id="swSuaraAfk" aria-label="Toggle Suara AFK"></button>',
       '  </div>',
@@ -1175,11 +1163,7 @@
       '    <button type="button" class="ios-sw" id="swAutoShowcase" aria-label="Toggle Auto Ganti Motor"></button>',
       '  </div>',
       '  <div class="pss-row">',
-      '    <div class="pss-info"><div class="pss-name">Blur Kontrol Host</div><div class="pss-desc">Samarkan panel tombol agar layar live lebih bersih</div></div>',
-      '    <button type="button" class="ios-sw" id="swDeckBlur" aria-label="Toggle Blur Kontrol Host"></button>',
-      '  </div>',
-      '  <div class="pss-row">',
-      '    <div class="pss-info"><div class="pss-name">Mode Liquid Glass (Beta)</div><div class="pss-desc">Refraksi lensa kristal optik · matikan jika live flicker</div></div>',
+      '    <div class="pss-info"><div class="pss-name">Mode Liquid Glass</div><div class="pss-desc">Lensa kaca optik 120fps stabil &amp; hemat GPU</div></div>',
       '    <button type="button" class="ios-sw" id="swLiquidGlass" aria-label="Toggle Mode Liquid Glass"></button>',
       '  </div>',
       '  <div class="pss-lg-panel" id="lgControlsPanel">',
@@ -1372,7 +1356,7 @@
       if (liveChip) { liveChip.click(); setTimeout(syncFromReal, 30); }
     });
 
-    deckEl.querySelector('#psdBtnPromo').addEventListener('click', function () {
+    (deckEl.querySelector('#psdBtnPromo') || {addEventListener:function(){}}).addEventListener('click', function () {
       var b = document.getElementById('promo-btn-float');
       if (b) { b.click(); setTimeout(syncActionsState, 50); }
     });
@@ -1387,13 +1371,13 @@
 
     // Baris 5 Ringkas
     deckEl.querySelector('#psdQuickAfk').addEventListener('click', toggleAfk);
-    deckEl.querySelector('#psdQuickSim').addEventListener('click', toggleAutoKomen);
+    (deckEl.querySelector('#psdQuickSim') || {addEventListener:function(){}}).addEventListener('click', toggleAutoKomen);
     deckEl.querySelector('#psdOpenSettings').addEventListener('click', function () { setSettingsOpen(true); });
 
     // Sheet Pengaturan
     sheetEl.querySelector('#pssCloseBtn').addEventListener('click', function () { setSettingsOpen(false); });
-    sheetEl.querySelector('#swAutoKomen').addEventListener('click', toggleAutoKomen);
-    sheetEl.querySelector('#swAfk').addEventListener('click', toggleAfk);
+    (sheetEl.querySelector('#swAutoKomen') || {addEventListener:function(){}}).addEventListener('click', toggleAutoKomen);
+    (sheetEl.querySelector('#swAfk') || {addEventListener:function(){}}).addEventListener('click', toggleAfk);
     sheetEl.querySelector('#swSuaraAfk').addEventListener('click', function () {
       if (window.HondaAfkMode) {
         if (window.HondaAfkMode.unlockAudio) window.HondaAfkMode.unlockAudio();
@@ -1821,9 +1805,9 @@
   function syncActionsState() {
     if (!deckEl) return;
     var pSrc = document.getElementById('promo-btn-float');
-    var pDst = deckEl.querySelector('#psdBtnPromo');
+    var pDst = deckEl.querySelector('#psdBtnPromo') || null;
     var pTxt = deckEl.querySelector('#psdPromoTxt');
-    if (pSrc && pDst) {
+    if (pSrc && pDst && pDst.classList) {
       var active = pSrc.classList.contains('active');
       var muted = pSrc.classList.contains('is-muted');
       pDst.classList.toggle('is-promo-active', active);
@@ -2069,7 +2053,7 @@
     if (!nmQueue.length) {
       track.classList.remove('is-running');
       track.style.removeProperty('--nm-dur');
-      track.innerHTML = '<span class="nm-idle">Komentar umum penonton tampil di sini</span>';
+      track.innerHTML = '<span class="nm-idle">Tanya lokasi, ongkir & syarat di komen…</span>';
       return;
     }
     var html = nmQueue.map(function (it) {

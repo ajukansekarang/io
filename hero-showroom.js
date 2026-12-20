@@ -517,8 +517,8 @@
       '  html body.has-ps-deck #iosDealerWaBtn,',
       '  html[data-theme="dark"] body.has-ps-deck #iosDealerWaBtn,',
       '  html body.has-ps-landscape #iosDealerWaBtn {',
-      '    background: #4A1120 !important; border: 0.75px solid #631B2E !important;',
-      '    color: #FFFFFF !important; box-shadow: 0 4px 12px rgba(74,17,32,0.38) !important;',
+      '    background: #128C4A !important; border: 0.75px solid #0F723C !important;',
+      '    color: #FFFFFF !important; box-shadow: 0 4px 12px rgba(18,140,74,0.34) !important;',
       '  }',
       '  html body.has-ps-deck #iosDealerWaBtn::after,',
       '  html[data-theme="dark"] body.has-ps-deck #iosDealerWaBtn::after,',
@@ -1184,13 +1184,21 @@
       'html.is-liquid-glass .psd-tenors { position: relative !important; background: rgba(255,255,255,0.72) !important; border: 0.75px solid rgba(255,255,255,0.94) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.98), inset 0 -1px 2px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.06) !important; }',
       'html.is-liquid-glass .psd-tenor { position: relative !important; z-index: 1 !important; background: transparent !important; box-shadow: none !important; }',
       'html.is-liquid-glass .psd-tenor.is-active { background: transparent !important; box-shadow: none !important; color: #FFFFFF !important; }',
-      'html.is-liquid-glass .psd-tenor-lens { display: block !important; -webkit-backdrop-filter: url(#lg-refract-lens) blur(calc(var(--lg-blur) * 0.35)) saturate(1.25) !important; backdrop-filter: url(#lg-refract-lens) blur(calc(var(--lg-blur) * 0.35)) saturate(1.25) !important; background: linear-gradient(180deg, rgba(99,27,46,0.92) 0%, rgba(74,17,32,0.90) 60%, rgba(50,9,20,0.95) 100%) !important; border: 0.75px solid rgba(255,255,255,0.40) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.48), inset 0 -1px 1px rgba(0,0,0,0.36), 0 4px 12px rgba(74,17,32,0.34) !important; }',
+      'html.is-liquid-glass .psd-tenor-lens { display: block !important; -webkit-backdrop-filter: blur(calc(var(--lg-blur) * 0.55)) saturate(1.38) !important; backdrop-filter: blur(calc(var(--lg-blur) * 0.55)) saturate(1.38) !important; background: linear-gradient(180deg, rgba(99,27,46,0.92) 0%, rgba(74,17,32,0.90) 60%, rgba(50,9,20,0.95) 100%) !important; border: 0.75px solid rgba(255,255,255,0.40) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.48), inset 0 -1px 1px rgba(0,0,0,0.36), 0 4px 12px rgba(74,17,32,0.34) !important; }',
       'html.is-liquid-glass body.has-ps-deck .header { background: transparent !important; border: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }',
-      'html.is-liquid-glass body.has-ps-landscape .header { -webkit-backdrop-filter: url(#lg-refract-pill) blur(var(--lg-blur)) saturate(1.22) !important; backdrop-filter: url(#lg-refract-pill) blur(var(--lg-blur)) saturate(1.22) !important; background: rgba(18,18,20,var(--lg-pill-alpha)) !important; border: 0.75px solid rgba(255,255,255,var(--lg-rim-alpha)) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,var(--lg-top-rim)), inset 0 -1px 0 rgba(255,255,255,0.08), 0 10px 26px rgba(0,0,0,0.34) !important; }',
-      'html.is-liquid-glass body.has-ps-deck #resultCard, html.is-liquid-glass body.has-ps-landscape #resultCard { -webkit-backdrop-filter: url(#lg-refract-card) blur(var(--lg-blur)) saturate(1.18) !important; backdrop-filter: url(#lg-refract-card) blur(var(--lg-blur)) saturate(1.18) !important; background: rgba(11,11,13,var(--lg-card-alpha)) !important; border: 0.75px solid rgba(255,255,255,var(--lg-rim-alpha)) !important; box-shadow: inset 0 1.25px 0 rgba(255,255,255,var(--lg-top-rim)), inset 0 -1px 0 rgba(255,255,255,0.10), inset 1px 0 0 rgba(255,255,255,0.14), inset -1px 0 0 rgba(255,255,255,0.14), 0 16px 36px rgba(0,0,0,0.44) !important; }',
+      'html.is-liquid-glass body.has-ps-landscape .header { -webkit-backdrop-filter: blur(calc(var(--lg-blur) * 0.85)) saturate(1.35) !important; backdrop-filter: blur(calc(var(--lg-blur) * 0.85)) saturate(1.35) !important; background: rgba(18,18,20,var(--lg-pill-alpha)) !important; border: 0.75px solid rgba(255,255,255,var(--lg-rim-alpha)) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,var(--lg-top-rim)), inset 0 -1px 0 rgba(255,255,255,0.08), 0 10px 26px rgba(0,0,0,0.34) !important; }',
+      'html.is-liquid-glass body.has-ps-deck #resultCard, html.is-liquid-glass body.has-ps-landscape #resultCard { -webkit-backdrop-filter: blur(calc(var(--lg-blur) * 0.90)) saturate(1.32) !important; backdrop-filter: blur(calc(var(--lg-blur) * 0.90)) saturate(1.32) !important; background: rgba(11,11,13,var(--lg-card-alpha)) !important; border: 0.75px solid rgba(255,255,255,var(--lg-rim-alpha)) !important; box-shadow: inset 0 1.25px 0 rgba(255,255,255,var(--lg-top-rim)), inset 0 -1px 0 rgba(255,255,255,0.10), inset 1px 0 0 rgba(255,255,255,0.14), inset -1px 0 0 rgba(255,255,255,0.14), 0 16px 36px rgba(0,0,0,0.44) !important; }',
       'html.is-liquid-glass body.has-ps-deck #resultCard::after, html.is-liquid-glass body.has-ps-landscape #resultCard::after { background: linear-gradient(108deg, transparent 0%, rgba(255,255,255,0.14) 46%, rgba(255,255,255,0.03) 54%, transparent 100%) !important; }',
       'html.is-liquid-glass body.has-ps-deck .psd-ticker, html.is-liquid-glass body.has-ps-deck .hs-sum-card, html.is-liquid-glass body.has-ps-deck .live-ios-dealer-strip, html.is-liquid-glass body.has-ps-deck #iosDealerBar, html.is-liquid-glass body.has-ps-landscape .psd-ticker, html.is-liquid-glass body.has-ps-landscape .hs-sum-card, html.is-liquid-glass body.has-ps-landscape .live-ios-dealer-strip, html.is-liquid-glass body.has-ps-landscape #iosDealerBar { -webkit-backdrop-filter: blur(calc(var(--lg-blur) * 0.75)) saturate(1.18) !important; backdrop-filter: blur(calc(var(--lg-blur) * 0.75)) saturate(1.18) !important; background: rgba(255,255,255,0.92) !important; border: 0.75px solid rgba(255,255,255,0.98) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,1), inset 0 -1px 2px rgba(0,0,0,0.04), 0 6px 18px rgba(0,0,0,0.07) !important; }',
-      'html.is-liquid-glass #iosDealerWaBtn, html.is-liquid-glass .live-ios-dealer-cta { background: linear-gradient(180deg, #631B2E 0%, #4A1120 60%, #320914 100%) !important; border: 0.75px solid rgba(255,255,255,0.34) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.40), 0 4px 12px rgba(74,17,32,0.28) !important; }',
+      'html.is-liquid-glass #iosDealerWaBtn, html.is-liquid-glass .live-ios-dealer-cta { background: linear-gradient(180deg, #18A158 0%, #128C4A 62%, #0D6B38 100%) !important; border: 0.75px solid rgba(255,255,255,0.34) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.36), 0 4px 12px rgba(18,140,74,0.30) !important; }',
+      '#iosDealerWaBtn .live-ios-dealer-dot, .live-ios-dealer-cta .live-ios-dealer-dot, #iosDealerWaBtn::before { background: transparent url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22%23FFFFFF%22%3E%3Cpath d=%22M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38c1.45.79 3.08 1.21 4.79 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.07c-.24.68-1.42 1.3-1.96 1.38-.5.07-1.13.1-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.93-4.38-.14-.2-1.17-1.56-1.17-2.98 0-1.42.74-2.12 1-2.41.26-.29.57-.36.76-.36h.55c.18 0 .41-.07.64.49.24.58.81 1.98.88 2.12.07.14.12.31.02.5-.1.2-.15.32-.29.49-.15.17-.31.38-.44.51-.15.14-.3.3-.13.59.17.29.76 1.25 1.63 2.02 1.12 1 2.06 1.31 2.35 1.46.29.14.46.12.63-.07.17-.2.73-.85.92-1.14.19-.29.39-.24.65-.14.27.1 1.7.8 1.99.95.29.14.48.22.55.34.07.12.07.7-.17 1.38z%22/%3E%3C/svg%3E") center/contain no-repeat !important; width: 13px !important; height: 13px !important; border-radius: 0 !important; box-shadow: none !important; animation: none !important; flex: 0 0 13px !important; display: inline-block !important; }',
+      '.psd-qbtn span:not(.psd-dot) { display: inline !important; font-size: 9.5px !important; font-weight: 700 !important; opacity: 0.88 !important; }',
+      '.psd-actions-4 { display: grid !important; grid-template-columns: repeat(4, 1fr) !important; gap: 6px !important; }',
+      '.psd-actions-4 > button { min-height: 36px !important; height: 36px !important; padding: 0 4px !important; display: flex !important; align-items: center !important; justify-content: center !important; gap: 4px !important; border-radius: 12px !important; }',
+      'html.is-liquid-glass body.has-ps-deck #resultCard, html.is-liquid-glass .psd-tenors, html.is-liquid-glass #honda-ps-deck { transform: translateZ(0); }',
+
+      '#hsPromoChip { display: none; align-items: center; padding: 2px 7px; border-radius: 99px; background: rgba(74,17,32,0.92); border: 0.75px solid rgba(255,255,255,0.24); color: #FFFFFF; font-size: 9px; font-weight: 800; letter-spacing: 0.01em; margin-left: 6px; white-space: nowrap; }',
+      '#hsPromoChip.is-on { display: inline-flex; }',
       'html.is-liquid-glass #honda-ps-deck { -webkit-backdrop-filter: blur(calc(var(--lg-blur) + 6px)) saturate(1.18) !important; backdrop-filter: blur(calc(var(--lg-blur) + 6px)) saturate(1.18) !important; background: rgba(248,248,250,0.90) !important; border-top: 0.75px solid rgba(255,255,255,1) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,1), 0 -10px 26px rgba(0,0,0,0.08) !important; }',
       'html.is-liquid-glass .psd-act, html.is-liquid-glass .psd-qbtn, html.is-liquid-glass .psd-motor-nav { background: rgba(255,255,255,0.92) !important; border: 0.75px solid rgba(255,255,255,0.98) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,1), inset 0 -1px 1px rgba(0,0,0,0.04), 0 3px 8px rgba(0,0,0,0.05) !important; }',
       'html.is-liquid-glass .hs-vchip { border: 0.75px solid rgba(255,255,255,0.30) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.34), 0 2px 6px rgba(0,0,0,0.22) !important; }',
@@ -1326,6 +1334,22 @@
     var hOtr = document.getElementById('hsHeroOtr');
     if (hDp) hDp.textContent = dpTxt;
     if (hOtr) hOtr.textContent = otrEl ? String(otrEl.textContent || '-').trim().replace(/^OTR\s*/i, '').replace(/\s+/g, ' ') : '-';
+    var perDayEl = document.querySelector('#resultCard .live-per-day');
+    if (perDayEl) {
+      var pChip = document.getElementById('hsPromoChip');
+      if (!pChip) { pChip = document.createElement('span'); pChip.id = 'hsPromoChip'; pChip.textContent = 'Promo 500rb'; perDayEl.parentNode.insertBefore(pChip, perDayEl.nextSibling); }
+      var mNameNow = ((document.getElementById('motorName') || {}).textContent || '').trim();
+      var dpRawNow = parseInt(String((dpEl && dpEl.textContent) || '0').replace(/[^0-9]/g, ''), 10) || 0;
+      var tnRawNow = String((tnEl && tnEl.textContent) || '').replace(/[^0-9]/g, '');
+      var prObj = (window.PROMO_RULES && window.PROMO_RULES[mNameNow]) ? window.PROMO_RULES[mNameNow] : null;
+      var isPromoOk = !!(prObj && dpRawNow >= (prObj.triggerDpMin || 0) && prObj.promos && prObj.promos[tnRawNow]);
+      if (isPromoOk) {
+        var pv = prObj.promos[tnRawNow];
+        var sJt = pv.subsidiDp ? ('Subsidi DP ' + (pv.subsidiDp / 1000000).toFixed(pv.subsidiDp % 1000000 === 0 ? 0 : 1).replace('.', ',') + 'jt') : 'Promo Aktif';
+        pChip.textContent = sJt + (pv.diskonCicilan ? ' · -' + Math.round(pv.diskonCicilan / 1000) + 'rb/bln' : '');
+      }
+      pChip.classList.toggle('is-on', isPromoOk);
+    }
     if (document.body.classList.contains('has-ps-deck')) {
       var rLbl = document.querySelector('#resultCard .result-label');
       var vwName = window.__hondaActiveViewerName ? (' · @' + String(window.__hondaActiveViewerName).replace(/^@+/, '').slice(0, 14)) : '';
