@@ -1615,7 +1615,7 @@
         if (!it) return;
         it.read = true;
         if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
-        if (window.HondaLiveSimulateManual) window.HondaLiveSimulateManual(it.comment, it.user);
+        if (it.status !== 'umum' && window.HondaLiveSimulateManual) window.HondaLiveSimulateManual(it.comment, it.user);
         renderInbox();
       });
     }

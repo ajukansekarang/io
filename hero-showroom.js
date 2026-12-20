@@ -443,6 +443,19 @@
       '    color: rgba(255,255,255,0.88) !important; font-variant-numeric: tabular-nums !important;',
       '  }',
       '  html body.has-ps-deck #resultCard #resMeta { display: none !important; }',
+      '  html body.has-ps-deck #hsSummaryStrip { display: none !important; }',
+      '  html body.has-ps-deck #resultCard { display: grid !important; grid-template-columns: minmax(0, 1.38fr) 1px minmax(0, 0.92fr) !important; grid-template-rows: auto auto auto !important; align-items: center !important; column-gap: 10px !important; row-gap: 1px !important; text-align: left !important; padding: 7px 13px !important; }',
+      '  html body.has-ps-deck #resultCard .result-label { grid-column: 1 !important; grid-row: 1 !important; text-align: left !important; justify-self: start !important; }',
+      '  html body.has-ps-deck #resultCard #resultValue { grid-column: 1 !important; grid-row: 2 !important; justify-content: flex-start !important; text-align: left !important; font-size: 22px !important; line-height: 1.05 !important; }',
+      '  html body.has-ps-deck #resultCard .live-per-day { grid-column: 1 !important; grid-row: 3 !important; justify-self: start !important; margin: 1px 0 0 !important; padding: 1.5px 8px !important; font-size: 9px !important; }',
+      '  .hs-hero-div { display: none; }',
+      '  .hs-hero-meta { display: none; }',
+      '  html body.has-ps-deck #resultCard .hs-hero-div { display: block !important; grid-column: 2 !important; grid-row: 1 / 4 !important; width: 1px !important; height: 52px !important; background: rgba(255,255,255,0.16) !important; align-self: center !important; }',
+      '  html body.has-ps-deck #resultCard .hs-hero-meta { display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 5px !important; grid-column: 3 !important; grid-row: 1 / 4 !important; min-width: 0 !important; text-align: right !important; }',
+      '  .hs-hm-row { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.08; }',
+      '  .hs-hm-k { font-size: 8px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.52); }',
+      '  .hs-hm-v { font-size: 13px; font-weight: 800; letter-spacing: -0.02em; color: #FFFFFF; font-variant-numeric: tabular-nums; white-space: nowrap; }',
+      '  .hs-hm-v.is-cash { font-size: 11.5px; font-weight: 700; color: rgba(255,255,255,0.84); }',
 
       /* 4. SEMBUNYIKAN 2 SLIDER ATAS REDUNDAN -> Ganti Summary Strip 3-kolom Minimalis! */
       '  html body.has-ps-deck .stack > .card.d2 { display: none !important; }',
@@ -1122,7 +1135,7 @@
       '#hsEdgePeek.is-showing.side-right { transform: translate3d(-8px, 0, 0) !important; }',
       '@media (prefers-reduced-motion: reduce) { .hs-spotlight, .hs-watermark, .hs-ghost-prev, .hs-ghost-next, .hs-pedestal-shadow, .hs-bike-img, #resultCard::after, .hs-vchip.is-ready::before, .hs-ep-hover-ring, .hs-ep-core { animation: none !important; } }',
       /* === v175 LIVE COLLISION GUARDS === */
-      'html body.has-ps-deck #resultCard { height: 80px !important; min-height: 80px !important; max-height: 80px !important; flex: 0 0 80px !important; justify-content: center !important; overflow: hidden !important; box-sizing: border-box !important; }',
+      'html body.has-ps-deck #resultCard { height: 84px !important; min-height: 84px !important; max-height: 84px !important; flex: 0 0 84px !important; justify-content: center !important; overflow: hidden !important; box-sizing: border-box !important; }',
       'html body.has-ps-deck #resultCard > .live-bottom-actions, html body.has-ps-deck #resultCard > .live-ios-dealer-strip, html body.has-ps-deck #resultCard > .live-info-bar { display: none !important; }',
       'html body.has-ps-deck .header .brand-text, html body.has-ps-landscape .header .brand-text { max-width: 148px !important; overflow: hidden !important; }',
       'html body.has-ps-deck .header .brand-text strong, html body.has-ps-deck .header .brand-text span, html body.has-ps-landscape .header .brand-text strong, html body.has-ps-landscape .header .brand-text span { white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }',
@@ -1232,6 +1245,20 @@
         '<div class="hs-sum-cell"><div class="hs-sum-k">Tenor</div><div class="hs-sum-v" id="hsSumTenor">-</div></div>';
       resCard.parentNode.insertBefore(sum, resCard.nextSibling);
     }
+    if (resCard && !document.getElementById('hsHeroMeta')) {
+      var hDiv = document.createElement('div');
+      hDiv.className = 'hs-hero-div';
+      hDiv.id = 'hsHeroDiv';
+      hDiv.setAttribute('aria-hidden', 'true');
+      var hMeta = document.createElement('div');
+      hMeta.className = 'hs-hero-meta';
+      hMeta.id = 'hsHeroMeta';
+      hMeta.innerHTML =
+        '<div class="hs-hm-row"><span class="hs-hm-k">DP Sistem</span><span class="hs-hm-v" id="hsHeroDp">-</span></div>' +
+        '<div class="hs-hm-row"><span class="hs-hm-k">Cash OTR</span><span class="hs-hm-v is-cash" id="hsHeroOtr">-</span></div>';
+      resCard.appendChild(hDiv);
+      resCard.appendChild(hMeta);
+    }
 
     return {
       picker: picker,
@@ -1253,9 +1280,20 @@
     var sOtr = document.getElementById('hsSumOtr');
     var sDp = document.getElementById('hsSumDp');
     var sTn = document.getElementById('hsSumTenor');
-    if (sOtr && otrEl) sOtr.textContent = formatCompactRp(otrEl.textContent);
-    if (sDp && dpEl) sDp.textContent = formatCompactRp(dpEl.textContent);
-    if (sTn && tnEl) sTn.textContent = String(tnEl.textContent || '-').trim().replace(/bulan/i, 'bln');
+    var otrTxt = otrEl ? formatCompactRp(otrEl.textContent) : '-';
+    var dpTxt = dpEl ? formatCompactRp(dpEl.textContent) : '-';
+    var tnTxt = tnEl ? String(tnEl.textContent || '-').trim().replace(/bulan/i, 'bln') : '-';
+    if (sOtr && otrEl) sOtr.textContent = otrTxt;
+    if (sDp && dpEl) sDp.textContent = dpTxt;
+    if (sTn && tnEl) sTn.textContent = tnTxt;
+    var hDp = document.getElementById('hsHeroDp');
+    var hOtr = document.getElementById('hsHeroOtr');
+    if (hDp) hDp.textContent = dpTxt;
+    if (hOtr) hOtr.textContent = otrTxt;
+    if (document.body.classList.contains('has-ps-deck')) {
+      var rLbl = document.querySelector('#resultCard .result-label');
+      if (rLbl && tnTxt && tnTxt !== '-') rLbl.textContent = 'CICILAN · ' + tnTxt.toUpperCase();
+    }
 
     // Pure GPU roll animation (NEVER overwrite rv.textContent so Rupiah ALWAYS matches slider 100%!)
     var rv = document.getElementById('resultValue');

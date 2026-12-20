@@ -747,6 +747,9 @@
       if (/\bcbs\b/.test(s) && window.DATA_MOTOR['New Stylo 160 CBS']) return 'New Stylo 160 CBS';
       if (window.DATA_MOTOR['New Stylo 160 CBS']) return 'New Stylo 160 CBS';
     }
+    if (/\bpcx\b/.test(s) && /(burgundy|burgundi|burgu|road\s*sync|rodsing|roadsing|roatsing)/.test(s) && window.DATA_MOTOR['PCX 160 ABS ROADSYNC']) {
+      return 'PCX 160 ABS ROADSYNC';
+    }
     if (/\badv\b/.test(s) && /(road\s*sync|rodsing|roadsing|roatsing)/.test(s) && window.DATA_MOTOR['ADV 160 ABS ROADSYNC']) {
       return 'ADV 160 ABS ROADSYNC';
     }
