@@ -54,7 +54,7 @@
       '.h-result-float-target.is-floating { animation: hondaIdleFloat 3.6s ease-in-out infinite; }',
       '.h-result-float-target.is-reacting { animation: hondaResultTadaPop 0.56s cubic-bezier(0.22, 1, 0.36, 1) both !important; }',
       '#honda-card-shimmer-beam {',
-      '  position: absolute; top: 0; left: 0; width: 46%; height: 100%;',
+      '  position: absolute !important; top: 0 !important; bottom: 0 !important; left: 0 !important; width: 46% !important; height: 100% !important;',
       '  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.20) 50%, rgba(255,255,255,0) 100%);',
       '  pointer-events: none; opacity: 0; z-index: 2;',
       '}',
