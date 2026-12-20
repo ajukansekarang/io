@@ -383,8 +383,8 @@
       '    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);',
       '  }',
       '  .hs-pedestal-shadow {',
-      '    position: absolute; left: 8%; right: 8%; bottom: 6px; height: 18px; border-radius: 50%;',
-      '    background: radial-gradient(ellipse at center, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.34) 50%, transparent 76%);',
+      '    position: absolute; left: 10%; width: 80%; bottom: 2%; height: 16px; border-radius: 50%; transform-origin: center center;',
+      '    background: radial-gradient(ellipse at center, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.38) 46%, transparent 74%);',
       '    z-index: 0;',
       '  }',
       '  .hs-bike-img {',
@@ -1418,7 +1418,23 @@
       if (dom.img.parentNode) {
         dom.img.parentNode.style.setProperty('--hs-shadow-scale', String(Math.max(0.76, Math.min(1.06, bScale))));
         var sh = dom.img.parentNode.querySelector('.hs-pedestal-shadow');
-        if (sh) sh.style.transform = 'scaleX(' + Math.max(0.76, Math.min(1.06, bScale)).toFixed(2) + ')';
+        if (sh) {
+          var SH_MAP = {"hero-adv-abs.png": [4.89, 2.7, 63.2, 51.2], "hero-adv-cbs.png": [4.89, 2.7, 63.2, 51.0], "hero-adv-roadsync.png": [4.24, 2.7, 63.0, 51.1], "hero-beat-cbs.png": [6.74, 7.1, 63.9, 50.2], "hero-beat-iss.png": [6.74, 7.1, 63.8, 50.2], "hero-beat-sk.png": [6.85, 7.2, 62.4, 50.3], "hero-beat-street.png": [6.41, 6.6, 63.6, 50.6], "hero-genio-cbs.png": [2.61, 0.0, 76.7, 52.7], "hero-genio-iss.png": [2.61, 0.0, 76.7, 52.7], "hero-pcx-160.png": [6.74, 6.5, 63.6, 51.1], "hero-pcx-cbs.png": [6.63, 6.3, 63.4, 51.1], "hero-pcx-roadsync.png": [6.63, 6.4, 62.6, 51.2], "hero-scoopy-fashion.png": [2.39, 0.0, 77.1, 52.8], "hero-scoopy-ps.png": [2.5, 0.1, 77.0, 52.9], "hero-stylo-160.png": [8.04, 9.8, 61.0, 52.7], "hero-stylo-cbs.png": [8.26, 9.7, 59.6, 52.5], "hero-stylo-se.png": [8.37, 9.8, 59.9, 52.7], "hero-vario-125.png": [8.91, 10.3, 62.0, 50.7], "hero-vario-evo-abs.png": [7.28, 7.6, 62.3, 51.3], "hero-vario-evo-cbs.png": [7.28, 7.5, 62.4, 51.2], "hero-vario-evo-nitro.png": [7.39, 7.7, 62.4, 51.2], "hero-vario-iss.png": [9.02, 10.2, 62.0, 50.7], "hero-vario-street.png": [3.04, 0.6, 75.9, 52.8]};
+          var baseFile = String(src || '').split('?')[0].split('/').pop();
+          var sp = (idx >= 0 && SH_MAP[baseFile]) ? SH_MAP[baseFile] : [3.5, 0, 68, 50];
+          var sc = Math.max(0.76, Math.min(1.06, bScale));
+          // Adjust vertical seat for bScale with transform-origin: center bottom
+          var botPct = Math.max(0.4, (sp[0] * sc) - 2.0);
+          var wPct = Math.min(96, sp[2] * 0.875 * sc);
+          var cxPct = 50 + (sp[3] - 50) * 0.875 * sc;
+          sh.style.left = (cxPct - wPct / 2).toFixed(1) + '%';
+          sh.style.right = 'auto';
+          sh.style.width = wPct.toFixed(1) + '%';
+          sh.style.bottom = botPct.toFixed(2) + '%';
+          sh.style.height = (idx >= 0 ? Math.max(12, Math.round(16 * sc)) : 12) + 'px';
+          sh.style.opacity = idx >= 0 ? '0.92' : '0.45';
+          sh.style.transform = 'rotate(' + sp[1].toFixed(1) + 'deg)';
+        }
       }
       dom.img.classList.toggle('is-emblem', idx < 0);
       dom.img.alt = motorName;
