@@ -365,8 +365,8 @@
       '  .psd-motor-nav { height: 37px; font-size: 19px; font-weight: 500; padding: 0; color: rgba(28,28,30,0.72); }',
       '  html[data-theme="dark"] .psd-motor-nav { color: rgba(245,245,247,0.76); }',
 
-      '  .psd-sliders { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }',
-      '  .psd-sbox {',
+      '  .psd-sliders { display: grid; grid-template-columns: 1fr; gap: 6px; }',
+      '  .psd-sbox { padding: 5px 9px !important;',
       '    background: rgba(255,255,255,0.56); border: 0.5px solid rgba(255,255,255,0.74);',
       '    border-radius: 14px; padding: 6px 8px 7px;',
       '    box-shadow: 0 2px 8px rgba(0,0,0,0.03), inset 0 1px 0 rgba(255,255,255,0.74);',

@@ -7,7 +7,7 @@
 
   var STORAGE_KEY = 'honda-live-debug-log-v1';
   var MAX_ENTRIES = 2000;
-  var APP_VERSION = 'v228';
+  var APP_VERSION = 'v229';
 
   var entries = [];
   var activeFilter = 'all';
