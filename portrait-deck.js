@@ -1582,6 +1582,7 @@
           '  <div class="psd-icard-top"><strong>@' + escHtml(it.user) + '</strong><span class="psd-icard-motor">' + escHtml(mTxt) + '</span><span class="psd-icard-badge' + bCls + '">' + bTxt + '</span></div>' +
           '  <div class="psd-icard-res">' + buildSummaryLine(it) + '</div>' +
           '</button>' +
+          (it.motorName ? '<button type="button" class="psd-icard-rincian" data-rincian="' + r.idx + '" title="Tampilkan &amp; buka Rincian (SS)">Rincian</button>' : '') +
           '<span class="psd-icard-done" aria-hidden="true">' + (it.read ? '✓' : '') + '</span>' +
           '</div>';
       }).join('');
@@ -1609,11 +1610,27 @@
           if (ci) { ci.read = !ci.read; renderInbox(); }
           return;
         }
+        var rBtn = ev.target && ev.target.closest && ev.target.closest('[data-rincian]');
+        if (rBtn) {
+          var ri = inboxItems[Number(rBtn.dataset.rincian)];
+          if (!ri) return;
+          ri.read = true;
+          window.__hondaActiveViewerName = ri.user || '';
+          if (navigator.vibrate) try { navigator.vibrate(14); } catch (e) {}
+          if (ri.status !== 'umum' && window.HondaLiveSimulateManual) window.HondaLiveSimulateManual(ri.comment, ri.user);
+          setTimeout(function () {
+            var b = document.querySelector('[data-live-rincian="1"]');
+            if (b) b.click();
+          }, 220);
+          renderInbox();
+          return;
+        }
         var btn = ev.target && ev.target.closest && ev.target.closest('.psd-icard-main');
         if (!btn) return;
         var it = inboxItems[Number(btn.dataset.idx)];
         if (!it) return;
         it.read = true;
+        window.__hondaActiveViewerName = (it.status !== 'umum' && it.user) ? it.user : '';
         if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {}
         if (it.status !== 'umum' && window.HondaLiveSimulateManual) window.HondaLiveSimulateManual(it.comment, it.user);
         renderInbox();

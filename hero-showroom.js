@@ -295,10 +295,10 @@
       '    grid-column: 3 !important; grid-row: 1 !important; justify-self: end !important; text-align: right !important;',
       '  }',
       '  html body.has-ps-deck .header .brand-text strong {',
-      '    display: inline-block !important; padding: 4px 9px !important; border-radius: 999px !important;',
-      '    background: rgba(255,255,255,0.06) !important; border: 0.5px solid rgba(255,255,255,0.12) !important;',
-      '    font-size: 9.5px !important; font-weight: 600 !important; letter-spacing: 0.01em !important;',
-      '    color: rgba(255,255,255,0.82) !important; text-shadow: none !important; white-space: nowrap !important;',
+      '    display: inline-block !important; padding: 4px 10px !important; border-radius: 999px !important;',
+      '    background: rgba(255,255,255,0.15) !important; border: 0.75px solid rgba(255,255,255,0.30) !important;',
+      '    font-size: 10px !important; font-weight: 700 !important; letter-spacing: 0.01em !important;',
+      '    color: #FFFFFF !important; text-shadow: 0 1px 2px rgba(0,0,0,0.35) !important; white-space: nowrap !important;',
       '  }',
       '  html body.has-ps-deck .header .brand-text span,',
       '  html body.has-ps-deck .header #themeToggle { display: none !important; }',
@@ -445,7 +445,7 @@
       '  html body.has-ps-deck #resultCard #resMeta { display: none !important; }',
       '  html body.has-ps-deck #hsSummaryStrip { display: none !important; }',
       '  html body.has-ps-deck #resultCard { display: grid !important; grid-template-columns: minmax(0, 1.38fr) 1px minmax(0, 0.92fr) !important; grid-template-rows: auto auto auto !important; align-items: center !important; column-gap: 10px !important; row-gap: 1px !important; text-align: left !important; padding: 7px 13px !important; }',
-      '  html body.has-ps-deck #resultCard .result-label { grid-column: 1 !important; grid-row: 1 !important; text-align: left !important; justify-self: start !important; }',
+      '  html body.has-ps-deck #resultCard .result-label { grid-column: 1 !important; grid-row: 1 !important; text-align: left !important; justify-self: start !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; max-width: 100% !important; min-height: 11px !important; max-height: 11px !important; }',
       '  html body.has-ps-deck #resultCard #resultValue { grid-column: 1 !important; grid-row: 2 !important; justify-content: flex-start !important; text-align: left !important; font-size: 22px !important; line-height: 1.05 !important; }',
       '  html body.has-ps-deck #resultCard .live-per-day { grid-column: 1 !important; grid-row: 3 !important; justify-self: start !important; margin: 1px 0 0 !important; padding: 1.5px 8px !important; font-size: 9px !important; }',
       '  .hs-hero-div { display: none; }',
@@ -543,6 +543,10 @@
       '  html body.has-ps-deck #honda-ps-deck #psdBlurBtn { min-height: 24px !important; height: 24px !important; width: 28px !important; padding: 0 !important; }',
       '  html body.has-ps-deck #honda-ps-deck .psd-itab, html body.has-ps-deck #honda-ps-deck .psd-qmode-btn, html body.has-ps-deck #honda-ps-deck .psd-iread-all { min-height: 24px !important; height: 24px !important; padding: 0 9px !important; font-size: 9.5px !important; line-height: 24px !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; }',
       '  html body.has-ps-deck #honda-ps-deck .psd-inbox-tools { padding: 4px 7px !important; min-height: 32px !important; }',
+      '  html body.has-ps-deck #honda-ps-deck .psd-slides-vp { transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1); }',
+      '  html body.has-ps-deck #honda-ps-deck.is-inbox-page .psd-slides-vp { height: min(40dvh, 330px) !important; }',
+      '  html body.has-ps-deck #honda-ps-deck .psd-icard-rincian { min-height: 22px !important; height: 22px !important; padding: 0 7px !important; border-radius: 99px !important; border: 0.75px solid rgba(74,17,32,0.28) !important; background: rgba(74,17,32,0.08) !important; color: #4A1120 !important; font-size: 9px !important; font-weight: 800 !important; flex: 0 0 auto !important; cursor: pointer !important; }',
+      '  html[data-theme="dark"] body.has-ps-deck #honda-ps-deck .psd-icard-rincian { background: rgba(255,255,255,0.12) !important; border-color: rgba(255,255,255,0.20) !important; color: #FFFFFF !important; }',
       '  html body.has-ps-deck #honda-ps-deck button:active { transform: scale(0.95) !important; }',
       '  html body.has-ps-deck .psd-tenor-btn.is-active {',
       '    background: #111111 !important; color: #FFFFFF !important; border-color: #111111 !important;',
@@ -1292,7 +1296,8 @@
     if (hOtr) hOtr.textContent = otrTxt;
     if (document.body.classList.contains('has-ps-deck')) {
       var rLbl = document.querySelector('#resultCard .result-label');
-      if (rLbl && tnTxt && tnTxt !== '-') rLbl.textContent = 'CICILAN · ' + tnTxt.toUpperCase();
+      var vwName = window.__hondaActiveViewerName ? (' · @' + String(window.__hondaActiveViewerName).replace(/^@+/, '').slice(0, 14)) : '';
+      if (rLbl && tnTxt && tnTxt !== '-') rLbl.textContent = 'CICILAN · ' + tnTxt.toUpperCase() + vwName;
     }
 
     // Pure GPU roll animation (NEVER overwrite rv.textContent so Rupiah ALWAYS matches slider 100%!)
@@ -1849,6 +1854,13 @@
     setTimeout(function () { syncLiquidGlassState(true, _lgCurInt, _lgCurBlur); }, 0);
   }
 
+  window.addEventListener('honda:live-chat', function (ev) {
+    var u = ev && ev.detail && ev.detail.user;
+    if (u) {
+      window.__hondaActiveViewerName = String(u);
+      setTimeout(syncSummary, 160);
+    }
+  });
   // v195 bike swipe on stage (#openPicker) -> next/prev motor
   (function initBikeSwipe() {
     var bind = function () {
