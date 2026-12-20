@@ -7,7 +7,7 @@
 
   var STORAGE_KEY = 'honda-live-debug-log-v1';
   var MAX_ENTRIES = 2000;
-  var APP_VERSION = 'v243';
+  var APP_VERSION = 'v244';
 
   var entries = [];
   var activeFilter = 'all';
@@ -404,7 +404,7 @@
         msg = escHtml(e.message || 'Unknown error');
         diff = escHtml((e.source || '') + (e.line ? ':' + e.line : ''));
       } else if (e.type === 'ws') {
-        msg = 'WebSocket: ' + escHtml(e.event || '-');
+        var _we = e.event === 'connected' ? 'Terhubung' : (e.event === 'disconnected' ? 'Terputus' : (e.event || '-')); msg = 'WebSocket: ' + escHtml(_we);
       } else {
         msg = (e.user ? '@' + escHtml(e.user) + ': ' : '') + escHtml(e.comment || '');
         if (e.merged) msg += ' <span style="opacity:0.6;font-weight:600">(gabung ' + e.fragmentsCount + ' chat)</span>';
