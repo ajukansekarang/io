@@ -74,14 +74,14 @@
   // Skala proporsional showroom dunia nyata (ban tetap menapak 1 garis lantai!)
   function getBikeScale(name) {
     var s = String(name || '').toLowerCase();
-    if (/\badv\b/.test(s)) return 1.05;     // Maxi Adventure 160 (terbesar/tertinggi)
-    if (/\bpcx\b/.test(s)) return 1.03;     // Maxi Cruiser 160 (lebar & panjang)
+    if (/\badv\b/.test(s)) return 1.04;     // Maxi Adventure 160 (terbesar/tertinggi)
+    if (/\bpcx\b/.test(s)) return 1.02;     // Maxi Cruiser 160 (lebar & panjang)
     if (/stylo/.test(s)) return 0.96;        // Classic Premium 160
     if (/vario.*160|evo/.test(s)) return 0.95; // Sporty 160
     if (/vario/.test(s)) return 0.91;        // Mid-size 125
-    if (/scoopy/.test(s)) return 0.87;       // Compact Retro 110 (bodi bulat)
-    if (/genio/.test(s)) return 0.84;        // Compact Entry 110
-    if (/beat/.test(s)) return 0.83;         // Compact Ringan 110 (terkecil)
+    if (/scoopy/.test(s)) return 0.88;       // Compact Retro 110 (bodi bulat)
+    if (/genio/.test(s)) return 0.85;        // Compact Entry 110
+    if (/beat/.test(s)) return 0.84;         // Compact Ringan 110 (terkecil)
     return 0.92;
   }
 
@@ -307,8 +307,8 @@
       '  html[data-theme="dark"] body.has-ps-deck #openPicker {',
       '    position: relative !important;',
       '    overflow: visible !important;',
-      '    height: 234px !important;',
-      '    min-height: 234px !important;',
+      '    height: 256px !important;',
+      '    min-height: 256px !important;',
       '    margin: 0 !important;',
       '    padding: 0 !important;',
       '    border-radius: 0 !important;',
@@ -371,14 +371,14 @@
 
       /* Main Hero Motorcycle — BESAR, tegak, menapak kuat di atas bayangan lantai studio */
       '  .hs-bike-stage {',
-      '    position: relative; z-index: 9; width: 308px; height: 192px;',
+      '    position: relative; z-index: 9; width: min(88vw, 356px); height: 224px;',
       '    display: flex; align-items: flex-end; justify-content: center;',
-      '    margin-bottom: -14px; pointer-events: none;',
+      '    margin-bottom: 10px; pointer-events: none;',
       '    transform: translate3d(var(--hs-bx, 0px), 0, 0);',
       '    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);',
       '  }',
       '  .hs-pedestal-shadow {',
-      '    position: absolute; left: 8%; right: 8%; bottom: 8px; height: 20px; border-radius: 50%;',
+      '    position: absolute; left: 8%; right: 8%; bottom: 6px; height: 18px; border-radius: 50%;',
       '    background: radial-gradient(ellipse at center, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.34) 50%, transparent 76%);',
       '    z-index: 0;',
       '  }',
@@ -692,7 +692,7 @@
       '  html body.has-ps-landscape .main .stack > #iosDealerBar, html body.has-ps-landscape .main .stack > .live-ios-dealer-strip { order: 5 !important; }',
       '  html body.has-ps-landscape #openPicker {',
       '    position: relative !important; overflow: hidden !important;',
-      '    height: 152px !important; min-height: 152px !important; padding: 0 !important; margin: 0 !important;',
+      '    height: 164px !important; min-height: 164px !important; padding: 0 !important; margin: 0 !important;',
       '    background: transparent !important; border: none !important; box-shadow: none !important;',
       '    display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: flex-end !important;',
       '    z-index: 8 !important;',
@@ -733,9 +733,9 @@
       '  html body.has-ps-landscape .hs-ghost-prev { left: -18px !important; }',
       '  html body.has-ps-landscape .hs-ghost-next { right: -18px !important; }',
       '  html body.has-ps-landscape .hs-bike-stage {',
-      '    position: relative !important; z-index: 9 !important; width: 210px !important; height: 122px !important;',
+      '    position: relative !important; z-index: 9 !important; width: 248px !important; height: 142px !important;',
       '    display: flex !important; align-items: flex-end !important; justify-content: center !important;',
-      '    margin: 0 auto -6px !important; pointer-events: none !important;',
+      '    margin: 0 auto 6px !important; pointer-events: none !important;',
       '  }',
       '  html body.has-ps-landscape .hs-pedestal-shadow {',
       '    position: absolute !important; left: 10% !important; right: 10% !important; bottom: 3px !important; height: 14px !important; border-radius: 50% !important;',
