@@ -1078,6 +1078,10 @@
       '    <button type="button" class="ios-sw" id="swDeckBlur" aria-label="Toggle Blur Kontrol Host"></button>',
       '  </div>',
       '  <div class="pss-row">',
+      '    <div class="pss-info"><div class="pss-name">Mode Liquid Glass (Beta)</div><div class="pss-desc">Refraksi lensa kristal optik · matikan jika live flicker</div></div>',
+      '    <button type="button" class="ios-sw" id="swLiquidGlass" aria-label="Toggle Mode Liquid Glass"></button>',
+      '  </div>',
+      '  <div class="pss-row">',
       '    <div class="pss-info"><div class="pss-name">Efek Suara (SFX)</div><div class="pss-desc">Bunyi klik tombol &amp; notifikasi komentar masuk</div></div>',
       '    <button type="button" class="ios-sw" id="swSfx" aria-label="Toggle SFX"></button>',
       '  </div>',
@@ -1216,6 +1220,22 @@
         applyDeckBlur(!deckEl.classList.contains('is-blurred'));
       });
     }
+    var LIQUID_GLASS_KEY = 'honda-liquid-glass-v1';
+    function applyLiquidGlass(on) {
+      var isOn = !!on;
+      document.documentElement.classList.toggle('is-liquid-glass', isOn);
+      if (window.HondaLiquidGlassSync) window.HondaLiquidGlassSync(isOn);
+      var swlg = sheetEl.querySelector('#swLiquidGlass');
+      if (swlg) swlg.classList.toggle('is-on', isOn);
+      try { localStorage.setItem(LIQUID_GLASS_KEY, isOn ? '1' : '0'); } catch (e) {}
+    }
+    try { applyLiquidGlass(localStorage.getItem(LIQUID_GLASS_KEY) === '1'); } catch (e) {}
+    var swLiquidGlassEl = sheetEl.querySelector('#swLiquidGlass');
+    if (swLiquidGlassEl) {
+      swLiquidGlassEl.addEventListener('click', function () {
+        applyLiquidGlass(!document.documentElement.classList.contains('is-liquid-glass'));
+      });
+    }
     sheetEl.querySelector('#swAutoShowcase').addEventListener('click', function () {
       if (window.HondaLiveBoost) {
         window.HondaLiveBoost.setShowcaseEnabled(!window.HondaLiveBoost.isShowcaseEnabled());
@@ -1247,22 +1267,46 @@
     if (!srcWrap || !dstWrap) return;
     var chips = srcWrap.querySelectorAll('.tenor-chip');
     if (!chips.length) return;
-    var sig = Array.prototype.map.call(chips, function (c) {
-      return (c.dataset.tenor || c.textContent.trim()) + ':' + (c.classList.contains('is-active') ? '1' : '0');
+    var listSig = Array.prototype.map.call(chips, function (c) {
+      return c.dataset.tenor || c.textContent.trim();
     }).join('|');
-    if (dstWrap.dataset.sig === sig) return;
-    dstWrap.dataset.sig = sig;
-    dstWrap.style.gridTemplateColumns = 'repeat(' + chips.length + ', 1fr)';
-    dstWrap.innerHTML = '';
-    Array.prototype.forEach.call(chips, function (c) {
-      var val = c.dataset.tenor || (c.textContent.match(/\d+/) || [''])[0];
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.dataset.tenor = val;
-      b.className = 'psd-tenor' + (c.classList.contains('is-active') ? ' is-active' : '');
-      b.innerHTML = val + '<span>bln</span>';
-      dstWrap.appendChild(b);
+    var activeIdx = -1;
+    Array.prototype.forEach.call(chips, function (c, idx) {
+      if (c.classList.contains('is-active')) activeIdx = idx;
     });
+    if (dstWrap.dataset.listSig !== listSig) {
+      dstWrap.dataset.listSig = listSig;
+      dstWrap.style.gridTemplateColumns = 'repeat(' + chips.length + ', 1fr)';
+      dstWrap.innerHTML = '';
+      var lens = document.createElement('div');
+      lens.className = 'psd-tenor-lens';
+      lens.setAttribute('aria-hidden', 'true');
+      lens.style.width = 'calc((100% - 6px) / ' + chips.length + ')';
+      dstWrap.appendChild(lens);
+      Array.prototype.forEach.call(chips, function (c) {
+        var val = c.dataset.tenor || (c.textContent.match(/\d+/) || [''])[0];
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.tenor = val;
+        b.className = 'psd-tenor' + (c.classList.contains('is-active') ? ' is-active' : '');
+        b.innerHTML = val + '<span>bln</span>';
+        dstWrap.appendChild(b);
+      });
+    } else {
+      var btns = dstWrap.querySelectorAll('.psd-tenor');
+      Array.prototype.forEach.call(btns, function (b, idx) {
+        b.classList.toggle('is-active', idx === activeIdx);
+      });
+    }
+    var lensEl = dstWrap.querySelector('.psd-tenor-lens');
+    if (lensEl) {
+      if (activeIdx >= 0) {
+        lensEl.style.opacity = '1';
+        lensEl.style.transform = 'translate3d(' + (activeIdx * 100) + '%, 0, 0)';
+      } else {
+        lensEl.style.opacity = '0';
+      }
+    }
   }
 
   function syncActionsState() {

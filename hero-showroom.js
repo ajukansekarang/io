@@ -1114,6 +1114,26 @@
       'html body.has-ps-deck .header .brand-text strong, html body.has-ps-deck .header .brand-text span, html body.has-ps-landscape .header .brand-text strong, html body.has-ps-landscape .header .brand-text span { white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; }',
       'html body.has-ps-deck #psdStageMeta { align-items: center !important; gap: 5px !important; }',
       'html body.has-ps-deck .psd-ticker { width: 100% !important; box-sizing: border-box !important; }',
+      /* === v177 OPTIONAL LIQUID GLASS (Optical Refraction Displacement + Magnetic Sliding Lens, Default OFF) === */
+      '#lgOpticalSvg { position: fixed; width: 0; height: 0; pointer-events: none; visibility: hidden; }',
+      'html.is-liquid-glass body.has-ps-deck .header, html.is-liquid-glass body.has-ps-landscape .header { -webkit-backdrop-filter: url(#lg-refract-pill) blur(4px) saturate(1.42) brightness(1.06) !important; backdrop-filter: url(#lg-refract-pill) blur(4px) saturate(1.42) brightness(1.06) !important; }',
+      'html.is-liquid-glass body.has-ps-deck #resultCard, html.is-liquid-glass body.has-ps-landscape #resultCard { -webkit-backdrop-filter: url(#lg-refract-card) blur(5px) saturate(1.38) brightness(1.05) !important; backdrop-filter: url(#lg-refract-card) blur(5px) saturate(1.38) brightness(1.05) !important; background: linear-gradient(155deg, rgba(32,32,36,0.72) 0%, rgba(10,10,12,0.80) 52%, rgba(24,24,28,0.76) 100%) !important; }',
+      'html.is-liquid-glass .psd-tenor-lens { -webkit-backdrop-filter: url(#lg-refract-lens) blur(2px) saturate(1.5) brightness(1.10) !important; backdrop-filter: url(#lg-refract-lens) blur(2px) saturate(1.5) brightness(1.10) !important; background: linear-gradient(180deg, rgba(99,27,46,0.82) 0%, rgba(74,17,32,0.76) 55%, rgba(50,9,20,0.88) 100%) !important; }',
+      'html.is-liquid-glass body.has-ps-deck .psd-ticker, html.is-liquid-glass body.has-ps-deck .hs-sum-card, html.is-liquid-glass body.has-ps-deck .live-ios-dealer-strip, html.is-liquid-glass body.has-ps-deck #iosDealerBar, html.is-liquid-glass body.has-ps-landscape .psd-ticker, html.is-liquid-glass body.has-ps-landscape .hs-sum-card, html.is-liquid-glass body.has-ps-landscape .live-ios-dealer-strip, html.is-liquid-glass body.has-ps-landscape #iosDealerBar { -webkit-backdrop-filter: url(#lg-refract-pill) blur(4px) saturate(1.30) !important; backdrop-filter: url(#lg-refract-pill) blur(4px) saturate(1.30) !important; background: linear-gradient(180deg, rgba(255,255,255,0.82) 0%, rgba(240,240,245,0.72) 100%) !important; }',
+      'html.is-liquid-glass #honda-ps-deck { -webkit-backdrop-filter: blur(16px) saturate(1.35) !important; backdrop-filter: blur(16px) saturate(1.35) !important; background: rgba(248,248,250,0.82) !important; }',
+      '.psd-tenor-lens { display: none; position: absolute; top: 3px; bottom: 3px; left: 3px; border-radius: 9px; pointer-events: none; z-index: 0; opacity: 0; transform: translate3d(0, 0, 0); transition: transform 0.34s cubic-bezier(0.34, 1.45, 0.50, 1), opacity 0.18s ease; }',
+      'html.is-liquid-glass .psd-tenors { position: relative !important; background: linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(236,236,240,0.58) 100%) !important; border: 1px solid rgba(255,255,255,0.92) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 2px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.06) !important; }',
+      'html.is-liquid-glass .psd-tenor { position: relative !important; z-index: 1 !important; background: transparent !important; box-shadow: none !important; }',
+      'html.is-liquid-glass .psd-tenor.is-active { background: transparent !important; box-shadow: none !important; color: #FFFFFF !important; }',
+      'html.is-liquid-glass .psd-tenor-lens { display: block !important; background: linear-gradient(180deg, #631B2E 0%, #4A1120 55%, #320914 100%) !important; border: 0.75px solid rgba(255,255,255,0.34) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.44), inset 0 -1px 1px rgba(0,0,0,0.38), 0 4px 12px rgba(74,17,32,0.36) !important; }',
+      'html.is-liquid-glass body.has-ps-deck .header, html.is-liquid-glass body.has-ps-landscape .header { background: linear-gradient(180deg, rgba(44,44,48,0.62) 0%, rgba(16,16,18,0.48) 100%) !important; border: 1px solid rgba(255,255,255,0.22) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.36), inset 0 -1px 0 rgba(255,255,255,0.08), 0 10px 26px rgba(0,0,0,0.34) !important; }',
+      'html.is-liquid-glass body.has-ps-deck #resultCard, html.is-liquid-glass body.has-ps-landscape #resultCard { background: linear-gradient(160deg, rgba(38,38,42,0.92) 0%, rgba(12,12,14,0.96) 52%, rgba(28,28,32,0.94) 100%) !important; border: 1px solid rgba(255,255,255,0.24) !important; box-shadow: inset 0 1.25px 0 rgba(255,255,255,0.40), inset 0 -1px 0 rgba(255,255,255,0.08), inset 1px 0 0 rgba(255,255,255,0.12), inset -1px 0 0 rgba(255,255,255,0.12), 0 14px 32px rgba(0,0,0,0.40) !important; }',
+      'html.is-liquid-glass body.has-ps-deck #resultCard::after, html.is-liquid-glass body.has-ps-landscape #resultCard::after { background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,0.16) 46%, rgba(255,255,255,0.04) 54%, transparent 100%) !important; }',
+      'html.is-liquid-glass body.has-ps-deck .psd-ticker, html.is-liquid-glass body.has-ps-deck .hs-sum-card, html.is-liquid-glass body.has-ps-deck .live-ios-dealer-strip, html.is-liquid-glass body.has-ps-deck #iosDealerBar, html.is-liquid-glass body.has-ps-landscape .psd-ticker, html.is-liquid-glass body.has-ps-landscape .hs-sum-card, html.is-liquid-glass body.has-ps-landscape .live-ios-dealer-strip, html.is-liquid-glass body.has-ps-landscape #iosDealerBar { background: linear-gradient(180deg, rgba(255,255,255,0.96) 0%, rgba(242,242,246,0.88) 100%) !important; border: 1px solid rgba(255,255,255,0.95) !important; box-shadow: inset 0 1.25px 0 rgba(255,255,255,1), inset 0 -1px 2px rgba(0,0,0,0.05), 0 6px 18px rgba(0,0,0,0.07) !important; }',
+      'html.is-liquid-glass #iosDealerWaBtn, html.is-liquid-glass .live-ios-dealer-cta { background: linear-gradient(180deg, #631B2E 0%, #4A1120 60%, #320914 100%) !important; border: 0.75px solid rgba(255,255,255,0.34) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.40), 0 4px 12px rgba(74,17,32,0.30) !important; }',
+      'html.is-liquid-glass #honda-ps-deck { border-top: 1px solid rgba(255,255,255,0.98) !important; box-shadow: inset 0 1.5px 0 rgba(255,255,255,1), 0 -10px 28px rgba(0,0,0,0.08) !important; }',
+      'html.is-liquid-glass .psd-act, html.is-liquid-glass .psd-qbtn, html.is-liquid-glass .psd-motor-nav { border: 1px solid rgba(255,255,255,0.92) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.98), inset 0 -1px 1px rgba(0,0,0,0.05), 0 3px 8px rgba(0,0,0,0.05) !important; }',
+      'html.is-liquid-glass .hs-vchip { border: 1px solid rgba(255,255,255,0.28) !important; box-shadow: inset 0 1px 0 rgba(255,255,255,0.32), 0 2px 6px rgba(0,0,0,0.20) !important; }',
       'body:not(.has-ps-deck):not(.has-ps-landscape) .hs-bg-layer,',
       'body:not(.has-ps-deck):not(.has-ps-landscape) .hs-specs-row,',
       'body:not(.has-ps-deck):not(.has-ps-landscape) .hs-bike-stage,',
@@ -1640,4 +1660,99 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
   window.addEventListener('load', syncHero);
+
+  /* === v177 LAZY OPTICAL REFRACTION MAP (Convex Bezel Displacement, ZERO cost when OFF) === */
+  var _lgBuilt = false;
+  function buildBezelNormalMap(w, h, radius, bezel) {
+    var c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    var ctx = c.getContext('2d');
+    var img = ctx.createImageData(w, h);
+    var d = img.data;
+    var halfW = w * 0.5;
+    var halfH = h * 0.5;
+    var ix = Math.max(1, halfW - radius);
+    var iy = Math.max(1, halfH - radius);
+    for (var y = 0; y < h; y++) {
+      var dy0 = (y + 0.5) - halfH;
+      var ady = Math.abs(dy0);
+      var qy = Math.max(0, ady - iy);
+      for (var x = 0; x < w; x++) {
+        var dx0 = (x + 0.5) - halfW;
+        var adx = Math.abs(dx0);
+        var qx = Math.max(0, adx - ix);
+        var cornerDist = Math.sqrt(qx * qx + qy * qy);
+        var sdf;
+        if (qx > 0 && qy > 0) {
+          sdf = cornerDist - radius;
+        } else {
+          sdf = Math.max(adx - halfW, ady - halfH);
+        }
+        var nx = 0, ny = 0;
+        if (sdf < 0 && sdf > -bezel) {
+          var t = 1 + sdf / bezel; // 0 inside flat center -> 1 at outer rim
+          var slope = Math.pow(t, 2.2); // crisp blown-crystal dome curvature
+          if (qx > 0 && qy > 0 && cornerDist > 0.001) {
+            nx = (qx / cornerDist) * (dx0 < 0 ? -1 : 1) * slope;
+            ny = (qy / cornerDist) * (dy0 < 0 ? -1 : 1) * slope;
+          } else if (adx - halfW > ady - halfH) {
+            nx = (dx0 < 0 ? -1 : 1) * slope;
+          } else {
+            ny = (dy0 < 0 ? -1 : 1) * slope;
+          }
+        }
+        var i = (y * w + x) * 4;
+        d[i]     = Math.max(0, Math.min(255, Math.round(128 + nx * 127)));
+        d[i + 1] = Math.max(0, Math.min(255, Math.round(128 + ny * 127)));
+        d[i + 2] = 128;
+        d[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    try { return c.toDataURL('image/png'); } catch (e) { return ''; }
+  }
+
+  function ensureLiquidGlassSvg() {
+    if (_lgBuilt || document.getElementById('lgOpticalSvg')) { _lgBuilt = true; return; }
+    var cardMap = buildBezelNormalMap(192, 96, 18, 22);
+    var pillMap = buildBezelNormalMap(192, 56, 26, 16);
+    var lensMap = buildBezelNormalMap(96, 48, 12, 13);
+    if (!cardMap || !pillMap || !lensMap) return;
+    var wrap = document.createElement('div');
+    wrap.innerHTML = [
+      '<svg id="lgOpticalSvg" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true">',
+      '  <defs>',
+      '    <filter id="lg-refract-card" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">',
+      '      <feImage href="' + cardMap + '" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="nmap"/>',
+      '      <feDisplacementMap in="SourceGraphic" in2="nmap" scale="18" xChannelSelector="R" yChannelSelector="G"/>',
+      '    </filter>',
+      '    <filter id="lg-refract-pill" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">',
+      '      <feImage href="' + pillMap + '" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="nmap"/>',
+      '      <feDisplacementMap in="SourceGraphic" in2="nmap" scale="14" xChannelSelector="R" yChannelSelector="G"/>',
+      '    </filter>',
+      '    <filter id="lg-refract-lens" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">',
+      '      <feImage href="' + lensMap + '" x="0" y="0" width="100%" height="100%" preserveAspectRatio="none" result="nmap"/>',
+      '      <feDisplacementMap in="SourceGraphic" in2="nmap" scale="12" xChannelSelector="R" yChannelSelector="G"/>',
+      '    </filter>',
+      '  </defs>',
+      '</svg>'
+    ].join('');
+    document.body.appendChild(wrap.firstChild);
+    _lgBuilt = true;
+  }
+
+  function syncLiquidGlassState(isOn) {
+    if (isOn) {
+      ensureLiquidGlassSvg();
+    } else {
+      var el = document.getElementById('lgOpticalSvg');
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+      _lgBuilt = false;
+    }
+  }
+  window.HondaLiquidGlassSync = syncLiquidGlassState;
+  if (document.documentElement.classList.contains('is-liquid-glass')) {
+    setTimeout(ensureLiquidGlassSvg, 0);
+  }
 })();
