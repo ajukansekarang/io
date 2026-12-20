@@ -2011,7 +2011,7 @@
     if (kind === 'lokasi') {
       return (
         '<div class="hs-info-card" role="dialog" aria-label="Lokasi Dealer">' +
-        '  <div class="hs-ic-map-wrap"><img class="hs-ic-map-img" src="dealer-map-cibiru.jpg?v=239" alt="Peta Daya Motor Cibiru"></div>' +
+        '  <div class="hs-ic-map-wrap"><img class="hs-ic-map-img" src="dealer-map-cibiru.jpg?v=240" alt="Peta Daya Motor Cibiru"></div>' +
         '  <div class="hs-ic-foot">' +
         '    <div><div class="hs-ic-t1">Daya Motor Cibiru</div><div class="hs-ic-t2">3P8C+5J Cibiru Hilir · Bandung Timur</div></div>' +
         '    <span class="hs-ic-wa">0851-5507-0692</span>' +
@@ -2113,4 +2113,57 @@
     new MutationObserver(function () { hideHondaInfoCard(); }).observe(_icMotorObsEl, { childList: true, characterData: true, subtree: true });
   }
 
+
+  /* v240: Subtle 120fps Pure-GPU Multi-Layer Parallax Depth (watermark / ghosts / hero bike / spotlight) */
+  (function initHeroParallaxV240() {
+    if (window.__hondaParallaxV240) return;
+    window.__hondaParallaxV240 = true;
+    var prefersReduce = false;
+    try { prefersReduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+    if (prefersReduce) return;
+
+    var tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
+    function applyParallax() {
+      raf = 0;
+      cx += (tx - cx) * 0.08;
+      cy += (ty - cy) * 0.08;
+      var wm = document.getElementById('hsWatermark');
+      var sp = document.querySelector('#openPicker .hs-spotlight');
+      var gp = document.querySelector('#openPicker .hs-ghost-prev');
+      var gn = document.querySelector('#openPicker .hs-ghost-next');
+      var bi = document.querySelector('#openPicker .hs-bike-img');
+      if (wm) wm.style.transform = 'translate3d(' + (cx * -14).toFixed(2) + 'px,' + (cy * -6).toFixed(2) + 'px,0)';
+      if (sp) sp.style.transform = 'translate3d(' + (cx * -10).toFixed(2) + 'px,' + (cy * -6).toFixed(2) + 'px,0)';
+      if (gp) gp.style.transform = 'translate3d(' + (cx * 7).toFixed(2) + 'px,' + (cy * 3).toFixed(2) + 'px,0)';
+      if (gn) gn.style.transform = 'translate3d(' + (cx * 7).toFixed(2) + 'px,' + (cy * 3).toFixed(2) + 'px,0)';
+      if (bi) bi.style.transform = 'translate3d(' + (cx * 4).toFixed(2) + 'px,' + (cy * 2).toFixed(2) + 'px,0)';
+      if (Math.abs(tx - cx) > 0.004 || Math.abs(ty - cy) > 0.004) {
+        raf = requestAnimationFrame(applyParallax);
+      }
+    }
+    function schedule(nx, ny) {
+      tx = Math.max(-1, Math.min(1, nx));
+      ty = Math.max(-1, Math.min(1, ny));
+      if (!raf) raf = requestAnimationFrame(applyParallax);
+    }
+    document.addEventListener('pointermove', function (e) {
+      var w = window.innerWidth || 390;
+      var h = window.innerHeight || 844;
+      schedule((e.clientX / w) * 2 - 1, (e.clientY / h) * 2 - 1);
+    }, { passive: true });
+    if (window.DeviceOrientationEvent) {
+      window.addEventListener('deviceorientation', function (e) {
+        if (e.gamma == null && e.beta == null) return;
+        schedule((e.gamma || 0) / 28, ((e.beta || 45) - 45) / 28);
+      }, { passive: true });
+    }
+    var t0 = Date.now();
+    setInterval(function () {
+      if (document.hidden) return;
+      if (Math.abs(tx) < 0.02 && Math.abs(ty) < 0.02) {
+        var s = (Date.now() - t0) * 0.00055;
+        schedule(Math.sin(s) * 0.28, Math.cos(s * 0.7) * 0.16);
+      }
+    }, 90);
+  })();
 })();

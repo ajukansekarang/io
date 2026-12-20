@@ -1179,15 +1179,15 @@
       '    <button type="button" class="ios-sw" id="swAutoShowcase" aria-label="Toggle Auto Ganti Motor"></button>',
       '  </div>',
       '  <div class="pss-row">',
-      '    <div class="pss-info"><div class="pss-name">Mode Liquid Glass</div><div class="pss-desc">Lensa kaca optik 120fps stabil &amp; hemat GPU</div></div>',
-      '    <button type="button" class="ios-sw" id="swLiquidGlass" aria-label="Toggle Mode Liquid Glass"></button>',
-      '  </div>',
-      '  <div class="pss-row">',
-      '    <div class="pss-info"><div class="pss-name">Tema Tampilan</div><div class="pss-desc">Pilih Glass (kaca buram) atau Emboss (timbul lembut)</div></div>',
+      '    <div class="pss-info"><div class="pss-name">Tema Tampilan</div><div class="pss-desc">Pilih Glass (kaca buram) atau Emboss (timbul abu-abu)</div></div>',
       '    <div class="pss-seg" role="group" aria-label="Tema Tampilan">' +
       '      <button type="button" class="pss-seg-btn is-on" data-uistyle="glass">Glass</button>' +
       '      <button type="button" class="pss-seg-btn" data-uistyle="emboss">Emboss</button>' +
       '    </div>',
+      '  </div>',
+      '  <div class="pss-row" id="lgToggleRow">',
+      '    <div class="pss-info"><div class="pss-name">Mode Liquid Glass</div><div class="pss-desc">Kaca bening optik (hanya aktif di tema Glass)</div></div>',
+      '    <button type="button" class="ios-sw" id="swLiquidGlass" aria-label="Toggle Mode Liquid Glass"></button>',
       '  </div>',
       '  <div class="pss-lg-panel" id="lgControlsPanel">',
       '    <div class="pss-lg-row">',
@@ -1468,10 +1468,10 @@
     //   • LIQUID GLASS (Enhanced translucent optical rim & frost, zero milky glare!)
     //   • Zero backdrop-filter on Emboss • Zero transition:all • 84px locked #resultCard
     // =========================================================================
-    function ensureThemeEngineV239() {
+    function ensureThemeEngineV240() {
       var old = document.getElementById('honda-theme-engine-v238');
       if (old && old.parentNode) old.parentNode.removeChild(old);
-      var id = 'honda-theme-engine-v239';
+      var id = 'honda-theme-engine-v240';
       var st = document.getElementById(id);
       if (!st) {
         st = document.createElement('style');
@@ -1575,8 +1575,29 @@
           /* =================================================================
              2A. EMBOSS LIGHT — CRISP NEUTRAL COOL GREY (#E4E6EB, ZERO cream!)
              ================================================================= */
+          /* v240: Hide Liquid Glass controls completely while Emboss is active */
+          'html[data-ui-style="emboss"] #lgToggleRow,',
+          'html[data-ui-style="emboss"] #lgControlsPanel { display: none !important; }',
+          /* v240: Dual-Tone Split — TOP STAGE stays Dark Obsidian, BOTTOM ZONE is Neutral Cool Grey #E4E6EB */
           'html[data-ui-style="emboss"]:not([data-theme="dark"]) body.has-ps-deck {',
-          '  background: #E4E6EB !important;',
+          '  background: linear-gradient(180deg, #0E0F12 0%, #141519 44%, #E4E6EB 44.5%, #E4E6EB 100%) !important;',
+          '}',
+          'html[data-ui-style="emboss"] body.has-ps-deck #openPicker {',
+          '  background: transparent !important; color: #FFFFFF !important;',
+          '}',
+          'html[data-ui-style="emboss"] .pss-lg-foot,',
+          'html[data-ui-style="emboss"] .pss-lg-reset { display: none !important; }',
+          /* v240: Fix dark-mode Liquid Glass footer & Reset button readability */
+          'html[data-theme="dark"] .pss-lg-foot { color: rgba(235,235,245,0.68) !important; }',
+          'html[data-theme="dark"] .pss-lg-reset { background: rgba(255,255,255,0.14) !important; color: #FFFFFF !important; }',
+          /* v240: Clean monochrome neutral shadows (no colored halo bleed!) */
+          'html[data-ui-style="emboss"]:not([data-theme="dark"]) #' + SHEET_ID + ' .pss-action-btn {',
+          '  background: #E4E6EB !important; border: 0 !important; color: #1C1C1E !important;',
+          '  box-shadow: 3px 3px 7px #C6C9D2, -3px -3px 7px #FFFFFF !important;',
+          '}',
+          'html[data-ui-style="emboss"][data-theme="dark"] #' + SHEET_ID + ' .pss-action-btn {',
+          '  background: #22242A !important; border: 1px solid rgba(255,255,255,0.06) !important; color: #F4F5F7 !important;',
+          '  box-shadow: 3px 3px 7px rgba(0,0,0,0.58), -2px -2px 5px rgba(255,255,255,0.03) !important;',
           '}',
           'html[data-ui-style="emboss"]:not([data-theme="dark"]) body.has-ps-deck #psdTickerBox,',
           'html[data-ui-style="emboss"]:not([data-theme="dark"]) body.has-ps-deck .psd-ticker,',
@@ -1614,7 +1635,7 @@
           'html[data-ui-style="emboss"]:not([data-theme="dark"]) #psdFlamePromoBtn.is-active {',
           '  background: linear-gradient(145deg, #65172C 0%, #4A1120 100%) !important; color: #FFFFFF !important;',
           '  border: 0 !important;',
-          '  box-shadow: 3px 3px 8px rgba(74,17,32,0.34), -2px -2px 5px #FFFFFF !important;',
+          '  box-shadow: 2px 3px 6px rgba(0,0,0,0.22), -2px -2px 4px #FFFFFF !important;',
           '}',
           'html[data-ui-style="emboss"]:not([data-theme="dark"]) #psdFlamePromoBtn {',
           '  background: #D9DCE3 !important; border: 0 !important; color: #54575F !important;',
@@ -1642,7 +1663,7 @@
           'html[data-ui-style="emboss"]:not([data-theme="dark"]) .psd-itab.is-on,',
           'html[data-ui-style="emboss"]:not([data-theme="dark"]) .psd-qmode-btn.is-on {',
           '  background: linear-gradient(145deg, #65172C 0%, #4A1120 100%) !important; color: #FFFFFF !important;',
-          '  box-shadow: 3px 3px 7px rgba(74,17,32,0.34), -2px -2px 5px #FFFFFF !important;',
+          '  box-shadow: 2px 3px 6px rgba(0,0,0,0.22), -2px -2px 4px #FFFFFF !important;',
           '}',
           'html[data-ui-style="emboss"]:not([data-theme="dark"]) .psd-inbox-tools {',
           '  background: #D9DCE3 !important; border-bottom: 0 !important;',
@@ -1688,7 +1709,7 @@
           'html[data-ui-style="emboss"]:not([data-theme="dark"]) #' + SHEET_ID + ' .pss-seg-btn { color: #4A4D55 !important; }',
           'html[data-ui-style="emboss"]:not([data-theme="dark"]) #' + SHEET_ID + ' .pss-seg-btn.is-on {',
           '  background: linear-gradient(145deg, #65172C 0%, #4A1120 100%) !important; color: #FFFFFF !important;',
-          '  box-shadow: 3px 3px 7px rgba(74,17,32,0.34), -2px -2px 5px #FFFFFF !important;',
+          '  box-shadow: 2px 3px 6px rgba(0,0,0,0.22), -2px -2px 4px #FFFFFF !important;',
           '}',
           'html[data-ui-style="emboss"]:not([data-theme="dark"]) #' + SHEET_ID + ' .pss-close,',
           'html[data-ui-style="emboss"]:not([data-theme="dark"]) #' + SHEET_ID + ' .pss-act,',
@@ -1707,7 +1728,7 @@
           'html[data-ui-style="emboss"]:not([data-theme="dark"]) #iosDealerWaBtn,',
           'html[data-ui-style="emboss"]:not([data-theme="dark"]) .live-ios-dealer-cta {',
           '  background: linear-gradient(145deg, #169E54 0%, #128C4A 65%, #0E703B 100%) !important; border: 0 !important;',
-          '  box-shadow: 4px 4px 10px rgba(18,140,74,0.34), -3px -3px 7px #FFFFFF, inset 0 1px 0 rgba(255,255,255,0.28) !important;',
+          '  box-shadow: 2px 3px 7px rgba(0,0,0,0.18), -2px -2px 5px #FFFFFF, inset 0 1px 0 rgba(255,255,255,0.28) !important;',
           '}',
 
           /* =================================================================
@@ -1963,9 +1984,9 @@
       }
       document.head.appendChild(st);
     }
-    ensureThemeEngineV239();
-    window.addEventListener('load', ensureThemeEngineV239);
-    setTimeout(ensureThemeEngineV239, 120);
+    ensureThemeEngineV240();
+    window.addEventListener('load', ensureThemeEngineV240);
+    setTimeout(ensureThemeEngineV240, 120);
 
     var UI_STYLE_KEY = 'hondaUiStyle';
     function applyUiStyle(mode) {
@@ -1975,7 +1996,7 @@
       for (var i = 0; i < btns.length; i++) {
         btns[i].classList.toggle('is-on', btns[i].getAttribute('data-uistyle') === m);
       }
-      if (typeof ensureThemeEngineV239 === 'function') ensureThemeEngineV239();
+      if (typeof ensureThemeEngineV240 === 'function') ensureThemeEngineV240();
       try { localStorage.setItem(UI_STYLE_KEY, m); } catch (e) {}
     }
     try { applyUiStyle(localStorage.getItem(UI_STYLE_KEY) || 'glass'); } catch (e) { applyUiStyle('glass'); }
@@ -2017,7 +2038,7 @@
       if (swlg) swlg.classList.toggle('is-on', isOn);
       if (lgPanel) lgPanel.classList.toggle('is-open', isOn);
       pushLgValues();
-      if (typeof ensureThemeEngineV239 === 'function') ensureThemeEngineV239();
+      if (typeof ensureThemeEngineV240 === 'function') ensureThemeEngineV240();
       try { localStorage.setItem(LIQUID_GLASS_KEY, isOn ? '1' : '0'); } catch (e) {}
     }
     try { applyLiquidGlass(localStorage.getItem(LIQUID_GLASS_KEY) === '1'); } catch (e) {}
