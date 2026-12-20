@@ -464,6 +464,32 @@
       '  .hs-status-badge.is-ready::before { background: #30D158; box-shadow: 0 0 8px rgba(48,209,88,0.65); animation: hsReadyDot 3.4s ease-in-out infinite; }',
       '  .hs-status-badge.is-indent { background: rgba(255,159,10,0.20); border: 0.75px solid rgba(255,212,130,0.40); color: #FFEBBD; }',
       '  .hs-status-badge.is-indent::before { background: #FF9F0A; box-shadow: 0 0 8px rgba(255,159,10,0.55); }',
+      '  .hs-info-ov { position: absolute; inset: 8px 10px 10px; z-index: 16; display: flex; align-items: center; justify-content: center; opacity: 0; transform: translate3d(0, 10px, 0) scale(0.96); pointer-events: none; transition: opacity 0.28s cubic-bezier(0.22,1,0.36,1), transform 0.34s cubic-bezier(0.22,1,0.36,1); }',
+      '  .hs-info-ov.is-show { opacity: 1; transform: translate3d(0, 0, 0) scale(1); pointer-events: auto; }',
+      '  .hs-info-card { width: 100%; max-width: 396px; border-radius: 20px; overflow: hidden; background: rgba(16,16,20,0.92); -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%); border: 0.75px solid rgba(255,255,255,0.16); box-shadow: 0 18px 42px rgba(0,0,0,0.58), inset 0 1px 0 rgba(255,255,255,0.14); color: #FFFFFF; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif; }',
+      '  .hs-ic-map-wrap { position: relative; width: 100%; aspect-ratio: 1080 / 324; background: #0D1420; overflow: hidden; }',
+      '  .hs-ic-map-img { width: 100%; height: 100%; object-fit: cover; display: block; }',
+      '  .hs-ic-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 13px; background: rgba(16,16,20,0.92); border-top: 0.5px solid rgba(255,255,255,0.10); }',
+      '  .hs-ic-t1 { font-size: 13px; font-weight: 800; letter-spacing: -0.015em; color: #FFFFFF; line-height: 1.15; }',
+      '  .hs-ic-t2 { font-size: 10px; font-weight: 500; color: rgba(255,255,255,0.62); margin-top: 1px; }',
+      '  .hs-ic-wa { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; background: rgba(18,140,74,0.22); border: 0.75px solid rgba(72,216,132,0.40); color: #DCFFE8; font-size: 10.5px; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }',
+      '  .hs-ic-wa::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #30D158; }',
+      '  .hs-ic-body { padding: 14px 16px 12px; }',
+      '  .hs-ic-kicker { font-size: 9px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.52); }',
+      '  .hs-ic-head { font-size: 17px; font-weight: 800; letter-spacing: -0.025em; color: #FFFFFF; margin: 2px 0 10px; }',
+      '  .hs-ic-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }',
+      '  .hs-ic-pill { display: flex; align-items: center; gap: 6px; padding: 6px 9px; border-radius: 10px; background: rgba(255,255,255,0.06); border: 0.75px solid rgba(255,255,255,0.10); font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.92); }',
+      '  .hs-ic-chk { width: 14px; height: 14px; border-radius: 50%; background: #18A158; color: #FFFFFF; font-size: 9px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }',
+      '  .hs-ic-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; text-align: center; }',
+      '  .hs-ic-step { padding: 6px 4px; border-radius: 11px; background: rgba(255,255,255,0.04); border: 0.75px solid rgba(255,255,255,0.08); }',
+      '  .hs-ic-num { width: 22px; height: 22px; border-radius: 50%; background: #4A1120; border: 0.75px solid rgba(255,214,224,0.30); color: #FFFFFF; font-size: 9.5px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 4px; }',
+      '  .hs-ic-st { font-size: 10.5px; font-weight: 700; color: #FFFFFF; line-height: 1.15; }',
+      '  .hs-ic-sd { font-size: 9px; color: rgba(255,255,255,0.56); margin-top: 2px; line-height: 1.15; }',
+      '  .hs-ic-bonus { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }',
+      '  .hs-ic-bchip { padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,0.07); border: 0.75px solid rgba(255,255,255,0.12); font-size: 10.5px; font-weight: 600; color: #FFFFFF; }',
+      '  .hs-ic-ox { margin-top: 9px; padding: 6px 10px; border-radius: 10px; background: rgba(74,17,32,0.58); border: 0.75px solid rgba(255,158,181,0.22); text-align: center; font-size: 10.5px; font-weight: 700; color: #FFFFFF; }',
+      '  .hs-ic-sub { margin-top: 9px; padding-top: 7px; border-top: 0.5px solid rgba(255,255,255,0.09); text-align: center; font-size: 9.5px; color: rgba(255,255,255,0.56); }',
+      '  #bikePicker.has-info-card .hs-bike-stage, #bikePicker.has-info-card .hs-status-badge, #bikePicker.has-info-card #hsSpecs { opacity: 0.14; transition: opacity 0.28s ease; }',
 
       /* 4. SEMBUNYIKAN 2 SLIDER ATAS REDUNDAN -> Ganti Summary Strip 3-kolom Minimalis! */
       '  html body.has-ps-deck .stack > .card.d2 { display: none !important; }',
@@ -1968,4 +1994,122 @@
     else bind();
     setTimeout(bind, 1200);
   })();
+
+  /* ---- iOS Minimalist Info Cards (v235) — Lokasi Asli, Area/Ongkir, Syarat/Proses, Bonus/Tukar Tambah ---- */
+  var __infoCardTimer = null;
+  function normalizeInfoCardTopic(raw) {
+    var t = String(raw || '').toLowerCase().trim();
+    if (t === 'alamat' || t === 'lokasi' || t === 'wa') return 'lokasi';
+    if (t === 'ongkir' || t === 'area') return 'area';
+    if (t === 'syarat' || t === 'proses' || t === 'kredit_detail') return 'syarat';
+    if (t === 'promo' || t === 'bonus' || t === 'tukar_tambah') return 'bonus';
+    return '';
+  }
+
+  function buildInfoCardHtml(kind) {
+    if (kind === 'lokasi') {
+      return (
+        '<div class="hs-info-card" role="dialog" aria-label="Lokasi Dealer">' +
+        '  <div class="hs-ic-map-wrap"><img class="hs-ic-map-img" src="dealer-map-cibiru.jpg?v=235" alt="Peta Daya Motor Cibiru"></div>' +
+        '  <div class="hs-ic-foot">' +
+        '    <div><div class="hs-ic-t1">Daya Motor Cibiru</div><div class="hs-ic-t2">3P8C+5J Cibiru Hilir · Bandung Timur</div></div>' +
+        '    <span class="hs-ic-wa">0851-5507-0692</span>' +
+        '  </div>' +
+        '</div>'
+      );
+    }
+    if (kind === 'area') {
+      return (
+        '<div class="hs-info-card" role="dialog" aria-label="Area Cover & Free Ongkir">' +
+        '  <div class="hs-ic-body">' +
+        '    <div class="hs-ic-kicker">Area Cover &amp; Ongkir</div>' +
+        '    <div class="hs-ic-head">Free Ongkir Bandung Raya</div>' +
+        '    <div class="hs-ic-grid">' +
+        '      <div class="hs-ic-pill"><span class="hs-ic-chk">✓</span>Kota Bandung</div>' +
+        '      <div class="hs-ic-pill"><span class="hs-ic-chk">✓</span>Kab. Bandung</div>' +
+        '      <div class="hs-ic-pill"><span class="hs-ic-chk">✓</span>Kab. Bandung Barat</div>' +
+        '      <div class="hs-ic-pill"><span class="hs-ic-chk">✓</span>Kota Cimahi</div>' +
+        '    </div>' +
+        '    <div class="hs-ic-sub">Luar Bandung Raya? Cek jangkauan via WA · 0851-5507-0692</div>' +
+        '  </div>' +
+        '</div>'
+      );
+    }
+    if (kind === 'syarat') {
+      return (
+        '<div class="hs-info-card" role="dialog" aria-label="Syarat & Proses Kredit">' +
+        '  <div class="hs-ic-body">' +
+        '    <div class="hs-ic-kicker">Syarat &amp; Proses Kredit</div>' +
+        '    <div class="hs-ic-head">Cukup KTP &amp; KK</div>' +
+        '    <div class="hs-ic-steps">' +
+        '      <div class="hs-ic-step"><span class="hs-ic-num">01</span><div class="hs-ic-st">Foto KTP &amp; KK</div><div class="hs-ic-sd">Lewat WhatsApp</div></div>' +
+        '      <div class="hs-ic-step"><span class="hs-ic-num">02</span><div class="hs-ic-st">Cek SLIK &amp; Survei</div><div class="hs-ic-sd">Tim ke rumah</div></div>' +
+        '      <div class="hs-ic-step"><span class="hs-ic-num">03</span><div class="hs-ic-st">Proses 1–2 Hari</div><div class="hs-ic-sd">Unit diantar</div></div>' +
+        '    </div>' +
+        '    <div class="hs-ic-sub">Daya Motor Cibiru · 0851-5507-0692</div>' +
+        '  </div>' +
+        '</div>'
+      );
+    }
+    return (
+      '<div class="hs-info-card" role="dialog" aria-label="Bonus Pembelian & Tukar Tambah">' +
+      '  <div class="hs-ic-body">' +
+      '    <div class="hs-ic-kicker">Kelengkapan &amp; Layanan</div>' +
+      '    <div class="hs-ic-head">Bonus Pembelian Resmi</div>' +
+      '    <div class="hs-ic-bonus">' +
+      '      <span class="hs-ic-bchip">Helm</span>' +
+      '      <span class="hs-ic-bchip">Jas Hujan</span>' +
+      '      <span class="hs-ic-bchip">Toolkit</span>' +
+      '      <span class="hs-ic-bchip">Cairan Ban</span>' +
+      '      <span class="hs-ic-bchip">Cover Plat</span>' +
+      '    </div>' +
+      '    <div class="hs-ic-ox">Terima Tukar Tambah · STNK, BPKB &amp; KM</div>' +
+      '    <div class="hs-ic-sub">Daya Motor Cibiru · 0851-5507-0692</div>' +
+      '  </div>' +
+      '</div>'
+    );
+  }
+
+  function hideHondaInfoCard() {
+    if (__infoCardTimer) { clearTimeout(__infoCardTimer); __infoCardTimer = null; }
+    var ov = document.getElementById('hsInfoOv');
+    var picker = document.getElementById('bikePicker');
+    if (ov) ov.classList.remove('is-show');
+    if (picker) picker.classList.remove('has-info-card');
+  }
+
+  function showHondaInfoCard(rawTopic, durationMs) {
+    var kind = normalizeInfoCardTopic(rawTopic);
+    if (!kind) return false;
+    var picker = document.getElementById('bikePicker');
+    if (!picker) return false;
+    var ov = document.getElementById('hsInfoOv');
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.id = 'hsInfoOv';
+      ov.className = 'hs-info-ov';
+      ov.addEventListener('click', hideHondaInfoCard);
+      picker.appendChild(ov);
+    }
+    ov.innerHTML = buildInfoCardHtml(kind);
+    picker.classList.add('has-info-card');
+    void ov.offsetWidth;
+    ov.classList.add('is-show');
+    if (__infoCardTimer) clearTimeout(__infoCardTimer);
+    __infoCardTimer = setTimeout(hideHondaInfoCard, durationMs || 7500);
+    return true;
+  }
+
+  window.showHondaInfoCard = showHondaInfoCard;
+  window.hideHondaInfoCard = hideHondaInfoCard;
+  window.normalizeHondaInfoCardTopic = normalizeInfoCardTopic;
+  window.addEventListener('honda:live-info', function (ev) {
+    var d = ev && ev.detail;
+    if (d && d.topic) showHondaInfoCard(d.topic, 7500);
+  });
+  var _icMotorObsEl = document.getElementById('motorName');
+  if (_icMotorObsEl && window.MutationObserver) {
+    new MutationObserver(function () { hideHondaInfoCard(); }).observe(_icMotorObsEl, { childList: true, characterData: true, subtree: true });
+  }
+
 })();

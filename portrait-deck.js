@@ -1695,7 +1695,7 @@
           '</button>' +
           '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:0 0 auto;">' +
           '  <div style="display:flex;align-items:center;gap:4px;"><span class="psd-icard-badge' + bCls + '">' + bTxt + '</span><span class="psd-icard-done" aria-hidden="true" style="width:auto;">' + (it.read ? '✓' : '') + '</span></div>' +
-          (it.motorName ? '  <button type="button" class="psd-icard-rincian" data-rincian="' + r.idx + '" title="Tampilkan &amp; buka Rincian (SS)">Rincian</button>' : '') +
+          (it.motorName ? '  <button type="button" class="psd-icard-rincian" data-rincian="' + r.idx + '" title="Tampilkan &amp; buka Rincian (SS)">Rincian</button>' : ((typeof window.detectHondaInfoTopic === 'function' && typeof window.normalizeHondaInfoCardTopic === 'function' && window.normalizeHondaInfoCardTopic((window.detectHondaInfoTopic(it.comment || '') || {}).topic)) ? '  <button type="button" class="psd-icard-rincian" data-infokind="' + window.normalizeHondaInfoCardTopic((window.detectHondaInfoTopic(it.comment || '') || {}).topic) + '" title="Tampilkan Kartu Info di Panggung">Kartu</button>' : '')) +
           '</div>' +
           '</div>';
       }).join('');
@@ -1721,6 +1721,12 @@
         if (chk) {
           var ci = inboxItems[Number(chk.dataset.chk)];
           if (ci) { ci.read = !ci.read; renderInbox(); }
+          return;
+        }
+        var kBtn = ev.target && ev.target.closest && ev.target.closest('[data-infokind]');
+        if (kBtn) {
+          var kk = kBtn.getAttribute('data-infokind');
+          if (kk && typeof window.showHondaInfoCard === 'function') window.showHondaInfoCard(kk, 8000);
           return;
         }
         var rBtn = ev.target && ev.target.closest && ev.target.closest('[data-rincian]');
