@@ -1178,7 +1178,7 @@
       '    <div class="pss-info"><div class="pss-name">Auto Ganti Motor</div><div class="pss-desc">Ganti unit otomatis saat komentar lagi sepi</div></div>',
       '    <button type="button" class="ios-sw" id="swAutoShowcase" aria-label="Toggle Auto Ganti Motor"></button>',
       '  </div>',
-      '  <div class="pss-row">',
+      '  <div class="pss-row" id="themeStyleRow">',
       '    <div class="pss-info"><div class="pss-name">Tema Tampilan</div><div class="pss-desc">Pilih Glass (kaca buram) atau Emboss (timbul abu-abu)</div></div>',
       '    <div class="pss-seg" role="group" aria-label="Tema Tampilan">' +
       '      <button type="button" class="pss-seg-btn is-on" data-uistyle="glass">Glass</button>' +
@@ -1204,7 +1204,7 @@
       '    <div class="pss-info"><div class="pss-name">Efek Suara (SFX)</div><div class="pss-desc">Bunyi klik tombol &amp; notifikasi komentar masuk</div></div>',
       '    <button type="button" class="ios-sw" id="swSfx" aria-label="Toggle SFX"></button>',
       '  </div>',
-      '  <div class="pss-row">',
+      '  <div class="pss-row" id="darkModeRow">',
       '    <div class="pss-info"><div class="pss-name">Mode Gelap</div><div class="pss-desc">Ubah tampilan layar terang atau gelap</div></div>',
       '    <button type="button" class="ios-sw" id="swDark" aria-label="Toggle Mode Gelap"></button>',
       '  </div>',
@@ -1471,7 +1471,7 @@
     function ensureThemeEngineV243() {
       var old = document.getElementById('honda-theme-engine-v238');
       if (old && old.parentNode) old.parentNode.removeChild(old);
-      var id = 'honda-theme-engine-v249';
+      var id = 'honda-theme-engine-v250';
       var st = document.getElementById(id);
       if (!st) {
         st = document.createElement('style');
@@ -2357,6 +2357,12 @@
           'html[data-ui-style="emboss"][data-theme="dark"] body.has-ps-deck #resultCard, html[data-ui-style="emboss"][data-theme="dark"] body.has-ps-landscape #resultCard { background: linear-gradient(145deg, #313641 0%, #1B1E25 52%, #121419 100%) !important; border: 0 !important; box-shadow: 8px 10px 24px rgba(0,0,0,0.88), -3px -3px 10px rgba(255,255,255,0.085), inset 2px 2px 4px rgba(255,255,255,0.15), inset -3px -3px 7px rgba(0,0,0,0.74) !important; }',
           'html[data-ui-style="emboss"] body.has-ps-deck #resultCard .hs-hero-div, html[data-ui-style="emboss"] body.has-ps-landscape #resultCard .hs-hero-div { background: rgba(0,0,0,0.62) !important; box-shadow: 1px 0 0 rgba(255,255,255,0.10) !important; }',
           'html[data-ui-style="emboss"] body.has-ps-deck #resultCard .live-per-day, html[data-ui-style="emboss"] body.has-ps-deck #live-per-day, html[data-ui-style="emboss"] body.has-ps-landscape #live-per-day { background: #14161C !important; border: 0 !important; color: rgba(244,245,247,0.90) !important; box-shadow: inset 2.5px 2.5px 5px rgba(0,0,0,0.86), inset -1.5px -1.5px 3px rgba(255,255,255,0.08) !important; }',
+          /* --- 7I. v250 Emboss-Only Lock (Hide Glass, Liquid Glass & Dark Mode) + Ticker & Deck Frame Sculpt --- */
+          '#themeStyleRow, #lgToggleRow, #lgControlsPanel, #darkModeRow { display: none !important; }',
+          'html body.has-ps-deck #psdStageMeta #psdTickerBox, html body.has-ps-deck #psdTickerBox, html body.has-ps-deck #psdStageMeta #psdServingPill { background: linear-gradient(145deg, #EBEEF4 0%, #D5DAE3 100%) !important; border: 0 !important; color: #1C1C1E !important; box-shadow: 4px 4px 9px rgba(145,155,172,0.58), -3px -3px 8px rgba(255,255,255,0.95) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }',
+          'html body.has-ps-deck #honda-ps-deck { background: #DFE3EA !important; border: 0 !important; box-shadow: 0 -6px 18px rgba(145,155,172,0.28), inset 0 2px 3px rgba(255,255,255,0.82) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }',
+          'html body.has-ps-deck .psd-actions-3 > button, html body.has-ps-deck #psdOpenSettings, html body.has-ps-deck .psd-qbtn.is-gear { border: 0 !important; outline: none !important; }',
+          'html body.has-ps-deck .psd-actions-3 > button:not(.is-mic-active):not(.is-promo-active):not(.is-afk), html body.has-ps-deck #psdOpenSettings, html body.has-ps-deck .psd-qbtn.is-gear { background: linear-gradient(145deg, #EBEEF4 0%, #D5DAE3 100%) !important; color: #1C1C1E !important; box-shadow: 4px 4px 9px rgba(145,155,172,0.56), -3px -3px 8px rgba(255,255,255,0.94) !important; }',
           'html[data-ui-style="emboss"][data-theme="dark"] #honda-ps-deck,',
           'html[data-ui-style="emboss"][data-theme="dark"] #' + SHEET_ID + ',',
           'html[data-ui-style="emboss"][data-theme="dark"] #' + SHEET_ID + ' .pss-head,',
@@ -2379,9 +2385,12 @@
     setTimeout(ensureThemeEngineV243, 120);
 
     var UI_STYLE_KEY = 'hondaUiStyle';
-    function applyUiStyle(mode) {
-      var m = (mode === 'emboss') ? 'emboss' : 'glass';
+    function applyUiStyle() {
+      var m = 'emboss';
       document.documentElement.setAttribute('data-ui-style', m);
+      document.documentElement.setAttribute('data-theme', 'light');
+      document.documentElement.classList.remove('is-liquid-glass');
+      try { localStorage.setItem('theme', 'light'); localStorage.setItem('honda-liquid-glass-v1', '0'); } catch (e) {}
       var btns = sheetEl.querySelectorAll('.pss-seg-btn[data-uistyle]');
       for (var i = 0; i < btns.length; i++) {
         btns[i].classList.toggle('is-on', btns[i].getAttribute('data-uistyle') === m);
@@ -2389,7 +2398,7 @@
       if (typeof ensureThemeEngineV243 === 'function') ensureThemeEngineV243();
       try { localStorage.setItem(UI_STYLE_KEY, m); } catch (e) {}
     }
-    try { applyUiStyle(localStorage.getItem(UI_STYLE_KEY) || 'glass'); } catch (e) { applyUiStyle('glass'); }
+    applyUiStyle('emboss');
     var uiStyleBtns = sheetEl.querySelectorAll('.pss-seg-btn[data-uistyle]');
     for (var _u = 0; _u < uiStyleBtns.length; _u++) {
       uiStyleBtns[_u].addEventListener('click', function () {
