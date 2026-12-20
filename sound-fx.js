@@ -391,21 +391,25 @@
     },
 
     // 12. Follow / Gift / Share (2 variasi arpeggio kaca hangat)
-    liveEvent: function () {
-      if (!canPlay('event', 320)) return;
-      markRichEvent();
-      var v = pickVariant('event', 2);
-      if (v === 0) {
-        iosRichNote(523.25, 0.0, 0.28, 0.21, { body: 0.22, shimmer: 0.2, sub: 0.1 });
-        iosRichNote(659.25, 0.065, 0.3, 0.21, { body: 0.2, shimmer: 0.22 });
-        iosRichNote(783.99, 0.13, 0.34, 0.2, { body: 0.18, shimmer: 0.24 });
-        iosRichNote(1046.5, 0.195, 0.44, 0.19, { body: 0.12, shimmer: 0.28, sub: 0.08 });
-      } else {
-        iosRichNote(587.33, 0.0, 0.28, 0.21, { body: 0.22, shimmer: 0.2, sub: 0.1 });
-        iosRichNote(739.99, 0.065, 0.3, 0.21, { body: 0.2, shimmer: 0.22 });
-        iosRichNote(880.0, 0.13, 0.34, 0.2, { body: 0.18, shimmer: 0.24 });
-        iosRichNote(1174.66, 0.195, 0.44, 0.19, { body: 0.12, shimmer: 0.28, sub: 0.08 });
+    liveEvent: function (evDetail) {
+      var rawType = String((evDetail && (evDetail.eventType || evDetail.event || evDetail.action || evDetail.kind)) || 'join').toLowerCase();
+      var isJoin = rawType.indexOf('follow') === -1 && rawType.indexOf('share') === -1 && rawType.indexOf('like') === -1 && !(evDetail && evDetail.text);
+      if (isJoin) {
+        // v199: Super soft, calm single warm tick with 10s cooldown (never noisy or dizzying!)
+        if (!canPlay('event_join', 10000)) return;
+        iosRichNote(392.0, 0.0, 0.22, 0.045, { body: 0.04, shimmer: 0.0, sub: 0.0 });
+        return;
       }
+      if (rawType.indexOf('like') !== -1) {
+        if (!canPlay('event_like', 6000)) return;
+        iosRichNote(440.0, 0.0, 0.18, 0.05, { body: 0.04, shimmer: 0.0, sub: 0.0 });
+        return;
+      }
+      // Follow / Share: gentle 2-note soft chime (4s cooldown)
+      if (!canPlay('event', 4000)) return;
+      markRichEvent();
+      iosRichNote(523.25, 0.0, 0.26, 0.08, { body: 0.08, shimmer: 0.05, sub: 0.0 });
+      iosRichNote(659.25, 0.09, 0.34, 0.075, { body: 0.06, shimmer: 0.06, sub: 0.0 });
     },
 
     // 13. Perubahan angka cicilan selesai (diredam jika baru saja ada bunyi chat/motor)
@@ -523,8 +527,8 @@
       else SFX.info();
     });
 
-    window.addEventListener('honda:live-event', function () {
-      SFX.liveEvent();
+    window.addEventListener('honda:live-event', function (ev) {
+      SFX.liveEvent(ev && ev.detail);
     });
 
     window.addEventListener('honda:stickman-sfx', function (ev) {

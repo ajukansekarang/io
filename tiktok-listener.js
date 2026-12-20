@@ -392,8 +392,8 @@
   function getMotorFamily(name) {
     var s = String(name || '').toLowerCase();
     if (!s) return '';
-    if (s.indexOf('scoopy') !== -1) return 'scoopy';
-    if (s.indexOf('beat') !== -1) return 'beat';
+    if (s.indexOf('scoopy') !== -1 || s.indexOf('scoppy') !== -1 || s.indexOf('scopi') !== -1) return 'scoopy';
+    if (s.indexOf('beat') !== -1 || s.indexOf('biet') !== -1) return 'beat';
     if (s.indexOf('vario 125') !== -1) return 'vario125';
     if (s.indexOf('vario') !== -1) return 'vario160';
     if (s.indexOf('stylo') !== -1) return 'stylo';
@@ -653,6 +653,7 @@
   }
 
   function calcLiveInboxSummary(text) {
+    text = String(text || '').replace(/(\d)'(\d)/g, '$1.$2').replace(/\bnetro\b/gi, 'nitro').replace(/\bbiet\b/gi, 'beat');
     var fallbackMotor = getActiveMotorFallback();
     var parsed = (window.VOICE_RULES && window.VOICE_RULES.parseCommand)
       ? window.VOICE_RULES.parseCommand(String(text || ''), fallbackMotor)
@@ -731,14 +732,25 @@
     if (/\bcbr\b/.test(s) && /black\s*freedom/.test(s) && window.DATA_MOTOR['NEW CBR 250 RR STANDAR BLACK FREEDOM']) {
       return 'NEW CBR 250 RR STANDAR BLACK FREEDOM';
     }
-    if (/\b(sylo|stylio|stilo|styloo)\b/.test(s)) {
+    if (/\bcrf\b/.test(s)) {
+      if (/rally/.test(s) && window.DATA_MOTOR['CRF 250 RALLY']) return 'CRF 250 RALLY';
+      if (/\b250\b/.test(s) && window.DATA_MOTOR['CRF 250 L']) return 'CRF 250 L';
+      if (window.DATA_MOTOR['CRF150L']) return 'CRF150L';
+    }
+    if (/\b(scoppy|scopi|skupi|skopy|scoopy)\b/.test(s)) {
+      if (/(prestige|stylish)/.test(s) && window.DATA_MOTOR['SCOOPY Prestige & Stylish']) return 'SCOOPY Prestige & Stylish';
+      if (window.DATA_MOTOR['SCOOPY Energetic & Fashion']) return 'SCOOPY Energetic & Fashion';
+    }
+    if (/\b(sylo|stylio|stilo|styloo|stylo)\b/.test(s)) {
+      if (/(burgundy|\bse\b)/.test(s) && window.DATA_MOTOR['New Stylo 160 ABS SE']) return 'New Stylo 160 ABS SE';
       if (/\babs\b/.test(s) && window.DATA_MOTOR['New Stylo 160 ABS']) return 'New Stylo 160 ABS';
+      if (/\bcbs\b/.test(s) && window.DATA_MOTOR['New Stylo 160 CBS']) return 'New Stylo 160 CBS';
       if (window.DATA_MOTOR['New Stylo 160 CBS']) return 'New Stylo 160 CBS';
     }
     if (/\badv\b/.test(s) && /(road\s*sync|rodsing|roadsing|roatsing)/.test(s) && window.DATA_MOTOR['ADV 160 ABS ROADSYNC']) {
       return 'ADV 160 ABS ROADSYNC';
     }
-    if (/\bbeat\b/.test(s)) {
+    if (/\b(beat|biet|beet)\b/.test(s)) {
       if (/\bstr[e]+t\b/.test(s) && window.DATA_MOTOR['New BeAT Street']) {
         return 'New BeAT Street';
       }
@@ -748,6 +760,15 @@
       if (/(de?u?l[aeu]x[e]?|dlx)/.test(s) && window.DATA_MOTOR['New BeAT CBS ISS DELUXE']) {
         return 'New BeAT CBS ISS DELUXE';
       }
+      if (window.DATA_MOTOR['New BeAT CBS']) {
+        return 'New BeAT CBS';
+      }
+    }
+    if (/\bvario\b/.test(s) && /(nitro|netro)/.test(s) && window.DATA_MOTOR['VARIO EVO 160 CBS NITRO']) {
+      return 'VARIO EVO 160 CBS NITRO';
+    }
+    if (/\bvario\b/.test(s) && /\bevo\b/.test(s) && /\babs\b/.test(s) && window.DATA_MOTOR['VARIO EVO 160 ABS']) {
+      return 'VARIO EVO 160 ABS';
     }
     if (/\bvario\b/.test(s) && /\biss\b/.test(s) && !/160|evo|street/.test(s) && window.DATA_MOTOR['All New Vario 125 CBS ISS']) {
       return 'All New Vario 125 CBS ISS';
@@ -761,7 +782,10 @@
     var uKey = displayUser.toLowerCase();
     var isDup = isSpamOrDuplicate(uKey, text, now);
     emitInboxComment(displayUser, text, isDup ? 'duplikat' : (autoSimEnabled ? 'antri' : 'manual'));
-    if (!autoSimEnabled) return;
+    if (!autoSimEnabled) {
+      if (!isDup) dbgLog('info', { user: displayUser, comment: String(text || '').trim(), reason: 'mode_antri' });
+      return;
+    }
     if (isDup) return;
 
     var pending = userPendingMap[uKey];

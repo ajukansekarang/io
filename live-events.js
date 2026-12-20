@@ -24,12 +24,11 @@
       '#honda-assistant-speech, .live-event-toast, .vh-event-toast, #honda-tada-pill { display: none !important; }',
 
       '@keyframes hondaStaggerShift {',
-      '  0% { transform: translate3d(0, 5px, 0) scale(0.99); }',
-      '  55% { transform: translate3d(0, -2px, 0) scale(1.006); }',
-      '  100% { transform: translate3d(0, 0, 0) scale(1); }',
+      '  0% { opacity: 0.94; }',
+      '  100% { opacity: 1; }',
       '}',
-      '.h-motion-stagger { animation: hondaStaggerShift 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }',
-      '@keyframes hSliderGlow { 0% { transform: scale(1); } 45% { transform: scale(1.014); } 100% { transform: scale(1); } }',
+      '.h-motion-stagger { animation: hondaStaggerShift 0.24s ease both; }',
+      '@keyframes hSliderGlow { 0% { opacity: 0.95; } 50% { opacity: 1; } 100% { opacity: 1; } }',
       '.h-slider-glow { animation: hSliderGlow 0.65s ease-out; }',
 
       '@keyframes hondaIdleFloat {',
