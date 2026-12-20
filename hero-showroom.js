@@ -156,9 +156,9 @@
       '  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }',
       '}',
       '@keyframes hsBikeIn {',
-      '  0%   { opacity: 0; transform: translate3d(24px, 0, 0) scale(calc(var(--hs-scale, 1) * 0.94)); }',
-            '  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(var(--hs-scale, 1)); }',
-      '}',
+      '  0% { opacity: 0; transform: translate3d(24px, 4px, 0) scale(calc(var(--hs-scale, 1) * 0.955)); }',
+      '  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(var(--hs-scale, 1)); }',
+      '},',,
       '@keyframes hsSpotBreathe {',
       '  0%, 100% { opacity: 0.72; transform: translate3d(-50%, 0, 0) scale(1); }',
       '  50%      { opacity: 1;    transform: translate3d(-50%, 0, 0) scale(1.10); }',
@@ -951,6 +951,17 @@
       '  #sheet .cat-chip.is-active, #sheet .sheet-chip.is-active {',
       '    background: #4A1120 !important; color: #FFFFFF !important; border-color: #631B2E !important;',
       '  }',
+      '  /* v225 Clean 2-Column Frameless Pilih Motor Grid */',
+      '  #sheet .series-row { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; overflow: visible !important; padding: 2px 0 8px !important; }',
+      '  #sheet .series-row .motor-item { width: auto !important; flex: none !important; min-width: 0 !important; padding: 10px 8px 9px !important; border-radius: 16px !important; display: flex !important; flex-direction: column !important; align-items: center !important; text-align: center !important; gap: 5px !important; position: relative !important; border: 1px solid rgba(0,0,0,0.08) !important; background: rgba(245,245,247,0.92) !important; }',
+      '  html[data-theme="dark"] #sheet .series-row .motor-item { background: rgba(30,30,34,0.92) !important; border-color: rgba(255,255,255,0.10) !important; }',
+      '  #sheet .series-row .motor-item.is-selected { border: 1.5px solid #4A1120 !important; background: rgba(74,17,32,0.06) !important; }',
+      '  html[data-theme="dark"] #sheet .series-row .motor-item.is-selected { border: 1.5px solid #FFFFFF !important; background: rgba(74,17,32,0.34) !important; }',
+      '  #sheet .series-row .motor-item-emoji { width: 92px !important; height: 58px !important; background: transparent !important; border: none !important; box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; margin: 0 auto !important; }',
+      '  #sheet .series-row .motor-item-name { font-size: 11.5px !important; font-weight: 800 !important; line-height: 1.24 !important; white-space: normal !important; overflow: visible !important; text-overflow: unset !important; }',
+      '  #sheet .series-row .motor-item-price { font-size: 11px !important; font-weight: 700 !important; font-variant-numeric: tabular-nums !important; color: #4A1120 !important; }',
+      '  html[data-theme="dark"] #sheet .series-row .motor-item-price { color: rgba(244,244,246,0.82) !important; }',
+      '  #sheet .series-count, #sheet .series-hint { display: none !important; }',
       '  #sheet .motor-card, #sheet .sheet-item {',
       '    background: #F8F8FA !important; border: 0.75px solid rgba(0,0,0,0.08) !important;',
       '  }',
@@ -1143,7 +1154,7 @@
       'html body.has-ps-deck #honda-card-shimmer-beam, html body.has-ps-landscape #honda-card-shimmer-beam { position: absolute !important; top: 0 !important; bottom: 0 !important; left: 0 !important; width: 46% !important; height: 100% !important; pointer-events: none !important; z-index: 1 !important; }',
       /* 3. Choreographed Motor Swap (grounded tire baseline, zero bounce) */
       'html body.has-ps-deck .hs-bike-img, html body.has-ps-landscape .hs-bike-img { transform-origin: center bottom; animation: none !important; }',
-      'html body.has-ps-deck .hs-bike-img.is-switching, html body.has-ps-landscape .hs-bike-img.is-switching { animation: hsBikeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both !important; }',
+      'html body.has-ps-deck .hs-bike-img.is-switching, html body.has-ps-landscape .hs-bike-img.is-switching { animation: hsBikeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both !important; }',
       'html body.has-ps-deck #motorName.is-gliding, html body.has-ps-landscape #motorName.is-gliding { animation: hsTitleGlide 0.30s cubic-bezier(0.22, 1, 0.36, 1) both; }',
       'html body.has-ps-deck .hs-watermark.is-wm-fade, html body.has-ps-landscape .hs-watermark.is-wm-fade { animation: hsWmFade 0.44s cubic-bezier(0.22, 1, 0.36, 1) both; }',
       /* 4. Calm Spec Chip & Price Sync (never overwrites Rp text!) */
@@ -1386,7 +1397,8 @@
     var idx = findCutoutIdx(motorName);
     var src = idx >= 0 ? HERO_CUTOUTS[idx].src : ('logo-honda-wing.png?v=' + HERO_VER);
     if (dom.img) {
-      var changed = dom.img.getAttribute('data-src') !== src;
+      var changed = dom.img.getAttribute('data-src') !== src || !dom.img.dataset.hsEntered;
+      if (changed) dom.img.dataset.hsEntered = '1';
       if (changed) {
         dom.img.src = src;
         dom.img.setAttribute('data-src', src);
@@ -1441,6 +1453,7 @@
           sh.style.width = wPct.toFixed(1) + '%';
           sh.style.bottom = botPct.toFixed(2) + '%';
           sh.style.height = (idx >= 0 ? Math.max(12, Math.round(16 * sc)) : 12) + 'px';
+          sh.style.transition = 'opacity 0.38s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1)';
           sh.style.opacity = idx >= 0 ? '0.92' : '0.45';
           sh.style.transform = 'rotate(' + sp[1].toFixed(1) + 'deg)';
         }
