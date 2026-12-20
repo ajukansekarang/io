@@ -571,7 +571,7 @@
       '    border-top: 0.75px solid rgba(255,255,255,0.14) !important;',
       '    box-shadow: 0 -12px 32px rgba(0,0,0,0.55) !important;',
       '  }',
-      '  html body.has-ps-deck #honda-ps-deck button:not(.psd-ptab):not(.psd-itab):not(.psd-qmode-btn):not(.psd-iread-all):not(#psdBlurBtn):not(.psd-icard-main) {',
+      '  html body.has-ps-deck #honda-ps-deck button:not(.psd-ptab):not(.psd-itab):not(.psd-qmode-btn):not(.psd-iread-all):not(#psdBlurBtn):not(#psdFlamePromoBtn):not(.psd-icard-main) {',
       '    min-height: 32px !important; transition: transform 0.12s ease, background 0.15s ease !important;',
       '  }',
       '  html body.has-ps-deck #honda-ps-deck .psd-label-row { min-height: 26px !important; padding: 0 2px !important; margin: 0 !important; }',
@@ -2011,7 +2011,7 @@
     if (kind === 'lokasi') {
       return (
         '<div class="hs-info-card" role="dialog" aria-label="Lokasi Dealer">' +
-        '  <div class="hs-ic-map-wrap"><img class="hs-ic-map-img" src="dealer-map-cibiru.jpg?v=237" alt="Peta Daya Motor Cibiru"></div>' +
+        '  <div class="hs-ic-map-wrap"><img class="hs-ic-map-img" src="dealer-map-cibiru.jpg?v=238" alt="Peta Daya Motor Cibiru"></div>' +
         '  <div class="hs-ic-foot">' +
         '    <div><div class="hs-ic-t1">Daya Motor Cibiru</div><div class="hs-ic-t2">3P8C+5J Cibiru Hilir · Bandung Timur</div></div>' +
         '    <span class="hs-ic-wa">0851-5507-0692</span>' +
