@@ -153,7 +153,8 @@
     setTimeout(function () { el.classList.remove('hp-spotlight'); }, 900);
   }
 
-  function triggerSparkles(count) {
+  function triggerSparkles(count) { return; }
+  function _disabledSparkles(count) {
     var card = document.getElementById('resultCard');
     if (!card) return;
     var n = Math.max(2, Math.min(6, count || 4));
@@ -258,8 +259,7 @@
     window.addEventListener('honda:live-info', function (ev) {
       var d = (ev && ev.detail) || {};
       if (d.topic && d.topic !== 'greet') {
-        triggerSparkles(4);
-        spotlight('#resultCard');
+        // v206: #resultCard stays 100% still & clean (no dots, no shimmer)
       }
     });
 
