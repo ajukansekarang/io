@@ -14,7 +14,7 @@
   'use strict';
 
   var STYLE_ID = 'honda-hero-showroom-css';
-  var HERO_VER = '155';
+  var HERO_VER = '180';
 
   var HERO_CUTOUTS = [
     { rx: /beat.*street/i,                    src: 'hero-beat-street.png?v=' + HERO_VER },
