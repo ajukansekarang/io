@@ -1211,7 +1211,7 @@
       '    </div>',
       '    <div class="pss-lg-row" style="margin-bottom:0;">',
       '      <div class="pss-lg-head"><span>Volume Backsound (Internal Live)</span><span class="pss-lg-val" id="bgmVolVal">15%</span></div>',
-      '      <input type="range" class="pss-lg-range" id="bgmVolRange" min="0" max="50" step="1" value="15">',
+      '      <input type="range" class="pss-lg-range" id="bgmVolRange" min="0" max="30" step="1" value="15">',
       '    </div>',
       '    <input type="file" id="bgmFileInput" accept="audio/*" multiple style="display:none;">',
       '  </div>',
@@ -1243,7 +1243,7 @@
       var savedVol = 15;
       try {
         var sv = Number(localStorage.getItem('hondaBgmVol'));
-        if (isFinite(sv) && sv >= 0 && sv <= 50) savedVol = Math.round(sv);
+        if (isFinite(sv) && sv >= 0) savedVol = Math.min(30, Math.round(sv));
       } catch (e) {}
       volRange.value = String(savedVol);
       if (volVal) volVal.textContent = savedVol + '%';
@@ -1305,7 +1305,7 @@
       }
 
       volRange.addEventListener('input', function () {
-        var v = Math.max(0, Math.min(50, Math.round(Number(volRange.value) || 0)));
+        var v = Math.max(0, Math.min(30, Math.round(Number(volRange.value) || 0)));
         audio.volume = v / 100;
         if (volVal) volVal.textContent = v + '%';
         try { localStorage.setItem('hondaBgmVol', String(v)); } catch (e) {}
