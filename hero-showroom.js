@@ -1899,10 +1899,11 @@
     var b = Math.max(0, Math.min(20, blurPx));
     root.style.setProperty('--lg-blur', b + 'px');
     root.style.setProperty('--lg-int', k.toFixed(2));
-    root.style.setProperty('--lg-card-alpha', (0.94 - k * 0.18).toFixed(2));
-    root.style.setProperty('--lg-pill-alpha', (0.78 - k * 0.28).toFixed(2));
-    root.style.setProperty('--lg-rim-alpha', (0.16 + k * 0.34).toFixed(2));
-    root.style.setProperty('--lg-top-rim', (0.24 + k * 0.44).toFixed(2));
+    root.style.setProperty('--lg-card-alpha', (0.92 - k * 0.56).toFixed(2));
+    root.style.setProperty('--lg-deck-alpha', (0.94 - k * 0.52).toFixed(2));
+    root.style.setProperty('--lg-pill-alpha', (0.90 - k * 0.52).toFixed(2));
+    root.style.setProperty('--lg-rim-alpha', (0.12 + k * 0.48).toFixed(2));
+    root.style.setProperty('--lg-top-rim', (0.18 + k * 0.62).toFixed(2));
     var svg = document.getElementById('lgOpticalSvg');
     if (svg) {
       var cardScale = k * 26;
@@ -2011,7 +2012,7 @@
     if (kind === 'lokasi') {
       return (
         '<div class="hs-info-card" role="dialog" aria-label="Lokasi Dealer">' +
-        '  <div class="hs-ic-map-wrap"><img class="hs-ic-map-img" src="dealer-map-cibiru.jpg?v=240" alt="Peta Daya Motor Cibiru"></div>' +
+        '  <div class="hs-ic-map-wrap"><img class="hs-ic-map-img" src="dealer-map-cibiru.jpg?v=241" alt="Peta Daya Motor Cibiru"></div>' +
         '  <div class="hs-ic-foot">' +
         '    <div><div class="hs-ic-t1">Daya Motor Cibiru</div><div class="hs-ic-t2">3P8C+5J Cibiru Hilir · Bandung Timur</div></div>' +
         '    <span class="hs-ic-wa">0851-5507-0692</span>' +
