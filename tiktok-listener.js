@@ -435,11 +435,12 @@
     var hasBandungRaya = /\b(cileunyi|cibiru|soreang|banjaran|rancaekek|majalaya|dayeuhkolot|bojongsoang|margahayu|katapang|baleendah|cicalengka|lembang|padalarang|ngamprah|batujajar|cimahi|ujungberung|ujung\s*berung|arcamanik|antapani|buahbatu|buah\s*batu|kopo|cicaheum|dago|pasteur|kbb|bandung\s*barat|kab\s*bandung|kabupaten\s*bandung)\b/.test(low);
     var hasOuterJabar = /\b(garut|sumedang|subang|tasik|tasikmalaya|cianjur|majalengka|cirebon|indramayu|kuningan|purwakarta|karawang|bogor|bekasi|depok|sukabumi|banjar|pangandaran)\b/.test(low);
     var hasOngkir = /\b(ongkir|ongkr|gratis ongkir|grts ongkir|free ongkir|biaya kirim|pengiriman|kirim|ongkos kirim)(?:nya|na)?\b/.test(low) || /\b(kirim ke|kirim ka|tiasa kirim|bisa kirim|dianter|diantar)\b/.test(low);
-    var hasAreaKtp = /\b(ktp luar|luar kota|luar bandung|luar bdg|luar jabar|luar provinsi|luar pulau|luar daerah|jateng|jawa\s*tengah|jatim|jawa\s*timur|beda alamat|beda domisili|cover area|jabar|jawa barat)\b/.test(low);
+    var hasBareArea = /\b(area|cakupan|jangkauan|area\s*cover|cover\s*area)\b/.test(low);
+    var hasAreaKtp = /\b(ktp luar|luar kota|luar bandung|luar bdg|luar jabar|luar provinsi|luar pulau|luar daerah|jateng|jawa\s*tengah|jatim|jawa\s*timur|beda alamat|beda domisili|cover area|area cover|jabar|jawa barat)\b/.test(low);
     var hasProses = /\b(proses|prss|pross|slik|slk|survei|survey|srvy|surve|surpey|acc|approve|aproval|pengajuan|cair|kirim|pengiriman)(?:nya|na)?\b/.test(low) || /\b(berapa lama|sabaraha poe|sabaraha lami|kapan dianter|kapan dikirim|bi checking|bichecking|bi cek|kol\s*[1-5]?|lolos|ditolak|reject)\b/.test(low);
     var hasSyarat = /\b(syarat|syarat2|syarat-syarat|syrt|syart|sarat|sarat2|persyaratan|persyaratana|persaratan|berkas|dokumen|prosedur|ngajuin|ajukan|pengajuan)(?:nya|na)?\b/.test(low) || /\b(ktp|kk|kartu keluarga|slip gaji|perlu apa|butuh apa|bawa apa|apa aja syarat|apa saja syarat|syarat kredit|syarat pengajuan|cara kredit|cara pengajuan|cara ngajuin|cara ajukan)\b/.test(low);
     var hasStokWarna = /\b(ready|redi|redy|rdy|stok|stock|unit|kosong|indent|inden|indn|indenan|warna|wrn|wrna|kelir|doff|dop|matte|glossy|glosy)(?:nya|na)?\b/.test(low) || /\b(ada\s*(unit|ga+|gak|nggak|engga|kah|teu)|aya\s*(teu|warna)|warna\s+naon)\b/.test(low) || (hasStylo && /\baya\b/.test(low));
-    var hasAlamat = /\b(alamat|almt|lokasi|loksai|lok|loc|location|tempat|tempatt|posisi|domisili|daerah|wilayah|area|showroom|shoroom|showrom|sorum|sorom|dealer|deler|diler|deeler|delear|dialer|toko|kantor|cabang|patokan|titik|cibiru|cinunuk|jam operasional)(?:nya|na)?\b/.test(low) || /\b(dimana|di mana|dimna|dmna|dmana|dmn|palih mana|beulah mana|belah mana|ti mana|buka jam|maps|map|gmaps|google maps|shareloc|sharelock|share loc|serlok|bisa mampir|datang langsung|mampir langsung|bandung mana|bdg mana|cimahi mana|daerah mana|sebelah mana|deket mana|dekat mana)\b/.test(low) ||
+    var hasAlamat = /\b(alamat|almt|lokasi|loksai|lok|loc|location|tempat|tempatt|posisi|domisili|daerah|wilayah|showroom|shoroom|showrom|sorum|sorom|dealer|deler|diler|deeler|delear|dialer|toko|kantor|cabang|patokan|titik|cibiru|cinunuk|jam operasional)(?:nya|na)?\b/.test(low) || /\b(dimana|di mana|dimna|dmna|dmana|dmn|palih mana|beulah mana|belah mana|ti mana|buka jam|maps|map|gmaps|google maps|shareloc|sharelock|share loc|serlok|bisa mampir|datang langsung|mampir langsung|bandung mana|bdg mana|cimahi mana|daerah mana|sebelah mana|deket mana|dekat mana)\b/.test(low) ||
       /\b(deler|dealer|diler|deeler|lokasi|alamat|showroom|sorum|daerah|wilayah|kota|bandung|bdg|cabang|toko|kantor|posisi|posisinya|eta)\s+mana\b/.test(low) ||
       /\bmana\s+(deler|dealer|diler|lokasi|alamat|showroom|tokonya|kantornya|cabangnya|lokasinya|alamatnya|a|aa|kang|teh|min|kak|bang|bro|bos)\b/.test(low);
     var hasWa = /\b(wa|w a|wea|we a|wasap|wesap|watsap|watsapp|whatsap|whatsapp|whatspp|watshap|whatapp|nowa|nomer|nomor|kontak|contact|cp|sales|marketing|admin|cs|pesan|pesen|order)(?:nya|na)?\b/.test(low) || /\b(no wa|nomer wa|nomor wa|no hp|nohp|hape|hp|telp|tlp|telepon|hubungi|japri|dm|pm|inbox|chat kemana|cara pesan|cara pesen|cara order|link bio|minta no|minta nomor|minta nomer|minta wa|aya wa|aya no wa|ada wa|ada no wa|kasih wa|kirim wa|bagi wa|spil wa|spill wa)\b/.test(low);
@@ -475,7 +476,7 @@
     if (hasOngkir) {
       return { topic: 'ongkir', icon: '🚚', text: 'Free ongkir Bandung Raya · Info luar area, klik link di bio' };
     }
-    if (hasAreaKtp) {
+    if (hasAreaKtp || (hasBareArea && !hasProses && !hasAlamat)) {
       return { topic: 'area', icon: '🗺️', text: 'Area Jabar: Bdg Kota, Kab. Bdg & KBB · Cek di link bio (WA)' };
     }
     if (hasKreditDetail) {
