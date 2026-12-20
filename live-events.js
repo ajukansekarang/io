@@ -208,22 +208,24 @@
     var resCard = document.getElementById('resultCard');
 
     if (isPortrait) {
+      var deckEl = document.getElementById('honda-ps-deck');
       var anchor = dealerStrip || actionsRow || resCard;
       if (anchor) {
         var rect = anchor.getBoundingClientRect();
         var leftPx = Math.max(12, Math.round(rect.left));
         var widthPx = Math.min(vw - 24, Math.round(rect.width));
-        var spaceBelow = vh - rect.bottom;
         card.style.left = leftPx + 'px';
         card.style.right = 'auto';
         card.style.width = widthPx + 'px';
-        if (spaceBelow >= 50) {
+        if (deckEl && document.body.classList.contains('has-ps-deck')) {
+          var dRect = deckEl.getBoundingClientRect();
+          card.style.top = 'auto';
+          card.style.bottom = Math.max(8, Math.round(vh - dRect.top + 8)) + 'px';
+          card.style.maxHeight = '54px';
+        } else {
           card.style.top = Math.round(rect.bottom + 8) + 'px';
           card.style.bottom = 'auto';
-          card.style.maxHeight = Math.max(44, Math.min(84, Math.round(spaceBelow - 16))) + 'px';
-        } else {
-          card.style.top = 'auto';
-          card.style.bottom = 'calc(8px + env(safe-area-inset-bottom))';
+          card.style.maxHeight = '64px';
         }
         return;
       }

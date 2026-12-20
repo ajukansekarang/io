@@ -18,7 +18,7 @@
     var dealerStrip = document.querySelector('.live-ios-dealer-strip');
 
     var isLandscapeDual = window.matchMedia && window.matchMedia('(orientation: landscape) and (max-height: 600px)').matches;
-    if ((isPortraitMobile() || isLandscapeDual) && stack) {
+    if ((isPortraitMobile() || isLandscapeDual || document.body.classList.contains('has-ps-deck') || document.body.classList.contains('has-ps-landscape')) && stack) {
       if (actionsRow && actionsRow.parentNode !== stack) stack.appendChild(actionsRow);
       if (dealerStrip && dealerStrip.parentNode !== stack) stack.appendChild(dealerStrip);
     } else {
@@ -238,7 +238,7 @@
     dealerStrip.className = 'live-ios-dealer-strip';
     dealerStrip.innerHTML = [
       '<div class="ios-dealer-left">',
-      '  <div class="ios-dealer-badge-icon"><img src="logo-honda-wing.png?v=173" alt="Honda" style="width:15px;height:auto;display:block;"></div>',
+      '  <div class="ios-dealer-badge-icon"><img src="logo-honda-wing.png?v=175" alt="Honda" style="width:15px;height:auto;display:block;"></div>',
       '  <div class="ios-dealer-info">',
       '    <span class="ios-dealer-title">Dion · Daya Motor Cibiru</span>',
       '    <span class="ios-dealer-sub">Sales Konsultan · Dion Prayoga</span>',
