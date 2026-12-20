@@ -1097,14 +1097,14 @@
       '  </div>',
       '  <div class="pss-lg-panel" id="lgControlsPanel">',
       '    <div class="pss-lg-row">',
-      '      <div class="pss-lg-head"><span>Intensitas Glass &amp; Refraksi</span><span class="pss-lg-val" id="lgIntVal">75%</span></div>',
-      '      <input type="range" class="pss-lg-range" id="lgIntRange" min="15" max="100" step="1" value="75">',
+      '      <div class="pss-lg-head"><span>Intensitas Glass &amp; Refraksi</span><span class="pss-lg-val" id="lgIntVal">55%</span></div>',
+      '      <input type="range" class="pss-lg-range" id="lgIntRange" min="0" max="100" step="1" value="55">',
       '    </div>',
       '    <div class="pss-lg-row">',
-      '      <div class="pss-lg-head"><span>Blur Lensa</span><span class="pss-lg-val" id="lgBlurVal">6px</span></div>',
-      '      <input type="range" class="pss-lg-range" id="lgBlurRange" min="0" max="24" step="1" value="6">',
+      '      <div class="pss-lg-head"><span>Blur Lensa</span><span class="pss-lg-val" id="lgBlurVal">8px</span></div>',
+      '      <input type="range" class="pss-lg-range" id="lgBlurRange" min="0" max="20" step="1" value="8">',
       '    </div>',
-      '    <div class="pss-lg-foot"><span>Refraksi RGB Chromatic · GPU</span><button type="button" class="pss-lg-reset" id="lgResetBtn">Reset</button></div>',
+      '    <div class="pss-lg-foot"><span>Smoked Crystal · Tanpa gradasi</span><button type="button" class="pss-lg-reset" id="lgResetBtn">Reset</button></div>',
       '  </div>',
       '  <div class="pss-row">',
       '    <div class="pss-info"><div class="pss-name">Efek Suara (SFX)</div><div class="pss-desc">Bunyi klik tombol &amp; notifikasi komentar masuk</div></div>',
@@ -1254,13 +1254,13 @@
     var lgBlurVal = sheetEl.querySelector('#lgBlurVal');
     var lgPanel = sheetEl.querySelector('#lgControlsPanel');
     var lgResetBtn = sheetEl.querySelector('#lgResetBtn');
-    var curLgInt = 75;
-    var curLgBlur = 6;
+    var curLgInt = 55;
+    var curLgBlur = 8;
     try {
       var sInt = Number(localStorage.getItem(LG_INT_KEY));
-      if (isFinite(sInt) && sInt >= 15 && sInt <= 100) curLgInt = Math.round(sInt);
+      if (isFinite(sInt) && sInt >= 0 && sInt <= 100) curLgInt = Math.round(sInt);
       var sBlur = Number(localStorage.getItem(LG_BLUR_KEY));
-      if (isFinite(sBlur) && sBlur >= 0 && sBlur <= 24) curLgBlur = Math.round(sBlur);
+      if (isFinite(sBlur) && sBlur >= 0 && sBlur <= 20) curLgBlur = Math.round(sBlur);
     } catch (e) {}
     function pushLgValues() {
       if (lgIntRange) lgIntRange.value = String(curLgInt);
@@ -1288,22 +1288,22 @@
     }
     if (lgIntRange) {
       lgIntRange.addEventListener('input', function () {
-        curLgInt = Math.max(15, Math.min(100, Number(lgIntRange.value) || 75));
+        curLgInt = Math.max(0, Math.min(100, Number(lgIntRange.value) || 0));
         try { localStorage.setItem(LG_INT_KEY, String(curLgInt)); } catch (e) {}
         pushLgValues();
       });
     }
     if (lgBlurRange) {
       lgBlurRange.addEventListener('input', function () {
-        curLgBlur = Math.max(0, Math.min(24, Number(lgBlurRange.value) || 0));
+        curLgBlur = Math.max(0, Math.min(20, Number(lgBlurRange.value) || 0));
         try { localStorage.setItem(LG_BLUR_KEY, String(curLgBlur)); } catch (e) {}
         pushLgValues();
       });
     }
     if (lgResetBtn) {
       lgResetBtn.addEventListener('click', function () {
-        curLgInt = 75; curLgBlur = 6;
-        try { localStorage.setItem(LG_INT_KEY, '75'); localStorage.setItem(LG_BLUR_KEY, '6'); } catch (e) {}
+        curLgInt = 55; curLgBlur = 8;
+        try { localStorage.setItem(LG_INT_KEY, '55'); localStorage.setItem(LG_BLUR_KEY, '8'); } catch (e) {}
         pushLgValues();
       });
     }
