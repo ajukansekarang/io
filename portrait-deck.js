@@ -420,6 +420,20 @@
       '    background: rgba(255,255,255,0.68); border: 0.5px solid rgba(255,255,255,0.78);',
       '  }',
       '  html[data-theme="dark"] .pss-row { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.08); }',
+      '  .pss-lg-panel { display: none; padding: 10px 12px 12px; margin: -2px 0 6px; border-radius: 13px; background: rgba(74,17,32,0.06); border: 1px solid rgba(74,17,32,0.14); }',
+      '  html[data-theme="dark"] .pss-lg-panel { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.14); }',
+      '  .pss-lg-panel.is-open { display: block; }',
+      '  .pss-lg-row { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }',
+      '  .pss-lg-row:last-child { margin-bottom: 0; }',
+      '  .pss-lg-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 600; color: #1D1D1F; }',
+      '  html[data-theme="dark"] .pss-lg-head { color: rgba(245,245,247,0.92); }',
+      '  .pss-lg-val { font-variant-numeric: tabular-nums; font-weight: 700; color: #4A1120; }',
+      '  html[data-theme="dark"] .pss-lg-val { color: #FFFFFF; }',
+      '  .pss-lg-range { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 99px; background: rgba(0,0,0,0.12); outline: none; }',
+      '  html[data-theme="dark"] .pss-lg-range { background: rgba(255,255,255,0.18); }',
+      '  .pss-lg-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #4A1120; border: 2px solid #FFFFFF; box-shadow: 0 2px 6px rgba(0,0,0,0.28); cursor: pointer; }',
+      '  .pss-lg-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 2px; font-size: 10px; color: rgba(60,60,67,0.72); }',
+      '  .pss-lg-reset { border: 0; background: rgba(74,17,32,0.12); color: #4A1120; font-size: 10px; font-weight: 700; padding: 4px 10px; border-radius: 99px; cursor: pointer; }',
       '  .pss-info { min-width: 0; }',
       '  .pss-name { font-size: 12.5px; font-weight: 600; color: #1C1C1E; line-height: 1.2; }',
       '  html[data-theme="dark"] .pss-name { color: #F5F5F7; }',
@@ -1081,6 +1095,17 @@
       '    <div class="pss-info"><div class="pss-name">Mode Liquid Glass (Beta)</div><div class="pss-desc">Refraksi lensa kristal optik · matikan jika live flicker</div></div>',
       '    <button type="button" class="ios-sw" id="swLiquidGlass" aria-label="Toggle Mode Liquid Glass"></button>',
       '  </div>',
+      '  <div class="pss-lg-panel" id="lgControlsPanel">',
+      '    <div class="pss-lg-row">',
+      '      <div class="pss-lg-head"><span>Intensitas Glass &amp; Refraksi</span><span class="pss-lg-val" id="lgIntVal">75%</span></div>',
+      '      <input type="range" class="pss-lg-range" id="lgIntRange" min="15" max="100" step="1" value="75">',
+      '    </div>',
+      '    <div class="pss-lg-row">',
+      '      <div class="pss-lg-head"><span>Blur Lensa</span><span class="pss-lg-val" id="lgBlurVal">6px</span></div>',
+      '      <input type="range" class="pss-lg-range" id="lgBlurRange" min="0" max="24" step="1" value="6">',
+      '    </div>',
+      '    <div class="pss-lg-foot"><span>Refraksi RGB Chromatic · GPU</span><button type="button" class="pss-lg-reset" id="lgResetBtn">Reset</button></div>',
+      '  </div>',
       '  <div class="pss-row">',
       '    <div class="pss-info"><div class="pss-name">Efek Suara (SFX)</div><div class="pss-desc">Bunyi klik tombol &amp; notifikasi komentar masuk</div></div>',
       '    <button type="button" class="ios-sw" id="swSfx" aria-label="Toggle SFX"></button>',
@@ -1221,12 +1246,37 @@
       });
     }
     var LIQUID_GLASS_KEY = 'honda-liquid-glass-v1';
+    var LG_INT_KEY = 'honda-lg-intensity-v1';
+    var LG_BLUR_KEY = 'honda-lg-blur-v1';
+    var lgIntRange = sheetEl.querySelector('#lgIntRange');
+    var lgBlurRange = sheetEl.querySelector('#lgBlurRange');
+    var lgIntVal = sheetEl.querySelector('#lgIntVal');
+    var lgBlurVal = sheetEl.querySelector('#lgBlurVal');
+    var lgPanel = sheetEl.querySelector('#lgControlsPanel');
+    var lgResetBtn = sheetEl.querySelector('#lgResetBtn');
+    var curLgInt = 75;
+    var curLgBlur = 6;
+    try {
+      var sInt = Number(localStorage.getItem(LG_INT_KEY));
+      if (isFinite(sInt) && sInt >= 15 && sInt <= 100) curLgInt = Math.round(sInt);
+      var sBlur = Number(localStorage.getItem(LG_BLUR_KEY));
+      if (isFinite(sBlur) && sBlur >= 0 && sBlur <= 24) curLgBlur = Math.round(sBlur);
+    } catch (e) {}
+    function pushLgValues() {
+      if (lgIntRange) lgIntRange.value = String(curLgInt);
+      if (lgBlurRange) lgBlurRange.value = String(curLgBlur);
+      if (lgIntVal) lgIntVal.textContent = curLgInt + '%';
+      if (lgBlurVal) lgBlurVal.textContent = curLgBlur + 'px';
+      var isOn = document.documentElement.classList.contains('is-liquid-glass');
+      if (window.HondaLiquidGlassSync) window.HondaLiquidGlassSync(isOn, curLgInt, curLgBlur);
+    }
     function applyLiquidGlass(on) {
       var isOn = !!on;
       document.documentElement.classList.toggle('is-liquid-glass', isOn);
-      if (window.HondaLiquidGlassSync) window.HondaLiquidGlassSync(isOn);
       var swlg = sheetEl.querySelector('#swLiquidGlass');
       if (swlg) swlg.classList.toggle('is-on', isOn);
+      if (lgPanel) lgPanel.classList.toggle('is-open', isOn);
+      pushLgValues();
       try { localStorage.setItem(LIQUID_GLASS_KEY, isOn ? '1' : '0'); } catch (e) {}
     }
     try { applyLiquidGlass(localStorage.getItem(LIQUID_GLASS_KEY) === '1'); } catch (e) {}
@@ -1234,6 +1284,27 @@
     if (swLiquidGlassEl) {
       swLiquidGlassEl.addEventListener('click', function () {
         applyLiquidGlass(!document.documentElement.classList.contains('is-liquid-glass'));
+      });
+    }
+    if (lgIntRange) {
+      lgIntRange.addEventListener('input', function () {
+        curLgInt = Math.max(15, Math.min(100, Number(lgIntRange.value) || 75));
+        try { localStorage.setItem(LG_INT_KEY, String(curLgInt)); } catch (e) {}
+        pushLgValues();
+      });
+    }
+    if (lgBlurRange) {
+      lgBlurRange.addEventListener('input', function () {
+        curLgBlur = Math.max(0, Math.min(24, Number(lgBlurRange.value) || 0));
+        try { localStorage.setItem(LG_BLUR_KEY, String(curLgBlur)); } catch (e) {}
+        pushLgValues();
+      });
+    }
+    if (lgResetBtn) {
+      lgResetBtn.addEventListener('click', function () {
+        curLgInt = 75; curLgBlur = 6;
+        try { localStorage.setItem(LG_INT_KEY, '75'); localStorage.setItem(LG_BLUR_KEY, '6'); } catch (e) {}
+        pushLgValues();
       });
     }
     sheetEl.querySelector('#swAutoShowcase').addEventListener('click', function () {
