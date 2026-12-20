@@ -1680,11 +1680,13 @@
         var mTxt = it.motorName ? shortMotor(it.motorName) : 'Komentar';
         return '<div class="psd-icard' + (it.read ? ' is-read' : '') + '">' +
           '<button type="button" class="psd-icard-main" data-idx="' + r.idx + '">' +
-          '  <div class="psd-icard-top"><strong>@' + escHtml(it.user) + '</strong><span class="psd-icard-motor">' + escHtml(mTxt) + '</span><span class="psd-icard-badge' + bCls + '">' + bTxt + '</span></div>' +
+          '  <div class="psd-icard-top"><strong>@' + escHtml(it.user) + '</strong><span class="psd-icard-motor">' + escHtml(mTxt) + '</span></div>' +
           '  <div class="psd-icard-res">' + buildSummaryLine(it) + '</div>' +
           '</button>' +
-          (it.motorName ? '<button type="button" class="psd-icard-rincian" data-rincian="' + r.idx + '" title="Tampilkan &amp; buka Rincian (SS)">Rincian</button>' : '') +
-          '<span class="psd-icard-done" aria-hidden="true">' + (it.read ? '✓' : '') + '</span>' +
+          '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex:0 0 auto;">' +
+          '  <div style="display:flex;align-items:center;gap:4px;"><span class="psd-icard-badge' + bCls + '">' + bTxt + '</span><span class="psd-icard-done" aria-hidden="true" style="width:auto;">' + (it.read ? '✓' : '') + '</span></div>' +
+          (it.motorName ? '  <button type="button" class="psd-icard-rincian" data-rincian="' + r.idx + '" title="Tampilkan &amp; buka Rincian (SS)">Rincian</button>' : '') +
+          '</div>' +
           '</div>';
       }).join('');
     }
