@@ -238,7 +238,7 @@
     dealerStrip.className = 'live-ios-dealer-strip';
     dealerStrip.innerHTML = [
       '<div class="ios-dealer-left">',
-      '  <div class="ios-dealer-badge-icon"><img src="logo-honda-wing.png?v=188" alt="Honda" style="width:15px;height:auto;display:block;"></div>',
+      '  <div class="ios-dealer-badge-icon"><img src="logo-honda-wing.png?v=193" alt="Honda" style="width:15px;height:auto;display:block;"></div>',
       '  <div class="ios-dealer-info">',
       '    <span class="ios-dealer-title">Dion · Daya Motor Cibiru</span>',
       '    <span class="ios-dealer-sub">Sales Konsultan · Dion Prayoga</span>',
@@ -277,6 +277,7 @@
       '        <div class="popup-row"><span>Harga OTR</span><strong id="popup-otr">Rp 0</strong></div>',
       '        <div class="popup-row"><span>Uang Muka (DP)</span><strong id="popup-dp">Rp 0</strong></div>',
       '        <div class="popup-row"><span>Tenor</span><strong id="popup-tenor">0 bln</strong></div>',
+      '        <div style="font-size:10px;opacity:0.72;margin-top:6px;line-height:1.3;">*DP &amp; cicilan sistem belum termasuk diskon.</div>',
       '      </div>',
       '    </div>',
       '    <div class="popup-right">',

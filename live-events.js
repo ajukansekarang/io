@@ -51,8 +51,8 @@
       '  100% { opacity: 0; transform: translate3d(var(--sx, 0px), var(--sy, -28px), 0) scale(1.1) rotate(140deg); }',
       '}',
       '.h-result-float-target { position: relative; }',
-      '.h-result-float-target.is-floating { animation: hondaIdleFloat 3.6s ease-in-out infinite; }',
-      '.h-result-float-target.is-reacting { animation: hondaResultTadaPop 0.56s cubic-bezier(0.22, 1, 0.36, 1) both !important; }',
+      '.h-result-float-target.is-floating { animation: none !important; transform: none !important; }',
+      '.h-result-float-target.is-reacting { animation: none !important; transform: none !important; }',
       '#honda-card-shimmer-beam {',
       '  position: absolute !important; top: 0 !important; bottom: 0 !important; left: 0 !important; width: 46% !important; height: 100% !important;',
       '  background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.20) 50%, rgba(255,255,255,0) 100%);',
@@ -329,7 +329,7 @@
     var resNode = getResultFloatingNode();
     if (resNode) {
       resNode.classList.add('h-result-float-target');
-      if (!resNode.classList.contains('is-reacting')) resNode.classList.add('is-floating');
+      // v191: Angka cicilan dikunci tenang (tidak naik-turun saat live)
     }
   }
 
@@ -377,18 +377,9 @@
     ensureMotionAndPopupStyles();
     var resNode = getResultFloatingNode();
     if (!resNode) return;
-    resNode.classList.add('h-result-float-target');
-    resNode.classList.remove('is-floating', 'is-reacting');
-    void resNode.offsetWidth;
-    resNode.classList.add('is-reacting');
+    // v191: Hanya kilau halus di background kartu, angka cicilan tetap diam & stabil
     triggerCardShimmer();
-    spawnPriceSparkles(resNode);
-    try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: 'tada', duration: 1800 } })); } catch (e) {}
-    clearTimeout(settleTimer);
-    settleTimer = setTimeout(function () {
-      resNode.classList.remove('is-reacting');
-      resNode.classList.add('is-floating');
-    }, 580);
+    try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: 'tada', duration: 1400 } })); } catch (e) {}
   }
 
   function watchPriceChangesForTada() {
@@ -649,7 +640,7 @@
     if (rawType.indexOf('like') !== -1) {
       return { priority: 2, mood: 'happy', icon: '♥', bg: 'linear-gradient(135deg, #4A1120, #2A2A2E)', html: '<strong>' + user + '</strong> tap-tap layar' };
     }
-    return { priority: 1, mood: 'surprised', icon: '👋', bg: 'linear-gradient(135deg, #4A1120, #2E0913)', html: '<strong>' + user + '</strong> bergabung' };
+    return { priority: 1, mood: null, icon: '👋', bg: 'linear-gradient(135deg, #4A1120, #2E0913)', html: '<strong>' + user + '</strong> bergabung' };
   }
 
   var headerTextTimer = null;
@@ -699,7 +690,7 @@
       if (meta.priority < currentEventPriority && headerTextTimer) return;
       currentEventPriority = meta.priority;
       if (showInHeaderBrand(meta.icon + ' ' + meta.html, defaultHeaderSub || 'Honda Motor · Bandung', EVENT_DURATION_MS, false)) {
-        try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: meta.mood || 'happy', duration: 1400 } })); } catch (e) {}
+        if (meta && meta.mood) { try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: meta.mood, duration: 1400 } })); } catch (e) {} }
         setTimeout(function () { currentEventPriority = 0; }, EVENT_DURATION_MS);
         return;
       }
@@ -714,7 +705,7 @@
     document.getElementById('hEvText').innerHTML = meta.html;
     positionEventPillTopEdge(pill);
 
-    try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: meta.mood || 'happy', duration: 1400 } })); } catch (e) {}
+    if (meta && meta.mood) { try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: meta.mood, duration: 1400 } })); } catch (e) {} }
 
     clearTimeout(eventHideTimer);
     pill.classList.remove('is-visible', 'is-hiding');

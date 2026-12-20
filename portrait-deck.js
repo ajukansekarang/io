@@ -1125,9 +1125,9 @@
       '          <div class="psd-inbox-tools">',
       '            <div class="psd-inbox-tabs">',
       '              <button type="button" class="psd-itab is-on" data-filter="all">Semua</button>',
-      '              <button type="button" class="psd-itab" data-filter="unread">Belum Dibaca</button>',
+      '              <button type="button" class="psd-itab" data-filter="unread">Belum dicek</button>',
       '            </div>',
-      '            <button type="button" class="psd-iread-all" id="psdInboxReadAll">Tandai Semua</button>',
+      '            <button type="button" class="psd-iread-all" id="psdInboxReadAll">Bersihkan</button>',
       '          </div>',
       '          <div class="psd-inbox-list" id="psdInboxList"></div>',
       '        </div>',
@@ -1476,10 +1476,11 @@
       if (!it.motorName) return escHtml(it.comment);
       if (it.isCash) return 'CASH OTR → ' + (fmtRp(it.otr) || 'Cek pricelist');
       var parts = [];
-      if (it.dp) parts.push(fmtJt(it.dp));
+      if (it.dp) parts.push('DP sistem ' + fmtJt(it.dp));
       if (it.tenor) parts.push(it.tenor + ' bln');
       var head = parts.length ? parts.join(' · ') + ' → ' : '';
-      return head + (it.cicilan ? fmtRp(it.cicilan) + '/bln' : escHtml(it.comment));
+      var tail = it.isDpClamped && it.requestedDp ? ' <span style="opacity:0.62;font-weight:600;">(req ' + fmtJt(it.requestedDp) + ' · blm diskon)</span>' : ' <span style="opacity:0.55;font-weight:600;">(blm diskon)</span>';
+      return head + (it.cicilan ? '<strong>' + fmtRp(it.cicilan) + '/bln</strong>' + tail : escHtml(it.comment));
     }
     function updateBadge() {
       if (!inboxCnt) return;
@@ -1498,7 +1499,7 @@
       if (!inboxList) return;
       updateBadge();
       if (!inboxItems.length) {
-        inboxList.innerHTML = '<div style="padding:18px 10px;text-align:center;font-size:11px;opacity:0.55;">Belum ada komentar masuk · geser ke kiri untuk Kontrol</div>';
+        inboxList.innerHTML = '<div style="padding:18px 10px;text-align:center;font-size:11px;opacity:0.55;">Belum ada komentar masuk · ketuk Kontrol untuk kembali</div>';
         return;
       }
       var rows = inboxItems.map(function (it, idx) {
@@ -1507,20 +1508,20 @@
         return inboxFilter === 'all' ? true : !r.it.read;
       });
       if (!rows.length) {
-        inboxList.innerHTML = '<div style="padding:18px 10px;text-align:center;font-size:11px;opacity:0.55;">Semua komentar sudah dibaca ✓</div>';
+        inboxList.innerHTML = '<div style="padding:18px 10px;text-align:center;font-size:11px;opacity:0.55;">Semua komentar sudah dicek ✓</div>';
         return;
       }
       inboxList.innerHTML = rows.map(function (r) {
         var it = r.it;
-        var bCls = it.status === 'duplikat' ? ' is-dup' : '';
-        var bTxt = it.status === 'duplikat' ? 'dup' : (it.status === 'manual' ? 'tap' : 'auto');
+        var bCls = it.status === 'duplikat' ? ' is-dup' : (it.status === 'manual' ? ' is-wait' : '');
+        var bTxt = it.status === 'duplikat' ? 'Sama' : (it.status === 'manual' ? 'Menunggu' : 'Tampil');
         var mTxt = it.motorName ? shortMotor(it.motorName) : 'Komentar';
         return '<div class="psd-icard' + (it.read ? ' is-read' : '') + '">' +
           '<button type="button" class="psd-icard-main" data-idx="' + r.idx + '">' +
           '  <div class="psd-icard-top"><strong>@' + escHtml(it.user) + '</strong><span class="psd-icard-motor">' + escHtml(mTxt) + '</span><span class="psd-icard-badge' + bCls + '">' + bTxt + '</span></div>' +
           '  <div class="psd-icard-res">' + buildSummaryLine(it) + '</div>' +
           '</button>' +
-          '<button type="button" class="psd-icard-chk" data-chk="' + r.idx + '" aria-label="Tandai dibaca">' + (it.read ? '✓' : '·') + '</button>' +
+          '<button type="button" class="psd-icard-chk" data-chk="' + r.idx + '" aria-label="Tandai sudah dicek" style="min-width:34px;font-size:10px;font-weight:800;">' + (it.read ? '✓' : 'Cek') + '</button>' +
           '</div>';
       }).join('');
     }
@@ -1565,6 +1566,8 @@
         status: d.status || 'masuk',
         motorName: d.motorName || '',
         dp: d.dp || null,
+        requestedDp: d.requestedDp || null,
+        isDpClamped: !!d.isDpClamped,
         tenor: d.tenor || null,
         cicilan: d.cicilan || null,
         otr: d.otr || 0,
@@ -1712,6 +1715,7 @@
     'Syarat cukup KTP & KK · Proses 1–2 hari',
     'Bonus helm, jas hujan, toolkit, cairan ban & cover plat',
     'Free ongkir Bandung Raya (Kota, Kab. Bandung & KBB)',
+    'DP & cicilan sistem belum termasuk diskon',
     'Stok rata-rata ready · Stylo inden 3–7 minggu',
     'Minat unit ini? Langsung klik link di bio ya!'
   ];

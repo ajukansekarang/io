@@ -7,10 +7,10 @@
   var WS_URL = 'ws://127.0.0.1:8080';
   var RECONNECT_MS = 4000;
   var CONTEXT_TTL_MS = 180000;
-  var EXEC_COOLDOWN_MS = 2400;
+  var EXEC_COOLDOWN_MS = 4800;
   var SPLIT_CHAT_PARTIAL_MS = 1350;
   var SPLIT_CHAT_COMPLETE_MS = 420;
-  var USER_DUP_COOLDOWN_MS = 15000;
+  var USER_DUP_COOLDOWN_MS = 22000;
   var USER_RATE_WINDOW_MS = 12000;
   var USER_RATE_MAX_MSGS = 2;
   var MAX_QUEUE_SIZE = 12;
@@ -666,33 +666,41 @@
     var tbl = m.tabel || m.dp || {};
     var dps = Object.keys(tbl).map(Number).filter(isFinite).sort(function (a, b) { return a - b; });
     if (parsed && parsed.isCash) {
-      return { motorName: mName, dp: null, tenor: null, cicilan: null, otr: otr, isCash: true };
+      return { motorName: mName, dp: null, requestedDp: null, isDpClamped: false, tenor: null, cicilan: null, otr: otr, isCash: true };
     }
     var tenor = (parsed && parsed.tenor !== null && parsed.tenor !== undefined) ? Number(parsed.tenor) : 35;
     if (!dps.length) {
-      return { motorName: mName, dp: parsed.dp || null, tenor: tenor, cicilan: null, otr: otr, isCash: false };
+      return { motorName: mName, dp: parsed.dp || null, requestedDp: parsed.dp || null, isDpClamped: false, tenor: tenor, cicilan: null, otr: otr, isCash: false };
     }
-    // Snap tenor to nearest valid key in first DP row
-    var availT = Object.keys(tbl[String(dps[0])] || {}).map(Number).filter(isFinite).sort(function (a, b) { return a - b; });
+    // Sync persis dengan aturan sistem simulasi (index.html: minDp15 = Math.ceil(otr * 0.15))
+    var minDp15 = otr > 0 ? Math.ceil(otr * 0.15) : 0;
+    var allowedDps = dps.filter(function (v) { return v >= minDp15; });
+    if (!allowedDps.length) allowedDps = dps;
+    // Snap tenor to nearest valid key in first allowed DP row
+    var availT = Object.keys(tbl[String(allowedDps[0])] || {}).map(Number).filter(isFinite).sort(function (a, b) { return a - b; });
     if (availT.length && availT.indexOf(tenor) === -1) {
       tenor = availT.reduce(function (best, cur) {
         return Math.abs(cur - tenor) < Math.abs(best - tenor) ? cur : best;
       }, availT[0]);
     }
-    var chosenDp = dps[0];
-    if (parsed && parsed.dp !== null && parsed.dp !== undefined) {
-      chosenDp = dps.reduce(function (best, cur) {
-        return Math.abs(cur - parsed.dp) < Math.abs(best - parsed.dp) ? cur : best;
-      }, dps[0]);
+    var reqDp = (parsed && parsed.dp !== null && parsed.dp !== undefined) ? Number(parsed.dp) : null;
+    var isDpClamped = false;
+    var chosenDp = allowedDps[0];
+    if (reqDp !== null && isFinite(reqDp)) {
+      if (reqDp < minDp15) isDpClamped = true;
+      var effDp = Math.max(reqDp, minDp15);
+      chosenDp = allowedDps.reduce(function (best, cur) {
+        return Math.abs(cur - effDp) < Math.abs(best - effDp) ? cur : best;
+      }, allowedDps[0]);
     } else if (parsed && parsed.cicilan !== null && parsed.cicilan !== undefined) {
-      chosenDp = dps.reduce(function (best, cur) {
+      chosenDp = allowedDps.reduce(function (best, cur) {
         var cCur = Number((tbl[String(cur)] || {})[String(tenor)] || 0);
         var cBest = Number((tbl[String(best)] || {})[String(tenor)] || 0);
         return Math.abs(cCur - parsed.cicilan) < Math.abs(cBest - parsed.cicilan) ? cur : best;
-      }, dps[0]);
+      }, allowedDps[0]);
     }
     var cicilan = Number((tbl[String(chosenDp)] || {})[String(tenor)] || 0) || 0;
-    return { motorName: mName, dp: chosenDp, tenor: tenor, cicilan: cicilan, otr: otr, isCash: false };
+    return { motorName: mName, dp: chosenDp, requestedDp: reqDp, isDpClamped: isDpClamped, tenor: tenor, cicilan: cicilan, otr: otr, isCash: false };
   }
 
   function emitInboxComment(user, text, status) {
@@ -706,6 +714,8 @@
           ts: Date.now(),
           motorName: summary.motorName,
           dp: summary.dp,
+          requestedDp: summary.requestedDp,
+          isDpClamped: !!summary.isDpClamped,
           tenor: summary.tenor,
           cicilan: summary.cicilan,
           otr: summary.otr,
@@ -721,11 +731,21 @@
     if (/\bcbr\b/.test(s) && /black\s*freedom/.test(s) && window.DATA_MOTOR['NEW CBR 250 RR STANDAR BLACK FREEDOM']) {
       return 'NEW CBR 250 RR STANDAR BLACK FREEDOM';
     }
+    if (/\b(sylo|stylio|stilo|styloo)\b/.test(s)) {
+      if (/\babs\b/.test(s) && window.DATA_MOTOR['New Stylo 160 ABS']) return 'New Stylo 160 ABS';
+      if (window.DATA_MOTOR['New Stylo 160 CBS']) return 'New Stylo 160 CBS';
+    }
+    if (/\badv\b/.test(s) && /(road\s*sync|rodsing|roadsing|roatsing)/.test(s) && window.DATA_MOTOR['ADV 160 ABS ROADSYNC']) {
+      return 'ADV 160 ABS ROADSYNC';
+    }
     if (/\bbeat\b/.test(s)) {
+      if (/\bstr[e]+t\b/.test(s) && window.DATA_MOTOR['New BeAT Street']) {
+        return 'New BeAT Street';
+      }
       if (/(keyl?e?ss?|smart\s*key)/.test(s) && window.DATA_MOTOR['New BeAT CBS ISS DELUXE SMARTKEY']) {
         return 'New BeAT CBS ISS DELUXE SMARTKEY';
       }
-      if (/(de?u?l[eu]x[e]?|dlx)/.test(s) && window.DATA_MOTOR['New BeAT CBS ISS DELUXE']) {
+      if (/(de?u?l[aeu]x[e]?|dlx)/.test(s) && window.DATA_MOTOR['New BeAT CBS ISS DELUXE']) {
         return 'New BeAT CBS ISS DELUXE';
       }
     }
