@@ -101,7 +101,7 @@
       'html[data-theme="dark"] .psd-slide-inbox-inner { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.10); }',
       '.psd-label { display: none !important; }',
       '#psdTtsTxt, #psdWsTxt { display: none !important; }',
-      '#psdQuickAfk > span:not(.psd-dot), #psdQuickSim > span:not(.psd-dot), #psdOpenSettings > span { display: none !important; }',
+      '#psdQuickAfk > span:not(.psd-dot), #psdOpenSettings > span { display: inline !important; font-size: 11px !important; font-weight: 700 !important; }',
       '#psdQuickAfk, #psdQuickSim, #psdOpenSettings { justify-content: center !important; min-height: 32px !important; }',
       '.psd-quick .psd-dot { width: 9px !important; height: 9px !important; }',
       '#psdTtsBadge, #psdWsBadge { padding: 2px; }',
@@ -1828,10 +1828,10 @@
     var darkOn = document.documentElement.getAttribute('data-theme') === 'dark';
 
     deckEl.querySelector('#psdQuickAfk').classList.toggle('is-afk', afkOn);
-    deckEl.querySelector('#psdQuickSim').classList.toggle('is-on', simOn);
+    var _qSim = deckEl.querySelector('#psdQuickSim'); if (_qSim) _qSim.classList.toggle('is-on', simOn);
 
-    sheetEl.querySelector('#swAutoKomen').classList.toggle('is-on', simOn);
-    sheetEl.querySelector('#swAfk').classList.toggle('is-on', afkOn);
+    var _swAk = sheetEl.querySelector('#swAutoKomen'); if (_swAk) _swAk.classList.toggle('is-on', simOn);
+    var _swAf = sheetEl.querySelector('#swAfk'); if (_swAf) _swAf.classList.toggle('is-on', afkOn);
     sheetEl.querySelector('#swSuaraAfk').classList.toggle('is-on', ttsOn);
     sheetEl.querySelector('#swAutoShowcase').classList.toggle('is-on', scOn);
     sheetEl.querySelector('#swSfx').classList.toggle('is-on', sfxOn);
