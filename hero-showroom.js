@@ -490,6 +490,7 @@
       '  .hs-ic-ox { margin-top: 9px; padding: 6px 10px; border-radius: 10px; background: rgba(74,17,32,0.58); border: 0.75px solid rgba(255,158,181,0.22); text-align: center; font-size: 10.5px; font-weight: 700; color: #FFFFFF; }',
       '  .hs-ic-sub { margin-top: 9px; padding-top: 7px; border-top: 0.5px solid rgba(255,255,255,0.09); text-align: center; font-size: 9.5px; color: rgba(255,255,255,0.56); }',
       '  #openPicker.has-info-card .hs-bike-stage, #openPicker.has-info-card .hs-status-badge, #openPicker.has-info-card #hsSpecs { opacity: 0.14; transition: opacity 0.28s ease; }',
+      '  #openPicker.has-info-card #hsEdgePeek { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.2s ease; }',
 
       /* 4. SEMBUNYIKAN 2 SLIDER ATAS REDUNDAN -> Ganti Summary Strip 3-kolom Minimalis! */
       '  html body.has-ps-deck .stack > .card.d2 { display: none !important; }',
@@ -2010,7 +2011,7 @@
     if (kind === 'lokasi') {
       return (
         '<div class="hs-info-card" role="dialog" aria-label="Lokasi Dealer">' +
-        '  <div class="hs-ic-map-wrap"><img class="hs-ic-map-img" src="dealer-map-cibiru.jpg?v=236" alt="Peta Daya Motor Cibiru"></div>' +
+        '  <div class="hs-ic-map-wrap"><img class="hs-ic-map-img" src="dealer-map-cibiru.jpg?v=237" alt="Peta Daya Motor Cibiru"></div>' +
         '  <div class="hs-ic-foot">' +
         '    <div><div class="hs-ic-t1">Daya Motor Cibiru</div><div class="hs-ic-t2">3P8C+5J Cibiru Hilir · Bandung Timur</div></div>' +
         '    <span class="hs-ic-wa">0851-5507-0692</span>' +

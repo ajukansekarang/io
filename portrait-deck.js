@@ -85,14 +85,41 @@
       '/* v120: Mode indikator senyap (titik & ikon saja, tanpa teks teknis) */',
       '.psd-label-row { justify-content: space-between !important; align-items: center !important; min-height: 22px; gap: 6px; }',
       '.psd-page-tabs { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 99px; background: rgba(0,0,0,0.06); }',
-      '#psdFlamePromoBtn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; border: 0.75px solid rgba(0,0,0,0.08); background: rgba(0,0,0,0.05); color: rgba(60,60,67,0.36); cursor: pointer; padding: 0; margin: 0 2px 0 0; flex-shrink: 0; transition: transform 0.16s cubic-bezier(0.22,1,0.36,1), background 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease; }',
-      'html[data-theme="dark"] #psdFlamePromoBtn { background: rgba(255,255,255,0.10); border-color: rgba(255,255,255,0.12); color: rgba(235,235,245,0.32); }',
-      '#psdFlamePromoBtn:active { transform: scale(0.88); }',
-      '#psdFlamePromoBtn.is-ready { color: #8F1D3A; background: rgba(74,17,32,0.09); border-color: rgba(74,17,32,0.26); box-shadow: 0 2px 8px rgba(74,17,32,0.14); }',
-      'html[data-theme="dark"] #psdFlamePromoBtn.is-ready { color: #FFB3C6; background: rgba(158,42,71,0.22); border-color: rgba(255,158,181,0.34); box-shadow: 0 2px 10px rgba(158,42,71,0.24); }',
-      '#psdFlamePromoBtn.is-active { color: #FFFFFF !important; background: linear-gradient(145deg, #6E182F 0%, #4A1120 100%) !important; border-color: rgba(255,214,224,0.45) !important; box-shadow: 0 4px 12px rgba(74,17,32,0.42), inset 0 1px 0 rgba(255,255,255,0.24) !important; }',
-      '#psdFlamePromoBtn.is-active svg { fill: #FFD166; stroke: #FFFFFF; }',
+      '#psdFlamePromoBtn { position: relative; display: inline-flex; align-items: center; width: 48px; height: 26px; border-radius: 999px; border: 0.75px solid rgba(0,0,0,0.08); background: rgba(0,0,0,0.06); padding: 2px; margin: 0 2px 0 0; cursor: pointer; flex-shrink: 0; transition: background 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease; }',
+      'html[data-theme="dark"] #psdFlamePromoBtn { background: rgba(255,255,255,0.10); border-color: rgba(255,255,255,0.12); }',
+      '#psdFlamePromoBtn .psd-fp-knob { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(255,255,255,0.92); color: rgba(60,60,67,0.42); box-shadow: 0 1px 4px rgba(0,0,0,0.16); transform: translate3d(0,0,0); transition: transform 0.26s cubic-bezier(0.22,1,0.36,1), background 0.24s ease, color 0.24s ease, box-shadow 0.24s ease; }',
+      'html[data-theme="dark"] #psdFlamePromoBtn .psd-fp-knob { background: #26262A; color: rgba(235,235,245,0.40); }',
+      '#psdFlamePromoBtn:active .psd-fp-knob { transform: scale(0.90); }',
+      '#psdFlamePromoBtn.is-ready { background: rgba(74,17,32,0.10); border-color: rgba(74,17,32,0.28); }',
+      '#psdFlamePromoBtn.is-ready .psd-fp-knob { color: #8F1D3A; box-shadow: 0 2px 8px rgba(74,17,32,0.22); }',
       '#psdFlamePromoBtn.is-ready svg { fill: rgba(143,29,58,0.18); }',
+      '#psdFlamePromoBtn.is-active { background: rgba(74,17,32,0.16) !important; border-color: rgba(110,24,47,0.42) !important; }',
+      '#psdFlamePromoBtn.is-active .psd-fp-knob { transform: translate3d(22px,0,0); background: linear-gradient(145deg, #6E182F 0%, #4A1120 100%); color: #FFFFFF; box-shadow: 0 3px 10px rgba(74,17,32,0.46), inset 0 1px 0 rgba(255,255,255,0.28); }',
+      '#psdFlamePromoBtn.is-active svg { fill: #FFD166; stroke: #FFFFFF; }',
+      /* ---- Tema Switcher Pill in Pengaturan ---- */
+      '.pss-seg { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: rgba(0,0,0,0.07); border: 0.5px solid rgba(0,0,0,0.06); }',
+      'html[data-theme="dark"] .pss-seg { background: rgba(255,255,255,0.10); border-color: rgba(255,255,255,0.10); }',
+      '.pss-seg-btn { border: 0; background: transparent; padding: 5px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; color: rgba(60,60,67,0.72); cursor: pointer; transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease; }',
+      'html[data-theme="dark"] .pss-seg-btn { color: rgba(235,235,245,0.68); }',
+      '.pss-seg-btn.is-on { background: #4A1120; color: #FFFFFF; box-shadow: 0 2px 8px rgba(74,17,32,0.34); }',
+      /* ---- v237 DUAL-TONE EMBOSS THEME (Obsidian Dark Top + Warm Off-White Bottom Deck, 120fps pure GPU, ZERO backdrop-filter!) ---- */
+      'html[data-ui-style="emboss"] #resultCard { background: #18181B !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border: 1px solid rgba(255,255,255,0.06) !important; box-shadow: 10px 10px 24px rgba(0,0,0,0.62), -6px -6px 16px rgba(255,255,255,0.035), inset 0 1px 0 rgba(255,255,255,0.07) !important; }',
+      'html[data-ui-style="emboss"] #resultCard .live-per-day { background: #131316 !important; border: 0 !important; box-shadow: inset 2px 2px 5px rgba(0,0,0,0.65), inset -2px -2px 4px rgba(255,255,255,0.04) !important; }',
+      'html[data-ui-style="emboss"] .hs-info-card { background: #1A1A1E !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border: 1px solid rgba(255,255,255,0.06) !important; box-shadow: 12px 12px 28px rgba(0,0,0,0.68), -6px -6px 16px rgba(255,255,255,0.04) !important; }',
+      'html[data-ui-style="emboss"] .hs-ic-step, html[data-ui-style="emboss"] .hs-ic-pill, html[data-ui-style="emboss"] .hs-ic-bchip { background: #161619 !important; border: 0 !important; box-shadow: inset 2px 2px 6px rgba(0,0,0,0.6), inset -2px -2px 5px rgba(255,255,255,0.04) !important; }',
+      'html[data-ui-style="emboss"] .hs-status-badge { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 5px 5px 12px rgba(0,0,0,0.52), -3px -3px 8px rgba(255,255,255,0.04) !important; }',
+      'html[data-ui-style="emboss"] #honda-ps-deck { background: #ECEAE6 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border-top: 1px solid rgba(255,255,255,0.85) !important; box-shadow: 0 -10px 28px rgba(0,0,0,0.16), inset 0 2px 0 rgba(255,255,255,0.92) !important; }',
+      'html[data-ui-style="emboss"] .psd-page-tabs, html[data-ui-style="emboss"] #psdFlamePromoBtn { background: #E3E0DA !important; border: 0 !important; box-shadow: inset 3px 3px 6px rgba(0,0,0,0.11), inset -3px -3px 6px rgba(255,255,255,0.90) !important; }',
+      'html[data-ui-style="emboss"] #psdFlamePromoBtn .psd-fp-knob { background: #F2F0EC !important; box-shadow: 2px 2px 5px rgba(0,0,0,0.16), -2px -2px 4px rgba(255,255,255,0.95) !important; }',
+      'html[data-ui-style="emboss"] #psdFlamePromoBtn.is-active .psd-fp-knob { background: linear-gradient(145deg, #6E182F 0%, #4A1120 100%) !important; box-shadow: 3px 3px 8px rgba(74,17,32,0.42), inset 0 1px 0 rgba(255,255,255,0.28) !important; }',
+      'html[data-ui-style="emboss"] .psd-ptab.is-on { background: linear-gradient(145deg, #5F1629 0%, #4A1120 100%) !important; color: #FFFFFF !important; box-shadow: 3px 3px 8px rgba(74,17,32,0.34), -2px -2px 5px rgba(255,255,255,0.5) !important; }',
+      'html[data-ui-style="emboss"] .psd-motor-nav, html[data-ui-style="emboss"] .psd-motor-mid, html[data-ui-style="emboss"] .psd-qbtn, html[data-ui-style="emboss"] .psd-scard { background: #ECEAE6 !important; border: 0 !important; box-shadow: 5px 5px 11px rgba(0,0,0,0.10), -5px -5px 11px rgba(255,255,255,0.92) !important; }',
+      'html[data-ui-style="emboss"] .psd-motor-nav:active, html[data-ui-style="emboss"] .psd-motor-mid:active, html[data-ui-style="emboss"] .psd-qbtn:active { box-shadow: inset 3px 3px 6px rgba(0,0,0,0.12), inset -3px -3px 6px rgba(255,255,255,0.88) !important; }',
+      'html[data-ui-style="emboss"] .psd-step { background: #ECEAE6 !important; border: 0 !important; box-shadow: 3px 3px 6px rgba(0,0,0,0.11), -3px -3px 6px rgba(255,255,255,0.94) !important; }',
+      'html[data-ui-style="emboss"] .psd-tenor-row { background: #E3E0DA !important; border: 0 !important; box-shadow: inset 3px 3px 7px rgba(0,0,0,0.11), inset -3px -3px 7px rgba(255,255,255,0.88) !important; }',
+      'html[data-ui-style="emboss"] .psd-tenor.is-on { background: linear-gradient(145deg, #5F1629 0%, #4A1120 100%) !important; color: #FFFFFF !important; box-shadow: 4px 4px 10px rgba(74,17,32,0.34), -2px -2px 6px rgba(255,255,255,0.6) !important; }',
+      'html[data-ui-style="emboss"] .ios-dealer-bar, html[data-ui-style="emboss"] #honda-nm-ticker { background: #ECEAE6 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border: 0 !important; box-shadow: 5px 5px 12px rgba(0,0,0,0.10), -4px -4px 10px rgba(255,255,255,0.90) !important; }',
+      'html[data-ui-style="emboss"] .ios-dealer-wa { box-shadow: 4px 4px 10px rgba(18,140,74,0.30), -2px -2px 6px rgba(255,255,255,0.7) !important; }',
       'html[data-theme="dark"] .psd-page-tabs { background: rgba(255,255,255,0.10); }',
       '.psd-ptab { border: 0; background: transparent; color: rgba(29,29,31,0.68); font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 99px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: background-color 0.2s ease, color 0.2s ease; }',
       'html[data-theme="dark"] .psd-ptab { color: rgba(245,245,247,0.68); }',
@@ -1088,8 +1115,8 @@
       '    <button type="button" class="psd-ptab" data-page="1" role="tab">Komen<span class="psd-ptab-badge" id="psdInboxCnt">0</span></button>' +
       '  </div>' +
       '  <span class="psd-status-pair">' +
-      '    <button type="button" id="psdFlamePromoBtn" aria-label="Mode Eksklusif" title="Aktifkan/Nonaktifkan Potongan Resmi">' +
-      '      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>' +
+      '    <button type="button" id="psdFlamePromoBtn" role="switch" aria-label="Mode Eksklusif" title="Aktifkan/Nonaktifkan Potongan Resmi">' +
+      '      <span class="psd-fp-knob"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></span>' +
       '    </button>' +
       '    <span class="psd-tts-badge" id="psdTtsBadge" title="Status Suara"><span class="psd-tts-dot"></span><span id="psdTtsTxt">Klip Lokal</span></span>' +
       '    <span class="psd-ws-badge" id="psdWsBadge" title="Status Live"><span class="psd-ws-dot"></span><span id="psdWsTxt">Live Offline</span></span>' +
@@ -1172,6 +1199,13 @@
       '  <div class="pss-row">',
       '    <div class="pss-info"><div class="pss-name">Mode Liquid Glass</div><div class="pss-desc">Lensa kaca optik 120fps stabil &amp; hemat GPU</div></div>',
       '    <button type="button" class="ios-sw" id="swLiquidGlass" aria-label="Toggle Mode Liquid Glass"></button>',
+      '  </div>',
+      '  <div class="pss-row">',
+      '    <div class="pss-info"><div class="pss-name">Tema Tampilan</div><div class="pss-desc">Pilih Glass (kaca buram) atau Emboss (timbul lembut)</div></div>',
+      '    <div class="pss-seg" role="group" aria-label="Tema Tampilan">' +
+      '      <button type="button" class="pss-seg-btn is-on" data-uistyle="glass">Glass</button>' +
+      '      <button type="button" class="pss-seg-btn" data-uistyle="emboss">Emboss</button>' +
+      '    </div>',
       '  </div>',
       '  <div class="pss-lg-panel" id="lgControlsPanel">',
       '    <div class="pss-lg-row">',
@@ -1441,6 +1475,23 @@
     if (swDeckBlurEl) {
       swDeckBlurEl.addEventListener('click', function () {
         applyDeckBlur(!deckEl.classList.contains('is-blurred'));
+      });
+    }
+    var UI_STYLE_KEY = 'hondaUiStyle';
+    function applyUiStyle(mode) {
+      var m = (mode === 'emboss') ? 'emboss' : 'glass';
+      document.documentElement.setAttribute('data-ui-style', m);
+      var btns = sheetEl.querySelectorAll('.pss-seg-btn[data-uistyle]');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle('is-on', btns[i].getAttribute('data-uistyle') === m);
+      }
+      try { localStorage.setItem(UI_STYLE_KEY, m); } catch (e) {}
+    }
+    try { applyUiStyle(localStorage.getItem(UI_STYLE_KEY) || 'glass'); } catch (e) { applyUiStyle('glass'); }
+    var uiStyleBtns = sheetEl.querySelectorAll('.pss-seg-btn[data-uistyle]');
+    for (var _u = 0; _u < uiStyleBtns.length; _u++) {
+      uiStyleBtns[_u].addEventListener('click', function () {
+        applyUiStyle(this.getAttribute('data-uistyle'));
       });
     }
     var LIQUID_GLASS_KEY = 'honda-liquid-glass-v1';
