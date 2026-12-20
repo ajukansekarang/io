@@ -338,7 +338,7 @@
       '  .psd-iread-all { border: 0; background: transparent; color: #4A1120; font-size: 9.5px; font-weight: 700; padding: 2px 4px; cursor: pointer; }',
       '  html[data-theme="dark"] .psd-iread-all { color: rgba(255,255,255,0.80); }',
       '  .psd-inbox-list { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }',
-      '  .psd-icard { display: flex; align-items: center; gap: 6px; padding: 7px 10px 7px 9px; border-left: 3px solid #4A1120; border-bottom: 0.5px solid rgba(0,0,0,0.06); transition: opacity 0.2s ease, border-color 0.2s ease; }',
+      '  .psd-icard { display: flex; align-items: center; gap: 6px; padding: 7px 10px 7px 9px; border-left: 3px solid #4A1120; border-bottom: 0.5px solid rgba(0,0,0,0.06); transition: opacity 0.2s ease, border-color 0.2s ease; content-visibility: auto; contain-intrinsic-size: 52px; }',
       '  html[data-theme="dark"] .psd-icard { border-bottom-color: rgba(255,255,255,0.07); }',
       '  .psd-icard:last-child { border-bottom: 0; }',
       '  .psd-icard.is-read { opacity: 0.48; border-left-color: transparent; }',
@@ -1201,6 +1201,20 @@
       '    <div class="pss-info"><div class="pss-name">Mode Gelap</div><div class="pss-desc">Ubah tampilan layar terang atau gelap</div></div>',
       '    <button type="button" class="ios-sw" id="swDark" aria-label="Toggle Mode Gelap"></button>',
       '  </div>',
+      '  <div class="pss-row" style="flex-direction:column;align-items:stretch;gap:8px;">',
+      '    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">',
+      '      <div class="pss-info"><div class="pss-name">Backsound Musik Lokal</div><div class="pss-desc" id="bgmTrackName">Belum ada lagu · pilih MP3 dari HP</div></div>',
+      '      <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">',
+      '        <button type="button" class="pss-action-btn" id="bgmPickBtn">Pilih</button>',
+      '        <button type="button" class="pss-action-btn" id="bgmToggleBtn" style="display:none;background:#4A1120;color:#FFFFFF;">Jeda</button>',
+      '      </div>',
+      '    </div>',
+      '    <div class="pss-lg-row" style="margin-bottom:0;">',
+      '      <div class="pss-lg-head"><span>Volume Backsound (Internal Live)</span><span class="pss-lg-val" id="bgmVolVal">15%</span></div>',
+      '      <input type="range" class="pss-lg-range" id="bgmVolRange" min="0" max="50" step="1" value="15">',
+      '    </div>',
+      '    <input type="file" id="bgmFileInput" accept="audio/*" multiple style="display:none;">',
+      '  </div>',
       '  <div class="pss-row">',
       '    <div class="pss-info"><div class="pss-name">Log Sistem</div><div class="pss-desc">Cek riwayat komentar, diagnosa suara &amp; error</div></div>',
       '    <button type="button" class="pss-action-btn" id="btnOpenLog">Buka</button>',
@@ -1210,6 +1224,93 @@
     document.body.appendChild(sheetEl);
 
     bindEvents();
+
+    // v207 Ultra-light Local MP3 Backsound Player (0 KB repo bloat, true digital volume for TikTok internal audio!)
+    (function initLocalBgm() {
+      var pickBtn = sheetEl.querySelector('#bgmPickBtn');
+      var toggleBtn = sheetEl.querySelector('#bgmToggleBtn');
+      var fileInp = sheetEl.querySelector('#bgmFileInput');
+      var nameEl = sheetEl.querySelector('#bgmTrackName');
+      var volRange = sheetEl.querySelector('#bgmVolRange');
+      var volVal = sheetEl.querySelector('#bgmVolVal');
+      if (!pickBtn || !fileInp || !volRange) return;
+
+      var audio = new Audio();
+      audio.preload = 'metadata';
+      var files = [];
+      var urls = [];
+      var idx = 0;
+      var savedVol = 15;
+      try {
+        var sv = Number(localStorage.getItem('hondaBgmVol'));
+        if (isFinite(sv) && sv >= 0 && sv <= 50) savedVol = Math.round(sv);
+      } catch (e) {}
+      volRange.value = String(savedVol);
+      if (volVal) volVal.textContent = savedVol + '%';
+      audio.volume = savedVol / 100;
+
+      function updateTrackLabel() {
+        if (!nameEl) return;
+        if (!files.length) {
+          nameEl.textContent = 'Belum ada lagu · pilih MP3 dari HP';
+          return;
+        }
+        var f = files[idx] || files[0];
+        var label = (f && f.name) ? f.name.replace(/\.(mp3|m4a|wav|ogg|aac)$/i, '') : 'Lagu lokal';
+        if (files.length > 1) label += ' (' + (idx + 1) + '/' + files.length + ')';
+        nameEl.textContent = label;
+      }
+
+      function playAt(i) {
+        if (!urls.length) return;
+        idx = ((i % urls.length) + urls.length) % urls.length;
+        audio.src = urls[idx];
+        audio.volume = (Number(volRange.value) || 0) / 100;
+        var p = audio.play();
+        if (p && p.catch) p.catch(function () {});
+        if (toggleBtn) { toggleBtn.style.display = 'inline-block'; toggleBtn.textContent = 'Jeda'; }
+        updateTrackLabel();
+      }
+
+      audio.addEventListener('ended', function () {
+        if (urls.length > 0) playAt(idx + 1);
+      });
+
+      pickBtn.addEventListener('click', function () {
+        fileInp.value = '';
+        fileInp.click();
+      });
+
+      fileInp.addEventListener('change', function () {
+        var chosen = Array.prototype.slice.call(fileInp.files || []);
+        if (!chosen.length) return;
+        urls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
+        files = chosen;
+        urls = chosen.map(function (f) { return URL.createObjectURL(f); });
+        playAt(0);
+      });
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', function () {
+          if (!urls.length) return;
+          if (audio.paused) {
+            var p = audio.play();
+            if (p && p.catch) p.catch(function () {});
+            toggleBtn.textContent = 'Jeda';
+          } else {
+            audio.pause();
+            toggleBtn.textContent = 'Putar';
+          }
+        });
+      }
+
+      volRange.addEventListener('input', function () {
+        var v = Math.max(0, Math.min(50, Math.round(Number(volRange.value) || 0)));
+        audio.volume = v / 100;
+        if (volVal) volVal.textContent = v + '%';
+        try { localStorage.setItem('hondaBgmVol', String(v)); } catch (e) {}
+      });
+    })();
   }
 
   function toggleAutoKomen() {
@@ -1653,7 +1754,7 @@
         isCash: !!d.isCash,
         read: false
       });
-      if (inboxItems.length > 15) inboxItems.length = 15;
+      if (inboxItems.length > 80) inboxItems.length = 80;
       renderInbox();
     });
     window.addEventListener('honda:queue-update', function (ev) {
