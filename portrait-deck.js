@@ -1468,10 +1468,10 @@
     //   • LIQUID GLASS (Enhanced translucent optical rim & frost, zero milky glare!)
     //   • Zero backdrop-filter on Emboss • Zero transition:all • 84px locked #resultCard
     // =========================================================================
-    function ensureThemeEngineV241() {
+    function ensureThemeEngineV242() {
       var old = document.getElementById('honda-theme-engine-v238');
       if (old && old.parentNode) old.parentNode.removeChild(old);
-      var id = 'honda-theme-engine-v241';
+      var id = 'honda-theme-engine-v242';
       var st = document.getElementById(id);
       if (!st) {
         st = document.createElement('style');
@@ -2016,14 +2016,105 @@
           'html[data-ui-style="glass"].is-liquid-glass[data-theme="dark"] #' + SHEET_ID + ' .pss-row {',
           '  background: rgba(255,255,255,calc(0.04 + var(--lg-int, 0.55) * 0.09)) !important;',
           '  border: 1px solid rgba(255,255,255,var(--lg-rim-alpha, 0.22)) !important;',
-          '}'
+          '}',
+          /* =================================================================
+             5. v242 FULL TOP-STAGE, STICKMAN, REPLY TOAST, AFK BANNER & LIVE MODAL POLISH
+                Sculpted studio depth in Emboss • Live frosted glass (--lg-*) in Glass/Liquid Glass
+                100% Light/Dark aware • Zero blur in Emboss • Zero overflow clipping
+             ================================================================= */
+
+          /* --- 5A. Top Stage Studio Depth (Emboss = Sculpted Matte Cyclorama) --- */
+          'html[data-ui-style="emboss"] body.has-ps-deck #openPicker,',
+          'html[data-ui-style="emboss"] body.has-ps-landscape #openPicker {',
+          '  background: radial-gradient(ellipse 88% 72% at 50% 58%, #22252C 0%, #14161A 56%, #0E0F12 100%) !important;',
+          '}',
+          'html[data-ui-style="emboss"] body.has-ps-deck #openPicker .hs-pedestal-shadow {',
+          '  background: radial-gradient(ellipse at center, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.28) 52%, transparent 74%) !important;',
+          '  opacity: 0.92 !important;',
+          '}',
+          'html[data-ui-style="emboss"] .hs-ic-map-wrap {',
+          '  box-shadow: inset 0 2px 6px rgba(0,0,0,0.60), 0 1px 0 rgba(255,255,255,0.06) !important;',
+          '}',
+
+          /* --- 5B. Stickman Bubble (#honda-stickman-bubble), Reply Toast (#honda-ios-reply-toast), AFK Banner (#honda-afk-banner) --- */
+          'html[data-ui-style="emboss"] #honda-stickman-bubble {',
+          '  background: #1E2025 !important; color: #F4F5F7 !important;',
+          '  border: 1px solid rgba(255,255,255,0.07) !important;',
+          '  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;',
+          '  box-shadow: 5px 5px 12px rgba(0,0,0,0.62), -2px -2px 6px rgba(255,255,255,0.04) !important;',
+          '}',
+          'html[data-ui-style="emboss"] #honda-ios-reply-toast {',
+          '  background: #1E2025 !important; color: #F4F5F7 !important;',
+          '  border: 1px solid rgba(255,255,255,0.07) !important;',
+          '  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;',
+          '  box-shadow: 6px 6px 15px rgba(0,0,0,0.60), -3px -3px 8px rgba(255,255,255,0.04) !important;',
+          '}',
+          'html[data-ui-style="emboss"] #honda-afk-banner {',
+          '  background: #1D1F24 !important; color: #F4F5F7 !important;',
+          '  border: 1px solid rgba(255,255,255,0.07) !important;',
+          '  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;',
+          '  box-shadow: 5px 5px 12px rgba(0,0,0,0.62), -2px -2px 6px rgba(255,255,255,0.04) !important;',
+          '}',
+          'html[data-ui-style="emboss"] #liveModal .popup-row span { color: rgba(235,235,245,0.66) !important; }',
+          'html[data-ui-style="emboss"] #liveModal .popup-row strong { color: #FFFFFF !important; }',
+          'html[data-ui-style="emboss"] #liveModal .popup-wa {',
+          '  background: linear-gradient(145deg, #169E54 0%, #128C4A 65%, #0E703B 100%) !important;',
+          '  border: 0 !important; color: #FFFFFF !important;',
+          '  box-shadow: 3px 4px 10px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.26) !important;',
+          '}',
+
+          /* --- 5C. Glass & Liquid Glass on Stickman Bubble, Edge Peek, Chat/Reply Toasts, AFK Banner, Status Badge & Chips --- */
+          'html[data-ui-style="glass"] #honda-stickman-bubble,',
+          'html[data-ui-style="glass"] #hsEdgePeek .hs-ep-bubble,',
+          'html[data-ui-style="glass"] #honda-ios-reply-toast,',
+          'html[data-ui-style="glass"] #honda-ios-chat-toast,',
+          'html[data-ui-style="glass"] #honda-afk-banner {',
+          '  background: rgba(18,19,24,0.68) !important; color: #FFFFFF !important;',
+          '  -webkit-backdrop-filter: blur(18px) saturate(1.7) !important; backdrop-filter: blur(18px) saturate(1.7) !important;',
+          '  border: 0.75px solid rgba(255,255,255,0.24) !important;',
+          '  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 8px 20px rgba(0,0,0,0.34) !important;',
+          '}',
+          'html[data-ui-style="glass"] #hsStatusBadge,',
+          'html[data-ui-style="glass"] .hs-status-badge,',
+          'html[data-ui-style="glass"] .hs-vchip {',
+          '  -webkit-backdrop-filter: blur(16px) saturate(1.6) !important; backdrop-filter: blur(16px) saturate(1.6) !important;',
+          '  box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 4px 12px rgba(0,0,0,0.28) !important;',
+          '}',
+          'html[data-ui-style="glass"].is-liquid-glass #honda-stickman-bubble,',
+          'html[data-ui-style="glass"].is-liquid-glass #hsEdgePeek .hs-ep-bubble,',
+          'html[data-ui-style="glass"].is-liquid-glass #honda-ios-reply-toast,',
+          'html[data-ui-style="glass"].is-liquid-glass #honda-ios-chat-toast,',
+          'html[data-ui-style="glass"].is-liquid-glass #honda-afk-banner,',
+          'html[data-ui-style="glass"].is-liquid-glass #honda-dynamic-island-host,',
+          'html[data-ui-style="glass"].is-liquid-glass body.has-ps-deck .header .brand-text > strong {',
+          '  background: rgba(16,17,22,var(--lg-card-alpha, 0.54)) !important;',
+          '  -webkit-backdrop-filter: blur(var(--lg-blur, 12px)) saturate(calc(1.2 + var(--lg-int, 0.55) * 1.1)) !important;',
+          '  backdrop-filter: blur(var(--lg-blur, 12px)) saturate(calc(1.2 + var(--lg-int, 0.55) * 1.1)) !important;',
+          '  border: 1px solid rgba(255,255,255,var(--lg-rim-alpha, 0.32)) !important;',
+          '  box-shadow: inset 0 1px 0 rgba(255,255,255,var(--lg-top-rim, 0.44)), 0 8px 22px rgba(0,0,0,0.34) !important;',
+          '}',
+          'html[data-ui-style="glass"].is-liquid-glass #hsStatusBadge,',
+          'html[data-ui-style="glass"].is-liquid-glass .hs-status-badge {',
+          '  -webkit-backdrop-filter: blur(var(--lg-blur, 12px)) saturate(1.8) !important;',
+          '  backdrop-filter: blur(var(--lg-blur, 12px)) saturate(1.8) !important;',
+          '  border: 1px solid rgba(255,255,255,var(--lg-rim-alpha, 0.32)) !important;',
+          '  box-shadow: inset 0 1px 0 rgba(255,255,255,var(--lg-top-rim, 0.44)), 0 6px 16px rgba(0,0,0,0.32) !important;',
+          '}',
+          /* --- 5D. Clean Komen Tab Button Alignment (Antri / Bersihkan) --- */
+          'html body.has-ps-deck .psd-iread-all { min-width: 66px !important; text-align: center !important; }',
+          'html[data-ui-style="glass"] #liveModal .popup-rows,',
+          'html[data-ui-style="glass"] #liveModal .popup-syarat-box {',
+          '  background: rgba(255,255,255,0.06) !important; border: 0.75px solid rgba(255,255,255,0.14) !important;',
+          '}',
+          'html[data-ui-style="glass"] #liveModal .popup-row span { color: rgba(235,235,245,0.70) !important; }',
+          'html[data-ui-style="glass"] #liveModal .popup-row strong { color: #FFFFFF !important; }'
         ].join('\n');
       }
       document.head.appendChild(st);
     }
-    ensureThemeEngineV241();
-    window.addEventListener('load', ensureThemeEngineV241);
-    setTimeout(ensureThemeEngineV241, 120);
+    ensureThemeEngineV242();
+    window.addEventListener('load', ensureThemeEngineV242);
+    setTimeout(ensureThemeEngineV242, 120);
 
     var UI_STYLE_KEY = 'hondaUiStyle';
     function applyUiStyle(mode) {
@@ -2033,7 +2124,7 @@
       for (var i = 0; i < btns.length; i++) {
         btns[i].classList.toggle('is-on', btns[i].getAttribute('data-uistyle') === m);
       }
-      if (typeof ensureThemeEngineV241 === 'function') ensureThemeEngineV241();
+      if (typeof ensureThemeEngineV242 === 'function') ensureThemeEngineV242();
       try { localStorage.setItem(UI_STYLE_KEY, m); } catch (e) {}
     }
     try { applyUiStyle(localStorage.getItem(UI_STYLE_KEY) || 'glass'); } catch (e) { applyUiStyle('glass'); }
@@ -2075,7 +2166,7 @@
       if (swlg) swlg.classList.toggle('is-on', isOn);
       if (lgPanel) lgPanel.classList.toggle('is-open', isOn);
       pushLgValues();
-      if (typeof ensureThemeEngineV241 === 'function') ensureThemeEngineV241();
+      if (typeof ensureThemeEngineV242 === 'function') ensureThemeEngineV242();
       try { localStorage.setItem(LIQUID_GLASS_KEY, isOn ? '1' : '0'); } catch (e) {}
     }
     try { applyLiquidGlass(localStorage.getItem(LIQUID_GLASS_KEY) === '1'); } catch (e) {}
