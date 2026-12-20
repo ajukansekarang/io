@@ -219,7 +219,7 @@
       '@media (orientation: portrait) and (max-width: 768px) {',
       /* HAPUS TOTAL double layout box di belakang konten! */
       '  html body.has-ps-deck .main {',
-      '    padding: max(78px, calc(env(safe-area-inset-top, 0px) + 64px)) 12px calc(41.5dvh + env(safe-area-inset-bottom) + 38px) !important;',
+      '    padding: max(78px, calc(env(safe-area-inset-top, 0px) + 64px)) 12px calc(39.5dvh + env(safe-area-inset-bottom) + 14px) !important;',
       '    max-width: 100% !important; width: 100% !important;',
       '    margin: 0 auto !important;',
       '    box-sizing: border-box !important;',
@@ -532,7 +532,7 @@
       '    padding: 8px 10px calc(10px + env(safe-area-inset-bottom)) !important;',
       '    gap: 6px !important;',
       '    border-radius: 22px !important;',
-      '    height: 41.5dvh !important; max-height: 41.5dvh !important; box-sizing: border-box !important;',
+      '    height: 39.5dvh !important; max-height: 39.5dvh !important; box-sizing: border-box !important;',
       '  }',
       '  html[data-theme="dark"] body.has-ps-deck #honda-ps-deck {',
       '    background: rgba(18,18,20,0.92) !important;',
@@ -552,10 +552,10 @@
       '  html body.has-ps-deck #honda-ps-deck .psd-slide { width: 50% !important; flex: 0 0 50% !important; height: 100% !important; box-sizing: border-box !important; }',
       '  html body.has-ps-deck #honda-ps-deck .psd-slide-ctrl { justify-content: space-between !important; }',
       '  /* v212 Pita Running Text Komentar Non-Motor (120fps pure GPU, zero layout shift) */',
-      '  html body.has-ps-deck #honda-nm-ticker { position: fixed !important; left: 10px !important; right: 10px !important; bottom: calc(41.5dvh + 6px) !important; height: 24px !important; z-index: 44 !important; border-radius: 10px !important; background: rgba(244,244,246,0.92) !important; border: 0.75px solid rgba(74,17,32,0.16) !important; box-shadow: 0 2px 10px rgba(0,0,0,0.06) !important; overflow: hidden !important; display: flex !important; align-items: center !important; padding: 0 8px !important; box-sizing: border-box !important; pointer-events: none !important; }',
+      '  html body.has-ps-deck #honda-nm-ticker { order: 6 !important; grid-column: 1 / -1 !important; position: relative !important; width: 100% !important; margin-top: 2px !important; height: 24px !important; z-index: 12 !important; border-radius: 10px !important; background: rgba(244,244,246,0.92) !important; border: 0.75px solid rgba(74,17,32,0.16) !important; box-shadow: 0 2px 8px rgba(0,0,0,0.05) !important; overflow: hidden !important; display: flex !important; align-items: center !important; padding: 0 9px !important; box-sizing: border-box !important; pointer-events: none !important; flex: 0 0 auto !important; }',
       '  html[data-theme="dark"] body.has-ps-deck #honda-nm-ticker { background: rgba(20,20,22,0.90) !important; border-color: rgba(255,255,255,0.14) !important; box-shadow: 0 4px 12px rgba(0,0,0,0.45) !important; }',
       '  html body.has-ps-deck.nm-ticker-off #honda-nm-ticker { display: none !important; }',
-      '  html body.has-ps-deck.nm-ticker-off .main { padding-bottom: calc(41.5dvh + env(safe-area-inset-bottom) + 12px) !important; }',
+      '  html body.has-ps-deck.nm-ticker-off .main { padding-bottom: calc(39.5dvh + env(safe-area-inset-bottom) + 12px) !important; }',
       '  html body.has-ps-landscape #honda-nm-ticker { display: none !important; }',
       '  #honda-nm-ticker .nm-dot { width: 5px; height: 5px; border-radius: 99px; background: #4A1120; flex: 0 0 auto; margin-right: 6px; opacity: 0.9; }',
       '  html[data-theme="dark"] #honda-nm-ticker .nm-dot { background: #FFFFFF; }',
@@ -1325,7 +1325,7 @@
     var hDp = document.getElementById('hsHeroDp');
     var hOtr = document.getElementById('hsHeroOtr');
     if (hDp) hDp.textContent = dpTxt;
-    if (hOtr) hOtr.textContent = otrEl ? String(otrEl.textContent || '-').trim().replace(/\s+/g, ' ') : '-';
+    if (hOtr) hOtr.textContent = otrEl ? String(otrEl.textContent || '-').trim().replace(/^OTR\s*/i, '').replace(/\s+/g, ' ') : '-';
     if (document.body.classList.contains('has-ps-deck')) {
       var rLbl = document.querySelector('#resultCard .result-label');
       var vwName = window.__hondaActiveViewerName ? (' · @' + String(window.__hondaActiveViewerName).replace(/^@+/, '').slice(0, 14)) : '';

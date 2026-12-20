@@ -2102,7 +2102,8 @@
       bar.id = 'honda-nm-ticker';
       bar.setAttribute('aria-live', 'polite');
       bar.innerHTML = '<span class="nm-dot" aria-hidden="true"></span><div class="nm-vp"><div class="nm-track"></div></div>';
-      document.body.appendChild(bar);
+      var stackHost = document.querySelector('.main .stack') || document.body;
+      stackHost.appendChild(bar);
     }
     var tg = document.getElementById('nmTickerToggle');
     function syncTg() {
