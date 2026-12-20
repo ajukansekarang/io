@@ -85,14 +85,14 @@
       '/* v120: Mode indikator senyap (titik & ikon saja, tanpa teks teknis) */',
       '.psd-label-row { justify-content: space-between !important; align-items: center !important; min-height: 22px; gap: 6px; }',
       '.psd-page-tabs { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 99px; background: rgba(0,0,0,0.06); }',
-      '#psdFlamePromoBtn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 22px; border-radius: 999px; border: 0.75px solid rgba(0,0,0,0.10); background: rgba(255,255,255,0.72); -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%); color: rgba(60,60,67,0.34); cursor: pointer; padding: 0; margin: 0 auto; box-shadow: inset 0 1px 0 rgba(255,255,255,0.65); transition: transform 0.16s cubic-bezier(0.22,1,0.36,1), background 0.22s ease, border-color 0.22s ease, color 0.22s ease, opacity 0.22s ease, box-shadow 0.22s ease; }',
-      'html[data-theme="dark"] #psdFlamePromoBtn { background: rgba(255,255,255,0.10); border-color: rgba(255,255,255,0.14); color: rgba(235,235,245,0.32); box-shadow: inset 0 1px 0 rgba(255,255,255,0.12); }',
+      '#psdFlamePromoBtn { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; border: 0.75px solid rgba(0,0,0,0.08); background: rgba(0,0,0,0.05); color: rgba(60,60,67,0.36); cursor: pointer; padding: 0; margin: 0 2px 0 0; flex-shrink: 0; transition: transform 0.16s cubic-bezier(0.22,1,0.36,1), background 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease; }',
+      'html[data-theme="dark"] #psdFlamePromoBtn { background: rgba(255,255,255,0.10); border-color: rgba(255,255,255,0.12); color: rgba(235,235,245,0.32); }',
       '#psdFlamePromoBtn:active { transform: scale(0.88); }',
-      '#psdFlamePromoBtn.is-ready { color: #9E2A47; background: rgba(74,17,32,0.10); border-color: rgba(74,17,32,0.34); box-shadow: 0 2px 10px rgba(74,17,32,0.16), inset 0 1px 0 rgba(255,255,255,0.5); }',
-      'html[data-theme="dark"] #psdFlamePromoBtn.is-ready { color: #FF9EB5; background: rgba(158,42,71,0.22); border-color: rgba(255,158,181,0.38); box-shadow: 0 2px 12px rgba(158,42,71,0.28), inset 0 1px 0 rgba(255,255,255,0.16); }',
-      '#psdFlamePromoBtn.is-active { color: #FFFFFF !important; background: linear-gradient(145deg, #6E182F 0%, #4A1120 100%) !important; border-color: rgba(255,214,224,0.45) !important; box-shadow: 0 4px 14px rgba(74,17,32,0.48), inset 0 1px 0 rgba(255,255,255,0.28) !important; }',
+      '#psdFlamePromoBtn.is-ready { color: #8F1D3A; background: rgba(74,17,32,0.09); border-color: rgba(74,17,32,0.26); box-shadow: 0 2px 8px rgba(74,17,32,0.14); }',
+      'html[data-theme="dark"] #psdFlamePromoBtn.is-ready { color: #FFB3C6; background: rgba(158,42,71,0.22); border-color: rgba(255,158,181,0.34); box-shadow: 0 2px 10px rgba(158,42,71,0.24); }',
+      '#psdFlamePromoBtn.is-active { color: #FFFFFF !important; background: linear-gradient(145deg, #6E182F 0%, #4A1120 100%) !important; border-color: rgba(255,214,224,0.45) !important; box-shadow: 0 4px 12px rgba(74,17,32,0.42), inset 0 1px 0 rgba(255,255,255,0.24) !important; }',
       '#psdFlamePromoBtn.is-active svg { fill: #FFD166; stroke: #FFFFFF; }',
-      '#psdFlamePromoBtn.is-ready svg { fill: rgba(158,42,71,0.22); }',
+      '#psdFlamePromoBtn.is-ready svg { fill: rgba(143,29,58,0.18); }',
       'html[data-theme="dark"] .psd-page-tabs { background: rgba(255,255,255,0.10); }',
       '.psd-ptab { border: 0; background: transparent; color: rgba(29,29,31,0.68); font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 99px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: background-color 0.2s ease, color 0.2s ease; }',
       'html[data-theme="dark"] .psd-ptab { color: rgba(245,245,247,0.68); }',
@@ -1087,12 +1087,9 @@
       '    <button type="button" class="psd-ptab is-on" data-page="0" role="tab">Kontrol</button>' +
       '    <button type="button" class="psd-ptab" data-page="1" role="tab">Komen<span class="psd-ptab-badge" id="psdInboxCnt">0</span></button>' +
       '  </div>' +
-      '  <button type="button" id="psdFlamePromoBtn" aria-label="Mode Eksklusif" title="Aktifkan/Nonaktifkan Potongan Resmi">' +
-      '    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>' +
-      '  </button>' +
       '  <span class="psd-status-pair">' +
-      '    <button type="button" id="psdBlurBtn" aria-label="Blur Kontrol" title="Blur Kontrol Host">' +
-      '      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>' +
+      '    <button type="button" id="psdFlamePromoBtn" aria-label="Mode Eksklusif" title="Aktifkan/Nonaktifkan Potongan Resmi">' +
+      '      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>' +
       '    </button>' +
       '    <span class="psd-tts-badge" id="psdTtsBadge" title="Status Suara"><span class="psd-tts-dot"></span><span id="psdTtsTxt">Klip Lokal</span></span>' +
       '    <span class="psd-ws-badge" id="psdWsBadge" title="Status Live"><span class="psd-ws-dot"></span><span id="psdWsTxt">Live Offline</span></span>' +
@@ -1439,12 +1436,7 @@
         applyDeckBlur(!deckEl.classList.contains('is-blurred'));
       });
     }
-    var grabEl = deckEl.querySelector('.psd-grabber');
-    if (grabEl) {
-      grabEl.addEventListener('click', function () {
-        applyDeckBlur(!deckEl.classList.contains('is-blurred'));
-      });
-    }
+    try { deckEl.classList.remove('is-blurred'); localStorage.removeItem('hondaDeckBlur'); } catch (e) {}
     var swDeckBlurEl = sheetEl.querySelector('#swDeckBlur');
     if (swDeckBlurEl) {
       swDeckBlurEl.addEventListener('click', function () {

@@ -119,10 +119,7 @@
     if (/smart\s*key|keyless|prestige|stylish|abs|road\s*sync/.test(low)) out.push({ label: 'Smart Key' });
     else if (/\biss\b/.test(low)) out.push({ label: 'ISS' });
 
-    var hasPhoto = findCutoutIdx(name) >= 0;
-    if (/stylo/.test(low) || !hasPhoto) out.push({ label: 'INDEN', cls: 'is-indent' });
-    else out.push({ label: 'READY', cls: 'is-ready' });
-    return out.slice(0, 4);
+    return out.slice(0, 3);
   }
 
   // Format angka ringkas agar bersih & tidak terasa "mahal" (prinsip clarity beats persuasion)
@@ -448,18 +445,25 @@
       '  }',
       '  html body.has-ps-deck #resultCard #resMeta { display: none !important; }',
       '  html body.has-ps-deck #hsSummaryStrip { display: none !important; }',
-      '  html body.has-ps-deck #resultCard { display: grid !important; grid-template-columns: minmax(0, 1.24fr) 1px minmax(0, 1.06fr) !important; grid-template-rows: auto auto auto !important; align-items: center !important; column-gap: 10px !important; row-gap: 1px !important; text-align: left !important; padding: 7px 13px !important; }',
+      '  html body.has-ps-deck #resultCard { display: grid !important; grid-template-columns: minmax(0, 1.12fr) 1px minmax(0, 1.18fr) !important; grid-template-rows: auto auto auto !important; align-items: center !important; column-gap: 11px !important; row-gap: 1px !important; text-align: left !important; padding: 7px 14px !important; }',
       '  html body.has-ps-deck #resultCard .result-label { grid-column: 1 !important; grid-row: 1 !important; text-align: left !important; justify-self: start !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; max-width: 100% !important; min-height: 11px !important; max-height: 11px !important; }',
-      '  html body.has-ps-deck #resultCard #resultValue { grid-column: 1 !important; grid-row: 2 !important; justify-content: flex-start !important; text-align: left !important; font-size: 22px !important; line-height: 1.05 !important; }',
+      '  html body.has-ps-deck #resultCard #resultValue { grid-column: 1 !important; grid-row: 2 !important; justify-content: flex-start !important; text-align: left !important; font-size: 21px !important; line-height: 1.06 !important; }',
       '  html body.has-ps-deck #resultCard .live-per-day { grid-column: 1 !important; grid-row: 3 !important; justify-self: start !important; margin: 1px 0 0 !important; padding: 1.5px 8px !important; font-size: 9px !important; }',
       '  .hs-hero-div { display: none; }',
       '  .hs-hero-meta { display: none; }',
-      '  html body.has-ps-deck #resultCard .hs-hero-div { display: block !important; grid-column: 2 !important; grid-row: 1 / 4 !important; width: 1px !important; height: 52px !important; background: rgba(255,255,255,0.16) !important; align-self: center !important; }',
-      '  html body.has-ps-deck #resultCard .hs-hero-meta { display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 5px !important; grid-column: 3 !important; grid-row: 1 / 4 !important; min-width: 0 !important; text-align: right !important; }',
-      '  .hs-hm-row { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.08; }',
-      '  .hs-hm-k { font-size: 8px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255,255,255,0.52); }',
-      '  .hs-hm-v { font-size: 13px; font-weight: 800; letter-spacing: -0.02em; color: #FFFFFF; font-variant-numeric: tabular-nums; white-space: nowrap; }',
-      '  .hs-hm-v.is-cash { font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.88); letter-spacing: -0.02em; }',
+      '  html body.has-ps-deck #resultCard .hs-hero-div { display: block !important; grid-column: 2 !important; grid-row: 1 / 4 !important; width: 1px !important; height: 54px !important; background: rgba(255,255,255,0.18) !important; align-self: center !important; }',
+      '  html body.has-ps-deck #resultCard .hs-hero-meta { display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 6px !important; grid-column: 3 !important; grid-row: 1 / 4 !important; min-width: 0 !important; text-align: right !important; }',
+      '  .hs-hm-row { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.12; gap: 1px; }',
+      '  .hs-hm-k { font-size: 9px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.60); }',
+      '  .hs-hm-v { font-size: 16.5px; font-weight: 800; letter-spacing: -0.025em; color: #FFFFFF; font-variant-numeric: tabular-nums; white-space: nowrap; }',
+      '  .hs-hm-v.is-cash { font-size: 13.5px; font-weight: 700; color: rgba(255,255,255,0.92); letter-spacing: -0.02em; }',
+      '  .hs-status-badge { display: none; }',
+      '  html body.has-ps-deck .hs-status-badge, html body.has-ps-landscape .hs-status-badge { position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%); z-index: 6; display: inline-flex; align-items: center; gap: 6px; padding: 3.5px 12px; border-radius: 999px; font-size: 10px; font-weight: 700; letter-spacing: 0.03em; white-space: nowrap; pointer-events: none; -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%); box-shadow: 0 4px 12px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.16); transition: opacity 0.25s ease, transform 0.25s ease; }',
+      '  .hs-status-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }',
+      '  .hs-status-badge.is-ready { background: rgba(18,140,74,0.20); border: 0.75px solid rgba(110,245,155,0.38); color: #DCFFE5; }',
+      '  .hs-status-badge.is-ready::before { background: #30D158; box-shadow: 0 0 8px rgba(48,209,88,0.65); animation: hsReadyDot 3.4s ease-in-out infinite; }',
+      '  .hs-status-badge.is-indent { background: rgba(255,159,10,0.20); border: 0.75px solid rgba(255,212,130,0.40); color: #FFEBBD; }',
+      '  .hs-status-badge.is-indent::before { background: #FF9F0A; box-shadow: 0 0 8px rgba(255,159,10,0.55); }',
 
       /* 4. SEMBUNYIKAN 2 SLIDER ATAS REDUNDAN -> Ganti Summary Strip 3-kolom Minimalis! */
       '  html body.has-ps-deck .stack > .card.d2 { display: none !important; }',
@@ -1257,6 +1261,14 @@
       laser.id = 'hsFloorLaser';
       picker.appendChild(laser);
     }
+    var stBadge = document.getElementById('hsStatusBadge');
+    if (!stBadge) {
+      stBadge = document.createElement('div');
+      stBadge.id = 'hsStatusBadge';
+      stBadge.className = 'hs-status-badge is-ready';
+      stBadge.textContent = 'Ready Stok';
+      picker.appendChild(stBadge);
+    }
 
     // Minimalist 3-column summary strip right below #resultCard
     var resCard = document.getElementById('resultCard');
@@ -1371,6 +1383,17 @@
       dom.specs.innerHTML = list.map(function (it) {
         return '<span class="hs-vchip ' + (it.cls || '') + '">' + it.label + '</span>';
       }).join('');
+    }
+    var stBadgeEl = document.getElementById('hsStatusBadge');
+    if (stBadgeEl) {
+      var lowNm = String(motorName || '').toLowerCase();
+      var hasImg = findCutoutIdx(motorName) >= 0;
+      var isIndenUnit = /stylo/.test(lowNm) || !hasImg;
+      stBadgeEl.classList.toggle('is-indent', isIndenUnit);
+      stBadgeEl.classList.toggle('is-ready', !isIndenUnit);
+      stBadgeEl.textContent = /stylo/.test(lowNm)
+        ? 'Inden · Est. 3–7 Minggu'
+        : (isIndenUnit ? 'Inden' : 'Ready Stok');
     }
 
     var idx = findCutoutIdx(motorName);
