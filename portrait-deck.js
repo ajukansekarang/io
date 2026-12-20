@@ -1216,6 +1216,10 @@
       '    <input type="file" id="bgmFileInput" accept="audio/*" multiple style="display:none;">',
       '  </div>',
       '  <div class="pss-row">',
+      '    <div class="pss-info"><div class="pss-name">Pita Komen Non-Motor</div><div class="pss-desc">Teks berjalan di atas panel (tersaring spam/link)</div></div>',
+      '    <button type="button" class="pss-action-btn" id="nmTickerToggle">Aktif</button>',
+      '  </div>',
+      '  <div class="pss-row">',
       '    <div class="pss-info"><div class="pss-name">Log Sistem</div><div class="pss-desc">Cek riwayat komentar, diagnosa suara &amp; error</div></div>',
       '    <button type="button" class="pss-action-btn" id="btnOpenLog">Buka</button>',
       '  </div>',
@@ -2008,6 +2012,7 @@
     window.addEventListener('orientationchange', applyMode);
     window.addEventListener('honda:afk-change', syncUtils);
     bindLiveMetaEvents();
+    initNonMotorTicker();
     if (isDualZoneActive()) setTimeout(ensureStageMeta, 400);
     syncTimer = setInterval(function () { if (isDualZoneActive() && !document.body.classList.contains('has-settings-open')) syncFromReal(); }, 700);
 
@@ -2017,6 +2022,113 @@
       motorObs.observe(nameEl, { childList: true, characterData: true, subtree: true });
     }
   }
+
+  // v212 Filtered Non-Motor Comment Marquee Ticker (FIFO 8, 20s cooldown, spam/URL/phone/profanity filter)
+  var nmQueue = [];
+  var nmRecentMap = Object.create(null);
+  var nmEnabled = true;
+  try {
+    var savedNm = localStorage.getItem('hondaNmTickerOn');
+    if (savedNm === '0') nmEnabled = false;
+  } catch (e) {}
+  var NM_MAX_ITEMS = 8;
+  var NM_COOLDOWN_MS = 20000;
+  var NM_MAX_LEN = 65;
+  var NM_BAD_WORDS = /\b(slot|gacor|maxwin|togel|judol|judi|pinjol|bokep|anjing|bangsat|kontol|memek|ngentot|tolol|bego|goblok)\b/i;
+  var NM_URL_RE = /(https?:\/\/|www\.|\.(com|id|net|org|xyz|info|vip|cc|io)\b|bit\.ly|linktr|t\.me|wa\.me)/i;
+  var NM_NOISE_RE = /^(p|pp|ppp|tes|test|testing|ok|oke|okay|up|y|ya|sip|siap|gas|min|bang|kang|kak|bg|bro|halo|hello|hai|hi|hadir|absen|nyimak)$/i;
+
+  function filterNonMotorText(user, raw) {
+    var text = String(raw || '').replace(/[\r\n\t]+/g, ' ').replace(/\s{2,}/g, ' ').trim();
+    if (!text) return null;
+    if (NM_URL_RE.test(text)) return null;
+    var digitsOnly = text.replace(/[^0-9]/g, '');
+    if (digitsOnly.length >= 8) return null;
+    if (NM_BAD_WORDS.test(text)) return null;
+    var clean = text.replace(/[^a-zA-Z0-9\s]/g, '').trim();
+    if (clean.length < 3) return null;
+    if (/^(.)\1{3,}$/i.test(clean.replace(/\s+/g, ''))) return null;
+    if (NM_NOISE_RE.test(clean)) return null;
+    var uKey = String(user || 'penonton').toLowerCase().trim() || 'penonton';
+    var now = Date.now();
+    var prev = nmRecentMap[uKey];
+    if (prev && (now - prev.ts) < NM_COOLDOWN_MS && prev.text === clean.toLowerCase()) return null;
+    if (prev && (now - prev.ts) < 6000) return null;
+    nmRecentMap[uKey] = { ts: now, text: clean.toLowerCase() };
+    if (text.length > NM_MAX_LEN) text = text.slice(0, NM_MAX_LEN - 1).trim() + '…';
+    return text;
+  }
+
+  function renderNonMotorTicker() {
+    var el = document.getElementById('honda-nm-ticker');
+    if (!el) return;
+    document.body.classList.toggle('nm-ticker-off', !nmEnabled);
+    var track = el.querySelector('.nm-track');
+    if (!track) return;
+    if (!nmQueue.length) {
+      track.classList.remove('is-running');
+      track.style.removeProperty('--nm-dur');
+      track.innerHTML = '<span class="nm-idle">Komentar umum penonton tampil di sini</span>';
+      return;
+    }
+    var html = nmQueue.map(function (it) {
+      var u = String(it.user || 'penonton').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      var t = String(it.text || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return '<span class="nm-item"><span class="nm-user">@' + u + '</span>' + t + '</span>';
+    }).join('<span class="nm-idle">·</span>');
+    track.innerHTML = html;
+    var totalChars = nmQueue.reduce(function (s, x) { return s + x.user.length + x.text.length + 4; }, 0);
+    var dur = Math.max(12, Math.min(38, Math.round(totalChars * 0.22 + 8)));
+    track.style.setProperty('--nm-dur', dur + 's');
+    if (!track.classList.contains('is-running')) {
+      void track.offsetWidth;
+      track.classList.add('is-running');
+    }
+  }
+
+  function pushNonMotorComment(user, raw) {
+    var safe = filterNonMotorText(user, raw);
+    if (!safe) return false;
+    var u = String(user || 'penonton').trim() || 'penonton';
+    nmQueue.push({ user: u.slice(0, 18), text: safe, ts: Date.now() });
+    if (nmQueue.length > NM_MAX_ITEMS) nmQueue = nmQueue.slice(-NM_MAX_ITEMS);
+    renderNonMotorTicker();
+    return true;
+  }
+
+  function initNonMotorTicker() {
+    if (!document.getElementById('honda-nm-ticker')) {
+      var bar = document.createElement('div');
+      bar.id = 'honda-nm-ticker';
+      bar.setAttribute('aria-live', 'polite');
+      bar.innerHTML = '<span class="nm-dot" aria-hidden="true"></span><div class="nm-vp"><div class="nm-track"></div></div>';
+      document.body.appendChild(bar);
+    }
+    var tg = document.getElementById('nmTickerToggle');
+    function syncTg() {
+      if (!tg) return;
+      tg.textContent = nmEnabled ? 'Aktif' : 'Nonaktif';
+      tg.style.background = nmEnabled ? '#4A1120' : '';
+      tg.style.color = nmEnabled ? '#FFFFFF' : '';
+    }
+    if (tg && !tg.__nmBound) {
+      tg.__nmBound = true;
+      tg.addEventListener('click', function () {
+        nmEnabled = !nmEnabled;
+        try { localStorage.setItem('hondaNmTickerOn', nmEnabled ? '1' : '0'); } catch (e) {}
+        syncTg();
+        renderNonMotorTicker();
+      });
+    }
+    syncTg();
+    renderNonMotorTicker();
+  }
+
+  window.pushHondaNonMotorComment = pushNonMotorComment;
+  window.testHondaNonMotorComment = function (user, text) {
+    return pushNonMotorComment(user || 'penonton', text || 'Bang lokasi dealernya sebelah mana ya?');
+  };
+  window.HondaNonMotorFilter = filterNonMotorText;
 
   window.HondaPortraitDeck = {
     sync: syncFromReal,

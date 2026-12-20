@@ -841,11 +841,32 @@
       renderStatusBar();
       return;
     }
+    if (msg.type === 'chat_umum' && msg.comment) {
+      var cu = String(msg.comment).trim();
+      if (!cu) return;
+      if (typeof window.pushHondaNonMotorComment === 'function') window.pushHondaNonMotorComment(msg.user || 'penonton', cu);
+      return;
+    }
     if (msg.type === 'chat' && msg.comment) {
       var c = String(msg.comment).trim();
       if (!c) return;
-      if (typeof window.showHondaSimChat === 'function') window.showHondaSimChat(msg.user, c);
-      dispatchCommentToSim(c, msg.user || 'penonton');
+      var uRaw = msg.user || 'penonton';
+      var uKeyQuick = String(uRaw).toLowerCase().trim() || 'penonton';
+      var hasCtxQuick = !!getContextMotorForUser(uKeyQuick, Date.now());
+      var parsedQuick = (window.VOICE_RULES && window.VOICE_RULES.parseCommand)
+        ? window.VOICE_RULES.parseCommand(c, hasCtxQuick ? getContextMotorForUser(uKeyQuick, Date.now()) : '')
+        : null;
+      var isSimCandidate = !!(
+        (parsedQuick && (parsedQuick.motorName || parsedQuick.dp !== null || parsedQuick.tenor !== null || parsedQuick.cicilan !== null || parsedQuick.isCash || parsedQuick.wantsCredit)) ||
+        hasCtxQuick ||
+        detectInfoTopic(c)
+      );
+      if (!isSimCandidate && typeof window.pushHondaNonMotorComment === 'function') {
+        window.pushHondaNonMotorComment(uRaw, c);
+        return;
+      }
+      if (typeof window.showHondaSimChat === 'function') window.showHondaSimChat(uRaw, c);
+      dispatchCommentToSim(c, uRaw);
     }
   }
 
