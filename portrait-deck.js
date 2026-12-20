@@ -1471,7 +1471,7 @@
     function ensureThemeEngineV243() {
       var old = document.getElementById('honda-theme-engine-v238');
       if (old && old.parentNode) old.parentNode.removeChild(old);
-      var id = 'honda-theme-engine-v248';
+      var id = 'honda-theme-engine-v249';
       var st = document.getElementById(id);
       if (!st) {
         st = document.createElement('style');
@@ -2351,6 +2351,12 @@
           /* Sculpted floating loupe tooltip */
           'html[data-ui-style="emboss"]:not([data-theme="dark"]) #honda-slider-loupe { background: linear-gradient(145deg, #F0F3F8 0%, #D5DAE4 100%) !important; border: 0 !important; color: #1C1C1E !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 6px 8px 18px rgba(130,140,160,0.58), -3px -3px 8px rgba(255,255,255,0.96) !important; }',
           'html[data-ui-style="emboss"][data-theme="dark"] #honda-slider-loupe { background: linear-gradient(145deg, #2B2F39 0%, #171A20 100%) !important; border: 0 !important; color: #F4F5F7 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 6px 8px 20px rgba(0,0,0,0.82), -3px -3px 8px rgba(255,255,255,0.055) !important; }',
+          /* --- 7H. v249 Unmistakable Sculpted Emboss on #resultCard (Zero Glass Sheen, Recessed Groove Divider, 84px Locked) --- */
+          'html[data-ui-style="emboss"] body.has-ps-deck #resultCard::before, html[data-ui-style="emboss"] body.has-ps-deck #resultCard::after, html[data-ui-style="emboss"] body.has-ps-landscape #resultCard::before, html[data-ui-style="emboss"] body.has-ps-landscape #resultCard::after { display: none !important; opacity: 0 !important; background: none !important; content: none !important; }',
+          'html[data-ui-style="emboss"] body.has-ps-deck #resultCard, html[data-ui-style="emboss"] body.has-ps-landscape #resultCard { background: linear-gradient(145deg, #323742 0%, #1C1F26 52%, #13151A 100%) !important; border: 0 !important; box-shadow: 0 12px 24px rgba(0,0,0,0.48), -3px -3px 10px rgba(255,255,255,0.08), inset 2px 2px 4px rgba(255,255,255,0.16), inset -3px -3px 7px rgba(0,0,0,0.72) !important; }',
+          'html[data-ui-style="emboss"][data-theme="dark"] body.has-ps-deck #resultCard, html[data-ui-style="emboss"][data-theme="dark"] body.has-ps-landscape #resultCard { background: linear-gradient(145deg, #313641 0%, #1B1E25 52%, #121419 100%) !important; border: 0 !important; box-shadow: 8px 10px 24px rgba(0,0,0,0.88), -3px -3px 10px rgba(255,255,255,0.085), inset 2px 2px 4px rgba(255,255,255,0.15), inset -3px -3px 7px rgba(0,0,0,0.74) !important; }',
+          'html[data-ui-style="emboss"] body.has-ps-deck #resultCard .hs-hero-div, html[data-ui-style="emboss"] body.has-ps-landscape #resultCard .hs-hero-div { background: rgba(0,0,0,0.62) !important; box-shadow: 1px 0 0 rgba(255,255,255,0.10) !important; }',
+          'html[data-ui-style="emboss"] body.has-ps-deck #resultCard .live-per-day, html[data-ui-style="emboss"] body.has-ps-deck #live-per-day, html[data-ui-style="emboss"] body.has-ps-landscape #live-per-day { background: #14161C !important; border: 0 !important; color: rgba(244,245,247,0.90) !important; box-shadow: inset 2.5px 2.5px 5px rgba(0,0,0,0.86), inset -1.5px -1.5px 3px rgba(255,255,255,0.08) !important; }',
           'html[data-ui-style="emboss"][data-theme="dark"] #honda-ps-deck,',
           'html[data-ui-style="emboss"][data-theme="dark"] #' + SHEET_ID + ',',
           'html[data-ui-style="emboss"][data-theme="dark"] #' + SHEET_ID + ' .pss-head,',
