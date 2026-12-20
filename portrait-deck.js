@@ -1625,7 +1625,7 @@
       if (!it.motorName) return escHtml(it.comment);
       if (it.isCash) return 'CASH OTR → ' + (fmtRp(it.otr) || 'Cek pricelist');
       var parts = [];
-      if (it.dp) parts.push('DP sistem ' + fmtJt(it.dp));
+      if (it.dp) parts.push('DP sistem ' + fmtJt(it.dp).replace(/^DP\s+/i, ''));
       if (it.tenor) parts.push(it.tenor + ' bln');
       var head = parts.length ? parts.join(' · ') + ' → ' : '';
       var tail = it.isDpClamped && it.requestedDp ? ' <span style="opacity:0.62;font-weight:600;">(req ' + fmtJt(it.requestedDp) + ' · blm diskon)</span>' : ' <span style="opacity:0.55;font-weight:600;">(blm diskon)</span>';

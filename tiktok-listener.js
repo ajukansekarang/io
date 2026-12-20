@@ -738,19 +738,19 @@
       if (window.DATA_MOTOR['CRF150L']) return 'CRF150L';
     }
     if (/\b(scoppy|scopi|skupi|skopy|scoopy)\b/.test(s)) {
-      if (/(prestige|stylish)/.test(s) && window.DATA_MOTOR['SCOOPY Prestige & Stylish']) return 'SCOOPY Prestige & Stylish';
+      if (/(prestige|stylish|\bstyl\b)/.test(s) && window.DATA_MOTOR['SCOOPY Prestige & Stylish']) return 'SCOOPY Prestige & Stylish';
       if (window.DATA_MOTOR['SCOOPY Energetic & Fashion']) return 'SCOOPY Energetic & Fashion';
     }
-    if (/\b(sylo|stylio|stilo|styloo|stylo)\b/.test(s)) {
-      if (/(burgundy|\bse\b)/.test(s) && window.DATA_MOTOR['New Stylo 160 ABS SE']) return 'New Stylo 160 ABS SE';
+    if (/\b(stlyo|staylo|sylo|stylio|stilo|styloo|stylo)\b/.test(s)) {
+      if (/(burgundy|burgundi|burgendy|\bse\b)/.test(s) && window.DATA_MOTOR['New Stylo 160 ABS SE']) return 'New Stylo 160 ABS SE';
       if (/\babs\b/.test(s) && window.DATA_MOTOR['New Stylo 160 ABS']) return 'New Stylo 160 ABS';
       if (/\bcbs\b/.test(s) && window.DATA_MOTOR['New Stylo 160 CBS']) return 'New Stylo 160 CBS';
       if (window.DATA_MOTOR['New Stylo 160 CBS']) return 'New Stylo 160 CBS';
     }
-    if (/\bpcx\b/.test(s) && /(burgundy|burgundi|burgu|road\s*sync|rodsing|roadsing|roatsing)/.test(s) && window.DATA_MOTOR['PCX 160 ABS ROADSYNC']) {
+    if (/\bpcx\b/.test(s) && /(burgundy|burgundi|burgendy|burgu|road\s*sync|rodsing|roadsing|roatsing)/.test(s) && window.DATA_MOTOR['PCX 160 ABS ROADSYNC']) {
       return 'PCX 160 ABS ROADSYNC';
     }
-    if (/\badv\b/.test(s) && /(road\s*sync|rodsing|roadsing|roatsing)/.test(s) && window.DATA_MOTOR['ADV 160 ABS ROADSYNC']) {
+    if (/\badv\b/.test(s) && /(road\s*sync|\broads\b|rodsing|roadsing|roatsing)/.test(s) && window.DATA_MOTOR['ADV 160 ABS ROADSYNC']) {
       return 'ADV 160 ABS ROADSYNC';
     }
     if (/\b(beat|biet|beet)\b/.test(s)) {
