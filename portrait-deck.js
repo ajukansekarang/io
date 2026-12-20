@@ -83,7 +83,22 @@
       'html[data-theme="dark"] #honda-ps-deck.is-blurred { background: linear-gradient(165deg, rgba(20,20,22,0.22) 0%, rgba(11,11,13,0.28) 100%) !important; border-color: rgba(232,232,236,0.12) !important; box-shadow: none !important; }',
       '.psd-grabber { cursor: pointer; }',
       '/* v120: Mode indikator senyap (titik & ikon saja, tanpa teks teknis) */',
-      '.psd-label-row { justify-content: flex-end !important; min-height: 10px; }',
+      '.psd-label-row { justify-content: space-between !important; align-items: center !important; min-height: 22px; gap: 6px; }',
+      '.psd-page-tabs { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 99px; background: rgba(0,0,0,0.06); }',
+      'html[data-theme="dark"] .psd-page-tabs { background: rgba(255,255,255,0.10); }',
+      '.psd-ptab { border: 0; background: transparent; color: rgba(29,29,31,0.68); font-size: 9.5px; font-weight: 700; padding: 3px 9px; border-radius: 99px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: background-color 0.2s ease, color 0.2s ease; }',
+      'html[data-theme="dark"] .psd-ptab { color: rgba(245,245,247,0.68); }',
+      '.psd-ptab.is-on { background: #4A1120; color: #FFFFFF; }',
+      '.psd-ptab-badge { font-size: 8.5px; font-weight: 800; line-height: 1; padding: 2px 4px; border-radius: 99px; background: #4A1120; color: #FFFFFF; display: none; }',
+      '.psd-ptab.is-on .psd-ptab-badge { background: rgba(255,255,255,0.24); color: #FFFFFF; }',
+      '.psd-ptab-badge.has-n { display: inline-block; }',
+      '.psd-slides-vp { position: relative; width: 100%; overflow: hidden; }',
+      '.psd-slides-track { display: flex; width: 200%; transform: translate3d(0, 0, 0); transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }',
+      '#honda-ps-deck.is-inbox-page .psd-slides-track { transform: translate3d(-50%, 0, 0); }',
+      '.psd-slide { width: 50%; flex: 0 0 50%; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; }',
+      '.psd-slide-inbox { position: relative; }',
+      '.psd-slide-inbox-inner { position: absolute; inset: 0; display: flex; flex-direction: column; border-radius: 12px; background: rgba(0,0,0,0.03); border: 0.75px solid rgba(0,0,0,0.07); overflow: hidden; }',
+      'html[data-theme="dark"] .psd-slide-inbox-inner { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.10); }',
       '.psd-label { display: none !important; }',
       '#psdTtsTxt, #psdWsTxt { display: none !important; }',
       '#psdQuickAfk > span:not(.psd-dot), #psdQuickSim > span:not(.psd-dot), #psdOpenSettings > span { display: none !important; }',
@@ -311,7 +326,7 @@
       '  .psd-inbox-cnt { flex: 0 0 auto; font-size: 9.5px; font-weight: 800; color: #FFFFFF; background: #4A1120; border-radius: 99px; padding: 1px 6px; display: none; }',
       '  .psd-inbox-cnt.has-q { display: inline-block; }',
       '  .psd-inbox-chev { flex: 0 0 auto; font-size: 10px; opacity: 0.55; }',
-      '  .psd-inbox-drawer { display: none; border-top: 0.5px solid rgba(0,0,0,0.08); background: rgba(255,255,255,0.94); }',
+      '  .psd-inbox-drawer { display: flex; flex-direction: column; flex: 1; min-height: 0; background: transparent; }',
       '  html[data-theme="dark"] .psd-inbox-drawer { border-top-color: rgba(255,255,255,0.10); background: rgba(22,22,26,0.95); }',
       '  .psd-inbox-wrap.is-open .psd-inbox-drawer { display: block; }',
       '  .psd-inbox-tools { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 8px; border-bottom: 0.5px solid rgba(0,0,0,0.06); }',
@@ -322,7 +337,7 @@
       '  .psd-itab.is-on { background: #4A1120; color: #FFFFFF; }',
       '  .psd-iread-all { border: 0; background: transparent; color: #4A1120; font-size: 9.5px; font-weight: 700; padding: 2px 4px; cursor: pointer; }',
       '  html[data-theme="dark"] .psd-iread-all { color: rgba(255,255,255,0.80); }',
-      '  .psd-inbox-list { max-height: 154px; overflow-y: auto; }',
+      '  .psd-inbox-list { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }',
       '  .psd-icard { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-bottom: 0.5px solid rgba(0,0,0,0.06); }',
       '  html[data-theme="dark"] .psd-icard { border-bottom-color: rgba(255,255,255,0.07); }',
       '  .psd-icard:last-child { border-bottom: 0; }',
@@ -1054,6 +1069,10 @@
       '<div class="psd-grabber"></div>',
       '<div class="psd-label-row">' +
       '  <span class="psd-label">Area Kontrol Host</span>' +
+      '  <div class="psd-page-tabs" role="tablist">' +
+      '    <button type="button" class="psd-ptab is-on" data-page="0" role="tab">Kontrol</button>' +
+      '    <button type="button" class="psd-ptab" data-page="1" role="tab">Komen<span class="psd-ptab-badge" id="psdInboxCnt">0</span></button>' +
+      '  </div>' +
       '  <span class="psd-status-pair">' +
       '    <button type="button" id="psdBlurBtn" aria-label="Blur Kontrol" title="Blur Kontrol Host">' +
       '      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>' +
@@ -1062,24 +1081,9 @@
       '    <span class="psd-ws-badge" id="psdWsBadge" title="Status Live"><span class="psd-ws-dot"></span><span id="psdWsTxt">Live Offline</span></span>' +
       '  </span>' +
       '</div>',
-      '<div class="psd-inbox-wrap" id="psdInboxWrap">',
-      '  <button type="button" class="psd-inbox-bar" id="psdInboxBar">',
-      '    <span class="psd-inbox-dot"></span>',
-      '    <span class="psd-inbox-txt" id="psdInboxLatest">Menunggu komentar masuk…</span>',
-      '    <span class="psd-inbox-cnt" id="psdInboxCnt">0</span>',
-      '    <span class="psd-inbox-chev" id="psdInboxChev">▾</span>',
-      '  </button>',
-      '  <div class="psd-inbox-drawer" id="psdInboxDrawer">',
-      '    <div class="psd-inbox-tools">',
-      '      <div class="psd-inbox-tabs">',
-      '        <button type="button" class="psd-itab is-on" data-filter="all">Semua</button>',
-      '        <button type="button" class="psd-itab" data-filter="unread">Belum Dibaca</button>',
-      '      </div>',
-      '      <button type="button" class="psd-iread-all" id="psdInboxReadAll">Tandai Semua</button>',
-      '    </div>',
-      '    <div class="psd-inbox-list" id="psdInboxList"></div>',
-      '  </div>',
-      '</div>',
+      '<div class="psd-slides-vp" id="psdSlidesVp">',
+      '  <div class="psd-slides-track" id="psdSlidesTrack">',
+      '    <div class="psd-slide psd-slide-ctrl">',
       '<div class="psd-motor-row">',
       '  <button type="button" class="psd-btn psd-motor-nav" id="psdPrevMotor" aria-label="Motor sebelumnya">‹</button>',
       '  <button type="button" class="psd-btn psd-motor-mid" id="psdOpenPicker">Ganti Motor</button>',
@@ -1113,6 +1117,23 @@
       '  <button type="button" class="psd-qbtn" id="psdQuickAfk" aria-label="AFK" title="Mode AFK"><span class="psd-dot"></span><span>AFK</span></button>',
       '  <button type="button" class="psd-qbtn" id="psdQuickSim" aria-label="Auto Komen" title="Auto Komen"><span class="psd-dot"></span><span>Auto Komen</span></button>',
       '  <button type="button" class="psd-qbtn is-gear" id="psdOpenSettings" aria-label="Pengaturan" title="Pengaturan"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Pengaturan</span></button>',
+      '</div>',
+      '    </div>',
+      '    <div class="psd-slide psd-slide-inbox">',
+      '      <div class="psd-slide-inbox-inner" id="psdInboxWrap">',
+      '        <div class="psd-inbox-drawer" id="psdInboxDrawer">',
+      '          <div class="psd-inbox-tools">',
+      '            <div class="psd-inbox-tabs">',
+      '              <button type="button" class="psd-itab is-on" data-filter="all">Semua</button>',
+      '              <button type="button" class="psd-itab" data-filter="unread">Belum Dibaca</button>',
+      '            </div>',
+      '            <button type="button" class="psd-iread-all" id="psdInboxReadAll">Tandai Semua</button>',
+      '          </div>',
+      '          <div class="psd-inbox-list" id="psdInboxList"></div>',
+      '        </div>',
+      '      </div>',
+      '    </div>',
+      '  </div>',
       '</div>'
     ].join('');
     document.body.appendChild(deckEl);
@@ -1388,17 +1409,53 @@
       if (window.HondaDebugLog) window.HondaDebugLog.openPanel();
     });
 
-    // v183 Mini Card Rincian Live Inbox inside Host Deck (calculated + mark read + filter)
+    // v184 2-Slide Host Deck (Slide 1: Kontrol | Slide 2: Rangkuman Komentar Rincian) — ZERO extra vertical height!
     var inboxItems = [];
     var inboxFilter = 'all';
+    var curPage = 0;
     var inboxWrap = deckEl.querySelector('#psdInboxWrap');
-    var inboxBar = deckEl.querySelector('#psdInboxBar');
-    var inboxLatest = deckEl.querySelector('#psdInboxLatest');
     var inboxCnt = deckEl.querySelector('#psdInboxCnt');
-    var inboxChev = deckEl.querySelector('#psdInboxChev');
     var inboxList = deckEl.querySelector('#psdInboxList');
     var inboxReadAll = deckEl.querySelector('#psdInboxReadAll');
+    var pageTabs = deckEl.querySelectorAll('.psd-ptab');
+    var slidesVp = deckEl.querySelector('#psdSlidesVp');
     var queueLen = 0;
+
+    function setDeckPage(p) {
+      curPage = p === 1 ? 1 : 0;
+      deckEl.classList.toggle('is-inbox-page', curPage === 1);
+      Array.prototype.forEach.call(pageTabs, function (tb) {
+        tb.classList.toggle('is-on', Number(tb.dataset.page) === curPage);
+      });
+      if (curPage === 1) renderInbox();
+    }
+    Array.prototype.forEach.call(pageTabs, function (tb) {
+      tb.addEventListener('click', function () {
+        setDeckPage(Number(tb.dataset.page) || 0);
+      });
+    });
+    // Swipe left/right between Kontrol & Komen (ignores range slider drags!)
+    if (slidesVp) {
+      var sx = 0, sy = 0, dragging = false;
+      slidesVp.addEventListener('touchstart', function (ev) {
+        if (ev.target && (ev.target.tagName === 'INPUT' || ev.target.closest('.psd-sbox'))) { dragging = false; return; }
+        var t = ev.touches && ev.touches[0];
+        if (!t) return;
+        sx = t.clientX; sy = t.clientY; dragging = true;
+      }, { passive: true });
+      slidesVp.addEventListener('touchend', function (ev) {
+        if (!dragging) return;
+        dragging = false;
+        var t = ev.changedTouches && ev.changedTouches[0];
+        if (!t) return;
+        var dx = t.clientX - sx;
+        var dy = t.clientY - sy;
+        if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+          setDeckPage(dx < 0 ? 1 : 0);
+        }
+      }, { passive: true });
+    }
+
     function escHtml(s) {
       return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
@@ -1429,32 +1486,28 @@
       var unread = inboxItems.filter(function (x) { return !x.read; }).length;
       if (queueLen > 0) {
         inboxCnt.textContent = '+' + queueLen;
-        inboxCnt.classList.add('has-q');
+        inboxCnt.classList.add('has-n');
       } else if (unread > 0) {
         inboxCnt.textContent = String(unread);
-        inboxCnt.classList.add('has-q');
+        inboxCnt.classList.add('has-n');
       } else {
-        inboxCnt.classList.remove('has-q');
+        inboxCnt.classList.remove('has-n');
       }
     }
     function renderInbox() {
-      if (!inboxList || !inboxLatest) return;
+      if (!inboxList) return;
       updateBadge();
       if (!inboxItems.length) {
-        inboxLatest.innerHTML = 'Menunggu komentar masuk…';
-        inboxList.innerHTML = '<div style="padding:10px;text-align:center;font-size:10px;opacity:0.55;">Belum ada komentar masuk</div>';
+        inboxList.innerHTML = '<div style="padding:18px 10px;text-align:center;font-size:11px;opacity:0.55;">Belum ada komentar masuk · geser ke kiri untuk Kontrol</div>';
         return;
       }
-      var top = inboxItems[0];
-      var topRes = top.motorName ? (shortMotor(top.motorName) + ' · ' + (top.isCash ? fmtRp(top.otr) : (top.cicilan ? fmtRp(top.cicilan) + '/bln' : top.comment))) : top.comment;
-      inboxLatest.innerHTML = '<strong>@' + escHtml(top.user) + '</strong>' + escHtml(topRes);
       var rows = inboxItems.map(function (it, idx) {
         return { it: it, idx: idx };
       }).filter(function (r) {
         return inboxFilter === 'all' ? true : !r.it.read;
       });
       if (!rows.length) {
-        inboxList.innerHTML = '<div style="padding:10px;text-align:center;font-size:10px;opacity:0.55;">Semua komentar sudah dibaca ✓</div>';
+        inboxList.innerHTML = '<div style="padding:18px 10px;text-align:center;font-size:11px;opacity:0.55;">Semua komentar sudah dibaca ✓</div>';
         return;
       }
       inboxList.innerHTML = rows.map(function (r) {
@@ -1470,13 +1523,6 @@
           '<button type="button" class="psd-icard-chk" data-chk="' + r.idx + '" aria-label="Tandai dibaca">' + (it.read ? '✓' : '·') + '</button>' +
           '</div>';
       }).join('');
-    }
-    if (inboxBar && inboxWrap) {
-      inboxBar.addEventListener('click', function () {
-        var open = inboxWrap.classList.toggle('is-open');
-        if (inboxChev) inboxChev.textContent = open ? '▴' : '▾';
-        if (open) renderInbox();
-      });
     }
     if (inboxWrap) {
       inboxWrap.querySelectorAll('.psd-itab').forEach(function (tb) {
@@ -1508,8 +1554,6 @@
         it.read = true;
         if (window.HondaLiveSimulateManual) window.HondaLiveSimulateManual(it.comment, it.user);
         renderInbox();
-        if (inboxWrap) inboxWrap.classList.remove('is-open');
-        if (inboxChev) inboxChev.textContent = '▾';
       });
     }
     window.addEventListener('honda:inbox-comment', function (ev) {
@@ -1534,6 +1578,7 @@
       queueLen = (ev && ev.detail && Number(ev.detail.queueLength)) || 0;
       updateBadge();
     });
+    renderInbox();
   }
 
   function syncTenors() {
