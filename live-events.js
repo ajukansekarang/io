@@ -635,7 +635,7 @@
     if (rawType.indexOf('like') !== -1) {
       return { priority: 2, mood: 'happy', icon: '♥', bg: 'linear-gradient(135deg, #4A1120, #2A2A2E)', html: '<strong>' + user + '</strong> tap-tap layar' };
     }
-    return { priority: 1, mood: 'surprised', icon: '👋', bg: 'linear-gradient(135deg, #007AFF, #32ADE6)', html: '<strong>' + user + '</strong> bergabung' };
+    return { priority: 1, mood: 'surprised', icon: '👋', bg: 'linear-gradient(135deg, #4A1120, #2E0913)', html: '<strong>' + user + '</strong> bergabung' };
   }
 
   var headerTextTimer = null;
