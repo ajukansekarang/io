@@ -336,6 +336,35 @@
       '    width: 310px; height: 210px; border-radius: 50%;',
       '    background: radial-gradient(ellipse at center, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 44%, transparent 72%);',
       '  }',
+      /* v260 Ultra-Subtle Dual Overhead Showroom Spotlights (pure GPU gradients, zero harsh edges) */
+      '  #hsDualSpotlights { display: none; position: fixed; top: 0; left: 0; right: 0; height: 47vh; max-height: 455px; overflow: hidden; pointer-events: none; z-index: 1; }',
+      '  html body.has-ps-deck #hsDualSpotlights { display: block; }',
+      '  #hsDualSpotlights .hs-beam {',
+      '    position: absolute; top: -36px; width: 176px; height: 112%;',
+      '    background: linear-gradient(180deg, rgba(255,255,255,0.125) 0%, rgba(255,255,255,0.068) 34%, rgba(255,255,255,0.022) 68%, transparent 96%);',
+      '    -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.55) 26%, rgba(0,0,0,1) 50%, rgba(0,0,0,0.55) 74%, transparent 100%);',
+      '    mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.55) 26%, rgba(0,0,0,1) 50%, rgba(0,0,0,0.55) 74%, transparent 100%);',
+      '    will-change: opacity;',
+      '    opacity: 0.92;',
+      '    animation: hsDualBeamBreathe 11s ease-in-out infinite;',
+      '  }',
+      '  #hsDualSpotlights .hs-beam-l { left: -34px; transform-origin: 36% 0%; transform: rotate(-23deg); }',
+      '  #hsDualSpotlights .hs-beam-r { right: -34px; transform-origin: 64% 0%; transform: rotate(23deg); animation-delay: -5.5s; }',
+      '  #hsDualSpotlights .hs-beam-src {',
+      '    position: absolute; top: -26px; width: 130px; height: 82px; border-radius: 50%;',
+      '    background: radial-gradient(ellipse at center, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0.05) 45%, transparent 74%);',
+      '  }',
+      '  #hsDualSpotlights .hs-beam-src-l { left: -32px; }',
+      '  #hsDualSpotlights .hs-beam-src-r { right: -32px; }',
+      '  #hsDualSpotlights.is-flare .hs-beam { animation: hsDualBeamFlare 0.72s cubic-bezier(0.22,1,0.36,1) !important; }',
+      '  @keyframes hsDualBeamBreathe { 0%, 100% { opacity: 0.84; } 50% { opacity: 1; } }',
+      '  @keyframes hsDualBeamFlare { 0% { opacity: 0.88; } 38% { opacity: 1; } 100% { opacity: 0.92; } }',
+      '  .hs-beam-floor {',
+      '    position: absolute; left: 50%; bottom: -4px; transform: translateX(-50%);',
+      '    width: 88%; height: 68px; border-radius: 50%; pointer-events: none;',
+      '    background: radial-gradient(ellipse at 50% 78%, rgba(255,255,255,0.115) 0%, rgba(255,255,255,0.042) 44%, transparent 74%);',
+      '  }',
+      '  @media (prefers-reduced-motion: reduce) { #hsDualSpotlights .hs-beam { animation: none !important; } }',
       '  .hs-watermark {',
       '    position: absolute; top: 20px; left: 0; right: 0; text-align: center;',
       '    font-size: 56px; font-weight: 900; letter-spacing: -0.04em; line-height: 0.9;',
@@ -1228,12 +1257,23 @@
     var picker = document.getElementById('openPicker');
     if (!picker) return null;
 
+    if (!document.getElementById('hsDualSpotlights')) {
+      var ds = document.createElement('div');
+      ds.id = 'hsDualSpotlights';
+      ds.setAttribute('aria-hidden', 'true');
+      ds.innerHTML = '<div class="hs-beam-src hs-beam-src-l"></div><div class="hs-beam-src hs-beam-src-r"></div><div class="hs-beam hs-beam-l"></div><div class="hs-beam hs-beam-r"></div>';
+      document.body.insertBefore(ds, document.body.firstChild);
+    }
     var bg = picker.querySelector('.hs-bg-layer');
     if (!bg) {
       bg = document.createElement('div');
       bg.className = 'hs-bg-layer';
-      bg.innerHTML = '<div class="hs-spotlight"></div><div class="hs-watermark" id="hsWatermark">HONDA</div>';
+      bg.innerHTML = '<div class="hs-spotlight"></div><div class="hs-beam-floor"></div><div class="hs-watermark" id="hsWatermark">HONDA</div>';
       picker.insertBefore(bg, picker.firstChild);
+    } else if (!bg.querySelector('.hs-beam-floor')) {
+      var fl = document.createElement('div');
+      fl.className = 'hs-beam-floor';
+      bg.insertBefore(fl, bg.querySelector('.hs-watermark') || null);
     }
     var specs = picker.querySelector('.hs-specs-row');
     if (!specs) {
@@ -1513,6 +1553,12 @@
           spotEl.classList.remove('is-flare');
           void spotEl.offsetWidth;
           spotEl.classList.add('is-flare');
+        }
+        var dualSpotEl = document.getElementById('hsDualSpotlights');
+        if (dualSpotEl) {
+          dualSpotEl.classList.remove('is-flare');
+          void dualSpotEl.offsetWidth;
+          dualSpotEl.classList.add('is-flare');
         }
       }
       if (!dom.img._hsPendingSwap) {
@@ -2061,7 +2107,7 @@
     if (kind === 'lokasi') {
       return (
         '<div class="hs-info-card" role="dialog" aria-label="Lokasi Dealer">' +
-        '  <div class="hs-ic-map-wrap"><img class="hs-ic-map-img" src="dealer-map-cibiru.jpg?v=259" alt="Peta Daya Motor Cibiru"></div>' +
+        '  <div class="hs-ic-map-wrap"><img class="hs-ic-map-img" src="dealer-map-cibiru.jpg?v=260" alt="Peta Daya Motor Cibiru"></div>' +
         '  <div class="hs-ic-foot">' +
         '    <div><div class="hs-ic-t1">Daya Motor Cibiru</div><div class="hs-ic-t2">3P8C+5J Cibiru Hilir · Bandung Timur</div></div>' +
         '    <span class="hs-ic-wa">0851-5507-0692</span>' +
