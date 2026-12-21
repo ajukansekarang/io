@@ -1477,7 +1477,7 @@
     function ensureThemeEngineV243() {
       var old = document.getElementById('honda-theme-engine-v238');
       if (old && old.parentNode) old.parentNode.removeChild(old);
-      var id = 'honda-theme-engine-v255';
+      var id = 'honda-theme-engine-v256';
       var st = document.getElementById(id);
       if (!st) {
         st = document.createElement('style');
@@ -2442,6 +2442,12 @@
           'html body.has-ps-deck .psd-range.is-flowing::-moz-range-thumb { transform: scale3d(1.22, 0.84, 1) !important; }',
           /* 6) Deeper bouncy jelly press squish */
           'html body.has-ps-deck .psd-motor-nav:active, html body.has-ps-deck .psd-motor-mid:active, html body.has-ps-deck .psd-nudge:active, html body.has-ps-deck .psd-actions-3 > button:active, html body.has-ps-deck #psdOpenSettings:active, html body.has-ps-deck #iosDealerWaBtn:active, html body.has-ps-deck .psd-tenor:active, html body.has-ps-deck .psd-ptab:active, html body.has-ps-deck .psd-itab:active, html body.has-ps-deck .psd-qmode-btn:active, html body.has-ps-deck .psd-iread-all:active { transform: scale3d(0.94, 0.88, 1) !important; transition: transform 0.07s ease-out !important; }',
+          /* --- 7O. v256 Refined Perfect-Circle Slider Thumb & Subtle Uniform Press (No Oval/Lonjong Stretch!) --- */
+          'html body.has-ps-deck .psd-range::-webkit-slider-thumb, html body.has-ps-landscape .psd-range::-webkit-slider-thumb { width: 22px !important; height: 22px !important; border-radius: 50% !important; background: radial-gradient(circle at 34% 28%, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.16) 22%, rgba(255,255,255,0) 38%), radial-gradient(circle at 36% 32%, #B13256 0%, #68172E 56%, #310914 100%) !important; border: 1.5px solid rgba(255,255,255,0.68) !important; box-shadow: 0 3px 7px rgba(28,8,16,0.44), inset 0 1.5px 2px rgba(255,255,255,0.48), inset 0 -2px 4px rgba(14,2,6,0.48) !important; transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important; }',
+          'html body.has-ps-deck .psd-range.is-flowing::-webkit-slider-thumb, html body.has-ps-deck .psd-range:active::-webkit-slider-thumb { transform: scale(1.08) !important; }',
+          'html body.has-ps-deck .psd-range::-moz-range-thumb { width: 22px !important; height: 22px !important; border-radius: 50% !important; background: radial-gradient(circle at 34% 28%, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.16) 22%, rgba(255,255,255,0) 38%), radial-gradient(circle at 36% 32%, #B13256 0%, #68172E 56%, #310914 100%) !important; border: 1.5px solid rgba(255,255,255,0.68) !important; box-shadow: 0 3px 7px rgba(28,8,16,0.44) !important; transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important; }',
+          'html body.has-ps-deck .psd-range.is-flowing::-moz-range-thumb { transform: scale(1.08) !important; }',
+          'html body.has-ps-deck .psd-motor-nav:active, html body.has-ps-deck .psd-motor-mid:active, html body.has-ps-deck .psd-nudge:active, html body.has-ps-deck .psd-actions-3 > button:active, html body.has-ps-deck #psdOpenSettings:active, html body.has-ps-deck #iosDealerWaBtn:active, html body.has-ps-deck .psd-tenor:active, html body.has-ps-deck .psd-ptab:active, html body.has-ps-deck .psd-itab:active, html body.has-ps-deck .psd-qmode-btn:active, html body.has-ps-deck .psd-iread-all:active { transform: scale(0.965) !important; transition: transform 0.10s cubic-bezier(0.22, 1, 0.36, 1) !important; }',
           'html[data-ui-style="emboss"][data-theme="dark"] #honda-ps-deck,',
           'html[data-ui-style="emboss"][data-theme="dark"] #' + SHEET_ID + ',',
           'html[data-ui-style="emboss"][data-theme="dark"] #' + SHEET_ID + ' .pss-head,',
