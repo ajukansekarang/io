@@ -1477,7 +1477,7 @@
     function ensureThemeEngineV243() {
       var old = document.getElementById('honda-theme-engine-v238');
       if (old && old.parentNode) old.parentNode.removeChild(old);
-      var id = 'honda-theme-engine-v256';
+      var id = 'honda-theme-engine-v257';
       var st = document.getElementById(id);
       if (!st) {
         st = document.createElement('style');
@@ -2448,6 +2448,21 @@
           'html body.has-ps-deck .psd-range::-moz-range-thumb { width: 22px !important; height: 22px !important; border-radius: 50% !important; background: radial-gradient(circle at 34% 28%, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.16) 22%, rgba(255,255,255,0) 38%), radial-gradient(circle at 36% 32%, #B13256 0%, #68172E 56%, #310914 100%) !important; border: 1.5px solid rgba(255,255,255,0.68) !important; box-shadow: 0 3px 7px rgba(28,8,16,0.44) !important; transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important; }',
           'html body.has-ps-deck .psd-range.is-flowing::-moz-range-thumb { transform: scale(1.08) !important; }',
           'html body.has-ps-deck .psd-motor-nav:active, html body.has-ps-deck .psd-motor-mid:active, html body.has-ps-deck .psd-nudge:active, html body.has-ps-deck .psd-actions-3 > button:active, html body.has-ps-deck #psdOpenSettings:active, html body.has-ps-deck #iosDealerWaBtn:active, html body.has-ps-deck .psd-tenor:active, html body.has-ps-deck .psd-ptab:active, html body.has-ps-deck .psd-itab:active, html body.has-ps-deck .psd-qmode-btn:active, html body.has-ps-deck .psd-iread-all:active { transform: scale(0.965) !important; transition: transform 0.10s cubic-bezier(0.22, 1, 0.36, 1) !important; }',
+          /* --- 7P. v257 Seamless Continuous Liquid Sheen (Zero Hard Gloss Band, Crisp Ticker Text, Flush Slider Bead) --- */
+          /* 1) Smooth continuous gloss (no 45% hard line!) on #resultCard */
+          'html body.has-ps-deck #resultCard, html body.has-ps-landscape #resultCard { background: linear-gradient(165deg, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0) 62%), linear-gradient(155deg, #2E333E 0%, #1C2027 56%, #111317 100%) !important; box-shadow: 0 12px 26px rgba(0,0,0,0.48), inset 0 1.5px 2px rgba(255,255,255,0.14), inset 0 -3px 6px rgba(0,0,0,0.68) !important; }',
+          /* 2) Smooth continuous gloss on Emerald WA CTA */
+          'html body.has-ps-deck #iosDealerWaBtn, html body.has-ps-landscape #iosDealerWaBtn, html body.has-ps-deck #liveModal .popup-wa { background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.06) 44%, rgba(255,255,255,0) 76%), linear-gradient(165deg, #1EBA65 0%, #128C4A 56%, #0B5E31 100%) !important; box-shadow: 0 5px 12px rgba(10,72,38,0.38), inset 0 1.5px 2px rgba(255,255,255,0.34), inset 0 -2.5px 5px rgba(4,36,18,0.48) !important; }',
+          /* 3) Smooth continuous gloss on Deep Oxblood Active Pills (23 bln, Kontrol, Mic, Antri, Flame) */
+          'html body.has-ps-deck .psd-actions-3 > button.is-mic-active, html body.has-ps-deck .psd-actions-3 > button.is-promo-active, html body.has-ps-deck .psd-tenor.is-on, html body.has-ps-deck .psd-ptab.is-on, html body.has-ps-deck .psd-itab.is-on, html body.has-ps-deck .psd-qmode-btn.is-on, html body.has-ps-deck #psdFlamePromoBtn.is-active { background: linear-gradient(180deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.04) 48%, rgba(255,255,255,0) 80%), linear-gradient(165deg, #83203B 0%, #551325 56%, #310914 100%) !important; box-shadow: 0 5px 12px rgba(48,8,18,0.34), inset 0 1.5px 2px rgba(255,255,255,0.24), inset 0 -2.5px 5px rgba(18,2,8,0.52) !important; }',
+          /* 4) Silky soft Pearl Cushion (no harsh white top seam on Dealer Strip / Ticker / Neutral Buttons!) */
+          'html body.has-ps-deck .psd-motor-nav, html body.has-ps-deck .psd-motor-mid, html body.has-ps-deck .psd-nudge, html body.has-ps-deck .psd-actions-3 > button:not(.is-mic-active):not(.is-promo-active):not(.is-afk), html body.has-ps-deck #psdOpenSettings, html body.has-ps-deck .psd-qbtn.is-gear, html body.has-ps-deck .psd-itab:not(.is-on), html body.has-ps-deck .psd-qmode-btn:not(.is-on), html body.has-ps-deck .psd-iread-all, html body.has-ps-deck #psdFlamePromoBtn:not(.is-active), html body.has-ps-deck #psdStageMeta #psdTickerBox, html body.has-ps-deck #psdTickerBox, html body.has-ps-deck .live-ios-dealer-strip { background: linear-gradient(180deg, rgba(255,255,255,0.38) 0%, rgba(255,255,255,0.08) 52%, rgba(255,255,255,0) 82%), linear-gradient(165deg, #EFF2F7 0%, #E1E5ED 56%, #CED4E0 100%) !important; border: 0 !important; box-shadow: 0 4px 10px rgba(120,132,154,0.32), inset 0 1.5px 2px rgba(255,255,255,0.58), inset 0 -2px 4px rgba(120,132,154,0.32) !important; }',
+          /* 5) Flush perfect-circle slider bead (softer border so it never cuts a bright white ring across the track) */
+          'html body.has-ps-deck .psd-range::-webkit-slider-thumb, html body.has-ps-landscape .psd-range::-webkit-slider-thumb { border: 1px solid rgba(255,255,255,0.42) !important; box-shadow: 0 2.5px 6px rgba(28,8,16,0.42), inset 0 1.5px 2px rgba(255,255,255,0.42), inset 0 -2px 3.5px rgba(14,2,6,0.46) !important; }',
+          'html body.has-ps-deck .psd-range::-moz-range-thumb { border: 1px solid rgba(255,255,255,0.42) !important; box-shadow: 0 2.5px 6px rgba(28,8,16,0.42) !important; }',
+          /* 6) Crisp non-motor ticker text from the very first letter */
+          'html body.has-ps-deck #honda-nm-ticker .nm-idle, html body.has-ps-deck #honda-nm-ticker .nm-txt, html body.has-ps-deck #honda-nm-ticker span { color: #24262B !important; opacity: 0.88 !important; }',
+          'html body.has-ps-deck #honda-nm-ticker::before, html body.has-ps-deck #honda-nm-ticker::after { display: none !important; }',
           'html[data-ui-style="emboss"][data-theme="dark"] #honda-ps-deck,',
           'html[data-ui-style="emboss"][data-theme="dark"] #' + SHEET_ID + ',',
           'html[data-ui-style="emboss"][data-theme="dark"] #' + SHEET_ID + ' .pss-head,',
