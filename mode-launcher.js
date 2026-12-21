@@ -1,5 +1,5 @@
 /* =========================================================
-   mode-launcher.js (v265) — Menu Utama (Launcher) & 3 Mode
+   mode-launcher.js (v266) — Menu Utama (Launcher) & 3 Mode
    1. 'live'     : Mode Live (Default v264 Showroom Obsidian + Dual Spotlight)
    2. 'live_cam' : Live + Kamera (Konsep 1: Pita kamera host di atas + panggung ringkas)
    3. 'compact'  : Kalkulator Ringkas (Harian dealer, bersih tanpa live/suara)
@@ -306,7 +306,9 @@
       modeLabel.textContent = mode === 'live_cam' ? 'Aktif: Live + Kamera' : (mode === 'compact' ? 'Aktif: Kalkulator Ringkas' : 'Aktif: Mode Live');
     }
 
-    if (!opts || !opts.keepLauncherOpen) {
+    if (opts && opts.keepLauncherOpen) {
+      openLauncher();
+    } else {
       closeLauncher();
     }
   }
@@ -388,7 +390,7 @@
       '      <span>Ingat pilihan terakhir</span>',
       '      <span class="hml-sw" aria-hidden="true"></span>',
       '    </button>',
-      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v265</div>',
+      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v266</div>',
       '  </div>',
       '</div>'
     ].join('');
