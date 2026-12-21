@@ -14,6 +14,10 @@
    ========================================================= */
 'use strict';
 
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const os = require('os');
 const http = require('http');
 const https = require('https');
 const { URL } = require('url');
@@ -26,6 +30,23 @@ const GEMINI_MODEL = String(process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-pr
 const MAX_TEXT_LEN = 320;
 const MAX_CACHE_ITEMS = 80;
 
+const TTS_MODE = String(process.env.TTS_MODE || '').trim().toLowerCase();
+const GEMINI_COOLDOWN_MS = 180000; // 3 menit backoff jika Gemini gagal/timeout
+let geminiCooldownUntil = 0;
+const SHARED_DIR = path.join(os.homedir(), 'storage', 'shared');
+const CACHE_DIR = process.env.TTS_CACHE_DIR || (fs.existsSync(SHARED_DIR)
+  ? path.join(SHARED_DIR, 'HondaTTSCache')
+  : path.join(os.homedir(), 'tts-cache'));
+try { fs.mkdirSync(CACHE_DIR, { recursive: true }); } catch (e) {}
+
+function diskCachePath(text) {
+  const norm = String(text || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const h = crypto.createHash('sha1').update(GEMINI_VOICE + '::' + norm).digest('hex').slice(0, 20);
+  return path.join(CACHE_DIR, 'zephyr_' + h + '.wav');
+}
+function countDiskCache() {
+  try { return fs.readdirSync(CACHE_DIR).filter((n) => n.endsWith('.wav')).length; } catch (e) { return 0; }
+}
 const audioCache = new Map();
 const keepAliveAgent = new https.Agent({ keepAlive: true, maxSockets: 4 });
 
@@ -137,7 +158,7 @@ function synthesizeGeminiZephyr(text) {
       });
       r.on('error', reject);
     });
-    req.setTimeout(4200, () => { req.destroy(new Error('Gemini TTS timeout')); });
+    req.setTimeout(5200, () => { req.destroy(new Error('Gemini TTS timeout')); });
     req.on('error', reject);
     req.write(payload);
     req.end();
@@ -172,7 +193,7 @@ function fetchGoogleTtsChunk(chunk) {
       r.on('end', () => resolve(Buffer.concat(chunks)));
       r.on('error', reject);
     });
-    req.setTimeout(4000, () => { req.destroy(new Error('Google TTS timeout')); });
+    req.setTimeout(5500, () => { req.destroy(new Error('Google TTS timeout')); });
     req.on('error', reject);
   });
 }
@@ -187,20 +208,38 @@ async function synthesizeGoogle(text) {
 }
 
 async function synthesizeAudio(text) {
+  // 1. Cek bank suara Zephyr permanen di penyimpanan HP (0 kuota API, tetap jalan offline)
+  const wavFile = diskCachePath(text);
+  try {
+    if (fs.existsSync(wavFile)) {
+      const buf = fs.readFileSync(wavFile);
+      if (buf.length > 44) {
+        return { buf, contentType: 'audio/wav', engine: 'gemini:' + GEMINI_VOICE };
+      }
+    }
+  } catch (e) {}
+
+  // 2. Cek RAM cache
   const key = (GEMINI_API_KEY ? GEMINI_VOICE : 'google') + '::' + text;
   if (audioCache.has(key)) {
     const hit = audioCache.get(key);
     return { buf: hit.buf, contentType: hit.contentType, engine: 'cache:' + hit.engine };
   }
 
-  if (GEMINI_API_KEY) {
+  const useGemini = GEMINI_API_KEY && TTS_MODE !== 'google' && Date.now() >= geminiCooldownUntil;
+  if (useGemini) {
     try {
       const out = await synthesizeGeminiZephyr(text);
+      geminiCooldownUntil = 0;
+      if (out && out.contentType === 'audio/wav' && out.buf && out.buf.length > 44) {
+        try { fs.writeFileSync(wavFile, out.buf); } catch (e) {}
+      }
       cacheSet(key, out);
       return out;
     } catch (err) {
       const msg = err && err.message ? err.message : String(err);
-      console.warn('[TTS] Gemini gagal (' + msg + '), fallback ke google-id...');
+      geminiCooldownUntil = Date.now() + GEMINI_COOLDOWN_MS;
+      console.warn('[TTS] Gemini gagal (' + msg + '), jeda 3 menit & pakai google-id cepat...');
     }
   }
 
@@ -230,9 +269,11 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({
       ok: true,
-      mode: GEMINI_API_KEY ? ('gemini:' + GEMINI_VOICE) : 'google-id',
+      mode: (GEMINI_API_KEY && TTS_MODE !== 'google' && Date.now() >= geminiCooldownUntil) ? ('gemini:' + GEMINI_VOICE) : 'google-id',
       fallback: 'google-id',
-      cached: audioCache.size
+      cached: audioCache.size,
+      diskCached: countDiskCache(),
+      cacheDir: CACHE_DIR
     }));
     return;
   }
@@ -268,5 +309,5 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, HOST, () => {
   const mode = GEMINI_API_KEY ? ('Gemini ' + GEMINI_VOICE + ' + fallback Google ID') : 'Google ID (set GEMINI_API_KEY untuk suara Zephyr)';
-  console.log(`Honda TTS Server v3 aktif di http://${HOST}:${PORT}/tts [${mode}]`);
+  console.log(`Honda TTS Server v5 aktif di http://${HOST}:${PORT}/tts [${mode}] | Cache: ${CACHE_DIR} (${countDiskCache()} file)`);
 });
