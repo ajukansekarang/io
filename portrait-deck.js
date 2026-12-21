@@ -1471,7 +1471,7 @@
     function ensureThemeEngineV243() {
       var old = document.getElementById('honda-theme-engine-v238');
       if (old && old.parentNode) old.parentNode.removeChild(old);
-      var id = 'honda-theme-engine-v250';
+      var id = 'honda-theme-engine-v251';
       var st = document.getElementById(id);
       if (!st) {
         st = document.createElement('style');
@@ -2363,6 +2363,21 @@
           'html body.has-ps-deck #honda-ps-deck { background: #DFE3EA !important; border: 0 !important; box-shadow: 0 -6px 18px rgba(145,155,172,0.28), inset 0 2px 3px rgba(255,255,255,0.82) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }',
           'html body.has-ps-deck .psd-actions-3 > button, html body.has-ps-deck #psdOpenSettings, html body.has-ps-deck .psd-qbtn.is-gear { border: 0 !important; outline: none !important; }',
           'html body.has-ps-deck .psd-actions-3 > button:not(.is-mic-active):not(.is-promo-active):not(.is-afk), html body.has-ps-deck #psdOpenSettings, html body.has-ps-deck .psd-qbtn.is-gear { background: linear-gradient(145deg, #EBEEF4 0%, #D5DAE3 100%) !important; color: #1C1C1E !important; box-shadow: 4px 4px 9px rgba(145,155,172,0.56), -3px -3px 8px rgba(255,255,255,0.94) !important; }',
+          /* --- 7J. v251 Zero-Leak Seamless Emboss Polish (Fix Clipped Shadows, #resultCard Corner Line, & Side Edges) --- */
+          /* 1) Seamless borderless deck + generous inner padding so NO button shadow ever clips into a vertical line! */
+          'html body.has-ps-deck #honda-ps-deck { background: #DFE3EA !important; border: 0 !important; outline: none !important; box-shadow: none !important; padding-left: 6px !important; padding-right: 6px !important; }',
+          'html body.has-ps-deck #honda-ps-deck .psd-slides-vp { overflow: hidden !important; border: 0 !important; box-shadow: none !important; }',
+          'html body.has-ps-deck #honda-ps-deck .psd-slide-ctrl { padding: 7px 10px 8px !important; border: 0 !important; box-shadow: none !important; }',
+          'html body.has-ps-deck #honda-ps-deck .psd-handle { background: #C8CED9 !important; box-shadow: inset 1px 1px 2px rgba(135,145,165,0.58), inset -1px -1px 2px rgba(255,255,255,0.85) !important; border: 0 !important; }',
+          /* 2) Silky matte #resultCard — removes white inner corner stripe while keeping strong 3D depth & 84px height */
+          'html[data-ui-style="emboss"] body.has-ps-deck #resultCard, html[data-ui-style="emboss"] body.has-ps-landscape #resultCard { background: linear-gradient(145deg, #272B33 0%, #191C22 56%, #111317 100%) !important; border: 0 !important; outline: none !important; box-shadow: 0 12px 28px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.08), inset 0 -1px 0 rgba(0,0,0,0.55) !important; }',
+          'html[data-ui-style="emboss"] body.has-ps-deck #resultCard .hs-hero-div, html[data-ui-style="emboss"] body.has-ps-landscape #resultCard .hs-hero-div { background: rgba(0,0,0,0.52) !important; box-shadow: 1px 0 0 rgba(255,255,255,0.065) !important; }',
+          'html[data-ui-style="emboss"] body.has-ps-deck #resultCard .live-per-day, html[data-ui-style="emboss"] body.has-ps-deck #live-per-day { background: #13151A !important; border: 0 !important; box-shadow: inset 2px 2px 4px rgba(0,0,0,0.82), inset -1px -1px 2px rgba(255,255,255,0.06) !important; }',
+          /* 3) Unified softer borderless Emboss shadows on ALL deck buttons & strips (zero halo bleed / zero hard hairline) */
+          'html body.has-ps-deck .psd-motor-nav, html body.has-ps-deck .psd-motor-mid, html body.has-ps-deck .psd-sbox, html body.has-ps-deck .psd-actions-3 > button:not(.is-mic-active):not(.is-promo-active):not(.is-afk), html body.has-ps-deck #psdOpenSettings, html body.has-ps-deck .psd-qbtn.is-gear, html body.has-ps-deck #psdTickerBox, html body.has-ps-deck #psdServingPill, html body.has-ps-deck .live-ios-dealer-strip, html body.has-ps-deck #psdFlamePromoBtn:not(.is-active) { background: linear-gradient(145deg, #EBEEF4 0%, #D5DAE3 100%) !important; border: 0 !important; outline: none !important; box-shadow: 3.5px 3.5px 8px rgba(140,150,168,0.46), -2.5px -2.5px 7px rgba(255,255,255,0.82) !important; }',
+          'html body.has-ps-deck .psd-motor-nav:active, html body.has-ps-deck .psd-motor-mid:active, html body.has-ps-deck .psd-actions-3 > button:active, html body.has-ps-deck #psdOpenSettings:active { box-shadow: inset 2.5px 2.5px 5px rgba(140,150,168,0.52), inset -2px -2px 4px rgba(255,255,255,0.84) !important; }',
+          'html body.has-ps-deck #honda-nm-ticker, html body.has-ps-deck .psd-page-tabs, html body.has-ps-deck .psd-tenors { background: #D2D7E0 !important; border: 0 !important; outline: none !important; box-shadow: inset 2.5px 2.5px 5px rgba(140,150,168,0.50), inset -2px -2px 4px rgba(255,255,255,0.84) !important; }',
+          'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-logo { border: 0 !important; box-shadow: 2px 2px 6px rgba(0,0,0,0.28), -1px -1px 3px rgba(255,255,255,0.45) !important; }',
           'html[data-ui-style="emboss"][data-theme="dark"] #honda-ps-deck,',
           'html[data-ui-style="emboss"][data-theme="dark"] #' + SHEET_ID + ',',
           'html[data-ui-style="emboss"][data-theme="dark"] #' + SHEET_ID + ' .pss-head,',
