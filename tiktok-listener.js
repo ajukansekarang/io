@@ -433,7 +433,7 @@
     var hasKreditDetail = /\b(asuransi|pelunasan|dipercepat|denda|telat|booking\s*fee|tanda\s*jadi|dp\s*0|tanpa\s*dp|nol\s*dp|nego\s*dp|bisa\s*nego|cod|bayar\s*di\s*rumah|bayar\s*dirumah|bca|mandiri|bri|bni|transfer|tahun\s*berapa|unit\s*tahun|rakitan|umur\s*minimal|usia\s*minimal|atas\s*nama|orang\s*tua|ortu|ngontrak|kontrakan|kos|ngekos|kost)\b/.test(low);
     var hasTukarTambah = /\b(tukar tambah|tukertambah|tuker tambah|tukertmbh|tkr tmbh|tkr tambah|trade\s*in|tradein|tt|over kredit|oper kredit|motor lama)\b/.test(low);
     var hasBandungRaya = /\b(cileunyi|cibiru|soreang|banjaran|rancaekek|majalaya|dayeuhkolot|bojongsoang|margahayu|katapang|baleendah|cicalengka|lembang|padalarang|ngamprah|batujajar|cimahi|ujungberung|ujung\s*berung|arcamanik|antapani|buahbatu|buah\s*batu|kopo|cicaheum|dago|pasteur|kbb|bandung\s*barat|kab\s*bandung|kabupaten\s*bandung)\b/.test(low);
-    var hasOuterJabar = /\b(garut|sumedang|subang|tasik|tasikmalaya|cianjur|majalengka|cirebon|indramayu|kuningan|purwakarta|karawang|bogor|bekasi|depok|sukabumi|banjar|pangandaran)\b/.test(low);
+    var hasOuterJabar = /\b(garut|sumedang|smd|subang|tasik|tasikmalaya|cianjur|majalengka|cirebon|indramayu|kuningan|purwakarta|karawang|bogor|bekasi|depok|sukabumi|banjar|pangandaran)\b/.test(low);
     var hasOngkir = /\b(ongkir|ongkr|gratis ongkir|grts ongkir|free ongkir|biaya kirim|pengiriman|kirim|ongkos kirim)(?:nya|na)?\b/.test(low) || /\b(kirim ke|kirim ka|tiasa kirim|bisa kirim|dianter|diantar)\b/.test(low);
     var hasBareArea = /\b(area|cakupan|jangkauan|area\s*cover|cover\s*area)\b/.test(low);
     var hasAreaKtp = /\b(ktp luar|luar kota|luar bandung|luar bdg|luar jabar|luar provinsi|luar pulau|luar daerah|jateng|jawa\s*tengah|jatim|jawa\s*timur|beda alamat|beda domisili|cover area|area cover|jabar|jawa barat)\b/.test(low);
@@ -846,7 +846,8 @@
       var cu = String(msg.comment).trim();
       if (!cu) return;
       var cuUser = String(msg.user || 'penonton').trim() || 'penonton';
-      var cuInfo = detectInfoTopic(cu);
+      var cuIsHostReply = cu.charAt(0) === '@' && /^(oeniqlo|bandung_honda)$/i.test(cuUser.replace(/^@/, ''));
+      var cuInfo = cuIsHostReply ? null : detectInfoTopic(cu);
       if (cuInfo && cuInfo.topic && cuInfo.topic !== 'greet') {
         var cuKey = cuUser.toLowerCase();
         var cuDup = isSpamOrDuplicate(cuKey, cu, Date.now());

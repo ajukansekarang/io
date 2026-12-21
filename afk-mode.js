@@ -898,13 +898,23 @@
 
     var idx = simReplyCounter++;
 
+    var promoSt = null;
+    try {
+      if (typeof window.__getHondaPromoState === 'function') promoSt = window.__getHondaPromoState();
+    } catch (e) {}
+    var isPromoActive = !!(promoSt && promoSt.active);
+    var priceNote = isPromoActive
+      ? ' Promo sudah termasuk di layar ya.'
+      : ' Harga ini masih harga sistem, belum termasuk potongan ya.';
+    var ctaNote = ' Untuk lebih jelasnya, klik link di bio!';
+
     if (isCash) {
       var cashTemplates = isStylo ? [
-        'Siap ' + who + ', ' + motorSpoken + ' cash di layar ya. Stailo inden 3 sampai 7 minggu, cek link di bio!',
-        'Oke ' + who + ', cash ' + motorSpoken + ' udah tampil. Antreannya via link di bio ya!'
+        'Siap ' + who + ', ' + motorSpoken + ' cash di layar ya. Stailo inden 3 sampai 7 minggu.' + priceNote + ctaNote,
+        'Oke ' + who + ', harga cash ' + motorSpoken + ' udah tampil. Stailo inden 3 sampai 7 minggu.' + priceNote + ctaNote
       ] : [
-        'Siap ' + who + ', ' + motorSpoken + ' cash di layar ya. Minat? Klik link di bio!',
-        'Oke ' + who + ', harga cash ' + motorSpoken + ' udah tampil. Free ongkir Bandung Raya!'
+        'Siap ' + who + ', ' + motorSpoken + ' cash di layar ya.' + priceNote + ctaNote,
+        'Oke ' + who + ', harga cash ' + motorSpoken + ' udah tampil.' + priceNote + ctaNote
       ];
       return {
         text: cashTemplates[idx % cashTemplates.length],
@@ -917,24 +927,24 @@
       (dpStr ? ', DP ' + dpStr : '') +
       (cicilStr ? ', cicilan ' + cicilStr + ' per bulan' : '') +
       (tenorStr ? ', tenor ' + tenorStr : '');
-    var styloShort = isStylo ? ' Inden 3–7 minggu.' : '';
+    var styloShort = isStylo ? ' Inden 3 sampai 7 minggu.' : '';
 
     var templates;
     if (isCarryover && tenorStr) {
       templates = [
-        'Oke ' + who + ', ' + core + '.' + styloShort + ' Cek layar ya!',
-        'Udah diubah nih ' + who + ': ' + core + '.' + styloShort
+        'Oke ' + who + ', ' + core + '.' + styloShort + priceNote + ctaNote,
+        'Udah diubah nih ' + who + ', ' + core + '.' + styloShort + priceNote + ctaNote
       ];
     } else if (isCarryover && dpStr) {
       templates = [
-        'Siap ' + who + ', ' + core + '.' + styloShort + ' Minat klik bio ya!',
-        'Jadi segini ' + who + ': ' + core + '.' + styloShort
+        'Siap ' + who + ', ' + core + '.' + styloShort + priceNote + ctaNote,
+        'Jadi segini ' + who + ', ' + core + '.' + styloShort + priceNote + ctaNote
       ];
     } else {
       templates = [
-        'Oke ' + who + ', ' + core + '.' + styloShort + ' Minat klik bio ya!',
-        'Siap ' + who + ', ' + core + '.' + styloShort + ' Cek link di bio' + mention + '!',
-        'Nih ' + who + ', ' + core + '.' + styloShort
+        'Oke ' + who + ', ' + core + '.' + styloShort + priceNote + ctaNote,
+        'Siap ' + who + ', ' + core + '.' + styloShort + priceNote + ctaNote,
+        'Nih ' + who + ', ' + core + '.' + styloShort + priceNote + ctaNote
       ];
     }
 
@@ -1090,8 +1100,8 @@
 
   function logTtsDiag(evName, detail) {
     try {
-      if (window.HondaDebugLog && typeof window.HondaDebugLog.log === 'function') {
-        window.HondaDebugLog.log('tts', Object.assign({ event: evName }, detail || {}));
+      if (window.HondaDebugLog && typeof window.HondaDebugLog.record === 'function') {
+        window.HondaDebugLog.record('tts', Object.assign({ event: evName }, detail || {}));
       }
     } catch (e) {}
   }
@@ -1329,8 +1339,36 @@
     return true;
   }
 
-  function speakDynamicOrFallback(replyObj, fallbackClipId, userName) {
-    if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) return false;
+  var ttsReplyQueue = [];
+  var ttsQueueBusy = false;
+
+  function drainTtsReplyQueue() {
+    if (ttsQueueBusy || !ttsReplyQueue.length) return;
+    if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) {
+      ttsReplyQueue = [];
+      return;
+    }
+    var item = ttsReplyQueue.shift();
+    ttsQueueBusy = true;
+    startDynamicReplyNow(item.replyObj, item.fallbackClipId, item.userName, function () {
+      ttsQueueBusy = false;
+      if (ttsReplyQueue.length > 0 && pref.enabled && pref.tts && !window.__hondaVoiceListening) {
+        setTimeout(drainTtsReplyQueue, 260);
+      }
+    });
+  }
+
+  function startDynamicReplyNow(replyObj, fallbackClipId, userName, onQueueRelease) {
+    var released = false;
+    var releaseOnce = function () {
+      if (released) return;
+      released = true;
+      if (typeof onQueueRelease === 'function') onQueueRelease();
+    };
+    if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) {
+      releaseOnce();
+      return false;
+    }
     var who = userName ? ('@' + String(userName).replace(/^@/, '') + ' · ') : '';
     flashBannerText(who + replyObj.banner, 5500);
     runSpotlightTour([
@@ -1343,25 +1381,45 @@
       try { window.StickmanBuddy.react('clap', replyObj.shortBubble || 'Sudah dihitung!', 'footer', false); } catch (e) {}
     }
 
-    stopCurrentPlayback(160);
+    stopCurrentPlayback(120);
     cancelDynamicSpeech();
     if (window.HondaSoundFX && window.HondaSoundFX.play) {
       try { window.HondaSoundFX.play('info'); } catch (e) {}
     }
 
     var myToken = playToken;
+    var safetyTimer = setTimeout(releaseOnce, 22000);
     var onDone = function (statusMsg) {
+      clearTimeout(safetyTimer);
       activeIsReply = false;
       setSpeakingUI(false);
       emitStatus(statusMsg || 'Selesai · Respon komentar');
-      if (pref.enabled && pref.tts) scheduleNextInteraction(4500);
+      releaseOnce();
+      if (!ttsReplyQueue.length && pref.enabled && pref.tts) scheduleNextInteraction(4500);
     };
     var onFail = function () {
-      if (myToken !== playToken || !pref.enabled || !pref.tts || window.__hondaVoiceListening) return;
+      clearTimeout(safetyTimer);
+      if (myToken !== playToken || !pref.enabled || !pref.tts || window.__hondaVoiceListening) {
+        releaseOnce();
+        return;
+      }
       speakBrowserTtsOrClip(replyObj, fallbackClipId, userName);
+      setTimeout(releaseOnce, 4500);
     };
 
     tryLocalNeuralTts(replyObj.text, myToken, replyObj, onDone, onFail);
+    return true;
+  }
+
+  function speakDynamicOrFallback(replyObj, fallbackClipId, userName) {
+    if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) return false;
+    if (ttsReplyQueue.length >= 3) ttsReplyQueue.shift();
+    ttsReplyQueue.push({ replyObj: replyObj, fallbackClipId: fallbackClipId, userName: userName });
+    if (!ttsQueueBusy) {
+      drainTtsReplyQueue();
+    } else {
+      logTtsDiag('queued', { qLen: ttsReplyQueue.length, user: userName || '' });
+    }
     return true;
   }
 

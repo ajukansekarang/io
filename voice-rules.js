@@ -303,6 +303,10 @@ window.VOICE_RULES = (function () {
       var mTenorWord = normStr.match(/\btenor\s*(\d{1,2})\b/);
       if (mTenorWord) t = parseInt(mTenorWord[1], 10);
     }
+    if (!t) {
+      var mCicilTenor = normStr.match(/\b(?:cicilan|angsuran)\s*(11|12|17|18|23|24|29|30|35|36)(?:[^\d]|$)/);
+      if (mCicilTenor) t = parseInt(mCicilTenor[1], 10);
+    }
 
     // 6. Angka berdiri sendiri yang khas tenor leasing (11, 12, 17, 18, 23, 24, 29, 30, 35, 36, 47, 48)
     if (!t) {
@@ -384,6 +388,10 @@ window.VOICE_RULES = (function () {
       var overlapE = results.some(function (r) { return m.index >= r.index && m.index < r.end; });
       if (overlapE) continue;
       var uVal = parseInt(m[2], 10);
+      // Cegah "angsuran 17" / "cicilan 23" (tenor bulan) dibaca sebagai cicilan Rp 17-23 juta/bulan
+      if (m[1] !== 'dp' && (uVal === 11 || uVal === 12 || uVal === 17 || uVal === 18 || uVal === 23 || uVal === 24 || uVal >= 6)) {
+        continue;
+      }
       if (uVal >= 1 && uVal <= 25) {
         results.push({ value: uVal * 1000000, index: m.index, end: m.index + m[0].length, explicitUnit: false, tag: m[1] });
       }
