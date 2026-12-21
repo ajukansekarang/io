@@ -1471,7 +1471,7 @@
     function ensureThemeEngineV243() {
       var old = document.getElementById('honda-theme-engine-v238');
       if (old && old.parentNode) old.parentNode.removeChild(old);
-      var id = 'honda-theme-engine-v251';
+      var id = 'honda-theme-engine-v252';
       var st = document.getElementById(id);
       if (!st) {
         st = document.createElement('style');
@@ -2378,6 +2378,14 @@
           'html body.has-ps-deck .psd-motor-nav:active, html body.has-ps-deck .psd-motor-mid:active, html body.has-ps-deck .psd-actions-3 > button:active, html body.has-ps-deck #psdOpenSettings:active { box-shadow: inset 2.5px 2.5px 5px rgba(140,150,168,0.52), inset -2px -2px 4px rgba(255,255,255,0.84) !important; }',
           'html body.has-ps-deck #honda-nm-ticker, html body.has-ps-deck .psd-page-tabs, html body.has-ps-deck .psd-tenors { background: #D2D7E0 !important; border: 0 !important; outline: none !important; box-shadow: inset 2.5px 2.5px 5px rgba(140,150,168,0.50), inset -2px -2px 4px rgba(255,255,255,0.84) !important; }',
           'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-logo { border: 0 !important; box-shadow: 2px 2px 6px rgba(0,0,0,0.28), -1px -1px 3px rgba(255,255,255,0.45) !important; }',
+          /* --- 7K. v252 Complete Remaining Buttons Emboss (WA CTA, Info Card Internals, Active Oxblood Pills) --- */
+          'html body.has-ps-deck #iosDealerWaBtn, html body.has-ps-landscape #iosDealerWaBtn, html body.has-ps-deck #liveModal .popup-wa { background: linear-gradient(145deg, #16A358 0%, #0E703B 100%) !important; border: 0 !important; color: #FFFFFF !important; box-shadow: 3.5px 3.5px 8px rgba(14,80,45,0.34), -2.5px -2.5px 6px rgba(255,255,255,0.88), inset 0 1px 0 rgba(255,255,255,0.22) !important; }',
+          'html body.has-ps-deck #iosDealerWaBtn:active { box-shadow: inset 2.5px 2.5px 5px rgba(8,50,28,0.52), inset -1.5px -1.5px 3px rgba(255,255,255,0.14) !important; }',
+          'html body.has-ps-deck .hs-ic-step, html body.has-ps-deck .hs-ic-pill, html body.has-ps-deck .hs-ic-bchip { background: linear-gradient(145deg, #252932 0%, #16181E 100%) !important; border: 0 !important; box-shadow: 3.5px 3.5px 8px rgba(0,0,0,0.72), -2px -2px 5px rgba(255,255,255,0.045), inset 0 1px 0 rgba(255,255,255,0.07) !important; }',
+          'html body.has-ps-deck .hs-ic-num { background: linear-gradient(145deg, #6E182F 0%, #410E1C 100%) !important; border: 0 !important; box-shadow: 3px 3px 7px rgba(0,0,0,0.72), -1.5px -1.5px 4px rgba(255,255,255,0.08), inset 0 1px 0 rgba(255,255,255,0.16) !important; }',
+          'html body.has-ps-deck .hs-ic-ox { background: linear-gradient(145deg, #5F1629 0%, #3A0C18 100%) !important; border: 0 !important; box-shadow: 3px 3px 8px rgba(0,0,0,0.70), -1.5px -1.5px 4px rgba(255,255,255,0.06), inset 0 1px 0 rgba(255,255,255,0.12) !important; }',
+          'html body.has-ps-deck .hs-ic-wa { background: linear-gradient(145deg, #163322 0%, #0E2216 100%) !important; border: 0 !important; box-shadow: 3px 3px 7px rgba(0,0,0,0.72), -1.5px -1.5px 4px rgba(255,255,255,0.06), inset 0 1px 0 rgba(72,216,132,0.22) !important; }',
+          'html body.has-ps-deck .psd-actions-3 > button.is-mic-active, html body.has-ps-deck .psd-actions-3 > button.is-promo-active, html body.has-ps-deck .psd-tenor.is-on, html body.has-ps-deck .psd-ptab.is-on, html body.has-ps-deck .psd-itab.is-on, html body.has-ps-deck .psd-qmode-btn.is-on, html body.has-ps-deck #psdFlamePromoBtn.is-active { background: linear-gradient(145deg, #6E182F 0%, #430F1D 100%) !important; border: 0 !important; color: #FFFFFF !important; box-shadow: 3.5px 3.5px 8px rgba(0,0,0,0.26), -2px -2px 5px rgba(255,255,255,0.72), inset 0 1px 0 rgba(255,255,255,0.16) !important; }',
           'html[data-ui-style="emboss"][data-theme="dark"] #honda-ps-deck,',
           'html[data-ui-style="emboss"][data-theme="dark"] #' + SHEET_ID + ',',
           'html[data-ui-style="emboss"][data-theme="dark"] #' + SHEET_ID + ' .pss-head,',
