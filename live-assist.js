@@ -246,7 +246,7 @@
     dealerStrip.className = 'live-ios-dealer-strip';
     dealerStrip.innerHTML = [
       '<div class="ios-dealer-left">',
-      '  <div class="ios-dealer-badge-icon"><img src="logo-honda-wing.png?v=257" alt="Honda" style="width:15px;height:auto;display:block;"></div>',
+      '  <div class="ios-dealer-badge-icon"><img src="logo-honda-wing.png?v=258" alt="Honda" style="width:15px;height:auto;display:block;"></div>',
       '  <div class="ios-dealer-info">',
       '    <span class="ios-dealer-title">Dion · Daya Motor Cibiru</span>',
       '    <span class="ios-dealer-sub">Sales Konsultan · Dion Prayoga</span>',
@@ -275,7 +275,7 @@
       '  <button class="popup-close" type="button" onclick="document.getElementById(\'liveModal\').classList.remove(\'show\')">✕</button>',
       '  <div class="popup-grid">',
       '    <div class="popup-left">',
-      '      <div class="popup-head"><img class="popup-wing" src="logo-honda-wing.png?v=257" alt="Honda"><div class="popup-brand">Daya Motor Cibiru · Bandung</div></div>',
+      '      <div class="popup-head"><img class="popup-wing" src="logo-honda-wing.png?v=258" alt="Honda"><div class="popup-brand">Daya Motor Cibiru · Bandung</div></div>',
       '      <div class="popup-motor" id="popup-motor">New BeAT CBS</div>',
       '      <div class="popup-cicilan">',
       '        <div id="popup-cicilan-title" class="popup-cicilan-kicker">CICILAN PER BULAN</div>',
