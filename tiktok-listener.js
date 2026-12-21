@@ -845,7 +845,33 @@
     if (msg.type === 'chat_umum' && msg.comment) {
       var cu = String(msg.comment).trim();
       if (!cu) return;
-      if (typeof window.pushHondaNonMotorComment === 'function') window.pushHondaNonMotorComment(msg.user || 'penonton', cu);
+      var cuUser = String(msg.user || 'penonton').trim() || 'penonton';
+      var cuInfo = detectInfoTopic(cu);
+      if (cuInfo && cuInfo.topic && cuInfo.topic !== 'greet') {
+        var cuKey = cuUser.toLowerCase();
+        var cuDup = isSpamOrDuplicate(cuKey, cu, Date.now());
+        emitInboxComment(cuUser, cu, cuDup ? 'duplikat' : 'info');
+        if (!cuDup) {
+          dbgLog('info', {
+            user: cuUser,
+            comment: cu,
+            topic: cuInfo.topic,
+            source: 'chat_umum'
+          });
+          if (typeof window.showHondaSimChat === 'function') window.showHondaSimChat(cuUser, cu);
+          try {
+            window.dispatchEvent(new CustomEvent('honda:live-info', {
+              detail: Object.assign({}, cuInfo, {
+                user: cuUser,
+                comment: cu,
+                motorName: getActiveMotorFallback() || ''
+              })
+            }));
+          } catch (e) {}
+        }
+        return;
+      }
+      if (typeof window.pushHondaNonMotorComment === 'function') window.pushHondaNonMotorComment(cuUser, cu);
       return;
     }
     if (msg.type === 'chat' && msg.comment) {
