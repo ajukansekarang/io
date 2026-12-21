@@ -1471,7 +1471,7 @@
     function ensureThemeEngineV243() {
       var old = document.getElementById('honda-theme-engine-v238');
       if (old && old.parentNode) old.parentNode.removeChild(old);
-      var id = 'honda-theme-engine-v252';
+      var id = 'honda-theme-engine-v253';
       var st = document.getElementById(id);
       if (!st) {
         st = document.createElement('style');
@@ -2386,6 +2386,14 @@
           'html body.has-ps-deck .hs-ic-ox { background: linear-gradient(145deg, #5F1629 0%, #3A0C18 100%) !important; border: 0 !important; box-shadow: 3px 3px 8px rgba(0,0,0,0.70), -1.5px -1.5px 4px rgba(255,255,255,0.06), inset 0 1px 0 rgba(255,255,255,0.12) !important; }',
           'html body.has-ps-deck .hs-ic-wa { background: linear-gradient(145deg, #163322 0%, #0E2216 100%) !important; border: 0 !important; box-shadow: 3px 3px 7px rgba(0,0,0,0.72), -1.5px -1.5px 4px rgba(255,255,255,0.06), inset 0 1px 0 rgba(72,216,132,0.22) !important; }',
           'html body.has-ps-deck .psd-actions-3 > button.is-mic-active, html body.has-ps-deck .psd-actions-3 > button.is-promo-active, html body.has-ps-deck .psd-tenor.is-on, html body.has-ps-deck .psd-ptab.is-on, html body.has-ps-deck .psd-itab.is-on, html body.has-ps-deck .psd-qmode-btn.is-on, html body.has-ps-deck #psdFlamePromoBtn.is-active { background: linear-gradient(145deg, #6E182F 0%, #430F1D 100%) !important; border: 0 !important; color: #FFFFFF !important; box-shadow: 3.5px 3.5px 8px rgba(0,0,0,0.26), -2px -2px 5px rgba(255,255,255,0.72), inset 0 1px 0 rgba(255,255,255,0.16) !important; }',
+          /* --- 7L. v253 Zero White-Halo Clean Emboss (Slider Thumbs, Loupe Tooltip, & Komen Toolbar) --- */
+          'html body.has-ps-deck .psd-range::-webkit-slider-thumb, html body.has-ps-landscape .psd-range::-webkit-slider-thumb { background: radial-gradient(circle at 32% 28%, #8F2442 0%, #581426 56%, #340A16 100%) !important; border: 2px solid #E5E9F0 !important; box-shadow: 0 2.5px 6px rgba(20,25,38,0.42), inset 0 1px 1.5px rgba(255,255,255,0.28) !important; }',
+          'html body.has-ps-deck .psd-range::-moz-range-thumb, html body.has-ps-landscape .psd-range::-moz-range-thumb { background: radial-gradient(circle at 32% 28%, #8F2442 0%, #581426 56%, #340A16 100%) !important; border: 2px solid #E5E9F0 !important; box-shadow: 0 2.5px 6px rgba(20,25,38,0.42) !important; }',
+          'html #honda-slider-loupe { background: linear-gradient(145deg, #EEF1F6 0%, #D9DEE7 100%) !important; border: 0 !important; color: #1C1C1E !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: 0 6px 16px rgba(45,55,75,0.26), inset 0 1px 0 rgba(255,255,255,0.68) !important; }',
+          'html body.has-ps-deck .psd-slide-inbox-inner { background: #D6DBE4 !important; border: 0 !important; box-shadow: inset 2px 2px 5px rgba(140,150,168,0.44), inset -1.5px -1.5px 4px rgba(255,255,255,0.48) !important; }',
+          'html body.has-ps-deck .psd-inbox-tools { padding: 7px 9px !important; gap: 6px !important; background: #D2D7E0 !important; border: 0 !important; border-bottom: 0 !important; box-shadow: none !important; }',
+          'html body.has-ps-deck .psd-itab:not(.is-on), html body.has-ps-deck .psd-qmode-btn:not(.is-on), html body.has-ps-deck .psd-iread-all { background: linear-gradient(145deg, #EAEEF4 0%, #D6DCE5 100%) !important; border: 0 !important; color: #1C1C1E !important; box-shadow: 2px 2px 5px rgba(130,140,158,0.42), -1.5px -1.5px 4px rgba(255,255,255,0.46) !important; }',
+          'html body.has-ps-deck .psd-itab.is-on, html body.has-ps-deck .psd-qmode-btn.is-on { box-shadow: 2px 3px 6px rgba(0,0,0,0.26), inset 0 1px 0 rgba(255,255,255,0.16) !important; }',
           'html[data-ui-style="emboss"][data-theme="dark"] #honda-ps-deck,',
           'html[data-ui-style="emboss"][data-theme="dark"] #' + SHEET_ID + ',',
           'html[data-ui-style="emboss"][data-theme="dark"] #' + SHEET_ID + ' .pss-head,',
