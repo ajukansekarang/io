@@ -1357,7 +1357,13 @@
         dpSyncing = false;
         syncFromReal();
       }
-      dr.addEventListener('input', function () { pushVal(dr.value); });
+      var _flowT = null;
+      dr.addEventListener('input', function () {
+        dr.classList.add('is-flowing');
+        if (_flowT) clearTimeout(_flowT);
+        _flowT = setTimeout(function () { dr.classList.remove('is-flowing'); }, 220);
+        pushVal(dr.value);
+      });
       deckEl.querySelector('#' + minusId).addEventListener('click', function () {
         var real = document.getElementById(realSliderId);
         if (!real) return;
@@ -1471,7 +1477,7 @@
     function ensureThemeEngineV243() {
       var old = document.getElementById('honda-theme-engine-v238');
       if (old && old.parentNode) old.parentNode.removeChild(old);
-      var id = 'honda-theme-engine-v253';
+      var id = 'honda-theme-engine-v254';
       var st = document.getElementById(id);
       if (!st) {
         st = document.createElement('style');
@@ -2394,6 +2400,29 @@
           'html body.has-ps-deck .psd-inbox-tools { padding: 7px 9px !important; gap: 6px !important; background: #D2D7E0 !important; border: 0 !important; border-bottom: 0 !important; box-shadow: none !important; }',
           'html body.has-ps-deck .psd-itab:not(.is-on), html body.has-ps-deck .psd-qmode-btn:not(.is-on), html body.has-ps-deck .psd-iread-all { background: linear-gradient(145deg, #EAEEF4 0%, #D6DCE5 100%) !important; border: 0 !important; color: #1C1C1E !important; box-shadow: 2px 2px 5px rgba(130,140,158,0.42), -1.5px -1.5px 4px rgba(255,255,255,0.46) !important; }',
           'html body.has-ps-deck .psd-itab.is-on, html body.has-ps-deck .psd-qmode-btn.is-on { box-shadow: 2px 3px 6px rgba(0,0,0,0.26), inset 0 1px 0 rgba(255,255,255,0.16) !important; }',
+          /* --- 7M. v254 SIGNATURE LIQUID EMBOSS (Solid-Liquid Cushion, Jelly Touch Physics, Engraved Typography & Flowing Sliders) --- */
+          /* 1) Engraved Emboss Typography inside #resultCard (milled aluminum inlay look on Obsidian) */
+          'html body.has-ps-deck #resultCard, html body.has-ps-landscape #resultCard { background: linear-gradient(155deg, #2D323D 0%, #1C1F26 52%, #111318 100%) !important; border: 0 !important; box-shadow: 0 12px 26px rgba(0,0,0,0.46), inset 0 2px 3px rgba(255,255,255,0.11), inset 0 -3px 6px rgba(0,0,0,0.68) !important; }',
+          'html body.has-ps-deck #resultCard #resultValue { color: #F7F8FA !important; text-shadow: 0 2px 4px rgba(0,0,0,0.85), 0 -0.7px 0 rgba(255,255,255,0.20) !important; letter-spacing: -0.025em !important; }',
+          'html body.has-ps-deck #resultCard .hs-hm-v { color: #F2F4F8 !important; text-shadow: 0 1.5px 3px rgba(0,0,0,0.82), 0 -0.6px 0 rgba(255,255,255,0.18) !important; }',
+          'html body.has-ps-deck #resultCard .hs-hm-k, html body.has-ps-deck #resultCard .result-label { color: rgba(232,236,244,0.62) !important; text-shadow: 0 1px 2px rgba(0,0,0,0.75) !important; }',
+          /* 2) Solid-Liquid Gel Cushion on Emerald WA CTA & Deep Oxblood Active Pills */
+          'html body.has-ps-deck #iosDealerWaBtn, html body.has-ps-landscape #iosDealerWaBtn, html body.has-ps-deck #liveModal .popup-wa { background: linear-gradient(165deg, #1DB964 0%, #128C4A 54%, #0C6534 100%) !important; border: 0 !important; color: #FFFFFF !important; text-shadow: 0 1px 2px rgba(0,0,0,0.32) !important; box-shadow: 0 5px 12px rgba(14,82,45,0.36), inset 0 2px 3px rgba(255,255,255,0.32), inset 0 -2.5px 5px rgba(5,42,22,0.45) !important; transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease !important; }',
+          'html body.has-ps-deck .psd-actions-3 > button.is-mic-active, html body.has-ps-deck .psd-actions-3 > button.is-promo-active, html body.has-ps-deck .psd-tenor.is-on, html body.has-ps-deck .psd-ptab.is-on, html body.has-ps-deck .psd-itab.is-on, html body.has-ps-deck .psd-qmode-btn.is-on, html body.has-ps-deck #psdFlamePromoBtn.is-active { background: linear-gradient(165deg, #83203B 0%, #561426 55%, #370B17 100%) !important; border: 0 !important; color: #FFFFFF !important; text-shadow: 0 1px 2px rgba(0,0,0,0.42) !important; box-shadow: 0 5px 12px rgba(55,10,22,0.34), inset 0 2px 3px rgba(255,255,255,0.24), inset 0 -2.5px 5px rgba(20,2,8,0.52) !important; transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease !important; }',
+          /* 3) Solid-Liquid Pearl Cushion + Jelly Touch Physics on Neutral Buttons & Komen Pills */
+          'html body.has-ps-deck .psd-motor-nav, html body.has-ps-deck .psd-motor-mid, html body.has-ps-deck .psd-nudge, html body.has-ps-deck .psd-actions-3 > button:not(.is-mic-active):not(.is-promo-active):not(.is-afk), html body.has-ps-deck #psdOpenSettings, html body.has-ps-deck .psd-qbtn.is-gear, html body.has-ps-deck .psd-itab:not(.is-on), html body.has-ps-deck .psd-qmode-btn:not(.is-on), html body.has-ps-deck .psd-iread-all, html body.has-ps-deck #psdFlamePromoBtn:not(.is-active) { background: linear-gradient(165deg, #F3F5F9 0%, #E2E6EE 56%, #CFD5E0 100%) !important; border: 0 !important; color: #1C1C1E !important; box-shadow: 0 4px 10px rgba(125,136,156,0.34), inset 0 2px 2.5px rgba(255,255,255,0.78), inset 0 -2px 4px rgba(130,142,162,0.34) !important; transition: transform 0.30s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease !important; }',
+          'html body.has-ps-deck .psd-motor-nav:active, html body.has-ps-deck .psd-motor-mid:active, html body.has-ps-deck .psd-nudge:active, html body.has-ps-deck .psd-actions-3 > button:active, html body.has-ps-deck #psdOpenSettings:active, html body.has-ps-deck #iosDealerWaBtn:active, html body.has-ps-deck .psd-tenor:active, html body.has-ps-deck .psd-ptab:active, html body.has-ps-deck .psd-itab:active, html body.has-ps-deck .psd-qmode-btn:active, html body.has-ps-deck .psd-iread-all:active { transform: scale3d(0.955, 0.915, 1) !important; transition: transform 0.08s ease-out !important; }',
+          /* 4) Flowing Liquid DP & Cicilan Sliders (Meniscus Gloss + Elastic Jelly Dome Thumb) */
+          'html body.has-ps-deck .psd-range, html body.has-ps-landscape .psd-range { height: 11px !important; border-radius: 999px !important; background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 48%, rgba(0,0,0,0.18) 100%), linear-gradient(90deg, #8A213D 0%, #521324 var(--pct, 0%), #CBD2DD var(--pct, 0%), #D8DEE7 100%) !important; box-shadow: inset 0 2px 4px rgba(105,116,138,0.52), inset 0 -1.5px 2px rgba(255,255,255,0.62) !important; }',
+          'html body.has-ps-deck .psd-range::-webkit-slider-thumb, html body.has-ps-landscape .psd-range::-webkit-slider-thumb { width: 24px !important; height: 22px !important; border-radius: 999px !important; background: radial-gradient(circle at 34% 26%, #B13256 0%, #6A182F 54%, #360B17 100%) !important; border: 1.5px solid rgba(255,255,255,0.58) !important; box-shadow: 0 3.5px 8px rgba(32,12,20,0.44), inset 0 2px 3px rgba(255,255,255,0.46), inset 0 -2px 4px rgba(18,2,8,0.48) !important; transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) !important; }',
+          'html body.has-ps-deck .psd-range.is-flowing::-webkit-slider-thumb, html body.has-ps-deck .psd-range:active::-webkit-slider-thumb { transform: scale3d(1.18, 0.88, 1) !important; }',
+          'html body.has-ps-deck .psd-range::-moz-range-thumb { width: 24px !important; height: 22px !important; border-radius: 999px !important; background: radial-gradient(circle at 34% 26%, #B13256 0%, #6A182F 54%, #360B17 100%) !important; border: 1.5px solid rgba(255,255,255,0.58) !important; box-shadow: 0 3.5px 8px rgba(32,12,20,0.44), inset 0 2px 3px rgba(255,255,255,0.46) !important; transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1) !important; }',
+          'html body.has-ps-deck .psd-range.is-flowing::-moz-range-thumb { transform: scale3d(1.18, 0.88, 1) !important; }',
+          /* 5) Clean Solid-Liquid Cushion on #psdTickerBox & .live-ios-dealer-strip */
+          'html body.has-ps-deck #psdStageMeta #psdTickerBox, html body.has-ps-deck #psdTickerBox, html body.has-ps-deck .live-ios-dealer-strip { background: linear-gradient(165deg, #F2F4F8 0%, #E0E4EC 58%, #CDD3DF 100%) !important; border: 0 !important; box-shadow: 0 4px 10px rgba(125,136,156,0.30), inset 0 1.5px 2px rgba(255,255,255,0.72), inset 0 -1.5px 3px rgba(130,142,162,0.28) !important; }',
+          /* 6) Zero white light bar on Komen toolbar */
+          'html body.has-ps-deck .psd-slide-inbox-inner { background: #D8DCE5 !important; box-shadow: inset 0 2px 5px rgba(125,136,156,0.36) !important; }',
+          'html body.has-ps-deck .psd-inbox-tools { background: #D3D8E1 !important; border: 0 !important; box-shadow: none !important; padding: 7px 9px !important; }',
           'html[data-ui-style="emboss"][data-theme="dark"] #honda-ps-deck,',
           'html[data-ui-style="emboss"][data-theme="dark"] #' + SHEET_ID + ',',
           'html[data-ui-style="emboss"][data-theme="dark"] #' + SHEET_ID + ' .pss-head,',
