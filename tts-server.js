@@ -244,7 +244,7 @@ async function synthesizeAudio(text) {
   }
 
   const fb = await synthesizeGoogle(text);
-  cacheSet(key, fb);
+  cacheSet('google::' + text, fb);
   return fb;
 }
 
@@ -309,5 +309,5 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, HOST, () => {
   const mode = GEMINI_API_KEY ? ('Gemini ' + GEMINI_VOICE + ' + fallback Google ID') : 'Google ID (set GEMINI_API_KEY untuk suara Zephyr)';
-  console.log(`Honda TTS Server v5 aktif di http://${HOST}:${PORT}/tts [${mode}] | Cache: ${CACHE_DIR} (${countDiskCache()} file)`);
+  console.log(`Honda TTS Server v5.1 (v263 | Gemini 5.2s / Google 5.5s) aktif di http://${HOST}:${PORT}/tts [${mode}] | Cache: ${CACHE_DIR} (${countDiskCache()} file)`);
 });

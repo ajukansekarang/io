@@ -1088,13 +1088,17 @@
       });
   }
 
+  function logTtsDiag(evName, detail) {
+    try {
+      if (window.HondaDebugLog && typeof window.HondaDebugLog.log === 'function') {
+        window.HondaDebugLog.log('tts', Object.assign({ event: evName }, detail || {}));
+      }
+    } catch (e) {}
+  }
+
   function tryLocalNeuralTts(text, token, replyObj, onDone, onFail) {
     if (typeof fetch !== 'function' || Date.now() < localTtsDownUntil) {
-      onFail();
-      return;
-    }
-    var ctx = getAudioCtx();
-    if (!ctx || typeof ctx.decodeAudioData !== 'function') {
+      logTtsDiag('skip_backoff', { downMsLeft: Math.max(0, localTtsDownUntil - Date.now()) });
       onFail();
       return;
     }
@@ -1109,50 +1113,128 @@
         clearTimeout(abortTimer);
         if (!resp || !resp.ok) throw new Error('HTTP ' + (resp ? resp.status : 0));
         var engHdr = '';
+        var ctype = '';
         try { engHdr = (resp.headers && resp.headers.get && resp.headers.get('X-TTS-Engine')) || ''; } catch (e) {}
+        try { ctype = (resp.headers && resp.headers.get && resp.headers.get('Content-Type')) || 'audio/mpeg'; } catch (e) {}
         var cleanEng = engHdr.replace(/^cache:/i, '') || 'google-id';
         ttsState.lastRespEng = cleanEng;
+        ttsState.lastContentType = ctype;
         emitTtsState(true, cleanEng, ttsState.mode || cleanEng);
         return resp.arrayBuffer();
       })
       .then(function (arrBuf) {
         if (token !== playToken || !pref.enabled || !pref.tts || window.__hondaVoiceListening) return;
-        ctx.decodeAudioData(arrBuf, function (decoded) {
-          if (token !== playToken || !pref.enabled || !pref.tts || window.__hondaVoiceListening) return;
-          try {
-            if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
-            var gain = ctx.createGain();
-            var nowT2 = ctx.currentTime || 0;
-            gain.gain.setValueAtTime(0.001, nowT2);
-            gain.gain.linearRampToValueAtTime(0.88, nowT2 + 0.018);
-            gain.connect(getCleanMasterBus(ctx) || ctx.destination);
-            var src = ctx.createBufferSource();
-            src.buffer = decoded;
+        var byteLen = arrBuf ? arrBuf.byteLength : 0;
+        logTtsDiag('fetched', { engine: ttsState.lastRespEng, bytes: byteLen, ctype: ttsState.lastContentType });
+
+        function playViaWebAudio(bufCopy) {
+          var ctx = getAudioCtx();
+          if (!ctx || typeof ctx.decodeAudioData !== 'function') {
+            logTtsDiag('webaudio_unavailable');
+            onFail();
+            return;
+          }
+          var startDecode = function () {
+            ctx.decodeAudioData(bufCopy, function (decoded) {
+              if (token !== playToken || !pref.enabled || !pref.tts || window.__hondaVoiceListening) return;
+              try {
+                var gain = ctx.createGain();
+                var nowT2 = ctx.currentTime || 0;
+                gain.gain.setValueAtTime(0.001, nowT2);
+                gain.gain.linearRampToValueAtTime(0.92, nowT2 + 0.018);
+                gain.connect(getCleanMasterBus(ctx) || ctx.destination);
+                var src = ctx.createBufferSource();
+                src.buffer = decoded;
+                if (ttsState.lastRespEng === 'google-id') {
+                  src.playbackRate.value = GOOGLE_TTS_SPEED;
+                }
+                src.connect(gain);
+                activeSource = src;
+                activeGain = gain;
+                activeIsReply = true;
+                replyLockUntil = Date.now() + 2500;
+                src.onended = function () {
+                  if (activeSource === src) { activeSource = null; activeGain = null; }
+                  if (token === playToken) onDone('Selesai · ' + replyObj.banner);
+                };
+                src.start(0);
+                setSpeakingUI(true);
+                emitStatus('Google/Neural TTS · ' + replyObj.banner);
+                logTtsDiag('play_ok', { via: 'webaudio', state: ctx.state, engine: ttsState.lastRespEng });
+              } catch (e) {
+                logTtsDiag('webaudio_start_err', { err: String(e && e.message || e) });
+                onFail();
+              }
+            }, function (err) {
+              logTtsDiag('webaudio_decode_err', { err: String(err && err.message || err || 'decode_fail') });
+              onFail();
+            });
+          };
+          if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+            ctx.resume().then(startDecode, startDecode);
+          } else {
+            startDecode();
+          }
+        }
+
+        // Jalur utama: HTMLAudioElement (lebih stabil di Android Chrome/WebAPK untuk MP3 google-id)
+        try {
+          if (typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof Audio === 'function') {
+            var copyForWa = arrBuf.slice(0);
+            var blob = new Blob([arrBuf], { type: (ttsState.lastContentType || 'audio/mpeg').split(';')[0] });
+            var blobUrl = URL.createObjectURL(blob);
+            var audioEl = new Audio(blobUrl);
+            audioEl.preload = 'auto';
+            audioEl.volume = 0.96;
             if (ttsState.lastRespEng === 'google-id') {
-              src.playbackRate.value = GOOGLE_TTS_SPEED;
+              audioEl.playbackRate = GOOGLE_TTS_SPEED;
             }
-            src.connect(gain);
-            activeSource = src;
-            activeGain = gain;
-            activeIsReply = true;
-            replyLockUntil = Date.now() + 2500;
-            src.onended = function () {
-              if (activeSource === src) { activeSource = null; activeGain = null; }
+            var cleaned = false;
+            var cleanupUrl = function () {
+              if (cleaned) return;
+              cleaned = true;
+              try { URL.revokeObjectURL(blobUrl); } catch (e) {}
+            };
+            audioEl.onended = function () {
+              cleanupUrl();
+              if (activeSource && activeSource.__el === audioEl) { activeSource = null; activeGain = null; }
               if (token === playToken) onDone('Selesai · ' + replyObj.banner);
             };
-            src.start(0);
-            setSpeakingUI(true);
-            emitStatus('Neural TTS · ' + replyObj.banner);
-          } catch (e) {
-            onFail();
+            audioEl.onerror = function () {
+              cleanupUrl();
+              logTtsDiag('html_audio_err', { engine: ttsState.lastRespEng });
+              playViaWebAudio(copyForWa);
+            };
+            activeSource = { __el: audioEl, stop: function () { try { audioEl.pause(); audioEl.currentTime = 0; } catch (e) {} cleanupUrl(); } };
+            activeGain = null;
+            activeIsReply = true;
+            replyLockUntil = Date.now() + 2500;
+            var pr = audioEl.play();
+            if (pr && typeof pr.then === 'function') {
+              pr.then(function () {
+                setSpeakingUI(true);
+                emitStatus('Google/Neural TTS · ' + replyObj.banner);
+                logTtsDiag('play_ok', { via: 'html_audio', engine: ttsState.lastRespEng });
+              }).catch(function (err) {
+                cleanupUrl();
+                logTtsDiag('html_audio_play_err', { err: String(err && err.message || err) });
+                playViaWebAudio(copyForWa);
+              });
+            } else {
+              setSpeakingUI(true);
+              emitStatus('Google/Neural TTS · ' + replyObj.banner);
+              logTtsDiag('play_ok', { via: 'html_audio_sync', engine: ttsState.lastRespEng });
+            }
+            return;
           }
-        }, function () {
-          onFail();
-        });
+        } catch (e) {
+          logTtsDiag('html_audio_init_err', { err: String(e && e.message || e) });
+        }
+        playViaWebAudio(arrBuf);
       })
-      .catch(function () {
+      .catch(function (err) {
         clearTimeout(abortTimer);
-        // Backoff 12 detik jika server TTS lokal belum menyala agar respon tetap cepat
+        logTtsDiag('fetch_err', { err: String(err && err.message || err) });
         localTtsDownUntil = Date.now() + 8000;
         emitTtsState(false, 'offline', 'offline');
         if (token === playToken) onFail();
