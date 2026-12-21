@@ -1426,17 +1426,65 @@
     var idx = findCutoutIdx(motorName);
     var src = idx >= 0 ? HERO_CUTOUTS[idx].src : ('logo-honda-wing.png?v=' + HERO_VER);
     if (dom.img) {
+      var bScale = idx >= 0 ? getBikeScale(motorName) : 1;
       var changed = dom.img.getAttribute('data-src') !== src || !dom.img.dataset.hsEntered;
       if (changed) dom.img.dataset.hsEntered = '1';
       if (changed) {
-        dom.img.src = src;
+        var curRawSrc = dom.img.getAttribute('src') || '';
+        var wasEmblem = dom.img.classList.contains('is-emblem') || /logo-honda-wing/i.test(curRawSrc);
+        var swapTok = (dom.img._hsSwapTok = (dom.img._hsSwapTok || 0) + 1);
         dom.img.setAttribute('data-src', src);
-        var nowSw = Date.now();
-        if (!dom.img._lastSwAt || (nowSw - dom.img._lastSwAt) > 180) {
-          dom.img._lastSwAt = nowSw;
+
+        if (idx >= 0 && wasEmblem) {
+          // Preload real cutout before removing .is-emblem so the fallback wing logo never flashes full-stage
+          dom.img._hsPendingSwap = src;
+          dom.img.style.visibility = 'hidden';
           dom.img.classList.remove('is-switching');
-          void dom.img.offsetWidth;
-          dom.img.classList.add('is-switching');
+          var pre = new Image();
+          var commitSwap = function () {
+            if (!dom.img || dom.img._hsSwapTok !== swapTok) return;
+            dom.img._hsPendingSwap = '';
+            dom.img.classList.remove('is-emblem');
+            dom.img.style.setProperty('--hs-scale', String(bScale));
+            dom.img.src = src;
+            dom.img.style.visibility = '';
+            dom.img._lastSwAt = Date.now();
+            dom.img.classList.remove('is-switching');
+            void dom.img.offsetWidth;
+            dom.img.classList.add('is-switching');
+          };
+          pre.onload = function () {
+            if (typeof pre.decode === 'function') {
+              pre.decode().then(commitSwap, commitSwap);
+            } else {
+              commitSwap();
+            }
+          };
+          pre.onerror = function () {
+            if (!dom.img || dom.img._hsSwapTok !== swapTok) return;
+            dom.img._hsPendingSwap = '';
+            dom.img.classList.add('is-emblem');
+            dom.img.style.setProperty('--hs-scale', '1');
+            dom.img.style.visibility = '';
+          };
+          pre.src = src;
+        } else {
+          dom.img._hsPendingSwap = '';
+          if (idx < 0) {
+            dom.img.classList.add('is-emblem');
+            dom.img.style.setProperty('--hs-scale', '1');
+          } else {
+            dom.img.classList.remove('is-emblem');
+          }
+          dom.img.style.visibility = '';
+          dom.img.src = src;
+          var nowSw = Date.now();
+          if (!dom.img._lastSwAt || (nowSw - dom.img._lastSwAt) > 180) {
+            dom.img._lastSwAt = nowSw;
+            dom.img.classList.remove('is-switching');
+            void dom.img.offsetWidth;
+            dom.img.classList.add('is-switching');
+          }
         }
         if (dom.specs) {
           dom.specs.classList.remove('is-pop');
@@ -1467,8 +1515,9 @@
           spotEl.classList.add('is-flare');
         }
       }
-      var bScale = idx >= 0 ? getBikeScale(motorName) : 1;
-      dom.img.style.setProperty('--hs-scale', String(bScale));
+      if (!dom.img._hsPendingSwap) {
+        dom.img.style.setProperty('--hs-scale', String(bScale));
+      }
       if (dom.img.parentNode) {
         dom.img.parentNode.style.setProperty('--hs-shadow-scale', String(Math.max(0.76, Math.min(1.06, bScale))));
         var sh = dom.img.parentNode.querySelector('.hs-pedestal-shadow');
@@ -1491,7 +1540,7 @@
           sh.style.transform = 'rotate(' + sp[1].toFixed(1) + 'deg)';
         }
       }
-      dom.img.classList.toggle('is-emblem', idx < 0);
+      if (!dom.img._hsPendingSwap) dom.img.classList.toggle('is-emblem', idx < 0);
       dom.img.alt = motorName;
     }
 
@@ -2012,7 +2061,7 @@
     if (kind === 'lokasi') {
       return (
         '<div class="hs-info-card" role="dialog" aria-label="Lokasi Dealer">' +
-        '  <div class="hs-ic-map-wrap"><img class="hs-ic-map-img" src="dealer-map-cibiru.jpg?v=258" alt="Peta Daya Motor Cibiru"></div>' +
+        '  <div class="hs-ic-map-wrap"><img class="hs-ic-map-img" src="dealer-map-cibiru.jpg?v=259" alt="Peta Daya Motor Cibiru"></div>' +
         '  <div class="hs-ic-foot">' +
         '    <div><div class="hs-ic-t1">Daya Motor Cibiru</div><div class="hs-ic-t2">3P8C+5J Cibiru Hilir · Bandung Timur</div></div>' +
         '    <span class="hs-ic-wa">0851-5507-0692</span>' +
