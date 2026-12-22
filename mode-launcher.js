@@ -1,5 +1,5 @@
 /* =========================================================
-   mode-launcher.js (v286) — Menu Utama (Launcher) & 3 Mode Presisi
+   mode-launcher.js (v287) — Menu Utama (Launcher) & 3 Mode Presisi
    1. 'live'     : Mode Live (2-HP Operator · Mic | AFK | Atur · Zero blur)
    2. 'live_cam' : Live + Kamera (1-HP Live · Kamera default OFF · 2-Tab Studio Control:
                    Camera Control + Video Proc Amp · Zero blur iOS · Popup anti-tabrakan)
@@ -1249,8 +1249,11 @@
       '    </button>',
       '  </div>',
       '  <div class="hml-footer">',
-      '    <button type="button" class="hml-rem-pill' + (rememberLast ? ' is-on' : '') + '" id="hmlRememberBtn"><span>Ingat pilihan terakhir</span><span class="hml-sw" aria-hidden="true"></span></button>',
-      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v286</div>',
+      '    <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;">',
+      '      <button type="button" class="hml-rem-pill' + (rememberLast ? ' is-on' : '') + '" id="hmlRememberBtn"><span>Ingat pilihan terakhir</span><span class="hml-sw" aria-hidden="true"></span></button>',
+      '      <button type="button" class="hml-rem-pill" id="hmlFullscreenBtn" style="height:36px;padding:0 13px;"><span>Layar Penuh</span></button>',
+      '    </div>',
+      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v287</div>',
       '  </div>',
       '</div>'
     ].join('');
@@ -1258,6 +1261,36 @@
     wrap.querySelectorAll('.hml-card').forEach(function (btn) { btn.addEventListener('click', function () { applyMode(btn.getAttribute('data-mode') || 'live'); }); });
     var remBtn = document.getElementById('hmlRememberBtn');
     if (remBtn) remBtn.addEventListener('click', function () { rememberLast = !rememberLast; remBtn.classList.toggle('is-on', rememberLast); try { localStorage.setItem(STORAGE_REMEMBER, rememberLast ? '1' : '0'); } catch (e) {} });
+    var fsBtn = document.getElementById('hmlFullscreenBtn');
+    function syncFsBtn() {
+      if (!fsBtn) return;
+      var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      fsBtn.classList.toggle('is-on', isFs);
+      var sp = fsBtn.querySelector('span');
+      if (sp) sp.textContent = isFs ? 'Keluar Full' : 'Layar Penuh';
+    }
+    if (fsBtn) {
+      var el = document.documentElement;
+      var canFs = !!(el.requestFullscreen || el.webkitRequestFullscreen);
+      if (!canFs) { fsBtn.style.display = 'none'; }
+      else {
+        fsBtn.addEventListener('click', function () {
+          try {
+            var isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+            if (isFs) {
+              var ex = document.exitFullscreen || document.webkitExitFullscreen;
+              if (ex) ex.call(document);
+            } else {
+              if (el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).catch(function () {});
+              else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+            }
+          } catch (e) {}
+        });
+        document.addEventListener('fullscreenchange', syncFsBtn);
+        document.addEventListener('webkitfullscreenchange', syncFsBtn);
+        syncFsBtn();
+      }
+    }
     if (!document.getElementById('hmlQuickHomeBtn')) {
       var qh = document.createElement('button'); qh.type = 'button'; qh.id = 'hmlQuickHomeBtn';
       qh.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg><span>Mode</span>';
