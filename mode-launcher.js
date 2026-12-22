@@ -1,5 +1,5 @@
 /* =========================================================
-   mode-launcher.js (v288) — Menu Utama (Launcher) & 3 Mode Presisi
+   mode-launcher.js (v289) — Menu Utama (Launcher) & 3 Mode Presisi
    1. 'live'     : Mode Live (2-HP Operator · Mic | AFK | Atur · Zero blur)
    2. 'live_cam' : Live + Kamera (1-HP Live · Kamera default OFF · 2-Tab Studio Control:
                    Camera Control + Video Proc Amp · Zero blur iOS · Popup anti-tabrakan)
@@ -546,7 +546,7 @@
       '  background: transparent !important;',
       '}',
       'html body.has-live-cam.has-ps-deck .main .stack { margin: 0 !important; padding: 0 !important; gap: 0 !important; max-width: none !important; width: 100% !important; background: transparent !important; }',
-      'html body.has-live-cam.has-ps-deck .main .stack > #openPicker { width: 100% !important; margin: 0 !important; padding: 8px 10px 26px !important; min-height: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; position: relative !important; display: flex !important; flex-direction: column !important; align-items: center !important; overflow: visible !important; }',
+      'html body.has-live-cam.has-ps-deck .main .stack > #openPicker { width: 100% !important; margin: 0 !important; padding: 8px 10px 30px !important; min-height: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; position: relative !important; z-index: 15 !important; display: flex !important; flex-direction: column !important; align-items: center !important; overflow: visible !important; }',
       'html body.has-live-cam.has-ps-deck .main .stack > #openPicker::before { content: ""; position: absolute; left: 0; right: 0; top: 46%; bottom: 0; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(14,15,18,0.0) 0%, rgba(18,20,26,0.42) 38%, rgba(14,15,18,0.68) 78%, rgba(14,15,18,0.86) 100%); backdrop-filter: blur(16px) saturate(132%); -webkit-backdrop-filter: blur(16px) saturate(132%); -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.6) 28%, #000 58%, #000 100%); mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.6) 28%, #000 58%, #000 100%); }',
       'html body.has-live-cam.has-ps-deck .hs-specs-row,',
       'html body.has-live-cam.has-ps-deck .hs-stage-head,',
@@ -556,9 +556,9 @@
       'html body.has-live-cam.has-ps-deck .hs-bike-stage { order: 1 !important; width: min(94vw, 390px) !important; height: clamp(120px, 14.5dvh, 148px) !important; margin: 0 !important; padding: 0 !important; position: relative !important; z-index: 9 !important; }',
       'html body.has-live-cam.has-ps-deck .hs-bike-img { max-height: 100% !important; width: auto !important; filter: drop-shadow(0 12px 18px rgba(0,0,0,0.55)) !important; }',
       'html body.has-live-cam.has-ps-deck #hsStatusBadge,',
-      'html body.has-live-cam.has-ps-deck .hs-status-badge { display: inline-flex !important; position: absolute !important; bottom: 4px !important; left: 50% !important; transform: translateX(-50%) !important; font-size: 9.5px !important; padding: 2.5px 11px !important; z-index: 16 !important; margin: 0 !important; white-space: nowrap !important; }',
+      'html body.has-live-cam.has-ps-deck .hs-status-badge { display: inline-flex !important; position: absolute !important; bottom: 6px !important; left: 50% !important; transform: translateX(-50%) !important; font-size: 9.5px !important; padding: 2.5px 11px !important; z-index: 16 !important; margin: 0 !important; white-space: nowrap !important; }',
       'html body.has-live-cam.has-ps-deck #resultCard { display: none !important; }',
-      'html body.has-live-cam.has-ps-deck #hmlCalcSummary { display: block !important; width: calc(100% - 20px) !important; box-sizing: border-box !important; margin: 2px 10px 8px !important; padding: 10px 14px 9px !important; border-radius: 20px !important; position: relative !important; z-index: 12 !important; box-shadow: 0 8px 20px rgba(0,0,0,0.20), inset 0 1px 0 rgba(255,255,255,0.08) !important; }',
+      'html body.has-live-cam.has-ps-deck #hmlCalcSummary { display: block !important; width: calc(100% - 20px) !important; box-sizing: border-box !important; margin: 6px 10px 8px !important; padding: 10px 14px 9px !important; border-radius: 20px !important; position: relative !important; z-index: 12 !important; box-shadow: 0 8px 20px rgba(0,0,0,0.20), inset 0 1px 0 rgba(255,255,255,0.08) !important; }',
       'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-top { align-items: center !important; margin-bottom: 2px !important; }',
       'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-motor-wrap { display: flex !important; align-items: center !important; flex-wrap: nowrap !important; gap: 5px !important; min-width: 0 !important; overflow: hidden !important; }',
       'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-specs { display: inline-flex !important; align-items: center !important; gap: 3px !important; flex-wrap: nowrap !important; flex: 0 0 auto !important; }',
@@ -1254,7 +1254,7 @@
       '      <button type="button" class="hml-rem-pill' + (rememberLast ? ' is-on' : '') + '" id="hmlRememberBtn"><span>Ingat pilihan terakhir</span><span class="hml-sw" aria-hidden="true"></span></button>',
       '      <button type="button" class="hml-rem-pill" id="hmlFullscreenBtn" style="height:36px;padding:0 13px;"><span>Layar Penuh</span></button>',
       '    </div>',
-      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v288</div>',
+      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v289</div>',
       '  </div>',
       '</div>'
     ].join('');
