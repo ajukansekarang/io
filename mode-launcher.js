@@ -1,5 +1,5 @@
 /* =========================================================
-   mode-launcher.js (v269) — Menu Utama (Launcher) & 3 Mode Presisi
+   mode-launcher.js (v270) — Menu Utama (Launcher) & 3 Mode Presisi
    1. 'live'     : Mode Live (Original layout utuh + ‹ Mode rapi di pojok kiri atas)
    2. 'live_cam' : Live + Kamera (Kamera default OFF, sumber kamera/webcam, sumber mic,
                    kualitas 480p/720p/1080p, efek beauty GPU, stabilisasi, ketinggian Y,
@@ -304,7 +304,7 @@
 
       '#hondaLiveCamBand {',
       '  display: none; position: fixed; top: 0; left: 0; right: 0;',
-      '  height: clamp(192px, 23.5vh, 228px);',
+      '  height: clamp(256px, 30.5vh, 306px);',
       '  z-index: 2; overflow: hidden; background: #0E0F12;',
       '  --hml-cam-y: 42%; --hml-cam-zoom: 1; --hml-cam-flip: -1;',
       '}',
@@ -410,8 +410,8 @@
       'html body.has-live-cam.has-ps-deck .header { display: none !important; }',
 
       'html body.has-live-cam.has-ps-deck .main {',
-      '  padding-top: calc(clamp(192px, 23.5vh, 228px)) !important;',
-      '  padding-bottom: 2px !important;',
+      '  padding-top: calc(clamp(256px, 30.5vh, 306px) - 8px) !important;',
+      '  padding-bottom: 0 !important;',
       '}',
       'html body.has-live-cam.has-ps-deck .main .stack {',
       '  margin-top: 0 !important;',
@@ -419,23 +419,24 @@
       '  gap: 4px !important;',
       '}',
       'html body.has-live-cam.has-ps-deck .main .stack > #openPicker {',
-      '  margin: 0 !important; padding: 0 12px !important; min-height: 0 !important;',
+      '  margin: 0 !important; padding: 0 12px 2px !important; min-height: 0 !important;',
       '}',
-      'html body.has-live-cam.has-ps-deck .hs-stage-head { margin-bottom: 0 !important; padding-top: 2px !important; }',
-      'html body.has-live-cam.has-ps-deck .hs-bike-stage { height: clamp(114px, 13.8vh, 136px) !important; margin: 0 !important; }',
-      'html body.has-live-cam.has-ps-deck .hs-watermark { font-size: 28px !important; top: 2px !important; opacity: 0.14 !important; }',
+      'html body.has-live-cam.has-ps-deck .hs-stage-head { margin: 0 !important; padding: 0 !important; }',
+      'html body.has-live-cam.has-ps-deck .hs-bike-stage { height: clamp(128px, 15.2vh, 152px) !important; margin: 0 !important; }',
+      'html body.has-live-cam.has-ps-deck .hs-watermark { display: none !important; }',
       'html body.has-live-cam.has-ps-deck .hs-specs-row { display: none !important; }',
       'html body.has-live-cam.has-ps-deck #resultCard {',
       '  height: 74px !important; min-height: 74px !important; max-height: 74px !important;',
-      '  padding: 8px 14px !important; margin: 0 10px 4px !important; position: relative !important; z-index: 6 !important;',
+      '  padding: 8px 14px !important; margin: 0 10px !important; position: relative !important; z-index: 6 !important;',
       '}',
       'html body.has-live-cam.has-ps-deck #honda-ps-deck {',
-      '  position: relative !important; z-index: 5 !important;',
-      '  padding: 4px 8px max(8px, env(safe-area-inset-bottom, 6px)) !important;',
+      '  position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important;',
+      '  z-index: 30 !important;',
+      '  padding: 6px 8px max(10px, env(safe-area-inset-bottom, 8px)) !important;',
       '}',
       'html body.has-live-cam.has-ps-deck .psd-slide-ctrl { padding: 5px 8px 6px !important; gap: 5px !important; }',
       'html body.has-live-cam.has-ps-deck .psd-sliders { gap: 5px !important; }',
-      'html body.has-live-cam.has-ps-deck .psd-sbox { padding: 5px 10px !important; }',
+      'html body.has-live-cam.has-ps-deck .psd-sbox { padding: 6px 10px !important; }',
 
       /* ---- Mode: Kalkulator Ringkas (Full summary card + Ketik DP + clean sliders) ---- */
       'html body.has-compact-mode #hondaLiveCamBand,',
@@ -1042,7 +1043,7 @@
     wrap.setAttribute('aria-label', 'Pilih Mode Aplikasi');
     wrap.innerHTML = [
       '<div class="hml-top">',
-      '  <img class="hml-wing" src="logo-honda-wing.png?v=269" alt="Honda">',
+      '  <img class="hml-wing" src="logo-honda-wing.png?v=270" alt="Honda">',
       '  <div class="hml-brand">Daya Motor Cibiru · Bandung</div>',
       '  <h1 class="hml-title">Pilih Mode Aplikasi</h1>',
       '  <div class="hml-status-pill"><span class="hml-status-dot" id="hmlStatusDot"></span><span id="hmlStatusTxt">TikTok WS · TTS</span></div>',
@@ -1079,7 +1080,7 @@
       '      <span>Ingat pilihan terakhir</span>',
       '      <span class="hml-sw" aria-hidden="true"></span>',
       '    </button>',
-      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v269</div>',
+      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v270</div>',
       '  </div>',
       '</div>'
     ].join('');
