@@ -1,10 +1,12 @@
 /* =========================================================
-   mode-launcher.js (v268) — Menu Utama (Launcher) & 3 Mode Presisi
-   1. 'live'     : Mode Live (Showroom Obsidian + tombol ‹ Mode di pojok kiri atas)
-   2. 'live_cam' : Live + Kamera (Kamera default OFF, pilih sumber/HP/webcam,
-                   atur ketinggian Y, zoom & mirror, layout bebas tabrakan)
-   3. 'compact'  : Kalkulator Ringkas (Ultra-simple: nama motor, cash, DP, cicilan,
-                   pilih tipe motor, slider DP & cicilan, tenor; Komen & Promo mati)
+   mode-launcher.js (v269) — Menu Utama (Launcher) & 3 Mode Presisi
+   1. 'live'     : Mode Live (Original layout utuh + ‹ Mode rapi di pojok kiri atas)
+   2. 'live_cam' : Live + Kamera (Kamera default OFF, sumber kamera/webcam, sumber mic,
+                   kualitas 480p/720p/1080p, efek beauty GPU, stabilisasi, ketinggian Y,
+                   zoom & mirror; Kontrol + Komen normal seperti Live Biasa)
+   3. 'compact'  : Kalkulator Ringkas (Kartu rincian besar: Nama, OTR, DP+%, Cicilan,
+                   Setara/hari, Total Bayar, input Ketik DP, slider DP & Cicilan, tenor;
+                   Komen & Promo disembunyikan)
    Pure Matte Sculpted Emboss Dual-Tone · 120fps Pure GPU (0 transition:all)
    ========================================================= */
 (function () {
@@ -20,15 +22,20 @@
   var ttsEngineTxt = 'TTS';
   var savedAfkEnabled = null;
 
-  // Camera state (DEFAULT: OFF saat masuk mode live_cam)
+  // Camera & Mic state (DEFAULT: OFF saat masuk mode live_cam)
   var camEnabled = false;
   var camStream = null;
   var camDevices = [];
+  var micDevices = [];
   var camCfg = {
     deviceId: '',
+    micId: '',
     facingMode: 'user',
-    posY: 42,       // % vertical object-position (0=atas, 100=bawah)
-    zoom: 1.0,      // 1.0 .. 2.2
+    quality: '720p',   // 'auto' | '480p' | '720p' | '1080p'
+    beauty: 0,         // 0 .. 100
+    stabilize: false,
+    posY: 42,          // % vertical object-position (0=atas, 100=bawah)
+    zoom: 1.0,         // 1.0 .. 2.2
     mirror: true
   };
 
@@ -41,7 +48,11 @@
       var parsed = JSON.parse(rawCfg);
       if (parsed && typeof parsed === 'object') {
         if (typeof parsed.deviceId === 'string') camCfg.deviceId = parsed.deviceId;
+        if (typeof parsed.micId === 'string') camCfg.micId = parsed.micId;
         if (parsed.facingMode === 'user' || parsed.facingMode === 'environment') camCfg.facingMode = parsed.facingMode;
+        if (parsed.quality === 'auto' || parsed.quality === '480p' || parsed.quality === '720p' || parsed.quality === '1080p') camCfg.quality = parsed.quality;
+        if (typeof parsed.beauty === 'number' && isFinite(parsed.beauty)) camCfg.beauty = Math.max(0, Math.min(100, parsed.beauty));
+        if (typeof parsed.stabilize === 'boolean') camCfg.stabilize = parsed.stabilize;
         if (typeof parsed.posY === 'number' && isFinite(parsed.posY)) camCfg.posY = Math.max(0, Math.min(100, parsed.posY));
         if (typeof parsed.zoom === 'number' && isFinite(parsed.zoom)) camCfg.zoom = Math.max(1.0, Math.min(2.2, parsed.zoom));
         if (typeof parsed.mirror === 'boolean') camCfg.mirror = parsed.mirror;
@@ -53,26 +64,70 @@
     try { localStorage.setItem(STORAGE_CAM_CFG, JSON.stringify(camCfg)); } catch (e) {}
   }
 
+  function formatRp(num) {
+    var n = Math.round(Number(num) || 0);
+    return 'Rp ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  function parseRupiahDigits(str) {
+    if (!str) return 0;
+    var digits = String(str).replace(/[^\d]/g, '');
+    return digits ? parseInt(digits, 10) : 0;
+  }
+
+  function parseUserDpInput(raw) {
+    if (!raw) return 0;
+    var s = String(raw).trim().toLowerCase().replace(/\s+/g, '');
+    var mJt = s.match(/^([\d]+(?:[.,]\d+)?)\s*(jt|juta|m)$/);
+    if (mJt) return Math.round(parseFloat(mJt[1].replace(',', '.')) * 1000000);
+    var mRb = s.match(/^([\d]+(?:[.,]\d+)?)\s*(rb|ribu|k)$/);
+    if (mRb) return Math.round(parseFloat(mRb[1].replace(',', '.')) * 1000);
+    return parseRupiahDigits(s);
+  }
+
+  function buildBeautyFilter(val) {
+    var v = Math.max(0, Math.min(100, Number(val) || 0));
+    if (v <= 0) return 'none';
+    var t = v / 100;
+    var br = (1 + t * 0.14).toFixed(3);
+    var co = (1 - t * 0.08).toFixed(3);
+    var sa = (1 + t * 0.10).toFixed(3);
+    var se = (t * 0.06).toFixed(3);
+    return 'brightness(' + br + ') contrast(' + co + ') saturate(' + sa + ') sepia(' + se + ')';
+  }
+
   function applyCamVisualVars() {
     var band = document.getElementById('hondaLiveCamBand');
+    var vid = document.getElementById('hondaLiveCamVideo');
     if (!band) return;
+    var effZoom = camCfg.zoom * (camCfg.stabilize ? 1.08 : 1.0);
     band.style.setProperty('--hml-cam-y', camCfg.posY + '%');
-    band.style.setProperty('--hml-cam-zoom', String(camCfg.zoom));
+    band.style.setProperty('--hml-cam-zoom', effZoom.toFixed(3));
     band.style.setProperty('--hml-cam-flip', camCfg.mirror ? '-1' : '1');
     band.classList.toggle('is-cam-on', camEnabled && !!camStream);
     band.classList.toggle('is-cam-off', !camEnabled);
+    band.classList.toggle('is-stabilized', !!camCfg.stabilize);
+    if (vid) vid.style.filter = buildBeautyFilter(camCfg.beauty);
 
     var yLbl = document.getElementById('hlcPosYVal');
     var zLbl = document.getElementById('hlcZoomVal');
+    var bLbl = document.getElementById('hlcBeautyVal');
     var yInp = document.getElementById('hlcPosYRange');
     var zInp = document.getElementById('hlcZoomRange');
+    var bInp = document.getElementById('hlcBeautyRange');
+    var qSel = document.getElementById('hlcQualitySelect');
     var swMir = document.getElementById('hlcMirrorSw');
+    var swStab = document.getElementById('hlcStabSw');
     var swMirSet = document.getElementById('swHmlMirror');
     if (yLbl) yLbl.textContent = Math.round(camCfg.posY) + '%';
     if (zLbl) zLbl.textContent = Math.round(camCfg.zoom * 100) + '%';
+    if (bLbl) bLbl.textContent = Math.round(camCfg.beauty) + '%';
     if (yInp && document.activeElement !== yInp) yInp.value = String(Math.round(camCfg.posY));
     if (zInp && document.activeElement !== zInp) zInp.value = String(Math.round(camCfg.zoom * 100));
+    if (bInp && document.activeElement !== bInp) bInp.value = String(Math.round(camCfg.beauty));
+    if (qSel && qSel.value !== camCfg.quality) qSel.value = camCfg.quality;
     if (swMir) swMir.classList.toggle('is-on', camCfg.mirror);
+    if (swStab) swStab.classList.toggle('is-on', camCfg.stabilize);
     if (swMirSet) swMirSet.classList.toggle('is-on', camCfg.mirror);
 
     var togBtn = document.getElementById('hlcToggleCamBtn');
@@ -111,7 +166,8 @@
       'html body.hml-is-open #hlcSheet,',
       'html body.hml-is-open #hlcTopBar,',
       'html body.hml-is-open #hmlQuickHomeBtn,',
-      'html body.hml-is-open #hmlCompactTitle { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }',
+      'html body.hml-is-open #hmlCompactTitle,',
+      'html body.hml-is-open #hmlCalcSummary { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }',
 
       '.hml-top {',
       '  position: relative; flex: 0 0 auto;',
@@ -198,22 +254,21 @@
       '.hml-rem-pill.is-on .hml-sw::after { transform: translateX(16px); }',
       '.hml-credit { font-size: 11px; font-weight: 600; color: #6B7280; letter-spacing: 0.01em; }',
 
-      /* ---- Global Back Button ‹ Mode (visible in 'live' & 'compact'; 'live_cam' uses #hlcTopBar) ---- */
+      /* ---- Global Back Button ‹ Mode (DO NOT push .header in 'live'!) ---- */
       '#hmlQuickHomeBtn {',
-      '  display: inline-flex; position: fixed; top: max(8px, env(safe-area-inset-top, 8px)); left: 10px;',
+      '  display: inline-flex; position: fixed; top: max(6px, env(safe-area-inset-top, 6px)); left: 10px;',
       '  z-index: 2147483630; align-items: center; gap: 3px;',
-      '  height: 26px; padding: 0 10px 0 8px; border-radius: 999px; border: 0; cursor: pointer;',
-      '  font-size: 10.5px; font-weight: 700; color: rgba(255,255,255,0.92);',
-      '  background: rgba(255,255,255,0.11);',
-      '  box-shadow: inset 1px 1px 2px rgba(255,255,255,0.10), 0 2px 8px rgba(0,0,0,0.35);',
+      '  height: 22px; padding: 0 9px 0 7px; border-radius: 999px; border: 0; cursor: pointer;',
+      '  font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.88);',
+      '  background: rgba(255,255,255,0.10);',
+      '  box-shadow: inset 1px 1px 2px rgba(255,255,255,0.08), 0 2px 6px rgba(0,0,0,0.35);',
       '  -webkit-tap-highlight-color: transparent;',
       '  transition: transform 0.12s ease, opacity 0.15s ease;',
       '}',
       '#hmlQuickHomeBtn:active { transform: scale(0.94); }',
       'html body.has-live-cam #hmlQuickHomeBtn { display: none !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header {',
-      '  padding-top: max(36px, calc(env(safe-area-inset-top, 8px) + 26px)) !important;',
-      '}',
+      'html body.has-compact-mode #hmlQuickHomeBtn { height: 26px; font-size: 10.5px; top: max(8px, env(safe-area-inset-top, 8px)); }',
+
       '#hmlCompactTitle {',
       '  display: none; position: fixed; top: max(8px, env(safe-area-inset-top, 8px)); left: 50%; transform: translateX(-50%);',
       '  z-index: 2147483630; font-size: 13px; font-weight: 800; letter-spacing: -0.02em;',
@@ -249,7 +304,7 @@
 
       '#hondaLiveCamBand {',
       '  display: none; position: fixed; top: 0; left: 0; right: 0;',
-      '  height: clamp(184px, 22.5vh, 220px);',
+      '  height: clamp(192px, 23.5vh, 228px);',
       '  z-index: 2; overflow: hidden; background: #0E0F12;',
       '  --hml-cam-y: 42%; --hml-cam-zoom: 1; --hml-cam-flip: -1;',
       '}',
@@ -259,13 +314,14 @@
       '  object-fit: cover; object-position: center var(--hml-cam-y, 42%);',
       '  transform-origin: center var(--hml-cam-y, 42%);',
       '  transform: scaleX(var(--hml-cam-flip, -1)) scale(var(--hml-cam-zoom, 1));',
-      '  opacity: 0; transition: opacity 0.2s ease;',
+      '  opacity: 0; transition: opacity 0.2s ease, transform 0.14s ease-out;',
+      '  will-change: transform;',
       '  pointer-events: none;',
       '}',
       '#hondaLiveCamBand.is-cam-on #hondaLiveCamVideo { opacity: 1; }',
       '.hlc-fade {',
       '  position: absolute; inset: 0; pointer-events: none;',
-      '  background: linear-gradient(180deg, rgba(14,15,18,0.28) 0%, rgba(14,15,18,0.0) 34%, rgba(14,15,18,0.04) 68%, rgba(14,15,18,0.88) 92%, #0E0F12 100%);',
+      '  background: linear-gradient(180deg, rgba(14,15,18,0.24) 0%, rgba(14,15,18,0.0) 32%, rgba(14,15,18,0.04) 72%, rgba(14,15,18,0.92) 94%, #0E0F12 100%);',
       '}',
       '.hlc-badge {',
       '  display: none; position: absolute; left: 12px; bottom: 8px;',
@@ -294,9 +350,10 @@
       '}',
       '.hlc-start-btn:active { transform: scale(0.96); }',
 
-      /* Camera settings bottom sheet (Pure Matte Sculpted Emboss) */
+      /* Camera & Mic settings bottom sheet (Scrollable, Pure Matte Sculpted Emboss) */
       '#hlcSheet {',
       '  position: fixed; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom, 10px));',
+      '  max-height: 62vh; overflow-y: auto; -webkit-overflow-scrolling: touch;',
       '  z-index: 2147483640; border-radius: 22px; padding: 14px 14px 16px;',
       '  background: #DFE3EA; color: #16181D;',
       '  box-shadow: 0 -10px 32px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.85);',
@@ -305,7 +362,7 @@
       '  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;',
       '}',
       '#hlcSheet.is-open { transform: translateY(0); opacity: 1; visibility: visible; pointer-events: auto; }',
-      '.hlc-sh-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }',
+      '.hlc-sh-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; position: sticky; top: -14px; background: #DFE3EA; padding: 4px 0 6px; z-index: 2; }',
       '.hlc-sh-title { font-size: 14px; font-weight: 800; letter-spacing: -0.02em; }',
       '.hlc-sh-close {',
       '  width: 28px; height: 28px; border-radius: 999px; border: 0; cursor: pointer;',
@@ -322,8 +379,8 @@
       '  background: #D2D7E0; box-shadow: inset 2px 2px 4px rgba(140,150,168,0.52), inset -2px -2px 4px rgba(255,255,255,0.72);',
       '}',
       '.hlc-sh-btn {',
-      '  flex: 0 0 auto; height: 34px; padding: 0 12px; border-radius: 11px; border: 0; cursor: pointer;',
-      '  font-size: 11px; font-weight: 700; color: #16181D;',
+      '  flex: 0 0 auto; height: 32px; padding: 0 11px; border-radius: 11px; border: 0; cursor: pointer;',
+      '  font-size: 10.5px; font-weight: 700; color: #16181D;',
       '  background: linear-gradient(145deg, #E8ECF2 0%, #D6DCE5 100%);',
       '  box-shadow: 3px 3px 7px rgba(140,150,168,0.46), -2px -2px 6px rgba(255,255,255,0.82);',
       '}',
@@ -340,9 +397,10 @@
       '}',
       '.hlc-sh-hint { font-size: 10px; color: #5C6470; line-height: 1.35; margin-top: 6px; }',
 
-      /* Exact vertical rhythm for Live + Kamera (ZERO overlap across cam, bike, resultCard, deck) */
+      /* Exact vertical rhythm for Live + Kamera: tight, clean, zero gap, full normal Kontrol & Komen deck */
       'html body.has-live-cam #hsDualSpotlights,',
       'html body.has-live-cam #hsEdgePeek,',
+      'html body.has-live-cam #hsStatusBadge,',
       'html body.has-live-cam #honda-nm-ticker,',
       'html body.has-live-cam #psdTickerBox,',
       'html body.has-live-cam #psdStageMeta,',
@@ -352,21 +410,21 @@
       'html body.has-live-cam.has-ps-deck .header { display: none !important; }',
 
       'html body.has-live-cam.has-ps-deck .main {',
-      '  padding-top: calc(clamp(184px, 22.5vh, 220px) + 2px) !important;',
-      '  padding-bottom: 4px !important;',
+      '  padding-top: calc(clamp(192px, 23.5vh, 228px)) !important;',
+      '  padding-bottom: 2px !important;',
       '}',
       'html body.has-live-cam.has-ps-deck .main .stack {',
       '  margin-top: 0 !important;',
       '  padding-top: 0 !important;',
-      '  gap: 6px !important;',
+      '  gap: 4px !important;',
       '}',
       'html body.has-live-cam.has-ps-deck .main .stack > #openPicker {',
-      '  margin: 0 !important; padding: 2px 12px 2px !important; min-height: 0 !important;',
+      '  margin: 0 !important; padding: 0 12px !important; min-height: 0 !important;',
       '}',
-      'html body.has-live-cam.has-ps-deck .hs-bike-stage { height: clamp(118px, 14.5vh, 142px) !important; margin: 0 !important; }',
-      'html body.has-live-cam.has-ps-deck .hs-watermark { font-size: 32px !important; top: 4px !important; opacity: 0.16 !important; }',
+      'html body.has-live-cam.has-ps-deck .hs-stage-head { margin-bottom: 0 !important; padding-top: 2px !important; }',
+      'html body.has-live-cam.has-ps-deck .hs-bike-stage { height: clamp(114px, 13.8vh, 136px) !important; margin: 0 !important; }',
+      'html body.has-live-cam.has-ps-deck .hs-watermark { font-size: 28px !important; top: 2px !important; opacity: 0.14 !important; }',
       'html body.has-live-cam.has-ps-deck .hs-specs-row { display: none !important; }',
-      'html body.has-live-cam.has-ps-deck .hs-status-badge { bottom: 2px !important; font-size: 9px !important; padding: 2px 9px !important; }',
       'html body.has-live-cam.has-ps-deck #resultCard {',
       '  height: 74px !important; min-height: 74px !important; max-height: 74px !important;',
       '  padding: 8px 14px !important; margin: 0 10px 4px !important; position: relative !important; z-index: 6 !important;',
@@ -379,7 +437,7 @@
       'html body.has-live-cam.has-ps-deck .psd-sliders { gap: 5px !important; }',
       'html body.has-live-cam.has-ps-deck .psd-sbox { padding: 5px 10px !important; }',
 
-      /* ---- Mode: Kalkulator Ringkas (Ultra-simple: bike name, cash, DP, cicilan, picker, sliders, tenor) ---- */
+      /* ---- Mode: Kalkulator Ringkas (Full summary card + Ketik DP + clean sliders) ---- */
       'html body.has-compact-mode #hondaLiveCamBand,',
       'html body.has-compact-mode #hlcTopBar,',
       'html body.has-compact-mode #hlcSheet,',
@@ -400,6 +458,7 @@
       'html body.has-compact-mode .header .brand-logo,',
       'html body.has-compact-mode .header #ctaBtn,',
       'html body.has-compact-mode .header .cta,',
+      'html body.has-compact-mode #resultCard,',
       'html body.has-compact-mode .psd-label-row,',
       'html body.has-compact-mode .psd-page-tabs,',
       'html body.has-compact-mode .psd-ptabs,',
@@ -417,20 +476,56 @@
       '  height: calc(max(8px, env(safe-area-inset-top, 8px)) + 34px) !important;',
       '  padding: 0 !important; background: transparent !important; box-shadow: none !important;',
       '}',
-      'html body.has-compact-mode.has-ps-deck .main { padding-top: 6px !important; }',
-      'html body.has-compact-mode.has-ps-deck .main .stack { margin-top: 0 !important; padding-top: 0 !important; gap: 10px !important; }',
-      'html body.has-compact-mode.has-ps-deck .hs-bike-stage { height: clamp(190px, 26vh, 240px) !important; }',
-      'html body.has-compact-mode.has-ps-deck #resultCard {',
-      '  height: 84px !important; min-height: 84px !important; max-height: 84px !important;',
-      '  margin: 0 12px 6px !important;',
-      '}',
+      'html body.has-compact-mode.has-ps-deck .main { padding-top: 2px !important; }',
+      'html body.has-compact-mode.has-ps-deck .main .stack { margin-top: 0 !important; padding-top: 0 !important; gap: 8px !important; }',
+      'html body.has-compact-mode.has-ps-deck .hs-bike-stage { height: clamp(148px, 19.5vh, 186px) !important; }',
       'html body.has-compact-mode.has-ps-deck #honda-ps-deck {',
-      '  padding: 10px 12px max(18px, env(safe-area-inset-bottom, 16px)) !important;',
+      '  padding: 8px 10px max(16px, env(safe-area-inset-bottom, 14px)) !important;',
       '}',
-      'html body.has-compact-mode.has-ps-deck .psd-slide-ctrl { gap: 10px !important; padding: 6px 8px 4px !important; }',
-      'html body.has-compact-mode.has-ps-deck .psd-motor-row { margin-bottom: 2px !important; }',
-      'html body.has-compact-mode.has-ps-deck .psd-sliders { gap: 10px !important; }',
-      'html body.has-compact-mode.has-ps-deck .psd-sbox { padding: 10px 12px !important; }'
+      'html body.has-compact-mode.has-ps-deck .psd-slide-ctrl { gap: 8px !important; padding: 6px 8px 4px !important; }',
+      'html body.has-compact-mode.has-ps-deck .psd-sliders { gap: 8px !important; }',
+      'html body.has-compact-mode.has-ps-deck .psd-sbox { padding: 9px 12px !important; }',
+
+      /* Spacious Kalkulator Summary Card (fills dead space cleanly with full details + Ketik DP) */
+      '#hmlCalcSummary {',
+      '  display: none; order: 2; margin: 0 12px 6px; padding: 14px 14px 12px;',
+      '  border-radius: 20px;',
+      '  background: linear-gradient(155deg, #16181E 0%, #0E0F12 100%);',
+      '  color: #FFFFFF;',
+      '  box-shadow: 0 10px 26px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.10);',
+      '  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;',
+      '}',
+      'html body.has-compact-mode #hmlCalcSummary { display: block; }',
+      '.hcs-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }',
+      '.hcs-motor { font-size: 13px; font-weight: 800; color: rgba(255,255,255,0.92); letter-spacing: -0.015em; }',
+      '.hcs-tenor-pill {',
+      '  flex: 0 0 auto; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;',
+      '  background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); color: #FFFFFF;',
+      '}',
+      '.hcs-hero { display: flex; align-items: baseline; gap: 6px; margin-bottom: 2px; }',
+      '.hcs-cicil { font-size: 28px; font-weight: 900; letter-spacing: -0.03em; color: #FFFFFF; line-height: 1.1; }',
+      '.hcs-per { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.58); }',
+      '.hcs-daily { font-size: 10.5px; font-weight: 600; color: rgba(255,255,255,0.68); margin-bottom: 10px; }',
+      '.hcs-grid {',
+      '  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;',
+      '  padding: 10px 0; border-top: 1px solid rgba(255,255,255,0.10); border-bottom: 1px solid rgba(255,255,255,0.10);',
+      '}',
+      '.hcs-cell-lbl { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: rgba(255,255,255,0.48); margin-bottom: 3px; }',
+      '.hcs-cell-val { font-size: 12px; font-weight: 800; color: #FFFFFF; line-height: 1.15; }',
+      '.hcs-cell-sub { font-size: 9.5px; font-weight: 600; color: rgba(255,255,255,0.52); margin-top: 1px; }',
+      '.hcs-dp-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }',
+      '.hcs-dp-input {',
+      '  flex: 1 1 auto; min-width: 0; height: 34px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14);',
+      '  background: rgba(255,255,255,0.08); color: #FFFFFF; padding: 0 11px;',
+      '  font-size: 12px; font-weight: 700; outline: none;',
+      '}',
+      '.hcs-dp-input::placeholder { color: rgba(255,255,255,0.42); font-weight: 500; }',
+      '.hcs-dp-apply {',
+      '  flex: 0 0 auto; height: 34px; padding: 0 14px; border-radius: 10px; border: 0; cursor: pointer;',
+      '  background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); color: #FFFFFF;',
+      '  font-size: 11.5px; font-weight: 800; letter-spacing: 0.01em;',
+      '}',
+      '.hcs-dp-apply:active { transform: scale(0.96); }'
     ].join('\n');
 
     var style = document.createElement('style');
@@ -439,6 +534,126 @@
     document.head.appendChild(style);
   }
 
+  /* ---- Live Sync for Kalkulator Ringkas Summary Card ---- */
+  function syncCalcSummary() {
+    var box = document.getElementById('hmlCalcSummary');
+    if (!box) return;
+    var motorName = ((document.getElementById('motorName') || {}).textContent || '—').trim();
+    var resValRaw = ((document.getElementById('resultValue') || {}).textContent || '—').replace('/bln', '').trim();
+    var dpValRaw = ((document.getElementById('dpValue') || {}).textContent || '—').trim();
+    var tenorRaw = ((document.getElementById('resultTenor') || {}).textContent || '—').trim();
+
+    var rcText = ((document.getElementById('resultCard') || {}).textContent || '');
+    var otrMatch = rcText.match(/OTR[\s\S]{0,18}?(Rp\s*[\d.,]+)/i);
+    var otrRaw = otrMatch ? otrMatch[1].trim() : '—';
+
+    var cicilNum = parseRupiahDigits(resValRaw);
+    var dpNum = parseRupiahDigits(dpValRaw);
+    var otrNum = parseRupiahDigits(otrRaw);
+    var tenorNum = parseInt(tenorRaw.replace(/[^\d]/g, ''), 10) || 0;
+
+    var elMotor = document.getElementById('hcsMotor');
+    var elTenor = document.getElementById('hcsTenor');
+    var elCicil = document.getElementById('hcsCicil');
+    var elDaily = document.getElementById('hcsDaily');
+    var elOtr = document.getElementById('hcsOtr');
+    var elDp = document.getElementById('hcsDp');
+    var elDpPct = document.getElementById('hcsDpPct');
+    var elTotal = document.getElementById('hcsTotal');
+
+    if (elMotor) elMotor.textContent = motorName;
+    if (elTenor) elTenor.textContent = tenorNum ? (tenorNum + ' bln') : tenorRaw;
+    if (elCicil) elCicil.textContent = cicilNum ? formatRp(cicilNum) : resValRaw;
+    if (elDaily) elDaily.textContent = cicilNum ? ('Setara ' + formatRp(Math.round(cicilNum / 30)) + ' / hari') : '—';
+    if (elOtr) elOtr.textContent = otrNum ? formatRp(otrNum) : otrRaw;
+    if (elDp) elDp.textContent = dpNum ? formatRp(dpNum) : dpValRaw;
+    if (elDpPct) elDpPct.textContent = (otrNum > 0 && dpNum > 0) ? (Math.round((dpNum / otrNum) * 100) + '% dari OTR') : '';
+    if (elTotal) elTotal.textContent = (cicilNum > 0 && tenorNum > 0) ? formatRp(dpNum + (cicilNum * tenorNum)) : '—';
+  }
+
+  function applyTypedDp() {
+    var inp = document.getElementById('hcsDpInput');
+    if (!inp) return;
+    var target = parseUserDpInput(inp.value);
+    if (!target) return;
+    var slider = document.getElementById('dpSlider');
+    var dpLbl = document.getElementById('dpValue');
+    if (!slider || !dpLbl) return;
+
+    var min = parseInt(slider.min, 10) || 0;
+    var max = parseInt(slider.max, 10) || 0;
+    var bestIdx = parseInt(slider.value, 10) || min;
+    var bestDiff = Infinity;
+
+    for (var i = min; i <= max; i++) {
+      slider.value = String(i);
+      slider.dispatchEvent(new Event('input', { bubbles: true }));
+      var cur = parseRupiahDigits(dpLbl.textContent);
+      var diff = Math.abs(cur - target);
+      if (diff < bestDiff) {
+        bestDiff = diff;
+        bestIdx = i;
+      }
+      if (diff === 0) break;
+    }
+
+    slider.value = String(bestIdx);
+    slider.dispatchEvent(new Event('input', { bubbles: true }));
+    slider.dispatchEvent(new Event('change', { bubbles: true }));
+    inp.blur();
+    inp.value = '';
+    syncCalcSummary();
+  }
+
+  function buildCalcSummary() {
+    if (document.getElementById('hmlCalcSummary')) return;
+    var stack = document.querySelector('.main .stack');
+    if (!stack) return;
+    var box = document.createElement('div');
+    box.id = 'hmlCalcSummary';
+    box.innerHTML = [
+      '<div class="hcs-top">',
+      '  <span class="hcs-motor" id="hcsMotor">—</span>',
+      '  <span class="hcs-tenor-pill" id="hcsTenor">—</span>',
+      '</div>',
+      '<div class="hcs-hero">',
+      '  <span class="hcs-cicil" id="hcsCicil">—</span>',
+      '  <span class="hcs-per">/ bulan</span>',
+      '</div>',
+      '<div class="hcs-daily" id="hcsDaily">—</div>',
+      '<div class="hcs-grid">',
+      '  <div><div class="hcs-cell-lbl">Cash OTR</div><div class="hcs-cell-val" id="hcsOtr">—</div></div>',
+      '  <div><div class="hcs-cell-lbl">DP Sistem</div><div class="hcs-cell-val" id="hcsDp">—</div><div class="hcs-cell-sub" id="hcsDpPct"></div></div>',
+      '  <div><div class="hcs-cell-lbl">Total Bayar</div><div class="hcs-cell-val" id="hcsTotal">—</div><div class="hcs-cell-sub">DP + angsuran</div></div>',
+      '</div>',
+      '<div class="hcs-dp-row">',
+      '  <input type="text" inputmode="numeric" class="hcs-dp-input" id="hcsDpInput" placeholder="Ketik DP (mis. 3jt / 3.500.000)">',
+      '  <button type="button" class="hcs-dp-apply" id="hcsDpApply">Set DP</button>',
+      '</div>'
+    ].join('');
+
+    var rc = document.getElementById('resultCard');
+    if (rc && rc.parentNode === stack) {
+      stack.insertBefore(box, rc.nextSibling);
+    } else {
+      stack.appendChild(box);
+    }
+
+    document.getElementById('hcsDpApply').addEventListener('click', applyTypedDp);
+    document.getElementById('hcsDpInput').addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); applyTypedDp(); }
+    });
+
+    if (typeof MutationObserver !== 'undefined') {
+      var obs = new MutationObserver(syncCalcSummary);
+      if (rc) obs.observe(rc, { childList: true, subtree: true, characterData: true });
+      var mn = document.getElementById('motorName');
+      if (mn) obs.observe(mn, { childList: true, subtree: true, characterData: true });
+    }
+    syncCalcSummary();
+  }
+
+  /* ---- Camera & Mic Logic ---- */
   function stopCamera() {
     if (camStream) {
       try {
@@ -454,21 +669,44 @@
     applyCamVisualVars();
   }
 
-  function populateCameraDevices() {
-    var sel = document.getElementById('hlcDeviceSelect');
-    if (!sel || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+  function populateMediaDevices() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
     navigator.mediaDevices.enumerateDevices()
       .then(function (list) {
-        camDevices = (list || []).filter(function (d) { return d.kind === 'videoinput'; });
-        var html = '<option value="">Otomatis (' + (camCfg.facingMode === 'environment' ? 'Belakang' : 'Depan') + ')</option>';
-        camDevices.forEach(function (d, idx) {
-          var lbl = d.label && d.label.trim() ? d.label.trim() : ('Kamera #' + (idx + 1));
-          var selected = (camCfg.deviceId && camCfg.deviceId === d.deviceId) ? ' selected' : '';
-          html += '<option value="' + d.deviceId.replace(/"/g, '&quot;') + '"' + selected + '>' + lbl.replace(/</g, '&lt;') + '</option>';
-        });
-        sel.innerHTML = html;
+        var arr = list || [];
+        camDevices = arr.filter(function (d) { return d.kind === 'videoinput'; });
+        micDevices = arr.filter(function (d) { return d.kind === 'audioinput'; });
+
+        var selCam = document.getElementById('hlcDeviceSelect');
+        if (selCam) {
+          var ch = '<option value="">Otomatis (' + (camCfg.facingMode === 'environment' ? 'Belakang' : 'Depan') + ')</option>';
+          camDevices.forEach(function (d, idx) {
+            var lbl = d.label && d.label.trim() ? d.label.trim() : ('Kamera #' + (idx + 1));
+            var sel = (camCfg.deviceId && camCfg.deviceId === d.deviceId) ? ' selected' : '';
+            ch += '<option value="' + d.deviceId.replace(/"/g, '&quot;') + '"' + sel + '>' + lbl.replace(/</g, '&lt;') + '</option>';
+          });
+          selCam.innerHTML = ch;
+        }
+
+        var selMic = document.getElementById('hlcMicSelect');
+        if (selMic) {
+          var mh = '<option value="">Otomatis (Default HP)</option>';
+          micDevices.forEach(function (d, idx) {
+            var lbl = d.label && d.label.trim() ? d.label.trim() : ('Mic #' + (idx + 1));
+            var sel = (camCfg.micId && camCfg.micId === d.deviceId) ? ' selected' : '';
+            mh += '<option value="' + d.deviceId.replace(/"/g, '&quot;') + '"' + sel + '>' + lbl.replace(/</g, '&lt;') + '</option>';
+          });
+          selMic.innerHTML = mh;
+        }
       })
       .catch(function () {});
+  }
+
+  function getQualityConstraint() {
+    if (camCfg.quality === '480p') return { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } };
+    if (camCfg.quality === '720p') return { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 } };
+    if (camCfg.quality === '1080p') return { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } };
+    return {};
   }
 
   function startCamera() {
@@ -483,9 +721,10 @@
     camEnabled = true;
     applyCamVisualVars();
 
+    var q = getQualityConstraint();
     var videoConstraint = camCfg.deviceId
-      ? { deviceId: { exact: camCfg.deviceId } }
-      : { facingMode: { ideal: camCfg.facingMode } };
+      ? Object.assign({ deviceId: { exact: camCfg.deviceId } }, q)
+      : Object.assign({ facingMode: { ideal: camCfg.facingMode } }, q);
 
     navigator.mediaDevices.getUserMedia({ video: videoConstraint, audio: false })
       .then(function (stream) {
@@ -498,14 +737,14 @@
         var p = vid.play();
         if (p && typeof p.catch === 'function') p.catch(function () {});
         applyCamVisualVars();
-        populateCameraDevices();
+        populateMediaDevices();
       })
       .catch(function () {
-        // Fallback once without exact deviceId if previously saved webcam disconnected
         if (camCfg.deviceId) {
           camCfg.deviceId = '';
           saveCamCfg();
-          navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: camCfg.facingMode } }, audio: false })
+          var fbConstraint = Object.assign({ facingMode: { ideal: camCfg.facingMode } }, q);
+          navigator.mediaDevices.getUserMedia({ video: fbConstraint, audio: false })
             .then(function (stream) {
               if (currentMode !== 'live_cam' || !camEnabled) {
                 stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
@@ -516,7 +755,7 @@
               var p = vid.play();
               if (p && typeof p.catch === 'function') p.catch(function () {});
               applyCamVisualVars();
-              populateCameraDevices();
+              populateMediaDevices();
             })
             .catch(function () {
               camEnabled = false;
@@ -532,7 +771,7 @@
   }
 
   function openCamSheet() {
-    populateCameraDevices();
+    populateMediaDevices();
     var sh = document.getElementById('hlcSheet');
     if (sh) sh.classList.add('is-open');
   }
@@ -561,11 +800,9 @@
     body.classList.toggle('has-live-cam', mode === 'live_cam');
     body.classList.toggle('has-compact-mode', mode === 'compact');
 
-    // Camera is STRICTLY OFF by default when entering live_cam
     stopCamera();
     closeCamSheet();
 
-    // Auto-mute AFK voice while in daily calculator ('compact')
     function muteAfkIfNeeded() {
       if (currentMode !== 'compact') return;
       try {
@@ -582,6 +819,7 @@
       muteAfkIfNeeded();
       setTimeout(muteAfkIfNeeded, 650);
       forceControlSlide();
+      setTimeout(syncCalcSummary, 120);
     } else if (prev === 'compact' && mode !== 'compact' && savedAfkEnabled !== null) {
       try {
         if (window.HondaAfkMode && typeof window.HondaAfkMode.setEnabled === 'function') {
@@ -604,11 +842,8 @@
 
     applyCamVisualVars();
 
-    if (opts && opts.keepLauncherOpen) {
-      openLauncher();
-    } else {
-      closeLauncher();
-    }
+    if (opts && opts.keepLauncherOpen) openLauncher();
+    else closeLauncher();
   }
 
   function openLauncher() {
@@ -649,7 +884,11 @@
         if (camEnabled) stopCamera();
         else startCamera();
       });
-      document.getElementById('hlcOpenSetBtn').addEventListener('click', openCamSheet);
+      document.getElementById('hlcOpenSetBtn').addEventListener('click', function () {
+        var sh = document.getElementById('hlcSheet');
+        if (sh && sh.classList.contains('is-open')) closeCamSheet();
+        else openCamSheet();
+      });
     }
 
     if (!document.getElementById('hondaLiveCamBand')) {
@@ -662,7 +901,7 @@
         '<div class="hlc-badge"><span class="hlc-dot"></span><span>LIVE · CIBIRU</span></div>',
         '<div class="hlc-off-panel">',
         '  <div class="hlc-off-title">Kamera Mati</div>',
-        '  <div class="hlc-off-sub" id="hlcOffSub">Pilih sumber (kamera HP / webcam) &amp; atur ketinggian lewat tombol ⚙ di kanan atas.</div>',
+        '  <div class="hlc-off-sub" id="hlcOffSub">Pilih kamera, mic, kualitas &amp; efek beauty lewat tombol ⚙ di kanan atas.</div>',
         '  <button type="button" class="hlc-start-btn" id="hlcStartBtn">Nyalakan Kamera</button>',
         '</div>'
       ].join('');
@@ -674,10 +913,10 @@
       var sh = document.createElement('div');
       sh.id = 'hlcSheet';
       sh.setAttribute('role', 'dialog');
-      sh.setAttribute('aria-label', 'Pengaturan Kamera');
+      sh.setAttribute('aria-label', 'Pengaturan Kamera & Mic');
       sh.innerHTML = [
         '<div class="hlc-sh-head">',
-        '  <div class="hlc-sh-title">Pengaturan Kamera</div>',
+        '  <div class="hlc-sh-title">Pengaturan Kamera &amp; Mic</div>',
         '  <button type="button" class="hlc-sh-close" id="hlcSheetClose" aria-label="Tutup">×</button>',
         '</div>',
         '<div class="hlc-sh-group">',
@@ -686,10 +925,27 @@
         '    <select id="hlcDeviceSelect" class="hlc-sh-select"><option value="">Otomatis (Depan)</option></select>',
         '    <button type="button" class="hlc-sh-btn" id="hlcRefreshDevBtn">Scan</button>',
         '  </div>',
-        '  <div class="hlc-sh-row" style="margin-top:8px;">',
+        '  <div class="hlc-sh-row" style="margin-top:7px;">',
         '    <button type="button" class="hlc-sh-btn" id="hlcFaceFront" style="flex:1;">Kamera Depan</button>',
         '    <button type="button" class="hlc-sh-btn" id="hlcFaceBack" style="flex:1;">Kamera Belakang</button>',
         '  </div>',
+        '</div>',
+        '<div class="hlc-sh-group">',
+        '  <div class="hlc-sh-lbl"><span>Sumber Mikrofon</span><span>Internal / TWS / USB</span></div>',
+        '  <select id="hlcMicSelect" class="hlc-sh-select" style="width:100%;"><option value="">Otomatis (Default HP)</option></select>',
+        '</div>',
+        '<div class="hlc-sh-group">',
+        '  <div class="hlc-sh-lbl"><span>Kualitas Video</span><span>Resolusi live</span></div>',
+        '  <select id="hlcQualitySelect" class="hlc-sh-select" style="width:100%;">',
+        '    <option value="auto">Otomatis (Sesuai HP)</option>',
+        '    <option value="480p">480p · Hemat Daya &amp; Panas</option>',
+        '    <option value="720p">720p HD · Seimbang (Disarankan)</option>',
+        '    <option value="1080p">1080p Full HD · Paling Tajam</option>',
+        '  </select>',
+        '</div>',
+        '<div class="hlc-sh-group">',
+        '  <div class="hlc-sh-lbl"><span>Efek Beauty / Cerah Halus</span><span id="hlcBeautyVal">0%</span></div>',
+        '  <input type="range" class="hlc-sh-range" id="hlcBeautyRange" min="0" max="100" step="5" value="0">',
         '</div>',
         '<div class="hlc-sh-group">',
         '  <div class="hlc-sh-lbl"><span>Ketinggian / Posisi Vertikal</span><span id="hlcPosYVal">42%</span></div>',
@@ -699,21 +955,31 @@
         '  <div class="hlc-sh-lbl"><span>Zoom / Framing</span><span id="hlcZoomVal">100%</span></div>',
         '  <input type="range" class="hlc-sh-range" id="hlcZoomRange" min="100" max="220" step="5" value="100">',
         '</div>',
-        '<div class="hlc-sh-row" style="justify-content:space-between;margin-top:6px;">',
-        '  <button type="button" class="hlc-sh-btn" id="hlcMirrorSw">Mirror Horizontal</button>',
-        '  <button type="button" class="hlc-sh-btn" id="hlcResetCamBtn">Reset Posisi</button>',
+        '<div class="hlc-sh-row" style="justify-content:space-between;margin-top:6px;flex-wrap:wrap;gap:6px;">',
+        '  <button type="button" class="hlc-sh-btn" id="hlcStabSw">Stabilisasi</button>',
+        '  <button type="button" class="hlc-sh-btn" id="hlcMirrorSw">Mirror</button>',
+        '  <button type="button" class="hlc-sh-btn" id="hlcResetCamBtn">Reset</button>',
         '</div>',
-        '<div class="hlc-sh-hint">Tip: untuk webcam eksternal/HP lain, sambungkan via USB/UVC, DroidCam, Iriun, atau OBS Virtual Camera lalu ketuk <b>Scan</b>.</div>'
+        '<div class="hlc-sh-hint">Tip: untuk webcam eksternal/HP lain, sambungkan via USB/UVC, DroidCam, Iriun, atau OBS Virtual Camera lalu ketuk <b>Scan</b>. Tutup panel ini (<b>×</b>) untuk memakai tab <b>Kontrol &amp; Komen</b> seperti biasa.</div>'
       ].join('');
       document.body.appendChild(sh);
 
       document.getElementById('hlcSheetClose').addEventListener('click', closeCamSheet);
-      document.getElementById('hlcRefreshDevBtn').addEventListener('click', populateCameraDevices);
+      document.getElementById('hlcRefreshDevBtn').addEventListener('click', populateMediaDevices);
 
       document.getElementById('hlcDeviceSelect').addEventListener('change', function (e) {
         camCfg.deviceId = e.target.value || '';
         saveCamCfg();
         applyCamVisualVars();
+        if (camEnabled) startCamera();
+      });
+      document.getElementById('hlcMicSelect').addEventListener('change', function (e) {
+        camCfg.micId = e.target.value || '';
+        saveCamCfg();
+      });
+      document.getElementById('hlcQualitySelect').addEventListener('change', function (e) {
+        camCfg.quality = e.target.value || '720p';
+        saveCamCfg();
         if (camEnabled) startCamera();
       });
       document.getElementById('hlcFaceFront').addEventListener('click', function () {
@@ -732,6 +998,11 @@
         applyCamVisualVars();
         if (camEnabled) startCamera();
       });
+      document.getElementById('hlcBeautyRange').addEventListener('input', function (e) {
+        camCfg.beauty = Number(e.target.value) || 0;
+        saveCamCfg();
+        applyCamVisualVars();
+      });
       document.getElementById('hlcPosYRange').addEventListener('input', function (e) {
         camCfg.posY = Number(e.target.value) || 0;
         saveCamCfg();
@@ -739,6 +1010,11 @@
       });
       document.getElementById('hlcZoomRange').addEventListener('input', function (e) {
         camCfg.zoom = (Number(e.target.value) || 100) / 100;
+        saveCamCfg();
+        applyCamVisualVars();
+      });
+      document.getElementById('hlcStabSw').addEventListener('click', function () {
+        camCfg.stabilize = !camCfg.stabilize;
         saveCamCfg();
         applyCamVisualVars();
       });
@@ -750,6 +1026,8 @@
       document.getElementById('hlcResetCamBtn').addEventListener('click', function () {
         camCfg.posY = 42;
         camCfg.zoom = 1.0;
+        camCfg.beauty = 0;
+        camCfg.stabilize = false;
         saveCamCfg();
         applyCamVisualVars();
       });
@@ -764,7 +1042,7 @@
     wrap.setAttribute('aria-label', 'Pilih Mode Aplikasi');
     wrap.innerHTML = [
       '<div class="hml-top">',
-      '  <img class="hml-wing" src="logo-honda-wing.png?v=268" alt="Honda">',
+      '  <img class="hml-wing" src="logo-honda-wing.png?v=269" alt="Honda">',
       '  <div class="hml-brand">Daya Motor Cibiru · Bandung</div>',
       '  <h1 class="hml-title">Pilih Mode Aplikasi</h1>',
       '  <div class="hml-status-pill"><span class="hml-status-dot" id="hmlStatusDot"></span><span id="hmlStatusTxt">TikTok WS · TTS</span></div>',
@@ -783,7 +1061,7 @@
       '      <span class="hml-ico is-cam"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2" ry="2"/></svg></span>',
       '      <span class="hml-meta">',
       '        <span class="hml-name-row"><span class="hml-name">Live + Kamera</span></span>',
-      '        <span class="hml-desc">Kamera Default Mati · Pilih Sumber &amp; Posisi</span>',
+      '        <span class="hml-desc">Sumber Kamera/Mic · HD · Beauty · Stabilisasi</span>',
       '      </span>',
       '      <svg class="hml-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
       '    </button>',
@@ -791,7 +1069,7 @@
       '      <span class="hml-ico is-cmp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="8" x2="8" y1="10" y2="10"/><line x1="12" x2="12" y1="10" y2="10"/><line x1="16" x2="16" y1="10" y2="10"/><line x1="8" x2="8" y1="14" y2="14"/><line x1="12" x2="12" y1="14" y2="14"/><line x1="16" x2="16" y1="14" y2="14"/><line x1="8" x2="16" y1="18" y2="18"/></svg></span>',
       '      <span class="hml-meta">',
       '        <span class="hml-name-row"><span class="hml-name">Kalkulator Ringkas</span></span>',
-      '        <span class="hml-desc">Cash, DP, Cicilan &amp; Slider · Tanpa Komen/Promo</span>',
+      '        <span class="hml-desc">Rincian OTR, DP, Total &amp; Input Ketik DP</span>',
       '      </span>',
       '      <svg class="hml-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
       '    </button>',
@@ -801,7 +1079,7 @@
       '      <span>Ingat pilihan terakhir</span>',
       '      <span class="hml-sw" aria-hidden="true"></span>',
       '    </button>',
-      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v268</div>',
+      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v269</div>',
       '  </div>',
       '</div>'
     ].join('');
@@ -890,6 +1168,7 @@
   function boot() {
     injectStyles();
     buildCameraUI();
+    buildCalcSummary();
     buildLauncher();
     applyMode(currentMode, { keepLauncherOpen: !rememberLast });
     updateStatusPill();
@@ -899,7 +1178,9 @@
     var iv = setInterval(function () {
       tries++;
       injectSettingsRows();
-      if (document.getElementById('hmlSettingsRow') || tries > 20) clearInterval(iv);
+      syncCalcSummary();
+      if (document.getElementById('hmlSettingsRow') && tries > 4) clearInterval(iv);
+      if (tries > 20) clearInterval(iv);
     }, 300);
 
     window.addEventListener('honda:ws-state', function (e) {
@@ -925,7 +1206,8 @@
     getMode: function () { return currentMode; },
     startCamera: startCamera,
     stopCamera: stopCamera,
-    openCameraSettings: openCamSheet
+    openCameraSettings: openCamSheet,
+    getSelectedMicId: function () { return camCfg.micId || ''; }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
