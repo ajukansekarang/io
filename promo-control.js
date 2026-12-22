@@ -188,7 +188,7 @@
     if (!st.eligible) {
       var msg = (st.motorName && window.PROMO_RULES && window.PROMO_RULES[st.motorName] && !st.isCash)
         ? ('Aktif mulai DP ' + formatRp(st.triggerDpMin))
-        : 'Promo resmi hanya di New BeAT CBS';
+        : 'Promo: BeAT CBS';
       if (typeof window.showHondaLiveEvent === 'function') {
         window.showHondaLiveEvent({ eventType: 'info', user: 'Promo', text: msg });
       }
