@@ -1,5 +1,5 @@
 /* =========================================================
-   mode-launcher.js (v271) — Menu Utama (Launcher) & 3 Mode Presisi
+   mode-launcher.js (v272) — Menu Utama (Launcher) & 3 Mode Presisi
    1. 'live'     : Mode Live (Original layout utuh + ‹ Mode rapi di pojok kiri atas)
    2. 'live_cam' : Live + Kamera (Kamera default OFF, sumber kamera/webcam, sumber mic,
                    kualitas 480p/720p/1080p, efek beauty GPU, stabilisasi, ketinggian Y,
@@ -32,7 +32,7 @@
     micId: '',
     facingMode: 'user',
     quality: '720p',   // 'auto' | '480p' | '720p' | '1080p'
-    beauty: 0,         // 0 .. 100
+    beauty: 35,        // 0 .. 100 (soft natural tone)
     stabilize: false,
     posY: 42,          // % vertical object-position (0=atas, 100=bawah)
     zoom: 1.0,         // 1.0 .. 2.2
@@ -86,11 +86,14 @@
   }
 
   function buildBeautyFilter(val) {
-    // Pencahayaan natural (tanpa sepia/contrast-drop yang bikin kusam/kuning)
+    // Soft Beauty natural: turunkan kontras keras & angkat cahaya lembut tanpa warna kuning/sepia
     var v = Math.max(0, Math.min(100, Number(val) || 0));
-    if (v === 0) return 'none';
-    var br = (0.85 + (v / 100) * 0.40).toFixed(3); // 0%=-15%, 50%=+5%, 100%=+25%
-    return 'brightness(' + br + ')';
+    if (v <= 0) return 'none';
+    var t = v / 100;
+    var br = (1.00 + t * 0.14).toFixed(3);  // 1.00 -> 1.14
+    var co = (1.00 - t * 0.12).toFixed(3);  // 1.00 -> 0.88 (kurangi bayangan keras)
+    var sa = (1.00 - t * 0.06).toFixed(3);  // 1.00 -> 0.94 (warna kulit lembut)
+    return 'brightness(' + br + ') contrast(' + co + ') saturate(' + sa + ')';
   }
 
   function applyCamVisualVars() {
@@ -118,7 +121,7 @@
     var swMirSet = document.getElementById('swHmlMirror');
     if (yLbl) yLbl.textContent = Math.round(camCfg.posY) + '%';
     if (zLbl) zLbl.textContent = Math.round(camCfg.zoom * 100) + '%';
-    if (bLbl) bLbl.textContent = camCfg.beauty === 0 ? 'Normal' : Math.round(85 + (camCfg.beauty / 100) * 40) + '%';
+    if (bLbl) bLbl.textContent = camCfg.beauty === 0 ? 'Normal' : Math.round(camCfg.beauty) + '%';
     if (yInp && document.activeElement !== yInp) yInp.value = String(Math.round(camCfg.posY));
     if (zInp && document.activeElement !== zInp) zInp.value = String(Math.round(camCfg.zoom * 100));
     if (bInp && document.activeElement !== bInp) bInp.value = String(Math.round(camCfg.beauty));
@@ -301,7 +304,7 @@
 
       '#hondaLiveCamBand {',
       '  display: none; position: fixed; top: 0; left: 0; right: 0;',
-      '  height: clamp(256px, 30.5vh, 306px);',
+      '  height: clamp(238px, 28vh, 276px);',
       '  z-index: 2; overflow: hidden; background: #0E0F12;',
       '  --hml-cam-y: 42%; --hml-cam-zoom: 1; --hml-cam-flip: -1;',
       '}',
@@ -318,7 +321,7 @@
       '#hondaLiveCamBand.is-cam-on #hondaLiveCamVideo { opacity: 1; }',
       '.hlc-fade {',
       '  position: absolute; inset: 0; pointer-events: none;',
-      '  background: linear-gradient(180deg, rgba(14,15,18,0.24) 0%, rgba(14,15,18,0.0) 32%, rgba(14,15,18,0.04) 72%, rgba(14,15,18,0.92) 94%, #0E0F12 100%);',
+      '  background: linear-gradient(180deg, rgba(14,15,18,0.22) 0%, rgba(14,15,18,0.0) 26%, rgba(14,15,18,0.06) 46%, rgba(14,15,18,0.34) 66%, rgba(14,15,18,0.74) 84%, #0E0F12 100%);',
       '}',
       '.hlc-badge {',
       '  display: none; position: absolute; left: 12px; bottom: 8px;',
@@ -397,7 +400,6 @@
       /* Exact vertical rhythm for Live + Kamera: tight, clean, zero gap, full normal Kontrol & Komen deck */
       'html body.has-live-cam #hsDualSpotlights,',
       'html body.has-live-cam #hsEdgePeek,',
-      'html body.has-live-cam #hsStatusBadge,',
       'html body.has-live-cam #honda-nm-ticker,',
       'html body.has-live-cam #psdTickerBox,',
       'html body.has-live-cam #psdStageMeta,',
@@ -407,24 +409,28 @@
       'html body.has-live-cam.has-ps-deck .header { display: none !important; }',
 
       'html body.has-live-cam.has-ps-deck .main {',
-      '  padding-top: calc(clamp(256px, 30.5vh, 306px) - 8px) !important;',
-      '  padding-bottom: 0 !important;',
+      '  padding-top: calc(clamp(238px, 28vh, 276px) - 18px) !important;',
+      '  padding-left: 0 !important; padding-right: 0 !important; padding-bottom: 0 !important;',
+      '  background: linear-gradient(180deg, #0E0F12 0%, #0E0F12 248px, #DFE3EA 248px, #DFE3EA 100%) !important;',
       '}',
       'html body.has-live-cam.has-ps-deck .main .stack {',
-      '  margin-top: 0 !important;',
-      '  padding-top: 0 !important;',
-      '  gap: 4px !important;',
+      '  margin: 0 !important; padding: 0 !important; gap: 6px !important; max-width: none !important; width: 100% !important;',
+      '  background: transparent !important;',
       '}',
       'html body.has-live-cam.has-ps-deck .main .stack > #openPicker {',
-      '  margin: 0 !important; padding: 0 12px 2px !important; min-height: 0 !important;',
+      '  width: 100% !important; margin: 0 !important; padding: 4px 12px 6px !important; min-height: 0 !important;',
+      '  border-radius: 0 !important; background: #0E0F12 !important; box-shadow: none !important;',
       '}',
-      'html body.has-live-cam.has-ps-deck .hs-stage-head { margin: 0 !important; padding: 0 !important; }',
-      'html body.has-live-cam.has-ps-deck .hs-bike-stage { height: clamp(128px, 15.2vh, 152px) !important; margin: 0 !important; }',
+      'html body.has-live-cam.has-ps-deck .hs-stage-head { margin: 0 !important; padding: 0 0 2px !important; position: relative !important; z-index: 5 !important; }',
+      'html body.has-live-cam.has-ps-deck .hs-specs-row { display: flex !important; justify-content: center !important; gap: 5px !important; margin: 0 0 3px !important; }',
+      'html body.has-live-cam.has-ps-deck .hs-spec-chip { font-size: 9px !important; padding: 2px 7px !important; }',
+      'html body.has-live-cam.has-ps-deck .hs-bike-stage { height: clamp(120px, 14.5vh, 144px) !important; margin: 0 !important; padding-bottom: 18px !important; }',
+      'html body.has-live-cam.has-ps-deck .hs-status-badge { display: inline-flex !important; bottom: 0 !important; font-size: 9px !important; padding: 2.5px 10px !important; z-index: 15 !important; }',
       'html body.has-live-cam.has-ps-deck .hs-watermark { display: none !important; }',
-      'html body.has-live-cam.has-ps-deck .hs-specs-row { display: none !important; }',
       'html body.has-live-cam.has-ps-deck #resultCard {',
       '  height: 74px !important; min-height: 74px !important; max-height: 74px !important;',
-      '  padding: 8px 14px !important; margin: 0 10px !important; position: relative !important; z-index: 6 !important;',
+      '  padding: 8px 14px !important; margin: 0 12px !important; position: relative !important; z-index: 10 !important;',
+      '  border-radius: 16px !important;',
       '}',
       'html body.has-live-cam.has-ps-deck #honda-ps-deck {',
       '  position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important;',
@@ -938,7 +944,7 @@
         '  </select>',
         '</div>',
         '<div class="hlc-sh-group">',
-        '  <div class="hlc-sh-lbl"><span>Pencahayaan Natural</span><span id="hlcBeautyVal">0%</span></div>',
+        '  <div class="hlc-sh-lbl"><span>Soft Beauty (Halus)</span><span id="hlcBeautyVal">0%</span></div>',
         '  <input type="range" class="hlc-sh-range" id="hlcBeautyRange" min="0" max="100" step="5" value="0">',
         '</div>',
         '<div class="hlc-sh-group">',
@@ -1020,7 +1026,7 @@
       document.getElementById('hlcResetCamBtn').addEventListener('click', function () {
         camCfg.posY = 42;
         camCfg.zoom = 1.0;
-        camCfg.beauty = 0;
+        camCfg.beauty = 35;
         camCfg.stabilize = false;
         saveCamCfg();
         applyCamVisualVars();
@@ -1036,7 +1042,7 @@
     wrap.setAttribute('aria-label', 'Pilih Mode Aplikasi');
     wrap.innerHTML = [
       '<div class="hml-top">',
-      '  <img class="hml-wing" src="logo-honda-wing.png?v=271" alt="Honda">',
+      '  <img class="hml-wing" src="logo-honda-wing.png?v=272" alt="Honda">',
       '  <div class="hml-brand">Daya Motor Cibiru · Bandung</div>',
       '  <h1 class="hml-title">Pilih Mode Aplikasi</h1>',
       '  <div class="hml-status-pill"><span class="hml-status-dot" id="hmlStatusDot"></span><span id="hmlStatusTxt">TikTok WS · TTS</span></div>',
@@ -1073,7 +1079,7 @@
       '      <span>Ingat pilihan terakhir</span>',
       '      <span class="hml-sw" aria-hidden="true"></span>',
       '    </button>',
-      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v271</div>',
+      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v272</div>',
       '  </div>',
       '</div>'
     ].join('');
