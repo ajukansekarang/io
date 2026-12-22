@@ -89,7 +89,7 @@
       '#psdRestorePill:active { transform: translateX(-50%) scale(0.96); }',
       'html body.is-deck-collapsed.has-ps-deck #psdRestorePill { display: inline-flex; }',
       'html body.hml-is-open #psdRestorePill { display: none !important; }',
-      '.psd-grab-row { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 100%; padding: 2px 0 4px; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }',
+      '.psd-grab-row { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; padding: 2px 0 3px; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }',
       '.psd-grab-row .psd-grabber { margin: 0 !important; }',
       '.psd-grab-lbl { font-size: 8.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #5C6470; opacity: 0.82; line-height: 1; text-align: center; }',
       '/* v120: Mode indikator senyap (titik & ikon saja, tanpa teks teknis) */',
@@ -1098,7 +1098,7 @@
     deckEl.id = DECK_ID;
     deckEl.setAttribute('aria-label', 'Area Kontrol Host');
     deckEl.innerHTML = [
-      '<div class="psd-grab-row" id="psdGrabRow" role="button" aria-label="Tarik atau ketuk untuk tutup panel"><div class="psd-grabber"></div><span class="psd-grab-lbl">▾ Tutup</span></div>',
+      '<div class="psd-grab-row" id="psdGrabRow" role="button" aria-label="Tarik atau ketuk untuk tutup panel"><div class="psd-grabber"></div></div>',
       '<div class="psd-label-row">' +
       '  <span class="psd-label">Area Kontrol Host</span>' +
       '  <div class="psd-page-tabs" role="tablist">' +

@@ -606,7 +606,7 @@
       'html body.has-live-cam:has(#hlcSheet.is-open) #honda-ios-reply-toast,',
       'html body.has-live-cam:has(#hlcSheet.is-open) #honda-afk-banner { opacity: 0 !important; pointer-events: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-afk-banner { max-width: calc(100vw - 160px) !important; top: max(46px, calc(env(safe-area-inset-top, 42px) + 4px)) !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main { padding-top: max(62px, calc(env(safe-area-inset-top, 42px) + 18px)) !important; padding-bottom: 332px !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main { padding-top: max(64px, calc(env(safe-area-inset-top, 42px) + 20px)) !important; padding-bottom: 300px !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode).is-deck-collapsed .main { padding-bottom: 76px !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack { gap: 4px !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage { height: clamp(128px, 16dvh, 158px) !important; margin-bottom: 2px !important; }',
@@ -632,7 +632,13 @@
       '#hmlPromoTag { display: none; position: fixed; top: calc(max(46px, calc(env(safe-area-inset-top, 42px) + 4px)) + 42px); left: 50%; transform: translateX(-50%); z-index: 2147483625; padding: 4px 12px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: 0.01em; color: #FFFFFF; background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); box-shadow: 0 4px 12px rgba(0,0,0,0.34); white-space: nowrap; pointer-events: none; }',
       'html body.has-live-cam #hmlPromoTag.is-on, html body.has-compact-mode #hmlPromoTag.is-on, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlPromoTag.is-on { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlPromoTag { top: calc(max(46px, calc(env(safe-area-inset-top, 42px) + 4px)) + 30px); }',
-      '#hmlFaqTicker { display: none; position: fixed; top: calc(max(46px, calc(env(safe-area-inset-top, 42px) + 4px)) + 48px); left: 50%; transform: translateX(-50%); max-width: calc(100vw - 32px); z-index: 2147483620; padding: 4.5px 13px; border-radius: 999px; font-size: 10.5px; font-weight: 700; color: rgba(255,255,255,0.92); background: rgba(22,25,31,0.88); box-shadow: 0 4px 12px rgba(0,0,0,0.34); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }',
+      '#hmlFaqTicker { display: none; position: fixed; top: calc(max(46px, calc(env(safe-area-inset-top, 42px) + 4px)) + 60px) !important; left: 50% !important; transform: translateX(-50%) !important; max-width: calc(100vw - 44px) !important; z-index: 2147483620 !important; padding: 4px 13px !important; border-radius: 999px !important; font-size: 10px !important; font-weight: 700 !important; color: rgba(255,255,255,0.92) !important; background: rgba(22,25,31,0.90) !important; box-shadow: 0 4px 12px rgba(0,0,0,0.34) !important; white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; cursor: pointer !important; }',
+      '/* v297: TikTok Live Safe Zone for #hsEdgePeek robot host + bubble */',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hsEdgePeek { top: calc(max(46px, calc(env(safe-area-inset-top, 42px) + 4px)) + 106px) !important; bottom: auto !important; z-index: 22 !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hsEdgePeek.is-showing.side-right { transform: translate3d(-16px, 0, 0) !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hsEdgePeek.is-showing.side-left { transform: translate3d(12px, 0, 0) !important; }',
+      '/* v297: Hide Budget, Banding (dormant), and Promo text pill (already have flame promo button) */',
+      '#hmlPromoInline, #hmlPromoInline.is-on, #hmlBdgBtn, #hmlBudgetRow, #hmlBudgetRow.is-open, #hmlBudgetMsg, #hmlBudgetMsg.is-on, #hmlCmpBtn, #hmlCalcSummary .hcs-tools, html body.has-live-cam #hmlCalcSummary .hcs-tools, html body.has-compact-mode #hmlCalcSummary .hcs-tools, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-tools { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlFaqTicker { display: block; }',
       '#hmlPromoInline { display: none; margin-top: 5px; padding: 3px 9px; border-radius: 999px; font-size: 9.5px; font-weight: 700; color: #FFFFFF; background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); width: fit-content; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
       '#hmlPromoInline.is-on { display: block; }',
@@ -863,34 +869,34 @@
   function getMotorHeroImg(name) {
     var n = String(name || '');
     var rules = [
-      [/beat.*street/i, 'hero-beat-street.png?v=296'],
-      [/beat.*(smart\s*key|\bsk\b)/i, 'hero-beat-sk.png?v=296'],
-      [/beat.*iss/i, 'hero-beat-iss.png?v=296'],
-      [/beat/i, 'hero-beat-cbs.png?v=296'],
-      [/genio.*iss/i, 'hero-genio-iss.png?v=296'],
-      [/genio/i, 'hero-genio-cbs.png?v=296'],
-      [/scoopy.*(fashion|energetic)/i, 'hero-scoopy-fashion.png?v=296'],
-      [/scoopy/i, 'hero-scoopy-ps.png?v=296'],
-      [/vario.*street/i, 'hero-vario-street.png?v=296'],
-      [/vario.*125.*iss/i, 'hero-vario-iss.png?v=296'],
-      [/vario.*125/i, 'hero-vario-125.png?v=296'],
-      [/vario.*nitro/i, 'hero-vario-evo-nitro.png?v=296'],
-      [/vario.*160.*abs/i, 'hero-vario-evo-abs.png?v=296'],
-      [/vario.*160/i, 'hero-vario-evo-cbs.png?v=296'],
-      [/stylo.*cbs/i, 'hero-stylo-cbs.png?v=296'],
-      [/stylo.*\bse\b/i, 'hero-stylo-se.png?v=296'],
-      [/stylo/i, 'hero-stylo-160.png?v=296'],
-      [/pcx.*road\s*sync/i, 'hero-pcx-roadsync.png?v=296'],
-      [/pcx.*cbs/i, 'hero-pcx-cbs.png?v=296'],
-      [/pcx/i, 'hero-pcx-160.png?v=296'],
-      [/adv.*road\s*sync/i, 'hero-adv-roadsync.png?v=296'],
-      [/adv.*cbs/i, 'hero-adv-cbs.png?v=296'],
-      [/adv/i, 'hero-adv-abs.png?v=296']
+      [/beat.*street/i, 'hero-beat-street.png?v=297'],
+      [/beat.*(smart\s*key|\bsk\b)/i, 'hero-beat-sk.png?v=297'],
+      [/beat.*iss/i, 'hero-beat-iss.png?v=297'],
+      [/beat/i, 'hero-beat-cbs.png?v=297'],
+      [/genio.*iss/i, 'hero-genio-iss.png?v=297'],
+      [/genio/i, 'hero-genio-cbs.png?v=297'],
+      [/scoopy.*(fashion|energetic)/i, 'hero-scoopy-fashion.png?v=297'],
+      [/scoopy/i, 'hero-scoopy-ps.png?v=297'],
+      [/vario.*street/i, 'hero-vario-street.png?v=297'],
+      [/vario.*125.*iss/i, 'hero-vario-iss.png?v=297'],
+      [/vario.*125/i, 'hero-vario-125.png?v=297'],
+      [/vario.*nitro/i, 'hero-vario-evo-nitro.png?v=297'],
+      [/vario.*160.*abs/i, 'hero-vario-evo-abs.png?v=297'],
+      [/vario.*160/i, 'hero-vario-evo-cbs.png?v=297'],
+      [/stylo.*cbs/i, 'hero-stylo-cbs.png?v=297'],
+      [/stylo.*\bse\b/i, 'hero-stylo-se.png?v=297'],
+      [/stylo/i, 'hero-stylo-160.png?v=297'],
+      [/pcx.*road\s*sync/i, 'hero-pcx-roadsync.png?v=297'],
+      [/pcx.*cbs/i, 'hero-pcx-cbs.png?v=297'],
+      [/pcx/i, 'hero-pcx-160.png?v=297'],
+      [/adv.*road\s*sync/i, 'hero-adv-roadsync.png?v=297'],
+      [/adv.*cbs/i, 'hero-adv-cbs.png?v=297'],
+      [/adv/i, 'hero-adv-abs.png?v=297']
     ];
     for (var i = 0; i < rules.length; i++) {
       if (rules[i][0].test(n)) return rules[i][1];
     }
-    return 'logo-honda-wing.png?v=296';
+    return 'logo-honda-wing.png?v=297';
   }
 
   function findSiblingUnit(curName) {
@@ -1000,8 +1006,8 @@
           stage.appendChild(cs);
         }
         cs.innerHTML =
-          '<div class="hcs2-slot"><img class="hcs2-img" src="' + imgA + '" alt="" onerror="this.src=\'logo-honda-wing.png?v=296\'"><div class="hcs2-lbl">' + curName.replace(/</g, '&lt;') + '</div></div>' +
-          '<div class="hcs2-slot"><img class="hcs2-img" src="' + imgB + '" alt="" onerror="this.src=\'logo-honda-wing.png?v=296\'"><div class="hcs2-lbl">' + targetName.replace(/</g, '&lt;') + '</div></div>';
+          '<div class="hcs2-slot"><img class="hcs2-img" src="' + imgA + '" alt="" onerror="this.src=\'logo-honda-wing.png?v=297\'"><div class="hcs2-lbl">' + curName.replace(/</g, '&lt;') + '</div></div>' +
+          '<div class="hcs2-slot"><img class="hcs2-img" src="' + imgB + '" alt="" onerror="this.src=\'logo-honda-wing.png?v=297\'"><div class="hcs2-lbl">' + targetName.replace(/</g, '&lt;') + '</div></div>';
       }
       var dOtr = mb.otr - ma.otr;
       var dCic = mb.cic - ma.cic;
@@ -1033,7 +1039,7 @@
         pGrid.innerHTML = keys.filter(function (k) { return k !== curName; }).map(function (k) {
           var u = db[k] || {};
           return '<button type="button" class="hcm-pcard' + (k === chosen ? ' is-sel' : '') + '" data-unit="' + k.replace(/"/g, '&quot;') + '">' +
-            '<img src="' + getMotorHeroImg(k) + '" alt="" onerror="this.src=\'logo-honda-wing.png?v=296\'">' +
+            '<img src="' + getMotorHeroImg(k) + '" alt="" onerror="this.src=\'logo-honda-wing.png?v=297\'">' +
             '<div class="hcm-pcard-n">' + k.replace(/</g, '&lt;') + '</div>' +
             '<div class="hcm-pcard-p">' + formatRp(u.harga || 0) + '</div>' +
             '</button>';
@@ -1190,7 +1196,7 @@
       '<div id="hmlCompareView">',
       '  <div class="hcm-head" style="margin-bottom:6px;"><span class="hcm-title">Bandingkan 2 Varian (DP ≥ 15%)</span><button type="button" class="hcm-close" id="hcmClose">×</button></div>',
       '  <select class="hcm-sel" id="hcmSelect" style="display:none;"></select>',
-      '  <button type="button" id="hcmPickBtn"><img id="hcmPickThumb" src="logo-honda-wing.png?v=296" alt=""><span id="hcmPickName">Pilih pembanding</span><span id="hcmPickTag">Ganti ▾</span></button>',
+      '  <button type="button" id="hcmPickBtn"><img id="hcmPickThumb" src="logo-honda-wing.png?v=297" alt=""><span id="hcmPickName">Pilih pembanding</span><span id="hcmPickTag">Ganti ▾</span></button>',
       '  <div id="hcmPickerGrid"></div>',
       '  <div class="hcm-grid" id="hcmGrid"></div>',
       '  <div class="hcm-diff" id="hcmDiff" style="margin-top:6px;padding-top:5px;font-size:10px;"></div>',

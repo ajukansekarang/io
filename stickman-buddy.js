@@ -397,9 +397,16 @@
     if (document.body && document.body.classList.contains('has-ps-deck')) {
       var strip = document.querySelector('.live-ios-dealer-strip, .ios-dealer-strip');
       var deck = document.getElementById('honda-ps-deck');
-      if (strip) {
+      // v297: TikTok Live Safe Zone top floor (below header + #hmlFaqTicker)
+      minY = Math.max(minY, 158);
+      var faqEl = document.getElementById('hmlFaqTicker');
+      if (faqEl) {
+        var fr = faqEl.getBoundingClientRect();
+        if (fr.bottom > 0) minY = Math.max(minY, Math.round(fr.bottom + 12));
+      }
+      if (strip && strip.getBoundingClientRect().top < vh * 0.45) {
         var sr = strip.getBoundingClientRect();
-        if (sr.bottom > 0) minY = Math.round(sr.bottom + 4);
+        if (sr.bottom > 0) minY = Math.max(minY, Math.round(sr.bottom + 4));
       }
       ['honda-ios-chat-toast', 'honda-ios-reply-toast'].forEach(function (tid) {
         var te = document.getElementById(tid);
@@ -417,7 +424,7 @@
       if (maxY < minY) { minY = Math.max(24, maxY - 2); }
     }
     return {
-      x: Math.max(8, Math.min(vw - ACTOR_W - 12, x)),
+      x: Math.max(12, Math.min(vw - ACTOR_W - 22, x)),
       y: Math.max(minY, Math.min(maxY, y))
     };
   }
