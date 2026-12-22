@@ -1,5 +1,5 @@
 /* =========================================================
-   mode-launcher.js (v292) — Menu Utama (Launcher) & 3 Mode Presisi
+   mode-launcher.js (v293) — Menu Utama (Launcher) & 3 Mode Presisi
    1. 'live'     : Mode Live (2-HP Operator · Mic | AFK | Atur · Zero blur)
    2. 'live_cam' : Live + Kamera (1-HP Live · Kamera default OFF · 2-Tab Studio Control:
                    Camera Control + Video Proc Amp · Zero blur iOS · Popup anti-tabrakan)
@@ -610,17 +610,22 @@
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-total-cell, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-cell-sub, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-dp-row { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-tools { display: flex !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlPamerBtn { display: none !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-nm-ticker { margin-top: 0 !important; margin-bottom: 4px !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-nm-ticker { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #psdStageMeta, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #psdTickerBox { display: none !important; }',
       '.hlc-adv { margin: 8px 0 4px; padding: 8px 10px; border-radius: 12px; background: #D2D7E0; box-shadow: inset 1.5px 1.5px 3px rgba(140,150,168,0.45), inset -1.5px -1.5px 3px rgba(255,255,255,0.68); touch-action: pan-y; }',
       '.hlc-adv summary { font-size: 11px; font-weight: 700; color: #3B424D; cursor: pointer; list-style: none; }',
       '.hlc-adv summary::-webkit-details-marker { display: none; }',
       '.hlc-adv[open] summary { margin-bottom: 8px; }',
       '#hmlPromoTag { display: none; position: fixed; top: calc(max(46px, calc(env(safe-area-inset-top, 42px) + 4px)) + 42px); left: 50%; transform: translateX(-50%); z-index: 2147483625; padding: 4px 12px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: 0.01em; color: #FFFFFF; background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); box-shadow: 0 4px 12px rgba(0,0,0,0.34); white-space: nowrap; pointer-events: none; }',
-      'html body.has-live-cam #hmlPromoTag.is-on, html body.has-compact-mode #hmlPromoTag.is-on, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlPromoTag.is-on { display: inline-flex; align-items: center; gap: 5px; }',
+      'html body.has-live-cam #hmlPromoTag.is-on, html body.has-compact-mode #hmlPromoTag.is-on, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlPromoTag.is-on { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlPromoTag { top: calc(max(46px, calc(env(safe-area-inset-top, 42px) + 4px)) + 30px); }',
       '#hmlFaqTicker { display: none; position: fixed; top: calc(max(46px, calc(env(safe-area-inset-top, 42px) + 4px)) + 3px); left: 50%; transform: translateX(-50%); max-width: calc(100vw - 108px); z-index: 2147483620; padding: 4px 12px; border-radius: 999px; font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.86); background: rgba(22,25,31,0.86); box-shadow: 0 3px 10px rgba(0,0,0,0.28); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlFaqTicker { display: block; }',
+      '#hmlPromoInline { display: none; margin-top: 5px; padding: 3px 9px; border-radius: 999px; font-size: 9.5px; font-weight: 700; color: #FFFFFF; background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); width: fit-content; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+      '#hmlPromoInline.is-on { display: block; }',
+      '#hmlCompareView { display: none; margin-top: 4px; }',
+      '#hmlCalcSummary.is-compare .hcs-main-view { display: none !important; }',
+      '#hmlCalcSummary.is-compare #hmlCompareView { display: block; }',
       '.hcs-tools { display: none; align-items: center; gap: 6px; margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,0.08); }',
       'html body.has-live-cam #hmlCalcSummary .hcs-tools, html body.has-compact-mode #hmlCalcSummary .hcs-tools { display: flex; }',
       '.hcs-tbtn { flex: 1 1 0; height: 28px; border-radius: 9px; border: 0; cursor: pointer; font-size: 10.5px; font-weight: 700; color: rgba(255,255,255,0.88); background: rgba(255,255,255,0.10); transition: background-color 0.15s ease; }',
@@ -689,7 +694,7 @@
       'html body.has-compact-mode.has-ps-deck .header { min-height: calc(max(46px, calc(env(safe-area-inset-top, 42px) + 4px)) + 32px) !important; height: calc(max(46px, calc(env(safe-area-inset-top, 42px) + 4px)) + 32px) !important; padding: 0 !important; background: #0E0F12 !important; box-shadow: none !important; border-bottom: 0 !important; }',
       'html body.has-compact-mode.has-ps-deck .main { padding-top: 2px !important; }',
       'html body.has-compact-mode.has-ps-deck .main .stack { margin-top: 0 !important; padding-top: 0 !important; gap: 8px !important; }',
-      'html body.has-compact-mode.has-ps-deck .hs-bike-stage { height: clamp(148px, 19.5vh, 186px) !important; }',
+      'html body.has-compact-mode.has-ps-deck .hs-bike-stage { height: clamp(128px, 16.5dvh, 162px) !important; }',
       'html body.has-compact-mode.has-ps-deck #honda-ps-deck { padding: 8px 10px max(16px, env(safe-area-inset-bottom, 14px)) !important; }',
       'html body.has-compact-mode.has-ps-deck .psd-slide-ctrl { gap: 8px !important; padding: 6px 8px 4px !important; }',
       'html body.has-compact-mode.has-ps-deck .psd-sliders { gap: 8px !important; }',
@@ -758,17 +763,21 @@
         return '<span class="hcs-spec-pill">' + c.replace(/</g, '&lt;') + '</span>';
       }).join('');
     }
-    var pt = document.getElementById('hmlPromoTag');
-    if (pt) {
+    var pi = document.getElementById('hmlPromoInline');
+    if (pi) {
       var pr = (window.PROMO_RULES || {})[motorName];
-      if (pr) {
+      var minTrig = pr && pr.triggerDpMin ? pr.triggerDpMin : 0;
+      if (pr && dpNum >= minTrig) {
         var cashTxt = pr.cashDiscount ? ('Diskon Cash ' + formatRp(pr.cashDiscount)) : 'Promo Khusus';
         var tp = tenorNum && pr.promos ? pr.promos[String(tenorNum)] : null;
         var extra = (tp && tp.diskonCicilan) ? (' · Pot. Angsuran ' + formatRp(tp.diskonCicilan)) : (tp && tp.subsidiDp ? (' · Sub. DP ' + formatRp(tp.subsidiDp)) : '');
-        pt.textContent = 'Promo ' + motorName + ' · ' + cashTxt + extra;
-        pt.classList.add('is-on');
+        pi.textContent = 'Promo ' + cashTxt + extra;
+        pi.classList.add('is-on');
+      } else if (pr && dpNum > 0 && dpNum < minTrig) {
+        pi.textContent = 'Promo aktif mulai DP ' + formatRp(minTrig);
+        pi.classList.add('is-on');
       } else {
-        pt.classList.remove('is-on');
+        pi.classList.remove('is-on');
       }
     }
   }
@@ -778,6 +787,10 @@
     if (!inp) return;
     var target = parseUserDpInput(inp.value);
     if (!target) return;
+    var motorNm = ((document.getElementById('motorName') || {}).textContent || '').trim();
+    var uObj = (window.DATA_MOTOR || {})[motorNm];
+    var min15 = uObj && uObj.harga ? Math.ceil(uObj.harga * 0.15) : 0;
+    if (min15 && target < min15) target = min15;
     var slider = document.getElementById('dpSlider');
     var dpLbl = document.getElementById('dpValue');
     if (!slider || !dpLbl) return;
@@ -851,15 +864,19 @@
     pill.addEventListener('click', function () { document.body.classList.remove('is-showcase-mode'); });
     document.body.appendChild(pill);
 
-    var cm = document.createElement('div');
-    cm.id = 'hmlCompareModal';
-    cm.innerHTML = [
-      '<div class="hcm-head"><span class="hcm-title">Bandingkan 2 Varian</span><button type="button" class="hcm-close" id="hcmClose">×</button></div>',
-      '<select class="hcm-sel" id="hcmSelect"></select>',
-      '<div class="hcm-grid" id="hcmGrid"></div>',
-      '<div class="hcm-diff" id="hcmDiff"></div>'
-    ].join('');
-    document.body.appendChild(cm);
+    var box = document.getElementById('hmlCalcSummary');
+    var cmpBtn = document.getElementById('hmlCmpBtn');
+
+    function minEntry15(u, tenorKey) {
+      var otr = u.harga || 0;
+      var min15 = Math.ceil(otr * 0.15);
+      var dps = Object.keys(u.tabel || {}).map(Number).sort(function (x, y) { return x - y; });
+      var chosen = dps.find(function (d) { return d >= min15; });
+      if (chosen === undefined) chosen = dps[dps.length - 1] || 0;
+      var row = (u.tabel || {})[String(chosen)] || {};
+      var cic = row[tenorKey] || row[Object.keys(row)[0]] || 0;
+      return { dp: chosen, cic: cic, otr: otr };
+    }
 
     function renderCompare(targetName) {
       var db = window.DATA_MOTOR || {};
@@ -870,17 +887,10 @@
       var grid = document.getElementById('hcmGrid');
       var diff = document.getElementById('hcmDiff');
       if (!a || !b || !grid || !diff) return;
-      function minEntry(u) {
-        var dps = Object.keys(u.tabel || {}).map(Number).sort(function (x, y) { return x - y; });
-        var dp0 = dps[0] || 0;
-        var row = (u.tabel || {})[String(dp0)] || {};
-        var cic = row[tenorRaw] || row[Object.keys(row)[0]] || 0;
-        return { dp: dp0, cic: cic, otr: u.harga || 0 };
-      }
-      var ma = minEntry(a), mb = minEntry(b);
+      var ma = minEntry15(a, tenorRaw), mb = minEntry15(b, tenorRaw);
       grid.innerHTML =
-        '<div class="hcm-col"><div class="hcm-name">' + curName.replace(/</g, '&lt;') + '</div><div class="hcm-price">' + formatRp(ma.cic) + '</div><div class="hcm-sub">/bln (' + tenorRaw + ' bln)<br>DP min ' + formatRp(ma.dp) + '<br>OTR ' + formatRp(ma.otr) + '</div></div>' +
-        '<div class="hcm-col"><div class="hcm-name">' + targetName.replace(/</g, '&lt;') + '</div><div class="hcm-price">' + formatRp(mb.cic) + '</div><div class="hcm-sub">/bln (' + tenorRaw + ' bln)<br>DP min ' + formatRp(mb.dp) + '<br>OTR ' + formatRp(mb.otr) + '</div></div>';
+        '<div class="hcm-col" style="padding:7px 9px;"><div class="hcm-name">' + curName.replace(/</g, '&lt;') + '</div><div class="hcm-price" style="font-size:15px;">' + formatRp(ma.cic) + '</div><div class="hcm-sub">/bln (' + tenorRaw + ' bln)<br>DP ' + formatRp(ma.dp) + '<br>OTR ' + formatRp(ma.otr) + '</div></div>' +
+        '<div class="hcm-col" style="padding:7px 9px;"><div class="hcm-name">' + targetName.replace(/</g, '&lt;') + '</div><div class="hcm-price" style="font-size:15px;">' + formatRp(mb.cic) + '</div><div class="hcm-sub">/bln (' + tenorRaw + ' bln)<br>DP ' + formatRp(mb.dp) + '<br>OTR ' + formatRp(mb.otr) + '</div></div>';
       var dOtr = mb.otr - ma.otr;
       var dCic = mb.cic - ma.cic;
       diff.textContent = 'Selisih: OTR ' + (dOtr >= 0 ? '+' : '-') + formatRp(Math.abs(dOtr)) + ' · Cicilan ' + (dCic >= 0 ? '+' : '-') + formatRp(Math.abs(dCic)) + '/bln';
@@ -898,20 +908,31 @@
         }).join('');
         renderCompare(sel.value || sib);
       }
-      cm.classList.add('is-open');
+      if (box) box.classList.add('is-compare');
+      if (cmpBtn) cmpBtn.classList.add('is-on');
+      var bRow = document.getElementById('hmlBudgetRow');
+      var bMsg = document.getElementById('hmlBudgetMsg');
+      var bBtn = document.getElementById('hmlBdgBtn');
+      if (bRow) bRow.classList.remove('is-open');
+      if (bMsg) bMsg.classList.remove('is-on');
+      if (bBtn) bBtn.classList.remove('is-on');
     }
 
-    document.getElementById('hcmClose').addEventListener('click', function () { cm.classList.remove('is-open'); });
-    document.getElementById('hcmSelect').addEventListener('change', function (e) { renderCompare(e.target.value); });
+    function closeCompare() {
+      if (box) box.classList.remove('is-compare');
+      if (cmpBtn) cmpBtn.classList.remove('is-on');
+    }
 
-    var cmpBtn = document.getElementById('hmlCmpBtn');
+    var hClose = document.getElementById('hcmClose');
+    if (hClose) hClose.addEventListener('click', closeCompare);
+    var hSel = document.getElementById('hcmSelect');
+    if (hSel) hSel.addEventListener('change', function (e) { renderCompare(e.target.value); });
     if (cmpBtn) cmpBtn.addEventListener('click', function () {
-      if (cm.classList.contains('is-open')) cm.classList.remove('is-open'); else openCompare();
+      if (box && box.classList.contains('is-compare')) closeCompare(); else openCompare();
     });
 
     var pamerBtn = document.getElementById('hmlPamerBtn');
     if (pamerBtn) pamerBtn.addEventListener('click', function () {
-      cm.classList.remove('is-open');
       document.body.classList.toggle('is-showcase-mode');
     });
 
@@ -920,6 +941,7 @@
     var bdgMsg = document.getElementById('hmlBudgetMsg');
     if (bdgBtn && bdgRow) {
       bdgBtn.addEventListener('click', function () {
+        closeCompare();
         var open = bdgRow.classList.toggle('is-open');
         bdgBtn.classList.toggle('is-on', open);
         if (!open && bdgMsg) bdgMsg.classList.remove('is-on');
@@ -933,24 +955,29 @@
       var slider = document.getElementById('dpSlider');
       var resLbl = document.getElementById('resultValue');
       var dpLbl = document.getElementById('dpValue');
+      var curName = ((document.getElementById('motorName') || {}).textContent || '').trim();
+      var uObj = (window.DATA_MOTOR || {})[curName];
+      var min15 = uObj && uObj.harga ? Math.ceil(uObj.harga * 0.15) : 0;
       if (!slider || !resLbl || !dpLbl) return;
       var min = parseInt(slider.min, 10) || 0;
       var max = parseInt(slider.max, 10) || 0;
-      var bestIdx = parseInt(slider.value, 10) || min;
-      var bestDiff = Infinity, bestCic = 0, bestDp = 0;
+      var bestIdx = -1, bestDiff = Infinity, bestCic = 0, bestDp = 0;
       for (var i = min; i <= max; i++) {
         slider.value = String(i);
         slider.dispatchEvent(new Event('input', { bubbles: true }));
+        var dpCur = parseRupiahDigits(dpLbl.textContent);
+        if (min15 && dpCur < min15) continue; // enforce DP >= 15%!
         var cic = parseRupiahDigits(resLbl.textContent);
         var diff = Math.abs(cic - target);
-        if (diff < bestDiff) { bestDiff = diff; bestIdx = i; bestCic = cic; bestDp = parseRupiahDigits(dpLbl.textContent); }
+        if (diff < bestDiff) { bestDiff = diff; bestIdx = i; bestCic = cic; bestDp = dpCur; }
       }
+      if (bestIdx < 0) bestIdx = max;
       slider.value = String(bestIdx);
       slider.dispatchEvent(new Event('input', { bubbles: true }));
       slider.dispatchEvent(new Event('change', { bubbles: true }));
       inp.blur();
       if (bdgMsg) {
-        bdgMsg.textContent = 'Paling dekat: cicilan ' + formatRp(bestCic) + '/bln dengan DP ' + formatRp(bestDp);
+        bdgMsg.textContent = 'DP ≥15%: cicilan ' + formatRp(bestCic) + '/bln · DP ' + formatRp(bestDp);
         bdgMsg.classList.add('is-on');
       }
       syncCalcSummary();
@@ -969,17 +996,26 @@
     var box = document.createElement('div');
     box.id = 'hmlCalcSummary';
     box.innerHTML = [
-      '<div class="hcs-top"><div class="hcs-motor-wrap"><span class="hcs-motor" id="hcsMotor">—</span><span class="hcs-specs" id="hcsSpecs"></span></div><span class="hcs-tenor-pill" id="hcsTenor">—</span></div>',
-      '<div class="hcs-hero"><span class="hcs-cicil" id="hcsCicil">—</span><span class="hcs-per">/ bulan</span></div>',
-      '<div class="hcs-daily" id="hcsDaily">—</div>',
-      '<div class="hcs-grid">',
-      '  <div><div class="hcs-cell-lbl">Cash OTR</div><div class="hcs-cell-val" id="hcsOtr">—</div></div>',
-      '  <div><div class="hcs-cell-lbl">DP Sistem</div><div class="hcs-cell-val" id="hcsDp">—</div><div class="hcs-cell-sub" id="hcsDpPct"></div></div>',
-      '  <div class="hcs-total-cell"><div class="hcs-cell-lbl">Total Bayar</div><div class="hcs-cell-val" id="hcsTotal">—</div><div class="hcs-cell-sub">DP + angsuran</div></div>',
+      '<div class="hcs-main-view">',
+      '  <div class="hcs-top"><div class="hcs-motor-wrap"><span class="hcs-motor" id="hcsMotor">—</span><span class="hcs-specs" id="hcsSpecs"></span></div><span class="hcs-tenor-pill" id="hcsTenor">—</span></div>',
+      '  <div class="hcs-hero"><span class="hcs-cicil" id="hcsCicil">—</span><span class="hcs-per">/ bulan</span></div>',
+      '  <div class="hcs-daily" id="hcsDaily">—</div>',
+      '  <div class="hcs-grid">',
+      '    <div><div class="hcs-cell-lbl">Cash OTR</div><div class="hcs-cell-val" id="hcsOtr">—</div></div>',
+      '    <div><div class="hcs-cell-lbl">DP Sistem</div><div class="hcs-cell-val" id="hcsDp">—</div><div class="hcs-cell-sub" id="hcsDpPct"></div></div>',
+      '    <div class="hcs-total-cell"><div class="hcs-cell-lbl">Total Bayar</div><div class="hcs-cell-val" id="hcsTotal">—</div><div class="hcs-cell-sub">DP + angsuran</div></div>',
+      '  </div>',
+      '  <div id="hmlPromoInline"></div>',
+      '  <div class="hcs-dp-row">',
+      '    <input type="text" inputmode="numeric" class="hcs-dp-input" id="hcsDpInput" placeholder="Ketik DP min 15% (mis. 3jt)">',
+      '    <button type="button" class="hcs-dp-apply" id="hcsDpApply">Set DP</button>',
+      '  </div>',
       '</div>',
-      '<div class="hcs-dp-row">',
-      '  <input type="text" inputmode="numeric" class="hcs-dp-input" id="hcsDpInput" placeholder="Ketik DP (mis. 3jt / 3.500.000)">',
-      '  <button type="button" class="hcs-dp-apply" id="hcsDpApply">Set DP</button>',
+      '<div id="hmlCompareView">',
+      '  <div class="hcm-head" style="margin-bottom:6px;"><span class="hcm-title">Bandingkan 2 Varian (DP ≥ 15%)</span><button type="button" class="hcm-close" id="hcmClose">×</button></div>',
+      '  <select class="hcm-sel" id="hcmSelect" style="height:30px;margin-bottom:7px;font-size:11px;"></select>',
+      '  <div class="hcm-grid" id="hcmGrid"></div>',
+      '  <div class="hcm-diff" id="hcmDiff" style="margin-top:6px;padding-top:5px;font-size:10px;"></div>',
       '</div>',
       '<div class="hcs-tools">',
       '  <button type="button" class="hcs-tbtn" id="hmlCmpBtn">Bandingkan</button>',
@@ -1493,7 +1529,7 @@
       '      <button type="button" class="hml-rem-pill' + (rememberLast ? ' is-on' : '') + '" id="hmlRememberBtn"><span>Ingat pilihan terakhir</span><span class="hml-sw" aria-hidden="true"></span></button>',
       '      <button type="button" class="hml-rem-pill" id="hmlFullscreenBtn" style="height:36px;padding:0 13px;"><span>Layar Penuh</span></button>',
       '    </div>',
-      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v292</div>',
+      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v293</div>',
       '  </div>',
       '</div>'
     ].join('');
