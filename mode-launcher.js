@@ -1,5 +1,5 @@
 /* =========================================================
-   mode-launcher.js (v284) — Menu Utama (Launcher) & 3 Mode Presisi
+   mode-launcher.js (v285) — Menu Utama (Launcher) & 3 Mode Presisi
    1. 'live'     : Mode Live (2-HP Operator · Mic | AFK | Atur · Zero blur)
    2. 'live_cam' : Live + Kamera (1-HP Live · Kamera default OFF · 2-Tab Studio Control:
                    Camera Control + Video Proc Amp · Zero blur iOS · Popup anti-tabrakan)
@@ -44,6 +44,7 @@
     hue: 0,            // -30..+30 (deg)
     whiteBalance: 0,   // -20 (cool) .. +20 (warm)
     backlight: 0,      // 0..100 (%)
+    hdr: 50,           // 0..100 (non-linear highlight roll-off + shadow lift)
     smooth: 0,         // 0..100 (ultra-light optional skin softness, 0 = sharp)
     faceLift: 20,      // 0..100 (lift bayangan wajah biar ga hitam)
     flicker: '50'      // 'auto' | '50' | '60'
@@ -51,10 +52,10 @@
   var STORAGE_PRESETS = 'honda_cam_presets_v281';
   var activePreset = 0;
   var DEFAULT_PRESETS = [
-    { name: 'P1 · iP Glow', cfg: { brightness: 106, contrast: 102, saturation: 108, hue: -1, whiteBalance: 4, backlight: 16, smooth: 0, faceLift: 28 } },
-    { name: 'P2 · Malam', cfg: { brightness: 112, contrast: 101, saturation: 106, hue: -1, whiteBalance: 4, backlight: 30, smooth: 0, faceLift: 40 } },
-    { name: 'P3 · Studio', cfg: { brightness: 105, contrast: 104, saturation: 108, hue: 0, whiteBalance: 1, backlight: 14, smooth: 0, faceLift: 22 } },
-    { name: 'P4 · Asli', cfg: { brightness: 100, contrast: 100, saturation: 100, hue: 0, whiteBalance: 0, backlight: 0, smooth: 0, faceLift: 0 } }
+    { name: 'P1 · iP Glow', cfg: { brightness: 105, contrast: 102, saturation: 108, hue: -1, whiteBalance: 4, backlight: 14, hdr: 50, smooth: 0, faceLift: 26 } },
+    { name: 'P2 · Malam', cfg: { brightness: 112, contrast: 101, saturation: 106, hue: -1, whiteBalance: 4, backlight: 30, hdr: 35, smooth: 0, faceLift: 40 } },
+    { name: 'P3 · Studio', cfg: { brightness: 105, contrast: 104, saturation: 108, hue: 0, whiteBalance: 1, backlight: 14, hdr: 60, smooth: 0, faceLift: 22 } },
+    { name: 'P4 · Asli', cfg: { brightness: 100, contrast: 100, saturation: 100, hue: 0, whiteBalance: 0, backlight: 0, hdr: 0, smooth: 0, faceLift: 0 } }
   ];
   var camPresets = DEFAULT_PRESETS.map(function (p) { return { name: p.name, cfg: Object.assign({}, DEFAULT_CAM_CFG, p.cfg) }; });
   try {
@@ -111,19 +112,39 @@
     return parseRupiahDigits(s);
   }
 
+  function updateHdrCurve(strengthPct) {
+    var s = Math.max(0, Math.min(100, Number(strengthPct) || 0)) / 100;
+    var vals = [];
+    for (var k = 0; k <= 16; k++) {
+      var x = k / 16;
+      // Lift shadows softly (anti-hitam), compress harsh highlights above 0.58 (anti-silau)
+      var lift = s * 0.14 * Math.sin(x * Math.PI) * (1 - x * 0.65);
+      var roll = s * 0.24 * Math.pow(Math.max(0, (x - 0.55) / 0.45), 1.6);
+      var y = Math.max(0, Math.min(1, x + lift - roll));
+      vals.push(y.toFixed(3));
+    }
+    var tv = vals.join(' ');
+    ['hlcHdrR', 'hlcHdrG', 'hlcHdrB'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.setAttribute('tableValues', tv);
+    });
+    return s;
+  }
+
   function buildProcAmpFilter() {
-    var blBoost = (camCfg.backlight || 0) * 0.24 + (camCfg.faceLift || 0) * 0.16;
+    var hdrS = updateHdrCurve(camCfg.hdr);
+    var blBoost = (camCfg.backlight || 0) * 0.22 + (camCfg.faceLift || 0) * 0.15;
     var br = Math.max(0.5, Math.min(1.8, (camCfg.brightness + blBoost) / 100));
     var co = Math.max(0.5, Math.min(1.6, camCfg.contrast / 100));
     var sa = Math.max(0, Math.min(2.2, camCfg.saturation / 100));
     var wb = Math.max(-20, Math.min(20, camCfg.whiteBalance || 0));
     var hue = (camCfg.hue || 0) + (wb < 0 ? wb * 0.8 : 0); // cool shift
     var sepia = wb > 0 ? Math.min(0.28, (wb / 20) * 0.22) : 0; // warm shift
-    var parts = [
-      'brightness(' + br.toFixed(3) + ')',
-      'contrast(' + co.toFixed(3) + ')',
-      'saturate(' + sa.toFixed(3) + ')'
-    ];
+    var parts = [];
+    if (hdrS > 0.02) parts.push('url(#hlcHdrFilter)');
+    parts.push('brightness(' + br.toFixed(3) + ')');
+    parts.push('contrast(' + co.toFixed(3) + ')');
+    parts.push('saturate(' + sa.toFixed(3) + ')');
     if (Math.abs(hue) >= 0.5) parts.push('hue-rotate(' + hue.toFixed(1) + 'deg)');
     if (sepia > 0.005) parts.push('sepia(' + sepia.toFixed(3) + ')');
     return parts.join(' ');
@@ -161,6 +182,7 @@
     sync('hlcHueRange', Math.round(camCfg.hue), ['hlcHueVal', Math.round(camCfg.hue) + '°']);
     sync('hlcWbRange', Math.round(camCfg.whiteBalance), ['hlcWbVal', camCfg.whiteBalance === 0 ? 'Netral' : (camCfg.whiteBalance > 0 ? 'Hangat +' + camCfg.whiteBalance : 'Dingin ' + camCfg.whiteBalance)]);
     sync('hlcBacklightRange', Math.round(camCfg.backlight), ['hlcBacklightVal', Math.round(camCfg.backlight) + '%']);
+    sync('hlcHdrRange', Math.round(camCfg.hdr), ['hlcHdrVal', Math.round(camCfg.hdr) + '%']);
     sync('hlcSmoothRange', Math.round(camCfg.smooth), ['hlcSmoothVal', Math.round(camCfg.smooth) + '%']);
     sync('hlcFaceLiftRange', Math.round(camCfg.faceLift), ['hlcFaceLiftVal', Math.round(camCfg.faceLift) + '%']);
     var flkSel = document.getElementById('hlcFlickerSelect');
@@ -784,13 +806,30 @@
       camCfg.contrast = ct;
       camCfg.saturation = sa;
       camCfg.whiteBalance = wb;
+      var hdrVal = 45;
+      if (hiPct > 0.14 || (lO - lC > 18)) {
+        hdrVal = Math.min(90, Math.round(60 + hiPct * 60));
+        try {
+          var trk = camStream.getVideoTracks && camStream.getVideoTracks()[0];
+          if (trk && typeof trk.getCapabilities === 'function' && typeof trk.applyConstraints === 'function') {
+            var ec = (trk.getCapabilities() || {}).exposureCompensation;
+            if (ec && typeof ec.min === 'number' && typeof ec.max === 'number') {
+              var targetEv = Math.max(ec.min, Math.min(ec.max, -0.5));
+              trk.applyConstraints({ advanced: [{ exposureCompensation: targetEv }] }).catch(function () {});
+            }
+          }
+        } catch (eEv) {}
+      } else if (lC < 96) {
+        hdrVal = 35;
+      }
       camCfg.backlight = bl;
+      camCfg.hdr = hdrVal;
       camCfg.faceLift = fl;
       camCfg.smooth = 0;
       camCfg.hue = -1;
       saveCamCfg();
       applyCamVisualVars();
-      if (msg) msg.textContent = 'Auto: ' + label + ' · Bright ' + br + '%, Contrast ' + ct + '%, Lift ' + fl + '%';
+      if (msg) msg.textContent = 'Auto: ' + label + ' · HDR ' + hdrVal + '%, Bright ' + br + '%, Lift ' + fl + '%';
     } catch (e) {
       if (manual && msg) msg.textContent = 'Auto-deteksi gagal membaca frame kamera.';
     }
@@ -955,6 +994,12 @@
       band.id = 'hondaLiveCamBand';
       band.className = 'is-cam-off';
       band.innerHTML = [
+        '<svg width="0" height="0" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;">' +
+        '<defs><filter id="hlcHdrFilter" color-interpolation-filters="sRGB"><feComponentTransfer>' +
+        '<feFuncR id="hlcHdrR" type="table" tableValues="0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1"/>' +
+        '<feFuncG id="hlcHdrG" type="table" tableValues="0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1"/>' +
+        '<feFuncB id="hlcHdrB" type="table" tableValues="0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1"/>' +
+        '</feComponentTransfer></filter></defs></svg>',
         '<video id="hondaLiveCamVideo" autoplay playsinline muted></video>',
         '<div id="hlcBeautyMask"></div>',
         '<div class="hlc-fade"></div>',
@@ -1044,6 +1089,7 @@
         '  <div class="hlc-sh-group"><div class="hlc-sh-lbl"><span>White Balance (Dingin ↔ Hangat)</span><span id="hlcWbVal">Netral</span></div><input type="range" class="hlc-sh-range" id="hlcWbRange" min="-20" max="20" step="1" value="0"></div>',
         '  <div class="hlc-sh-group"><div class="hlc-sh-lbl"><span>Beauty / Haluskan Pori (Wajah)</span><span id="hlcSmoothVal">35%</span></div><input type="range" class="hlc-sh-range" id="hlcSmoothRange" min="0" max="100" step="5" value="35"></div>',
         '  <div class="hlc-sh-group"><div class="hlc-sh-lbl"><span>Cerah Wajah (Anti-Hitam/Burik)</span><span id="hlcFaceLiftVal">20%</span></div><input type="range" class="hlc-sh-range" id="hlcFaceLiftRange" min="0" max="100" step="5" value="20"></div>',
+        '  <div class="hlc-sh-group"><div class="hlc-sh-lbl"><span>HDR / Redam Cahaya (Dynamic Range)</span><span id="hlcHdrVal">50%</span></div><input type="range" class="hlc-sh-range" id="hlcHdrRange" min="0" max="100" step="5" value="50"></div>',
         '  <div class="hlc-sh-group"><div class="hlc-sh-lbl"><span>Backlight / Low Light Boost</span><span id="hlcBacklightVal">0%</span></div><input type="range" class="hlc-sh-range" id="hlcBacklightRange" min="0" max="100" step="5" value="0"></div>',
         '  <div class="hlc-sh-group"><div class="hlc-sh-lbl"><span>Anti-Flicker Lampu</span><span>Hz</span></div><select id="hlcFlickerSelect" class="hlc-sh-select" style="width:100%;"><option value="50">50 Hz · Indonesia (Disarankan)</option><option value="60">60 Hz</option><option value="auto">Auto</option></select></div>',
         '  <div class="hlc-sh-row" style="margin-top:8px;">',
@@ -1082,6 +1128,7 @@
       bindRange('hlcSatRange', 'saturation');
       bindRange('hlcHueRange', 'hue');
       bindRange('hlcWbRange', 'whiteBalance');
+      bindRange('hlcHdrRange', 'hdr');
       bindRange('hlcBacklightRange', 'backlight');
       bindRange('hlcSmoothRange', 'smooth');
       bindRange('hlcFaceLiftRange', 'faceLift');
@@ -1166,7 +1213,7 @@
       '  </div>',
       '  <div class="hml-footer">',
       '    <button type="button" class="hml-rem-pill' + (rememberLast ? ' is-on' : '') + '" id="hmlRememberBtn"><span>Ingat pilihan terakhir</span><span class="hml-sw" aria-hidden="true"></span></button>',
-      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v284</div>',
+      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v285</div>',
       '  </div>',
       '</div>'
     ].join('');
