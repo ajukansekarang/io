@@ -112,5 +112,19 @@ window.VOICE_DICTIONARY = {
   "thirty": "30", "thirty five": "35", "thirty six": "36",
 
   // --- CASH / TUNAI ---
-  "kontan": "cash", "tunai": "cash", "kes": "cash", "kesh": "cash", "cas": "cash", "lunas": "cash"
+  "kontan": "cash", "tunai": "cash", "kes": "cash", "kesh": "cash", "cas": "cash", "lunas": "cash",
+
+  // --- MOTOR LISTRIK & VARIAN BARU ---
+  "icone": "icon e", "ikon e": "icon e", "ikone": "icon e", "molis": "listrik", "motor listrik": "listrik",
+  "cuve": "cuv e", "cuv": "cuv e", "em satu": "em1", "em1e": "em1",
+
+  // --- SLANG KOMENTAR TIKTOK LIVE (DP, CICILAN, PROMO, AREA BANDUNG) ---
+  "dpnya": "dp", "dpe": "dp", "depe": "dp", "uangmuka": "dp", "uang muka": "dp", "muka": "dp",
+  "angsuran": "cicilan", "angs": "cicilan", "ciciln": "cicilan", "ccl": "cicilan", "tenornya": "tenor",
+  "sabaraha": "berapa", "sabara": "berapa", "piro": "berapa", "pira": "berapa", "rego": "harga", "hrg": "harga",
+  "otrnya": "otr", "net": "otr", "nett": "otr", "potongan": "diskon", "cashback": "diskon",
+  "tukertambah": "tukar tambah", "tt": "tukar tambah", "trade in": "tukar tambah", "tuker": "tukar tambah",
+  "bicheking": "slik", "bi checking": "slik", "kol": "slik", "checking": "slik", "survei": "survey",
+  "ongkos kirim": "ongkir", "gratis ongkir": "free ongkir", "bdg": "bandung", "cb": "cibiru",
+  "inden": "indent", "redy": "ready", "redi": "ready", "stok": "ready", "kosong": "indent"
 };
