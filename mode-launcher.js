@@ -1,5 +1,5 @@
 /* =========================================================
-   mode-launcher.js (v282) — Menu Utama (Launcher) & 3 Mode Presisi
+   mode-launcher.js (v283) — Menu Utama (Launcher) & 3 Mode Presisi
    1. 'live'     : Mode Live (2-HP Operator · Mic | AFK | Atur · Zero blur)
    2. 'live_cam' : Live + Kamera (1-HP Live · Kamera default OFF · 2-Tab Studio Control:
                    Camera Control + Video Proc Amp · Zero blur iOS · Popup anti-tabrakan)
@@ -410,7 +410,7 @@
       '  box-sizing: border-box;',
       '}',
       'html body.has-live-cam #hlcTopBar { display: flex; }',
-      '.hlc-bar-btn { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 11px; border-radius: 999px; border: 0; cursor: pointer; font-size: 11px; font-weight: 700; color: #FFFFFF; background: #1B1E24; box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 3px 10px rgba(0,0,0,0.42); -webkit-tap-highlight-color: transparent; transition: transform 0.12s ease, background-color 0.18s ease; }',
+      '.hlc-bar-btn { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 11px; border-radius: 999px; border: 0; cursor: pointer; font-size: 11px; font-weight: 700; color: #FFFFFF; background: #1B1E24; box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 2px 8px rgba(0,0,0,0.28); -webkit-tap-highlight-color: transparent; transition: transform 0.12s ease, background-color 0.18s ease; }',
       '.hlc-bar-btn:active { transform: scale(0.95); }',
       '.hlc-bar-right { display: inline-flex; align-items: center; gap: 6px; }',
       '.hlc-bar-dot { width: 7px; height: 7px; border-radius: 50%; background: #8E8E93; }',
@@ -491,7 +491,7 @@
       'html body.has-live-cam .live-ios-dealer-strip,',
       'html body.has-live-cam.has-ps-deck .header { display: none !important; }',
 
-      'html body.has-live-cam { background: linear-gradient(180deg, #0E0F12 0%, #0E0F12 58%, #DFE3EA 58%, #DFE3EA 100%) !important; }',
+      'html body.has-live-cam { background: linear-gradient(180deg, #0E0F12 0%, #0E0F12 49%, #DFE3EA 49%, #DFE3EA 100%) !important; }',
       'html body.has-live-cam.has-ps-deck .main {',
       '  position: relative !important; z-index: 5 !important;',
       '  padding-top: clamp(178px, 23dvh, 224px) !important;',
@@ -500,7 +500,7 @@
       '}',
       'html body.has-live-cam.has-ps-deck .main .stack { margin: 0 !important; padding: 0 !important; gap: 0 !important; max-width: none !important; width: 100% !important; background: transparent !important; }',
       'html body.has-live-cam.has-ps-deck .main .stack > #openPicker { width: 100% !important; margin: 0 !important; padding: 8px 10px 26px !important; min-height: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; position: relative !important; display: flex !important; flex-direction: column !important; align-items: center !important; overflow: visible !important; }',
-      'html body.has-live-cam.has-ps-deck .main .stack > #openPicker::before { content: ""; position: absolute; left: 0; right: 0; top: -18px; bottom: -16px; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(14,15,18,0.04) 0%, rgba(20,23,29,0.42) 34%, rgba(16,18,24,0.68) 76%, rgba(14,15,18,0.88) 100%); backdrop-filter: blur(18px) saturate(135%); -webkit-backdrop-filter: blur(18px) saturate(135%); -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.55) 18%, #000 38%, #000 100%); mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.55) 18%, #000 38%, #000 100%); }',
+      'html body.has-live-cam.has-ps-deck .main .stack > #openPicker::before { content: ""; position: absolute; left: 0; right: 0; top: -18px; bottom: 0; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(14,15,18,0.03) 0%, rgba(18,20,26,0.38) 36%, rgba(14,15,18,0.64) 76%, rgba(14,15,18,0.84) 100%); backdrop-filter: blur(18px) saturate(135%); -webkit-backdrop-filter: blur(18px) saturate(135%); -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.55) 18%, #000 38%, #000 100%); mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.55) 18%, #000 38%, #000 100%); }',
       'html body.has-live-cam.has-ps-deck .hs-specs-row,',
       'html body.has-live-cam.has-ps-deck .hs-stage-head,',
       'html body.has-live-cam.has-ps-deck #openPicker #motorName,',
@@ -511,7 +511,7 @@
       'html body.has-live-cam.has-ps-deck #hsStatusBadge,',
       'html body.has-live-cam.has-ps-deck .hs-status-badge { display: inline-flex !important; position: absolute !important; bottom: 4px !important; left: 50% !important; transform: translateX(-50%) !important; font-size: 9.5px !important; padding: 2.5px 11px !important; z-index: 16 !important; margin: 0 !important; white-space: nowrap !important; }',
       'html body.has-live-cam.has-ps-deck #resultCard { display: none !important; }',
-      'html body.has-live-cam.has-ps-deck #hmlCalcSummary { display: block !important; width: calc(100% - 24px) !important; box-sizing: border-box !important; margin: 4px 12px 0 !important; padding: 9px 13px 8px !important; border-radius: 17px !important; position: relative !important; z-index: 12 !important; }',
+      'html body.has-live-cam.has-ps-deck #hmlCalcSummary { display: block !important; width: calc(100% - 20px) !important; box-sizing: border-box !important; margin: 2px 10px 0 !important; padding: 10px 14px 9px !important; border-radius: 20px !important; position: relative !important; z-index: 12 !important; box-shadow: 0 8px 20px rgba(0,0,0,0.20), inset 0 1px 0 rgba(255,255,255,0.08) !important; }',
       'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-top { align-items: center !important; margin-bottom: 2px !important; }',
       'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-motor-wrap { display: flex !important; align-items: center !important; flex-wrap: nowrap !important; gap: 5px !important; min-width: 0 !important; overflow: hidden !important; }',
       'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-specs { display: inline-flex !important; align-items: center !important; gap: 3px !important; flex-wrap: nowrap !important; flex: 0 0 auto !important; }',
@@ -724,6 +724,78 @@
     syncCalcSummary();
   }
 
+  function autoDetectBestCamera(manual) {
+    var vid = document.getElementById('hondaLiveCamVideo');
+    var msg = document.getElementById('hlcPresetMsg');
+    if (!vid || !camEnabled || !camStream || vid.readyState < 2 || !vid.videoWidth) {
+      if (manual && msg) msg.textContent = 'Nyalakan kamera dulu untuk auto-deteksi cahaya.';
+      return;
+    }
+    try {
+      var cw = 64, ch = 36;
+      var cvs = document.createElement('canvas');
+      cvs.width = cw; cvs.height = ch;
+      var ctx = cvs.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(vid, 0, 0, cw, ch);
+      var data = ctx.getImageData(0, 0, cw, ch).data;
+      var sumC = 0, cntC = 0, sumO = 0, cntO = 0, sumR = 0, sumB = 0, sumSat = 0, clipHi = 0, total = cw * ch;
+      for (var y = 0; y < ch; y++) {
+        for (var x = 0; x < cw; x++) {
+          var i = (y * cw + x) * 4;
+          var r = data[i], g = data[i + 1], b = data[i + 2];
+          var luma = 0.299 * r + 0.587 * g + 0.114 * b;
+          if (luma > 235) clipHi++;
+          var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+          sumSat += mx > 0 ? (mx - mn) / mx : 0;
+          if (x >= 18 && x <= 46 && y >= 8 && y <= 28) {
+            sumC += luma; sumR += r; sumB += b; cntC++;
+          } else {
+            sumO += luma; cntO++;
+          }
+        }
+      }
+      var lC = cntC ? sumC / cntC : 128;
+      var lO = cntO ? sumO / cntO : 128;
+      var rb = cntC ? (sumR - sumB) / cntC : 0;
+      var avgSat = sumSat / total;
+      var hiPct = clipHi / total;
+      var label = 'Normal';
+      var br = 105, ct = 103, sa = 108, wb = 0, bl = 12, fl = 20;
+
+      if (lC < 96) {
+        label = 'Ruang redup';
+        br = Math.min(120, Math.round(112 + (96 - lC) * 0.16));
+        ct = 101; sa = 107; bl = 30; fl = 36;
+      } else if ((lO - lC > 22) || (hiPct > 0.18 && lC < 165)) {
+        label = 'Backlight / dinding terang';
+        br = Math.max(96, Math.min(102, Math.round(104 - (lO - lC) * 0.10)));
+        ct = 104; sa = 109; bl = 24; fl = 28;
+      } else if (lC > 170) {
+        label = 'Sangat terang';
+        br = 97; ct = 104; sa = 108; bl = 6; fl = 12;
+      }
+      if (avgSat < 0.16) sa = Math.min(116, sa + 5);
+      else if (avgSat > 0.42) sa = Math.max(100, sa - 5);
+      if (rb > 18) wb = -Math.min(7, Math.round((rb - 14) / 4));
+      else if (rb < -10) wb = Math.min(6, Math.round((-rb - 6) / 4));
+      else wb = 2;
+
+      camCfg.brightness = br;
+      camCfg.contrast = ct;
+      camCfg.saturation = sa;
+      camCfg.whiteBalance = wb;
+      camCfg.backlight = bl;
+      camCfg.faceLift = fl;
+      camCfg.smooth = 0;
+      camCfg.hue = -1;
+      saveCamCfg();
+      applyCamVisualVars();
+      if (msg) msg.textContent = 'Auto: ' + label + ' · Bright ' + br + '%, Contrast ' + ct + '%, Lift ' + fl + '%';
+    } catch (e) {
+      if (manual && msg) msg.textContent = 'Auto-deteksi gagal membaca frame kamera.';
+    }
+  }
+
   function stopCamera() {
     if (camStream) {
       try { camStream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); } catch (e) {}
@@ -781,6 +853,7 @@
       detectSensorCaps(stream);
       applyCamVisualVars();
       populateMediaDevices();
+      setTimeout(function () { autoDetectBestCamera(false); }, 750);
     }).catch(function () {
       if (camCfg.deviceId) {
         camCfg.deviceId = ''; saveCamCfg();
@@ -788,7 +861,7 @@
           if (currentMode !== 'live_cam' || !camEnabled) { stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); return; }
           camStream = stream; vid.srcObject = stream;
           var p = vid.play(); if (p && typeof p.catch === 'function') p.catch(function () {});
-          detectSensorCaps(stream); applyCamVisualVars(); populateMediaDevices();
+          detectSensorCaps(stream); applyCamVisualVars(); populateMediaDevices(); setTimeout(function () { autoDetectBestCamera(false); }, 750);
         }).catch(function () {
           camEnabled = false; if (sub) sub.textContent = 'Izin kamera belum aktif. Cek izin browser lalu coba lagi.'; applyCamVisualVars();
         });
@@ -913,7 +986,8 @@
         '  <button type="button" class="hlc-preset-btn" data-p="3">P4 · Asli</button>',
         '</div>',
         '<div class="hlc-sh-row" style="margin-bottom:10px;justify-content:space-between;">',
-        '  <span id="hlcPresetMsg" style="font-size:10px;font-weight:600;color:#545B66;">Ketuk preset untuk pakai, atau simpan setelan saat ini.</span>',
+        '  <span id="hlcPresetMsg" style="font-size:10px;font-weight:600;color:#545B66;flex:1 1 auto;min-width:0;">Auto-deteksi aktif saat kamera dinyalakan.</span>',
+        '  <button type="button" class="hlc-sh-btn" id="hlcAutoTuneBtn" style="height:34px;font-size:11px;padding:0 12px;">✨ Auto</button>',
         '  <button type="button" class="hlc-sh-btn is-on" id="hlcSavePresetBtn" style="height:34px;font-size:11px;padding:0 14px;">Simpan</button>',
         '</div>',
         '<div class="hlc-tabs">',
@@ -1028,6 +1102,7 @@
           if (pm) pm.textContent = 'Preset aktif: ' + (p ? p.name : ('P' + (idx + 1)));
         });
       });
+      document.getElementById('hlcAutoTuneBtn').addEventListener('click', function () { autoDetectBestCamera(true); });
       document.getElementById('hlcSavePresetBtn').addEventListener('click', function () {
         if (!camPresets[activePreset]) return;
         camPresets[activePreset].cfg = Object.assign({}, camCfg);
@@ -1091,7 +1166,7 @@
       '  </div>',
       '  <div class="hml-footer">',
       '    <button type="button" class="hml-rem-pill' + (rememberLast ? ' is-on' : '') + '" id="hmlRememberBtn"><span>Ingat pilihan terakhir</span><span class="hml-sw" aria-hidden="true"></span></button>',
-      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v282</div>',
+      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v283</div>',
       '  </div>',
       '</div>'
     ].join('');
