@@ -1,5 +1,5 @@
 /* =========================================================
-   mode-launcher.js (v270) — Menu Utama (Launcher) & 3 Mode Presisi
+   mode-launcher.js (v271) — Menu Utama (Launcher) & 3 Mode Presisi
    1. 'live'     : Mode Live (Original layout utuh + ‹ Mode rapi di pojok kiri atas)
    2. 'live_cam' : Live + Kamera (Kamera default OFF, sumber kamera/webcam, sumber mic,
                    kualitas 480p/720p/1080p, efek beauty GPU, stabilisasi, ketinggian Y,
@@ -86,14 +86,11 @@
   }
 
   function buildBeautyFilter(val) {
+    // Pencahayaan natural (tanpa sepia/contrast-drop yang bikin kusam/kuning)
     var v = Math.max(0, Math.min(100, Number(val) || 0));
-    if (v <= 0) return 'none';
-    var t = v / 100;
-    var br = (1 + t * 0.14).toFixed(3);
-    var co = (1 - t * 0.08).toFixed(3);
-    var sa = (1 + t * 0.10).toFixed(3);
-    var se = (t * 0.06).toFixed(3);
-    return 'brightness(' + br + ') contrast(' + co + ') saturate(' + sa + ') sepia(' + se + ')';
+    if (v === 0) return 'none';
+    var br = (0.85 + (v / 100) * 0.40).toFixed(3); // 0%=-15%, 50%=+5%, 100%=+25%
+    return 'brightness(' + br + ')';
   }
 
   function applyCamVisualVars() {
@@ -121,7 +118,7 @@
     var swMirSet = document.getElementById('swHmlMirror');
     if (yLbl) yLbl.textContent = Math.round(camCfg.posY) + '%';
     if (zLbl) zLbl.textContent = Math.round(camCfg.zoom * 100) + '%';
-    if (bLbl) bLbl.textContent = Math.round(camCfg.beauty) + '%';
+    if (bLbl) bLbl.textContent = camCfg.beauty === 0 ? 'Normal' : Math.round(85 + (camCfg.beauty / 100) * 40) + '%';
     if (yInp && document.activeElement !== yInp) yInp.value = String(Math.round(camCfg.posY));
     if (zInp && document.activeElement !== zInp) zInp.value = String(Math.round(camCfg.zoom * 100));
     if (bInp && document.activeElement !== bInp) bInp.value = String(Math.round(camCfg.beauty));
@@ -902,7 +899,7 @@
         '<div class="hlc-badge"><span class="hlc-dot"></span><span>LIVE · CIBIRU</span></div>',
         '<div class="hlc-off-panel">',
         '  <div class="hlc-off-title">Kamera Mati</div>',
-        '  <div class="hlc-off-sub" id="hlcOffSub">Pilih kamera, mic, kualitas &amp; efek beauty lewat tombol ⚙ di kanan atas.</div>',
+        '  <div class="hlc-off-sub" id="hlcOffSub">Pilih kamera, kualitas &amp; posisi lewat tombol ⚙ di kanan atas.</div>',
         '  <button type="button" class="hlc-start-btn" id="hlcStartBtn">Nyalakan Kamera</button>',
         '</div>'
       ].join('');
@@ -914,10 +911,10 @@
       var sh = document.createElement('div');
       sh.id = 'hlcSheet';
       sh.setAttribute('role', 'dialog');
-      sh.setAttribute('aria-label', 'Pengaturan Kamera & Mic');
+      sh.setAttribute('aria-label', 'Pengaturan Kamera');
       sh.innerHTML = [
         '<div class="hlc-sh-head">',
-        '  <div class="hlc-sh-title">Pengaturan Kamera &amp; Mic</div>',
+        '  <div class="hlc-sh-title">Pengaturan Kamera</div>',
         '  <button type="button" class="hlc-sh-close" id="hlcSheetClose" aria-label="Tutup">×</button>',
         '</div>',
         '<div class="hlc-sh-group">',
@@ -932,10 +929,6 @@
         '  </div>',
         '</div>',
         '<div class="hlc-sh-group">',
-        '  <div class="hlc-sh-lbl"><span>Sumber Mikrofon</span><span>Internal / TWS / USB</span></div>',
-        '  <select id="hlcMicSelect" class="hlc-sh-select" style="width:100%;"><option value="">Otomatis (Default HP)</option></select>',
-        '</div>',
-        '<div class="hlc-sh-group">',
         '  <div class="hlc-sh-lbl"><span>Kualitas Video</span><span>Resolusi live</span></div>',
         '  <select id="hlcQualitySelect" class="hlc-sh-select" style="width:100%;">',
         '    <option value="auto">Otomatis (Sesuai HP)</option>',
@@ -945,7 +938,7 @@
         '  </select>',
         '</div>',
         '<div class="hlc-sh-group">',
-        '  <div class="hlc-sh-lbl"><span>Efek Beauty / Cerah Halus</span><span id="hlcBeautyVal">0%</span></div>',
+        '  <div class="hlc-sh-lbl"><span>Pencahayaan Natural</span><span id="hlcBeautyVal">0%</span></div>',
         '  <input type="range" class="hlc-sh-range" id="hlcBeautyRange" min="0" max="100" step="5" value="0">',
         '</div>',
         '<div class="hlc-sh-group">',
@@ -974,7 +967,7 @@
         applyCamVisualVars();
         if (camEnabled) startCamera();
       });
-      document.getElementById('hlcMicSelect').addEventListener('change', function (e) {
+      var _micSel = document.getElementById('hlcMicSelect'); if (_micSel) _micSel.addEventListener('change', function (e) {
         camCfg.micId = e.target.value || '';
         saveCamCfg();
       });
@@ -1043,7 +1036,7 @@
     wrap.setAttribute('aria-label', 'Pilih Mode Aplikasi');
     wrap.innerHTML = [
       '<div class="hml-top">',
-      '  <img class="hml-wing" src="logo-honda-wing.png?v=270" alt="Honda">',
+      '  <img class="hml-wing" src="logo-honda-wing.png?v=271" alt="Honda">',
       '  <div class="hml-brand">Daya Motor Cibiru · Bandung</div>',
       '  <h1 class="hml-title">Pilih Mode Aplikasi</h1>',
       '  <div class="hml-status-pill"><span class="hml-status-dot" id="hmlStatusDot"></span><span id="hmlStatusTxt">TikTok WS · TTS</span></div>',
@@ -1062,7 +1055,7 @@
       '      <span class="hml-ico is-cam"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2" ry="2"/></svg></span>',
       '      <span class="hml-meta">',
       '        <span class="hml-name-row"><span class="hml-name">Live + Kamera</span></span>',
-      '        <span class="hml-desc">Sumber Kamera/Mic · HD · Beauty · Stabilisasi</span>',
+      '        <span class="hml-desc">Sumber Kamera · HD · Cahaya · Stabilisasi</span>',
       '      </span>',
       '      <svg class="hml-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
       '    </button>',
@@ -1080,7 +1073,7 @@
       '      <span>Ingat pilihan terakhir</span>',
       '      <span class="hml-sw" aria-hidden="true"></span>',
       '    </button>',
-      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v270</div>',
+      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v271</div>',
       '  </div>',
       '</div>'
     ].join('');

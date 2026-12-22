@@ -27,6 +27,7 @@ const HOST = process.env.TTS_HOST || '127.0.0.1';
 const GEMINI_API_KEY = String(process.env.GEMINI_API_KEY || '').trim();
 const GEMINI_VOICE = String(process.env.GEMINI_VOICE || 'Zephyr').trim() || 'Zephyr';
 const GEMINI_MODEL = String(process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts').trim();
+const GEMINI_TTS_STYLE = String(process.env.GEMINI_TTS_STYLE || 'Bacakan santai, chill, hangat, ramah, tempo tenang dan enak didengar seperti ngobrol akrab saat live Honda Bandung:').trim();
 const MAX_TEXT_LEN = 320;
 const MAX_CACHE_ITEMS = 80;
 
@@ -41,7 +42,7 @@ try { fs.mkdirSync(CACHE_DIR, { recursive: true }); } catch (e) {}
 
 function diskCachePath(text) {
   const norm = String(text || '').toLowerCase().replace(/\s+/g, ' ').trim();
-  const h = crypto.createHash('sha1').update(GEMINI_VOICE + '::' + norm).digest('hex').slice(0, 20);
+  const h = crypto.createHash('sha1').update(GEMINI_VOICE + '::' + GEMINI_TTS_STYLE + '::' + norm).digest('hex').slice(0, 20);
   return path.join(CACHE_DIR, 'zephyr_' + h + '.wav');
 }
 function countDiskCache() {
@@ -100,7 +101,7 @@ function synthesizeGeminiZephyr(text) {
       {
         parts: [
           {
-            text: 'Bacakan cepat, santai, ramah seperti host live Honda Bandung:\n' + text
+            text: GEMINI_TTS_STYLE + '\n' + text
           }
         ]
       }
