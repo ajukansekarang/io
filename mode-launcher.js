@@ -1,5 +1,5 @@
 /* =========================================================
-   mode-launcher.js (v273) — Menu Utama (Launcher) & 3 Mode Presisi
+   mode-launcher.js (v275) — Menu Utama (Launcher) & 3 Mode Presisi
    1. 'live'     : Mode Live (Original layout utuh + ‹ Mode rapi di pojok kiri atas)
    2. 'live_cam' : Live + Kamera (Kamera default OFF, sumber kamera/webcam, sumber mic,
                    kualitas 480p/720p/1080p, efek beauty GPU, stabilisasi, ketinggian Y,
@@ -302,21 +302,21 @@
 
       /* ---- Global Back Button ‹ Mode (DO NOT push .header in 'live'!) ---- */
       '#hmlQuickHomeBtn {',
-      '  display: inline-flex; position: fixed; top: max(6px, env(safe-area-inset-top, 6px)); left: 10px;',
+      '  display: inline-flex; position: fixed; top: max(12px, calc(env(safe-area-inset-top, 8px) + 4px)); left: 10px;',
       '  z-index: 2147483630; align-items: center; gap: 3px;',
-      '  height: 22px; padding: 0 9px 0 7px; border-radius: 999px; border: 0; cursor: pointer;',
-      '  font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.88);',
-      '  background: rgba(255,255,255,0.10);',
-      '  box-shadow: inset 1px 1px 2px rgba(255,255,255,0.08), 0 2px 6px rgba(0,0,0,0.35);',
+      '  height: 24px; padding: 0 10px 0 8px; border-radius: 999px; border: 0; cursor: pointer;',
+      '  font-size: 10.5px; font-weight: 700; color: #FFFFFF;',
+      '  background: rgba(18,20,25,0.82);',
+      '  box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 2px 8px rgba(0,0,0,0.42);',
       '  -webkit-tap-highlight-color: transparent;',
       '  transition: transform 0.12s ease, opacity 0.15s ease;',
       '}',
       '#hmlQuickHomeBtn:active { transform: scale(0.94); }',
       'html body.has-live-cam #hmlQuickHomeBtn { display: none !important; }',
-      'html body.has-compact-mode #hmlQuickHomeBtn { height: 26px; font-size: 10.5px; top: max(8px, env(safe-area-inset-top, 8px)); }',
+      'html body.has-compact-mode #hmlQuickHomeBtn { height: 26px; font-size: 10.5px; top: max(12px, calc(env(safe-area-inset-top, 8px) + 4px)); }',
 
       '#hmlCompactTitle {',
-      '  display: none; position: fixed; top: max(8px, env(safe-area-inset-top, 8px)); left: 50%; transform: translateX(-50%);',
+      '  display: none; position: fixed; top: max(12px, calc(env(safe-area-inset-top, 8px) + 4px)); left: 50%; transform: translateX(-50%);',
       '  z-index: 2147483630; font-size: 13px; font-weight: 800; letter-spacing: -0.02em;',
       '  color: rgba(255,255,255,0.94); pointer-events: none; line-height: 26px;',
       '}',
@@ -449,7 +449,6 @@
       'html body.has-live-cam #honda-nm-ticker,',
       'html body.has-live-cam #psdTickerBox,',
       'html body.has-live-cam #psdStageMeta,',
-      'html body.has-live-cam #honda-afk-banner,',
       'html body.has-live-cam #iosDealerBar,',
       'html body.has-live-cam .live-ios-dealer-strip,',
       'html body.has-live-cam.has-ps-deck .header { display: none !important; }',
@@ -469,14 +468,14 @@
       '  display: flex !important; flex-direction: column !important; align-items: center !important;',
       '}',
       'html body.has-live-cam.has-ps-deck .hs-specs-row {',
-      '  position: relative !important; top: auto !important; left: auto !important; right: auto !important;',
-      '  display: flex !important; justify-content: center !important; gap: 5px !important; margin: 0 0 3px !important; z-index: 14 !important;',
+      '  order: 0 !important; position: relative !important; top: auto !important; left: auto !important; right: auto !important;',
+      '  display: flex !important; justify-content: center !important; gap: 5px !important; margin: 2px 0 4px !important; z-index: 14 !important;',
       '}',
       'html body.has-live-cam.has-ps-deck .hs-vchip { font-size: 9px !important; padding: 2px 7px !important; }',
-      'html body.has-live-cam.has-ps-deck .hs-stage-head { margin: 0 !important; padding: 0 !important; position: relative !important; z-index: 13 !important; }',
+      'html body.has-live-cam.has-ps-deck .hs-stage-head { order: 1 !important; margin: 0 0 2px !important; padding: 0 !important; position: relative !important; z-index: 13 !important; }',
       'html body.has-live-cam.has-ps-deck .hs-bike-stage {',
-      '  width: min(94vw, 390px) !important; height: clamp(148px, 17.5vh, 172px) !important;',
-      '  margin: -4px 0 0 !important; padding: 0 !important; position: relative !important; z-index: 9 !important;',
+      '  order: 2 !important; width: min(94vw, 390px) !important; height: clamp(138px, 16.5dvh, 168px) !important;',
+      '  margin: 0 !important; padding: 0 !important; position: relative !important; z-index: 9 !important;',
       '}',
       'html body.has-live-cam.has-ps-deck .hs-bike-img { max-height: 100% !important; width: auto !important; }',
       'html body.has-live-cam.has-ps-deck #hsStatusBadge,',
@@ -494,11 +493,44 @@
       'html body.has-live-cam.has-ps-deck #honda-ps-deck {',
       '  position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important;',
       '  z-index: 30 !important;',
-      '  padding: 6px 8px max(10px, env(safe-area-inset-bottom, 8px)) !important;',
+      '  padding: 6px 8px max(16px, calc(env(safe-area-inset-bottom, 10px) + 6px)) !important;',
+      '}',
+      '@media (max-height: 820px) {',
+      '  html body.has-live-cam #hondaLiveCamBand { height: clamp(190px, 23dvh, 214px) !important; }',
+      '  html body.has-live-cam.has-ps-deck .main { padding-top: calc(clamp(190px, 23dvh, 214px) - 6px) !important; }',
+      '  html body.has-live-cam.has-ps-deck .hs-bike-stage { height: clamp(118px, 14.5dvh, 140px) !important; }',
       '}',
       'html body.has-live-cam.has-ps-deck .psd-slide-ctrl { padding: 5px 8px 6px !important; gap: 5px !important; }',
       'html body.has-live-cam.has-ps-deck .psd-sliders { gap: 5px !important; }',
       'html body.has-live-cam.has-ps-deck .psd-sbox { padding: 6px 10px !important; }',
+
+      /* 1-HP Live + Kamera: sembunyikan tombol Mic web app (sudah ada mic TikTok Live), rapikan AFK & Atur 2 kolom */
+      'html body.has-live-cam.has-ps-deck #psdBtnSuara { display: none !important; }',
+      'html body.has-live-cam.has-ps-deck .psd-actions-3 { grid-template-columns: 1fr 1fr !important; }',
+
+      /* Live popup zone anti-tabrakan (live_cam): rapi di bawah #hlcTopBar, tidak menutupi wajah/motor/resultCard */
+      'html body.has-live-cam #honda-ios-chat-toast,',
+      'html body.has-live-cam #honda-ios-reply-toast,',
+      'html body.has-live-cam #honda-afk-banner {',
+      '  top: calc(max(12px, calc(env(safe-area-inset-top, 8px) + 4px)) + 34px) !important;',
+      '  bottom: auto !important;',
+      '  left: 50% !important;',
+      '  right: auto !important;',
+      '  transform: translateX(-50%) !important;',
+      '  max-width: calc(100vw - 24px) !important;',
+      '  z-index: 2147483632 !important;',
+      '}',
+      'html body.has-live-cam:has(#honda-ios-chat-toast.is-visible) #honda-afk-banner,',
+      'html body.has-live-cam:has(#honda-ios-reply-toast.is-visible) #honda-afk-banner,',
+      'html body.has-live-cam:has(#hlcSheet.is-open) #honda-ios-chat-toast,',
+      'html body.has-live-cam:has(#hlcSheet.is-open) #honda-ios-reply-toast,',
+      'html body.has-live-cam:has(#hlcSheet.is-open) #honda-afk-banner { opacity: 0 !important; pointer-events: none !important; }',
+
+      /* Live biasa: beri ruang agar #honda-afk-banner tidak menyentuh tombol ‹ Mode di kiri atas */
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-afk-banner {',
+      '  max-width: calc(100vw - 160px) !important;',
+      '  top: max(12px, calc(env(safe-area-inset-top, 8px) + 4px)) !important;',
+      '}',
 
       /* ---- Mode: Kalkulator Ringkas (Full summary card + Ketik DP + clean sliders) ---- */
       'html body.has-compact-mode #hondaLiveCamBand,',
@@ -507,6 +539,10 @@
       'html body.has-compact-mode #hsDualSpotlights,',
       'html body.has-compact-mode #hsEdgePeek,',
       'html body.has-compact-mode #honda-afk-banner,',
+      'html body.has-compact-mode #honda-ios-chat-toast,',
+      'html body.has-compact-mode #honda-ios-reply-toast,',
+      'html body.has-compact-mode #honda-stickman-actor,',
+      'html body.has-compact-mode #honda-stickman-bubble,',
       'html body.has-compact-mode #honda-dynamic-island-host,',
       'html body.has-compact-mode #psdTickerBox,',
       'html body.has-compact-mode #psdStageMeta,',
@@ -1123,7 +1159,7 @@
     wrap.setAttribute('aria-label', 'Pilih Mode Aplikasi');
     wrap.innerHTML = [
       '<div class="hml-top">',
-      '  <img class="hml-wing" src="logo-honda-wing.png?v=273" alt="Honda">',
+      '  <img class="hml-wing" src="logo-honda-wing.png?v=275" alt="Honda">',
       '  <div class="hml-brand">Daya Motor Cibiru · Bandung</div>',
       '  <h1 class="hml-title">Pilih Mode Aplikasi</h1>',
       '  <div class="hml-status-pill"><span class="hml-status-dot" id="hmlStatusDot"></span><span id="hmlStatusTxt">TikTok WS · TTS</span></div>',
@@ -1160,7 +1196,7 @@
       '      <span>Ingat pilihan terakhir</span>',
       '      <span class="hml-sw" aria-hidden="true"></span>',
       '    </button>',
-      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v273</div>',
+      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v275</div>',
       '  </div>',
       '</div>'
     ].join('');
