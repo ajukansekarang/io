@@ -1,8 +1,10 @@
 /* =========================================================
-   mode-launcher.js (v267) — Menu Utama (Launcher) & 3 Mode Presisi
-   1. 'live'     : Mode Live (Default v264 Showroom Obsidian + Dual Spotlight)
-   2. 'live_cam' : Live + Kamera (Proporsional 1 layar: Kamera + Motor + Harga + WA + Deck)
-   3. 'compact'  : Kalkulator Ringkas (Bersih, ergonomis, 100% fokus sales harian)
+   mode-launcher.js (v268) — Menu Utama (Launcher) & 3 Mode Presisi
+   1. 'live'     : Mode Live (Showroom Obsidian + tombol ‹ Mode di pojok kiri atas)
+   2. 'live_cam' : Live + Kamera (Kamera default OFF, pilih sumber/HP/webcam,
+                   atur ketinggian Y, zoom & mirror, layout bebas tabrakan)
+   3. 'compact'  : Kalkulator Ringkas (Ultra-simple: nama motor, cash, DP, cicilan,
+                   pilih tipe motor, slider DP & cicilan, tenor; Komen & Promo mati)
    Pure Matte Sculpted Emboss Dual-Tone · 120fps Pure GPU (0 transition:all)
    ========================================================= */
 (function () {
@@ -10,22 +12,79 @@
 
   var STORAGE_MODE = 'honda_app_mode_v265';
   var STORAGE_REMEMBER = 'honda_app_mode_remember_v265';
-  var STORAGE_MIRROR = 'honda_cam_mirror_v265';
+  var STORAGE_CAM_CFG = 'honda_cam_cfg_v268';
 
   var currentMode = 'live';
   var rememberLast = false;
-  var camMirror = true;
-  var camStream = null;
   var wsLiveOk = false;
   var ttsEngineTxt = 'TTS';
   var savedAfkEnabled = null;
 
+  // Camera state (DEFAULT: OFF saat masuk mode live_cam)
+  var camEnabled = false;
+  var camStream = null;
+  var camDevices = [];
+  var camCfg = {
+    deviceId: '',
+    facingMode: 'user',
+    posY: 42,       // % vertical object-position (0=atas, 100=bawah)
+    zoom: 1.0,      // 1.0 .. 2.2
+    mirror: true
+  };
+
   try {
     if (localStorage.getItem(STORAGE_REMEMBER) === '1') rememberLast = true;
-    if (localStorage.getItem(STORAGE_MIRROR) === '0') camMirror = false;
     var sm = localStorage.getItem(STORAGE_MODE);
     if (sm === 'live' || sm === 'live_cam' || sm === 'compact') currentMode = sm;
+    var rawCfg = localStorage.getItem(STORAGE_CAM_CFG);
+    if (rawCfg) {
+      var parsed = JSON.parse(rawCfg);
+      if (parsed && typeof parsed === 'object') {
+        if (typeof parsed.deviceId === 'string') camCfg.deviceId = parsed.deviceId;
+        if (parsed.facingMode === 'user' || parsed.facingMode === 'environment') camCfg.facingMode = parsed.facingMode;
+        if (typeof parsed.posY === 'number' && isFinite(parsed.posY)) camCfg.posY = Math.max(0, Math.min(100, parsed.posY));
+        if (typeof parsed.zoom === 'number' && isFinite(parsed.zoom)) camCfg.zoom = Math.max(1.0, Math.min(2.2, parsed.zoom));
+        if (typeof parsed.mirror === 'boolean') camCfg.mirror = parsed.mirror;
+      }
+    }
   } catch (e) {}
+
+  function saveCamCfg() {
+    try { localStorage.setItem(STORAGE_CAM_CFG, JSON.stringify(camCfg)); } catch (e) {}
+  }
+
+  function applyCamVisualVars() {
+    var band = document.getElementById('hondaLiveCamBand');
+    if (!band) return;
+    band.style.setProperty('--hml-cam-y', camCfg.posY + '%');
+    band.style.setProperty('--hml-cam-zoom', String(camCfg.zoom));
+    band.style.setProperty('--hml-cam-flip', camCfg.mirror ? '-1' : '1');
+    band.classList.toggle('is-cam-on', camEnabled && !!camStream);
+    band.classList.toggle('is-cam-off', !camEnabled);
+
+    var yLbl = document.getElementById('hlcPosYVal');
+    var zLbl = document.getElementById('hlcZoomVal');
+    var yInp = document.getElementById('hlcPosYRange');
+    var zInp = document.getElementById('hlcZoomRange');
+    var swMir = document.getElementById('hlcMirrorSw');
+    var swMirSet = document.getElementById('swHmlMirror');
+    if (yLbl) yLbl.textContent = Math.round(camCfg.posY) + '%';
+    if (zLbl) zLbl.textContent = Math.round(camCfg.zoom * 100) + '%';
+    if (yInp && document.activeElement !== yInp) yInp.value = String(Math.round(camCfg.posY));
+    if (zInp && document.activeElement !== zInp) zInp.value = String(Math.round(camCfg.zoom * 100));
+    if (swMir) swMir.classList.toggle('is-on', camCfg.mirror);
+    if (swMirSet) swMirSet.classList.toggle('is-on', camCfg.mirror);
+
+    var togBtn = document.getElementById('hlcToggleCamBtn');
+    var togTxt = document.getElementById('hlcToggleCamTxt');
+    if (togBtn) togBtn.classList.toggle('is-on', camEnabled);
+    if (togTxt) togTxt.textContent = camEnabled ? 'Matikan' : 'Kamera';
+
+    var bFront = document.getElementById('hlcFaceFront');
+    var bBack = document.getElementById('hlcFaceBack');
+    if (bFront) bFront.classList.toggle('is-on', !camCfg.deviceId && camCfg.facingMode === 'user');
+    if (bBack) bBack.classList.toggle('is-on', !camCfg.deviceId && camCfg.facingMode === 'environment');
+  }
 
   function injectStyles() {
     var old = document.getElementById('honda-mode-launcher-css');
@@ -48,7 +107,11 @@
       'html body.hml-is-open #honda-stickman-actor,',
       'html body.hml-is-open #honda-stickman-bubble,',
       'html body.hml-is-open #honda-ios-chat-toast,',
-      'html body.hml-is-open #honda-ios-reply-toast { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }',
+      'html body.hml-is-open #honda-ios-reply-toast,',
+      'html body.hml-is-open #hlcSheet,',
+      'html body.hml-is-open #hlcTopBar,',
+      'html body.hml-is-open #hmlQuickHomeBtn,',
+      'html body.hml-is-open #hmlCompactTitle { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }',
 
       '.hml-top {',
       '  position: relative; flex: 0 0 auto;',
@@ -135,73 +198,191 @@
       '.hml-rem-pill.is-on .hml-sw::after { transform: translateX(16px); }',
       '.hml-credit { font-size: 11px; font-weight: 600; color: #6B7280; letter-spacing: 0.01em; }',
 
-      /* ---- Mode: Live + Kamera (Proportional single-screen: Cam + Bike + Price + WA + Deck) ---- */
+      /* ---- Global Back Button ‹ Mode (visible in 'live' & 'compact'; 'live_cam' uses #hlcTopBar) ---- */
+      '#hmlQuickHomeBtn {',
+      '  display: inline-flex; position: fixed; top: max(8px, env(safe-area-inset-top, 8px)); left: 10px;',
+      '  z-index: 2147483630; align-items: center; gap: 3px;',
+      '  height: 26px; padding: 0 10px 0 8px; border-radius: 999px; border: 0; cursor: pointer;',
+      '  font-size: 10.5px; font-weight: 700; color: rgba(255,255,255,0.92);',
+      '  background: rgba(255,255,255,0.11);',
+      '  box-shadow: inset 1px 1px 2px rgba(255,255,255,0.10), 0 2px 8px rgba(0,0,0,0.35);',
+      '  -webkit-tap-highlight-color: transparent;',
+      '  transition: transform 0.12s ease, opacity 0.15s ease;',
+      '}',
+      '#hmlQuickHomeBtn:active { transform: scale(0.94); }',
+      'html body.has-live-cam #hmlQuickHomeBtn { display: none !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header {',
+      '  padding-top: max(36px, calc(env(safe-area-inset-top, 8px) + 26px)) !important;',
+      '}',
+      '#hmlCompactTitle {',
+      '  display: none; position: fixed; top: max(8px, env(safe-area-inset-top, 8px)); left: 50%; transform: translateX(-50%);',
+      '  z-index: 2147483630; font-size: 13px; font-weight: 800; letter-spacing: -0.02em;',
+      '  color: rgba(255,255,255,0.94); pointer-events: none; line-height: 26px;',
+      '}',
+      'html body.has-compact-mode #hmlCompactTitle { display: block; }',
+
+      /* ---- Mode: Live + Kamera (Slim top bar + Camera Band + Zero-overlap stage) ---- */
+      '#hlcTopBar {',
+      '  display: none; position: fixed; top: 0; left: 0; right: 0;',
+      '  height: calc(max(8px, env(safe-area-inset-top, 8px)) + 34px);',
+      '  padding: max(8px, env(safe-area-inset-top, 8px)) 10px 6px;',
+      '  z-index: 2147483635; align-items: center; justify-content: space-between; gap: 8px;',
+      '  background: linear-gradient(180deg, rgba(14,15,18,0.88) 0%, rgba(14,15,18,0.45) 75%, transparent 100%);',
+      '  box-sizing: border-box;',
+      '}',
+      'html body.has-live-cam #hlcTopBar { display: flex; }',
+      '.hlc-bar-btn {',
+      '  display: inline-flex; align-items: center; gap: 5px;',
+      '  height: 28px; padding: 0 11px; border-radius: 999px; border: 0; cursor: pointer;',
+      '  font-size: 11px; font-weight: 700; color: #FFFFFF;',
+      '  background: rgba(22,24,29,0.82);',
+      '  box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 3px 10px rgba(0,0,0,0.38);',
+      '  -webkit-tap-highlight-color: transparent;',
+      '  transition: transform 0.12s ease, background-color 0.18s ease;',
+      '}',
+      '.hlc-bar-btn:active { transform: scale(0.95); }',
+      '.hlc-bar-right { display: inline-flex; align-items: center; gap: 6px; }',
+      '.hlc-bar-dot { width: 7px; height: 7px; border-radius: 50%; background: #8E8E93; }',
+      '#hlcToggleCamBtn.is-on { background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); }',
+      '#hlcToggleCamBtn.is-on .hlc-bar-dot { background: #30D158; box-shadow: 0 0 6px rgba(48,209,88,0.85); }',
+      '.hlc-bar-icon { padding: 0; width: 28px; justify-content: center; }',
+
       '#hondaLiveCamBand {',
       '  display: none; position: fixed; top: 0; left: 0; right: 0;',
-      '  height: clamp(178px, 23vh, 218px);',
-      '  z-index: 2; overflow: hidden; background: #0E0F12; pointer-events: none;',
+      '  height: clamp(184px, 22.5vh, 220px);',
+      '  z-index: 2; overflow: hidden; background: #0E0F12;',
+      '  --hml-cam-y: 42%; --hml-cam-zoom: 1; --hml-cam-flip: -1;',
       '}',
       'html body.has-live-cam #hondaLiveCamBand { display: block; }',
       '#hondaLiveCamVideo {',
-      '  width: 100%; height: 100%; object-fit: cover; object-position: center 22%;',
-      '  display: block; transform: scaleX(-1);',
+      '  width: 100%; height: 100%; display: block;',
+      '  object-fit: cover; object-position: center var(--hml-cam-y, 42%);',
+      '  transform-origin: center var(--hml-cam-y, 42%);',
+      '  transform: scaleX(var(--hml-cam-flip, -1)) scale(var(--hml-cam-zoom, 1));',
+      '  opacity: 0; transition: opacity 0.2s ease;',
+      '  pointer-events: none;',
       '}',
-      '#hondaLiveCamBand.no-mirror #hondaLiveCamVideo { transform: scaleX(1); }',
+      '#hondaLiveCamBand.is-cam-on #hondaLiveCamVideo { opacity: 1; }',
       '.hlc-fade {',
       '  position: absolute; inset: 0; pointer-events: none;',
-      '  background: linear-gradient(180deg, rgba(14,15,18,0.52) 0%, rgba(14,15,18,0.06) 30%, rgba(14,15,18,0.08) 60%, rgba(14,15,18,0.88) 90%, #0E0F12 100%);',
+      '  background: linear-gradient(180deg, rgba(14,15,18,0.28) 0%, rgba(14,15,18,0.0) 34%, rgba(14,15,18,0.04) 68%, rgba(14,15,18,0.88) 92%, #0E0F12 100%);',
       '}',
       '.hlc-badge {',
-      '  position: absolute; left: 12px; bottom: 10px;',
-      '  display: inline-flex; align-items: center; gap: 5px;',
-      '  padding: 3px 9px; border-radius: 999px;',
+      '  display: none; position: absolute; left: 12px; bottom: 8px;',
+      '  align-items: center; gap: 5px; pointer-events: none;',
+      '  padding: 2.5px 9px; border-radius: 999px;',
       '  font-size: 9px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase;',
       '  color: #FFFFFF; background: rgba(14,15,18,0.72);',
       '}',
+      '#hondaLiveCamBand.is-cam-on .hlc-badge { display: inline-flex; }',
       '.hlc-dot { width: 6px; height: 6px; border-radius: 50%; background: #FF3B30; }',
-      '.hlc-msg {',
-      '  display: none; position: absolute; inset: 0; padding: 16px;',
-      '  align-items: center; justify-content: center; text-align: center;',
-      '  font-size: 11.5px; font-weight: 600; color: rgba(255,255,255,0.82);',
-      '  background: #0E0F12; pointer-events: auto; cursor: pointer;',
-      '}',
-      '#hondaLiveCamBand.is-error .hlc-msg { display: flex; }',
-      '#hondaLiveCamBand.is-error #hondaLiveCamVideo { opacity: 0; }',
 
-      /* Exact vertical rhythm so Cam + Bike + Price + WA + Deck ALL fit on 1 screen with ZERO overlap */
+      '.hlc-off-panel {',
+      '  position: absolute; inset: 0; padding-top: 30px;',
+      '  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;',
+      '  background: radial-gradient(ellipse 80% 70% at 50% 48%, rgba(255,255,255,0.06) 0%, transparent 72%), #0E0F12;',
+      '  color: rgba(255,255,255,0.78); text-align: center;',
+      '}',
+      '#hondaLiveCamBand.is-cam-on .hlc-off-panel { display: none; }',
+      '.hlc-off-title { font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.82); }',
+      '.hlc-off-sub { font-size: 10.5px; color: rgba(255,255,255,0.5); max-width: 250px; line-height: 1.35; }',
+      '.hlc-start-btn {',
+      '  margin-top: 2px; height: 32px; padding: 0 16px; border-radius: 999px; border: 0; cursor: pointer;',
+      '  background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); color: #FFFFFF;',
+      '  font-size: 11.5px; font-weight: 700; letter-spacing: 0.01em;',
+      '  box-shadow: 0 4px 12px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.18);',
+      '}',
+      '.hlc-start-btn:active { transform: scale(0.96); }',
+
+      /* Camera settings bottom sheet (Pure Matte Sculpted Emboss) */
+      '#hlcSheet {',
+      '  position: fixed; left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom, 10px));',
+      '  z-index: 2147483640; border-radius: 22px; padding: 14px 14px 16px;',
+      '  background: #DFE3EA; color: #16181D;',
+      '  box-shadow: 0 -10px 32px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.85);',
+      '  transform: translateY(120%); opacity: 0; visibility: hidden; pointer-events: none;',
+      '  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, visibility 0.2s ease;',
+      '  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;',
+      '}',
+      '#hlcSheet.is-open { transform: translateY(0); opacity: 1; visibility: visible; pointer-events: auto; }',
+      '.hlc-sh-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }',
+      '.hlc-sh-title { font-size: 14px; font-weight: 800; letter-spacing: -0.02em; }',
+      '.hlc-sh-close {',
+      '  width: 28px; height: 28px; border-radius: 999px; border: 0; cursor: pointer;',
+      '  background: linear-gradient(145deg, #E8ECF2 0%, #D6DCE5 100%); color: #16181D;',
+      '  box-shadow: 2px 2px 6px rgba(140,150,168,0.48), -2px -2px 5px rgba(255,255,255,0.85);',
+      '  font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center;',
+      '}',
+      '.hlc-sh-group { margin-bottom: 10px; }',
+      '.hlc-sh-lbl { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #3B424D; margin-bottom: 5px; }',
+      '.hlc-sh-row { display: flex; gap: 8px; align-items: center; }',
+      '.hlc-sh-select {',
+      '  flex: 1 1 auto; min-width: 0; height: 34px; border-radius: 11px; border: 0; padding: 0 10px;',
+      '  font-size: 11.5px; font-weight: 600; color: #16181D;',
+      '  background: #D2D7E0; box-shadow: inset 2px 2px 4px rgba(140,150,168,0.52), inset -2px -2px 4px rgba(255,255,255,0.72);',
+      '}',
+      '.hlc-sh-btn {',
+      '  flex: 0 0 auto; height: 34px; padding: 0 12px; border-radius: 11px; border: 0; cursor: pointer;',
+      '  font-size: 11px; font-weight: 700; color: #16181D;',
+      '  background: linear-gradient(145deg, #E8ECF2 0%, #D6DCE5 100%);',
+      '  box-shadow: 3px 3px 7px rgba(140,150,168,0.46), -2px -2px 6px rgba(255,255,255,0.82);',
+      '}',
+      '.hlc-sh-btn.is-on { background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); color: #FFFFFF; box-shadow: 2px 3px 8px rgba(74,17,32,0.34); }',
+      '.hlc-sh-range {',
+      '  width: 100%; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px;',
+      '  background: #C9D0DC; box-shadow: inset 1px 1px 3px rgba(125,136,154,0.6), inset -1px -1px 2px rgba(255,255,255,0.75);',
+      '  outline: none;',
+      '}',
+      '.hlc-sh-range::-webkit-slider-thumb {',
+      '  -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%;',
+      '  background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); border: 2px solid #F2F5F8;',
+      '  box-shadow: 0 2px 6px rgba(0,0,0,0.28); cursor: pointer;',
+      '}',
+      '.hlc-sh-hint { font-size: 10px; color: #5C6470; line-height: 1.35; margin-top: 6px; }',
+
+      /* Exact vertical rhythm for Live + Kamera (ZERO overlap across cam, bike, resultCard, deck) */
       'html body.has-live-cam #hsDualSpotlights,',
       'html body.has-live-cam #hsEdgePeek,',
       'html body.has-live-cam #honda-nm-ticker,',
       'html body.has-live-cam #psdTickerBox,',
-      'html body.has-live-cam #honda-afk-banner { display: none !important; }',
-      'html body.has-live-cam.has-ps-deck .header {',
-      '  background: transparent !important; box-shadow: none !important; z-index: 25 !important;',
+      'html body.has-live-cam #psdStageMeta,',
+      'html body.has-live-cam #honda-afk-banner,',
+      'html body.has-live-cam #iosDealerBar,',
+      'html body.has-live-cam .live-ios-dealer-strip,',
+      'html body.has-live-cam.has-ps-deck .header { display: none !important; }',
+
+      'html body.has-live-cam.has-ps-deck .main {',
+      '  padding-top: calc(clamp(184px, 22.5vh, 220px) + 2px) !important;',
+      '  padding-bottom: 4px !important;',
       '}',
-      'html body.has-live-cam.has-ps-deck .header .live-info-btn,',
-      'html body.has-live-cam.has-ps-deck .header #ctaBtn,',
-      'html body.has-live-cam.has-ps-deck .header .cta,',
-      'html body.has-live-cam.has-ps-deck #psdStageMeta { display: none !important; }',
       'html body.has-live-cam.has-ps-deck .main .stack {',
-      '  margin-top: clamp(136px, 18.2vh, 172px) !important;',
-      '  gap: 5px !important;',
+      '  margin-top: 0 !important;',
+      '  padding-top: 0 !important;',
+      '  gap: 6px !important;',
       '}',
       'html body.has-live-cam.has-ps-deck .main .stack > #openPicker {',
-      '  margin-top: 0 !important; padding-top: 2px !important; padding-bottom: 2px !important;',
+      '  margin: 0 !important; padding: 2px 12px 2px !important; min-height: 0 !important;',
       '}',
-      'html body.has-live-cam.has-ps-deck .hs-bike-stage { height: 132px !important; }',
-      'html body.has-live-cam.has-ps-deck .hs-watermark { font-size: 36px !important; top: 8px !important; }',
+      'html body.has-live-cam.has-ps-deck .hs-bike-stage { height: clamp(118px, 14.5vh, 142px) !important; margin: 0 !important; }',
+      'html body.has-live-cam.has-ps-deck .hs-watermark { font-size: 32px !important; top: 4px !important; opacity: 0.16 !important; }',
       'html body.has-live-cam.has-ps-deck .hs-specs-row { display: none !important; }',
-      'html body.has-live-cam.has-ps-deck .hs-status-badge { bottom: 4px !important; font-size: 9px !important; padding: 2.5px 10px !important; }',
-      'html body.has-live-cam.has-ps-deck #resultCard { height: 74px !important; min-height: 74px !important; max-height: 74px !important; padding: 8px 14px !important; }',
-      'html body.has-live-cam.has-ps-deck .live-ios-dealer-strip,',
-      'html body.has-live-cam.has-ps-deck #iosDealerBar { padding: 5px 10px !important; min-height: 40px !important; }',
-      'html body.has-live-cam.has-ps-deck #honda-ps-deck { padding: 6px 12px max(8px, env(safe-area-inset-bottom, 6px)) !important; }',
-      'html body.has-live-cam.has-ps-deck .psd-sliders { gap: 5px !important; margin-bottom: 5px !important; }',
-      'html body.has-live-cam.has-ps-deck .psd-sbox { padding: 6px 10px !important; }',
-      'html body.has-live-cam.has-ps-deck .psd-tenors { margin-bottom: 6px !important; }',
+      'html body.has-live-cam.has-ps-deck .hs-status-badge { bottom: 2px !important; font-size: 9px !important; padding: 2px 9px !important; }',
+      'html body.has-live-cam.has-ps-deck #resultCard {',
+      '  height: 74px !important; min-height: 74px !important; max-height: 74px !important;',
+      '  padding: 8px 14px !important; margin: 0 10px 4px !important; position: relative !important; z-index: 6 !important;',
+      '}',
+      'html body.has-live-cam.has-ps-deck #honda-ps-deck {',
+      '  position: relative !important; z-index: 5 !important;',
+      '  padding: 4px 8px max(8px, env(safe-area-inset-bottom, 6px)) !important;',
+      '}',
+      'html body.has-live-cam.has-ps-deck .psd-slide-ctrl { padding: 5px 8px 6px !important; gap: 5px !important; }',
+      'html body.has-live-cam.has-ps-deck .psd-sliders { gap: 5px !important; }',
+      'html body.has-live-cam.has-ps-deck .psd-sbox { padding: 5px 10px !important; }',
 
-      /* ---- Mode: Kalkulator Ringkas (Ultra-clean, ergonomic daily sales tool) ---- */
+      /* ---- Mode: Kalkulator Ringkas (Ultra-simple: bike name, cash, DP, cicilan, picker, sliders, tenor) ---- */
       'html body.has-compact-mode #hondaLiveCamBand,',
+      'html body.has-compact-mode #hlcTopBar,',
+      'html body.has-compact-mode #hlcSheet,',
       'html body.has-compact-mode #hsDualSpotlights,',
       'html body.has-compact-mode #hsEdgePeek,',
       'html body.has-compact-mode #honda-afk-banner,',
@@ -215,37 +396,41 @@
       'html body.has-compact-mode .hs-ghost,',
       'html body.has-compact-mode .hs-specs-row,',
       'html body.has-compact-mode .header .live-info-btn,',
+      'html body.has-compact-mode .header .brand-text,',
+      'html body.has-compact-mode .header .brand-logo,',
       'html body.has-compact-mode .header #ctaBtn,',
       'html body.has-compact-mode .header .cta,',
-      'html body.has-compact-mode .psd-top .psd-ptabs,',
+      'html body.has-compact-mode .psd-label-row,',
+      'html body.has-compact-mode .psd-page-tabs,',
       'html body.has-compact-mode .psd-ptabs,',
+      'html body.has-compact-mode .psd-status-pair,',
+      'html body.has-compact-mode #psdFlamePromoBtn,',
       'html body.has-compact-mode #psdWsBadge,',
       'html body.has-compact-mode #psdTtsBadge,',
+      'html body.has-compact-mode .psd-actions,',
       'html body.has-compact-mode #psdBtnSuara,',
-      'html body.has-compact-mode #psdQuickAfk { display: none !important; }',
-      'html body.has-compact-mode.has-ps-deck .header .brand-logo { opacity: 0 !important; pointer-events: none !important; }',
-      'html body.has-compact-mode.has-ps-deck .main .stack { margin-top: 2px !important; gap: 10px !important; }',
-      'html body.has-compact-mode.has-ps-deck .hs-bike-stage { height: 224px !important; }',
-      'html body.has-compact-mode.has-ps-deck .psd-actions-3 { grid-template-columns: 1fr !important; }',
-      'html body.has-compact-mode.has-ps-deck #psdOpenSettings { width: 100% !important; height: 42px !important; }',
-      'html body.has-compact-mode.has-ps-deck .psd-top { justify-content: flex-end !important; min-height: 28px !important; margin-bottom: 4px !important; }',
+      'html body.has-compact-mode #psdQuickAfk,',
+      'html body.has-compact-mode #psdOpenSettings { display: none !important; }',
 
-      /* Compact clean header pill bar (‹ Mode | Title | Promo hint) */
-      '#hmlCompactTitle {',
-      '  display: none; position: fixed; top: max(12px, env(safe-area-inset-top, 10px)); left: 50%; transform: translateX(-50%);',
-      '  z-index: 2147483630; font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em;',
-      '  color: rgba(255,255,255,0.92); pointer-events: none; line-height: 28px;',
+      'html body.has-compact-mode.has-ps-deck .header {',
+      '  min-height: calc(max(8px, env(safe-area-inset-top, 8px)) + 34px) !important;',
+      '  height: calc(max(8px, env(safe-area-inset-top, 8px)) + 34px) !important;',
+      '  padding: 0 !important; background: transparent !important; box-shadow: none !important;',
       '}',
-      'html body.has-compact-mode #hmlCompactTitle { display: block; }',
-      '#hmlQuickHomeBtn {',
-      '  display: none; position: fixed; top: max(12px, env(safe-area-inset-top, 10px)); left: 12px;',
-      '  z-index: 2147483630; align-items: center; gap: 4px;',
-      '  height: 28px; padding: 0 11px; border-radius: 999px; border: 0; cursor: pointer;',
-      '  font-size: 11px; font-weight: 700; color: #FFFFFF;',
-      '  background: rgba(255,255,255,0.12);',
-      '  box-shadow: inset 1px 1px 2px rgba(255,255,255,0.12), 0 3px 10px rgba(0,0,0,0.32);',
+      'html body.has-compact-mode.has-ps-deck .main { padding-top: 6px !important; }',
+      'html body.has-compact-mode.has-ps-deck .main .stack { margin-top: 0 !important; padding-top: 0 !important; gap: 10px !important; }',
+      'html body.has-compact-mode.has-ps-deck .hs-bike-stage { height: clamp(190px, 26vh, 240px) !important; }',
+      'html body.has-compact-mode.has-ps-deck #resultCard {',
+      '  height: 84px !important; min-height: 84px !important; max-height: 84px !important;',
+      '  margin: 0 12px 6px !important;',
       '}',
-      'html body.has-compact-mode #hmlQuickHomeBtn { display: inline-flex; }'
+      'html body.has-compact-mode.has-ps-deck #honda-ps-deck {',
+      '  padding: 10px 12px max(18px, env(safe-area-inset-bottom, 16px)) !important;',
+      '}',
+      'html body.has-compact-mode.has-ps-deck .psd-slide-ctrl { gap: 10px !important; padding: 6px 8px 4px !important; }',
+      'html body.has-compact-mode.has-ps-deck .psd-motor-row { margin-bottom: 2px !important; }',
+      'html body.has-compact-mode.has-ps-deck .psd-sliders { gap: 10px !important; }',
+      'html body.has-compact-mode.has-ps-deck .psd-sbox { padding: 10px 12px !important; }'
     ].join('\n');
 
     var style = document.createElement('style');
@@ -265,24 +450,46 @@
     if (vid) {
       try { vid.srcObject = null; } catch (e) {}
     }
+    camEnabled = false;
+    applyCamVisualVars();
+  }
+
+  function populateCameraDevices() {
+    var sel = document.getElementById('hlcDeviceSelect');
+    if (!sel || !navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    navigator.mediaDevices.enumerateDevices()
+      .then(function (list) {
+        camDevices = (list || []).filter(function (d) { return d.kind === 'videoinput'; });
+        var html = '<option value="">Otomatis (' + (camCfg.facingMode === 'environment' ? 'Belakang' : 'Depan') + ')</option>';
+        camDevices.forEach(function (d, idx) {
+          var lbl = d.label && d.label.trim() ? d.label.trim() : ('Kamera #' + (idx + 1));
+          var selected = (camCfg.deviceId && camCfg.deviceId === d.deviceId) ? ' selected' : '';
+          html += '<option value="' + d.deviceId.replace(/"/g, '&quot;') + '"' + selected + '>' + lbl.replace(/</g, '&lt;') + '</option>';
+        });
+        sel.innerHTML = html;
+      })
+      .catch(function () {});
   }
 
   function startCamera() {
-    var band = document.getElementById('hondaLiveCamBand');
+    var sub = document.getElementById('hlcOffSub');
     var vid = document.getElementById('hondaLiveCamVideo');
-    var msg = document.getElementById('hondaLiveCamMsg');
-    if (!band || !vid) return;
-    band.classList.toggle('no-mirror', !camMirror);
+    if (!vid) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      band.classList.add('is-error');
-      if (msg) msg.textContent = 'Kamera tidak didukung di browser ini · ketuk untuk coba lagi';
+      if (sub) sub.textContent = 'Browser ini tidak mendukung akses kamera.';
       return;
     }
-    if (camStream) return;
-    band.classList.remove('is-error');
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
+    stopCamera();
+    camEnabled = true;
+    applyCamVisualVars();
+
+    var videoConstraint = camCfg.deviceId
+      ? { deviceId: { exact: camCfg.deviceId } }
+      : { facingMode: { ideal: camCfg.facingMode } };
+
+    navigator.mediaDevices.getUserMedia({ video: videoConstraint, audio: false })
       .then(function (stream) {
-        if (currentMode !== 'live_cam') {
+        if (currentMode !== 'live_cam' || !camEnabled) {
           stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
           return;
         }
@@ -290,11 +497,58 @@
         vid.srcObject = stream;
         var p = vid.play();
         if (p && typeof p.catch === 'function') p.catch(function () {});
+        applyCamVisualVars();
+        populateCameraDevices();
       })
       .catch(function () {
-        band.classList.add('is-error');
-        if (msg) msg.textContent = 'Izin kamera belum aktif · ketuk di sini untuk mengaktifkan';
+        // Fallback once without exact deviceId if previously saved webcam disconnected
+        if (camCfg.deviceId) {
+          camCfg.deviceId = '';
+          saveCamCfg();
+          navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: camCfg.facingMode } }, audio: false })
+            .then(function (stream) {
+              if (currentMode !== 'live_cam' || !camEnabled) {
+                stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+                return;
+              }
+              camStream = stream;
+              vid.srcObject = stream;
+              var p = vid.play();
+              if (p && typeof p.catch === 'function') p.catch(function () {});
+              applyCamVisualVars();
+              populateCameraDevices();
+            })
+            .catch(function () {
+              camEnabled = false;
+              if (sub) sub.textContent = 'Izin kamera belum aktif. Cek izin browser lalu coba lagi.';
+              applyCamVisualVars();
+            });
+          return;
+        }
+        camEnabled = false;
+        if (sub) sub.textContent = 'Izin kamera belum aktif. Cek izin browser lalu coba lagi.';
+        applyCamVisualVars();
       });
+  }
+
+  function openCamSheet() {
+    populateCameraDevices();
+    var sh = document.getElementById('hlcSheet');
+    if (sh) sh.classList.add('is-open');
+  }
+
+  function closeCamSheet() {
+    var sh = document.getElementById('hlcSheet');
+    if (sh) sh.classList.remove('is-open');
+  }
+
+  function forceControlSlide() {
+    try {
+      var deck = document.getElementById('honda-ps-deck');
+      if (deck) deck.classList.remove('is-inbox-page');
+      var trk = document.getElementById('psdSlidesTrack');
+      if (trk) trk.style.transform = 'translate3d(0,0,0)';
+    } catch (e) {}
   }
 
   function applyMode(mode, opts) {
@@ -307,13 +561,11 @@
     body.classList.toggle('has-live-cam', mode === 'live_cam');
     body.classList.toggle('has-compact-mode', mode === 'compact');
 
-    if (mode === 'live_cam') {
-      startCamera();
-    } else {
-      stopCamera();
-    }
+    // Camera is STRICTLY OFF by default when entering live_cam
+    stopCamera();
+    closeCamSheet();
 
-    // Auto-mute AFK voice while in daily calculator ('compact'), including cold-reload when remembered
+    // Auto-mute AFK voice while in daily calculator ('compact')
     function muteAfkIfNeeded() {
       if (currentMode !== 'compact') return;
       try {
@@ -329,6 +581,7 @@
     if (mode === 'compact') {
       muteAfkIfNeeded();
       setTimeout(muteAfkIfNeeded, 650);
+      forceControlSlide();
     } else if (prev === 'compact' && mode !== 'compact' && savedAfkEnabled !== null) {
       try {
         if (window.HondaAfkMode && typeof window.HondaAfkMode.setEnabled === 'function') {
@@ -336,14 +589,6 @@
         }
       } catch (e) {}
       savedAfkEnabled = null;
-    }
-
-    // Keep slides track on Kontrol (page 0) when switching into compact calculator
-    if (mode === 'compact') {
-      try {
-        var trk = document.getElementById('psdSlidesTrack');
-        if (trk) trk.style.transform = 'translate3d(0,0,0)';
-      } catch (e) {}
     }
 
     var cards = document.querySelectorAll('#hondaModeLauncher .hml-card');
@@ -357,6 +602,8 @@
       modeLabel.textContent = mode === 'live_cam' ? 'Aktif: Live + Kamera' : (mode === 'compact' ? 'Aktif: Kalkulator Ringkas' : 'Aktif: Mode Live');
     }
 
+    applyCamVisualVars();
+
     if (opts && opts.keepLauncherOpen) {
       openLauncher();
     } else {
@@ -365,6 +612,8 @@
   }
 
   function openLauncher() {
+    closeCamSheet();
+    stopCamera();
     var el = document.getElementById('hondaModeLauncher');
     if (el) el.classList.add('is-open');
     document.body.classList.add('hml-is-open');
@@ -383,19 +632,128 @@
     if (txt) txt.textContent = (wsLiveOk ? 'TikTok LIVE' : 'TikTok WS') + ' · ' + ttsEngineTxt;
   }
 
-  function buildCameraBand() {
-    if (document.getElementById('hondaLiveCamBand')) return;
-    var band = document.createElement('div');
-    band.id = 'hondaLiveCamBand';
-    band.innerHTML = [
-      '<video id="hondaLiveCamVideo" autoplay playsinline muted></video>',
-      '<div class="hlc-fade"></div>',
-      '<div class="hlc-badge"><span class="hlc-dot"></span><span>LIVE · CIBIRU</span></div>',
-      '<div class="hlc-msg" id="hondaLiveCamMsg">Menyiapkan kamera...</div>'
-    ].join('');
-    document.body.insertBefore(band, document.body.firstChild);
-    var msg = document.getElementById('hondaLiveCamMsg');
-    if (msg) msg.addEventListener('click', startCamera);
+  function buildCameraUI() {
+    if (!document.getElementById('hlcTopBar')) {
+      var bar = document.createElement('div');
+      bar.id = 'hlcTopBar';
+      bar.innerHTML = [
+        '<button type="button" class="hlc-bar-btn" id="hlcHomeBtn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg><span>Mode</span></button>',
+        '<div class="hlc-bar-right">',
+        '  <button type="button" class="hlc-bar-btn" id="hlcToggleCamBtn"><span class="hlc-bar-dot"></span><span id="hlcToggleCamTxt">Kamera</span></button>',
+        '  <button type="button" class="hlc-bar-btn hlc-bar-icon" id="hlcOpenSetBtn" aria-label="Pengaturan Kamera"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>',
+        '</div>'
+      ].join('');
+      document.body.appendChild(bar);
+      document.getElementById('hlcHomeBtn').addEventListener('click', openLauncher);
+      document.getElementById('hlcToggleCamBtn').addEventListener('click', function () {
+        if (camEnabled) stopCamera();
+        else startCamera();
+      });
+      document.getElementById('hlcOpenSetBtn').addEventListener('click', openCamSheet);
+    }
+
+    if (!document.getElementById('hondaLiveCamBand')) {
+      var band = document.createElement('div');
+      band.id = 'hondaLiveCamBand';
+      band.className = 'is-cam-off';
+      band.innerHTML = [
+        '<video id="hondaLiveCamVideo" autoplay playsinline muted></video>',
+        '<div class="hlc-fade"></div>',
+        '<div class="hlc-badge"><span class="hlc-dot"></span><span>LIVE · CIBIRU</span></div>',
+        '<div class="hlc-off-panel">',
+        '  <div class="hlc-off-title">Kamera Mati</div>',
+        '  <div class="hlc-off-sub" id="hlcOffSub">Pilih sumber (kamera HP / webcam) &amp; atur ketinggian lewat tombol ⚙ di kanan atas.</div>',
+        '  <button type="button" class="hlc-start-btn" id="hlcStartBtn">Nyalakan Kamera</button>',
+        '</div>'
+      ].join('');
+      document.body.insertBefore(band, document.body.firstChild);
+      document.getElementById('hlcStartBtn').addEventListener('click', startCamera);
+    }
+
+    if (!document.getElementById('hlcSheet')) {
+      var sh = document.createElement('div');
+      sh.id = 'hlcSheet';
+      sh.setAttribute('role', 'dialog');
+      sh.setAttribute('aria-label', 'Pengaturan Kamera');
+      sh.innerHTML = [
+        '<div class="hlc-sh-head">',
+        '  <div class="hlc-sh-title">Pengaturan Kamera</div>',
+        '  <button type="button" class="hlc-sh-close" id="hlcSheetClose" aria-label="Tutup">×</button>',
+        '</div>',
+        '<div class="hlc-sh-group">',
+        '  <div class="hlc-sh-lbl"><span>Sumber Kamera</span><span>HP / Webcam USB / Virtual</span></div>',
+        '  <div class="hlc-sh-row">',
+        '    <select id="hlcDeviceSelect" class="hlc-sh-select"><option value="">Otomatis (Depan)</option></select>',
+        '    <button type="button" class="hlc-sh-btn" id="hlcRefreshDevBtn">Scan</button>',
+        '  </div>',
+        '  <div class="hlc-sh-row" style="margin-top:8px;">',
+        '    <button type="button" class="hlc-sh-btn" id="hlcFaceFront" style="flex:1;">Kamera Depan</button>',
+        '    <button type="button" class="hlc-sh-btn" id="hlcFaceBack" style="flex:1;">Kamera Belakang</button>',
+        '  </div>',
+        '</div>',
+        '<div class="hlc-sh-group">',
+        '  <div class="hlc-sh-lbl"><span>Ketinggian / Posisi Vertikal</span><span id="hlcPosYVal">42%</span></div>',
+        '  <input type="range" class="hlc-sh-range" id="hlcPosYRange" min="0" max="100" step="1" value="42">',
+        '</div>',
+        '<div class="hlc-sh-group">',
+        '  <div class="hlc-sh-lbl"><span>Zoom / Framing</span><span id="hlcZoomVal">100%</span></div>',
+        '  <input type="range" class="hlc-sh-range" id="hlcZoomRange" min="100" max="220" step="5" value="100">',
+        '</div>',
+        '<div class="hlc-sh-row" style="justify-content:space-between;margin-top:6px;">',
+        '  <button type="button" class="hlc-sh-btn" id="hlcMirrorSw">Mirror Horizontal</button>',
+        '  <button type="button" class="hlc-sh-btn" id="hlcResetCamBtn">Reset Posisi</button>',
+        '</div>',
+        '<div class="hlc-sh-hint">Tip: untuk webcam eksternal/HP lain, sambungkan via USB/UVC, DroidCam, Iriun, atau OBS Virtual Camera lalu ketuk <b>Scan</b>.</div>'
+      ].join('');
+      document.body.appendChild(sh);
+
+      document.getElementById('hlcSheetClose').addEventListener('click', closeCamSheet);
+      document.getElementById('hlcRefreshDevBtn').addEventListener('click', populateCameraDevices);
+
+      document.getElementById('hlcDeviceSelect').addEventListener('change', function (e) {
+        camCfg.deviceId = e.target.value || '';
+        saveCamCfg();
+        applyCamVisualVars();
+        if (camEnabled) startCamera();
+      });
+      document.getElementById('hlcFaceFront').addEventListener('click', function () {
+        camCfg.deviceId = '';
+        camCfg.facingMode = 'user';
+        camCfg.mirror = true;
+        saveCamCfg();
+        applyCamVisualVars();
+        if (camEnabled) startCamera();
+      });
+      document.getElementById('hlcFaceBack').addEventListener('click', function () {
+        camCfg.deviceId = '';
+        camCfg.facingMode = 'environment';
+        camCfg.mirror = false;
+        saveCamCfg();
+        applyCamVisualVars();
+        if (camEnabled) startCamera();
+      });
+      document.getElementById('hlcPosYRange').addEventListener('input', function (e) {
+        camCfg.posY = Number(e.target.value) || 0;
+        saveCamCfg();
+        applyCamVisualVars();
+      });
+      document.getElementById('hlcZoomRange').addEventListener('input', function (e) {
+        camCfg.zoom = (Number(e.target.value) || 100) / 100;
+        saveCamCfg();
+        applyCamVisualVars();
+      });
+      document.getElementById('hlcMirrorSw').addEventListener('click', function () {
+        camCfg.mirror = !camCfg.mirror;
+        saveCamCfg();
+        applyCamVisualVars();
+      });
+      document.getElementById('hlcResetCamBtn').addEventListener('click', function () {
+        camCfg.posY = 42;
+        camCfg.zoom = 1.0;
+        saveCamCfg();
+        applyCamVisualVars();
+      });
+    }
   }
 
   function buildLauncher() {
@@ -406,7 +764,7 @@
     wrap.setAttribute('aria-label', 'Pilih Mode Aplikasi');
     wrap.innerHTML = [
       '<div class="hml-top">',
-      '  <img class="hml-wing" src="logo-honda-wing.png?v=267" alt="Honda">',
+      '  <img class="hml-wing" src="logo-honda-wing.png?v=268" alt="Honda">',
       '  <div class="hml-brand">Daya Motor Cibiru · Bandung</div>',
       '  <h1 class="hml-title">Pilih Mode Aplikasi</h1>',
       '  <div class="hml-status-pill"><span class="hml-status-dot" id="hmlStatusDot"></span><span id="hmlStatusTxt">TikTok WS · TTS</span></div>',
@@ -425,7 +783,7 @@
       '      <span class="hml-ico is-cam"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2" ry="2"/></svg></span>',
       '      <span class="hml-meta">',
       '        <span class="hml-name-row"><span class="hml-name">Live + Kamera</span></span>',
-      '        <span class="hml-desc">Kamera Host · Motor · Harga · WA 1 Layar</span>',
+      '        <span class="hml-desc">Kamera Default Mati · Pilih Sumber &amp; Posisi</span>',
       '      </span>',
       '      <svg class="hml-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
       '    </button>',
@@ -433,7 +791,7 @@
       '      <span class="hml-ico is-cmp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="8" x2="8" y1="10" y2="10"/><line x1="12" x2="12" y1="10" y2="10"/><line x1="16" x2="16" y1="10" y2="10"/><line x1="8" x2="8" y1="14" y2="14"/><line x1="12" x2="12" y1="14" y2="14"/><line x1="16" x2="16" y1="14" y2="14"/><line x1="8" x2="16" y1="18" y2="18"/></svg></span>',
       '      <span class="hml-meta">',
       '        <span class="hml-name-row"><span class="hml-name">Kalkulator Ringkas</span></span>',
-      '        <span class="hml-desc">Cek Cepat DP, Cicilan &amp; Cash · Tanpa Suara</span>',
+      '        <span class="hml-desc">Cash, DP, Cicilan &amp; Slider · Tanpa Komen/Promo</span>',
       '      </span>',
       '      <svg class="hml-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
       '    </button>',
@@ -443,7 +801,7 @@
       '      <span>Ingat pilihan terakhir</span>',
       '      <span class="hml-sw" aria-hidden="true"></span>',
       '    </button>',
-      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v267</div>',
+      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v268</div>',
       '  </div>',
       '</div>'
     ].join('');
@@ -498,7 +856,7 @@
     mirRow.style.display = (currentMode === 'live_cam') ? 'flex' : 'none';
     mirRow.innerHTML = [
       '<div class="pss-info"><div class="pss-name">Mirror Kamera</div><div class="pss-desc">Balik horizontal feed kamera depan</div></div>',
-      '<button type="button" class="ios-sw' + (camMirror ? ' is-on' : '') + '" id="swHmlMirror" aria-label="Toggle Mirror Kamera"></button>'
+      '<button type="button" class="ios-sw' + (camCfg.mirror ? ' is-on' : '') + '" id="swHmlMirror" aria-label="Toggle Mirror Kamera"></button>'
     ].join('');
 
     var stats = list.querySelector('.pss-stats');
@@ -522,18 +880,16 @@
     var swMir = document.getElementById('swHmlMirror');
     if (swMir) {
       swMir.addEventListener('click', function () {
-        camMirror = !camMirror;
-        swMir.classList.toggle('is-on', camMirror);
-        try { localStorage.setItem(STORAGE_MIRROR, camMirror ? '1' : '0'); } catch (e) {}
-        var band = document.getElementById('hondaLiveCamBand');
-        if (band) band.classList.toggle('no-mirror', !camMirror);
+        camCfg.mirror = !camCfg.mirror;
+        saveCamCfg();
+        applyCamVisualVars();
       });
     }
   }
 
   function boot() {
     injectStyles();
-    buildCameraBand();
+    buildCameraUI();
     buildLauncher();
     applyMode(currentMode, { keepLauncherOpen: !rememberLast });
     updateStatusPill();
@@ -566,7 +922,10 @@
     open: openLauncher,
     close: closeLauncher,
     setMode: function (m) { applyMode(m); },
-    getMode: function () { return currentMode; }
+    getMode: function () { return currentMode; },
+    startCamera: startCamera,
+    stopCamera: stopCamera,
+    openCameraSettings: openCamSheet
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
