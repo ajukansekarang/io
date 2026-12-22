@@ -1,5 +1,5 @@
 /* =========================================================
-   mode-launcher.js (v278) — Menu Utama (Launcher) & 3 Mode Presisi
+   mode-launcher.js (v279) — Menu Utama (Launcher) & 3 Mode Presisi
    1. 'live'     : Mode Live (2-HP Operator · Mic | AFK | Atur · Zero blur)
    2. 'live_cam' : Live + Kamera (1-HP Live · Kamera default OFF · 2-Tab Studio Control:
                    Camera Control + Video Proc Amp · Zero blur iOS · Popup anti-tabrakan)
@@ -51,9 +51,9 @@
   var STORAGE_PRESETS = 'honda_cam_presets_v277';
   var activePreset = 0;
   var DEFAULT_PRESETS = [
-    { name: 'P1 · iP Look', cfg: { brightness: 107, contrast: 103, saturation: 106, hue: -2, whiteBalance: 5, backlight: 18, smooth: 28, faceLift: 26 } },
-    { name: 'P2 · Malam', cfg: { brightness: 112, contrast: 98, saturation: 108, hue: 0, whiteBalance: 4, backlight: 45, smooth: 45, faceLift: 35 } },
-    { name: 'P3 · Studio', cfg: { brightness: 106, contrast: 104, saturation: 106, hue: 0, whiteBalance: -2, backlight: 20, smooth: 55, faceLift: 25 } },
+    { name: 'P1 · iP Look', cfg: { brightness: 103, contrast: 97, saturation: 101, hue: -1, whiteBalance: 3, backlight: 12, smooth: 25, faceLift: 16 } },
+    { name: 'P2 · Malam', cfg: { brightness: 108, contrast: 95, saturation: 102, hue: 0, whiteBalance: 3, backlight: 30, smooth: 35, faceLift: 26 } },
+    { name: 'P3 · Studio', cfg: { brightness: 104, contrast: 99, saturation: 103, hue: 0, whiteBalance: 0, backlight: 14, smooth: 40, faceLift: 18 } },
     { name: 'P4 · Asli', cfg: { brightness: 100, contrast: 100, saturation: 100, hue: 0, whiteBalance: 0, backlight: 0, smooth: 0, faceLift: 0 } }
   ];
   var camPresets = DEFAULT_PRESETS.map(function (p) { return { name: p.name, cfg: Object.assign({}, DEFAULT_CAM_CFG, p.cfg) }; });
@@ -422,7 +422,7 @@
       '#hondaLiveCamBand.is-cam-on #hondaLiveCamVideo { opacity: 1; }',
       '#hlcBeautyMask { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.18s ease; -webkit-mask-image: radial-gradient(ellipse 52% 62% at 50% 42%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.55) 54%, rgba(0,0,0,0) 86%); mask-image: radial-gradient(ellipse 52% 62% at 50% 42%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.55) 54%, rgba(0,0,0,0) 86%); }',
       '.hlc-preset-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }',
-      '.hlc-preset-btn { height: 28px; border-radius: 9px; border: 0; cursor: pointer; font-size: 9.5px; font-weight: 700; color: #3B424D; background: linear-gradient(145deg, #E8ECF2 0%, #D6DCE5 100%); box-shadow: 2px 2px 5px rgba(140,150,168,0.42), -1.5px -1.5px 4px rgba(255,255,255,0.8); padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+      '.hlc-preset-btn { height: 36px; border-radius: 10px; border: 0; cursor: pointer; font-size: 9.5px; font-weight: 700; color: #3B424D; background: linear-gradient(145deg, #E8ECF2 0%, #D6DCE5 100%); box-shadow: 2px 2px 5px rgba(140,150,168,0.42), -1.5px -1.5px 4px rgba(255,255,255,0.8); padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
       '.hlc-preset-btn.is-on { background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); color: #FFFFFF; box-shadow: 2px 2px 6px rgba(74,17,32,0.34); }',
       '.hlc-fade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(14,15,18,0.18) 0%, rgba(14,15,18,0.0) 26%, rgba(14,15,18,0.06) 46%, rgba(14,15,18,0.34) 66%, rgba(14,15,18,0.74) 84%, #0E0F12 100%); }',
       '.hlc-badge { display: none; position: absolute; left: 12px; bottom: 8px; align-items: center; gap: 5px; pointer-events: none; padding: 2.5px 9px; border-radius: 999px; font-size: 9px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #FFFFFF; background: rgba(14,15,18,0.76); }',
@@ -438,9 +438,9 @@
 
       /* ---- 2-Tab Studio Webcam Control Sheet (Camera Control + Video Proc Amp) ---- */
       '#hlcSheet {',
-      '  position: fixed; left: 10px; right: 10px; bottom: max(12px, env(safe-area-inset-bottom, 10px));',
-      '  max-height: 60vh; overflow-y: auto; -webkit-overflow-scrolling: touch;',
-      '  z-index: 2147483640; border-radius: 22px; padding: 12px 14px 16px;',
+      '  position: fixed; left: 8px; right: 8px; bottom: max(10px, env(safe-area-inset-bottom, 10px));',
+      '  max-height: 68vh; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;',
+      '  z-index: 2147483640; border-radius: 22px; padding: 14px 20px max(20px, env(safe-area-inset-bottom, 14px)) 16px;',
       '  background: #DFE3EA; color: #16181D;',
       '  box-shadow: 0 -10px 32px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.85);',
       '  transform: translateY(120%); opacity: 0; visibility: hidden; pointer-events: none;',
@@ -448,22 +448,23 @@
       '  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;',
       '}',
       '#hlcSheet.is-open { transform: translateY(0); opacity: 1; visibility: visible; pointer-events: auto; }',
-      '.hlc-sh-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; position: sticky; top: -12px; background: #DFE3EA; padding: 4px 0 6px; z-index: 3; }',
-      '.hlc-sh-title { font-size: 13.5px; font-weight: 800; letter-spacing: -0.02em; }',
-      '.hlc-sh-close { width: 28px; height: 28px; border-radius: 999px; border: 0; cursor: pointer; background: linear-gradient(145deg, #E8ECF2 0%, #D6DCE5 100%); color: #16181D; box-shadow: 2px 2px 6px rgba(140,150,168,0.48), -2px -2px 5px rgba(255,255,255,0.85); font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }',
-      '.hlc-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; padding: 4px; border-radius: 14px; background: #D2D7E0; box-shadow: inset 2px 2px 4px rgba(140,150,168,0.52), inset -2px -2px 4px rgba(255,255,255,0.72); }',
-      '.hlc-tab { height: 30px; border-radius: 10px; border: 0; cursor: pointer; font-size: 11px; font-weight: 700; color: #4A515C; background: transparent; transition: background-color 0.16s ease, color 0.16s ease; }',
+      '.hlc-sh-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; position: sticky; top: -14px; background: #DFE3EA; padding: 6px 0 8px; z-index: 3; touch-action: pan-y; }',
+      '.hlc-sh-title { font-size: 14px; font-weight: 800; letter-spacing: -0.02em; }',
+      '.hlc-sh-close { width: 34px; height: 34px; border-radius: 999px; border: 0; cursor: pointer; background: linear-gradient(145deg, #E8ECF2 0%, #D6DCE5 100%); color: #16181D; box-shadow: 2px 2px 6px rgba(140,150,168,0.48), -2px -2px 5px rgba(255,255,255,0.85); font-size: 17px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }',
+      '.hlc-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; padding: 4px; border-radius: 14px; background: #D2D7E0; box-shadow: inset 2px 2px 4px rgba(140,150,168,0.52), inset -2px -2px 4px rgba(255,255,255,0.72); touch-action: pan-y; }',
+      '.hlc-tab { height: 38px; border-radius: 10px; border: 0; cursor: pointer; font-size: 11.5px; font-weight: 700; color: #4A515C; background: transparent; transition: background-color 0.16s ease, color 0.16s ease; }',
       '.hlc-tab.is-on { background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); color: #FFFFFF; box-shadow: 2px 2px 6px rgba(0,0,0,0.24); }',
-      '.hlc-pane { display: none; }',
+      '.hlc-pane { display: none; touch-action: pan-y; }',
       '.hlc-pane.is-on { display: block; }',
-      '.hlc-sh-group { margin-bottom: 10px; }',
-      '.hlc-sh-lbl { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #3B424D; margin-bottom: 5px; }',
-      '.hlc-sh-row { display: flex; gap: 6px; align-items: center; }',
-      '.hlc-sh-select { flex: 1 1 auto; min-width: 0; height: 34px; border-radius: 11px; border: 0; padding: 0 10px; font-size: 11.5px; font-weight: 600; color: #16181D; background: #D2D7E0; box-shadow: inset 2px 2px 4px rgba(140,150,168,0.52), inset -2px -2px 4px rgba(255,255,255,0.72); }',
-      '.hlc-sh-btn { flex: 0 0 auto; height: 32px; padding: 0 11px; border-radius: 11px; border: 0; cursor: pointer; font-size: 10.5px; font-weight: 700; color: #16181D; background: linear-gradient(145deg, #E8ECF2 0%, #D6DCE5 100%); box-shadow: 3px 3px 7px rgba(140,150,168,0.46), -2px -2px 6px rgba(255,255,255,0.82); }',
+      '.hlc-sh-group { margin-bottom: 14px; touch-action: pan-y; }',
+      '.hlc-sh-lbl { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: #3B424D; margin-bottom: 7px; touch-action: pan-y; }',
+      '.hlc-sh-row { display: flex; gap: 8px; align-items: center; touch-action: pan-y; }',
+      '.hlc-sh-select { flex: 1 1 auto; min-width: 0; height: 38px; border-radius: 12px; border: 0; padding: 0 12px; font-size: 12px; font-weight: 600; color: #16181D; background: #D2D7E0; box-shadow: inset 2px 2px 4px rgba(140,150,168,0.52), inset -2px -2px 4px rgba(255,255,255,0.72); }',
+      '.hlc-sh-btn { flex: 0 0 auto; height: 38px; padding: 0 13px; border-radius: 12px; border: 0; cursor: pointer; font-size: 11px; font-weight: 700; color: #16181D; background: linear-gradient(145deg, #E8ECF2 0%, #D6DCE5 100%); box-shadow: 3px 3px 7px rgba(140,150,168,0.46), -2px -2px 6px rgba(255,255,255,0.82); }',
       '.hlc-sh-btn.is-on { background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); color: #FFFFFF; box-shadow: 2px 3px 8px rgba(74,17,32,0.34); }',
-      '.hlc-sh-range { width: 100%; -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; background: #C9D0DC; box-shadow: inset 1px 1px 3px rgba(125,136,154,0.6), inset -1px -1px 2px rgba(255,255,255,0.75); outline: none; }',
-      '.hlc-sh-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); border: 2px solid #F2F5F8; box-shadow: 0 2px 6px rgba(0,0,0,0.28); cursor: pointer; }',
+      '.hlc-sh-range { width: 100%; -webkit-appearance: none; appearance: none; height: 7px; border-radius: 999px; background: #C9D0DC; box-shadow: inset 1px 1px 3px rgba(125,136,154,0.6), inset -1px -1px 2px rgba(255,255,255,0.75); outline: none; margin: 8px 0; pointer-events: none; touch-action: pan-y; }',
+      '.hlc-sh-range::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); border: 2px solid #F2F5F8; box-shadow: 0 2px 6px rgba(0,0,0,0.3); cursor: pointer; pointer-events: auto; }',
+      '.hlc-sh-range::-moz-range-thumb { width: 24px; height: 24px; border-radius: 50%; background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); border: 2px solid #F2F5F8; box-shadow: 0 2px 6px rgba(0,0,0,0.3); cursor: pointer; pointer-events: auto; }',
       '.hlc-sh-hint { font-size: 10px; color: #5C6470; line-height: 1.35; margin-top: 6px; }',
 
       /* ---- Live + Kamera Layout (Full-bleed Obsidian, crisp specs, unclipped Ready Stok, 2-col AFK|Atur) ---- */
@@ -867,7 +868,7 @@
         '</div>',
         '<div class="hlc-sh-row" style="margin-bottom:10px;justify-content:space-between;">',
         '  <span id="hlcPresetMsg" style="font-size:10px;font-weight:600;color:#545B66;">Ketuk preset untuk pakai, atau simpan setelan saat ini.</span>',
-        '  <button type="button" class="hlc-sh-btn is-on" id="hlcSavePresetBtn" style="height:26px;font-size:10px;padding:0 10px;">Simpan</button>',
+        '  <button type="button" class="hlc-sh-btn is-on" id="hlcSavePresetBtn" style="height:34px;font-size:11px;padding:0 14px;">Simpan</button>',
         '</div>',
         '<div class="hlc-tabs">',
         '  <button type="button" class="hlc-tab is-on" data-tab="cam">Camera Control</button>',
@@ -1019,7 +1020,7 @@
     wrap.setAttribute('aria-label', 'Pilih Mode Aplikasi');
     wrap.innerHTML = [
       '<div class="hml-top">',
-      '  <img class="hml-wing" src="logo-honda-wing.png?v=278" alt="Honda">',
+      '  <img class="hml-wing" src="logo-honda-wing.png?v=279" alt="Honda">',
       '  <div class="hml-brand">Daya Motor Cibiru · Bandung</div>',
       '  <h1 class="hml-title">Pilih Mode Aplikasi</h1>',
       '  <div class="hml-status-pill"><span class="hml-status-dot" id="hmlStatusDot"></span><span id="hmlStatusTxt">TikTok WS · TTS</span></div>',
@@ -1044,7 +1045,7 @@
       '  </div>',
       '  <div class="hml-footer">',
       '    <button type="button" class="hml-rem-pill' + (rememberLast ? ' is-on' : '') + '" id="hmlRememberBtn"><span>Ingat pilihan terakhir</span><span class="hml-sw" aria-hidden="true"></span></button>',
-      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v278</div>',
+      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v279</div>',
       '  </div>',
       '</div>'
     ].join('');
