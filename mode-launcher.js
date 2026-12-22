@@ -1,5 +1,5 @@
 /* =========================================================
-   mode-launcher.js (v285) — Menu Utama (Launcher) & 3 Mode Presisi
+   mode-launcher.js (v286) — Menu Utama (Launcher) & 3 Mode Presisi
    1. 'live'     : Mode Live (2-HP Operator · Mic | AFK | Atur · Zero blur)
    2. 'live_cam' : Live + Kamera (1-HP Live · Kamera default OFF · 2-Tab Studio Control:
                    Camera Control + Video Proc Amp · Zero blur iOS · Popup anti-tabrakan)
@@ -11,7 +11,7 @@
 
   var STORAGE_MODE = 'honda_app_mode_v265';
   var STORAGE_REMEMBER = 'honda_app_mode_remember_v265';
-  var STORAGE_CAM_CFG = 'honda_cam_cfg_v281';
+  var STORAGE_CAM_CFG = 'honda_cam_cfg_v286';
 
   var currentMode = 'live';
   var rememberLast = false;
@@ -49,11 +49,11 @@
     faceLift: 20,      // 0..100 (lift bayangan wajah biar ga hitam)
     flicker: '50'      // 'auto' | '50' | '60'
   };
-  var STORAGE_PRESETS = 'honda_cam_presets_v281';
+  var STORAGE_PRESETS = 'honda_cam_presets_v286';
   var activePreset = 0;
   var DEFAULT_PRESETS = [
-    { name: 'P1 · iP Glow', cfg: { brightness: 105, contrast: 102, saturation: 108, hue: -1, whiteBalance: 4, backlight: 14, hdr: 50, smooth: 0, faceLift: 26 } },
-    { name: 'P2 · Malam', cfg: { brightness: 112, contrast: 101, saturation: 106, hue: -1, whiteBalance: 4, backlight: 30, hdr: 35, smooth: 0, faceLift: 40 } },
+    { name: 'P1 · Bright', cfg: { brightness: 107, contrast: 101, saturation: 104, hue: -1, whiteBalance: -1, backlight: 16, hdr: 50, smooth: 0, faceLift: 38 } },
+    { name: 'P2 · Malam', cfg: { brightness: 114, contrast: 101, saturation: 103, hue: -1, whiteBalance: -2, backlight: 30, hdr: 40, smooth: 0, faceLift: 46 } },
     { name: 'P3 · Studio', cfg: { brightness: 105, contrast: 104, saturation: 108, hue: 0, whiteBalance: 1, backlight: 14, hdr: 60, smooth: 0, faceLift: 22 } },
     { name: 'P4 · Asli', cfg: { brightness: 100, contrast: 100, saturation: 100, hue: 0, whiteBalance: 0, backlight: 0, hdr: 0, smooth: 0, faceLift: 0 } }
   ];
@@ -162,7 +162,24 @@
     band.style.setProperty('--hml-cam-flip', camCfg.mirror ? '-1' : '1');
     band.classList.toggle('is-cam-on', camEnabled && !!camStream);
     band.classList.toggle('is-cam-off', !camEnabled);
-    if (vid) vid.style.filter = buildProcAmpFilter();
+    var filt = buildProcAmpFilter();
+    var trf = 'scaleX(' + (camCfg.mirror ? -1 : 1) + ') scale(' + effZoom.toFixed(3) + ') rotate(' + (camCfg.roll || 0) + 'deg)';
+    var objPos = camCfg.panX + '% ' + camCfg.posY + '%';
+    if (vid) vid.style.filter = filt;
+    var pBox = document.getElementById('hlcPreviewBox');
+    var pVid = document.getElementById('hlcPreviewVideo');
+    if (pBox) pBox.classList.toggle('is-on', camEnabled && !!camStream);
+    if (pVid) {
+      pVid.style.filter = filt;
+      pVid.style.transform = trf;
+      pVid.style.objectPosition = objPos;
+      if (camEnabled && camStream && pVid.srcObject !== camStream) {
+        pVid.srcObject = camStream;
+        var pp = pVid.play(); if (pp && typeof pp.catch === 'function') pp.catch(function () {});
+      } else if ((!camEnabled || !camStream) && pVid.srcObject) {
+        try { pVid.srcObject = null; } catch (e) {}
+      }
+    }
 
     function sync(id, val, txt) {
       var el = document.getElementById(id);
@@ -187,28 +204,26 @@
     sync('hlcFaceLiftRange', Math.round(camCfg.faceLift), ['hlcFaceLiftVal', Math.round(camCfg.faceLift) + '%']);
     var flkSel = document.getElementById('hlcFlickerSelect');
     if (flkSel && flkSel.value !== camCfg.flicker) flkSel.value = camCfg.flicker;
-    var bMask = document.getElementById('hlcBeautyMask');
-    if (bMask) {
+    ['hlcBeautyMask', 'hlcPreviewGlow'].forEach(function (maskId) {
+      var mEl = document.getElementById(maskId);
+      if (!mEl) return;
       var sm = Math.max(0, Math.min(100, Number(camCfg.smooth) || 0)) / 100;
       var fl = Math.max(0, Math.min(100, Number(camCfg.faceLift) || 0)) / 100;
       if (camEnabled && (fl > 0 || sm > 0)) {
-        bMask.style.opacity = Math.min(0.68, fl * 0.55 + sm * 0.18).toFixed(3);
-        // Zero vaseline blur: warm-peach soft-light studio glow keeps eyes, hair & features 100% sharp
-        bMask.style.background = 'radial-gradient(ellipse 66% 74% at 50% 38%, rgba(255,228,214,0.68) 0%, rgba(255,235,224,0.34) 52%, rgba(255,255,255,0) 86%)';
-        bMask.style.mixBlendMode = 'soft-light';
-        if (sm > 0.05) {
-          var blurPx = (sm * 0.75).toFixed(2);
-          bMask.style.backdropFilter = 'blur(' + blurPx + 'px) brightness(' + (1.02 + fl * 0.08).toFixed(3) + ')';
-        } else {
-          bMask.style.backdropFilter = 'brightness(' + (1.02 + fl * 0.08).toFixed(3) + ')';
-        }
-        bMask.style.webkitBackdropFilter = bMask.style.backdropFilter;
+        // Cool-porcelain brightening glow (makes face visibly fairer & brighter without blurring eyes/hair)
+        mEl.style.opacity = Math.min(0.82, fl * 0.72 + sm * 0.14).toFixed(3);
+        mEl.style.background = 'radial-gradient(ellipse 58% 68% at 50% 42%, rgba(252,250,255,0.78) 0%, rgba(246,244,252,0.42) 48%, rgba(255,255,255,0) 82%)';
+        mEl.style.mixBlendMode = 'screen';
+        var bVal = 'brightness(' + (1.02 + fl * 0.09).toFixed(3) + ')';
+        if (sm > 0.08) bVal = 'blur(' + (sm * 0.65).toFixed(2) + 'px) ' + bVal;
+        mEl.style.backdropFilter = bVal;
+        mEl.style.webkitBackdropFilter = bVal;
       } else {
-        bMask.style.opacity = '0';
-        bMask.style.backdropFilter = 'none';
-        bMask.style.webkitBackdropFilter = 'none';
+        mEl.style.opacity = '0';
+        mEl.style.backdropFilter = 'none';
+        mEl.style.webkitBackdropFilter = 'none';
       }
-    }
+    });
     document.querySelectorAll('#hlcSheet .hlc-preset-btn').forEach(function (b, idx) {
       b.classList.toggle('is-on', idx === activePreset);
     });
@@ -475,7 +490,7 @@
       /* ---- 2-Tab Studio Webcam Control Sheet (Camera Control + Video Proc Amp) ---- */
       '#hlcSheet {',
       '  position: fixed; left: 8px; right: 8px; bottom: max(10px, env(safe-area-inset-bottom, 10px));',
-      '  max-height: 68vh; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;',
+      '  max-height: 82dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;',
       '  z-index: 2147483640; border-radius: 22px; padding: 14px 20px max(20px, env(safe-area-inset-bottom, 14px)) 16px;',
       '  background: #DFE3EA; color: #16181D;',
       '  box-shadow: 0 -10px 32px rgba(0,0,0,0.48), inset 0 1px 0 rgba(255,255,255,0.85);',
@@ -486,6 +501,16 @@
       '#hlcSheet.is-open { transform: translateY(0); opacity: 1; visibility: visible; pointer-events: auto; }',
       '.hlc-sh-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; position: sticky; top: -14px; background: #DFE3EA; padding: 6px 0 8px; z-index: 3; touch-action: pan-y; }',
       '.hlc-sh-title { font-size: 14px; font-weight: 800; letter-spacing: -0.02em; }',
+      '#hlcPreviewBox { position: relative; width: 100%; height: 146px; border-radius: 16px; overflow: hidden; background: #0E0F12; margin-bottom: 10px; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.12), 0 4px 12px rgba(0,0,0,0.14); touch-action: pan-y; }',
+      '#hlcPreviewVideo { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity 0.2s ease; pointer-events: none; }',
+      '#hlcPreviewBox.is-on #hlcPreviewVideo { opacity: 1; }',
+      '#hlcPreviewGlow { position: absolute; inset: 0; pointer-events: none; opacity: 0; mix-blend-mode: screen; transition: opacity 0.16s ease; }',
+      '.hlc-pv-pill { position: absolute; top: 8px; left: 8px; display: inline-flex; align-items: center; gap: 5px; padding: 2.5px 9px; border-radius: 999px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.04em; color: #FFFFFF; background: rgba(14,15,18,0.72); pointer-events: none; }',
+      '.hlc-pv-dot { width: 6px; height: 6px; border-radius: 50%; background: #8E8E93; }',
+      '#hlcPreviewBox.is-on .hlc-pv-dot { background: #30D158; box-shadow: 0 0 6px rgba(48,209,88,0.85); }',
+      '.hlc-pv-off { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; background: #14161B; color: rgba(255,255,255,0.78); font-size: 11px; font-weight: 600; }',
+      '#hlcPreviewBox.is-on .hlc-pv-off { display: none; }',
+      '.hlc-pv-btn { height: 32px; padding: 0 14px; border-radius: 999px; border: 0; cursor: pointer; background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); color: #FFFFFF; font-size: 11px; font-weight: 700; }',
       '.hlc-sh-close { width: 34px; height: 34px; border-radius: 999px; border: 0; cursor: pointer; background: linear-gradient(145deg, #E8ECF2 0%, #D6DCE5 100%); color: #16181D; box-shadow: 2px 2px 6px rgba(140,150,168,0.48), -2px -2px 5px rgba(255,255,255,0.85); font-size: 17px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }',
       '.hlc-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; padding: 4px; border-radius: 14px; background: #D2D7E0; box-shadow: inset 2px 2px 4px rgba(140,150,168,0.52), inset -2px -2px 4px rgba(255,255,255,0.72); touch-action: pan-y; }',
       '.hlc-tab { height: 38px; border-radius: 10px; border: 0; cursor: pointer; font-size: 11.5px; font-weight: 700; color: #4A515C; background: transparent; transition: background-color 0.16s ease, color 0.16s ease; }',
@@ -516,7 +541,7 @@
       'html body.has-live-cam { background: linear-gradient(180deg, #0E0F12 0%, #0E0F12 49%, #DFE3EA 49%, #DFE3EA 100%) !important; }',
       'html body.has-live-cam.has-ps-deck .main {',
       '  position: relative !important; z-index: 5 !important;',
-      '  padding-top: clamp(178px, 23dvh, 224px) !important;',
+      '  padding-top: clamp(162px, 21dvh, 206px) !important;',
       '  padding-left: 0 !important; padding-right: 0 !important; padding-bottom: 310px !important;',
       '  background: transparent !important;',
       '}',
@@ -533,7 +558,7 @@
       'html body.has-live-cam.has-ps-deck #hsStatusBadge,',
       'html body.has-live-cam.has-ps-deck .hs-status-badge { display: inline-flex !important; position: absolute !important; bottom: 4px !important; left: 50% !important; transform: translateX(-50%) !important; font-size: 9.5px !important; padding: 2.5px 11px !important; z-index: 16 !important; margin: 0 !important; white-space: nowrap !important; }',
       'html body.has-live-cam.has-ps-deck #resultCard { display: none !important; }',
-      'html body.has-live-cam.has-ps-deck #hmlCalcSummary { display: block !important; width: calc(100% - 20px) !important; box-sizing: border-box !important; margin: 2px 10px 0 !important; padding: 10px 14px 9px !important; border-radius: 20px !important; position: relative !important; z-index: 12 !important; box-shadow: 0 8px 20px rgba(0,0,0,0.20), inset 0 1px 0 rgba(255,255,255,0.08) !important; }',
+      'html body.has-live-cam.has-ps-deck #hmlCalcSummary { display: block !important; width: calc(100% - 20px) !important; box-sizing: border-box !important; margin: 2px 10px 8px !important; padding: 10px 14px 9px !important; border-radius: 20px !important; position: relative !important; z-index: 12 !important; box-shadow: 0 8px 20px rgba(0,0,0,0.20), inset 0 1px 0 rgba(255,255,255,0.08) !important; }',
       'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-top { align-items: center !important; margin-bottom: 2px !important; }',
       'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-motor-wrap { display: flex !important; align-items: center !important; flex-wrap: nowrap !important; gap: 5px !important; min-width: 0 !important; overflow: hidden !important; }',
       'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-specs { display: inline-flex !important; align-items: center !important; gap: 3px !important; flex-wrap: nowrap !important; flex: 0 0 auto !important; }',
@@ -569,6 +594,9 @@
       'html body.has-live-cam:has(#hlcSheet.is-open) #honda-ios-reply-toast,',
       'html body.has-live-cam:has(#hlcSheet.is-open) #honda-afk-banner { opacity: 0 !important; pointer-events: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-afk-banner { max-width: calc(100vw - 160px) !important; top: max(12px, calc(env(safe-area-inset-top, 8px) + 4px)) !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack { gap: 6px !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage { height: clamp(172px, 21dvh, 198px) !important; margin-bottom: 6px !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-nm-ticker { margin-top: 0 !important; margin-bottom: 4px !important; }',
 
       /* ---- Mode: Kalkulator Ringkas ---- */
       'html body.has-compact-mode #hondaLiveCamBand,',
@@ -842,6 +870,8 @@
     }
     var vid = document.getElementById('hondaLiveCamVideo');
     if (vid) { try { vid.srcObject = null; } catch (e) {} }
+    var pVid = document.getElementById('hlcPreviewVideo');
+    if (pVid) { try { pVid.srcObject = null; } catch (e) {} }
     camEnabled = false;
     applyCamVisualVars();
   }
@@ -910,7 +940,7 @@
     });
   }
 
-  function openCamSheet() { populateMediaDevices(); var sh = document.getElementById('hlcSheet'); if (sh) sh.classList.add('is-open'); }
+  function openCamSheet() { populateMediaDevices(); applyCamVisualVars(); var sh = document.getElementById('hlcSheet'); if (sh) sh.classList.add('is-open'); }
   function closeCamSheet() { var sh = document.getElementById('hlcSheet'); if (sh) sh.classList.remove('is-open'); }
   function switchSheetTab(tab) {
     activeSheetTab = tab;
@@ -1024,8 +1054,14 @@
         '  <div class="hlc-sh-title">Pengaturan Kamera Studio</div>',
         '  <button type="button" class="hlc-sh-close" id="hlcSheetClose" aria-label="Tutup">×</button>',
         '</div>',
+        '<div id="hlcPreviewBox">',
+        '  <video id="hlcPreviewVideo" autoplay playsinline muted></video>',
+        '  <div id="hlcPreviewGlow"></div>',
+        '  <div class="hlc-pv-pill"><span class="hlc-pv-dot"></span><span>Preview Langsung</span></div>',
+        '  <div class="hlc-pv-off"><span>Kamera belum aktif</span><button type="button" class="hlc-pv-btn" id="hlcPreviewStartBtn">Nyalakan Kamera</button></div>',
+        '</div>',
         '<div class="hlc-preset-bar" id="hlcPresetBar">',
-        '  <button type="button" class="hlc-preset-btn is-on" data-p="0">P1 · iP Look</button>',
+        '  <button type="button" class="hlc-preset-btn is-on" data-p="0">P1 · Bright</button>',
         '  <button type="button" class="hlc-preset-btn" data-p="1">P2 · Malam</button>',
         '  <button type="button" class="hlc-preset-btn" data-p="2">P3 · Studio</button>',
         '  <button type="button" class="hlc-preset-btn" data-p="3">P4 · Asli</button>',
@@ -1088,7 +1124,7 @@
         '  <div class="hlc-sh-group"><div class="hlc-sh-lbl"><span>Hue / Tint</span><span id="hlcHueVal">0°</span></div><input type="range" class="hlc-sh-range" id="hlcHueRange" min="-30" max="30" step="1" value="0"></div>',
         '  <div class="hlc-sh-group"><div class="hlc-sh-lbl"><span>White Balance (Dingin ↔ Hangat)</span><span id="hlcWbVal">Netral</span></div><input type="range" class="hlc-sh-range" id="hlcWbRange" min="-20" max="20" step="1" value="0"></div>',
         '  <div class="hlc-sh-group"><div class="hlc-sh-lbl"><span>Beauty / Haluskan Pori (Wajah)</span><span id="hlcSmoothVal">35%</span></div><input type="range" class="hlc-sh-range" id="hlcSmoothRange" min="0" max="100" step="5" value="35"></div>',
-        '  <div class="hlc-sh-group"><div class="hlc-sh-lbl"><span>Cerah Wajah (Anti-Hitam/Burik)</span><span id="hlcFaceLiftVal">20%</span></div><input type="range" class="hlc-sh-range" id="hlcFaceLiftRange" min="0" max="100" step="5" value="20"></div>',
+        '  <div class="hlc-sh-group"><div class="hlc-sh-lbl"><span>Cerah / Putih Wajah</span><span id="hlcFaceLiftVal">20%</span></div><input type="range" class="hlc-sh-range" id="hlcFaceLiftRange" min="0" max="100" step="5" value="20"></div>',
         '  <div class="hlc-sh-group"><div class="hlc-sh-lbl"><span>HDR / Redam Cahaya (Dynamic Range)</span><span id="hlcHdrVal">50%</span></div><input type="range" class="hlc-sh-range" id="hlcHdrRange" min="0" max="100" step="5" value="50"></div>',
         '  <div class="hlc-sh-group"><div class="hlc-sh-lbl"><span>Backlight / Low Light Boost</span><span id="hlcBacklightVal">0%</span></div><input type="range" class="hlc-sh-range" id="hlcBacklightRange" min="0" max="100" step="5" value="0"></div>',
         '  <div class="hlc-sh-group"><div class="hlc-sh-lbl"><span>Anti-Flicker Lampu</span><span>Hz</span></div><select id="hlcFlickerSelect" class="hlc-sh-select" style="width:100%;"><option value="50">50 Hz · Indonesia (Disarankan)</option><option value="60">60 Hz</option><option value="auto">Auto</option></select></div>',
@@ -1149,6 +1185,7 @@
           if (pm) pm.textContent = 'Preset aktif: ' + (p ? p.name : ('P' + (idx + 1)));
         });
       });
+      document.getElementById('hlcPreviewStartBtn').addEventListener('click', startCamera);
       document.getElementById('hlcAutoTuneBtn').addEventListener('click', function () { autoDetectBestCamera(true); });
       document.getElementById('hlcSavePresetBtn').addEventListener('click', function () {
         if (!camPresets[activePreset]) return;
@@ -1213,7 +1250,7 @@
       '  </div>',
       '  <div class="hml-footer">',
       '    <button type="button" class="hml-rem-pill' + (rememberLast ? ' is-on' : '') + '" id="hmlRememberBtn"><span>Ingat pilihan terakhir</span><span class="hml-sw" aria-hidden="true"></span></button>',
-      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v285</div>',
+      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v286</div>',
       '  </div>',
       '</div>'
     ].join('');
