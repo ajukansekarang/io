@@ -538,7 +538,17 @@
       'html body.has-live-cam .live-ios-dealer-strip,',
       'html body.has-live-cam.has-ps-deck .header { display: none !important; }',
 
+      'html, body { max-width: 100vw !important; overflow-x: hidden !important; box-sizing: border-box !important; }',
+      'html body.has-ps-deck { height: 100dvh !important; overflow: hidden !important; }',
       'html body.has-live-cam { background: linear-gradient(180deg, #0E0F12 0%, #0E0F12 58%, #DFE3EA 58%, #DFE3EA 100%) !important; }',
+      'html body.has-live-cam.is-deck-collapsed { background: #0E0F12 !important; }',
+      'html body.has-live-cam.is-deck-collapsed #hondaLiveCamBand { height: 100dvh !important; }',
+      'html body.is-compare-mode .hs-bike-img, html body.is-compare-mode #hsStatusBadge, html body.is-compare-mode .hs-status-badge, html body.is-compare-mode .hs-ghost, html body.is-compare-mode .hs-watermark { opacity: 0 !important; pointer-events: none !important; }',
+      '#hmlCompareStage { display: none; position: absolute; inset: 0; z-index: 14; align-items: center; justify-content: center; gap: 6px; padding: 4px 6px 2px; pointer-events: none; }',
+      'html body.is-compare-mode #hmlCompareStage { display: flex !important; }',
+      '.hcs2-slot { flex: 1 1 0; height: 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }',
+      '.hcs2-img { width: 100%; max-height: 82%; object-fit: contain; filter: drop-shadow(0 10px 14px rgba(0,0,0,0.55)); }',
+      '.hcs2-lbl { margin-top: 2px; font-size: 9px; font-weight: 800; color: rgba(255,255,255,0.88); background: rgba(14,15,18,0.72); padding: 2px 7px; border-radius: 999px; max-width: 96%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
       'html body.has-live-cam.has-ps-deck .main {',
       '  position: relative !important; z-index: 5 !important;',
       '  padding-top: clamp(118px, 15.5dvh, 156px) !important;',
@@ -650,8 +660,13 @@
       '.hcm-sel { width: 100%; height: 34px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.08); color: #FFFFFF; padding: 0 10px; font-size: 11.5px; font-weight: 700; margin-bottom: 9px; }',
       '.hcm-sel option { background: #14161A; color: #FFFFFF; }',
       '.hcm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }',
-      '.hcm-col { background: rgba(255,255,255,0.06); border-radius: 12px; padding: 8px 9px; display: flex; flex-direction: column; align-items: center; text-align: center; }',
-      '.hcm-img { width: 100%; height: 64px; object-fit: contain; margin-bottom: 5px; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.45)); }',
+      '.hcm-col { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 13px; padding: 9px 10px; display: flex; flex-direction: column; align-items: stretch; text-align: left; min-width: 0; }',
+      '.hcm-rtop { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-bottom: 3px; }',
+      '.hcm-rpill { font-size: 8.5px; font-weight: 800; padding: 1.5px 6px; border-radius: 999px; color: #FFFFFF; background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); flex: 0 0 auto; }',
+      '.hcm-rdaily { font-size: 8.5px; color: rgba(255,255,255,0.58); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+      '.hcm-rgrid { display: grid; grid-template-columns: 1fr; gap: 4px; padding-top: 5px; border-top: 1px solid rgba(255,255,255,0.08); }',
+      '.hcm-rlbl { font-size: 7.5px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: rgba(255,255,255,0.48); }',
+      '.hcm-rval { font-size: 10.5px; font-weight: 800; color: rgba(255,255,255,0.92); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
       '.hcm-name { font-size: 10.5px; font-weight: 800; color: rgba(255,255,255,0.88); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
       '.hcm-price { font-size: 16px; font-weight: 900; color: #FFFFFF; margin-bottom: 2px; }',
       '.hcm-sub { font-size: 9.5px; color: rgba(255,255,255,0.62); line-height: 1.4; }',
@@ -695,10 +710,18 @@
       'html body.has-compact-mode #psdBtnSuara,',
       'html body.has-compact-mode #psdQuickAfk,',
       'html body.has-compact-mode #psdOpenSettings { display: none !important; }',
-      'html body.has-compact-mode.has-ps-deck .header { min-height: calc(max(46px, calc(env(safe-area-inset-top, 42px) + 4px)) + 32px) !important; height: calc(max(46px, calc(env(safe-area-inset-top, 42px) + 4px)) + 32px) !important; padding: 0 !important; background: #0E0F12 !important; box-shadow: none !important; border-bottom: 0 !important; }',
-      'html body.has-compact-mode.has-ps-deck .main { padding-top: 2px !important; }',
-      'html body.has-compact-mode.has-ps-deck .main .stack { margin-top: 0 !important; padding-top: 0 !important; gap: 8px !important; }',
-      'html body.has-compact-mode.has-ps-deck .hs-bike-stage { height: clamp(128px, 16.5dvh, 162px) !important; }',
+      'html body.has-compact-mode.has-ps-deck .header { min-height: calc(max(44px, calc(env(safe-area-inset-top, 40px) + 4px)) + 28px) !important; height: calc(max(44px, calc(env(safe-area-inset-top, 40px) + 4px)) + 28px) !important; padding: 0 !important; background: #0E0F12 !important; box-shadow: none !important; border-bottom: 0 !important; }',
+      'html body.has-compact-mode.has-ps-deck .main { padding-top: 0 !important; padding-bottom: 292px !important; }',
+      'html body.has-compact-mode.has-ps-deck.is-deck-collapsed .main { padding-bottom: 72px !important; }',
+      'html body.has-compact-mode.has-ps-deck .main .stack { margin-top: 0 !important; padding-top: 0 !important; gap: 5px !important; }',
+      'html body.has-compact-mode.has-ps-deck .hs-bike-stage { height: clamp(96px, 12.2dvh, 124px) !important; }',
+      'html body.has-compact-mode.has-ps-deck #hmlCalcSummary { padding: 9px 12px 8px !important; margin: 0 10px 4px !important; }',
+      'html body.has-compact-mode.has-ps-deck #hmlCalcSummary .hcs-cicil { font-size: 22px !important; }',
+      'html body.has-compact-mode.has-ps-deck #hmlCalcSummary .hcs-daily { margin-bottom: 4px !important; font-size: 9.5px !important; }',
+      'html body.has-compact-mode.has-ps-deck #hmlCalcSummary .hcs-grid { padding: 5px 0 !important; gap: 6px !important; }',
+      'html body.has-compact-mode.has-ps-deck #hmlCalcSummary .hcs-dp-row { margin-top: 6px !important; gap: 6px !important; }',
+      'html body.has-compact-mode.has-ps-deck #hmlCalcSummary .hcs-dp-input, html body.has-compact-mode.has-ps-deck #hmlCalcSummary .hcs-dp-apply { height: 32px !important; }',
+      'html body.has-compact-mode.has-ps-deck #hmlCalcSummary .hcs-tools { margin-top: 6px !important; padding-top: 6px !important; }',
       'html body.has-compact-mode.has-ps-deck #honda-ps-deck { padding: 8px 10px max(16px, env(safe-area-inset-bottom, 14px)) !important; }',
       'html body.has-compact-mode.has-ps-deck .psd-slide-ctrl { gap: 8px !important; padding: 6px 8px 4px !important; }',
       'html body.has-compact-mode.has-ps-deck .psd-sliders { gap: 8px !important; }',
@@ -824,34 +847,34 @@
   function getMotorHeroImg(name) {
     var n = String(name || '');
     var rules = [
-      [/beat.*street/i, 'hero-beat-street.png?v=294'],
-      [/beat.*(smart\s*key|\bsk\b)/i, 'hero-beat-sk.png?v=294'],
-      [/beat.*iss/i, 'hero-beat-iss.png?v=294'],
-      [/beat/i, 'hero-beat-cbs.png?v=294'],
-      [/genio.*iss/i, 'hero-genio-iss.png?v=294'],
-      [/genio/i, 'hero-genio-cbs.png?v=294'],
-      [/scoopy.*(fashion|energetic)/i, 'hero-scoopy-fashion.png?v=294'],
-      [/scoopy/i, 'hero-scoopy-ps.png?v=294'],
-      [/vario.*street/i, 'hero-vario-street.png?v=294'],
-      [/vario.*125.*iss/i, 'hero-vario-iss.png?v=294'],
-      [/vario.*125/i, 'hero-vario-125.png?v=294'],
-      [/vario.*nitro/i, 'hero-vario-evo-nitro.png?v=294'],
-      [/vario.*160.*abs/i, 'hero-vario-evo-abs.png?v=294'],
-      [/vario.*160/i, 'hero-vario-evo-cbs.png?v=294'],
-      [/stylo.*cbs/i, 'hero-stylo-cbs.png?v=294'],
-      [/stylo.*\bse\b/i, 'hero-stylo-se.png?v=294'],
-      [/stylo/i, 'hero-stylo-160.png?v=294'],
-      [/pcx.*road\s*sync/i, 'hero-pcx-roadsync.png?v=294'],
-      [/pcx.*cbs/i, 'hero-pcx-cbs.png?v=294'],
-      [/pcx/i, 'hero-pcx-160.png?v=294'],
-      [/adv.*road\s*sync/i, 'hero-adv-roadsync.png?v=294'],
-      [/adv.*cbs/i, 'hero-adv-cbs.png?v=294'],
-      [/adv/i, 'hero-adv-abs.png?v=294']
+      [/beat.*street/i, 'hero-beat-street.png?v=295'],
+      [/beat.*(smart\s*key|\bsk\b)/i, 'hero-beat-sk.png?v=295'],
+      [/beat.*iss/i, 'hero-beat-iss.png?v=295'],
+      [/beat/i, 'hero-beat-cbs.png?v=295'],
+      [/genio.*iss/i, 'hero-genio-iss.png?v=295'],
+      [/genio/i, 'hero-genio-cbs.png?v=295'],
+      [/scoopy.*(fashion|energetic)/i, 'hero-scoopy-fashion.png?v=295'],
+      [/scoopy/i, 'hero-scoopy-ps.png?v=295'],
+      [/vario.*street/i, 'hero-vario-street.png?v=295'],
+      [/vario.*125.*iss/i, 'hero-vario-iss.png?v=295'],
+      [/vario.*125/i, 'hero-vario-125.png?v=295'],
+      [/vario.*nitro/i, 'hero-vario-evo-nitro.png?v=295'],
+      [/vario.*160.*abs/i, 'hero-vario-evo-abs.png?v=295'],
+      [/vario.*160/i, 'hero-vario-evo-cbs.png?v=295'],
+      [/stylo.*cbs/i, 'hero-stylo-cbs.png?v=295'],
+      [/stylo.*\bse\b/i, 'hero-stylo-se.png?v=295'],
+      [/stylo/i, 'hero-stylo-160.png?v=295'],
+      [/pcx.*road\s*sync/i, 'hero-pcx-roadsync.png?v=295'],
+      [/pcx.*cbs/i, 'hero-pcx-cbs.png?v=295'],
+      [/pcx/i, 'hero-pcx-160.png?v=295'],
+      [/adv.*road\s*sync/i, 'hero-adv-roadsync.png?v=295'],
+      [/adv.*cbs/i, 'hero-adv-cbs.png?v=295'],
+      [/adv/i, 'hero-adv-abs.png?v=295']
     ];
     for (var i = 0; i < rules.length; i++) {
       if (rules[i][0].test(n)) return rules[i][1];
     }
-    return 'logo-honda-wing.png?v=294';
+    return 'logo-honda-wing.png?v=295';
   }
 
   function findSiblingUnit(curName) {
@@ -939,9 +962,31 @@
       var ma = minEntry15(a, tenorRaw), mb = minEntry15(b, tenorRaw);
       var imgA = getMotorHeroImg(curName);
       var imgB = getMotorHeroImg(targetName);
-      grid.innerHTML =
-        '<div class="hcm-col"><img class="hcm-img" src="' + imgA + '" alt="" onerror="this.src=\'logo-honda-wing.png?v=294\'"><div class="hcm-name" style="width:100%;">' + curName.replace(/</g, '&lt;') + '</div><div class="hcm-price" style="font-size:15px;">' + formatRp(ma.cic) + '</div><div class="hcm-sub">/bln (' + tenorRaw + ' bln)<br>DP ' + formatRp(ma.dp) + '<br>OTR ' + formatRp(ma.otr) + '</div></div>' +
-        '<div class="hcm-col"><img class="hcm-img" src="' + imgB + '" alt="" onerror="this.src=\'logo-honda-wing.png?v=294\'"><div class="hcm-name" style="width:100%;">' + targetName.replace(/</g, '&lt;') + '</div><div class="hcm-price" style="font-size:15px;">' + formatRp(mb.cic) + '</div><div class="hcm-sub">/bln (' + tenorRaw + ' bln)<br>DP ' + formatRp(mb.dp) + '<br>OTR ' + formatRp(mb.otr) + '</div></div>';
+      var dailyA = Math.round((ma.cic || 0) / 30);
+      var dailyB = Math.round((mb.cic || 0) / 30);
+      function makeCol(nm, m, dly) {
+        return '<div class="hcm-col">' +
+          '<div class="hcm-rtop"><div class="hcm-name" style="margin:0;flex:1;min-width:0;">' + nm.replace(/</g, '&lt;') + '</div><span class="hcm-rpill">' + tenorRaw + ' bln</span></div>' +
+          '<div class="hcm-price" style="font-size:16px;line-height:1.15;margin:1px 0;">' + formatRp(m.cic) + '<span style="font-size:9px;font-weight:600;color:rgba(255,255,255,0.62);"> /bln</span></div>' +
+          '<div class="hcm-rdaily">Setara ' + formatRp(dly) + ' / hari</div>' +
+          '<div class="hcm-rgrid">' +
+          '  <div><div class="hcm-rlbl">Cash OTR</div><div class="hcm-rval">' + formatRp(m.otr) + '</div></div>' +
+          '  <div><div class="hcm-rlbl">DP Sistem (≥15%)</div><div class="hcm-rval">' + formatRp(m.dp) + '</div></div>' +
+          '</div></div>';
+      }
+      grid.innerHTML = makeCol(curName, ma, dailyA) + makeCol(targetName, mb, dailyB);
+      var stage = document.querySelector('.hs-bike-stage');
+      if (stage) {
+        var cs = document.getElementById('hmlCompareStage');
+        if (!cs) {
+          cs = document.createElement('div');
+          cs.id = 'hmlCompareStage';
+          stage.appendChild(cs);
+        }
+        cs.innerHTML =
+          '<div class="hcs2-slot"><img class="hcs2-img" src="' + imgA + '" alt="" onerror="this.src=\'logo-honda-wing.png?v=295\'"><div class="hcs2-lbl">' + curName.replace(/</g, '&lt;') + '</div></div>' +
+          '<div class="hcs2-slot"><img class="hcs2-img" src="' + imgB + '" alt="" onerror="this.src=\'logo-honda-wing.png?v=295\'"><div class="hcs2-lbl">' + targetName.replace(/</g, '&lt;') + '</div></div>';
+      }
       var dOtr = mb.otr - ma.otr;
       var dCic = mb.cic - ma.cic;
       diff.textContent = 'Selisih: OTR ' + (dOtr >= 0 ? '+' : '-') + formatRp(Math.abs(dOtr)) + ' · Cicilan ' + (dCic >= 0 ? '+' : '-') + formatRp(Math.abs(dCic)) + '/bln';
@@ -961,6 +1006,7 @@
       }
       if (box) box.classList.add('is-compare');
       if (cmpBtn) cmpBtn.classList.add('is-on');
+      document.body.classList.add('is-compare-mode');
       if (typeof window.setHondaDeckCollapsed === 'function') window.setHondaDeckCollapsed(true);
       var bRow = document.getElementById('hmlBudgetRow');
       var bMsg = document.getElementById('hmlBudgetMsg');
@@ -973,6 +1019,7 @@
     function closeCompare() {
       if (box) box.classList.remove('is-compare');
       if (cmpBtn) cmpBtn.classList.remove('is-on');
+      document.body.classList.remove('is-compare-mode');
       if (typeof window.setHondaDeckCollapsed === 'function') window.setHondaDeckCollapsed(false);
     }
 
