@@ -1,5 +1,5 @@
 /* =========================================================
-   mode-launcher.js (v291) — Menu Utama (Launcher) & 3 Mode Presisi
+   mode-launcher.js (v292) — Menu Utama (Launcher) & 3 Mode Presisi
    1. 'live'     : Mode Live (2-HP Operator · Mic | AFK | Atur · Zero blur)
    2. 'live_cam' : Live + Kamera (1-HP Live · Kamera default OFF · 2-Tab Studio Control:
                    Camera Control + Video Proc Amp · Zero blur iOS · Popup anti-tabrakan)
@@ -565,7 +565,8 @@
       'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-hero { margin-bottom: 0 !important; }',
       'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-cicil { font-size: 21px !important; }',
       'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-daily { font-size: 9.5px !important; margin-bottom: 5px !important; }',
-      'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-grid { padding: 6px 0 1px !important; border-bottom: 0 !important; gap: 6px !important; }',
+      'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-grid { grid-template-columns: 1fr 1fr !important; padding: 6px 0 1px !important; border-bottom: 0 !important; gap: 10px !important; }',
+      'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-total-cell { display: none !important; }',
       'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-cell-sub { display: none !important; }',
       'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-dp-row { display: none !important; }',
       'html body.has-live-cam.has-ps-deck #honda-ps-deck { position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; z-index: 30 !important; padding: 6px 10px max(18px, calc(env(safe-area-inset-bottom, 12px) + 6px)) !important; }',
@@ -596,7 +597,19 @@
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-afk-banner { max-width: calc(100vw - 160px) !important; top: max(46px, calc(env(safe-area-inset-top, 42px) + 4px)) !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main { padding-top: max(76px, calc(env(safe-area-inset-top, 42px) + 34px)) !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack { gap: 5px !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage { height: clamp(172px, 21dvh, 198px) !important; margin-bottom: 6px !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage { height: clamp(154px, 19dvh, 184px) !important; margin-bottom: 4px !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #resultCard { display: none !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-specs-row, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-stage-head, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker #motorName { display: none !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary { display: block !important; width: calc(100% - 24px) !important; box-sizing: border-box !important; margin: 0 12px 2px !important; padding: 10px 13px 9px !important; border-radius: 18px !important; position: relative !important; z-index: 12 !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-top { align-items: center !important; margin-bottom: 2px !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-motor-wrap { display: flex !important; align-items: center !important; flex-wrap: nowrap !important; gap: 5px !important; min-width: 0 !important; overflow: hidden !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-specs { display: inline-flex !important; align-items: center !important; gap: 3px !important; flex: 0 0 auto !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-cicil { font-size: 21px !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-daily { font-size: 9.5px !important; margin-bottom: 5px !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-grid { grid-template-columns: 1fr 1fr !important; padding: 6px 0 1px !important; border-bottom: 0 !important; gap: 10px !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-total-cell, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-cell-sub, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-dp-row { display: none !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-tools { display: flex !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlPamerBtn { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-nm-ticker { margin-top: 0 !important; margin-bottom: 4px !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #psdStageMeta, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #psdTickerBox { display: none !important; }',
       '.hlc-adv { margin: 8px 0 4px; padding: 8px 10px; border-radius: 12px; background: #D2D7E0; box-shadow: inset 1.5px 1.5px 3px rgba(140,150,168,0.45), inset -1.5px -1.5px 3px rgba(255,255,255,0.68); touch-action: pan-y; }',
@@ -604,7 +617,8 @@
       '.hlc-adv summary::-webkit-details-marker { display: none; }',
       '.hlc-adv[open] summary { margin-bottom: 8px; }',
       '#hmlPromoTag { display: none; position: fixed; top: calc(max(46px, calc(env(safe-area-inset-top, 42px) + 4px)) + 42px); left: 50%; transform: translateX(-50%); z-index: 2147483625; padding: 4px 12px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: 0.01em; color: #FFFFFF; background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); box-shadow: 0 4px 12px rgba(0,0,0,0.34); white-space: nowrap; pointer-events: none; }',
-      'html body.has-live-cam #hmlPromoTag.is-on, html body.has-compact-mode #hmlPromoTag.is-on { display: inline-flex; align-items: center; gap: 5px; }',
+      'html body.has-live-cam #hmlPromoTag.is-on, html body.has-compact-mode #hmlPromoTag.is-on, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlPromoTag.is-on { display: inline-flex; align-items: center; gap: 5px; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlPromoTag { top: calc(max(46px, calc(env(safe-area-inset-top, 42px) + 4px)) + 30px); }',
       '#hmlFaqTicker { display: none; position: fixed; top: calc(max(46px, calc(env(safe-area-inset-top, 42px) + 4px)) + 3px); left: 50%; transform: translateX(-50%); max-width: calc(100vw - 108px); z-index: 2147483620; padding: 4px 12px; border-radius: 999px; font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.86); background: rgba(22,25,31,0.86); box-shadow: 0 3px 10px rgba(0,0,0,0.28); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlFaqTicker { display: block; }',
       '.hcs-tools { display: none; align-items: center; gap: 6px; margin-top: 7px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,0.08); }',
@@ -784,7 +798,6 @@
     inp.blur();
     inp.value = '';
     syncCalcSummary();
-    initCreativeTools();
   }
 
   function findSiblingUnit(curName) {
@@ -962,7 +975,7 @@
       '<div class="hcs-grid">',
       '  <div><div class="hcs-cell-lbl">Cash OTR</div><div class="hcs-cell-val" id="hcsOtr">—</div></div>',
       '  <div><div class="hcs-cell-lbl">DP Sistem</div><div class="hcs-cell-val" id="hcsDp">—</div><div class="hcs-cell-sub" id="hcsDpPct"></div></div>',
-      '  <div><div class="hcs-cell-lbl">Total Bayar</div><div class="hcs-cell-val" id="hcsTotal">—</div><div class="hcs-cell-sub">DP + angsuran</div></div>',
+      '  <div class="hcs-total-cell"><div class="hcs-cell-lbl">Total Bayar</div><div class="hcs-cell-val" id="hcsTotal">—</div><div class="hcs-cell-sub">DP + angsuran</div></div>',
       '</div>',
       '<div class="hcs-dp-row">',
       '  <input type="text" inputmode="numeric" class="hcs-dp-input" id="hcsDpInput" placeholder="Ketik DP (mis. 3jt / 3.500.000)">',
@@ -995,6 +1008,7 @@
       if (sr) obs.observe(sr, { childList: true, subtree: true, characterData: true });
     }
     syncCalcSummary();
+    initCreativeTools();
   }
 
   function autoDetectBestCamera(manual) {
@@ -1479,7 +1493,7 @@
       '      <button type="button" class="hml-rem-pill' + (rememberLast ? ' is-on' : '') + '" id="hmlRememberBtn"><span>Ingat pilihan terakhir</span><span class="hml-sw" aria-hidden="true"></span></button>',
       '      <button type="button" class="hml-rem-pill" id="hmlFullscreenBtn" style="height:36px;padding:0 13px;"><span>Layar Penuh</span></button>',
       '    </div>',
-      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v291</div>',
+      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v292</div>',
       '  </div>',
       '</div>'
     ].join('');
