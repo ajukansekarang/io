@@ -1,5 +1,5 @@
 /* =========================================================
-   mode-launcher.js (v276) — Menu Utama (Launcher) & 3 Mode Presisi
+   mode-launcher.js (v278) — Menu Utama (Launcher) & 3 Mode Presisi
    1. 'live'     : Mode Live (2-HP Operator · Mic | AFK | Atur · Zero blur)
    2. 'live_cam' : Live + Kamera (1-HP Live · Kamera default OFF · 2-Tab Studio Control:
                    Camera Control + Video Proc Amp · Zero blur iOS · Popup anti-tabrakan)
@@ -43,8 +43,28 @@
     saturation: 100,   // 0..200 (%)
     hue: 0,            // -30..+30 (deg)
     whiteBalance: 0,   // -20 (cool) .. +20 (warm)
-    backlight: 0       // 0..100 (%)
+    backlight: 0,      // 0..100 (%)
+    smooth: 35,        // 0..100 (radial soft-skin pore smoother)
+    faceLift: 20,      // 0..100 (lift bayangan wajah biar ga hitam)
+    flicker: '50'      // 'auto' | '50' | '60'
   };
+  var STORAGE_PRESETS = 'honda_cam_presets_v277';
+  var activePreset = 0;
+  var DEFAULT_PRESETS = [
+    { name: 'P1 · iP Look', cfg: { brightness: 107, contrast: 103, saturation: 106, hue: -2, whiteBalance: 5, backlight: 18, smooth: 28, faceLift: 26 } },
+    { name: 'P2 · Malam', cfg: { brightness: 112, contrast: 98, saturation: 108, hue: 0, whiteBalance: 4, backlight: 45, smooth: 45, faceLift: 35 } },
+    { name: 'P3 · Studio', cfg: { brightness: 106, contrast: 104, saturation: 106, hue: 0, whiteBalance: -2, backlight: 20, smooth: 55, faceLift: 25 } },
+    { name: 'P4 · Asli', cfg: { brightness: 100, contrast: 100, saturation: 100, hue: 0, whiteBalance: 0, backlight: 0, smooth: 0, faceLift: 0 } }
+  ];
+  var camPresets = DEFAULT_PRESETS.map(function (p) { return { name: p.name, cfg: Object.assign({}, DEFAULT_CAM_CFG, p.cfg) }; });
+  try {
+    var rp = localStorage.getItem(STORAGE_PRESETS);
+    if (rp) {
+      var parsedP = JSON.parse(rp);
+      if (Array.isArray(parsedP) && parsedP.length === 4) camPresets = parsedP;
+    }
+  } catch (e) {}
+  function savePresets() { try { localStorage.setItem(STORAGE_PRESETS, JSON.stringify(camPresets)); } catch (e) {} }
 
   var camCfg = Object.assign({}, DEFAULT_CAM_CFG);
 
@@ -92,7 +112,7 @@
   }
 
   function buildProcAmpFilter() {
-    var blBoost = (camCfg.backlight || 0) * 0.28; // up to +28% lift
+    var blBoost = (camCfg.backlight || 0) * 0.24 + (camCfg.faceLift || 0) * 0.16;
     var br = Math.max(0.5, Math.min(1.8, (camCfg.brightness + blBoost) / 100));
     var co = Math.max(0.5, Math.min(1.6, camCfg.contrast / 100));
     var sa = Math.max(0, Math.min(2.2, camCfg.saturation / 100));
@@ -141,6 +161,21 @@
     sync('hlcHueRange', Math.round(camCfg.hue), ['hlcHueVal', Math.round(camCfg.hue) + '°']);
     sync('hlcWbRange', Math.round(camCfg.whiteBalance), ['hlcWbVal', camCfg.whiteBalance === 0 ? 'Netral' : (camCfg.whiteBalance > 0 ? 'Hangat +' + camCfg.whiteBalance : 'Dingin ' + camCfg.whiteBalance)]);
     sync('hlcBacklightRange', Math.round(camCfg.backlight), ['hlcBacklightVal', Math.round(camCfg.backlight) + '%']);
+    sync('hlcSmoothRange', Math.round(camCfg.smooth), ['hlcSmoothVal', Math.round(camCfg.smooth) + '%']);
+    sync('hlcFaceLiftRange', Math.round(camCfg.faceLift), ['hlcFaceLiftVal', Math.round(camCfg.faceLift) + '%']);
+    var flkSel = document.getElementById('hlcFlickerSelect');
+    if (flkSel && flkSel.value !== camCfg.flicker) flkSel.value = camCfg.flicker;
+    var bMask = document.getElementById('hlcBeautyMask');
+    if (bMask) {
+      var sm = Math.max(0, Math.min(100, Number(camCfg.smooth) || 0)) / 100;
+      var fl = Math.max(0, Math.min(100, Number(camCfg.faceLift) || 0)) / 100;
+      bMask.style.opacity = camEnabled && sm > 0 ? (sm * 0.52).toFixed(3) : '0';
+      bMask.style.backdropFilter = 'blur(' + (1.2 + sm * 3.8).toFixed(2) + 'px) brightness(' + (1.03 + fl * 0.14).toFixed(3) + ')';
+      bMask.style.webkitBackdropFilter = bMask.style.backdropFilter;
+    }
+    document.querySelectorAll('#hlcSheet .hlc-preset-btn').forEach(function (b, idx) {
+      b.classList.toggle('is-on', idx === activePreset);
+    });
 
     var qSel = document.getElementById('hlcQualitySelect');
     if (qSel && qSel.value !== camCfg.quality) qSel.value = camCfg.quality;
@@ -212,6 +247,15 @@
         if (lbl) lbl.textContent = 'Sensor: Zoom ' + hwZoomCaps.min.toFixed(1) + '×–' + hwZoomCaps.max.toFixed(1) + '×' + (hwZoomCaps.min < 0.9 ? ' (Ultrawide aktif!)' : '');
       } else {
         if (lbl) lbl.textContent = 'Zoom hardware tidak dibuka · gunakan Pan/Tilt/Zoom di bawah';
+      }
+
+      // Hint continuous auto-focus / exposure / white balance like iPhone Camera pipeline
+      var autoHint = {};
+      if (caps.focusMode && caps.focusMode.indexOf('continuous') >= 0) autoHint.focusMode = 'continuous';
+      if (caps.exposureMode && caps.exposureMode.indexOf('continuous') >= 0) autoHint.exposureMode = 'continuous';
+      if (caps.whiteBalanceMode && caps.whiteBalanceMode.indexOf('continuous') >= 0) autoHint.whiteBalanceMode = 'continuous';
+      if (Object.keys(autoHint).length > 0 && typeof track.applyConstraints === 'function') {
+        track.applyConstraints({ advanced: [autoHint] }).catch(function () {});
       }
 
       // Render dynamic hardware Focus / Exposure / ISO sliders ONLY when supported by camera driver
@@ -376,6 +420,10 @@
       '  will-change: transform; pointer-events: none;',
       '}',
       '#hondaLiveCamBand.is-cam-on #hondaLiveCamVideo { opacity: 1; }',
+      '#hlcBeautyMask { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.18s ease; -webkit-mask-image: radial-gradient(ellipse 52% 62% at 50% 42%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.55) 54%, rgba(0,0,0,0) 86%); mask-image: radial-gradient(ellipse 52% 62% at 50% 42%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.55) 54%, rgba(0,0,0,0) 86%); }',
+      '.hlc-preset-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }',
+      '.hlc-preset-btn { height: 28px; border-radius: 9px; border: 0; cursor: pointer; font-size: 9.5px; font-weight: 700; color: #3B424D; background: linear-gradient(145deg, #E8ECF2 0%, #D6DCE5 100%); box-shadow: 2px 2px 5px rgba(140,150,168,0.42), -1.5px -1.5px 4px rgba(255,255,255,0.8); padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+      '.hlc-preset-btn.is-on { background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); color: #FFFFFF; box-shadow: 2px 2px 6px rgba(74,17,32,0.34); }',
       '.hlc-fade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(14,15,18,0.18) 0%, rgba(14,15,18,0.0) 26%, rgba(14,15,18,0.06) 46%, rgba(14,15,18,0.34) 66%, rgba(14,15,18,0.74) 84%, #0E0F12 100%); }',
       '.hlc-badge { display: none; position: absolute; left: 12px; bottom: 8px; align-items: center; gap: 5px; pointer-events: none; padding: 2.5px 9px; border-radius: 999px; font-size: 9px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #FFFFFF; background: rgba(14,15,18,0.76); }',
       '#hondaLiveCamBand.is-cam-on .hlc-badge { display: inline-flex; }',
@@ -661,6 +709,7 @@
     if (camCfg.quality === '480p') return { width: { ideal: 854 }, height: { ideal: 480 }, aspectRatio: { ideal: 16 / 9 }, frameRate: { ideal: 30 } };
     if (camCfg.quality === '720p') return { width: { ideal: 1280 }, height: { ideal: 720 }, aspectRatio: { ideal: 16 / 9 }, frameRate: { ideal: 30 } };
     if (camCfg.quality === '1080p') return { width: { ideal: 1920 }, height: { ideal: 1080 }, aspectRatio: { ideal: 16 / 9 }, frameRate: { ideal: 30 } };
+    if (camCfg.quality === '1080p60') return { width: { ideal: 1920 }, height: { ideal: 1080 }, aspectRatio: { ideal: 16 / 9 }, frameRate: { ideal: 60, min: 30 } };
     return { aspectRatio: { ideal: 16 / 9 } };
   }
 
@@ -787,6 +836,7 @@
       band.className = 'is-cam-off';
       band.innerHTML = [
         '<video id="hondaLiveCamVideo" autoplay playsinline muted></video>',
+        '<div id="hlcBeautyMask"></div>',
         '<div class="hlc-fade"></div>',
         '<div class="hlc-badge"><span class="hlc-dot"></span><span>LIVE · CIBIRU</span></div>',
         '<div class="hlc-off-panel">',
@@ -808,6 +858,16 @@
         '<div class="hlc-sh-head">',
         '  <div class="hlc-sh-title">Pengaturan Kamera Studio</div>',
         '  <button type="button" class="hlc-sh-close" id="hlcSheetClose" aria-label="Tutup">×</button>',
+        '</div>',
+        '<div class="hlc-preset-bar" id="hlcPresetBar">',
+        '  <button type="button" class="hlc-preset-btn is-on" data-p="0">P1 · iP Look</button>',
+        '  <button type="button" class="hlc-preset-btn" data-p="1">P2 · Malam</button>',
+        '  <button type="button" class="hlc-preset-btn" data-p="2">P3 · Studio</button>',
+        '  <button type="button" class="hlc-preset-btn" data-p="3">P4 · Asli</button>',
+        '</div>',
+        '<div class="hlc-sh-row" style="margin-bottom:10px;justify-content:space-between;">',
+        '  <span id="hlcPresetMsg" style="font-size:10px;font-weight:600;color:#545B66;">Ketuk preset untuk pakai, atau simpan setelan saat ini.</span>',
+        '  <button type="button" class="hlc-sh-btn is-on" id="hlcSavePresetBtn" style="height:26px;font-size:10px;padding:0 10px;">Simpan</button>',
         '</div>',
         '<div class="hlc-tabs">',
         '  <button type="button" class="hlc-tab is-on" data-tab="cam">Camera Control</button>',
@@ -831,7 +891,8 @@
         '      <option value="auto">Otomatis (Sesuai Sensor)</option>',
         '      <option value="480p">480p · Hemat Daya</option>',
         '      <option value="720p">720p HD · Seimbang</option>',
-        '      <option value="1080p">1080p Full HD · Paling Tajam</option>',
+        '      <option value="1080p">1080p Full HD · 30fps (Tajam)</option>',
+        '      <option value="1080p60">1080p Full HD · 60fps (Smooth iP)</option>',
         '    </select>',
         '  </div>',
         '  <div class="hlc-sh-group">',
@@ -860,7 +921,10 @@
         '  <div class="hlc-sh-group"><div class="hlc-sh-lbl"><span>Saturation</span><span id="hlcSatVal">100%</span></div><input type="range" class="hlc-sh-range" id="hlcSatRange" min="0" max="200" step="5" value="100"></div>',
         '  <div class="hlc-sh-group"><div class="hlc-sh-lbl"><span>Hue / Tint</span><span id="hlcHueVal">0°</span></div><input type="range" class="hlc-sh-range" id="hlcHueRange" min="-30" max="30" step="1" value="0"></div>',
         '  <div class="hlc-sh-group"><div class="hlc-sh-lbl"><span>White Balance (Dingin ↔ Hangat)</span><span id="hlcWbVal">Netral</span></div><input type="range" class="hlc-sh-range" id="hlcWbRange" min="-20" max="20" step="1" value="0"></div>',
+        '  <div class="hlc-sh-group"><div class="hlc-sh-lbl"><span>Beauty / Haluskan Pori (Wajah)</span><span id="hlcSmoothVal">35%</span></div><input type="range" class="hlc-sh-range" id="hlcSmoothRange" min="0" max="100" step="5" value="35"></div>',
+        '  <div class="hlc-sh-group"><div class="hlc-sh-lbl"><span>Cerah Wajah (Anti-Hitam/Burik)</span><span id="hlcFaceLiftVal">20%</span></div><input type="range" class="hlc-sh-range" id="hlcFaceLiftRange" min="0" max="100" step="5" value="20"></div>',
         '  <div class="hlc-sh-group"><div class="hlc-sh-lbl"><span>Backlight / Low Light Boost</span><span id="hlcBacklightVal">0%</span></div><input type="range" class="hlc-sh-range" id="hlcBacklightRange" min="0" max="100" step="5" value="0"></div>',
+        '  <div class="hlc-sh-group"><div class="hlc-sh-lbl"><span>Anti-Flicker Lampu</span><span>Hz</span></div><select id="hlcFlickerSelect" class="hlc-sh-select" style="width:100%;"><option value="50">50 Hz · Indonesia (Disarankan)</option><option value="60">60 Hz</option><option value="auto">Auto</option></select></div>',
         '  <div class="hlc-sh-row" style="margin-top:8px;">',
         '    <button type="button" class="hlc-sh-btn" id="hlcResetProcBtn" style="flex:1;">Default Warna</button>',
         '  </div>',
@@ -898,6 +962,32 @@
       bindRange('hlcHueRange', 'hue');
       bindRange('hlcWbRange', 'whiteBalance');
       bindRange('hlcBacklightRange', 'backlight');
+      bindRange('hlcSmoothRange', 'smooth');
+      bindRange('hlcFaceLiftRange', 'faceLift');
+      document.getElementById('hlcFlickerSelect').addEventListener('change', function (e) { camCfg.flicker = e.target.value || '50'; saveCamCfg(); });
+      document.querySelectorAll('#hlcSheet .hlc-preset-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var idx = parseInt(btn.getAttribute('data-p'), 10) || 0;
+          activePreset = idx;
+          var p = camPresets[idx];
+          if (p && p.cfg) {
+            Object.keys(p.cfg).forEach(function (k) {
+              if (k !== 'deviceId' && k !== 'facingMode' && k !== 'quality') camCfg[k] = p.cfg[k];
+            });
+          }
+          saveCamCfg();
+          applyCamVisualVars();
+          var pm = document.getElementById('hlcPresetMsg');
+          if (pm) pm.textContent = 'Preset aktif: ' + (p ? p.name : ('P' + (idx + 1)));
+        });
+      });
+      document.getElementById('hlcSavePresetBtn').addEventListener('click', function () {
+        if (!camPresets[activePreset]) return;
+        camPresets[activePreset].cfg = Object.assign({}, camCfg);
+        savePresets();
+        var pm = document.getElementById('hlcPresetMsg');
+        if (pm) pm.textContent = 'Tersimpan ke ' + camPresets[activePreset].name + '!';
+      });
 
       document.querySelectorAll('.hlc-lens-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -915,7 +1005,7 @@
       });
       document.getElementById('hlcResetProcBtn').addEventListener('click', function () {
         camCfg.brightness = 100; camCfg.contrast = 100; camCfg.saturation = 100;
-        camCfg.hue = 0; camCfg.whiteBalance = 0; camCfg.backlight = 0;
+        camCfg.hue = 0; camCfg.whiteBalance = 0; camCfg.backlight = 0; camCfg.smooth = 0; camCfg.faceLift = 0;
         saveCamCfg(); applyCamVisualVars();
       });
     }
@@ -929,7 +1019,7 @@
     wrap.setAttribute('aria-label', 'Pilih Mode Aplikasi');
     wrap.innerHTML = [
       '<div class="hml-top">',
-      '  <img class="hml-wing" src="logo-honda-wing.png?v=276" alt="Honda">',
+      '  <img class="hml-wing" src="logo-honda-wing.png?v=278" alt="Honda">',
       '  <div class="hml-brand">Daya Motor Cibiru · Bandung</div>',
       '  <h1 class="hml-title">Pilih Mode Aplikasi</h1>',
       '  <div class="hml-status-pill"><span class="hml-status-dot" id="hmlStatusDot"></span><span id="hmlStatusTxt">TikTok WS · TTS</span></div>',
@@ -954,7 +1044,7 @@
       '  </div>',
       '  <div class="hml-footer">',
       '    <button type="button" class="hml-rem-pill' + (rememberLast ? ' is-on' : '') + '" id="hmlRememberBtn"><span>Ingat pilihan terakhir</span><span class="hml-sw" aria-hidden="true"></span></button>',
-      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v276</div>',
+      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v278</div>',
       '  </div>',
       '</div>'
     ].join('');
