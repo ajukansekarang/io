@@ -541,10 +541,11 @@
       'html body.has-live-cam { background: linear-gradient(180deg, #0E0F12 0%, #0E0F12 58%, #DFE3EA 58%, #DFE3EA 100%) !important; }',
       'html body.has-live-cam.has-ps-deck .main {',
       '  position: relative !important; z-index: 5 !important;',
-      '  padding-top: clamp(162px, 21dvh, 206px) !important;',
-      '  padding-left: 0 !important; padding-right: 0 !important; padding-bottom: 310px !important;',
+      '  padding-top: clamp(118px, 15.5dvh, 156px) !important;',
+      '  padding-left: 0 !important; padding-right: 0 !important; padding-bottom: 335px !important;',
       '  background: transparent !important;',
       '}',
+      'html body.has-live-cam.has-ps-deck.is-deck-collapsed .main { padding-bottom: 76px !important; }',
       'html body.has-live-cam.has-ps-deck .main .stack { margin: 0 !important; padding: 0 !important; gap: 0 !important; max-width: none !important; width: 100% !important; background: transparent !important; }',
       'html body.has-live-cam.has-ps-deck .main .stack > #openPicker { width: 100% !important; margin: 0 !important; padding: 8px 10px 26px !important; min-height: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; position: relative !important; z-index: 15 !important; display: flex !important; flex-direction: column !important; align-items: center !important; overflow: visible !important; }',
       'html body.has-live-cam.has-ps-deck .main .stack > #openPicker::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; bottom: -18px; z-index: 2; pointer-events: none; background: linear-gradient(180deg, rgba(14,15,18,0.0) 0%, rgba(14,15,18,0.12) 45%, rgba(14,15,18,0.26) 100%); backdrop-filter: blur(12px) saturate(122%); -webkit-backdrop-filter: blur(12px) saturate(122%); -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.65) 35%, #000 68%, #000 100%); mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.65) 35%, #000 68%, #000 100%); }',
@@ -553,12 +554,12 @@
       'html body.has-live-cam.has-ps-deck #openPicker #motorName,',
       'html body.has-live-cam.has-ps-deck .hs-ghost,',
       'html body.has-live-cam.has-ps-deck .hs-watermark { display: none !important; }',
-      'html body.has-live-cam.has-ps-deck .hs-bike-stage { order: 1 !important; width: min(94vw, 390px) !important; height: clamp(120px, 14.5dvh, 148px) !important; margin: 0 !important; padding: 0 !important; position: relative !important; z-index: 9 !important; }',
+      'html body.has-live-cam.has-ps-deck .hs-bike-stage { order: 1 !important; width: min(94vw, 390px) !important; height: clamp(102px, 12.8dvh, 128px) !important; margin: 0 !important; padding: 0 !important; position: relative !important; z-index: 9 !important; }',
       'html body.has-live-cam.has-ps-deck .hs-bike-img { max-height: 100% !important; width: auto !important; filter: drop-shadow(0 12px 18px rgba(0,0,0,0.55)) !important; }',
       'html body.has-live-cam.has-ps-deck #hsStatusBadge,',
       'html body.has-live-cam.has-ps-deck .hs-status-badge { display: inline-flex !important; position: absolute !important; bottom: 6px !important; left: 50% !important; transform: translateX(-50%) !important; font-size: 9.5px !important; padding: 2.5px 11px !important; z-index: 16 !important; margin: 0 !important; white-space: nowrap !important; }',
       'html body.has-live-cam.has-ps-deck #resultCard { display: none !important; }',
-      'html body.has-live-cam.has-ps-deck #hmlCalcSummary { display: block !important; width: calc(100% - 20px) !important; box-sizing: border-box !important; margin: 0 10px 8px !important; padding: 10px 14px 9px !important; border-radius: 20px !important; position: relative !important; z-index: 12 !important; box-shadow: 0 8px 20px rgba(0,0,0,0.20), inset 0 1px 0 rgba(255,255,255,0.08) !important; }',
+      'html body.has-live-cam.has-ps-deck #hmlCalcSummary { display: block !important; width: calc(100% - 20px) !important; box-sizing: border-box !important; margin: 0 10px 8px !important; padding: 8px 12px 7px !important; border-radius: 18px !important; position: relative !important; z-index: 18 !important; pointer-events: auto !important; box-shadow: 0 8px 20px rgba(0,0,0,0.20), inset 0 1px 0 rgba(255,255,255,0.08) !important; }',
       'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-top { align-items: center !important; margin-bottom: 2px !important; }',
       'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-motor-wrap { display: flex !important; align-items: center !important; flex-wrap: nowrap !important; gap: 5px !important; min-width: 0 !important; overflow: hidden !important; }',
       'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-specs { display: inline-flex !important; align-items: center !important; gap: 3px !important; flex-wrap: nowrap !important; flex: 0 0 auto !important; }',
@@ -595,9 +596,11 @@
       'html body.has-live-cam:has(#hlcSheet.is-open) #honda-ios-reply-toast,',
       'html body.has-live-cam:has(#hlcSheet.is-open) #honda-afk-banner { opacity: 0 !important; pointer-events: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-afk-banner { max-width: calc(100vw - 160px) !important; top: max(46px, calc(env(safe-area-inset-top, 42px) + 4px)) !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main { padding-top: max(76px, calc(env(safe-area-inset-top, 42px) + 34px)) !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack { gap: 5px !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage { height: clamp(154px, 19dvh, 184px) !important; margin-bottom: 4px !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main { padding-top: max(66px, calc(env(safe-area-inset-top, 42px) + 22px)) !important; padding-bottom: 332px !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode).is-deck-collapsed .main { padding-bottom: 76px !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack { gap: 4px !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage { height: clamp(128px, 16dvh, 158px) !important; margin-bottom: 2px !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #iosDealerBar, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .live-ios-dealer-strip { margin: 4px 12px 6px !important; position: relative !important; z-index: 16 !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #resultCard { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-specs-row, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-stage-head, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker #motorName { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary { display: block !important; width: calc(100% - 24px) !important; box-sizing: border-box !important; margin: 0 12px 2px !important; padding: 10px 13px 9px !important; border-radius: 18px !important; position: relative !important; z-index: 12 !important; }',
@@ -638,7 +641,7 @@
       '#hmlBudgetMsg.is-on { display: block; }',
       'html body.is-showcase-mode.has-live-cam #honda-ps-deck { transform: translateY(115%) !important; opacity: 0 !important; pointer-events: none !important; transition: transform 0.28s cubic-bezier(0.22,1,0.36,1), opacity 0.22s ease !important; }',
       '#hmlShowDeckPill { display: none; position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom, 18px)); transform: translateX(-50%); z-index: 2147483634; height: 36px; padding: 0 18px; border-radius: 999px; border: 0; cursor: pointer; font-size: 12px; font-weight: 800; color: #FFFFFF; background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); box-shadow: 0 6px 18px rgba(0,0,0,0.38), inset 0 1px 0 rgba(255,255,255,0.18); }',
-      'html body.is-showcase-mode.has-live-cam #hmlShowDeckPill { display: inline-flex; align-items: center; gap: 6px; }',
+      'html body.is-showcase-mode.has-live-cam #hmlShowDeckPill { display: none !important; }',
       '#hmlCompareModal { display: none; position: fixed; left: 10px; right: 10px; bottom: max(18px, env(safe-area-inset-bottom, 14px)); z-index: 2147483642; border-radius: 20px; padding: 13px 14px 12px; background: linear-gradient(155deg, #191C22 0%, #0E0F12 100%); color: #FFFFFF; box-shadow: 0 -10px 34px rgba(0,0,0,0.52), inset 0 1px 0 rgba(255,255,255,0.12); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }',
       '#hmlCompareModal.is-open { display: block; }',
       '.hcm-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 9px; }',
@@ -647,7 +650,8 @@
       '.hcm-sel { width: 100%; height: 34px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.08); color: #FFFFFF; padding: 0 10px; font-size: 11.5px; font-weight: 700; margin-bottom: 9px; }',
       '.hcm-sel option { background: #14161A; color: #FFFFFF; }',
       '.hcm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }',
-      '.hcm-col { background: rgba(255,255,255,0.06); border-radius: 12px; padding: 9px 10px; }',
+      '.hcm-col { background: rgba(255,255,255,0.06); border-radius: 12px; padding: 8px 9px; display: flex; flex-direction: column; align-items: center; text-align: center; }',
+      '.hcm-img { width: 100%; height: 64px; object-fit: contain; margin-bottom: 5px; filter: drop-shadow(0 6px 10px rgba(0,0,0,0.45)); }',
       '.hcm-name { font-size: 10.5px; font-weight: 800; color: rgba(255,255,255,0.88); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
       '.hcm-price { font-size: 16px; font-weight: 900; color: #FFFFFF; margin-bottom: 2px; }',
       '.hcm-sub { font-size: 9.5px; color: rgba(255,255,255,0.62); line-height: 1.4; }',
@@ -780,6 +784,10 @@
         pi.classList.remove('is-on');
       }
     }
+    if (box.classList.contains('is-compare')) {
+      var selNow = document.getElementById('hcmSelect');
+      if (selNow && selNow.value) selNow.dispatchEvent(new Event('change'));
+    }
   }
 
   function applyTypedDp() {
@@ -811,6 +819,39 @@
     inp.blur();
     inp.value = '';
     syncCalcSummary();
+  }
+
+  function getMotorHeroImg(name) {
+    var n = String(name || '');
+    var rules = [
+      [/beat.*street/i, 'hero-beat-street.png?v=294'],
+      [/beat.*(smart\s*key|\bsk\b)/i, 'hero-beat-sk.png?v=294'],
+      [/beat.*iss/i, 'hero-beat-iss.png?v=294'],
+      [/beat/i, 'hero-beat-cbs.png?v=294'],
+      [/genio.*iss/i, 'hero-genio-iss.png?v=294'],
+      [/genio/i, 'hero-genio-cbs.png?v=294'],
+      [/scoopy.*(fashion|energetic)/i, 'hero-scoopy-fashion.png?v=294'],
+      [/scoopy/i, 'hero-scoopy-ps.png?v=294'],
+      [/vario.*street/i, 'hero-vario-street.png?v=294'],
+      [/vario.*125.*iss/i, 'hero-vario-iss.png?v=294'],
+      [/vario.*125/i, 'hero-vario-125.png?v=294'],
+      [/vario.*nitro/i, 'hero-vario-evo-nitro.png?v=294'],
+      [/vario.*160.*abs/i, 'hero-vario-evo-abs.png?v=294'],
+      [/vario.*160/i, 'hero-vario-evo-cbs.png?v=294'],
+      [/stylo.*cbs/i, 'hero-stylo-cbs.png?v=294'],
+      [/stylo.*\bse\b/i, 'hero-stylo-se.png?v=294'],
+      [/stylo/i, 'hero-stylo-160.png?v=294'],
+      [/pcx.*road\s*sync/i, 'hero-pcx-roadsync.png?v=294'],
+      [/pcx.*cbs/i, 'hero-pcx-cbs.png?v=294'],
+      [/pcx/i, 'hero-pcx-160.png?v=294'],
+      [/adv.*road\s*sync/i, 'hero-adv-roadsync.png?v=294'],
+      [/adv.*cbs/i, 'hero-adv-cbs.png?v=294'],
+      [/adv/i, 'hero-adv-abs.png?v=294']
+    ];
+    for (var i = 0; i < rules.length; i++) {
+      if (rules[i][0].test(n)) return rules[i][1];
+    }
+    return 'logo-honda-wing.png?v=294';
   }
 
   function findSiblingUnit(curName) {
@@ -851,8 +892,16 @@
       ft.textContent = faqs[faqIdx];
     });
     document.body.appendChild(ft);
+    var liveNmUntil = 0;
+    window.addEventListener('honda:nm-comment', function (ev) {
+      var d = ev && ev.detail;
+      if (!d || !d.text) return;
+      ft.textContent = '@' + (d.user || 'penonton') + ': ' + d.text;
+      liveNmUntil = Date.now() + 9500;
+    });
     setInterval(function () {
       if (!document.body.classList.contains('has-ps-deck') || document.body.classList.contains('has-live-cam') || document.body.classList.contains('has-compact-mode')) return;
+      if (Date.now() < liveNmUntil) return;
       faqIdx = (faqIdx + 1) % faqs.length;
       ft.textContent = faqs[faqIdx];
     }, 6500);
@@ -888,9 +937,11 @@
       var diff = document.getElementById('hcmDiff');
       if (!a || !b || !grid || !diff) return;
       var ma = minEntry15(a, tenorRaw), mb = minEntry15(b, tenorRaw);
+      var imgA = getMotorHeroImg(curName);
+      var imgB = getMotorHeroImg(targetName);
       grid.innerHTML =
-        '<div class="hcm-col" style="padding:7px 9px;"><div class="hcm-name">' + curName.replace(/</g, '&lt;') + '</div><div class="hcm-price" style="font-size:15px;">' + formatRp(ma.cic) + '</div><div class="hcm-sub">/bln (' + tenorRaw + ' bln)<br>DP ' + formatRp(ma.dp) + '<br>OTR ' + formatRp(ma.otr) + '</div></div>' +
-        '<div class="hcm-col" style="padding:7px 9px;"><div class="hcm-name">' + targetName.replace(/</g, '&lt;') + '</div><div class="hcm-price" style="font-size:15px;">' + formatRp(mb.cic) + '</div><div class="hcm-sub">/bln (' + tenorRaw + ' bln)<br>DP ' + formatRp(mb.dp) + '<br>OTR ' + formatRp(mb.otr) + '</div></div>';
+        '<div class="hcm-col"><img class="hcm-img" src="' + imgA + '" alt="" onerror="this.src=\'logo-honda-wing.png?v=294\'"><div class="hcm-name" style="width:100%;">' + curName.replace(/</g, '&lt;') + '</div><div class="hcm-price" style="font-size:15px;">' + formatRp(ma.cic) + '</div><div class="hcm-sub">/bln (' + tenorRaw + ' bln)<br>DP ' + formatRp(ma.dp) + '<br>OTR ' + formatRp(ma.otr) + '</div></div>' +
+        '<div class="hcm-col"><img class="hcm-img" src="' + imgB + '" alt="" onerror="this.src=\'logo-honda-wing.png?v=294\'"><div class="hcm-name" style="width:100%;">' + targetName.replace(/</g, '&lt;') + '</div><div class="hcm-price" style="font-size:15px;">' + formatRp(mb.cic) + '</div><div class="hcm-sub">/bln (' + tenorRaw + ' bln)<br>DP ' + formatRp(mb.dp) + '<br>OTR ' + formatRp(mb.otr) + '</div></div>';
       var dOtr = mb.otr - ma.otr;
       var dCic = mb.cic - ma.cic;
       diff.textContent = 'Selisih: OTR ' + (dOtr >= 0 ? '+' : '-') + formatRp(Math.abs(dOtr)) + ' · Cicilan ' + (dCic >= 0 ? '+' : '-') + formatRp(Math.abs(dCic)) + '/bln';
@@ -910,6 +961,7 @@
       }
       if (box) box.classList.add('is-compare');
       if (cmpBtn) cmpBtn.classList.add('is-on');
+      if (typeof window.setHondaDeckCollapsed === 'function') window.setHondaDeckCollapsed(true);
       var bRow = document.getElementById('hmlBudgetRow');
       var bMsg = document.getElementById('hmlBudgetMsg');
       var bBtn = document.getElementById('hmlBdgBtn');
@@ -921,6 +973,7 @@
     function closeCompare() {
       if (box) box.classList.remove('is-compare');
       if (cmpBtn) cmpBtn.classList.remove('is-on');
+      if (typeof window.setHondaDeckCollapsed === 'function') window.setHondaDeckCollapsed(false);
     }
 
     var hClose = document.getElementById('hcmClose');
@@ -932,8 +985,11 @@
     });
 
     var pamerBtn = document.getElementById('hmlPamerBtn');
-    if (pamerBtn) pamerBtn.addEventListener('click', function () {
-      document.body.classList.toggle('is-showcase-mode');
+    if (pamerBtn) pamerBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      var wantCollapse = !document.body.classList.contains('is-deck-collapsed');
+      if (typeof window.setHondaDeckCollapsed === 'function') window.setHondaDeckCollapsed(wantCollapse);
+      else document.body.classList.toggle('is-deck-collapsed', wantCollapse);
     });
 
     var bdgBtn = document.getElementById('hmlBdgBtn');

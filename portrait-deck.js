@@ -81,7 +81,16 @@
       '#honda-ps-deck.is-blurred > :not(.psd-label-row):not(.psd-grabber) { filter: blur(9px) !important; opacity: 0.18 !important; pointer-events: none !important; user-select: none !important; }',
       '#honda-ps-deck.is-blurred { background: linear-gradient(165deg, rgba(255,255,255,0.28) 0%, rgba(232,232,236,0.18) 100%) !important; border-color: rgba(255,255,255,0.34) !important; box-shadow: 0 8px 24px -10px rgba(20,20,22,0.16) !important; }',
       'html[data-theme="dark"] #honda-ps-deck.is-blurred { background: linear-gradient(165deg, rgba(20,20,22,0.22) 0%, rgba(11,11,13,0.28) 100%) !important; border-color: rgba(232,232,236,0.12) !important; box-shadow: none !important; }',
-      '.psd-grabber { cursor: pointer; }',
+      '.psd-grabber { cursor: pointer; touch-action: none; position: relative; }',
+      '.psd-grabber::after { content: ""; position: absolute; left: -24px; right: -24px; top: -12px; bottom: -10px; }',
+      '#honda-ps-deck { transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease !important; will-change: transform; }',
+      'html body.is-deck-collapsed #honda-ps-deck { transform: translateY(calc(100% + 18px)) !important; opacity: 0 !important; pointer-events: none !important; }',
+      '#psdRestorePill { display: none; position: fixed; left: 50%; bottom: max(18px, calc(env(safe-area-inset-bottom, 14px) + 4px)); transform: translateX(-50%); z-index: 2147483638; height: 38px; padding: 0 20px; border-radius: 999px; border: 0; cursor: pointer; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; font-size: 12px; font-weight: 800; letter-spacing: 0.01em; color: #FFFFFF; background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); box-shadow: 0 8px 22px rgba(0,0,0,0.40), inset 0 1px 0 rgba(255,255,255,0.18); align-items: center; gap: 6px; touch-action: none; }',
+      '#psdRestorePill:active { transform: translateX(-50%) scale(0.96); }',
+      'html body.is-deck-collapsed.has-ps-deck #psdRestorePill { display: inline-flex; }',
+      'html body.hml-is-open #psdRestorePill { display: none !important; }',
+      '.psd-grab-row { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 2px 0 4px; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }',
+      '.psd-grab-lbl { font-size: 9px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #5C6470; opacity: 0.85; }',
       '/* v120: Mode indikator senyap (titik & ikon saja, tanpa teks teknis) */',
       '.psd-label-row { justify-content: space-between !important; align-items: center !important; min-height: 22px; gap: 6px; }',
       '.psd-page-tabs { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 99px; background: rgba(0,0,0,0.06); }',
@@ -1088,7 +1097,7 @@
     deckEl.id = DECK_ID;
     deckEl.setAttribute('aria-label', 'Area Kontrol Host');
     deckEl.innerHTML = [
-      '<div class="psd-grabber"></div>',
+      '<div class="psd-grab-row" id="psdGrabRow" role="button" aria-label="Tarik atau ketuk untuk tutup panel"><div class="psd-grabber"></div><span class="psd-grab-lbl">▾ Tutup</span></div>',
       '<div class="psd-label-row">' +
       '  <span class="psd-label">Area Kontrol Host</span>' +
       '  <div class="psd-page-tabs" role="tablist">' +
@@ -1143,6 +1152,7 @@
       '          <div class="psd-inbox-tools">',
       '            <div class="psd-inbox-tabs">',
       '              <button type="button" class="psd-itab is-on" data-filter="all">Semua</button>',
+      '              <button type="button" class="psd-itab" data-filter="motor">Motor</button>',
       '              <button type="button" class="psd-itab" data-filter="unread">Belum dicek</button>',
       '            </div>',
       '            <div style="display:flex;align-items:center;gap:5px;">',
@@ -1464,6 +1474,63 @@
       swDeckBlurEl.addEventListener('click', function () {
         applyDeckBlur(!deckEl.classList.contains('is-blurred'));
       });
+    }
+
+    // v294: Real drag-to-slide & tap-to-collapse/expand control deck
+    function setDeckCollapsed(flag) {
+      document.body.classList.toggle('is-deck-collapsed', !!flag);
+      document.body.classList.toggle('is-showcase-mode', !!flag);
+      if (navigator.vibrate) try { navigator.vibrate(10); } catch (e) {}
+    }
+    window.setHondaDeckCollapsed = setDeckCollapsed;
+
+    if (!document.getElementById('psdRestorePill')) {
+      var rp = document.createElement('button');
+      rp.type = 'button';
+      rp.id = 'psdRestorePill';
+      rp.innerHTML = '▴ Panel Kontrol';
+      rp.addEventListener('click', function () { setDeckCollapsed(false); });
+      var rpStartY = null;
+      rp.addEventListener('touchstart', function (e) {
+        if (e.touches && e.touches[0]) rpStartY = e.touches[0].clientY;
+      }, { passive: true });
+      rp.addEventListener('touchmove', function (e) {
+        if (rpStartY === null || !e.touches || !e.touches[0]) return;
+        if (rpStartY - e.touches[0].clientY > 28) { rpStartY = null; setDeckCollapsed(false); }
+      }, { passive: true });
+      rp.addEventListener('touchend', function () { rpStartY = null; }, { passive: true });
+      document.body.appendChild(rp);
+    }
+
+    var grabRow = deckEl.querySelector('#psdGrabRow');
+    if (grabRow) {
+      var gStartY = null, gDelta = 0, gMoved = false;
+      grabRow.addEventListener('pointerdown', function (e) {
+        gStartY = e.clientY;
+        gDelta = 0;
+        gMoved = false;
+        try { grabRow.setPointerCapture(e.pointerId); } catch (err) {}
+        deckEl.style.transition = 'none';
+      });
+      grabRow.addEventListener('pointermove', function (e) {
+        if (gStartY === null) return;
+        gDelta = e.clientY - gStartY;
+        if (Math.abs(gDelta) > 6) gMoved = true;
+        if (gDelta > 0) deckEl.style.transform = 'translateY(' + gDelta + 'px)';
+      });
+      function finishGrab() {
+        if (gStartY === null) return;
+        deckEl.style.transition = '';
+        deckEl.style.transform = '';
+        if (!gMoved) {
+          setDeckCollapsed(!document.body.classList.contains('is-deck-collapsed'));
+        } else if (gDelta > 38) {
+          setDeckCollapsed(true);
+        }
+        gStartY = null; gDelta = 0; gMoved = false;
+      }
+      grabRow.addEventListener('pointerup', finishGrab);
+      grabRow.addEventListener('pointercancel', finishGrab);
     }
 
     // =========================================================================
@@ -2704,7 +2771,9 @@
       var rows = inboxItems.map(function (it, idx) {
         return { it: it, idx: idx };
       }).filter(function (r) {
-        return inboxFilter === 'all' ? true : !r.it.read;
+        if (inboxFilter === 'unread') return !r.it.read;
+        if (inboxFilter === 'motor') return !!r.it.motorName;
+        return true;
       });
       if (!rows.length) {
         inboxList.innerHTML = '<div style="padding:18px 10px;text-align:center;font-size:11px;opacity:0.55;">Semua komentar sudah dicek ✓</div>';
@@ -2785,6 +2854,18 @@
     window.addEventListener('honda:inbox-comment', function (ev) {
       var d = ev && ev.detail;
       if (!d || !d.comment) return;
+      var rawC = String(d.comment || '').trim();
+      var hasMotor = !!d.motorName;
+      var isInfoTopic = (d.status === 'info');
+      // v294: Filter spam, links, phone numbers, profanity, and pure noise from Komen tab
+      if (!hasMotor && !isInfoTopic) {
+        if (NM_URL_RE.test(rawC) || NM_BAD_WORDS.test(rawC)) return;
+        if (rawC.replace(/[^0-9]/g, '').length >= 8) return;
+        var cleanC = rawC.replace(/[^a-zA-Z0-9\s]/g, '').trim();
+        if (cleanC.length < 3 || NM_NOISE_RE.test(cleanC) || /^(.)\1{3,}$/i.test(cleanC.replace(/\s+/g, ''))) return;
+      } else if (NM_BAD_WORDS.test(rawC)) {
+        return;
+      }
       inboxItems.unshift({
         user: d.user || 'penonton',
         comment: d.comment,
@@ -3133,6 +3214,7 @@
     nmQueue.push({ user: u.slice(0, 18), text: safe, ts: Date.now() });
     if (nmQueue.length > NM_MAX_ITEMS) nmQueue = nmQueue.slice(-NM_MAX_ITEMS);
     renderNonMotorTicker();
+    try { window.dispatchEvent(new CustomEvent('honda:nm-comment', { detail: { user: u.slice(0, 18), text: safe } })); } catch (e) {}
     return true;
   }
 
