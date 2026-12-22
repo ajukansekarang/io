@@ -1,5 +1,5 @@
 /* =========================================================
-   mode-launcher.js (v280) — Menu Utama (Launcher) & 3 Mode Presisi
+   mode-launcher.js (v281) — Menu Utama (Launcher) & 3 Mode Presisi
    1. 'live'     : Mode Live (2-HP Operator · Mic | AFK | Atur · Zero blur)
    2. 'live_cam' : Live + Kamera (1-HP Live · Kamera default OFF · 2-Tab Studio Control:
                    Camera Control + Video Proc Amp · Zero blur iOS · Popup anti-tabrakan)
@@ -11,7 +11,7 @@
 
   var STORAGE_MODE = 'honda_app_mode_v265';
   var STORAGE_REMEMBER = 'honda_app_mode_remember_v265';
-  var STORAGE_CAM_CFG = 'honda_cam_cfg_v276';
+  var STORAGE_CAM_CFG = 'honda_cam_cfg_v281';
 
   var currentMode = 'live';
   var rememberLast = false;
@@ -44,16 +44,16 @@
     hue: 0,            // -30..+30 (deg)
     whiteBalance: 0,   // -20 (cool) .. +20 (warm)
     backlight: 0,      // 0..100 (%)
-    smooth: 35,        // 0..100 (radial soft-skin pore smoother)
+    smooth: 0,         // 0..100 (ultra-light optional skin softness, 0 = sharp)
     faceLift: 20,      // 0..100 (lift bayangan wajah biar ga hitam)
     flicker: '50'      // 'auto' | '50' | '60'
   };
-  var STORAGE_PRESETS = 'honda_cam_presets_v277';
+  var STORAGE_PRESETS = 'honda_cam_presets_v281';
   var activePreset = 0;
   var DEFAULT_PRESETS = [
-    { name: 'P1 · iP Look', cfg: { brightness: 103, contrast: 97, saturation: 101, hue: -1, whiteBalance: 3, backlight: 12, smooth: 25, faceLift: 16 } },
-    { name: 'P2 · Malam', cfg: { brightness: 108, contrast: 95, saturation: 102, hue: 0, whiteBalance: 3, backlight: 30, smooth: 35, faceLift: 26 } },
-    { name: 'P3 · Studio', cfg: { brightness: 104, contrast: 99, saturation: 103, hue: 0, whiteBalance: 0, backlight: 14, smooth: 40, faceLift: 18 } },
+    { name: 'P1 · iP Glow', cfg: { brightness: 106, contrast: 102, saturation: 108, hue: -1, whiteBalance: 4, backlight: 16, smooth: 0, faceLift: 28 } },
+    { name: 'P2 · Malam', cfg: { brightness: 112, contrast: 101, saturation: 106, hue: -1, whiteBalance: 4, backlight: 30, smooth: 0, faceLift: 40 } },
+    { name: 'P3 · Studio', cfg: { brightness: 105, contrast: 104, saturation: 108, hue: 0, whiteBalance: 1, backlight: 14, smooth: 0, faceLift: 22 } },
     { name: 'P4 · Asli', cfg: { brightness: 100, contrast: 100, saturation: 100, hue: 0, whiteBalance: 0, backlight: 0, smooth: 0, faceLift: 0 } }
   ];
   var camPresets = DEFAULT_PRESETS.map(function (p) { return { name: p.name, cfg: Object.assign({}, DEFAULT_CAM_CFG, p.cfg) }; });
@@ -169,9 +169,23 @@
     if (bMask) {
       var sm = Math.max(0, Math.min(100, Number(camCfg.smooth) || 0)) / 100;
       var fl = Math.max(0, Math.min(100, Number(camCfg.faceLift) || 0)) / 100;
-      bMask.style.opacity = camEnabled && sm > 0 ? (sm * 0.52).toFixed(3) : '0';
-      bMask.style.backdropFilter = 'blur(' + (1.2 + sm * 3.8).toFixed(2) + 'px) brightness(' + (1.03 + fl * 0.14).toFixed(3) + ')';
-      bMask.style.webkitBackdropFilter = bMask.style.backdropFilter;
+      if (camEnabled && (fl > 0 || sm > 0)) {
+        bMask.style.opacity = Math.min(0.68, fl * 0.55 + sm * 0.18).toFixed(3);
+        // Zero vaseline blur: warm-peach soft-light studio glow keeps eyes, hair & features 100% sharp
+        bMask.style.background = 'radial-gradient(ellipse 66% 74% at 50% 38%, rgba(255,228,214,0.68) 0%, rgba(255,235,224,0.34) 52%, rgba(255,255,255,0) 86%)';
+        bMask.style.mixBlendMode = 'soft-light';
+        if (sm > 0.05) {
+          var blurPx = (sm * 0.75).toFixed(2);
+          bMask.style.backdropFilter = 'blur(' + blurPx + 'px) brightness(' + (1.02 + fl * 0.08).toFixed(3) + ')';
+        } else {
+          bMask.style.backdropFilter = 'brightness(' + (1.02 + fl * 0.08).toFixed(3) + ')';
+        }
+        bMask.style.webkitBackdropFilter = bMask.style.backdropFilter;
+      } else {
+        bMask.style.opacity = '0';
+        bMask.style.backdropFilter = 'none';
+        bMask.style.webkitBackdropFilter = 'none';
+      }
     }
     document.querySelectorAll('#hlcSheet .hlc-preset-btn').forEach(function (b, idx) {
       b.classList.toggle('is-on', idx === activePreset);
@@ -420,7 +434,7 @@
       '  will-change: transform; pointer-events: none;',
       '}',
       '#hondaLiveCamBand.is-cam-on #hondaLiveCamVideo { opacity: 1; }',
-      '#hlcBeautyMask { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.18s ease; -webkit-mask-image: radial-gradient(ellipse 52% 62% at 50% 42%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.55) 54%, rgba(0,0,0,0) 86%); mask-image: radial-gradient(ellipse 52% 62% at 50% 42%, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.55) 54%, rgba(0,0,0,0) 86%); }',
+      '#hlcBeautyMask { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.18s ease; mix-blend-mode: soft-light; }',
       '.hlc-preset-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-bottom: 8px; }',
       '.hlc-preset-btn { height: 36px; border-radius: 10px; border: 0; cursor: pointer; font-size: 9.5px; font-weight: 700; color: #3B424D; background: linear-gradient(145deg, #E8ECF2 0%, #D6DCE5 100%); box-shadow: 2px 2px 5px rgba(140,150,168,0.42), -1.5px -1.5px 4px rgba(255,255,255,0.8); padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
       '.hlc-preset-btn.is-on { background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); color: #FFFFFF; box-shadow: 2px 2px 6px rgba(74,17,32,0.34); }',
@@ -477,31 +491,34 @@
       'html body.has-live-cam .live-ios-dealer-strip,',
       'html body.has-live-cam.has-ps-deck .header { display: none !important; }',
 
-      'html body.has-live-cam { background: #DFE3EA !important; }',
+      'html body.has-live-cam { background: linear-gradient(180deg, #0E0F12 0%, #0E0F12 52%, #DFE3EA 52%, #DFE3EA 100%) !important; }',
       'html body.has-live-cam.has-ps-deck .main {',
       '  position: relative !important; z-index: 5 !important;',
-      '  padding-top: clamp(195px, 25.5dvh, 255px) !important;',
-      '  padding-left: 0 !important; padding-right: 0 !important; padding-bottom: 300px !important;',
+      '  padding-top: clamp(178px, 23dvh, 224px) !important;',
+      '  padding-left: 0 !important; padding-right: 0 !important; padding-bottom: 310px !important;',
       '  background: transparent !important;',
       '}',
       'html body.has-live-cam.has-ps-deck .main .stack { margin: 0 !important; padding: 0 !important; gap: 0 !important; max-width: none !important; width: 100% !important; background: transparent !important; }',
-      'html body.has-live-cam.has-ps-deck .main .stack > #openPicker { width: 100% !important; margin: 0 !important; padding: 0 10px 26px !important; min-height: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; position: relative !important; display: flex !important; flex-direction: column !important; align-items: center !important; overflow: visible !important; }',
+      'html body.has-live-cam.has-ps-deck .main .stack > #openPicker { width: 100% !important; margin: 0 !important; padding: 0 10px 24px !important; min-height: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; position: relative !important; display: flex !important; flex-direction: column !important; align-items: center !important; overflow: visible !important; }',
       'html body.has-live-cam.has-ps-deck .hs-specs-row,',
-      'html body.has-live-cam.has-ps-deck .hs-stage-head { display: none !important; }',
-      'html body.has-live-cam.has-ps-deck .hs-bike-stage { order: 1 !important; width: min(94vw, 390px) !important; height: clamp(128px, 15.5dvh, 162px) !important; margin: 0 !important; padding: 0 !important; position: relative !important; z-index: 9 !important; }',
-      'html body.has-live-cam.has-ps-deck .hs-bike-img { max-height: 100% !important; width: auto !important; filter: drop-shadow(0 12px 18px rgba(0,0,0,0.52)) !important; }',
+      'html body.has-live-cam.has-ps-deck .hs-stage-head,',
+      'html body.has-live-cam.has-ps-deck #openPicker #motorName,',
+      'html body.has-live-cam.has-ps-deck .hs-ghost,',
+      'html body.has-live-cam.has-ps-deck .hs-watermark { display: none !important; }',
+      'html body.has-live-cam.has-ps-deck .hs-bike-stage { order: 1 !important; width: min(94vw, 390px) !important; height: clamp(120px, 14.5dvh, 148px) !important; margin: 0 !important; padding: 0 !important; position: relative !important; z-index: 9 !important; }',
+      'html body.has-live-cam.has-ps-deck .hs-bike-img { max-height: 100% !important; width: auto !important; filter: drop-shadow(0 12px 18px rgba(0,0,0,0.55)) !important; }',
       'html body.has-live-cam.has-ps-deck #hsStatusBadge,',
       'html body.has-live-cam.has-ps-deck .hs-status-badge { display: inline-flex !important; position: absolute !important; bottom: 4px !important; left: 50% !important; transform: translateX(-50%) !important; font-size: 9.5px !important; padding: 2.5px 11px !important; z-index: 16 !important; margin: 0 !important; white-space: nowrap !important; }',
-      'html body.has-live-cam.has-ps-deck .hs-watermark { display: none !important; }',
       'html body.has-live-cam.has-ps-deck #resultCard { display: none !important; }',
-      'html body.has-live-cam.has-ps-deck #hmlCalcSummary { display: block !important; width: calc(100% - 24px) !important; box-sizing: border-box !important; margin: 6px 12px 0 !important; padding: 11px 14px 10px !important; border-radius: 18px !important; position: relative !important; z-index: 12 !important; }',
-      'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-top { align-items: center !important; margin-bottom: 3px !important; }',
-      'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-motor-wrap { display: flex !important; align-items: center !important; flex-wrap: wrap !important; gap: 6px !important; min-width: 0 !important; }',
-      'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-specs { display: inline-flex !important; align-items: center !important; gap: 4px !important; flex-wrap: nowrap !important; }',
-      'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-hero { margin-bottom: 1px !important; }',
-      'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-cicil { font-size: 23px !important; }',
-      'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-daily { font-size: 10px !important; margin-bottom: 7px !important; }',
-      'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-grid { padding: 7px 0 2px !important; border-bottom: 0 !important; gap: 6px !important; }',
+      'html body.has-live-cam.has-ps-deck #hmlCalcSummary { display: block !important; width: calc(100% - 24px) !important; box-sizing: border-box !important; margin: 4px 12px 0 !important; padding: 9px 13px 8px !important; border-radius: 17px !important; position: relative !important; z-index: 12 !important; }',
+      'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-top { align-items: center !important; margin-bottom: 2px !important; }',
+      'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-motor-wrap { display: flex !important; align-items: center !important; flex-wrap: nowrap !important; gap: 5px !important; min-width: 0 !important; overflow: hidden !important; }',
+      'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-specs { display: inline-flex !important; align-items: center !important; gap: 3px !important; flex-wrap: nowrap !important; flex: 0 0 auto !important; }',
+      'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-hero { margin-bottom: 0 !important; }',
+      'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-cicil { font-size: 21px !important; }',
+      'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-daily { font-size: 9.5px !important; margin-bottom: 5px !important; }',
+      'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-grid { padding: 6px 0 1px !important; border-bottom: 0 !important; gap: 6px !important; }',
+      'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-cell-sub { display: none !important; }',
       'html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-dp-row { display: none !important; }',
       'html body.has-live-cam.has-ps-deck #honda-ps-deck { position: fixed !important; left: 0 !important; right: 0 !important; bottom: 0 !important; z-index: 30 !important; padding: 6px 10px max(18px, calc(env(safe-area-inset-bottom, 12px) + 6px)) !important; }',
       'html body.has-live-cam.has-ps-deck .psd-slide-ctrl { padding: 5px 8px 6px !important; gap: 5px !important; }',
@@ -512,11 +529,11 @@
       'html body.has-live-cam.has-ps-deck .psd-actions-3 > button { height: 40px !important; }',
 
       '@media (max-height: 820px) {',
-      '  html body.has-live-cam #hondaLiveCamBand { height: clamp(296px, 42dvh, 344px) !important; }',
-      '  html body.has-live-cam.has-ps-deck .main { padding-top: clamp(174px, 24dvh, 210px) !important; padding-bottom: 270px !important; }',
-      '  html body.has-live-cam.has-ps-deck .hs-bike-stage { height: clamp(110px, 14dvh, 134px) !important; }',
-      '  html body.has-live-cam.has-ps-deck #hmlCalcSummary { padding: 9px 12px 8px !important; }',
-      '  html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-cicil { font-size: 20px !important; }',
+      '  html body.has-live-cam #hondaLiveCamBand { height: clamp(280px, 40dvh, 326px) !important; }',
+      '  html body.has-live-cam.has-ps-deck .main { padding-top: clamp(154px, 21dvh, 188px) !important; padding-bottom: 276px !important; }',
+      '  html body.has-live-cam.has-ps-deck .hs-bike-stage { height: clamp(104px, 13dvh, 124px) !important; }',
+      '  html body.has-live-cam.has-ps-deck #hmlCalcSummary { padding: 8px 11px 7px !important; }',
+      '  html body.has-live-cam.has-ps-deck #hmlCalcSummary .hcs-cicil { font-size: 19px !important; }',
       '}',
 
       /* Anti-collision popup slot */
@@ -1073,7 +1090,7 @@
       '  </div>',
       '  <div class="hml-footer">',
       '    <button type="button" class="hml-rem-pill' + (rememberLast ? ' is-on' : '') + '" id="hmlRememberBtn"><span>Ingat pilihan terakhir</span><span class="hml-sw" aria-hidden="true"></span></button>',
-      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v280</div>',
+      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v281</div>',
       '  </div>',
       '</div>'
     ].join('');
