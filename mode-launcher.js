@@ -606,10 +606,13 @@
       'html body.has-live-cam:has(#hlcSheet.is-open) #honda-ios-reply-toast,',
       'html body.has-live-cam:has(#hlcSheet.is-open) #honda-afk-banner { opacity: 0 !important; pointer-events: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-afk-banner { max-width: calc(100vw - 160px) !important; top: max(46px, calc(env(safe-area-inset-top, 42px) + 4px)) !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main { padding-top: max(64px, calc(env(safe-area-inset-top, 42px) + 20px)) !important; padding-bottom: 300px !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main { padding-top: max(60px, calc(env(safe-area-inset-top, 42px) + 16px)) !important; padding-bottom: 290px !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode).is-deck-collapsed .main { padding-bottom: 76px !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack { gap: 4px !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage { height: clamp(128px, 16dvh, 158px) !important; margin-bottom: 2px !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage { height: clamp(188px, 24.5dvh, 232px) !important; margin-bottom: 0 !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-img { max-height: 100% !important; transform: scale(1.10) !important; transform-origin: center bottom !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-watermark { top: auto !important; bottom: 54% !important; transform: translate(-50%, 16px) !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hsStatusBadge, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-status-badge { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #iosDealerBar, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .live-ios-dealer-strip { position: relative !important; left: 0 !important; right: 0 !important; transform: none !important; width: calc(100% - 24px) !important; max-width: calc(100% - 24px) !important; margin: 6px auto 4px !important; box-sizing: border-box !important; z-index: 16 !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #resultCard { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-specs-row, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-stage-head, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker #motorName { display: none !important; }',
@@ -757,7 +760,13 @@
       '.hcs-specs { display: none; align-items: center; gap: 4px; }',
       '.hcs-spec-pill { padding: 1.5px 6px; border-radius: 999px; font-size: 8.5px; font-weight: 800; letter-spacing: 0.03em; color: rgba(255,255,255,0.88); background: rgba(255,255,255,0.12); white-space: nowrap; }',
       '.hcs-tenor-pill { flex: 0 0 auto; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); color: #FFFFFF; }',
-      '.hcs-hero { display: flex; align-items: baseline; gap: 6px; margin-bottom: 2px; }',
+      '.hcs-hero { display: flex; align-items: center; flex-wrap: nowrap; gap: 7px; margin-bottom: 2px; }',
+      '.hcs-hero .hcs-tenor-pill { margin-left: 2px; align-self: center; }',
+      '#hcsStatusInline { display: none; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 800; padding: 2.5px 9px; border-radius: 999px; white-space: nowrap; flex: 0 0 auto; background: rgba(18,140,74,0.22); border: 1px solid rgba(52,211,153,0.42); color: #86EFAC; }',
+      '#hcsStatusInline::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #22C55E; flex: 0 0 auto; }',
+      '#hcsStatusInline.is-inden { background: rgba(180,83,9,0.26); border-color: rgba(251,191,36,0.46); color: #FDE68A; }',
+      '#hcsStatusInline.is-inden::before { background: #F59E0B; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hcsStatusInline { display: inline-flex !important; }',
       '.hcs-cicil { font-size: 28px; font-weight: 900; letter-spacing: -0.03em; color: #FFFFFF; line-height: 1.1; }',
       '.hcs-per { font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.58); }',
       '.hcs-daily { font-size: 10.5px; font-weight: 600; color: rgba(255,255,255,0.68); margin-bottom: 10px; }',
@@ -801,6 +810,13 @@
     t('hcsDp', dpNum ? formatRp(dpNum) : dpValRaw);
     t('hcsDpPct', (otrNum > 0 && dpNum > 0) ? (Math.round((dpNum / otrNum) * 100) + '% dari OTR') : '');
     t('hcsTotal', (cicilNum > 0 && tenorNum > 0) ? formatRp(dpNum + (cicilNum * tenorNum)) : '—');
+    var stSrc = document.getElementById('hsStatusBadge');
+    var stDst = document.getElementById('hcsStatusInline');
+    if (stSrc && stDst) {
+      var stTxt = (stSrc.textContent || 'Ready Stok').replace(/^[●•\s]+/, '').trim() || 'Ready Stok';
+      stDst.textContent = stTxt;
+      stDst.classList.toggle('is-inden', /inden/i.test(stTxt));
+    }
     var spEl = document.getElementById('hcsSpecs');
     if (spEl) {
       var chips = [];
@@ -869,34 +885,34 @@
   function getMotorHeroImg(name) {
     var n = String(name || '');
     var rules = [
-      [/beat.*street/i, 'hero-beat-street.png?v=297'],
-      [/beat.*(smart\s*key|\bsk\b)/i, 'hero-beat-sk.png?v=297'],
-      [/beat.*iss/i, 'hero-beat-iss.png?v=297'],
-      [/beat/i, 'hero-beat-cbs.png?v=297'],
-      [/genio.*iss/i, 'hero-genio-iss.png?v=297'],
-      [/genio/i, 'hero-genio-cbs.png?v=297'],
-      [/scoopy.*(fashion|energetic)/i, 'hero-scoopy-fashion.png?v=297'],
-      [/scoopy/i, 'hero-scoopy-ps.png?v=297'],
-      [/vario.*street/i, 'hero-vario-street.png?v=297'],
-      [/vario.*125.*iss/i, 'hero-vario-iss.png?v=297'],
-      [/vario.*125/i, 'hero-vario-125.png?v=297'],
-      [/vario.*nitro/i, 'hero-vario-evo-nitro.png?v=297'],
-      [/vario.*160.*abs/i, 'hero-vario-evo-abs.png?v=297'],
-      [/vario.*160/i, 'hero-vario-evo-cbs.png?v=297'],
-      [/stylo.*cbs/i, 'hero-stylo-cbs.png?v=297'],
-      [/stylo.*\bse\b/i, 'hero-stylo-se.png?v=297'],
-      [/stylo/i, 'hero-stylo-160.png?v=297'],
-      [/pcx.*road\s*sync/i, 'hero-pcx-roadsync.png?v=297'],
-      [/pcx.*cbs/i, 'hero-pcx-cbs.png?v=297'],
-      [/pcx/i, 'hero-pcx-160.png?v=297'],
-      [/adv.*road\s*sync/i, 'hero-adv-roadsync.png?v=297'],
-      [/adv.*cbs/i, 'hero-adv-cbs.png?v=297'],
-      [/adv/i, 'hero-adv-abs.png?v=297']
+      [/beat.*street/i, 'hero-beat-street.png?v=298'],
+      [/beat.*(smart\s*key|\bsk\b)/i, 'hero-beat-sk.png?v=298'],
+      [/beat.*iss/i, 'hero-beat-iss.png?v=298'],
+      [/beat/i, 'hero-beat-cbs.png?v=298'],
+      [/genio.*iss/i, 'hero-genio-iss.png?v=298'],
+      [/genio/i, 'hero-genio-cbs.png?v=298'],
+      [/scoopy.*(fashion|energetic)/i, 'hero-scoopy-fashion.png?v=298'],
+      [/scoopy/i, 'hero-scoopy-ps.png?v=298'],
+      [/vario.*street/i, 'hero-vario-street.png?v=298'],
+      [/vario.*125.*iss/i, 'hero-vario-iss.png?v=298'],
+      [/vario.*125/i, 'hero-vario-125.png?v=298'],
+      [/vario.*nitro/i, 'hero-vario-evo-nitro.png?v=298'],
+      [/vario.*160.*abs/i, 'hero-vario-evo-abs.png?v=298'],
+      [/vario.*160/i, 'hero-vario-evo-cbs.png?v=298'],
+      [/stylo.*cbs/i, 'hero-stylo-cbs.png?v=298'],
+      [/stylo.*\bse\b/i, 'hero-stylo-se.png?v=298'],
+      [/stylo/i, 'hero-stylo-160.png?v=298'],
+      [/pcx.*road\s*sync/i, 'hero-pcx-roadsync.png?v=298'],
+      [/pcx.*cbs/i, 'hero-pcx-cbs.png?v=298'],
+      [/pcx/i, 'hero-pcx-160.png?v=298'],
+      [/adv.*road\s*sync/i, 'hero-adv-roadsync.png?v=298'],
+      [/adv.*cbs/i, 'hero-adv-cbs.png?v=298'],
+      [/adv/i, 'hero-adv-abs.png?v=298']
     ];
     for (var i = 0; i < rules.length; i++) {
       if (rules[i][0].test(n)) return rules[i][1];
     }
-    return 'logo-honda-wing.png?v=297';
+    return 'logo-honda-wing.png?v=298';
   }
 
   function findSiblingUnit(curName) {
@@ -1006,8 +1022,8 @@
           stage.appendChild(cs);
         }
         cs.innerHTML =
-          '<div class="hcs2-slot"><img class="hcs2-img" src="' + imgA + '" alt="" onerror="this.src=\'logo-honda-wing.png?v=297\'"><div class="hcs2-lbl">' + curName.replace(/</g, '&lt;') + '</div></div>' +
-          '<div class="hcs2-slot"><img class="hcs2-img" src="' + imgB + '" alt="" onerror="this.src=\'logo-honda-wing.png?v=297\'"><div class="hcs2-lbl">' + targetName.replace(/</g, '&lt;') + '</div></div>';
+          '<div class="hcs2-slot"><img class="hcs2-img" src="' + imgA + '" alt="" onerror="this.src=\'logo-honda-wing.png?v=298\'"><div class="hcs2-lbl">' + curName.replace(/</g, '&lt;') + '</div></div>' +
+          '<div class="hcs2-slot"><img class="hcs2-img" src="' + imgB + '" alt="" onerror="this.src=\'logo-honda-wing.png?v=298\'"><div class="hcs2-lbl">' + targetName.replace(/</g, '&lt;') + '</div></div>';
       }
       var dOtr = mb.otr - ma.otr;
       var dCic = mb.cic - ma.cic;
@@ -1039,7 +1055,7 @@
         pGrid.innerHTML = keys.filter(function (k) { return k !== curName; }).map(function (k) {
           var u = db[k] || {};
           return '<button type="button" class="hcm-pcard' + (k === chosen ? ' is-sel' : '') + '" data-unit="' + k.replace(/"/g, '&quot;') + '">' +
-            '<img src="' + getMotorHeroImg(k) + '" alt="" onerror="this.src=\'logo-honda-wing.png?v=297\'">' +
+            '<img src="' + getMotorHeroImg(k) + '" alt="" onerror="this.src=\'logo-honda-wing.png?v=298\'">' +
             '<div class="hcm-pcard-n">' + k.replace(/</g, '&lt;') + '</div>' +
             '<div class="hcm-pcard-p">' + formatRp(u.harga || 0) + '</div>' +
             '</button>';
@@ -1179,12 +1195,12 @@
     box.id = 'hmlCalcSummary';
     box.innerHTML = [
       '<div class="hcs-main-view">',
-      '  <div class="hcs-top"><div class="hcs-motor-wrap"><span class="hcs-motor" id="hcsMotor">—</span><span class="hcs-specs" id="hcsSpecs"></span></div><span class="hcs-tenor-pill" id="hcsTenor">—</span></div>',
-      '  <div class="hcs-hero"><span class="hcs-cicil" id="hcsCicil">—</span><span class="hcs-per">/ bulan</span></div>',
+      '  <div class="hcs-top"><div class="hcs-motor-wrap"><span class="hcs-motor" id="hcsMotor">—</span><span class="hcs-specs" id="hcsSpecs"></span></div><span id="hcsStatusInline">Ready Stok</span></div>',
+      '  <div class="hcs-hero"><span class="hcs-cicil" id="hcsCicil">—</span><span class="hcs-per">/ bulan</span><span class="hcs-tenor-pill" id="hcsTenor">—</span></div>',
       '  <div class="hcs-daily" id="hcsDaily">—</div>',
       '  <div class="hcs-grid">',
-      '    <div><div class="hcs-cell-lbl">Cash OTR</div><div class="hcs-cell-val" id="hcsOtr">—</div></div>',
       '    <div><div class="hcs-cell-lbl">DP Sistem</div><div class="hcs-cell-val" id="hcsDp">—</div><div class="hcs-cell-sub" id="hcsDpPct"></div></div>',
+      '    <div><div class="hcs-cell-lbl">Cash OTR</div><div class="hcs-cell-val" id="hcsOtr">—</div></div>',
       '    <div class="hcs-total-cell"><div class="hcs-cell-lbl">Total Bayar</div><div class="hcs-cell-val" id="hcsTotal">—</div><div class="hcs-cell-sub">DP + angsuran</div></div>',
       '  </div>',
       '  <div id="hmlPromoInline"></div>',
@@ -1196,7 +1212,7 @@
       '<div id="hmlCompareView">',
       '  <div class="hcm-head" style="margin-bottom:6px;"><span class="hcm-title">Bandingkan 2 Varian (DP ≥ 15%)</span><button type="button" class="hcm-close" id="hcmClose">×</button></div>',
       '  <select class="hcm-sel" id="hcmSelect" style="display:none;"></select>',
-      '  <button type="button" id="hcmPickBtn"><img id="hcmPickThumb" src="logo-honda-wing.png?v=297" alt=""><span id="hcmPickName">Pilih pembanding</span><span id="hcmPickTag">Ganti ▾</span></button>',
+      '  <button type="button" id="hcmPickBtn"><img id="hcmPickThumb" src="logo-honda-wing.png?v=298" alt=""><span id="hcmPickName">Pilih pembanding</span><span id="hcmPickTag">Ganti ▾</span></button>',
       '  <div id="hcmPickerGrid"></div>',
       '  <div class="hcm-grid" id="hcmGrid"></div>',
       '  <div class="hcm-diff" id="hcmDiff" style="margin-top:6px;padding-top:5px;font-size:10px;"></div>',
