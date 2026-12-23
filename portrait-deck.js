@@ -382,6 +382,12 @@
       '  .psd-icard-motor { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; opacity: 0.80; }',
       '  .psd-icard-badge { flex: 0 0 auto; font-size: 8.5px; font-weight: 800; padding: 1px 5px; border-radius: 5px; background: rgba(0,0,0,0.07); color: #3A3A3C; text-transform: uppercase; }',
       '  .psd-icard-badge.is-dup { background: rgba(160,60,30,0.12); color: #7A2312; }',
+      '  .psd-icard-badge.is-sim { background: #4A1120 !important; color: #FFFFFF !important; }',
+      '  .psd-icard-badge.is-wa { background: #E2F5E9 !important; color: #0F7A40 !important; border: 0.5px solid rgba(18,140,74,0.28) !important; }',
+      '  .psd-icard-badge.is-nh { background: #E5E7EB !important; color: #374151 !important; }',
+      '  .psd-icard.is-kind-sim { border-left: 3.5px solid #4A1120 !important; }',
+      '  .psd-icard.is-kind-wa { border-left: 3.5px solid #128C4A !important; }',
+      '  .psd-icard.is-kind-nh { border-left: 3.5px solid #6B7280 !important; }',
       '  .psd-icard-res { margin-top: 2px; font-size: 11px; font-weight: 800; color: #4A1120; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
       '  html[data-theme="dark"] .psd-icard-res { color: #FFFFFF; }',
       '  .psd-icard-chk { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 99px; border: 1px solid rgba(74,17,32,0.22); background: transparent; color: #4A1120; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; }',
@@ -1153,7 +1159,7 @@
       '          <div class="psd-inbox-tools">',
       '            <div class="psd-inbox-tabs">',
       '              <button type="button" class="psd-itab is-on" data-filter="all">Semua</button>',
-      '              <button type="button" class="psd-itab" data-filter="motor">Motor</button>',
+      '              <button type="button" class="psd-itab" data-filter="motor">Simulasi</button>',
       '              <button type="button" class="psd-itab" data-filter="unread">Belum dicek</button>',
       '            </div>',
       '            <div style="display:flex;align-items:center;gap:5px;">',
@@ -2743,7 +2749,7 @@
       if (!it.motorName) return escHtml(it.comment);
       if (it.isCash) return 'CASH OTR → ' + (fmtRp(it.otr) || 'Cek pricelist');
       var parts = [];
-      if (it.dp) parts.push('DP sistem ' + fmtJt(it.dp).replace(/^DP\s+/i, ''));
+      if (it.dp) parts.push('DP bayar ' + fmtJt(it.dp).replace(/^DP\s+/i, ''));
       if (it.tenor) parts.push(it.tenor + ' bln');
       var head = parts.length ? parts.join(' · ') + ' → ' : '';
       var tail = it.isDpClamped && it.requestedDp ? ' <span style="opacity:0.62;font-weight:600;">(req ' + fmtJt(it.requestedDp) + ' · blm diskon)</span>' : ' <span style="opacity:0.55;font-weight:600;">(blm diskon)</span>';
@@ -2782,10 +2788,13 @@
       }
       inboxList.innerHTML = rows.map(function (r) {
         var it = r.it;
-        var bCls = it.status === 'duplikat' ? ' is-dup' : (it.status === 'manual' ? ' is-wait' : '');
-        var bTxt = it.status === 'duplikat' ? 'Sama' : (it.status === 'manual' ? 'Menunggu' : 'Tampil');
-        var mTxt = it.motorName ? shortMotor(it.motorName) : 'Komentar';
-        return '<div class="psd-icard' + (it.read ? ' is-read' : '') + '">' +
+        var isSim = !!it.motorName;
+        var isNh = it.status === 'non_honda' || /\b(nmax|n\s*max|aerox|filano|fazzio|lexi|xmax|r15|r25|mt\s*15|mt15|wr\s*155|wr155|yamaha|klx|ninja|kawasaki|vespa|piaggio|suzuki|nex|burgman|satria|gsx|mx\s*king|mio|freego|gear\s*125)\b/i.test(String(it.comment || ''));
+        var kindCls = isSim ? ' is-kind-sim' : (isNh ? ' is-kind-nh' : ' is-kind-wa');
+        var bCls = it.status === 'duplikat' ? ' is-dup' : (it.status === 'manual' ? ' is-wait' : (isSim ? ' is-sim' : (isNh ? ' is-nh' : ' is-wa')));
+        var bTxt = it.status === 'duplikat' ? 'Sama' : (it.status === 'manual' ? 'Menunggu' : (isSim ? 'Simulasi' : (isNh ? 'Non-Honda' : 'Chat WA')));
+        var mTxt = isSim ? shortMotor(it.motorName) : (isNh ? 'Luar Honda' : 'Tanya WA');
+        return '<div class="psd-icard' + kindCls + (it.read ? ' is-read' : '') + '">' +
           '<button type="button" class="psd-icard-main" data-idx="' + r.idx + '">' +
           '  <div class="psd-icard-top"><strong>@' + escHtml(it.user) + '</strong><span class="psd-icard-motor">' + escHtml(mTxt) + '</span></div>' +
           '  <div class="psd-icard-res">' + buildSummaryLine(it) + '</div>' +
