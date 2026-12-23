@@ -7,7 +7,7 @@
 window.PROMO_RULES = {
   "New BeAT CBS": {
     triggerDpMin: 3000000,
-    cashDiscount: 1000000,
+    cashDiscount: 900000,
     promos: {
       "35": { subsidiDp: 2500000, diskonCicilan: 75000 },
       "29": { subsidiDp: 2000000, diskonCicilan: 0 },
@@ -18,7 +18,7 @@ window.PROMO_RULES = {
   },
   "New BeAT CBS ISS DELUXE": {
     triggerDpMin: 3200000,
-    cashDiscount: 1000000,
+    cashDiscount: 900000,
     promos: {
       "35": { subsidiDp: 2500000, diskonCicilan: 75000 },
       "29": { subsidiDp: 2000000, diskonCicilan: 0 },
@@ -29,7 +29,7 @@ window.PROMO_RULES = {
   },
   "New BeAT CBS ISS DELUXE SMARTKEY": {
     triggerDpMin: 3200000,
-    cashDiscount: 1000000,
+    cashDiscount: 900000,
     promos: {
       "35": { subsidiDp: 2500000, diskonCicilan: 75000 },
       "29": { subsidiDp: 2000000, diskonCicilan: 0 },
@@ -40,7 +40,7 @@ window.PROMO_RULES = {
   },
   "New BeAT Street": {
     triggerDpMin: 3200000,
-    cashDiscount: 1000000,
+    cashDiscount: 900000,
     promos: {
       "35": { subsidiDp: 2500000, diskonCicilan: 75000 },
       "29": { subsidiDp: 2000000, diskonCicilan: 0 },
