@@ -232,7 +232,7 @@
       '    border-radius: 0 !important;',
       '    padding: 0 !important;',
       '    display: flex !important; flex-direction: column !important;',
-      '    justify-content: flex-start !important; gap: 8px !important;',
+      '    justify-content: flex-start !important; gap: 4px !important;',
       '  }',
       '  /* Explicit Portrait vertical order matching reference 1000029162.jpg 1:1 */',
       '  html body.has-ps-deck .main .stack > #openPicker { order: 1 !important; }',
