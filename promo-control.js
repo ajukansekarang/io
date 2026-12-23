@@ -123,12 +123,7 @@
       if (cicilanSmall) cicilanSmall.textContent = formatRp(st.netOtr);
     } else {
       if (dpValueEl) {
-        dpValueEl.innerHTML =
-          '<span style="text-decoration:line-through;color:var(--text-3);font-size:13px;font-weight:600;">' +
-          formatRp(st.trueDp) +
-          '</span><br><span style="color:#702B40;font-size:20px;font-weight:900;">' +
-          formatRp(st.newDp) +
-          '</span>';
+        dpValueEl.textContent = formatRp(st.newDp);
       }
       if (dpResultEl) {
         dpResultEl.textContent = formatRp(st.newDp);
@@ -143,6 +138,26 @@
 
   function checkPromoEligibility() {
     var st = getPromoState();
+    if (window.__isPromoArmed) {
+      if (st.eligible) {
+        isPromoActive = true;
+        window.__isPromoActive = true;
+        applyPromoVisuals(st);
+      } else {
+        isPromoActive = false;
+        window.__isPromoActive = false;
+        var motorEl = document.getElementById('motorName');
+        var motorPrice = document.getElementById('motorPrice');
+        if (motorEl && motorPrice && window.DATA_MOTOR && window.DATA_MOTOR[motorEl.textContent]) {
+          motorPrice.textContent = 'OTR ' + formatRp(window.DATA_MOTOR[motorEl.textContent].harga || window.DATA_MOTOR[motorEl.textContent].otr || 0);
+        }
+      }
+      st = getPromoState();
+      st.armed = true;
+      updateLegacyFloatBtn(st);
+      emitPromoChanged(st);
+      return;
+    }
     if (isPromoActive && !st.eligible) {
       resetPromoUI(true);
       return;
@@ -184,31 +199,32 @@
   };
 
   function togglePromo() {
+    var willArm = !window.__isPromoArmed;
+    window.__isPromoArmed = willArm;
+    if (!willArm) {
+      resetPromoUI(false);
+      return getPromoState();
+    }
     var st = getPromoState();
-    if (!st.eligible) {
+    if (st.eligible) {
+      isPromoActive = true;
+      window.__isPromoActive = true;
+      applyPromoVisuals(st);
+      updateLegacyFloatBtn(st);
+      emitPromoChanged(st);
+      try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: 'promo', duration: 2000 } })); } catch (e) {}
+      return st;
+    } else {
       var msg = (st.motorName && window.PROMO_RULES && window.PROMO_RULES[st.motorName] && !st.isCash)
-        ? ('Aktif mulai DP ' + formatRp(st.triggerDpMin))
-        : 'Promo: BeAT CBS';
+        ? ('Promo ON · aktif mulai DP ' + formatRp(st.triggerDpMin))
+        : 'Promo ON · belum ada promo di tipe ini';
       if (typeof window.showHondaLiveEvent === 'function') {
         window.showHondaLiveEvent({ eventType: 'info', user: 'Promo', text: msg });
       }
       try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: 'surprised', duration: 1400 } })); } catch (e) {}
+      updateLegacyFloatBtn(st);
       emitPromoChanged(st);
       return st;
-    }
-
-    if (!isPromoActive) {
-      isPromoActive = true;
-      window.__isPromoActive = true;
-      var activeSt = getPromoState();
-      applyPromoVisuals(activeSt);
-      updateLegacyFloatBtn(activeSt);
-      emitPromoChanged(activeSt);
-      try { window.dispatchEvent(new CustomEvent('honda:assistant-reaction', { detail: { mode: 'promo', duration: 2000 } })); } catch (e) {}
-      return activeSt;
-    } else {
-      resetPromoUI(false);
-      return getPromoState();
     }
   }
 
@@ -222,8 +238,7 @@
 
     document.addEventListener('input', function (e) {
       if (e.target && (e.target.id === 'dpSlider' || e.target.id === 'psdDpRange' || e.target.id === 'psdCicilRange')) {
-        if (isPromoActive) resetPromoUI(true);
-        setTimeout(checkPromoEligibility, 60);
+        setTimeout(checkPromoEligibility, 40);
       }
     });
 
@@ -235,16 +250,14 @@
         e.target.closest('.psd-motor-nav') ||
         e.target.closest('.hs-grid-card')
       )) {
-        if (isPromoActive) resetPromoUI(true);
-        setTimeout(checkPromoEligibility, 160);
+        setTimeout(checkPromoEligibility, 120);
       }
     });
 
     var motorEl = document.getElementById('motorName');
     if (motorEl && window.MutationObserver) {
       var obs = new MutationObserver(function () {
-        if (isPromoActive) resetPromoUI(true);
-        setTimeout(checkPromoEligibility, 80);
+        setTimeout(checkPromoEligibility, 60);
       });
       obs.observe(motorEl, { childList: true, characterData: true, subtree: true });
     }
