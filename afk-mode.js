@@ -1199,7 +1199,7 @@
                 var src = ctx.createBufferSource();
                 src.buffer = decoded;
                 if (ttsState.lastRespEng === 'google-id') {
-                  src.playbackRate.value = GOOGLE_TTS_SPEED;
+                  src.playbackRate.value = (ttsReplyQueue.length > 0 ? Math.max(GOOGLE_TTS_SPEED, 1.18) : GOOGLE_TTS_SPEED);
                 }
                 src.connect(gain);
                 activeSource = src;
@@ -1240,7 +1240,7 @@
             audioEl.preload = 'auto';
             audioEl.volume = 0.96;
             if (ttsState.lastRespEng === 'google-id') {
-              audioEl.playbackRate = GOOGLE_TTS_SPEED;
+              audioEl.playbackRate = (ttsReplyQueue.length > 0 ? Math.max(GOOGLE_TTS_SPEED, 1.18) : GOOGLE_TTS_SPEED);
             }
             var cleaned = false;
             var cleanupUrl = function () {
@@ -1325,7 +1325,7 @@
         var u = new SpeechSynthesisUtterance(replyObj.text);
         var v = pickQuickIdVoice();
         if (v) { u.voice = v; u.lang = v.lang || 'id-ID'; } else { u.lang = 'id-ID'; }
-        u.rate = 1.03;
+        u.rate = (ttsReplyQueue.length > 0 ? 1.16 : 1.10);
         u.pitch = 1.06;
         u.volume = 1.0;
 
@@ -1383,6 +1383,8 @@
   }
 
   var ttsReplyQueue = [];
+  var ttsCurrentStartedAt = 0;
+  var ttsPreemptTimer = null;
   var ttsQueueBusy = false;
 
   function drainTtsReplyQueue() {
@@ -1396,7 +1398,7 @@
     startDynamicReplyNow(item.replyObj, item.fallbackClipId, item.userName, function () {
       ttsQueueBusy = false;
       if (ttsReplyQueue.length > 0 && pref.enabled && pref.tts && !window.__hondaVoiceListening) {
-        setTimeout(drainTtsReplyQueue, 260);
+        setTimeout(drainTtsReplyQueue, 80);
       }
     });
   }
@@ -1431,6 +1433,8 @@
     }
 
     var myToken = playToken;
+    ttsCurrentStartedAt = Date.now();
+    if (ttsPreemptTimer) { clearTimeout(ttsPreemptTimer); ttsPreemptTimer = null; }
     var safetyTimer = setTimeout(releaseOnce, 22000);
     var onDone = function (statusMsg) {
       clearTimeout(safetyTimer);
@@ -1468,12 +1472,26 @@
       } catch (eQa1) {}
     }
     if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) return false;
-    if (ttsReplyQueue.length >= 3) ttsReplyQueue.shift();
+    // Simpan maksimal 1 antrian terbaru agar penonton tidak menunggu lama
+    if (ttsReplyQueue.length >= 1) ttsReplyQueue = [];
     ttsReplyQueue.push({ replyObj: replyObj, fallbackClipId: fallbackClipId, userName: userName });
     if (!ttsQueueBusy) {
       drainTtsReplyQueue();
     } else {
       logTtsDiag('queued', { qLen: ttsReplyQueue.length, user: userName || '' });
+      // Jika kalimat sebelumnya sudah jalan >= 2.8 detik, segera potong halus & jawab penonton terbaru
+      var elapsedMs = Date.now() - (ttsCurrentStartedAt || 0);
+      var waitBeforeCut = Math.max(0, 2800 - elapsedMs);
+      if (ttsPreemptTimer) clearTimeout(ttsPreemptTimer);
+      ttsPreemptTimer = setTimeout(function () {
+        ttsPreemptTimer = null;
+        if (ttsQueueBusy && ttsReplyQueue.length > 0 && pref.enabled && pref.tts && !window.__hondaVoiceListening) {
+          stopCurrentPlayback(80);
+          cancelDynamicSpeech();
+          ttsQueueBusy = false;
+          drainTtsReplyQueue();
+        }
+      }, waitBeforeCut);
     }
     return true;
   }
