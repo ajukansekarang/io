@@ -613,10 +613,18 @@
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-img { max-height: 100% !important; transform: scale(1.06) !important; transform-origin: center bottom !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-watermark { left: 0 !important; right: 0 !important; width: 100% !important; text-align: center !important; top: auto !important; bottom: 52% !important; transform: translateY(16px) !important; font-size: clamp(42px, 12vw, 56px) !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-logo { margin-top: 8px !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header #ctaBtn, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .cta { max-width: 150px !important; padding: 0 11px !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header #ctaBtn, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .cta { display: none !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-afk-banner { display: none !important; opacity: 0 !important; pointer-events: none !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-dynamic-island-host { position: fixed !important; top: calc(max(46px, calc(env(safe-area-inset-top, 42px) + 4px)) + 34px) !important; left: 50% !important; transform: translateX(-50%) !important; z-index: 28 !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hml-stage-cta { display: inline-flex !important; align-items: center; gap: 4px; position: absolute; right: 10px; top: -25px; z-index: 20; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(20,23,29,0.88); color: rgba(255,255,255,0.92); font-size: 9.5px; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap; box-shadow: 0 4px 10px rgba(0,0,0,0.30); cursor: pointer; }',
+      '.hml-stage-cta { display: none; }',
+      '.hml-afk-inline { display: none; align-items: center; gap: 3px; margin-left: 5px; padding: 1px 6px; border-radius: 999px; background: rgba(22,163,74,0.14); color: #15803D; font-size: 8px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; vertical-align: middle; }',
+      '.hml-afk-inline.is-on { display: inline-flex; }',
+      '.hml-afk-inline-dot { width: 5px; height: 5px; border-radius: 50%; background: #22C55E; box-shadow: 0 0 0 2px rgba(34,197,94,0.22); }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #iosDealerBar .ios-dealer-title { display: inline-flex !important; align-items: center !important; flex-wrap: nowrap !important; white-space: nowrap !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hsStatusBadge, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-status-badge { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #iosDealerBar, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .live-ios-dealer-strip { position: relative !important; left: 0 !important; right: 0 !important; transform: none !important; width: calc(100% - 24px) !important; max-width: calc(100% - 24px) !important; margin: 2px auto 1px !important; padding: 6px 10px !important; border: 0 !important; background: #E4E6EB !important; box-shadow: 4px 4px 9px rgba(15,20,30,0.12), -3px -3px 7px rgba(255,255,255,0.78) !important; box-sizing: border-box !important; z-index: 16 !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 2px !important; position: relative !important; left: 0 !important; right: 0 !important; width: calc(100% - 24px) !important; max-width: calc(100% - 24px) !important; margin: 3px auto 2px !important; padding: 6px 11px !important; min-height: 40px !important; box-sizing: border-box !important; border-radius: 14px !important; background: #E4E6EB !important; border: 0 !important; box-shadow: 4px 4px 9px rgba(15,20,30,0.12), -3px -3px 7px rgba(255,255,255,0.80) !important; z-index: 15 !important; transition: transform 0.18s ease, box-shadow 0.2s ease !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 2px !important; position: relative !important; left: 0 !important; right: 0 !important; width: 100% !important; max-width: 100% !important; margin: 6px 0 -4px 0 !important; padding: 8px 14px 7px !important; min-height: 42px !important; box-sizing: border-box !important; border-radius: 18px 18px 0 0 !important; background: #DFE3EA !important; border: 0 !important; border-bottom: 1px solid rgba(150,160,178,0.28) !important; box-shadow: 0 -4px 14px rgba(15,20,30,0.08), inset 0 1.5px 2px rgba(255,255,255,0.88) !important; z-index: 15 !important; transition: background 0.2s ease !important; }',
       '#honda-qa-strip { display: none; }',
       '#honda-qa-strip.is-flash { box-shadow: 0 4px 12px rgba(74,17,32,0.18), inset 0 1px 0 rgba(255,255,255,0.95) !important; transform: scale(1.01) !important; }',
       '#honda-qa-strip .hqa-top { display: flex; align-items: center; gap: 6px; min-width: 0; }',
@@ -656,7 +664,7 @@
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hsEdgePeek.is-showing.side-left { transform: translate3d(12px, 0, 0) !important; }',
       '/* v297: Hide Budget, Banding (dormant), and Promo text pill (already have flame promo button) */',
       '#hmlPromoInline, #hmlPromoInline.is-on, #hmlBdgBtn, #hmlBudgetRow, #hmlBudgetRow.is-open, #hmlBudgetMsg, #hmlBudgetMsg.is-on, #hmlCmpBtn, #hmlCalcSummary .hcs-tools, html body.has-live-cam #hmlCalcSummary .hcs-tools, html body.has-compact-mode #hmlCalcSummary .hcs-tools, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-tools { display: none !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlFaqTicker { display: block; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlFaqTicker { display: none !important; }',
       '#hmlPromoInline { display: none; margin-top: 5px; padding: 3px 9px; border-radius: 999px; font-size: 9.5px; font-weight: 700; color: #FFFFFF; background: linear-gradient(145deg, #62162A 0%, #440E1D 100%); width: fit-content; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
       '#hmlPromoInline.is-on { display: block; }',
       '#hmlCompareView { display: none; margin-top: 4px; }',
@@ -1208,7 +1216,7 @@
     var box = document.createElement('div');
     box.id = 'hmlCalcSummary';
     box.innerHTML = [
-      '<div class="hcs-main-view">',
+      '<button type="button" class="hml-stage-cta" id="hmlStageCta">Cek Cicilan Kamu Disini ›</button><div class="hcs-main-view">',
       '  <div class="hcs-top"><div class="hcs-motor-wrap"><span class="hcs-motor" id="hcsMotor">—</span><span class="hcs-specs" id="hcsSpecs"></span></div><span id="hcsStatusInline">Ready Stok</span></div>',
       '  <div class="hcs-hero"><span class="hcs-cicil" id="hcsCicil">—</span><span class="hcs-per">/ bulan</span><span class="hcs-tenor-pill" id="hcsTenor">—</span></div>',
       '  <div class="hcs-daily" id="hcsDaily">—</div>',
@@ -1896,6 +1904,34 @@
       var d = (ev && ev.detail) || {};
       setQa('NON-HONDA', d.user, d.comment, 'Khusus unit Honda ya Kak · Cek BeAT, Vario, Stylo, PCX, ADV & CBR.', true);
     });
+
+    // Wire stage CTA button above cicilan card -> triggers existing #ctaBtn
+    var stCta = document.getElementById('hmlStageCta');
+    if (stCta) {
+      stCta.addEventListener('click', function () {
+        var orig = document.getElementById('ctaBtn');
+        if (orig) orig.click();
+      });
+    }
+
+    // Inline AFK badge right beside "Dion · Daya Motor Cibiru"
+    function syncAfkInline() {
+      var titleEl = document.querySelector('#iosDealerBar .ios-dealer-title');
+      if (!titleEl) return;
+      var badge = document.getElementById('hmlAfkInline');
+      if (!badge) {
+        badge = document.createElement('span');
+        badge.id = 'hmlAfkInline';
+        badge.className = 'hml-afk-inline';
+        badge.innerHTML = '<span class="hml-afk-inline-dot"></span>AFK';
+        titleEl.appendChild(badge);
+      }
+      var ban = document.getElementById('honda-afk-banner');
+      var isOn = !!(ban && ban.classList.contains('is-on'));
+      badge.classList.toggle('is-on', isOn);
+    }
+    syncAfkInline();
+    setInterval(syncAfkInline, 800);
   }
 
   function boot() {
