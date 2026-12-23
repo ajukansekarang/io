@@ -759,6 +759,25 @@
       'html body.has-compact-mode #psdQuickAfk,',
       'html body.has-compact-mode #psdOpenSettings { display: none !important; }',
       'html body.has-compact-mode.has-ps-deck .header { min-height: calc(max(44px, calc(env(safe-area-inset-top, 40px) + 4px)) + 28px) !important; height: calc(max(44px, calc(env(safe-area-inset-top, 40px) + 4px)) + 28px) !important; padding: 0 !important; background: #0E0F12 !important; box-shadow: none !important; border-bottom: 0 !important; }',
+      /* ---- v307: iPhone / iOS Safari Safe Zone & Viewport Fit (Android 100% Untouched) ---- */
+      'html.is-ios body.has-ps-deck #hmlModeBackBtn { top: max(66px, calc(env(safe-area-inset-top, 59px) + 8px)) !important; z-index: 2147483640 !important; }',
+      'html.is-ios body.has-compact-mode #hmlCompactTitle { top: max(66px, calc(env(safe-area-inset-top, 59px) + 8px)) !important; z-index: 2147483635 !important; }',
+      'html.is-ios body.has-live-cam #hlcTopBar, html.is-ios body.has-live-cam #hmlCamTopBar { top: 0 !important; height: calc(max(66px, calc(env(safe-area-inset-top, 59px) + 8px)) + 36px) !important; padding-top: max(66px, calc(env(safe-area-inset-top, 59px) + 8px)) !important; z-index: 2147483638 !important; }',
+      'html.is-ios body.has-live-cam .hlc-badge { top: calc(max(66px, calc(env(safe-area-inset-top, 59px) + 8px)) + 40px) !important; }',
+      'html.is-ios body.has-compact-mode.has-ps-deck .header { min-height: calc(max(66px, calc(env(safe-area-inset-top, 59px) + 8px)) + 28px) !important; height: calc(max(66px, calc(env(safe-area-inset-top, 59px) + 8px)) + 28px) !important; }',
+      'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main { padding-top: max(74px, calc(env(safe-area-inset-top, 59px) + 16px)) !important; }',
+      'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage { height: clamp(128px, 16.5dvh, 162px) !important; }',
+      'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck { padding-bottom: max(16px, env(safe-area-inset-bottom, 16px)) !important; }',
+      'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slide-ctrl { padding: 3px 10px 4px !important; }',
+      'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck #honda-qa-strip { gap: 2px !important; margin: 1px auto 3px !important; }',
+      'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck #honda-qa-strip .hqa-a { padding: 4px 9px !important; font-size: 9.5px !important; -webkit-line-clamp: 1 !important; line-height: 1.2 !important; }',
+      'html.is-ios body.has-ps-deck #honda-ps-deck .psd-grab-row { padding: 2px 0 1px !important; }',
+      'html.is-ios body.has-ps-deck #honda-ps-deck .psd-label-row { margin-bottom: 3px !important; }',
+      'html.is-ios body.has-ps-deck #honda-ps-deck .psd-picker-row, html.is-ios body.has-ps-deck #honda-ps-deck .psd-tenor-row, html.is-ios body.has-ps-deck #honda-ps-deck .psd-slider-row { margin-bottom: 4px !important; }',
+      'html.is-ios body.has-compact-mode.has-ps-deck #honda-ps-deck { padding-bottom: max(16px, env(safe-area-inset-bottom, 16px)) !important; }',
+      'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary { padding: 7px 12px 6px !important; }',
+      'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #iosDealerBar { padding: 5px 9px !important; }',
+
       'html body.has-compact-mode.has-ps-deck .main { padding-top: 0 !important; padding-bottom: 292px !important; }',
       'html body.has-compact-mode.has-ps-deck.is-deck-collapsed .main { padding-bottom: 72px !important; }',
       'html body.has-compact-mode.has-ps-deck .main .stack { margin-top: 0 !important; padding-top: 0 !important; gap: 5px !important; }',
@@ -1968,6 +1987,9 @@
   }
 
   function boot() {
+    var ua = String(navigator.userAgent || '');
+    var isIos = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIos) document.documentElement.classList.add('is-ios');
     injectStyles(); buildCameraUI(); buildCalcSummary(); buildQaStrip(); buildLauncher();
     applyMode(currentMode, { keepLauncherOpen: !rememberLast });
     updateStatusPill();
