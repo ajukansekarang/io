@@ -10,8 +10,8 @@ window.PROMO_RULES = {
     cashDiscount: 900000,
     promos: {
       "35": { subsidiDp: 2500000, diskonCicilan: 75000 },
-      "29": { subsidiDp: 2000000, diskonCicilan: 0 },
-      "23": { subsidiDp: 2000000, diskonCicilan: 0 },
+      "29": { subsidiDp: 2000000, diskonCicilan: 0, potonganTenor: 1 },
+      "23": { subsidiDp: 2000000, diskonCicilan: 0, potonganTenor: 1 },
       "17": { subsidiDp: 500000, diskonCicilan: 0 },
       "11": { subsidiDp: 500000, diskonCicilan: 0 }
     }
@@ -21,8 +21,8 @@ window.PROMO_RULES = {
     cashDiscount: 900000,
     promos: {
       "35": { subsidiDp: 2500000, diskonCicilan: 75000 },
-      "29": { subsidiDp: 2000000, diskonCicilan: 0 },
-      "23": { subsidiDp: 2000000, diskonCicilan: 0 },
+      "29": { subsidiDp: 2000000, diskonCicilan: 0, potonganTenor: 1 },
+      "23": { subsidiDp: 2000000, diskonCicilan: 0, potonganTenor: 1 },
       "17": { subsidiDp: 500000, diskonCicilan: 0 },
       "11": { subsidiDp: 500000, diskonCicilan: 0 }
     }
@@ -32,8 +32,8 @@ window.PROMO_RULES = {
     cashDiscount: 900000,
     promos: {
       "35": { subsidiDp: 2500000, diskonCicilan: 75000 },
-      "29": { subsidiDp: 2000000, diskonCicilan: 0 },
-      "23": { subsidiDp: 2000000, diskonCicilan: 0 },
+      "29": { subsidiDp: 2000000, diskonCicilan: 0, potonganTenor: 1 },
+      "23": { subsidiDp: 2000000, diskonCicilan: 0, potonganTenor: 1 },
       "17": { subsidiDp: 500000, diskonCicilan: 0 },
       "11": { subsidiDp: 500000, diskonCicilan: 0 }
     }
@@ -43,8 +43,8 @@ window.PROMO_RULES = {
     cashDiscount: 900000,
     promos: {
       "35": { subsidiDp: 2500000, diskonCicilan: 75000 },
-      "29": { subsidiDp: 2000000, diskonCicilan: 0 },
-      "23": { subsidiDp: 2000000, diskonCicilan: 0 },
+      "29": { subsidiDp: 2000000, diskonCicilan: 0, potonganTenor: 1 },
+      "23": { subsidiDp: 2000000, diskonCicilan: 0, potonganTenor: 1 },
       "17": { subsidiDp: 500000, diskonCicilan: 0 },
       "11": { subsidiDp: 500000, diskonCicilan: 0 }
     }

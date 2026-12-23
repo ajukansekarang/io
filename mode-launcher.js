@@ -611,7 +611,7 @@
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack { gap: 4px !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage { height: clamp(146px, 19.5dvh, 188px) !important; margin-bottom: 0 !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-img { max-height: 100% !important; transform: scale(1.06) !important; transform-origin: center bottom !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-watermark { left: 0 !important; right: 0 !important; width: 100% !important; text-align: center !important; top: auto !important; bottom: 69% !important; transform: translateY(0) !important; font-size: clamp(36px, 10.5vw, 48px) !important; opacity: 0.16 !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-watermark { left: 0 !important; right: 0 !important; width: 100% !important; text-align: center !important; top: auto !important; bottom: 68% !important; transform: translateY(0) !important; font-size: clamp(36px, 10.5vw, 48px) !important; opacity: 0.30 !important; letter-spacing: 0.08em !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-logo { margin-top: 8px !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header #ctaBtn, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .cta, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-text { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-afk-banner { display: none !important; opacity: 0 !important; pointer-events: none !important; }',
@@ -630,6 +630,9 @@
       '@keyframes hmlPromoShimmer { 0% { background-position: -180% 0; } 100% { background-position: 180% 0; } }',
       '@keyframes hmlPromoPulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,95,86,0.55), 0 4px 14px rgba(74,17,32,0.45); } 50% { transform: scale(1.03); box-shadow: 0 0 0 6px rgba(255,95,86,0), 0 6px 18px rgba(138,28,54,0.65); } }',
       '@keyframes hmlPromoDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.75); } }',
+      '.hcs-tenor-strike { font-size: 9.5px !important; font-weight: 600 !important; opacity: 0.65 !important; text-decoration: line-through !important; margin-right: 3px !important; }',
+      '.psd-tenor-strike { font-size: 9px !important; opacity: 0.58 !important; text-decoration: line-through !important; margin-right: 2px !important; font-weight: 600 !important; }',
+      '#hcsOtr { white-space: nowrap !important; }',
       '.hcs-otr-strike { font-size: 10px !important; font-weight: 600 !important; color: rgba(255,255,255,0.48) !important; text-decoration: line-through !important; margin-right: 5px !important; font-variant-numeric: tabular-nums !important; }',
       '.hcs-otr-save { display: inline-block; font-size: 8.5px !important; font-weight: 800 !important; color: #4ADE80 !important; background: rgba(74,222,128,0.14) !important; border: 0.5px solid rgba(74,222,128,0.34) !important; padding: 1px 5px !important; border-radius: 99px !important; margin-left: 4px !important; vertical-align: middle !important; }',
       '#hmlPromoAnimPill { display: none; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: linear-gradient(110deg, #5C1327 0%, #8E1B3B 35%, #C83254 50%, #8E1B3B 65%, #4A1120 100%); background-size: 260% 100%; color: #FFFFFF; font-size: 9px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; border: 1px solid rgba(255,214,222,0.45); pointer-events: none; animation: hmlPromoShimmer 2.4s linear infinite, hmlPromoPulse 1.8s ease-in-out infinite; }',
@@ -868,27 +871,54 @@
     var otrNum = parseRupiahDigits(otrRaw);
     var tenorNum = parseInt(tenorRaw.replace(/[^\d]/g, ''), 10) || 0;
     function t(id, v) { var el = document.getElementById(id); if (el) el.textContent = v; }
-    t('hcsMotor', motorName);
-    t('hcsTenor', tenorNum ? (tenorNum + ' bln') : tenorRaw);
-    t('hcsCicil', cicilNum ? formatRp(cicilNum) : resValRaw);
-    t('hcsDaily', cicilNum ? ('Setara ' + formatRp(Math.round(cicilNum / 30)) + ' / hari') : '—');
     var pSt = (window.__isPromoActive && typeof window.__getHondaPromoState === 'function') ? window.__getHondaPromoState() : null;
+    var finalCicil = (pSt && pSt.eligible && !pSt.isCash && pSt.newCicilan > 0) ? pSt.newCicilan : cicilNum;
+    var finalDp = (pSt && pSt.eligible && !pSt.isCash) ? pSt.newDp : dpNum;
+    var hasPotTenor = !!(pSt && pSt.eligible && !pSt.isCash && pSt.potTenor > 0 && pSt.newTenor > 0);
+    t('hcsMotor', motorName);
+    var hcsTenorEl = document.getElementById('hcsTenor');
+    if (hcsTenorEl) {
+      if (hasPotTenor) {
+        hcsTenorEl.innerHTML = '<s class="hcs-tenor-strike">' + pSt.tenor + '</s>' + pSt.newTenor + ' bln';
+      } else {
+        hcsTenorEl.textContent = tenorNum ? (tenorNum + ' bln') : tenorRaw;
+      }
+    }
+    t('hcsCicil', finalCicil ? formatRp(finalCicil) : resValRaw);
+    t('hcsDaily', finalCicil ? ('Setara ' + formatRp(Math.round(finalCicil / 30)) + ' / hari') : '—');
     var dpLblEl = document.getElementById('hcsDpLbl');
     if (dpLblEl) dpLblEl.textContent = (pSt && pSt.eligible && !pSt.isCash) ? 'DP Promo' : 'DP Bayar';
     var otrLblEl = document.getElementById('hcsOtrLbl');
     var otrEl = document.getElementById('hcsOtr');
     var showCashPromo = !!(pSt && pSt.eligible && pSt.cashDiscount > 0 && pSt.trueOtr > 0 && pSt.netOtr > 0);
-    if (otrLblEl) otrLblEl.textContent = showCashPromo ? 'Cash Promo' : 'Cash OTR';
+    var saveLbl = showCashPromo ? (pSt.cashDiscount >= 1000000 ? ((pSt.cashDiscount / 1000000).toFixed(pSt.cashDiscount % 1000000 === 0 ? 0 : 1).replace('.', ',') + 'jt') : (Math.round(pSt.cashDiscount / 1000) + 'rb')) : '';
+    if (otrLblEl) {
+      otrLblEl.innerHTML = showCashPromo ? ('Cash Promo<span class="hcs-otr-save">-' + saveLbl + '</span>') : 'Cash OTR';
+    }
     if (otrEl) {
       if (showCashPromo) {
-        var saveLbl = pSt.cashDiscount >= 1000000 ? ((pSt.cashDiscount / 1000000).toFixed(pSt.cashDiscount % 1000000 === 0 ? 0 : 1).replace('.', ',') + 'jt') : (Math.round(pSt.cashDiscount / 1000) + 'rb');
-        otrEl.innerHTML = '<s class="hcs-otr-strike">' + formatRp(pSt.trueOtr) + '</s>' + formatRp(pSt.netOtr) + '<span class="hcs-otr-save">-' + saveLbl + '</span>';
+        otrEl.innerHTML = '<s class="hcs-otr-strike">' + formatRp(pSt.trueOtr) + '</s>' + formatRp(pSt.netOtr);
       } else {
         otrEl.textContent = otrNum ? formatRp(otrNum) : otrRaw;
       }
     }
-    var finalDp = (pSt && pSt.eligible && !pSt.isCash) ? pSt.newDp : dpNum;
     t('hcsDp', finalDp ? formatRp(finalDp) : dpValRaw);
+    // Sinkronkan potongan tenor (29->28, 23->22) di chip tenor bawah saat promo aktif
+    try {
+      var ruleNow = (window.__isPromoActive && window.PROMO_RULES && window.PROMO_RULES[motorName]) ? window.PROMO_RULES[motorName] : null;
+      document.querySelectorAll('#honda-ps-deck .psd-tenor').forEach(function (btn) {
+        var bt = parseInt(btn.getAttribute('data-tenor') || btn.textContent.replace(/[^\d]/g, ''), 10) || 0;
+        if (!bt) return;
+        if (!btn.getAttribute('data-tenor')) btn.setAttribute('data-tenor', String(bt));
+        var ptObj = (ruleNow && ruleNow.promos && ruleNow.promos[String(bt)]) ? ruleNow.promos[String(bt)] : null;
+        var pt = (ptObj && ptObj.potonganTenor > 0) ? ptObj.potonganTenor : 0;
+        if (pt > 0) {
+          btn.innerHTML = '<span><s class="psd-tenor-strike">' + bt + '</s>' + (bt - pt) + '</span><small>bln</small>';
+        } else {
+          btn.innerHTML = bt + '<small>bln</small>';
+        }
+      });
+    } catch (eT) {}
     var pPill = document.getElementById('hmlPromoAnimPill');
     var pTxt = document.getElementById('hpaText');
     if (pPill && pTxt) {

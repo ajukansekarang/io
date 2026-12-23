@@ -960,10 +960,13 @@
       };
     }
 
+    var potTenorNum = (promoSt && promoSt.active && promoSt.potTenor > 0) ? promoSt.potTenor : 0;
+    var newTenorNum = (promoSt && promoSt.active && promoSt.newTenor > 0) ? promoSt.newTenor : 0;
+    var spokenTenor = (potTenorNum > 0 && newTenorNum > 0) ? (newTenorNum + ' bulan, potongan ' + potTenorNum + ' bulan dari ' + promoSt.tenor) : tenorStr;
     var core = motorSpoken +
       (dpStr ? ', DP ' + dpStr : '') +
       (cicilStr ? ', cicilan ' + cicilStr + ' per bulan' : '') +
-      (tenorStr ? ', tenor ' + tenorStr : '');
+      (spokenTenor ? ', tenor ' + spokenTenor : '');
     var styloShort = isStylo ? ' Oh iya, Stailo lagi inden 3 sampai 7 minggu ya.' : '';
 
     var templates;

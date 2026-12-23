@@ -41,7 +41,7 @@
     var trueOtr = data ? (Number(data.harga || data.otr || 0) || 0) : 0;
 
     if (!data) {
-      return { eligible: false, active: false, isCash: cash, motorName: motorName, tenor: tenor, trueDp: 0, newDp: 0, subDp: 0, trueCicilan: 0, newCicilan: 0, dCic: 0, trueOtr: 0, netOtr: 0, cashDiscount: 0 };
+      return { eligible: false, active: false, isCash: cash, motorName: motorName, tenor: tenor, newTenor: tenor, potTenor: 0, trueDp: 0, newDp: 0, subDp: 0, trueCicilan: 0, newCicilan: 0, dCic: 0, trueOtr: 0, netOtr: 0, cashDiscount: 0 };
     }
 
     var tbl = data.tabel || data.dp || {};
@@ -52,7 +52,7 @@
     var trueCicilan = (tbl[trueDp] && tbl[trueDp][tenor]) ? Number(tbl[trueDp][tenor]) : 0;
 
     if (!rule) {
-      return { eligible: false, active: false, isCash: cash, motorName: motorName, tenor: tenor, trueDp: trueDp, newDp: trueDp, subDp: 0, trueCicilan: trueCicilan, newCicilan: trueCicilan, dCic: 0, trueOtr: trueOtr, netOtr: trueOtr, cashDiscount: 0 };
+      return { eligible: false, active: false, isCash: cash, motorName: motorName, tenor: tenor, newTenor: tenor, potTenor: 0, trueDp: trueDp, newDp: trueDp, subDp: 0, trueCicilan: trueCicilan, newCicilan: trueCicilan, dCic: 0, trueOtr: trueOtr, netOtr: trueOtr, cashDiscount: 0 };
     }
 
     var cashDisc = (rule.cashDiscount > 0) ? Number(rule.cashDiscount) : 0;
@@ -61,6 +61,8 @@
 
     var subDp = (!cash && prTenor) ? Number(prTenor.subsidiDp || 0) : 0;
     var dCic = (!cash && prTenor) ? Number(prTenor.diskonCicilan || 0) : 0;
+    var potTenor = (!cash && prTenor) ? Number(prTenor.potonganTenor || 0) : 0;
+    var newTenor = Math.max(1, tenor - potTenor);
     var newDp = Math.max(0, trueDp - subDp);
     var newCicilan = Math.max(0, trueCicilan - dCic);
     var netOtr = Math.max(0, trueOtr - cashDisc);
@@ -71,6 +73,8 @@
       isCash: cash,
       motorName: motorName,
       tenor: tenor,
+      newTenor: newTenor,
+      potTenor: potTenor,
       triggerDpMin: Number(rule.triggerDpMin || 0),
       trueDp: trueDp,
       newDp: newDp,
