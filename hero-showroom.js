@@ -14,7 +14,7 @@
   'use strict';
 
   var STYLE_ID = 'honda-hero-showroom-css';
-  var HERO_VER = '311';
+  var HERO_VER = '312';
 
   var HERO_CUTOUTS = [
     { rx: /beat.*street/i,                    src: 'hero-beat-street.png?v=' + HERO_VER },
@@ -41,6 +41,7 @@
     { rx: /adv.*cbs/i,                        src: 'hero-adv-cbs.png?v=' + HERO_VER },
     { rx: /adv/i,                             src: 'hero-adv-abs.png?v=' + HERO_VER },
     { rx: /cbr\s*250/i,                       src: 'hero-cbr-250.png?v=' + HERO_VER },
+    { rx: /cbr\s*150.*abs/i,                 src: 'hero-cbr-150-abs.png?v=' + HERO_VER },
     { rx: /cbr\s*150|\bcbr\b/i,              src: 'hero-cbr-150.png?v=' + HERO_VER },
     { rx: /supra.*gtr/i,                      src: 'hero-supra-gtr.png?v=' + HERO_VER },
     { rx: /supra/i,                           src: 'hero-supra-x.png?v=' + HERO_VER },
