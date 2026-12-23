@@ -1417,7 +1417,7 @@
     var isPrOn = !!(promoSt && promoSt.active);
     var hDpLbl = hDp && hDp.parentNode ? hDp.parentNode.querySelector('.hs-hm-k') : null;
     var hOtrLbl = hOtr && hOtr.parentNode ? hOtr.parentNode.querySelector('.hs-hm-k') : null;
-    if (hDpLbl) hDpLbl.textContent = (isPrOn && !promoSt.isCash) ? 'DP Promo' : 'DP Sistem';
+    if (hDpLbl) hDpLbl.textContent = (isPrOn && !promoSt.isCash) ? 'DP Promo' : 'DP Bayar';
     if (hOtrLbl) hOtrLbl.textContent = (isPrOn && promoSt.isCash) ? 'Cash Promo' : 'Cash OTR';
     if (hDp) hDp.textContent = dpTxt;
     if (hOtr) hOtr.textContent = otrEl ? String(otrEl.textContent || '-').trim().replace(/^OTR\s*/i, '').replace(/\s+/g, ' ') : '-';

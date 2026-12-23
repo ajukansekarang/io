@@ -876,6 +876,15 @@
   var simReplyCounter = 0;
   var infoReplyCounter = 0;
 
+  function pickFrom(arr, counter) {
+    if (!arr || !arr.length) return '';
+    return arr[Math.abs(counter) % arr.length];
+  }
+
+  function isBeatModel(name) {
+    return /\bbeat\b/i.test(String(name || ''));
+  }
+
   function buildDynamicSimReply(detail, snap) {
     var motorRaw = (detail && detail.motorName) || (snap && snap.motor) || 'Honda';
     var motorSpoken = pronounceMotor(motorRaw);
@@ -886,6 +895,7 @@
     var isCash = !!intent.isCash;
     var isCarryover = !!intent.contextCarryover;
     var isStylo = /stylo/i.test(motorRaw);
+    var isBeat = isBeatModel(motorRaw);
 
     var domMotor = (snap && snap.motor) ? snap.motor.toLowerCase() : '';
     var reqMotor = String((detail && detail.motorName) || '').toLowerCase();
@@ -894,7 +904,6 @@
     var dpStr = (domMatches && snap && snap.dp) ? humanizeRpShort(snap.dp) : ((typeof intent.dp === 'number' && intent.dp > 0) ? humanizeRpShort(intent.dp) : '');
     var cicilStr = (domMatches && snap && snap.cicilan) ? humanizeRpShort(snap.cicilan) : ((typeof intent.cicilan === 'number' && intent.cicilan > 0) ? humanizeRpShort(intent.cicilan) : '');
     var tenorStr = (domMatches && snap && snap.tenor) ? formatTenorShort(snap.tenor) : (intent.tenor ? formatTenorShort(intent.tenor) : '');
-    var mention = isGenericUser ? ' ya' : (' ya Kak ' + rawUser.slice(0, 14));
 
     var idx = simReplyCounter++;
 
@@ -903,23 +912,51 @@
       if (typeof window.__getHondaPromoState === 'function') promoSt = window.__getHondaPromoState();
     } catch (e) {}
     var isPromoActive = !!(promoSt && promoSt.active);
-    var priceNote = isPromoActive
-      ? ' Promo sudah termasuk di layar ya.'
-      : ' Harga ini masih harga sistem, belum termasuk potongan ya.';
-    var ctaNote = ' Untuk lebih jelasnya, klik link di bio!';
+    var subDpRp = (promoSt && promoSt.subDp) ? humanizeRpShort(promoSt.subDp) : '';
+    var cashDiscRp = (promoSt && promoSt.cashDiscount) ? humanizeRpShort(promoSt.cashDiscount) : '900 ribu';
+    var netOtrRp = (promoSt && promoSt.netOtr) ? humanizeRpShort(promoSt.netOtr) : '';
+
+    var ctaNotes = [
+      ' Kalau mau lanjut cek berkas atau tanya santai, langsung klik link di bio ya!',
+      ' Mau dibantu hitungin opsi lain atau booking unit? Chat WA di link bio aja!',
+      ' Penasaran warna ready atau mau langsung proses? Gas klik link di bio ya!',
+      ' Biar lebih enak ngobrolin budget, mampir aja ke WA di bio ya Kak!'
+    ];
+    var ctaNote = pickFrom(ctaNotes, idx);
 
     if (isCash) {
-      var cashTemplates = isStylo ? [
-        'Siap ' + who + ', ' + motorSpoken + ' cash di layar ya. Stailo inden 3 sampai 7 minggu.' + priceNote + ctaNote,
-        'Oke ' + who + ', harga cash ' + motorSpoken + ' udah tampil. Stailo inden 3 sampai 7 minggu.' + priceNote + ctaNote
+      var cashPromoList = isBeat ? [
+        'Asik nih ' + who + ', ' + motorSpoken + ' lagi ada diskon cash ' + cashDiscRp + ', jadi tinggal ' + (netOtrRp || 'harga promo di layar') + ' aja!' + ctaNote,
+        'Siap ' + who + ', ' + motorSpoken + ' cash udah kepotong promo ' + cashDiscRp + ' tuh di layar. Lumayan banget kan buat isi bensin!' + ctaNote,
+        'Nih ' + who + ', harga cash ' + motorSpoken + ' udah masuk diskon ' + cashDiscRp + '. Unit 2026 gress, tinggal gas!' + ctaNote,
+        'Oke ' + who + ', buat cash ' + motorSpoken + ' langsung dapet potongan ' + cashDiscRp + ' ya. Angka nettnya udah tampil di layar!' + ctaNote,
+        'Gas ' + who + ', mumpung promo cash ' + motorSpoken + ' lagi jalan, hemat ' + cashDiscRp + ' dari harga normal!' + ctaNote,
+        'Mantap ' + who + ', ambil cash ' + motorSpoken + ' sekarang udah otomatis kepotong ' + cashDiscRp + ' ya. Cocok nih buat harian!' + ctaNote,
+        'Udah muncul ' + who + '! Cash ' + motorSpoken + ' diskon ' + cashDiscRp + ', free ongkir juga buat Bandung Raya!' + ctaNote,
+        'Pilihan cakep ' + who + '! ' + motorSpoken + ' cash udah dapet promo ' + cashDiscRp + '. Tinggal pilih warna favorit di WA!' + ctaNote,
+        'Boleh banget ' + who + ', harga cash ' + motorSpoken + ' sudah netto setelah diskon ' + cashDiscRp + ' ya. Aman transparan di layar!' + ctaNote,
+        'Siap meluncur ' + who + ', ' + motorSpoken + ' cash hemat ' + cashDiscRp + ' tuh! Kapan lagi bawa pulang unit 2026 semurah ini?' + ctaNote
       ] : [
-        'Siap ' + who + ', ' + motorSpoken + ' cash di layar ya.' + priceNote + ctaNote,
-        'Oke ' + who + ', harga cash ' + motorSpoken + ' udah tampil.' + priceNote + ctaNote
+        'Siap ' + who + ', ' + motorSpoken + ' cash udah dapet potongan ' + cashDiscRp + ' di layar ya!' + ctaNote,
+        'Mantap ' + who + ', harga cash ' + motorSpoken + ' udah kepotong promo ' + cashDiscRp + ' nih.' + ctaNote
       ];
+
+      var cashNormalList = isStylo ? [
+        'Siap ' + who + ', harga cash ' + motorSpoken + ' udah tampil di layar ya. Ini masih harga sistem normal, belum termasuk promo dealer. Stailo inden 3 sampai 7 minggu ya!' + ctaNote,
+        'Oke ' + who + ', buat ' + motorSpoken + ' cash masih harga normal sistem nih. Stailo memang lagi banyak peminat jadi inden 3 sampai 7 minggu!' + ctaNote,
+        'Cek layar ya ' + who + ', itu harga cash normal ' + motorSpoken + '. Kalau mau tanya antrean inden 3 sampai 7 minggu atau ada program khusus, WA di bio aja!' + ctaNote
+      ] : [
+        'Siap ' + who + ', harga cash ' + motorSpoken + ' udah tampil ya. Ini masih harga sistem normal, belum kepotong promo dealer.' + ctaNote,
+        'Oke ' + who + ', ' + motorSpoken + ' cash di layar masih harga standar ya Kak. Kalau mau cek penawaran terbaik minggu ini, chat WA di bio!' + ctaNote,
+        'Nih ' + who + ', cash ' + motorSpoken + ' udah keluar. Masih harga normal belum termasuk promo, bisa kita obrolin santai di WA bio!' + ctaNote,
+        'Tuh ' + who + ', angka cash ' + motorSpoken + ' udah mejeng di layar. Itu harga OTR normal ya, cek potongan terbarunya di link bio!' + ctaNote
+      ];
+
+      var chosenCash = isPromoActive ? cashPromoList : cashNormalList;
       return {
-        text: cashTemplates[idx % cashTemplates.length],
-        banner: motorRaw + ' · CASH',
-        shortBubble: 'CASH di layar!'
+        text: pickFrom(chosenCash, idx),
+        banner: motorRaw + (isPromoActive ? ' · CASH PROMO' : ' · CASH'),
+        shortBubble: isPromoActive ? ('Hemat ' + cashDiscRp + '!') : 'CASH di layar!'
       };
     }
 
@@ -927,141 +964,281 @@
       (dpStr ? ', DP ' + dpStr : '') +
       (cicilStr ? ', cicilan ' + cicilStr + ' per bulan' : '') +
       (tenorStr ? ', tenor ' + tenorStr : '');
-    var styloShort = isStylo ? ' Inden 3 sampai 7 minggu.' : '';
+    var styloShort = isStylo ? ' Oh iya, Stailo lagi inden 3 sampai 7 minggu ya.' : '';
 
     var templates;
-    if (isCarryover && tenorStr) {
+    if (isPromoActive && isBeat) {
+      var beatPromoTemplates = [
+        'Asik nih ' + who + ', ' + core + '! Ini udah kepotong promo aktif ya' + (subDpRp ? ', subsidi DP ' + subDpRp : '') + '. Ringan banget buat harian!' + ctaNote,
+        'Siap ' + who + ', ' + motorSpoken + ' lagi ada promo kece nih! Jadi ' + (dpStr ? 'DP ' + dpStr : 'DP ringan') + (cicilStr ? ', cicilan ' + cicilStr : '') + (tenorStr ? ' kali ' + tenorStr : '') + '. Gas sebelum kehabisan!' + ctaNote,
+        'Nih ' + who + ', udah diitungin pakai promo ya: ' + core + '. Enak kan? Gaji bulanan masih aman banget!' + ctaNote,
+        'Wih mantap ' + who + ', ' + core + ' udah harga promo! Unit 2026 gress, tinggal pilih warna yang cocok!' + ctaNote,
+        'Oke ' + who + ', khusus ' + motorSpoken + ' promo udah otomatis masuk: ' + core + '. Udah termasuk free ongkir Bandung Raya!' + ctaNote,
+        'Cek layar ya ' + who + '! ' + core + '. Ini bukan harga normal, udah dipotong promo resmi biar makin enteng!' + ctaNote,
+        'Gaskeun ' + who + ', ' + motorSpoken + ' dengan promo aktif jatuhnya ' + (dpStr ? 'DP ' + dpStr : 'ringan') + (cicilStr ? ', angsuran ' + cicilStr : '') + (tenorStr ? ' selama ' + tenorStr : '') + '. Santuy banget di kantong!' + ctaNote,
+        'Udah berubah di layar ' + who + '! ' + core + '. Cocok buat kerja, kuliah, atau antar jemput harian!' + ctaNote,
+        'Buat ' + who + ' yang lagi cari motor irit tapi hemat DP: ' + core + ', udah masuk promo tuh!' + ctaNote,
+        'Beres ' + who + ', simulasi promo ' + core + '. Kalau mau naik DP biar cicilan makin tipis, sebut aja angkanya ya!' + ctaNote
+      ];
+      templates = beatPromoTemplates;
+    } else if (isPromoActive) {
       templates = [
-        'Oke ' + who + ', ' + core + '.' + styloShort + priceNote + ctaNote,
-        'Udah diubah nih ' + who + ', ' + core + '.' + styloShort + priceNote + ctaNote
+        'Siap ' + who + ', ' + core + '! Promo udah otomatis kepotong di layar ya.' + styloShort + ctaNote,
+        'Asik ' + who + ', ' + core + '. Harga udah termasuk promo aktif bulan ini!' + styloShort + ctaNote,
+        'Nih ' + who + ', udah masuk potongan promo: ' + core + '.' + styloShort + ctaNote,
+        'Mantap ' + who + ', ' + core + ', udah lebih ringan berkat promo aktif!' + styloShort + ctaNote
+      ];
+    } else if (isCarryover && tenorStr) {
+      templates = [
+        'Oke ' + who + ', tenor udah diganti nih: ' + core + '. Ini masih harga sistem normal, belum termasuk promo ya.' + styloShort + ctaNote,
+        'Sip ' + who + ', kalau ' + tenorStr + ' jadi ' + core + '. Catatannya ini masih harga normal belum kepotong promo ya!' + styloShort + ctaNote,
+        'Udah aku geserin ' + who + '! ' + core + '. Masih harga standar sistem, mau cek promo khususnya? WA di bio!' + styloShort + ctaNote,
+        'Gini nih ' + who + ' hitungannya: ' + core + '. Belum masuk potongan promo ya Kak.' + styloShort + ctaNote
       ];
     } else if (isCarryover && dpStr) {
       templates = [
-        'Siap ' + who + ', ' + core + '.' + styloShort + priceNote + ctaNote,
-        'Jadi segini ' + who + ', ' + core + '.' + styloShort + priceNote + ctaNote
+        'Siap ' + who + ', DP dinaikin jadi ' + core + '. Makin enteng cicilannya! Ini masih harga normal belum promo ya.' + styloShort + ctaNote,
+        'Sip ' + who + ', dengan DP ' + dpStr + ' jadi ' + core + '. Masih harga sistem normal, belum kepotong promo bulan ini.' + styloShort + ctaNote,
+        'Cakep nih ' + who + ', ' + core + '. Makin gede DP makin santai bulanannya. Harga normal belum promo ya!' + styloShort + ctaNote
+      ];
+    } else if (isBeat) {
+      templates = [
+        'Siap ' + who + ', ' + core + '. Ini masih harga sistem normal ya Kak, belum diaktifkan promonya.' + ctaNote,
+        'Oke ' + who + ', ' + core + '. Oh iya, buat New BeAT biasanya ada program promo menarik, tanya langsung di WA bio biar dicekin!' + ctaNote,
+        'Nih ' + who + ', ' + core + '. Masih angka normal sistem, belum kepotong subsidi DP maupun cicilan ya.' + ctaNote,
+        'Cek layar ya ' + who + ', ' + core + '. Kalau mau bandingin sama varian BeAT lain kayak Deluxe atau Street, sebut aja!' + ctaNote,
+        'Mantap ' + who + ', ' + core + '. Masih harga standar ya, kalau promo diaktifin biasanya jauh lebih enteng!' + ctaNote
       ];
     } else {
       templates = [
-        'Oke ' + who + ', ' + core + '.' + styloShort + priceNote + ctaNote,
-        'Siap ' + who + ', ' + core + '.' + styloShort + priceNote + ctaNote,
-        'Nih ' + who + ', ' + core + '.' + styloShort + priceNote + ctaNote
+        'Oke ' + who + ', ' + core + '. Ini masih harga sistem normal ya, belum termasuk promo bulan ini.' + styloShort + ctaNote,
+        'Siap ' + who + ', ' + core + '. Catatan ya, angka ini harga normal, belum dapet potongan promo.' + styloShort + ctaNote,
+        'Nih ' + who + ', ' + core + '. Untuk motor ini belum ada promo aktif di sistem, tapi boleh tanya opsi terbaiknya di WA bio!' + styloShort + ctaNote,
+        'Udah tampil di layar ' + who + '! ' + core + '. Masih harga normal ya Kak, santai aja bisa kita atur sesuai budget.' + styloShort + ctaNote,
+        'Cek dulu ya ' + who + ', ' + core + '. Harga standar sistem, belum masuk diskon dealer kalau ada.' + styloShort + ctaNote,
+        'Sip ' + who + ', ' + core + '. Mau naik turunin DP atau ganti tenor? Komen aja, aku siap bantu hitungin!' + styloShort + ctaNote
       ];
     }
 
     var bubble = (cicilStr ? cicilStr + '/bln' : 'Cek layar!') + (tenorStr ? ' · ' + tenorStr : '');
-    var banner = motorRaw + (dpStr ? ' · DP ' + dpStr : '') + (cicilStr ? ' · ' + cicilStr + '/bln' : '');
+    var banner = motorRaw + (isPromoActive ? ' · PROMO' : '') + (dpStr ? ' · DP ' + dpStr : '') + (cicilStr ? ' · ' + cicilStr + '/bln' : '');
     return {
-      text: templates[idx % templates.length],
+      text: pickFrom(templates, idx),
       banner: banner,
       shortBubble: bubble.slice(0, 22)
     };
   }
 
-  // Jawaban kontekstual mendalam untuk pertanyaan bebas / kebijakan khusus di live
+  // Jawaban nyeletuk sopan & lucu untuk motor kompetitor (NMAX, Aerox, KLX, Vespa, dll.)
+  function buildCompetitorBanterReply(detail) {
+    var comment = String((detail && detail.comment) || '').toLowerCase();
+    var rawU = String((detail && detail.user) || '').replace(/^@/, '').trim();
+    var isGenU = !rawU || /^(suara|penonton|tester|anon|_anon)$/i.test(rawU);
+    var who = isGenU ? 'Kak' : ('Kak ' + rawU.slice(0, 14));
+    var idx = infoReplyCounter++;
+
+    var brandMatch = comment.match(/\b(nmax|n\s*max|aerox|filano|fazzio|lexi|xmax|r15|r25|mt\s*15|mt15|wr\s*155|wr155|yamaha|klx|ninja|kawasaki|vespa|piaggio|suzuki|nex|burgman|satria|gsx|mx\s*king|mio|freego|gear\s*125)\b/);
+    var mentioned = brandMatch ? brandMatch[0].toUpperCase().replace(/\s+/g, '') : 'motor sebelah';
+
+    var suggestion = 'Vario 160 atau PCX 160';
+    if (/aerox|r15|r25|satria|gsx|mx/.test(comment)) suggestion = 'Vario 160 atau CBR 150R';
+    else if (/filano|fazzio|vespa|piaggio/.test(comment)) suggestion = 'Scoopy atau Stylo 160';
+    else if (/mio|nex|freego|gear/.test(comment)) suggestion = 'New BeAT atau Genio';
+    else if (/klx|wr/.test(comment)) suggestion = 'CRF 150L';
+    else if (/nmax|xmax|lexi|burgman/.test(comment)) suggestion = 'PCX 160 atau ADV 160';
+
+    var banters = [
+      'Haha ' + mentioned + ' mah beda kamar ya ' + who + '! Di sini khusus tim Honda soalnya. Tapi kalau mau yang sekelas dan enak banget, coba deh lirik ' + suggestion + '!',
+      'Waduh ' + mentioned + ' tuh tetangga sebelah ya ' + who + ', hehe. Di sini markas Honda nih! Mau aku hitungin saingannya kayak ' + suggestion + '?',
+      'Eits salah pintu nih ' + who + ', kalau ' + mentioned + ' adanya di sebelah haha. Di sini kita siapin ' + suggestion + ' yang nggak kalah kece. Mau cek cicilannya?',
+      'Sama-sama keren sih ' + who + ', cuma ' + mentioned + ' beda seragam sama kita haha. Kalau minat yang bergaransi resmi Honda, ' + suggestion + ' patut dilirik nih!',
+      'Haha ketahuan nih nyari ' + mentioned + '! Boleh banget kok dibandingin, di sini adanya ' + suggestion + '. Sebut aja mau DP berapa biar kita adu hitungan!'
+    ];
+    return {
+      text: pickFrom(banters, idx),
+      banner: 'Beda Kamar · Tim Honda',
+      shortBubble: 'Beda kamar haha!'
+    };
+  }
+
+  // Jawaban kontekstual santuy, enjoy, luas & persuasif untuk semua pertanyaan dasar live
   function buildContextualFaqReply(detail) {
     var comment = String((detail && detail.comment) || '').toLowerCase();
     var rawFaqU = String((detail && detail.user) || '').replace(/^@/, '').trim();
     var isGenFaqU = !rawFaqU || /^(suara|penonton|tester|anon|_anon)$/i.test(rawFaqU);
     var who = isGenFaqU ? 'Kak, ' : ('Kak ' + rawFaqU.slice(0, 14) + ', ');
     var idx = infoReplyCounter++;
+    var mName = String((detail && detail.motorName) || '').trim();
+    var mSpoken = mName ? pronounceMotor(mName) : '';
+    var isBeat = isBeatModel(mName || comment);
 
-    if (detail && detail.topic === 'stok' || /\b(stok|stock|ready|redi|redy|ada\s*(ga+|gak|nggak|engga|teu|unit)|kosong)\b/.test(comment)) {
-      var mName = String((detail && detail.motorName) || '').trim();
-      var mSpoken = mName ? pronounceMotor(mName) : '';
-      if (/stylo/i.test(mName) || /stylo/i.test(comment)) {
-        return {
-          text: 'Siap ' + who + 'Stailo 160 lagi inden 3 sampai 7 minggu ya. Cek antrean di bio!',
-          banner: 'Stok Stylo · Inden 3–7 Mgg',
-          shortBubble: 'Stylo inden 3–7 mgg!'
-        };
-      }
-      var unitLabel = mSpoken ? ('unit ' + mSpoken) : 'unit yang dicari';
-      return {
-        text: 'Siap ' + who + unitLabel + ' rata-rata ready. Cek warna di link bio ya!',
-        banner: mName ? ('Cek Stok · ' + mName) : 'Cek Stok Unit',
-        shortBubble: 'Cek stok di bio!'
-      };
-    }
+    var promoSt = null;
+    try {
+      if (typeof window.__getHondaPromoState === 'function') promoSt = window.__getHondaPromoState();
+    } catch (e) {}
+    var isPromoActive = !!(promoSt && promoSt.active);
 
-    if (/warna|color|pilihan|cat/.test(comment)) {
-      var arr = [
-        who + 'pilihan warna terbaru tiap tipe bisa beda-beda tergantung stok dealer ya. Klik link di bio biar dicekin warna ready hari ini lewat WhatsApp!',
-        'Siap ' + who + 'soal ketersediaan warna paling pas langsung dicek admin di link bio ya, nanti difotoin unit yang ready!'
+    // 1. Sapaan / greeting santai
+    if ((detail && detail.topic === 'greet') || /\b(halo+|hai+|hi+|assalam|sampurasun|punten|wilujeng|pagi|siang|sore|malem|malam|hadir|absen)\b/.test(comment)) {
+      var greets = [
+        'Halo ' + who + 'selamat gabung di live Honda Bandung! Lagi nyari motor apa nih? Komen aja tipenya, langsung kita hitungin!',
+        'Wilujeng sumping ' + who + 'santuy aja di sini. Mau cek DP ringan atau cicilan motor favorit? Tulis aja di komentar!',
+        'Hai ' + who + 'makasih udah mampir! Kalau lagi kepo sama cicilan BeAT, Scoopy, atau Vario, langsung sebut aja ya!',
+        'Sampurasun ' + who + 'kita lagi live hitung-hitungan santai nih. Cari yang irit buat harian atau yang gagah buat touring? Komen yuk!'
       ];
-      return { text: arr[idx % arr.length], banner: 'Cek Stok Warna', shortBubble: 'Cek warna di bio!' };
+      return { text: pickFrom(greets, idx), banner: 'Halo! Wilujeng Sumping', shortBubble: 'Halo Kak! Santuy!' };
     }
-    if (/dp\s*0|tanpa\s*dp|nol|gratis\s*dp/.test(comment)) {
+
+    // 2. Promo / diskon / potongan
+    if ((detail && detail.topic === 'promo') || /\b(promo|diskon|potongan|subsidi|hemat|murah|bonus|hadiah)\b/.test(comment)) {
+      if (isPromoActive && isBeat) {
+        var beatPromoFaqs = [
+          'Lagi jalan nih ' + who + 'promo New BeAT! Kredit dapet subsidi DP sampai 2 juta 500 ribu dan potongan angsuran buat tenor 35 bulan. Cash juga diskon 900 ribu!',
+          'Mumpung anget ' + who + 'promo New BeAT lagi aktif banget! BeAT CBS bisa start DP bayar 500 ribu cicilan 818 ribu aja, unit 2026 gress!',
+          'Bener banget ' + who + 'buat semua varian BeAT lagi ada promo resmi. Mau kredit dapet subsidi DP gede, mau cash dapet potongan 900 ribu!'
+        ];
+        return { text: pickFrom(beatPromoFaqs, idx), banner: 'Promo New BeAT Aktif!', shortBubble: 'Promo BeAT aktif!' };
+      }
+      var promoGeneral = [
+        'Siap ' + who + 'buat saat ini promo resmi yang udah masuk sistem itu semua varian New BeAT ya! Kredit ada subsidi DP, cash diskon 900 ribu. Tipe lain bisa cek promo dealer via WA di bio!',
+        'Info santai ' + who + 'promo yang aktif di layar sekarang khusus keluarga New BeAT ya, mulai DP ringan sampai diskon cash 900 ribu. Kalau incaranmu Vario, Scoopy, atau PCX, langsung chat WA di bio biar dicekin program terbaru!',
+        'Ada dong ' + who + 'untuk New BeAT semua varian lagi jalan promonya! Buat tipe Honda lain kita juga sering ada program khusus, tanya santai aja lewat WA di link bio ya!'
+      ];
+      return { text: pickFrom(promoGeneral, idx), banner: 'Info Promo Resmi', shortBubble: 'BeAT lagi promo!' };
+    }
+
+    // 3. Stok / ready / inden
+    if ((detail && detail.topic === 'stok') || /\b(stok|stock|ready|redi|redy|ada\s*(ga+|gak|nggak|engga|teu|unit)|kosong|inden|indent)\b/.test(comment)) {
+      if (/stylo/i.test(mName) || /stylo/i.test(comment)) {
+        var styloStok = [
+          'Siap ' + who + 'Stailo 160 lagi laris manis nih, jadi posisinya inden 3 sampai 7 minggu ya. Kalau mau ngamanin antrean lebih awal, gas WA di bio!',
+          'Jujur apa adanya ya ' + who + 'Stailo 160 itu inden 3 sampai 7 minggu karena peminatnya rame banget. Yang cepet masuk antrean biasanya duluan dapet unit!'
+        ];
+        return { text: pickFrom(styloStok, idx), banner: 'Stok Stylo · Inden 3–7 Mgg', shortBubble: 'Stylo inden 3–7 mgg!' };
+      }
+      var unitLabel = mSpoken ? ('unit ' + mSpoken) : 'unit Honda lainnya';
+      var readyList = [
+        'Siap ' + who + unitLabel + ' rata-rata ready stok ya, siap kirim! Warna yang ready hari ini bisa dicek cepat via WA di bio!',
+        'Aman ' + who + 'selain Stailo, ' + unitLabel + ' umumnya ready nih. Mau langsung difotoin warna yang ada di gudang? Klik link di bio ya!',
+        'Bisa langsung proses ' + who + unitLabel + ' rata-rata siap meluncur. Tinggal pilih warna favorit, kita bantu sampai unit nyampe rumah!'
+      ];
+      return { text: pickFrom(readyList, idx), banner: mName ? ('Cek Stok · ' + mName) : 'Cek Stok Unit', shortBubble: 'Rata-rata ready!' };
+    }
+
+    // 4. DP 0% / tanpa DP
+    if (/\b(0\s*dp|dp\s*0|tanpa\s*dp|dp\s*nol|nol\s*dp|gratis\s*dp)\b/.test(comment)) {
+      var noDpList = [
+        'Waduh belum ada DP nol persen nih ' + who + 'aturan leasing resmi mulai DP 15 persen dari OTR. Tapi kalau ambil New BeAT pas promo aktif, DP bayarnya bisa enteng banget mulai 500 ribuan aja!',
+        'Belum bisa nol persen ' + who + 'biar sama-sama aman dan cepat ACC, minimal DP 15 persen ya. Tenang aja, buat beberapa tipe ada subsidi DP jadi bayar awalnya tetap ramah di kantong!'
+      ];
+      return { text: pickFrom(noDpList, idx), banner: 'DP Min 15%', shortBubble: 'DP min 15% ya!' };
+    }
+
+    // 5. Warna
+    if (/\b(warna|color|pilihan|cat|burgundy|bergundy|merah|hitam|putih|biru|matte|doff|hijau|silver)\b/.test(comment)) {
+      var colorList = [
+        who + 'pilihan warna ' + (mSpoken || 'unit Honda') + ' lumayan lengkap nih sesuai varian resmi. Karena stok warna bisa muter cepet, paling enak kita cekin langsung yang ready hari ini via WA di bio!',
+        'Siap ' + who + 'tiap tipe ada warna-warna favoritnya masing-masing ya. Mau difotoin unit aslinya biar nggak salah pilih? Langsung colek admin di WA bio!'
+      ];
+      return { text: pickFrom(colorList, idx), banner: 'Cek Stok Warna', shortBubble: 'Cek warna di WA!' };
+    }
+
+    // 6. Syarat / berkas / proses / ACC / SLIK / survei
+    if ((detail && detail.topic === 'proses') || /\b(syarat|persyaratan|berkas|ktp|kk|kartu keluarga|slik|bi check|survei|survey|acc|lolos|tolak|proses|berapa hari|lama)\b/.test(comment)) {
+      var prosesList = [
+        'Gampang kok ' + who + 'syarat utamanya cuma KTP sama KK aja. Prosesnya santai, sekitar 1 sampai 2 hari kerja, dan kita bantu kawal sampai ACC!',
+        'Tenang ' + who + 'nggak ribet kok! Cukup siapin KTP dan KK, nanti tim kita bantu cek kelengkapan dan atur waktu survei yang enak. Estimasi 1 sampai 2 hari beres!',
+        'Santuy aja ' + who + 'kalau soal proses atau pengajuan yang masih ragu-ragu, kita bisa bantu cek dulu lewat WA di bio secara privat sebelum jalan. Aman dan nggak dipaksa!'
+      ];
+      return { text: pickFrom(prosesList, idx), banner: 'Proses 1–2 Hari · Dibantu ACC', shortBubble: 'Cukup KTP & KK!' };
+    }
+
+    // 7. Area / ongkir / alamat dealer
+    if ((detail && (detail.topic === 'ongkir' || detail.topic === 'area' || detail.topic === 'alamat')) || /\b(ongkir|kirim|antar|bandung|kbb|cimahi|area|jabar|luar kota|lokasi|alamat|dealer|cibiru|cinunuk|ktp\s*luar|domisili|ngontrak|kos)\b/.test(comment)) {
+      var areaList = [
+        'Dealer kita di Daya Motor Cibiru ya ' + who + 'buat area Bandung Kota, Kabupaten Bandung, dan Bandung Barat sudah free ongkir, motor dianter manis sampai depan rumah!',
+        'Tenang ' + who + 'pengiriman se-Bandung Raya gratis ongkir ya! Kalau domisili luar Bandung atau KTP daerah, kita bisa obrolin dulu syarat khususnya di WA bio, santai aja!',
+        'Bisa mampir atau dianter ' + who + 'markas kita di Daya Motor Cibiru. Khusus Bandung Raya free ongkir ya, tinggal duduk manis di rumah!'
+      ];
+      return { text: pickFrom(areaList, idx), banner: 'Free Ongkir Bandung Raya', shortBubble: 'Gratis ongkir BDG!' };
+    }
+
+    // 8. Atas nama keluarga
+    if (/atas\s*nama|ortu|orang\s*tua|istri|suami|keluarga|pacar|kakak|adik/.test(comment)) {
+      var anList = [
+        'Aman ' + who + 'pengajuan atas nama keluarga yang satu ka-ka tetap bisa kita bantu proses sesuai ketentuan leasing ya. Enaknya tanya-tanya detail di WA bio biar langsung dikasih jalur termudah!',
+        'Bisa banget ' + who + 'sering kok yang pakai atas nama pasangan atau orang tua dalam satu KK. Nanti kita bantu cekin biar lancar jaya!'
+      ];
+      return { text: pickFrom(anList, idx), banner: 'Bisa Atas Nama KK', shortBubble: 'Bantu cek di WA!' };
+    }
+
+    // 9. Fitur / irit / bagasi / pertanyaan dasar BeAT & matic
+    if (/\b(fitur|spesifikasi|spek|smartkey|keyless|abs|cbs|roadsync|bagasi|irit|cc|tinggi|jok|pendek|cewek|bobot|berat|perbedaan|bedanya|banding)\b/.test(comment)) {
+      var featList = isBeat ? [
+        'New BeAT itu juaranya irit dan lincah banget ' + who + 'cocok buat selap-selip di Bandung! Bedanya, CBS itu standar paling ekonomis, Deluxe ada ISS buat hemat bensin, Smartkey udah keyless, dan Street stangnya telanjang ala sporty!',
+        'Kalau cari motor harian yang enteng dan nggak bikin pegel, New BeAT udah paling bener ' + who + 'tanya aja varian mana yang paling pas, mau yang keyless kayak Smartkey atau yang simpel kayak CBS!'
+      ] : [
+        'Buat fitur unggulan ' + (mSpoken || 'unit ini') + ' udah tercantum di badge layar ya ' + who + 'seperti CBS, ABS, atau Smartkey. Mau dijelasin perbandingan sama tipe lain? Komen aja!',
+        'Asiknya Honda itu pilihannya lengkap ' + who + 'dari yang irit ringkas sampai yang lega dan elegan ada semua. Kalau mau brosur spek lengkapnya, WA di bio aja ya!'
+      ];
+      return { text: pickFrom(featList, idx), banner: 'Info Fitur & Varian', shortBubble: 'Irit & nyaman!' };
+    }
+
+    // 10. Tenor
+    if (/tenor|berapa\s*tahun|bulan\s*aja|maksimal|paling\s*lama|paling\s*pendek/.test(comment)) {
       return {
-        text: 'Siap ' + who + 'buat simulasi DP paling ringan, ketentuannya mengikuti hasil cek Slik dan promo aktif bulan ini ya. Langsung chat WhatsApp di link bio biar dicekin opsi paling pas!',
-        banner: 'Info DP Ringan',
-        shortBubble: 'Cek promo di bio!'
+        text: pickFrom([
+          'Pilihan tenornya fleksibel banget ' + who + 'ada 11, 17, 23, 29, sampai 35 bulan. Tinggal sesuaikan aja sama kenyamanan bulananmu!',
+          'Mau cepet lunas bisa ambil 11 atau 17 bulan ' + who + 'mau yang santuy di kantong bisa tarik sampai 35 bulan. Mau aku simulasiin yang mana?'
+        ], idx),
+        banner: 'Tenor 11–35 Bulan',
+        shortBubble: 'Tenor 11–35 bln!'
       };
     }
-    if (/\b(0\s*dp|dp\s*0|tanpa\s*dp|dp\s*nol|nol\s*dp)\b/.test(comment)) {
-      return {
-        text: 'Mohon maaf ' + who + 'belum ada DP 0% ya. DP minimal mulai 15% dari OTR sesuai ketentuan leasing resmi.',
-        banner: 'DP Min 15%',
-        shortBubble: 'DP min 15%!'
-      };
-    }
-    if (/\b(warna|color|burgundy|bergundy|merah|hitam|putih|biru|matte|doff)\b/.test(comment)) {
-      var mW = String((detail && detail.motorName) || '').trim();
-      return {
-        text: 'Siap ' + who + 'pilihan warna ' + (mW ? pronounceMotor(mW) : 'unit Honda') + ' tersedia sesuai varian resmi. Untuk cek warna ready hari ini, langsung WA di bio ya!',
-        banner: 'Info Warna',
-        shortBubble: 'Cek warna di WA!'
-      };
-    }
-    if (/\b(fitur|spesifikasi|spek|smartkey|keyless|abs|cbs|roadsync|bagasi|irit|cc)\b/.test(comment)) {
-      var mF = String((detail && detail.motorName) || '').trim();
-      return {
-        text: 'Untuk fitur resmi ' + (mF ? pronounceMotor(mF) : 'unit ini') + ' bisa langsung dicek pada badge layar (CBS/ABS/Smartkey/RoadSync). Mau brosur lengkapnya? WA di bio ya!',
-        banner: 'Info Fitur',
-        shortBubble: 'Cek badge fitur!'
-      };
-    }
-    if (/tenor|berapa\s*tahun|bulan\s*aja|maksimal|paling\s*lama/.test(comment)) {
-      return {
-        text: 'Oke ' + who + 'pilihan tenor bisa langsung digeser dan dipilih di layar simulasi ya, mulai dari tenor pendek sampai panjang sesuai budget. Kalau mau rekomendasi paling ringan, sok klik link di bio!',
-        banner: 'Pilihan Tenor',
-        shortBubble: 'Geser tenor layar!'
-      };
-    }
-    if (/luar\s*(kota|bandung)|ktp\s*luar|domisili|beda\s*ktp|ngontrak|kos/.test(comment)) {
-      return {
-        text: 'Siap ' + who + 'area utama kami Jawa Barat, khususnya Bandung Kota, Kabupaten Bandung, dan Bandung Barat sudah free ongkir. Kalau luar area itu ada ketentuan khusus, langsung konsultasi santai di link bio ya!',
-        banner: 'Domisili & Area',
-        shortBubble: 'Cek syarat area!'
-      };
-    }
-    if (/atas\s*nama|ortu|orang\s*tua|istri|suami|keluarga|pacar/.test(comment)) {
-      return {
-        text: 'Tenang ' + who + 'pengajuan atas nama anggota keluarga dalam satu ka-ka bisa dibantu dicek dulu sesuai aturan leasing ya. Tinggal tanya lewat WhatsApp di link bio aja atuh!',
-        banner: 'Info Atas Nama',
-        shortBubble: 'Bantu cek di WA!'
-      };
-    }
+
+    // 11. Jatuh tempo / angsuran pertama
     if (/angsuran\s*pertama|jatuh\s*tempo|bayar\s*kapan|tgl|tanggal/.test(comment)) {
       return {
-        text: 'Siap ' + who + 'jadwal angsuran pertama dan tanggal jatuh tempo akan dijelaskan transparan waktu survei dan serah terima unit ya. Detailnya boleh tanya langsung di link bio!',
+        text: 'Tenang ' + who + 'jadwal angsuran pertama dan tanggal jatuh tempo dijelasin transparan banget pas survei dan serah terima unit. Nggak ada biaya aneh-aneh kok!',
         banner: 'Info Jatuh Tempo',
         shortBubble: 'Transparan di WA!'
       };
     }
+
+    // 12. Tukar tambah / bonus / STNK / BPKB / garansi
+    if ((detail && detail.topic === 'tukar_tambah') || /\b(tukar\s*tambah|tt\b|trade\s*in|bekas|second)\b/.test(comment)) {
+      return {
+        text: pickFrom([
+          'Bisa banget tukar tambah ' + who + 'tinggal kirim foto motor lama, info STNK, BPKB, sama kilometer ke WA di bio ya. Nanti dibantu taksir harga terbaik!',
+          'Terima tukar tambah kok ' + who + 'motor lama kamu bisa langsung jadi tambahan DP biar cicilan makin tipis. Kirim fotonya lewat WA di bio aja!'
+        ], idx),
+        banner: 'Terima Tukar Tambah',
+        shortBubble: 'Bisa tukar tambah!'
+      };
+    }
+    if (/\b(stnk|bpkb|surat|plat|garansi|servis|service|ahass|oli)\b/.test(comment)) {
+      return {
+        text: 'Semua unit kita resmi ya ' + who + 'surat-surat STNK dan BPKB aman terjamin, plus garansi resmi Honda dan servis gratis di bengkel AHASS mana aja!',
+        banner: 'Resmi & Bergaransi AHASS',
+        shortBubble: 'Garansi resmi AHASS!'
+      };
+    }
+
+    // 13. General / ngobrol santuy
     if (detail && detail.topic === 'general') {
       var genReplies = [
-        'Makasih ' + who + 'mau cek cicilan? Tulis tipe dan DP ya!',
-        'Siap ' + who + 'tanya tipe atau DP langsung aja komen ya!'
+        'Makasih banyak ' + who + 'udah mampir! Lagi ngincer motor apa nih? Komen tipenya aja, kita hitungin santai!',
+        'Siap ' + who + 'tanya-tanya dulu boleh banget, nggak wajib langsung beli kok. Mau cek DP atau cicilan unit apa nih?',
+        'Asik ' + who + 'stay tune terus ya! Siapa tahu tipe motor impianmu lagi ada promo seru hari ini!'
       ];
       return {
-        text: genReplies[idx % genReplies.length],
-        banner: 'Respon Komentar',
+        text: pickFrom(genReplies, idx),
+        banner: 'Respon Santuy',
         shortBubble: 'Makasih komennya!'
       };
     }
     return null;
   }
-
   function pickQuickIdVoice() {
     if (typeof window.speechSynthesis === 'undefined') return null;
     var voices = window.speechSynthesis.getVoices() || [];
@@ -1515,6 +1692,17 @@
     return { id: 'keep_watching', label: 'Sapa & Ajak Komen' };
   }
 
+  function onNonHonda(ev) {
+    if (!pref.enabled || !pref.tts) return;
+    var detail = (ev && ev.detail) || {};
+    var uKey = 'nonhonda:' + String(detail.user || '_anon').toLowerCase();
+    var now = Date.now();
+    if (lastUserReplyAt[uKey] && now - lastUserReplyAt[uKey] < 3500) return;
+    lastUserReplyAt[uKey] = now;
+    var replyObj = buildCompetitorBanterReply(detail);
+    speakDynamicOrFallback(replyObj, 'keep_watching', detail.user, detail.comment || '');
+  }
+
   function onLiveInfo(ev) {
     if (!pref.enabled || !pref.tts) return;
     var detail = (ev && ev.detail) || {};
@@ -1766,6 +1954,7 @@
     try { if (typeof window.speechSynthesis !== 'undefined') window.speechSynthesis.getVoices(); } catch (e) {}
     window.addEventListener('honda:live-info', onLiveInfo);
     window.addEventListener('honda:live-chat', onLiveChat);
+    window.addEventListener('honda:non-honda', onNonHonda);
     setTimeout(probeLocalTtsHealth, 600);
     setInterval(probeLocalTtsHealth, 12000);
     emitStatus('Siap · Zephyr Bandung (32 klip)');

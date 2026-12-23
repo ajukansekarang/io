@@ -19,12 +19,12 @@
 
   var FAQ_LINES = [
     'Sales Konsultan · Dion Prayoga',
-    'Komen motor yang dicari · langsung dihitung!',
+    'Komen tipe & tenornya · langsung kita hitungin!',
     'Free ongkir Bandung Raya · Klik link di bio',
     'Cicilan di bawah 1 juta? Cek BeAT & Genio',
     'Terima tukar tambah · STNK, BPKB & KM',
-    'Proses 1–2 hari · Cek SLIK lalu survei',
-    'Stok ready · Stylo inden 3–7 minggu'
+    'Proses 1–2 hari · Dibantu sampai ACC',
+    'Rata-rata ready stok · Stylo inden 3–7 minggu'
   ];
 
   var SHOWCASE_KEY_V2 = 'honda-showcase-enabled-v2';

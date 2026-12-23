@@ -27,7 +27,7 @@ const HOST = process.env.TTS_HOST || '127.0.0.1';
 const GEMINI_API_KEY = String(process.env.GEMINI_API_KEY || '').trim();
 const GEMINI_VOICE = String(process.env.GEMINI_VOICE || 'Zephyr').trim() || 'Zephyr';
 const GEMINI_MODEL = String(process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts').trim();
-const GEMINI_TTS_STYLE = String(process.env.GEMINI_TTS_STYLE || 'Bacakan santai, chill, hangat, ramah, tempo tenang dan enak didengar seperti ngobrol akrab saat live Honda Bandung:').trim();
+const GEMINI_TTS_STYLE = String(process.env.GEMINI_TTS_STYLE || 'Bacakan santai, enjoy, akrab, ramah, sedikit ceria dan natural seperti host live Honda Bandung yang lagi ngobrol santuy bareng temen, tanpa kaku:').trim();
 const MAX_TEXT_LEN = 320;
 const MAX_CACHE_ITEMS = 80;
 
