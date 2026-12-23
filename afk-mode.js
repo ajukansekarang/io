@@ -1131,7 +1131,28 @@
         shortBubble: 'Nuhun! Ditunggu!'
       };
     }
-    if (/\b(cbr\s*250|forza|monkey|dax|em1|cuv|icon|big\s*bike)\b/.test(comment)) {
+    if (/\b(udah\s*inden|sudah\s*inden|dah\s*inden|blm\s*datang|belum\s*datang|nunggu\s*inden|kapan\s*datang|antrean\s*inden)\b/.test(comment)) {
+      return {
+        text: 'Waduh sabar ya ' + who + 'ikut deg-degan juga nih nunggu unitnya. Biar nggak nebak-nebak, langsung chat WA di bio buat dicekin posisi antrean indennya sekarang!',
+        banner: 'Cek Antrean Inden',
+        shortBubble: 'Cek antrean di WA!'
+      };
+    }
+    if (/\b(pengajuan\s*(ke\s*mana|kemana|lewat\s*mana|gimana)|ajukan\s*(ke\s*mana|kemana)|cara\s*(pengajuan|ajukan|daftar))\b/.test(comment)) {
+      return {
+        text: 'Pengajuannya resmi ke Daya Motor Cibiru ya ' + who + 'tinggal klik WA di bio, nanti langsung dibantu Dion dari awal sampai beres. Nggak ribet kok!',
+        banner: 'Pengajuan via WA Dion',
+        shortBubble: 'WA Daya Motor Cibiru!'
+      };
+    }
+    if (/\b(ktp\s*luar|luar\s*(bandung|bdg|kota|daerah)|makassar|palembang|malang|jogja|yogyakarta|bogor|bekasi|jakarta|depok|tangerang|surabaya|semarang|medan|bali|lampung|gunung\s*sindur|sulawesi|sumatra|sumatera|kalimantan|papua|ntt|ntb|aceh|riau|batam)\b/.test(comment)) {
+      return {
+        text: 'Kalau KTP atau domisili luar Bandung bisa kita obrolin dulu syarat khususnya ya ' + who + 'soalnya tiap area beda ketentuan leasing. Colek santai aja WA di bio!',
+        banner: 'KTP / Area Luar BDG',
+        shortBubble: 'Cek area di WA!'
+      };
+    }
+    if (/\b(cbr\s*250|forza|transalp|nx\s*500|dio|monkey|dax|em1|cuv|icon|big\s*bike)\b/.test(comment)) {
       return {
         text: 'Untuk unit khusus itu belum masuk simulasi layar ya ' + who + 'tapi boleh banget tanyain harga resmi dan stoknya langsung lewat WA di bio!',
         banner: 'Unit Khusus · Cek WA',
@@ -1763,10 +1784,16 @@
   function onNonHonda(ev) {
     if (!pref.enabled || !pref.tts) return;
     var detail = (ev && ev.detail) || {};
-    var uKey = 'nonhonda:' + String(detail.user || '_anon').toLowerCase();
+    var uNorm = String(detail.user || '_anon').toLowerCase();
+    var cNorm = String(detail.comment || '').toLowerCase().replace(/\s+/g, ' ').trim().slice(0, 60);
+    var uKey = 'nonhonda:' + uNorm;
+    var cKey = 'nonhonda_dup:' + uNorm + ':' + cNorm;
     var now = Date.now();
+    // Anti-spam: 15s cooldown untuk komentar kompetitor identik dari user yang sama
+    if (cNorm && lastUserReplyAt[cKey] && now - lastUserReplyAt[cKey] < 15000) return;
     if (lastUserReplyAt[uKey] && now - lastUserReplyAt[uKey] < 3500) return;
     lastUserReplyAt[uKey] = now;
+    if (cNorm) lastUserReplyAt[cKey] = now;
     var replyObj = buildCompetitorBanterReply(detail);
     speakDynamicOrFallback(replyObj, 'keep_watching', detail.user, detail.comment || '');
   }

@@ -14,22 +14,22 @@ window.VOICE_RULES = (function () {
     { keys: ['vario 125 street', 'vario street'], name: 'New Vario 125 Street' },
     { keys: ['vario 125 cbs', 'vario 125', 'vario'], name: 'All New Vario 125 CBS' },
 
-    { keys: ['beat smartkey', 'beat smart key', 'beat remote', 'beat remot', 'beat kunci', 'beat keyless'], name: 'New BeAT CBS ISS DELUXE SMARTKEY' },
-    { keys: ['beat deluxe', 'beat deluks', 'beat iss deluxe', 'beat iss', 'deluxe'], name: 'New BeAT CBS ISS DELUXE' },
-    { keys: ['beat street', 'beat streat', 'beat setrit', 'beat strit'], name: 'New BeAT Street' },
+    { keys: ['beat smartkey', 'beat smart key', 'deluxe smartkey', 'deluxe smart key', 'beat deluxe kunci', 'beat delux kunci', 'beat remote', 'beat remot', 'beat kunci', 'beat keyless'], name: 'New BeAT CBS ISS DELUXE SMARTKEY' },
+    { keys: ['beat deluxe', 'beat deluks', 'beat delux', 'beat dulixe', 'beat iss deluxe', 'beat iss', 'deluxe', 'delux', 'dulixe'], name: 'New BeAT CBS ISS DELUXE' },
+    { keys: ['beat streettt', 'beat streett', 'beat strett', 'beat street', 'beat streat', 'beat setrit', 'beat strit'], name: 'New BeAT Street' },
     { keys: ['beat cbs', 'beat'], name: 'New BeAT CBS' },
 
     { keys: ['adv 160 abs roadsync', 'adv abs roadsync', 'adv roadsync', 'adv road', 'adv rs'], name: 'ADV 160 ABS ROADSYNC' },
     { keys: ['adv 160 abs', 'adv abs'], name: 'ADV 160 ABS' },
     { keys: ['adv 160 cbs', 'adv cbs', 'adv 160', 'adv'], name: 'ADV 160 CBS' },
 
-    { keys: ['stylo 160 abs se', 'stylo abs se', 'stylo 160 se', 'stylo se', 'stylo burgundy', 'stylo bergundy'], name: 'New Stylo 160 ABS SE' },
-    { keys: ['stylo 160 abs', 'stylo abs'], name: 'New Stylo 160 ABS' },
-    { keys: ['stylo 160 cbs', 'stylo cbs', 'stylo 160', 'stylo'], name: 'New Stylo 160 CBS' },
+    { keys: ['stylo 160 abs se', 'stylo abs se', 'stlo abs se', 'stylo 160 se', 'stylo se', 'stylo burgundy', 'stylo bergundy'], name: 'New Stylo 160 ABS SE' },
+    { keys: ['stylo 160 abs', 'stylo abs', 'stlo abs'], name: 'New Stylo 160 ABS' },
+    { keys: ['stylo 160 cbs', 'stylo cbs', 'stlo cbs', 'stylo 160', 'stlo 160', 'stylo', 'stlo'], name: 'New Stylo 160 CBS' },
 
-    { keys: ['pcx 160 abs roadsync', 'pcx abs roadsync', 'pcx roadsync', 'pcx road', 'pcx rs'], name: 'PCX 160 ABS ROADSYNC' },
-    { keys: ['pcx 160 abs', 'pcx abs'], name: 'PCX 160 ABS' },
-    { keys: ['pcx 160 cbs', 'pcx cbs', 'pcx 160', 'pcx'], name: 'PCX 160 CBS' },
+    { keys: ['pcx 160 abs roadsync', 'pcx abs roadsync', 'pcx roadsync', 'pcx road', 'pcx rs', 'pck roadsync', 'pck roaad syicyng', 'pck road', 'roaad syicyng', 'roadsing', 'roaad', 'syicyng'], name: 'PCX 160 ABS ROADSYNC' },
+    { keys: ['pcx 160 abs', 'pcx abs', 'pck abs'], name: 'PCX 160 ABS' },
+    { keys: ['pcx 160 cbs', 'pcx cbs', 'pck cbs', 'pck dbs', 'pcx 160', 'pck 160', 'pcx', 'pck'], name: 'PCX 160 CBS' },
 
     { keys: ['scoopy prestige', 'scoopy stylish', 'prestige', 'stylish'], name: 'SCOOPY Prestige & Stylish' },
     { keys: ['scoopy energetic', 'scoopy fashion', 'scoopy'], name: 'SCOOPY Energetic & Fashion' },
@@ -113,7 +113,7 @@ window.VOICE_RULES = (function () {
     res = res.replace(/\bsejuta\b/g, '1 juta');
     res = res.replace(/\bseratus\b/g, '100');
     res = res.replace(/\bseribu\b/g, '1 ribu');
-    res = res.replace(/\bsetahu\b/g, '1 tahun').replace(/\bsetahun\b/g, '1 tahun').replace(/(\d+(?:\.\d+)?)\s*taun\b/g, '$1 tahun');
+    res = res.replace(/\btilu\s+(?:taun|tahun)\s+satengah\b/g, '3.5 tahun').replace(/\bdua\s+(?:taun|tahun)\s+satengah\b/g, '2.5 tahun').replace(/\bsataun\s+satengah\b/g, '1.5 tahun').replace(/\btilu\s+(?:taun|tahun)\b/g, '3 tahun').replace(/\bdua\s+(?:taun|tahun)\b/g, '2 tahun').replace(/\b(?:hiji\s+(?:taun|tahun)|sataun)\b/g, '1 tahun').replace(/\bsetahu\b/g, '1 tahun').replace(/\bsetahun\b/g, '1 tahun').replace(/(\d+(?:\.\d+)?)\s*taun\b/g, '$1 tahun');
     res = res.replace(/\bsebulan\b/g, '1 bulan');
 
     // Gabungkan puluhan + satuan (misal: "20 3" -> "23", "30 5" -> "35")
@@ -197,9 +197,9 @@ window.VOICE_RULES = (function () {
     var hasCbs = /\bcbs\b/.test(clean);
     var hasIss = /\b(iss|is)\b/.test(clean);
     var hasSe = /\b(se|special|burgundy)\b/.test(clean);
-    var hasRoadsync = /\b(roadsync|road sync|road|rs)\b/.test(clean);
+    var hasRoadsync = /\b(roadsync|road sync|roadsing|roaad|syicyng|road|rs)\b/.test(clean);
     var hasStreet = /\bstreet\b/.test(clean);
-    var hasDeluxe = /\b(deluxe|deluks)\b/.test(clean);
+    var hasDeluxe = /\b(deluxe|deluks|delux|dulixe)\b/.test(clean);
     var hasNitro = /\bnitro\b/.test(clean);
     var hasPrestige = /\b(prestige|prestis|stylish|stailis)\b/.test(clean);
 

@@ -1994,8 +1994,14 @@
       var m = String((detail && detail.motorName) || '').trim();
       var uRaw = String((detail && detail.user) || '').replace(/^@/, '').replace(/[^a-zA-Z0-9\s._-]/g, '').replace(/\s+/g, ' ').trim();
       var who = (uRaw && uRaw.length >= 2 && !/^(penonton|suara|_anon|anon)$/i.test(uRaw)) ? ('Kak ' + uRaw.slice(0, 12)) : 'Kak';
-      if (/\b(ktp\s*luar|luar\s*(bandung|bdg|kota|daerah)|beda\s*ktp|domisili|ngontrak|kos)\b/.test(c)) {
-        return { tag: 'DOMISILI', ans: 'Kalau KTP luar Bandung bisa kita cek dulu syarat khususnya ya ' + who + ', santai aja langsung ngobrol di WA di atas!' };
+      if (/\b(udah\s*inden|sudah\s*inden|dah\s*inden|blm\s*datang|belum\s*datang|nunggu\s*inden|kapan\s*datang|antrean\s*inden)\b/.test(c)) {
+        return { tag: 'ANTREAN', ans: 'Sabar ya ' + who + ', ikut nungguin juga nih! Biar pasti, langsung chat WA di atas buat bantu cek posisi antrean indennya.' };
+      }
+      if (/\b(pengajuan\s*(ke\s*mana|kemana|lewat\s*mana|gimana)|ajukan\s*(ke\s*mana|kemana)|cara\s*(pengajuan|ajukan|daftar))\b/.test(c)) {
+        return { tag: 'PENGAJUAN', ans: 'Pengajuannya resmi ke Daya Motor Cibiru ya ' + who + '! Langsung klik WA hijau di atas (Dion · 0851-5507-0692), dibantu sampai beres.' };
+      }
+      if (/\b(ktp\s*luar|luar\s*(bandung|bdg|kota|daerah)|beda\s*ktp|domisili|ngontrak|kos|makassar|palembang|malang|jogja|yogyakarta|bogor|bekasi|jakarta|depok|tangerang|surabaya|semarang|medan|bali|lampung|gunung\s*sindur|sulawesi|sumatra|sumatera|kalimantan|papua|ntt|ntb|aceh|riau|batam)\b/.test(c)) {
+        return { tag: 'DOMISILI', ans: 'Kalau KTP atau domisili luar Bandung bisa kita cek dulu syarat khususnya ya ' + who + ', santai aja langsung ngobrol di WA di atas!' };
       }
       var isPromoArmedNow = !!window.__isPromoArmed;
       var isBeatCtx = /\bbeat\b/.test(c) || /\bbeat\b/i.test(m);
@@ -2017,7 +2023,7 @@
       if (/\b(abi\s*polow|polow\s*heula|follow\s*dulu|ngumpulin\s*dp|nabung|lebaran|nuhun|hatur\s*nuhun|haturnuhun)\b/.test(c)) {
         return { tag: 'NUHUN', ans: 'Hatur nuhun pisan ' + who + '! Santai aja, doanya semoga lancar rezekinya—kapan pun siap gaskeun kita tunggu ya!' };
       }
-      if (/\b(cbr\s*250|forza|monkey|dax|em1|cuv|icon|big\s*bike)\b/.test(c)) {
+      if (/\b(cbr\s*250|forza|transalp|nx\s*500|dio|monkey|dax|em1|cuv|icon|big\s*bike)\b/.test(c)) {
         return { tag: 'UNIT KHUSUS', ans: 'Untuk unit khusus itu belum masuk simulasi layar ya ' + who + '. Cek harga OTR & ketersediaannya langsung via WA di atas!' };
       }
       if (/\b(hino|truk|truck|bus|mobil|angkot|fuso)\b/.test(c)) {
