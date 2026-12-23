@@ -14,7 +14,7 @@
   'use strict';
 
   var STYLE_ID = 'honda-hero-showroom-css';
-  var HERO_VER = '309';
+  var HERO_VER = '310';
 
   var HERO_CUTOUTS = [
     { rx: /beat.*street/i,                    src: 'hero-beat-street.png?v=' + HERO_VER },
@@ -47,7 +47,8 @@
     { rx: /sonic/i,                           src: 'hero-sonic-150.png?v=' + HERO_VER },
     { rx: /verza/i,                           src: 'hero-verza.png?v=' + HERO_VER },
     { rx: /icon\s*e|\bicon\b/i,              src: 'hero-icon-e.png?v=' + HERO_VER },
-    { rx: /\bcuv\b/i,                         src: 'hero-cuv-e.png?v=' + HERO_VER }
+    { rx: /\bcuv\b/i,                         src: 'hero-cuv-e.png?v=' + HERO_VER },
+    { rx: /crf/i,                         src: 'hero-crf-150.png?v=' + HERO_VER }
   ];
 
   // Urutan bersih untuk bayangan carousel kiri/kanan (1 per unit utama)
@@ -74,7 +75,8 @@
     'hero-sonic-150.png?v=' + HERO_VER,
     'hero-verza.png?v=' + HERO_VER,
     'hero-icon-e.png?v=' + HERO_VER,
-    'hero-cuv-e.png?v=' + HERO_VER
+    'hero-cuv-e.png?v=' + HERO_VER,
+    'hero-crf-150.png?v=' + HERO_VER
   ];
 
   function findCutoutIdx(name) {
