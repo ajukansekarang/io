@@ -159,7 +159,7 @@ function synthesizeGeminiZephyr(text) {
       });
       r.on('error', reject);
     });
-    req.setTimeout(5200, () => { req.destroy(new Error('Gemini TTS timeout')); });
+    req.setTimeout(3800, () => { req.destroy(new Error('Gemini TTS timeout')); });
     req.on('error', reject);
     req.write(payload);
     req.end();
@@ -194,7 +194,7 @@ function fetchGoogleTtsChunk(chunk) {
       r.on('end', () => resolve(Buffer.concat(chunks)));
       r.on('error', reject);
     });
-    req.setTimeout(5500, () => { req.destroy(new Error('Google TTS timeout')); });
+    req.setTimeout(4000, () => { req.destroy(new Error('Google TTS timeout')); });
     req.on('error', reject);
   });
 }

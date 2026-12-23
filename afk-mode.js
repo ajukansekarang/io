@@ -997,6 +997,29 @@
         shortBubble: 'Cek promo di bio!'
       };
     }
+    if (/\b(0\s*dp|dp\s*0|tanpa\s*dp|dp\s*nol|nol\s*dp)\b/.test(comment)) {
+      return {
+        text: 'Mohon maaf ' + who + 'belum ada DP 0% ya. DP minimal mulai 15% dari OTR sesuai ketentuan leasing resmi.',
+        banner: 'DP Min 15%',
+        shortBubble: 'DP min 15%!'
+      };
+    }
+    if (/\b(warna|color|burgundy|bergundy|merah|hitam|putih|biru|matte|doff)\b/.test(comment)) {
+      var mW = String((detail && detail.motorName) || '').trim();
+      return {
+        text: 'Siap ' + who + 'pilihan warna ' + (mW ? pronounceMotor(mW) : 'unit Honda') + ' tersedia sesuai varian resmi. Untuk cek warna ready hari ini, langsung WA di bio ya!',
+        banner: 'Info Warna',
+        shortBubble: 'Cek warna di WA!'
+      };
+    }
+    if (/\b(fitur|spesifikasi|spek|smartkey|keyless|abs|cbs|roadsync|bagasi|irit|cc)\b/.test(comment)) {
+      var mF = String((detail && detail.motorName) || '').trim();
+      return {
+        text: 'Untuk fitur resmi ' + (mF ? pronounceMotor(mF) : 'unit ini') + ' bisa langsung dicek pada badge layar (CBS/ABS/Smartkey/RoadSync). Mau brosur lengkapnya? WA di bio ya!',
+        banner: 'Info Fitur',
+        shortBubble: 'Cek badge fitur!'
+      };
+    }
     if (/tenor|berapa\s*tahun|bulan\s*aja|maksimal|paling\s*lama/.test(comment)) {
       return {
         text: 'Oke ' + who + 'pilihan tenor bisa langsung digeser dan dipilih di layar simulasi ya, mulai dari tenor pendek sampai panjang sesuai budget. Kalau mau rekomendasi paling ringan, sok klik link di bio!',
@@ -1115,7 +1138,7 @@
     var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
     var abortTimer = setTimeout(function () {
       if (ctrl) { try { ctrl.abort(); } catch (e) {} }
-    }, 10500);
+    }, 4500);
 
     var safeText = String(text || '');
     var cleaned = '';
@@ -1431,7 +1454,19 @@
     return true;
   }
 
-  function speakDynamicOrFallback(replyObj, fallbackClipId, userName) {
+  function speakDynamicOrFallback(replyObj, fallbackClipId, userName, questionText) {
+    if (replyObj && replyObj.text) {
+      try {
+        window.dispatchEvent(new CustomEvent('honda:qa-answer', {
+          detail: {
+            user: userName || '',
+            question: questionText || '',
+            answer: replyObj.text,
+            tag: replyObj.banner || 'JAWAB'
+          }
+        }));
+      } catch (eQa1) {}
+    }
     if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) return false;
     if (ttsReplyQueue.length >= 3) ttsReplyQueue.shift();
     ttsReplyQueue.push({ replyObj: replyObj, fallbackClipId: fallbackClipId, userName: userName });
@@ -1468,12 +1503,22 @@
     var topicKey = String(detail.topic || 'general').toLowerCase();
     var uKey = 'info:' + String(detail.user || '_anon').toLowerCase() + ':' + topicKey;
     var now = Date.now();
-    if (lastUserReplyAt[uKey] && now - lastUserReplyAt[uKey] < 1500) return;
+    if (lastUserReplyAt[uKey] && now - lastUserReplyAt[uKey] < 900) return;
     lastUserReplyAt[uKey] = now;
     var mapped = mapInfoEventToClip(detail);
     var deep = buildContextualFaqReply(detail);
+    if (detail.displayOnly) {
+      if (deep && deep.text) {
+        try {
+          window.dispatchEvent(new CustomEvent('honda:qa-answer', {
+            detail: { user: detail.user || '', question: detail.comment || '', answer: deep.text, tag: deep.banner || 'INFO' }
+          }));
+        } catch (eQa0) {}
+      }
+      return;
+    }
     if (deep) {
-      speakDynamicOrFallback(deep, mapped.id, detail.user);
+      speakDynamicOrFallback(deep, mapped.id, detail.user, detail.comment);
     } else {
       respondToCommentNow(mapped.id, mapped.label, detail.user);
     }
@@ -1485,7 +1530,7 @@
     if (detail.intent && detail.intent.skipAutoSpeak) return;
     var uKey = String(detail.user || '_anon').toLowerCase();
     var now = Date.now();
-    if (lastUserReplyAt[uKey] && now - lastUserReplyAt[uKey] < 3000) return;
+    if (lastUserReplyAt[uKey] && now - lastUserReplyAt[uKey] < 1500) return;
     lastUserReplyAt[uKey] = now;
 
     // Kunci sebentar agar MutationObserver tidak menyelipkan klip campur saat menunggu DOM 580ms
@@ -1496,7 +1541,7 @@
       if (!pref.enabled || !pref.tts) return;
       var snap = readLiveSnapshot();
       var replyObj = buildDynamicSimReply(detail, snap);
-      speakDynamicOrFallback(replyObj, fallbackId, detail.user);
+      speakDynamicOrFallback(replyObj, fallbackId, detail.user, detail.comment || '');
     }, 60);
   }
 

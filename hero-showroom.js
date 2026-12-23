@@ -240,6 +240,7 @@
       '  html body.has-ps-deck .main .stack > #psdStageMeta, html body.has-ps-deck .main .stack > #psdTickerBox { order: 3 !important; }',
       '  html body.has-ps-deck .main .stack > #hsSummaryStrip { order: 4 !important; }',
       '  html body.has-ps-deck .main .stack > #iosDealerBar, html body.has-ps-deck .main .stack > .live-ios-dealer-strip { order: 5 !important; }',
+      '  html body.has-ps-deck .main .stack > #honda-qa-strip { order: 6 !important; }',
 
       /* 1. HEADER — Lebar 100% sejajar persis dengan kartu bawah (margin 12px kiri-kanan) */
       '  html body.has-ps-deck .header,',

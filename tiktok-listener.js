@@ -7,9 +7,9 @@
   var WS_URL = 'ws://127.0.0.1:8080';
   var RECONNECT_MS = 4000;
   var CONTEXT_TTL_MS = 180000;
-  var EXEC_COOLDOWN_MS = 4800;
-  var SPLIT_CHAT_PARTIAL_MS = 1350;
-  var SPLIT_CHAT_COMPLETE_MS = 420;
+  var EXEC_COOLDOWN_MS = 1800;
+  var SPLIT_CHAT_PARTIAL_MS = 750;
+  var SPLIT_CHAT_COMPLETE_MS = 200;
   var USER_DUP_COOLDOWN_MS = 22000;
   var USER_RATE_WINDOW_MS = 12000;
   var USER_RATE_MAX_MSGS = 2;
@@ -539,12 +539,12 @@
           fragmentsCount: fragmentsCount
         });
       }
-      // Jangan dobel bicara jika simulasi motor/angka sudah berjalan lewat onLiveChat
-      if (!hasNumericOrCash && !(infoTopic.topic === 'harga' && hasSimIntent)) {
-        try {
-          window.dispatchEvent(new CustomEvent('honda:live-info', { detail: Object.assign({}, infoTopic, { user: displayUser, comment: combinedText, motorName: infoMotorName }) }));
-        } catch (e) {}
-      }
+      // Selalu kirim ke Q&A strip di layar; tandai displayOnly jika sudah ada simulasi angka agar tidak dobel suara
+      var qaDisplayOnly = !!(hasNumericOrCash || (infoTopic.topic === 'harga' && hasSimIntent));
+      try {
+        window.dispatchEvent(new CustomEvent('honda:live-info', { detail: Object.assign({}, infoTopic, { user: displayUser, comment: combinedText, motorName: infoMotorName, displayOnly: qaDisplayOnly }) }));
+      } catch (e) {}
+
     }
 
     if (!parsed || !parsed.hasIntent) {
@@ -802,6 +802,11 @@
     if (isCompetitorBrandOnly(text)) {
       emitInboxComment(displayUser, text, 'non_honda');
       dbgLog('info', { user: displayUser, comment: String(text || '').trim(), reason: 'competitor_brand_ignored' });
+      try {
+        window.dispatchEvent(new CustomEvent('honda:non-honda', {
+          detail: { user: displayUser, comment: String(text || '').trim() }
+        }));
+      } catch (eNh) {}
       if (typeof window.pushHondaNonMotorComment === 'function') window.pushHondaNonMotorComment(displayUser, text);
       return;
     }

@@ -534,7 +534,7 @@
       'html body.has-live-cam #honda-nm-ticker,',
       'html body.has-live-cam #psdTickerBox,',
       'html body.has-live-cam #psdStageMeta,',
-      'html body.has-live-cam #iosDealerBar,',
+      'html body.has-live-cam #iosDealerBar, html body.has-live-cam #honda-qa-strip,',
       'html body.has-live-cam .live-ios-dealer-strip,',
       'html body.has-live-cam.has-ps-deck .header { display: none !important; }',
 
@@ -615,7 +615,15 @@
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-logo { margin-top: 8px !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header #ctaBtn, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .cta { max-width: 150px !important; padding: 0 11px !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hsStatusBadge, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-status-badge { display: none !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #iosDealerBar, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .live-ios-dealer-strip { position: relative !important; left: 0 !important; right: 0 !important; transform: none !important; width: calc(100% - 24px) !important; max-width: calc(100% - 24px) !important; margin: 6px auto 4px !important; box-sizing: border-box !important; z-index: 16 !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #iosDealerBar, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .live-ios-dealer-strip { position: relative !important; left: 0 !important; right: 0 !important; transform: none !important; width: calc(100% - 24px) !important; max-width: calc(100% - 24px) !important; margin: 5px auto 3px !important; box-sizing: border-box !important; z-index: 16 !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 2px !important; position: relative !important; left: 0 !important; right: 0 !important; width: calc(100% - 24px) !important; max-width: calc(100% - 24px) !important; margin: 2px auto 6px !important; padding: 7px 11px !important; min-height: 46px !important; box-sizing: border-box !important; border-radius: 14px !important; background: linear-gradient(145deg, #E8ECF2, #D6DCE5) !important; box-shadow: 0 3px 8px rgba(20,24,32,0.08), inset 0 1px 0 rgba(255,255,255,0.88), inset 0 -1px 0 rgba(160,170,185,0.35) !important; border: 1px solid rgba(255,255,255,0.65) !important; z-index: 15 !important; transition: transform 0.18s ease, box-shadow 0.2s ease !important; }',
+      '#honda-qa-strip { display: none; }',
+      '#honda-qa-strip.is-flash { box-shadow: 0 4px 12px rgba(74,17,32,0.18), inset 0 1px 0 rgba(255,255,255,0.95) !important; transform: scale(1.01) !important; }',
+      '#honda-qa-strip .hqa-top { display: flex; align-items: center; gap: 6px; min-width: 0; }',
+      '#honda-qa-strip .hqa-badge { flex: 0 0 auto; padding: 2px 6px; border-radius: 999px; background: linear-gradient(180deg, #62162A, #440E1D); color: #fff; font-size: 8.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.2; }',
+      '#honda-qa-strip .hqa-badge.is-non-honda { background: linear-gradient(180deg, #4B5563, #374151); }',
+      '#honda-qa-strip .hqa-q { flex: 1 1 auto; min-width: 0; font-size: 10px; font-weight: 600; color: #525B6B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+      '#honda-qa-strip .hqa-a { font-size: 11px; font-weight: 700; color: #161A22; line-height: 1.26; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #resultCard { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-specs-row, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-stage-head, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker #motorName { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary { display: block !important; width: calc(100% - 24px) !important; box-sizing: border-box !important; margin: 0 12px 4px !important; padding: 12px 14px 11px !important; border-radius: 19px !important; position: relative !important; z-index: 12 !important; border: 1px solid rgba(255,255,255,0.06) !important; }',
@@ -719,7 +727,7 @@
       'html body.has-compact-mode #psdTickerBox,',
       'html body.has-compact-mode #psdStageMeta,',
       'html body.has-compact-mode #honda-nm-ticker,',
-      'html body.has-compact-mode #iosDealerBar,',
+      'html body.has-compact-mode #iosDealerBar, html body.has-compact-mode #honda-qa-strip,',
       'html body.has-compact-mode .live-ios-dealer-strip,',
       'html body.has-compact-mode #hsStatusBadge,',
       'html body.has-compact-mode .hs-ghost,',
@@ -1807,8 +1815,91 @@
     document.getElementById('swHmlMirror').addEventListener('click', function () { camCfg.mirror = !camCfg.mirror; saveCamCfg(); applyCamVisualVars(); });
   }
 
+  function buildQaStrip() {
+    if (document.getElementById('honda-qa-strip')) return;
+    var stack = document.querySelector('.main .stack');
+    if (!stack) return;
+    var el = document.createElement('div');
+    el.id = 'honda-qa-strip';
+    el.innerHTML = '<div class="hqa-top"><span class="hqa-badge" id="hqaBadge">SIAP JAWAB</span><span class="hqa-q" id="hqaQuestion">Tanya motor, DP, warna, stok, atau syarat di komen</span></div><div class="hqa-a" id="hqaAnswer">DP min 15% · Free ongkir Bandung Raya · Terima tukar tambah</div>';
+    stack.appendChild(el);
+
+    var flashTimer = null;
+    function setQa(tag, user, question, answer, isNonHonda) {
+      var bEl = document.getElementById('hqaBadge');
+      var qEl = document.getElementById('hqaQuestion');
+      var aEl = document.getElementById('hqaAnswer');
+      if (!bEl || !qEl || !aEl || !answer) return;
+      bEl.textContent = String(tag || 'JAWAB').slice(0, 12);
+      bEl.className = 'hqa-badge' + (isNonHonda ? ' is-non-honda' : '');
+      var u = String(user || '').replace(/^@/, '').trim();
+      var q = String(question || '').trim();
+      if (u && !/^(penonton|suara|_anon|anon)$/i.test(u)) {
+        qEl.textContent = '@' + u.slice(0, 14) + (q ? ' · "' + q + '"' : '');
+      } else {
+        qEl.textContent = q ? '"' + q + '"' : 'Pertanyaan penonton';
+      }
+      aEl.textContent = String(answer).replace(/\s+/g, ' ').trim();
+      el.classList.remove('is-flash');
+      void el.offsetWidth;
+      el.classList.add('is-flash');
+      clearTimeout(flashTimer);
+      flashTimer = setTimeout(function () { el.classList.remove('is-flash'); }, 900);
+    }
+
+    function instantInfoReply(detail) {
+      var c = String((detail && detail.comment) || '').toLowerCase();
+      var t = String((detail && detail.topic) || '').toLowerCase();
+      var m = String((detail && detail.motorName) || '').trim();
+      if (/\b(0\s*dp|dp\s*0|tanpa\s*dp|dp\s*nol|nol\s*dp)\b/.test(c)) {
+        return { tag: 'DP MIN 15%', ans: 'Belum ada DP 0% ya Kak. DP minimal mulai 15% dari OTR sesuai aturan leasing resmi.' };
+      }
+      if (t === 'stok' || /\b(stok|stock|ready|redi|redy|inden|indent|ada\s*(ga+|gak|nggak|engga|unit))\b/.test(c)) {
+        if (/stylo/i.test(m) || /stylo/i.test(c)) return { tag: 'STOK', ans: 'Stylo 160 saat ini inden 3–7 minggu. Cek antrean unit lewat WA di atas.' };
+        return { tag: 'STOK', ans: (m ? m : 'Unit Honda') + ' — info ready stok/inden terbaru bisa langsung konfirmasi lewat WA di atas.' };
+      }
+      if (/\b(warna|burgundy|bergundy|merah|hitam|putih|biru|matte|doff)\b/.test(c)) {
+        return { tag: 'WARNA', ans: 'Pilihan warna lengkap sesuai varian resmi' + (m ? ' ' + m : '') + '. Cek warna ready via WA.' };
+      }
+      if (/\b(fitur|spek|smartkey|keyless|abs|cbs|roadsync|cc|irit)\b/.test(c)) {
+        return { tag: 'FITUR', ans: 'Fitur resmi' + (m ? ' ' + m : '') + ' tertera di layar (CBS/ABS/Smartkey/RoadSync). Detail brosur via WA.' };
+      }
+      if (t === 'syarat' || /ktp|kk|syarat/.test(c)) {
+        return { tag: 'SYARAT', ans: 'Syarat kredit cukup KTP + KK. Proses dibantu sampai beres oleh Daya Motor Cibiru.' };
+      }
+      if (t === 'tukar_tambah' || /tukar\s*tambah|tt\b|trade/.test(c)) {
+        return { tag: 'TUKAR TAMBAH', ans: 'Terima tukar tambah motor lama! Kirim foto STNK, BPKB & KM ke WA di atas.' };
+      }
+      if (t === 'ongkir' || t === 'area' || /ongkir|luar\s*kota|bandung|kirim/.test(c)) {
+        return { tag: 'AREA/ONGKIR', ans: 'Free ongkir Bandung Kota, Kab. Bandung & Bandung Barat. Luar area bisa konsultasi via WA.' };
+      }
+      if (t === 'wa' || t === 'alamat' || /wa\b|nomor|lokasi|dealer|alamat/.test(c)) {
+        return { tag: 'KONTAK', ans: 'Dion · Daya Motor Cibiru · WA 0851-5507-0692 (ketuk tombol hijau di atas).' };
+      }
+      if (t === 'promo' || /promo|diskon|bonus|potongan/.test(c)) {
+        return { tag: 'PROMO', ans: 'Promo resmi aktif khusus New BeAT CBS (ketuk ikon api di panel kontrol).' };
+      }
+      return null;
+    }
+
+    window.addEventListener('honda:qa-answer', function (ev) {
+      var d = (ev && ev.detail) || {};
+      if (!d.answer) return;
+      setQa(d.tag || 'JAWAB', d.user, d.question, d.answer, !!d.isNonHonda);
+    });
+    window.addEventListener('honda:live-info', function (ev) {
+      var d = (ev && ev.detail) || {};
+      var r = instantInfoReply(d);
+      if (r) setQa(r.tag, d.user, d.comment, r.ans, false);
+    });
+    window.addEventListener('honda:non-honda', function (ev) {
+      var d = (ev && ev.detail) || {};
+      setQa('NON-HONDA', d.user, d.comment, 'Khusus unit Honda ya Kak · Cek BeAT, Vario, Stylo, PCX, ADV & CBR.', true);
+    });
+  }
+
   function boot() {
-    injectStyles(); buildCameraUI(); buildCalcSummary(); buildLauncher();
+    injectStyles(); buildCameraUI(); buildCalcSummary(); buildQaStrip(); buildLauncher();
     applyMode(currentMode, { keepLauncherOpen: !rememberLast });
     updateStatusPill();
     injectSettingsRows();
