@@ -295,7 +295,7 @@
       '  }',
       '  html body.has-ps-deck .header #honda-dynamic-island-host {',
       '    grid-column: 2 !important; grid-row: 1 !important; justify-self: center !important; align-self: center !important;',
-      '    position: relative !important; top: 0 !important; left: 0 !important; right: auto !important; bottom: auto !important;',
+      '    position: relative !important; top: 42px !important; left: 0 !important; right: auto !important; bottom: auto !important; z-index: 30 !important;',
       '    transform: none !important; margin: 0 !important;',
       '    background: rgba(255,255,255,0.08) !important;',
       '    border: 0.75px solid rgba(255,255,255,0.16) !important;',

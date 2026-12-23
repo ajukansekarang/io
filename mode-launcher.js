@@ -611,11 +611,11 @@
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack { gap: 4px !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage { height: clamp(146px, 19.5dvh, 188px) !important; margin-bottom: 0 !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-img { max-height: 100% !important; transform: scale(1.06) !important; transform-origin: center bottom !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-watermark { left: 0 !important; right: 0 !important; width: 100% !important; text-align: center !important; top: auto !important; bottom: 68% !important; transform: translateY(0) !important; font-size: clamp(36px, 10.5vw, 48px) !important; opacity: 0.30 !important; letter-spacing: 0.08em !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-watermark { left: 0 !important; right: 0 !important; width: 100% !important; text-align: center !important; top: auto !important; bottom: 65% !important; transform: translateY(0) !important; font-size: clamp(36px, 10.5vw, 48px) !important; opacity: 0.30 !important; letter-spacing: 0.08em !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-logo { margin-top: 8px !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header #ctaBtn, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .cta, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-text { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-afk-banner { display: none !important; opacity: 0 !important; pointer-events: none !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-dynamic-island-host { position: fixed !important; left: 14px !important; right: auto !important; transform: none !important; z-index: 28 !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-dynamic-island-host { position: relative !important; top: 42px !important; left: 0 !important; right: auto !important; transform: none !important; z-index: 30 !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hml-stage-cta { display: inline-flex !important; align-items: center; gap: 4px; position: absolute; right: 10px; top: -25px; z-index: 20; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(20,23,29,0.88); color: rgba(255,255,255,0.92); font-size: 9.5px; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap; box-shadow: 0 4px 10px rgba(0,0,0,0.30); cursor: pointer; }',
       '.hml-stage-cta { display: none; }',
       '.hml-stage-left-badges { display: none; }',
@@ -2053,15 +2053,10 @@
       var isOn = !!(ban && ban.classList.contains('is-on'));
       badge.classList.toggle('is-on', isOn);
 
-      // Keep Host Live equalizer neatly above left edge of #hmlCalcSummary, opposite right CTA pill
+      // Clear any stale inline top so CSS safe-zone offset (top: 42px) keeps Host Live pill centered
       var di = document.getElementById('honda-dynamic-island-host');
-      var card = document.getElementById('hmlCalcSummary');
-      if (di && card && document.body.classList.contains('has-ps-deck') && !document.body.classList.contains('has-live-cam') && !document.body.classList.contains('has-compact-mode')) {
-        var rect = card.getBoundingClientRect();
-        if (rect.top > 120) {
-          var h = di.getBoundingClientRect().height || 26;
-          di.style.setProperty('top', Math.round(rect.top - h - 5) + 'px', 'important');
-        }
+      if (di && document.body.classList.contains('has-ps-deck') && !document.body.classList.contains('has-live-cam') && !document.body.classList.contains('has-compact-mode')) {
+        di.style.removeProperty('top');
       }
     }
     syncAfkInline();
