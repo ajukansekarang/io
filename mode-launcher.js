@@ -613,9 +613,9 @@
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-img { max-height: 100% !important; transform: scale(1.06) !important; transform-origin: center bottom !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-watermark { left: 0 !important; right: 0 !important; width: 100% !important; text-align: center !important; top: auto !important; bottom: 52% !important; transform: translateY(16px) !important; font-size: clamp(42px, 12vw, 56px) !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-logo { margin-top: 8px !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header #ctaBtn, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .cta { display: none !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header #ctaBtn, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .cta, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-text { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-afk-banner { display: none !important; opacity: 0 !important; pointer-events: none !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-dynamic-island-host { position: fixed !important; top: calc(max(46px, calc(env(safe-area-inset-top, 42px) + 4px)) + 34px) !important; left: 50% !important; transform: translateX(-50%) !important; z-index: 28 !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-dynamic-island-host { position: fixed !important; left: 14px !important; right: auto !important; transform: none !important; z-index: 28 !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hml-stage-cta { display: inline-flex !important; align-items: center; gap: 4px; position: absolute; right: 10px; top: -25px; z-index: 20; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(20,23,29,0.88); color: rgba(255,255,255,0.92); font-size: 9.5px; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap; box-shadow: 0 4px 10px rgba(0,0,0,0.30); cursor: pointer; }',
       '.hml-stage-cta { display: none; }',
       '.hml-afk-inline { display: none; align-items: center; gap: 3px; margin-left: 5px; padding: 1px 6px; border-radius: 999px; background: rgba(22,163,74,0.14); color: #15803D; font-size: 8px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; vertical-align: middle; }',
@@ -624,7 +624,8 @@
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #iosDealerBar .ios-dealer-title { display: inline-flex !important; align-items: center !important; flex-wrap: nowrap !important; white-space: nowrap !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hsStatusBadge, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-status-badge { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #iosDealerBar, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .live-ios-dealer-strip { position: relative !important; left: 0 !important; right: 0 !important; transform: none !important; width: calc(100% - 24px) !important; max-width: calc(100% - 24px) !important; margin: 2px auto 1px !important; padding: 6px 10px !important; border: 0 !important; background: #E4E6EB !important; box-shadow: 4px 4px 9px rgba(15,20,30,0.12), -3px -3px 7px rgba(255,255,255,0.78) !important; box-sizing: border-box !important; z-index: 16 !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 2px !important; position: relative !important; left: 0 !important; right: 0 !important; width: 100% !important; max-width: 100% !important; margin: 6px 0 -4px 0 !important; padding: 8px 14px 7px !important; min-height: 42px !important; box-sizing: border-box !important; border-radius: 18px 18px 0 0 !important; background: #DFE3EA !important; border: 0 !important; border-bottom: 1px solid rgba(150,160,178,0.28) !important; box-shadow: 0 -4px 14px rgba(15,20,30,0.08), inset 0 1.5px 2px rgba(255,255,255,0.88) !important; z-index: 15 !important; transition: background 0.2s ease !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 2px !important; position: relative !important; left: 0 !important; right: 0 !important; width: 100% !important; max-width: 100% !important; margin: 6px 0 0 0 !important; padding: 8px 14px 7px !important; min-height: 44px !important; box-sizing: border-box !important; border-radius: 20px 20px 0 0 !important; background: #DFE3EA !important; border: 0 !important; border-bottom: 1px solid rgba(150,160,178,0.22) !important; box-shadow: 0 -4px 12px rgba(15,20,30,0.06), inset 0 1px 0 rgba(255,255,255,0.85) !important; z-index: 16 !important; transition: background 0.2s ease !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck { border-radius: 0 !important; border-top: 0 !important; box-shadow: none !important; background: #DFE3EA !important; }',
       '#honda-qa-strip { display: none; }',
       '#honda-qa-strip.is-flash { box-shadow: 0 4px 12px rgba(74,17,32,0.18), inset 0 1px 0 rgba(255,255,255,0.95) !important; transform: scale(1.01) !important; }',
       '#honda-qa-strip .hqa-top { display: flex; align-items: center; gap: 6px; min-width: 0; }',
@@ -1929,9 +1930,21 @@
       var ban = document.getElementById('honda-afk-banner');
       var isOn = !!(ban && ban.classList.contains('is-on'));
       badge.classList.toggle('is-on', isOn);
+
+      // Keep Host Live equalizer neatly above left edge of #hmlCalcSummary, opposite right CTA pill
+      var di = document.getElementById('honda-dynamic-island-host');
+      var card = document.getElementById('hmlCalcSummary');
+      if (di && card && document.body.classList.contains('has-ps-deck') && !document.body.classList.contains('has-live-cam') && !document.body.classList.contains('has-compact-mode')) {
+        var rect = card.getBoundingClientRect();
+        if (rect.top > 120) {
+          var h = di.getBoundingClientRect().height || 26;
+          di.style.setProperty('top', Math.round(rect.top - h - 5) + 'px', 'important');
+        }
+      }
     }
     syncAfkInline();
-    setInterval(syncAfkInline, 800);
+    setInterval(syncAfkInline, 600);
+    window.addEventListener('resize', syncAfkInline);
   }
 
   function boot() {
