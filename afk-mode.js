@@ -1008,8 +1008,8 @@
             ? (who + ', ' + motorSpoken + ' cash ' + cashSpoken + '.')
             : ('Siap ' + who + ', ' + motorSpoken + ' cash ' + cashSpoken + '.'));
       var waCash = isPromoActive
-        ? (motorShort + ' · Cash ' + (cashVal > 0 ? formatRpFull(cashVal) : 'cek layar') + ' (hemat ' + formatRpCompact(cashDiscNum || 900000) + ')')
-        : (motorShort + ' · Cash ' + (cashVal > 0 ? formatRpFull(cashVal) : 'cek layar'));
+        ? ('🔥 ' + motorShort + ' · Cash ' + (cashVal > 0 ? formatRpFull(cashVal) : 'cek layar') + ' (hemat ' + formatRpCompact(cashDiscNum || 900000) + ')')
+        : ('🏍️ ' + motorShort + ' · Cash ' + (cashVal > 0 ? formatRpFull(cashVal) : 'cek layar'));
       return {
         text: voiceCash,
         waText: waCash,
@@ -1043,7 +1043,7 @@
     if (effDpNum > 0) waParts.push('DP ' + formatRpCompact(effDpNum));
     if (effCicNum > 0) waParts.push(formatRpCompact(effCicNum) + '/bln');
     if (effTenorNum > 0) waParts.push(effTenorNum + ' bln' + (potTenorNum > 0 ? ' (pot. 1x)' : ''));
-    var waText = motorShort + (isPromoActive ? ' · PROMO' : '') + (waParts.length ? ' · ' + waParts.join(' · ') : '');
+    var waText = (isPromoActive ? '🔥 ' : '🏍️ ') + motorShort + (isPromoActive ? ' · PROMO' : '') + (waParts.length ? ' · ' + waParts.join(' · ') : '');
 
     var banner = isPromoActive ? 'SIMULASI PROMO' : 'SIMULASI';
     var bubble = (effCicNum > 0 ? formatRpCompact(effCicNum) + '/bln' : 'Cek layar!') + (effTenorNum > 0 ? ' · ' + effTenorNum + ' bln' : '');
@@ -1116,7 +1116,7 @@
     if (/\b(potongan\s*(tenor|1x|sekali)|maksud(nya)?\s*potongan|29\s*(jadi|ke)\s*28|23\s*(jadi|ke)\s*22)\b/.test(comment)) {
       return {
         text: 'Maksud potongan tenor itu bebas satu kali angsuran terakhir ya ' + who + 'contohnya di promo New BeAT, tenor 29 jadi 28 bulan dan 23 jadi 22 bulan. Lumayan banget kan?',
-        waText: 'Bebas 1x angsuran akhir: 29→28 bln · 23→22 bln',
+        waText: '🎉 Bebas 1x angsuran akhir: 29→28 bln · 23→22 bln',
         banner: 'POT. TENOR',
         shortBubble: '29→28 · 23→22!'
       };
@@ -1160,7 +1160,7 @@
     if (/\b(gelo|modern\s*pisan|mantap\s*pisan|keren\s*pisan|alus\s*pisan|hade\s*pisan|edun)\b/.test(comment)) {
       return {
         text: 'Atuh muhun ' + who + 'Cibiru mah ayeuna makin keren atuh! Hatur nuhun udah mampir ya!',
-        waText: 'Hatur nuhun! Cibiru makin keren · Ada yang mau dicek?',
+        waText: 'Hatur nuhun! Cibiru makin keren 😎 Ada yang mau dicek?',
         banner: 'SANTUY',
         shortBubble: 'Hatur nuhun!'
       };
@@ -1169,7 +1169,7 @@
     if (/\b(udah\s*inden|sudah\s*inden|dah\s*inden|blm\s*datang|belum\s*datang|nunggu\s*inden|kapan\s*datang|antrean\s*inden)\b/.test(comment)) {
       return {
         text: 'Siap ' + who + 'kalau sudah PO atau inden, tinggal ditunggu aja sampai unitnya datang ya. Semoga cepet mendarat!',
-        waText: 'Sudah PO/inden: tinggal tunggu unit datang · Info WA di bio',
+        waText: 'Sudah PO/inden, tinggal tunggu unit datang ya 🙏 Info WA di bio',
         banner: 'INDEN',
         shortBubble: 'Ditunggu unitnya!'
       };
@@ -1178,7 +1178,7 @@
     if (/\b(pengajuan\s*(ke\s*mana|kemana|lewat\s*mana|gimana)|ajukan\s*(ke\s*mana|kemana)|cara\s*(pengajuan|ajukan|daftar)|izin\s*wa)\b/.test(comment)) {
       return {
         text: 'Langsung klik link di bio atau WA aja ya ' + who + 'lebih cepet dan praktis!',
-        waText: 'WA / klik link di bio · Dion 0851-5507-0692',
+        waText: '📲 WA / klik link di bio · Dion 0851-5507-0692',
         banner: 'WA / BIO',
         shortBubble: 'WA / link bio!'
       };
@@ -1187,7 +1187,7 @@
     if (/\b(makassar|palembang|malang|jogja|yogyakarta|jakarta|tangerang|surabaya|semarang|medan|bali|lampung|sulawesi|sumatra|sumatera|kalimantan|papua|ntt|ntb|aceh|riau|batam|luar\s*jabar|luar\s*pulau)\b/.test(comment)) {
       return {
         text: 'Mohon maaf belum bisa ya ' + who + 'kita melayani area Bandung aja. KTP luar Bandung bisa asal masih Jabar dan kerja di Bandung!',
-        waText: 'Area Bandung saja · KTP luar BDG bisa asal Jabar + kerja di BDG (biaya pelwil)',
+        waText: '📍 Area Bandung saja · KTP luar BDG bisa asal Jabar + kerja di BDG (biaya pelwil)',
         banner: 'AREA BDG',
         shortBubble: 'Khusus Bandung/Jabar'
       };
@@ -1196,7 +1196,7 @@
     if (/\b(ktp\s*luar|luar\s*(bandung|bdg|kota|daerah)|jabar|jawa\s*barat|garut|sumedang|tasik|cianjur|subang|karawang|bekasi|bogor|depok|sukabumi|cirebon|majalengka|kuningan|indramayu|purwakarta|banjar|pangandaran|gunung\s*sindur)\b/.test(comment)) {
       return {
         text: 'Bisa ya ' + who + 'asal masih KTP Jawa Barat dan kerja di Bandung. Catatannya ada biaya pelwil ya, detailnya langsung WA di bio!',
-        waText: 'KTP Jabar + kerja di BDG: BISA (ada biaya pelwil) · Detail WA bio',
+        waText: '✅ KTP Jabar + kerja di BDG: BISA (ada biaya pelwil) · Detail WA bio',
         banner: 'KTP JABAR',
         shortBubble: 'Bisa + biaya pelwil'
       };
@@ -1205,7 +1205,7 @@
     if (/\b(cbr\s*600|cbr\s*250|forza|transalp|nx\s*500|dio|monkey|dax|em1|cuv|icon|big\s*bike)\b/.test(comment)) {
       return {
         text: 'Untuk unit itu lagi nggak ready ya ' + who + 'kita fokus unit reguler yang ada di layar aja.',
-        waText: 'Unit tidak ready · Fokus unit reguler di layar',
+        waText: '🙏 Unit lagi nggak ready · Fokus unit reguler di layar ya',
         banner: 'TIDAK READY',
         shortBubble: 'Unit ga ready!'
       };
@@ -1214,7 +1214,7 @@
     if (/\b(supra\s*fit|vario\s*150|vario\s*110|vario\s*techno|beat\s*esp|beat\s*karbu|delux\w*\s*gen\s*2|led\s*old|scoopy\s*karbu)\b/.test(comment)) {
       return {
         text: 'Unit itu udah nggak produksi ya ' + who + 'kita jual unit baru aja, atau bisa tukar tambah ke unit barunya lewat WA di bio!',
-        waText: 'Sudah stop produksi · Unit baru / tukar tambah via WA bio',
+        waText: '🔄 Udah stop produksi · Cek unit baru / tukar tambah via WA bio',
         banner: 'UNIT BARU / TT',
         shortBubble: 'Stop produksi!'
       };
@@ -1223,7 +1223,7 @@
     if (/\b(bonus|hadiah|helm|jaket|jas\s*hujan|toolkit|dudukan\s*plat|kelengkapan)\b/.test(comment)) {
       return {
         text: 'Ada dong ' + who + 'dapet bonus kelengkapan standar resmi kayak helm, jaket, dudukan plat, sama toolkit sesuai ketentuan unit!',
-        waText: 'Bonus kelengkapan: helm, jaket, dudukan plat, toolkit',
+        waText: '🎁 Bonus kelengkapan: helm, jaket, dudukan plat, toolkit',
         banner: 'KELENGKAPAN',
         shortBubble: 'Bonus kelengkapan!'
       };
@@ -1255,14 +1255,14 @@
           'Mumpung anget ' + who + 'promo New BeAT lagi aktif banget! BeAT CBS bisa start DP bayar 500 ribu cicilan 818 ribu aja, unit 2026 gress!',
           'Bener banget ' + who + 'buat semua varian BeAT lagi ada promo resmi. Mau kredit dapet subsidi DP gede, mau cash dapet potongan 900 ribu!'
         ];
-        return { text: pickFrom(beatPromoFaqs, idx), waText: 'Promo BeAT: DP mulai Rp 500rb · Cicilan -Rp 75rb (35 bln) · 29→28 / 23→22 · Cash -Rp 900rb', banner: 'PROMO BEAT', shortBubble: 'Promo BeAT aktif!' };
+        return { text: pickFrom(beatPromoFaqs, idx), waText: '🔥 Promo BeAT: DP mulai Rp 500rb · Cicilan -Rp 75rb (35 bln) · 29→28 / 23→22 · Cash -Rp 900rb', banner: 'PROMO BEAT', shortBubble: 'Promo BeAT aktif!' };
       }
       var promoGeneral = [
         'Saat ini promo yang jalan baru khusus New BeAT ya ' + who + 'tipe lain belum termasuk diskon. Info lanjut langsung WA atau klik link di bio!',
         'Info santai ' + who + 'promo yang aktif di layar sekarang khusus keluarga New BeAT ya, mulai DP ringan sampai diskon cash 900 ribu. Kalau incaranmu Vario, Scoopy, atau PCX, langsung chat WA di bio biar dicekin program terbaru!',
         'Ada dong ' + who + 'untuk New BeAT semua varian lagi jalan promonya! Buat tipe Honda lain kita juga sering ada program khusus, tanya santai aja lewat WA di link bio ya!'
       ];
-      return { text: pickFrom(promoGeneral, idx), waText: 'Promo aktif: 4 varian New BeAT (DP mulai Rp 500rb · Cash -Rp 900rb). Tipe lain cek WA.', banner: 'INFO PROMO', shortBubble: 'BeAT lagi promo!' };
+      return { text: pickFrom(promoGeneral, idx), waText: '🔥 Promo aktif: 4 varian New BeAT (DP mulai Rp 500rb · Cash -Rp 900rb). Tipe lain cek WA ya!', banner: 'INFO PROMO', shortBubble: 'BeAT lagi promo!' };
     }
 
     // 3. Stok / ready / inden
@@ -1272,7 +1272,7 @@
           'Siap ' + who + 'Stailo 160 lagi laris manis nih, jadi posisinya inden 3 sampai 7 minggu ya. Kalau mau ngamanin antrean lebih awal, gas WA di bio!',
           'Jujur apa adanya ya ' + who + 'Stailo 160 itu inden 3 sampai 7 minggu karena peminatnya rame banget. Yang cepet masuk antrean biasanya duluan dapet unit!'
         ];
-        return { text: pickFrom(styloStok, idx), waText: 'Stylo 160: Inden 3–7 minggu · Amankan antrean via WA', banner: 'STOK STYLO', shortBubble: 'Inden 3–7 mgg!' };
+        return { text: pickFrom(styloStok, idx), waText: '⏳ Stylo 160: Inden 3–7 minggu · Amankan antrean via WA', banner: 'STOK STYLO', shortBubble: 'Inden 3–7 mgg!' };
       }
       var unitLabel = mSpoken ? ('unit ' + mSpoken) : 'unit Honda lainnya';
       var readyList = [
@@ -1280,7 +1280,7 @@
         'Aman ' + who + 'selain Stailo, ' + unitLabel + ' umumnya ready nih. Mau langsung difotoin warna yang ada di gudang? Klik link di bio ya!',
         'Bisa langsung proses ' + who + unitLabel + ' rata-rata siap meluncur. Tinggal pilih warna favorit, kita bantu sampai unit nyampe rumah!'
       ];
-      return { text: pickFrom(readyList, idx), waText: (mName ? shortMotorLabel(mName) : 'Unit Honda') + ': rata-rata ready · Cek warna via WA', banner: 'CEK STOK', shortBubble: 'Rata-rata ready!' };
+      return { text: pickFrom(readyList, idx), waText: (mName ? shortMotorLabel(mName) : 'Unit Honda') + ': rata-rata ready ✅ Cek warna via WA', banner: 'CEK STOK', shortBubble: 'Rata-rata ready!' };
     }
 
     // 4. DP 0% / tanpa DP
@@ -1289,7 +1289,7 @@
         'Waduh belum ada DP nol persen nih ' + who + 'aturan leasing resmi mulai DP 15 persen dari OTR. Tapi kalau ambil New BeAT pas promo aktif, DP bayarnya bisa enteng banget mulai 500 ribuan aja!',
         'Belum bisa nol persen ' + who + 'biar sama-sama aman dan cepat ACC, minimal DP 15 persen ya. Tenang aja, buat beberapa tipe ada subsidi DP jadi bayar awalnya tetap ramah di kantong!'
       ];
-      return { text: pickFrom(noDpList, idx), waText: 'DP min 15% OTR · Promo BeAT DP bayar mulai Rp 500rb', banner: 'DP MIN 15%', shortBubble: 'DP min 15%!' };
+      return { text: pickFrom(noDpList, idx), waText: '📌 DP min 15% OTR · Promo BeAT DP bayar mulai Rp 500rb', banner: 'DP MIN 15%', shortBubble: 'DP min 15%!' };
     }
 
     // 5. Warna
@@ -1308,7 +1308,7 @@
         'Tenang ' + who + 'nggak ribet kok! Cukup siapin KTP dan KK, nanti tim kita bantu cek kelengkapan dan atur waktu survei yang enak. Estimasi 1 sampai 2 hari beres!',
         'Santuy aja ' + who + 'kalau soal proses atau pengajuan yang masih ragu-ragu, kita bisa bantu cek dulu lewat WA di bio secara privat sebelum jalan. Aman dan nggak dipaksa!'
       ];
-      return { text: pickFrom(prosesList, idx), waText: 'Syarat: KTP + KK · Proses 1–2 hari kerja', banner: 'SYARAT', shortBubble: 'KTP + KK!' };
+      return { text: pickFrom(prosesList, idx), waText: '📄 Syarat: KTP + KK · Proses 1–2 hari kerja', banner: 'SYARAT', shortBubble: 'KTP + KK!' };
     }
 
     // 7. Area / ongkir / alamat dealer
@@ -1318,7 +1318,7 @@
         'Tenang ' + who + 'pengiriman se-Bandung Raya gratis ongkir ya! Kalau domisili luar Bandung atau KTP daerah, kita bisa obrolin dulu syarat khususnya di WA bio, santai aja!',
         'Bisa mampir atau dianter ' + who + 'markas kita di Daya Motor Cibiru. Khusus Bandung Raya free ongkir ya, tinggal duduk manis di rumah!'
       ];
-      return { text: pickFrom(areaList, idx), waText: 'Daya Motor Cibiru · Free ongkir Bandung Raya · Luar BDG cek WA', banner: 'ONGKIR', shortBubble: 'Free ongkir BDG!' };
+      return { text: pickFrom(areaList, idx), waText: '🚚 Daya Motor Cibiru · Free ongkir Bandung Raya · Luar BDG cek WA', banner: 'ONGKIR', shortBubble: 'Free ongkir BDG!' };
     }
 
     // 8. Atas nama keluarga
@@ -1349,7 +1349,7 @@
           'Pilihan tenornya fleksibel banget ' + who + 'ada 11, 17, 23, 29, sampai 35 bulan. Tinggal sesuaikan aja sama kenyamanan bulananmu!',
           'Mau cepet lunas bisa ambil 11 atau 17 bulan ' + who + 'mau yang santuy di kantong bisa tarik sampai 35 bulan. Mau aku simulasiin yang mana?'
         ], idx),
-        waText: 'Tenor: 11 / 17 / 23 / 29 / 35 bln',
+        waText: '🗓️ Tenor: 11 / 17 / 23 / 29 / 35 bln',
         banner: 'TENOR',
         shortBubble: '11–35 bln!'
       };

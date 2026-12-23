@@ -1995,25 +1995,25 @@
       var uRaw = String((detail && detail.user) || '').replace(/^@/, '').replace(/[^a-zA-Z0-9\s._-]/g, '').replace(/\s+/g, ' ').trim();
       var who = (uRaw && uRaw.length >= 2 && !/^(penonton|suara|_anon|anon)$/i.test(uRaw)) ? ('Kak ' + uRaw.slice(0, 12)) : 'Kak';
       if (/\b(gelo|modern\s*pisan|mantap\s*pisan|keren\s*pisan|alus\s*pisan|hade\s*pisan|edun)\b/.test(c)) {
-        return { tag: 'SANTUY', ans: 'Atuh muhun ' + who + '! Cibiru mah ayeuna makin keren. Hatur nuhun udah mampir!' };
+        return { tag: 'SANTUY', ans: 'Atuh muhun ' + who + '! Cibiru mah ayeuna makin keren 😎 Hatur nuhun udah mampir!' };
       }
       if (/\b(udah\s*inden|sudah\s*inden|dah\s*inden|blm\s*datang|belum\s*datang|nunggu\s*inden|kapan\s*datang|antrean\s*inden)\b/.test(c)) {
-        return { tag: 'INDEN', ans: 'Sudah PO/inden tinggal tunggu unit datang ya ' + who + ' · Update cek WA di bio' };
+        return { tag: 'INDEN', ans: '⏳ Sudah PO/inden, tinggal tunggu unit datang ya ' + who + ' · Info WA di bio' };
       }
       if (/\b(pengajuan\s*(ke\s*mana|kemana|lewat\s*mana|gimana)|ajukan\s*(ke\s*mana|kemana)|cara\s*(pengajuan|ajukan|daftar)|izin\s*wa)\b/.test(c)) {
-        return { tag: 'WA / BIO', ans: 'WA / klik link di bio · Dion 0851-5507-0692' };
+        return { tag: 'WA / BIO', ans: '📲 WA / klik link di bio · Dion 0851-5507-0692' };
       }
       if (/\b(makassar|palembang|malang|jogja|yogyakarta|jakarta|tangerang|surabaya|semarang|medan|bali|lampung|sulawesi|sumatra|sumatera|kalimantan|papua|ntt|ntb|aceh|riau|batam|luar\s*jabar|luar\s*pulau)\b/.test(c)) {
-        return { tag: 'AREA BDG', ans: 'Melayani area Bandung saja · KTP luar BDG bisa asal Jabar + kerja di BDG (biaya pelwil)' };
+        return { tag: 'AREA BDG', ans: '📍 Area Bandung saja · KTP luar BDG bisa asal Jabar + kerja di BDG (biaya pelwil)' };
       }
       if (/\b(ktp\s*luar|luar\s*(bandung|bdg|kota|daerah)|beda\s*ktp|jabar|jawa\s*barat|garut|sumedang|tasik|cianjur|subang|karawang|bekasi|bogor|depok|sukabumi|cirebon|majalengka|kuningan|indramayu|purwakarta|banjar|pangandaran|gunung\s*sindur)\b/.test(c)) {
-        return { tag: 'KTP JABAR', ans: 'KTP Jabar + kerja di Bandung: BISA (ada biaya pelwil) · Detail WA di bio' };
+        return { tag: 'KTP JABAR', ans: '✅ KTP Jabar + kerja di BDG: BISA (ada biaya pelwil) · Detail WA di bio' };
       }
       if (/\b(supra\s*fit|vario\s*150|vario\s*110|vario\s*techno|beat\s*esp|beat\s*karbu|delux\w*\s*gen\s*2|led\s*old|scoopy\s*karbu)\b/.test(c)) {
-        return { tag: 'UNIT BARU / TT', ans: 'Sudah stop produksi · Jual unit baru / tukar tambah via WA di bio' };
+        return { tag: 'UNIT BARU / TT', ans: '🔄 Udah stop produksi · Unit baru / tukar tambah via WA di bio' };
       }
       if (/\b(bonus|hadiah|helm|jaket|jas\s*hujan|toolkit|dudukan\s*plat|kelengkapan)\b/.test(c)) {
-        return { tag: 'KELENGKAPAN', ans: 'Bonus kelengkapan: helm, jaket, dudukan plat, toolkit' };
+        return { tag: 'KELENGKAPAN', ans: '🎁 Bonus kelengkapan: helm, jaket, dudukan plat, toolkit' };
       }
       var isPromoArmedNow = !!window.__isPromoArmed;
       var isBeatCtx = /\bbeat\b/.test(c) || /\bbeat\b/i.test(m);
@@ -2036,7 +2036,7 @@
         return { tag: 'NUHUN', ans: 'Hatur nuhun pisan ' + who + '! Santai aja, doanya semoga lancar rezekinya—kapan pun siap gaskeun kita tunggu ya!' };
       }
       if (/\b(cbr\s*600|cbr\s*250|forza|transalp|nx\s*500|dio|monkey|dax|em1|cuv|icon|big\s*bike)\b/.test(c)) {
-        return { tag: 'TIDAK READY', ans: 'Unit tidak ready · Fokus unit reguler di layar' };
+        return { tag: 'TIDAK READY', ans: '🙏 Unit lagi nggak ready · Fokus unit reguler di layar ya' };
       }
       if (/\b(hino|truk|truck|bus|mobil|angkot|fuso)\b/.test(c)) {
         return { tag: 'SANTUY', ans: 'Waduh gede banget itu mah ' + who + ' haha! Di sini khusus motor Honda biar enak nyelip di Bandung. Mau cek PCX atau Vario?' };
@@ -2058,16 +2058,16 @@
         return { tag: 'FITUR', ans: 'Fitur unggulan ' + (m || 'unit ini') + ' udah tampil di badge atas ya ' + who + '. Mau brosur lengkapnya? WA aja santai!' };
       }
       if (t === 'syarat' || /\b(ktp|kk|syarat|berkas|proses|acc|slik|survei|survey)\b/.test(c)) {
-        return { tag: 'SYARAT', ans: 'Gampang kok ' + who + ', utamanya cukup KTP + KK aja. Proses 1–2 hari kerja, kita bantu kawal sampai ACC!' };
+        return { tag: 'SYARAT', ans: '📄 KTP + KK aja ' + who + ' · Proses 1–2 hari kerja, dibantu sampai ACC' };
       }
       if (t === 'tukar_tambah' || /\b(tukar\s*tambah|tt\b|trade\s*in|bekas)\b/.test(c)) {
-        return { tag: 'TUKAR TAMBAH', ans: 'Bisa banget ' + who + '! Kirim foto motor lama, STNK, BPKB & KM ke WA di atas buat langsung ditaksir.' };
+        return { tag: 'TUKAR TAMBAH', ans: '🔄 Bisa tukar tambah ' + who + '! Kirim foto unit, STNK, BPKB & KM ke WA ya' };
       }
       if (t === 'ongkir' || t === 'area' || /\b(ongkir|kirim|antar|bandung|kbb|cimahi)\b/.test(c)) {
-        return { tag: 'ONGKIR', ans: 'Area Bandung Kota, Kab. Bandung & Bandung Barat free ongkir ya ' + who + ', unit dianter manis sampai rumah!' };
+        return { tag: 'ONGKIR', ans: '🚚 Bandung Kota, Kab. Bandung & KBB free ongkir ya ' + who + '!' };
       }
       if (t === 'wa' || t === 'alamat' || /\b(wa\b|nomor|lokasi|dealer|alamat|cibiru|cinunuk|maps)\b/.test(c)) {
-        return { tag: 'LOKASI', ans: 'Kita di Daya Motor Cibiru ya ' + who + '! Mau shareloc atau tanya santai? Langsung klik WA hijau di atas.' };
+        return { tag: 'LOKASI', ans: '📍 Daya Motor Cibiru · Shareloc / tanya santai klik WA hijau di atas' };
       }
       if (t === 'promo' || /\b(promo|diskon|bonus|potongan|subsidi)\b/.test(c)) {
         if (isBeatCtx && isPromoArmedNow) {
@@ -2079,7 +2079,7 @@
         return { tag: 'PROMO', ans: 'Saat ini promo resmi yang udah masuk sistem itu 4 varian New BeAT ya ' + who + ' (kredit subsidi DP + cash hemat 900rb). Tipe lain tanya WA di atas aja!' };
       }
       if (/\b(halo+|hai+|hi+|assalam|sampurasun|punten|wilujeng|pagi|siang|sore|malem|malam)\b/.test(c)) {
-        return { tag: 'HALO', ans: 'Halo ' + who + ', wilujeng sumping! Mau cek cicilan atau tanya-tanya santai? Komen aja ya!' };
+        return { tag: 'HALO', ans: '👋 Halo ' + who + ', wilujeng sumping! Mau cek cicilan atau tanya santai? Komen aja ya' };
       }
       return null;
     }
@@ -2097,7 +2097,7 @@
     });
     window.addEventListener('honda:non-honda', function (ev) {
       var d = (ev && ev.detail) || {};
-      setQa('NON-HONDA', d.user, d.comment, 'Beda kamar nih Kak! Di sini khusus Honda.', true);
+      setQa('NON-HONDA', d.user, d.comment, 'Beda kamar nih Kak 😅 Di sini khusus Honda ya!', true);
     });
 
     // Wire stage CTA button above cicilan card -> triggers existing #ctaBtn
