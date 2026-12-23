@@ -14,16 +14,16 @@ window.VOICE_RULES = (function () {
     { keys: ['vario 125 street', 'vario street'], name: 'New Vario 125 Street' },
     { keys: ['vario 125 cbs', 'vario 125', 'vario'], name: 'All New Vario 125 CBS' },
 
-    { keys: ['beat smartkey', 'beat smart key', 'beat remote', 'beat kunci', 'beat keyless'], name: 'New BeAT CBS ISS DELUXE SMARTKEY' },
+    { keys: ['beat smartkey', 'beat smart key', 'beat remote', 'beat remot', 'beat kunci', 'beat keyless'], name: 'New BeAT CBS ISS DELUXE SMARTKEY' },
     { keys: ['beat deluxe', 'beat deluks', 'beat iss deluxe', 'beat iss', 'deluxe'], name: 'New BeAT CBS ISS DELUXE' },
-    { keys: ['beat street', 'beat setrit', 'beat strit'], name: 'New BeAT Street' },
+    { keys: ['beat street', 'beat streat', 'beat setrit', 'beat strit'], name: 'New BeAT Street' },
     { keys: ['beat cbs', 'beat'], name: 'New BeAT CBS' },
 
     { keys: ['adv 160 abs roadsync', 'adv abs roadsync', 'adv roadsync', 'adv road', 'adv rs'], name: 'ADV 160 ABS ROADSYNC' },
     { keys: ['adv 160 abs', 'adv abs'], name: 'ADV 160 ABS' },
     { keys: ['adv 160 cbs', 'adv cbs', 'adv 160', 'adv'], name: 'ADV 160 CBS' },
 
-    { keys: ['stylo 160 abs se', 'stylo abs se', 'stylo 160 se', 'stylo se', 'stylo burgundy'], name: 'New Stylo 160 ABS SE' },
+    { keys: ['stylo 160 abs se', 'stylo abs se', 'stylo 160 se', 'stylo se', 'stylo burgundy', 'stylo bergundy'], name: 'New Stylo 160 ABS SE' },
     { keys: ['stylo 160 abs', 'stylo abs'], name: 'New Stylo 160 ABS' },
     { keys: ['stylo 160 cbs', 'stylo cbs', 'stylo 160', 'stylo'], name: 'New Stylo 160 CBS' },
 
@@ -53,7 +53,7 @@ window.VOICE_RULES = (function () {
     { keys: ['streetfire', 'cb 150 r', 'cb150r'], name: 'ALL NEW CB 150 R STREETFIRE STD' },
     { keys: ['cbr 250 rr qs', 'cbr 250 qs'], name: 'NEW CBR 250 RR QS RACING RED & TRI-COLOR' },
     { keys: ['cbr 250 abs'], name: 'NEW CBR 250 RR ABS MYSTIQUE BLUE' },
-    { keys: ['cbr 250 std', 'cbr 250'], name: 'NEW CBR 250 RR STANDAR BLACK FREEDOM' },
+    { keys: ['cbr 250 std', 'cbr 250 rr', 'cbr 250rr', 'cbr 250rrr', 'cbr 255 rr', 'cbr 255rr', 'cbr 255', 'cbr 250'], name: 'NEW CBR 250 RR STANDAR BLACK FREEDOM' },
     { keys: ['cbr 150 abs'], name: 'CBR 150 R ABS - BK' },
     { keys: ['cbr 150', 'cbr'], name: 'CBR 150 R STD - BK' },
     { keys: ['crf rally', 'crf 250 rally'], name: 'CRF 250 RALLY' },
@@ -113,7 +113,7 @@ window.VOICE_RULES = (function () {
     res = res.replace(/\bsejuta\b/g, '1 juta');
     res = res.replace(/\bseratus\b/g, '100');
     res = res.replace(/\bseribu\b/g, '1 ribu');
-    res = res.replace(/\bsetahun\b/g, '1 tahun');
+    res = res.replace(/\bsetahu\b/g, '1 tahun').replace(/\bsetahun\b/g, '1 tahun').replace(/(\d+(?:\.\d+)?)\s*taun\b/g, '$1 tahun');
     res = res.replace(/\bsebulan\b/g, '1 bulan');
 
     // Gabungkan puluhan + satuan (misal: "20 3" -> "23", "30 5" -> "35")
@@ -157,8 +157,14 @@ window.VOICE_RULES = (function () {
     if (candidateName && window.DATA_MOTOR[candidateName]) return candidateName;
 
     var sourceStr = (candidateName || rawNorm || '').toLowerCase();
+    var stopWords = [
+      'new', 'all', 'the', 'motor', 'ad', 'ada', 'yg', 'ga', 'gk', 'gak', 'nggak', 'engga',
+      'dp', 'jt', 'juta', 'rb', 'ribu', 'bln', 'bulan', 'thn', 'th', 'taun', 'tahun', 'brp', 'berapa',
+      'nih', 'aja', 'per', 'dan', 'di', 'ke', 'nya', 'mau', 'kak', 'bg', 'ok', 'ya', 'si', 'min', 'bos',
+      'cicilan', 'angsuran', 'tenor', 'kredit', 'cash', 'otr', 'harga', 'bisa', 'cek', 'dong', 'yah'
+    ];
     var tokens = sourceStr.split(/\s+/).filter(function (t) {
-      return t.length >= 2 && ['new', 'all', 'the', 'motor'].indexOf(t) === -1;
+      return t.length >= 3 && !/^\d+$/.test(t) && stopWords.indexOf(t) === -1;
     });
     if (!tokens.length) return null;
 
@@ -169,7 +175,8 @@ window.VOICE_RULES = (function () {
       var kn = k.toLowerCase();
       var score = 0;
       for (var t = 0; t < tokens.length; t++) {
-        if (kn.indexOf(tokens[t]) !== -1) {
+        var esc = tokens[t].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        if (new RegExp('\\b' + esc + '\\b').test(kn)) {
           score += (t === 0 ? 10 : 5);
         }
       }
@@ -289,7 +296,7 @@ window.VOICE_RULES = (function () {
       if (mTS) {
         t = Math.round((parseFloat(mTS[1]) * 12) + 6);
       } else {
-        var mT = normStr.match(/(\d+(?:\.\d+)?)\s*(?:tahun|thn|th)/);
+        var mT = normStr.match(/(\d+(?:\.\d+)?)\s*(?:tahun|thn|th|taun)/);
         if (mT) t = Math.round(parseFloat(mT[1]) * 12);
       }
     }

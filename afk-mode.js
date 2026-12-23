@@ -1117,7 +1117,27 @@
       if (ctrl) { try { ctrl.abort(); } catch (e) {} }
     }, 10500);
 
-    var url = LOCAL_TTS_URL + '?text=' + encodeURIComponent(text);
+    var safeText = String(text || '');
+    var cleaned = '';
+    for (var si = 0; si < safeText.length; si++) {
+      var code = safeText.charCodeAt(si);
+      if (code >= 0xD800 && code <= 0xDBFF) {
+        if (si + 1 < safeText.length) {
+          var next = safeText.charCodeAt(si + 1);
+          if (next >= 0xDC00 && next <= 0xDFFF) {
+            cleaned += safeText.charAt(si) + safeText.charAt(si + 1);
+            si++;
+          }
+        }
+      } else if (code >= 0xDC00 && code <= 0xDFFF) {
+        // drop lone low surrogate
+      } else {
+        cleaned += safeText.charAt(si);
+      }
+    }
+    var encoded = '';
+    try { encoded = encodeURIComponent(cleaned); } catch (eEnc) { encoded = encodeURIComponent(cleaned.replace(/[^\x20-\x7E]/g, ' ')); }
+    var url = LOCAL_TTS_URL + '?text=' + encoded;
     fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
       .then(function (resp) {
         clearTimeout(abortTimer);

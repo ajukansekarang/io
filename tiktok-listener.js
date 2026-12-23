@@ -730,8 +730,15 @@
   function fixLiveMotorMatch(rawText, matchedName) {
     var s = String(rawText || '').toLowerCase();
     if (!window.DATA_MOTOR) return matchedName;
-    if (/\bcbr\b/.test(s) && /black\s*freedom/.test(s) && window.DATA_MOTOR['NEW CBR 250 RR STANDAR BLACK FREEDOM']) {
-      return 'NEW CBR 250 RR STANDAR BLACK FREEDOM';
+    if (/\bcbr\b/.test(s)) {
+      if (/(25[05]\s*r{1,3}|250)/.test(s)) {
+        if (/\bqs\b/.test(s) && window.DATA_MOTOR['NEW CBR 250 RR QS RACING RED & TRI-COLOR']) return 'NEW CBR 250 RR QS RACING RED & TRI-COLOR';
+        if (/\babs\b/.test(s) && window.DATA_MOTOR['NEW CBR 250 RR ABS MYSTIQUE BLUE']) return 'NEW CBR 250 RR ABS MYSTIQUE BLUE';
+        if (window.DATA_MOTOR['NEW CBR 250 RR STANDAR BLACK FREEDOM']) return 'NEW CBR 250 RR STANDAR BLACK FREEDOM';
+      }
+      if (/black\s*freedom/.test(s) && window.DATA_MOTOR['NEW CBR 250 RR STANDAR BLACK FREEDOM']) {
+        return 'NEW CBR 250 RR STANDAR BLACK FREEDOM';
+      }
     }
     if (/\bcrf\b/.test(s)) {
       if (/rally/.test(s) && window.DATA_MOTOR['CRF 250 RALLY']) return 'CRF 250 RALLY';
@@ -743,28 +750,28 @@
       if (window.DATA_MOTOR['SCOOPY Energetic & Fashion']) return 'SCOOPY Energetic & Fashion';
     }
     if (/\b(stlyo|staylo|sylo|stylio|stilo|styloo|stylo)\b/.test(s)) {
-      if (/(burgundy|burgundi|burgendy|\bse\b)/.test(s) && window.DATA_MOTOR['New Stylo 160 ABS SE']) return 'New Stylo 160 ABS SE';
+      if (/(burgundy|burgundi|burgendy|bergundy|\bse\b)/.test(s) && window.DATA_MOTOR['New Stylo 160 ABS SE']) return 'New Stylo 160 ABS SE';
       if (/\babs\b/.test(s) && window.DATA_MOTOR['New Stylo 160 ABS']) return 'New Stylo 160 ABS';
       if (/\bcbs\b/.test(s) && window.DATA_MOTOR['New Stylo 160 CBS']) return 'New Stylo 160 CBS';
-      if (window.DATA_MOTOR['New Stylo 160 CBS']) return 'New Stylo 160 CBS';
+      if (!matchedName && window.DATA_MOTOR['New Stylo 160 CBS']) return 'New Stylo 160 CBS';
     }
-    if (/\bpcx\b/.test(s) && /(burgundy|burgundi|burgendy|burgu|road\s*sync|rodsing|roadsing|roatsing)/.test(s) && window.DATA_MOTOR['PCX 160 ABS ROADSYNC']) {
+    if (/\b(pcx|pck)\b/.test(s) && /(burgundy|burgundi|burgendy|bergundy|burgu|roaad|road\s*sync|syicyng|rodsing|roadsing|roatsing|\brs\b)/.test(s) && window.DATA_MOTOR['PCX 160 ABS ROADSYNC']) {
       return 'PCX 160 ABS ROADSYNC';
     }
     if (/\badv\b/.test(s) && /(road\s*sync|\broads\b|rodsing|roadsing|roatsing)/.test(s) && window.DATA_MOTOR['ADV 160 ABS ROADSYNC']) {
       return 'ADV 160 ABS ROADSYNC';
     }
     if (/\b(beat|biet|beet)\b/.test(s)) {
-      if (/\bstr[e]+t\b/.test(s) && window.DATA_MOTOR['New BeAT Street']) {
+      if (/\bstr[eai]+t\b/.test(s) && window.DATA_MOTOR['New BeAT Street']) {
         return 'New BeAT Street';
       }
-      if (/(keyl?e?ss?|smart\s*key)/.test(s) && window.DATA_MOTOR['New BeAT CBS ISS DELUXE SMARTKEY']) {
+      if (/(keyl?e?ss?|smart\s*key|remot[e]?)/.test(s) && window.DATA_MOTOR['New BeAT CBS ISS DELUXE SMARTKEY']) {
         return 'New BeAT CBS ISS DELUXE SMARTKEY';
       }
       if (/(de?u?l[aeu]x[e]?|dlx)/.test(s) && window.DATA_MOTOR['New BeAT CBS ISS DELUXE']) {
         return 'New BeAT CBS ISS DELUXE';
       }
-      if (window.DATA_MOTOR['New BeAT CBS']) {
+      if (!matchedName && window.DATA_MOTOR['New BeAT CBS']) {
         return 'New BeAT CBS';
       }
     }
@@ -780,10 +787,24 @@
     return matchedName;
   }
 
+  function isCompetitorBrandOnly(rawText) {
+    var low = String(rawText || '').toLowerCase();
+    var hasCompetitor = /\b(nmax|n\s*max|aerox|filano|fazzio|lexi|xmax|r15|r25|mt\s*15|mt15|wr\s*155|wr\s*150|wr155|yamaha|klx|ninja|kawasaki|vespa|piaggio|suzuki|nex|burgman|satria|gsx|hino|mx\s*king|mio|freego|gear\s*125)\b/.test(low);
+    if (!hasCompetitor) return false;
+    var hasHonda = /\b(honda|beat|biet|beet|scoopy|scopi|skupi|vario|genio|stylo|stilo|pcx|pck|adv|forza|revo|supra|sonic|gtr|cbr|cb\s*150|cb150|crf|verza|em1|cuv|icon|monkey|dax)\b/.test(low);
+    return !hasHonda;
+  }
+
   function dispatchCommentToSim(text, user) {
     var now = Date.now();
     var displayUser = String(user || 'penonton').trim() || 'penonton';
     var uKey = displayUser.toLowerCase();
+    if (isCompetitorBrandOnly(text)) {
+      emitInboxComment(displayUser, text, 'non_honda');
+      dbgLog('info', { user: displayUser, comment: String(text || '').trim(), reason: 'competitor_brand_ignored' });
+      if (typeof window.pushHondaNonMotorComment === 'function') window.pushHondaNonMotorComment(displayUser, text);
+      return;
+    }
     var isDup = isSpamOrDuplicate(uKey, text, now);
     emitInboxComment(displayUser, text, isDup ? 'duplikat' : (autoSimEnabled ? 'antri' : 'manual'));
     if (!autoSimEnabled) {

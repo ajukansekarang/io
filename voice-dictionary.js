@@ -10,7 +10,7 @@ window.VOICE_DICTIONARY = {
   "e de ve": "adv", "edeve": "adv", "e de fe": "adv", "edefe": "adv", "e d v": "adv",
   "a de ve": "adv", "a de fe": "adv", "a de pe": "adv", "adepe": "adv",
   "adventure": "adv", "advencer": "adv", "advancer": "adv",
-  "road sync": "roadsync", "rod sing": "roadsync", "roadsing": "roadsync", "rotsing": "roadsync", "rot sing": "roadsync",
+  "road sync": "roadsync", "roaad syicyng": "roadsync", "road syicyng": "roadsync", "roaad": "road", "syicyng": "sync", "rod sing": "roadsync", "roadsing": "roadsync", "rotsing": "roadsync", "rot sing": "roadsync",
 
   // --- VARIAN STYLO & BURGUNDY / SE ---
   "stilo": "stylo", "stailo": "stylo", "style": "stylo", "stelo": "stylo",
@@ -31,7 +31,7 @@ window.VOICE_DICTIONARY = {
   "pecs": "pcx", "pece": "pcx", "peci": "pcx", "piksi": "pcx", "pecek": "pcx",
   "p c x": "pcx", "pe ce ex": "pcx", "pe ce ek": "pcx", "pe ce eks": "pcx",
   "peceex": "pcx", "peceek": "pcx", "peceeks": "pcx", "pe ce e": "pcx",
-  "pc x": "pcx", "p cx": "pcx", "pisex": "pcx", "picek": "pcx", "pec": "pcx", "pix": "pcx",
+  "pc x": "pcx", "p cx": "pcx", "pck": "pcx", "pisex": "pcx", "picek": "pcx", "pec": "pcx", "pix": "pcx",
 
   // --- VARIAN VARIO ---
   "bario": "vario", "varyo": "vario", "pario": "vario", "fario": "vario",
@@ -47,6 +47,7 @@ window.VOICE_DICTIONARY = {
   "new bit": "beat", "niu bit": "beat", "nyu bit": "beat",
   "deluk": "deluxe", "deluks": "deluxe", "delux": "deluxe", "dilaks": "deluxe", "delaks": "deluxe", "de luxe": "deluxe",
   "smart key": "smartkey", "smart ki": "smartkey", "semartki": "smartkey", "remot": "smartkey", "remote": "smartkey", "kiles": "smartkey", "keyless": "smartkey",
+  "streat": "street", "strit": "street", "setrit": "street", "bergundy": "burgundy", "burgundi": "burgundy", "burgendy": "burgundy",
   "setrit": "street", "strit": "street", "setret": "street", "stang telanjang": "street", "stang terbuka": "street",
 
   // --- VARIAN SCOOPY ---
@@ -59,7 +60,7 @@ window.VOICE_DICTIONARY = {
   "geniyo": "genio", "jenio": "genio", "jiniyo": "genio", "geniu": "genio", "jeniyo": "genio",
 
   // --- VARIAN SPORT / BEBEK / KLASIK ---
-  "ciber": "cbr", "cibi ar": "cbr", "seber": "cbr", "ce be er": "cbr", "c b r": "cbr",
+  "ciber": "cbr", "cibi ar": "cbr", "seber": "cbr", "ce be er": "cbr", "c b r": "cbr", "cbr250rr": "cbr 250", "cbr 250rr": "cbr 250", "cbr250rrr": "cbr 250", "cbr 250rrr": "cbr 250", "cbr 255rr": "cbr 250", "cbr 255": "cbr 250", "255rr": "250",
   "ce be": "cb", "c b": "cb", "setritfair": "streetfire", "street fire": "streetfire",
   "sirf": "crf", "ce er ef": "crf", "c r f": "crf", "reli": "rally",
   "suprax": "supra", "supra x": "supra", "supra ex": "supra", "ge te er": "gtr", "g t r": "gtr",
@@ -85,7 +86,7 @@ window.VOICE_DICTIONARY = {
   "installment": "cicilan", "instalment": "cicilan", "bajet": "budget", "bujet": "budget",
 
   // --- ISTILAH TENOR & WAKTU (INDO - INGGRIS - SUNDA) ---
-  "sataun": "1 tahun", "setahun": "1 tahun", "sa taun": "1 tahun", "one year": "1 tahun", "a year": "1 tahun",
+  "sataun": "1 tahun", "setahun": "1 tahun", "setahu": "1 tahun", "sa taun": "1 tahun", "1taun": "1 tahun", "2taun": "2 tahun", "3taun": "3 tahun", "one year": "1 tahun", "a year": "1 tahun",
   "dua taun": "2 tahun", "kalih taun": "2 tahun", "two years": "2 tahun", "two year": "2 tahun",
   "tilu taun": "3 tahun", "tigo taun": "3 tahun", "three years": "3 tahun", "three year": "3 tahun",
   "opat taun": "4 tahun", "four years": "4 tahun",
