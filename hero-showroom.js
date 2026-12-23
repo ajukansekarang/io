@@ -1379,7 +1379,7 @@
       hMeta.className = 'hs-hero-meta';
       hMeta.id = 'hsHeroMeta';
       hMeta.innerHTML =
-        '<div class="hs-hm-row"><span class="hs-hm-k">DP Sistem</span><span class="hs-hm-v" id="hsHeroDp">-</span></div>' +
+        '<div class="hs-hm-row"><span class="hs-hm-k">DP Bayar</span><span class="hs-hm-v" id="hsHeroDp">-</span></div>' +
         '<div class="hs-hm-row"><span class="hs-hm-k">Cash OTR</span><span class="hs-hm-v is-cash" id="hsHeroOtr">-</span></div>';
       resCard.appendChild(hDiv);
       resCard.appendChild(hMeta);

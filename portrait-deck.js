@@ -385,9 +385,9 @@
       '  .psd-icard-badge.is-sim { background: #4A1120 !important; color: #FFFFFF !important; }',
       '  .psd-icard-badge.is-wa { background: #E2F5E9 !important; color: #0F7A40 !important; border: 0.5px solid rgba(18,140,74,0.28) !important; }',
       '  .psd-icard-badge.is-nh { background: #E5E7EB !important; color: #374151 !important; }',
-      '  .psd-icard.is-kind-sim { border-left: 3.5px solid #4A1120 !important; }',
-      '  .psd-icard.is-kind-wa { border-left: 3.5px solid #128C4A !important; }',
-      '  .psd-icard.is-kind-nh { border-left: 3.5px solid #6B7280 !important; }',
+      '  html body.has-ps-deck .psd-icard.is-kind-sim, .psd-icard.is-kind-sim { box-shadow: inset 4px 0 0 #4A1120, 0 1px 4px rgba(15,20,30,0.08) !important; }',
+      '  html body.has-ps-deck .psd-icard.is-kind-wa, .psd-icard.is-kind-wa { box-shadow: inset 4px 0 0 #128C4A, 0 1px 4px rgba(15,20,30,0.08) !important; }',
+      '  html body.has-ps-deck .psd-icard.is-kind-nh, .psd-icard.is-kind-nh { box-shadow: inset 4px 0 0 #6B7280, 0 1px 4px rgba(15,20,30,0.08) !important; }',
       '  .psd-icard-res { margin-top: 2px; font-size: 11px; font-weight: 800; color: #4A1120; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
       '  html[data-theme="dark"] .psd-icard-res { color: #FFFFFF; }',
       '  .psd-icard-chk { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 99px; border: 1px solid rgba(74,17,32,0.22); background: transparent; color: #4A1120; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; cursor: pointer; }',
@@ -1158,9 +1158,9 @@
       '        <div class="psd-inbox-drawer" id="psdInboxDrawer">',
       '          <div class="psd-inbox-tools">',
       '            <div class="psd-inbox-tabs">',
-      '              <button type="button" class="psd-itab is-on" data-filter="all">Semua</button>',
-      '              <button type="button" class="psd-itab" data-filter="motor">Simulasi</button>',
-      '              <button type="button" class="psd-itab" data-filter="unread">Belum dicek</button>',
+      '              <button type="button" class="psd-itab is-on" data-filter="motor">Simulasi</button>',
+      '              <button type="button" class="psd-itab" data-filter="wa">Chat WA</button>',
+      '              <button type="button" class="psd-itab" data-filter="all">Semua</button>',
       '            </div>',
       '            <div style="display:flex;align-items:center;gap:5px;">',
       '              <button type="button" class="psd-qmode-btn" id="psdQueueModeBtn" title="Mode Auto atau Antri">Auto</button>',
@@ -2632,7 +2632,7 @@
 
     // v184 2-Slide Host Deck (Slide 1: Kontrol | Slide 2: Rangkuman Komentar Rincian) — ZERO extra vertical height!
     var inboxItems = [];
-    var inboxFilter = 'all';
+    var inboxFilter = 'motor';
     var curPage = 0;
     var inboxWrap = deckEl.querySelector('#psdInboxWrap');
     var inboxCnt = deckEl.querySelector('#psdInboxCnt');
@@ -2778,12 +2778,16 @@
       var rows = inboxItems.map(function (it, idx) {
         return { it: it, idx: idx };
       }).filter(function (r) {
-        if (inboxFilter === 'unread') return !r.it.read;
         if (inboxFilter === 'motor') return !!r.it.motorName;
+        if (inboxFilter === 'wa') return !r.it.motorName;
+        if (inboxFilter === 'unread') return !r.it.read;
         return true;
       });
       if (!rows.length) {
-        inboxList.innerHTML = '<div style="padding:18px 10px;text-align:center;font-size:11px;opacity:0.55;">Semua komentar sudah dicek ✓</div>';
+        var emptyMsg = inboxFilter === 'motor'
+          ? 'Belum ada komentar simulasi motor · pertanyaan biasa dijawab di kartu Chat WA'
+          : (inboxFilter === 'wa' ? 'Belum ada pertanyaan biasa / Chat WA' : 'Belum ada komentar masuk');
+        inboxList.innerHTML = '<div style="padding:18px 10px;text-align:center;font-size:11px;opacity:0.60;line-height:1.4;">' + emptyMsg + '</div>';
         return;
       }
       inboxList.innerHTML = rows.map(function (r) {

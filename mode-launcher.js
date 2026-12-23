@@ -1140,7 +1140,7 @@
           '<div class="hcm-rdaily">Setara ' + formatRp(dly) + ' / hari</div>' +
           '<div class="hcm-rgrid">' +
           '  <div><div class="hcm-rlbl">Cash OTR</div><div class="hcm-rval">' + formatRp(m.otr) + '</div></div>' +
-          '  <div><div class="hcm-rlbl">DP Sistem (≥15%)</div><div class="hcm-rval">' + formatRp(m.dp) + '</div></div>' +
+          '  <div><div class="hcm-rlbl">DP Bayar (≥15%)</div><div class="hcm-rval">' + formatRp(m.dp) + '</div></div>' +
           '</div></div>';
       }
       grid.innerHTML = makeCol(curName, ma, dailyA) + makeCol(targetName, mb, dailyB);
@@ -1992,33 +1992,52 @@
       var c = String((detail && detail.comment) || '').toLowerCase();
       var t = String((detail && detail.topic) || '').toLowerCase();
       var m = String((detail && detail.motorName) || '').trim();
-      if (/\b(0\s*dp|dp\s*0|tanpa\s*dp|dp\s*nol|nol\s*dp)\b/.test(c)) {
-        return { tag: 'DP MIN 15%', ans: 'Belum ada DP 0% ya Kak. DP minimal mulai 15% dari OTR sesuai aturan leasing resmi.' };
+      var uRaw = String((detail && detail.user) || '').replace(/^@/, '').trim();
+      var who = (uRaw && !/^(penonton|suara|_anon|anon)$/i.test(uRaw)) ? ('Kak ' + uRaw.slice(0, 12)) : 'Kak';
+      if (/\b(ktp\s*luar|luar\s*(bandung|bdg|kota|daerah)|beda\s*ktp|domisili|ngontrak|kos)\b/.test(c)) {
+        return { tag: 'DOMISILI', ans: 'Kalau KTP luar Bandung bisa kita cek dulu syarat khususnya ya ' + who + ', santai aja langsung ngobrol di WA di atas!' };
+      }
+      var isPromoArmedNow = !!window.__isPromoArmed;
+      var isBeatCtx = /\bbeat\b/.test(c) || /\bbeat\b/i.test(m);
+      if (/\b(0\s*dp|dp\s*0|tanpa\s*dp|dp\s*nol|nol\s*dp|gratis\s*dp)\b/.test(c)) {
+        if (isBeatCtx && isPromoArmedNow) {
+          return { tag: 'DP MIN 15%', ans: 'Belum bisa DP 0% nih ' + who + ', aturan leasing mulai 15%. Tapi khusus New BeAT promo lagi jalan, DP bayar bisa mulai 500rb!' };
+        }
+        return { tag: 'DP MIN 15%', ans: 'Belum bisa DP 0% nih ' + who + ', sesuai ketentuan leasing resmi minimal DP 15% dari OTR ya!' };
       }
       if (t === 'stok' || /\b(stok|stock|ready|redi|redy|inden|indent|ada\s*(ga+|gak|nggak|engga|unit))\b/.test(c)) {
-        if (/stylo/i.test(m) || /stylo/i.test(c)) return { tag: 'STOK', ans: 'Stylo 160 saat ini inden 3–7 minggu. Cek antrean unit lewat WA di atas.' };
-        return { tag: 'STOK', ans: (m ? m : 'Unit Honda') + ' — info ready stok/inden terbaru bisa langsung konfirmasi lewat WA di atas.' };
+        if (/stylo/i.test(m) || /stylo/i.test(c)) return { tag: 'STOK', ans: 'Stylo 160 lagi laris manis nih ' + who + ', jadi inden 3–7 minggu. Mau amanin antrean? Colek WA di atas ya!' };
+        return { tag: 'STOK', ans: 'Aman ' + who + ', ' + (m || 'unit Honda') + ' rata-rata ready stok! Cek warna yang siap kirim lewat WA di atas ya.' };
       }
-      if (/\b(warna|burgundy|bergundy|merah|hitam|putih|biru|matte|doff)\b/.test(c)) {
-        return { tag: 'WARNA', ans: 'Pilihan warna lengkap sesuai varian resmi' + (m ? ' ' + m : '') + '. Cek warna ready via WA.' };
+      if (/\b(warna|burgundy|bergundy|merah|hitam|putih|biru|matte|doff|hijau|silver)\b/.test(c)) {
+        return { tag: 'WARNA', ans: 'Warna ' + (m || 'unit Honda') + ' lumayan lengkap nih ' + who + '. Biar pas, nanti difotoin stok asli yang ready via WA ya!' };
       }
-      if (/\b(fitur|spek|smartkey|keyless|abs|cbs|roadsync|cc|irit)\b/.test(c)) {
-        return { tag: 'FITUR', ans: 'Fitur resmi' + (m ? ' ' + m : '') + ' tertera di layar (CBS/ABS/Smartkey/RoadSync). Detail brosur via WA.' };
+      if (/\b(fitur|spek|smartkey|keyless|abs|cbs|roadsync|cc|irit|bagasi)\b/.test(c)) {
+        return { tag: 'FITUR', ans: 'Fitur unggulan ' + (m || 'unit ini') + ' udah tampil di badge atas ya ' + who + '. Mau brosur lengkapnya? WA aja santai!' };
       }
-      if (t === 'syarat' || /ktp|kk|syarat/.test(c)) {
-        return { tag: 'SYARAT', ans: 'Syarat kredit cukup KTP + KK. Proses dibantu sampai beres oleh Daya Motor Cibiru.' };
+      if (t === 'syarat' || /\b(ktp|kk|syarat|berkas|proses|acc|slik|survei|survey)\b/.test(c)) {
+        return { tag: 'SYARAT', ans: 'Gampang kok ' + who + ', utamanya cukup KTP + KK aja. Proses 1–2 hari kerja, kita bantu kawal sampai ACC!' };
       }
-      if (t === 'tukar_tambah' || /tukar\s*tambah|tt\b|trade/.test(c)) {
-        return { tag: 'TUKAR TAMBAH', ans: 'Terima tukar tambah motor lama! Kirim foto STNK, BPKB & KM ke WA di atas.' };
+      if (t === 'tukar_tambah' || /\b(tukar\s*tambah|tt\b|trade\s*in|bekas)\b/.test(c)) {
+        return { tag: 'TUKAR TAMBAH', ans: 'Bisa banget ' + who + '! Kirim foto motor lama, STNK, BPKB & KM ke WA di atas buat langsung ditaksir.' };
       }
-      if (t === 'ongkir' || t === 'area' || /ongkir|luar\s*kota|bandung|kirim/.test(c)) {
-        return { tag: 'AREA/ONGKIR', ans: 'Free ongkir Bandung Kota, Kab. Bandung & Bandung Barat. Luar area bisa konsultasi via WA.' };
+      if (t === 'ongkir' || t === 'area' || /\b(ongkir|kirim|antar|bandung|kbb|cimahi)\b/.test(c)) {
+        return { tag: 'ONGKIR', ans: 'Area Bandung Kota, Kab. Bandung & Bandung Barat free ongkir ya ' + who + ', unit dianter manis sampai rumah!' };
       }
-      if (t === 'wa' || t === 'alamat' || /wa\b|nomor|lokasi|dealer|alamat/.test(c)) {
-        return { tag: 'KONTAK', ans: 'Dion · Daya Motor Cibiru · WA 0851-5507-0692 (ketuk tombol hijau di atas).' };
+      if (t === 'wa' || t === 'alamat' || /\b(wa\b|nomor|lokasi|dealer|alamat|cibiru|cinunuk|maps)\b/.test(c)) {
+        return { tag: 'LOKASI', ans: 'Kita di Daya Motor Cibiru ya ' + who + '! Mau shareloc atau tanya santai? Langsung klik WA hijau di atas.' };
       }
-      if (t === 'promo' || /promo|diskon|bonus|potongan/.test(c)) {
-        return { tag: 'PROMO', ans: 'Promo resmi aktif khusus New BeAT CBS (ketuk ikon api di panel kontrol).' };
+      if (t === 'promo' || /\b(promo|diskon|bonus|potongan|subsidi)\b/.test(c)) {
+        if (isBeatCtx && isPromoArmedNow) {
+          return { tag: 'PROMO', ans: 'Promo resmi New BeAT lagi aktif nih ' + who + '! Kredit dapet subsidi DP, potongan 75rb (35 bln) & tenor 29→28 / 23→22. Cash hemat 900rb!' };
+        }
+        if (/vario|scoopy|genio|stylo|pcx|adv|cbr|crf|revo|supra|sonic/.test(c)) {
+          return { tag: 'PROMO', ans: 'Untuk tipe itu belum ada promo yang masuk sistem ya ' + who + '. Promo resmi di layar baru semua varian New BeAT—cek program dealer via WA di atas!' };
+        }
+        return { tag: 'PROMO', ans: 'Saat ini promo resmi yang udah masuk sistem itu 4 varian New BeAT ya ' + who + ' (kredit subsidi DP + cash hemat 900rb). Tipe lain tanya WA di atas aja!' };
+      }
+      if (/\b(halo+|hai+|hi+|assalam|sampurasun|punten|wilujeng|pagi|siang|sore|malem|malam)\b/.test(c)) {
+        return { tag: 'HALO', ans: 'Halo ' + who + ', wilujeng sumping! Mau cek cicilan atau tanya-tanya santai? Komen aja ya!' };
       }
       return null;
     }
