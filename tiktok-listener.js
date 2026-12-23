@@ -287,8 +287,9 @@
       rec = { lastNorm: '', lastAt: 0, timestamps: [] };
       userSpamMap[uKey] = rec;
     }
-    if (rec.lastNorm === norm && (now - rec.lastAt) < USER_DUP_COOLDOWN_MS) {
-      dbgLog('dropped', { user: uKey, comment: String(text || '').trim(), reason: 'duplikat_15s' });
+    var dynDupMs = (window.__hondaIsLiveBusy && window.__hondaIsLiveBusy()) ? USER_DUP_COOLDOWN_MS : Math.min(USER_DUP_COOLDOWN_MS, 8000);
+    if (rec.lastNorm === norm && (now - rec.lastAt) < dynDupMs) {
+      dbgLog('dropped', { user: uKey, comment: String(text || '').trim(), reason: dynDupMs <= 8000 ? 'duplikat_8s' : 'duplikat_15s' });
       return true;
     }
     rec.timestamps = rec.timestamps.filter(function (ts) { return (now - ts) <= USER_RATE_WINDOW_MS; });

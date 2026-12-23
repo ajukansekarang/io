@@ -895,6 +895,7 @@
       recentCommentTs.shift();
     }
   }
+  window.__hondaIsLiveBusy = isLiveBusy;
   function isLiveBusy() {
     var now = Date.now();
     var cutoff = now - 15000;
@@ -1129,7 +1130,7 @@
     }
     if (/\b(nego|kurang(in)?|cashback|casback|uang\s*kembali|masuk\s*dp|potong\s*langsung)\b/.test(comment)) {
       return {
-        text: 'Di sini transparan ya ' + who + 'potongan promo langsung mengurangi DP bayar atau angsuran biar nggak ribet. Kalau mau atur biar pas sama budget bulanan, ngobrol santai aja di WA bio!',
+        text: 'Untuk nego di luar promo dan tipe yang berlaku, langsung aja chat WA atau klik link di bio ya ' + who + 'biar cepet dibantu!',
         banner: 'Transparan Tanpa Ribet',
         shortBubble: 'Potongan langsung!'
       };
@@ -1155,36 +1156,76 @@
         shortBubble: 'Nuhun! Ditunggu!'
       };
     }
+    // Celetukan Sunda (tangkap sebelum filter 'cibiru'/ongkir)
+    if (/\b(gelo|modern\s*pisan|mantap\s*pisan|keren\s*pisan|alus\s*pisan|hade\s*pisan|edun)\b/.test(comment)) {
+      return {
+        text: 'Atuh muhun ' + who + 'Cibiru mah ayeuna makin keren atuh! Hatur nuhun udah mampir ya!',
+        waText: 'Hatur nuhun! Cibiru makin keren · Ada yang mau dicek?',
+        banner: 'SANTUY',
+        shortBubble: 'Hatur nuhun!'
+      };
+    }
+    // Komplain / status inden
     if (/\b(udah\s*inden|sudah\s*inden|dah\s*inden|blm\s*datang|belum\s*datang|nunggu\s*inden|kapan\s*datang|antrean\s*inden)\b/.test(comment)) {
       return {
-        text: 'Waduh sabar ya ' + who + 'ikut deg-degan juga nih nunggu unitnya. Biar nggak nebak-nebak, langsung chat WA di bio buat dicekin posisi antrean indennya sekarang!',
-        waText: 'Cek posisi antrean inden: WA 0851-5507-0692',
-        banner: 'ANTREAN',
-        shortBubble: 'Cek WA!'
+        text: 'Siap ' + who + 'kalau sudah PO atau inden, tinggal ditunggu aja sampai unitnya datang ya. Semoga cepet mendarat!',
+        waText: 'Sudah PO/inden: tinggal tunggu unit datang · Info WA di bio',
+        banner: 'INDEN',
+        shortBubble: 'Ditunggu unitnya!'
       };
     }
-    if (/\b(pengajuan\s*(ke\s*mana|kemana|lewat\s*mana|gimana)|ajukan\s*(ke\s*mana|kemana)|cara\s*(pengajuan|ajukan|daftar))\b/.test(comment)) {
+    // Pengajuan kemana / izin WA
+    if (/\b(pengajuan\s*(ke\s*mana|kemana|lewat\s*mana|gimana)|ajukan\s*(ke\s*mana|kemana)|cara\s*(pengajuan|ajukan|daftar)|izin\s*wa)\b/.test(comment)) {
       return {
-        text: 'Pengajuannya resmi ke Daya Motor Cibiru ya ' + who + 'tinggal klik WA di bio, nanti langsung dibantu Dion dari awal sampai beres. Nggak ribet kok!',
-        waText: 'Daya Motor Cibiru · Dion · WA 0851-5507-0692',
-        banner: 'PENGAJUAN',
-        shortBubble: 'WA 0851-5507-0692'
+        text: 'Langsung klik link di bio atau WA aja ya ' + who + 'lebih cepet dan praktis!',
+        waText: 'WA / klik link di bio · Dion 0851-5507-0692',
+        banner: 'WA / BIO',
+        shortBubble: 'WA / link bio!'
       };
     }
-    if (/\b(ktp\s*luar|luar\s*(bandung|bdg|kota|daerah)|makassar|palembang|malang|jogja|yogyakarta|bogor|bekasi|jakarta|depok|tangerang|surabaya|semarang|medan|bali|lampung|gunung\s*sindur|sulawesi|sumatra|sumatera|kalimantan|papua|ntt|ntb|aceh|riau|batam)\b/.test(comment)) {
+    // KTP luar JAWA BARAT (belum bisa diproses)
+    if (/\b(makassar|palembang|malang|jogja|yogyakarta|jakarta|tangerang|surabaya|semarang|medan|bali|lampung|sulawesi|sumatra|sumatera|kalimantan|papua|ntt|ntb|aceh|riau|batam|luar\s*jabar|luar\s*pulau)\b/.test(comment)) {
       return {
-        text: 'Kalau KTP atau domisili luar Bandung bisa kita obrolin dulu syarat khususnya ya ' + who + 'soalnya tiap area beda ketentuan leasing. Colek santai aja WA di bio!',
-        waText: 'KTP/area luar BDG: syarat khusus cek WA 0851-5507-0692',
-        banner: 'DOMISILI',
-        shortBubble: 'Cek area di WA!'
+        text: 'Mohon maaf belum bisa ya ' + who + 'kita melayani area Bandung aja. KTP luar Bandung bisa asal masih Jabar dan kerja di Bandung!',
+        waText: 'Area Bandung saja · KTP luar BDG bisa asal Jabar + kerja di BDG (biaya pelwil)',
+        banner: 'AREA BDG',
+        shortBubble: 'Khusus Bandung/Jabar'
       };
     }
-    if (/\b(cbr\s*250|forza|transalp|nx\s*500|dio|monkey|dax|em1|cuv|icon|big\s*bike)\b/.test(comment)) {
+    // KTP luar Bandung tapi masih Jawa Barat (bisa asal kerja di Bandung + ada biaya pelwil)
+    if (/\b(ktp\s*luar|luar\s*(bandung|bdg|kota|daerah)|jabar|jawa\s*barat|garut|sumedang|tasik|cianjur|subang|karawang|bekasi|bogor|depok|sukabumi|cirebon|majalengka|kuningan|indramayu|purwakarta|banjar|pangandaran|gunung\s*sindur)\b/.test(comment)) {
       return {
-        text: 'Untuk unit khusus itu belum masuk simulasi layar ya ' + who + 'tapi boleh banget tanyain harga resmi dan stoknya langsung lewat WA di bio!',
-        waText: 'Unit khusus belum ada di layar · Cek OTR via WA',
-        banner: 'UNIT KHUSUS',
-        shortBubble: 'Cek WA!'
+        text: 'Bisa ya ' + who + 'asal masih KTP Jawa Barat dan kerja di Bandung. Catatannya ada biaya pelwil ya, detailnya langsung WA di bio!',
+        waText: 'KTP Jabar + kerja di BDG: BISA (ada biaya pelwil) · Detail WA bio',
+        banner: 'KTP JABAR',
+        shortBubble: 'Bisa + biaya pelwil'
+      };
+    }
+    // Unit khusus / moge / Wing yang tidak ready
+    if (/\b(cbr\s*600|cbr\s*250|forza|transalp|nx\s*500|dio|monkey|dax|em1|cuv|icon|big\s*bike)\b/.test(comment)) {
+      return {
+        text: 'Untuk unit itu lagi nggak ready ya ' + who + 'kita fokus unit reguler yang ada di layar aja.',
+        waText: 'Unit tidak ready · Fokus unit reguler di layar',
+        banner: 'TIDAK READY',
+        shortBubble: 'Unit ga ready!'
+      };
+    }
+    // Unit lawas / diskontinu -> sudah ga produksi, arahkan unit baru / tukar tambah
+    if (/\b(supra\s*fit|vario\s*150|vario\s*110|vario\s*techno|beat\s*esp|beat\s*karbu|delux\w*\s*gen\s*2|led\s*old|scoopy\s*karbu)\b/.test(comment)) {
+      return {
+        text: 'Unit itu udah nggak produksi ya ' + who + 'kita jual unit baru aja, atau bisa tukar tambah ke unit barunya lewat WA di bio!',
+        waText: 'Sudah stop produksi · Unit baru / tukar tambah via WA bio',
+        banner: 'UNIT BARU / TT',
+        shortBubble: 'Stop produksi!'
+      };
+    }
+    // Bonus / kelengkapan unit
+    if (/\b(bonus|hadiah|helm|jaket|jas\s*hujan|toolkit|dudukan\s*plat|kelengkapan)\b/.test(comment)) {
+      return {
+        text: 'Ada dong ' + who + 'dapet bonus kelengkapan standar resmi kayak helm, jaket, dudukan plat, sama toolkit sesuai ketentuan unit!',
+        waText: 'Bonus kelengkapan: helm, jaket, dudukan plat, toolkit',
+        banner: 'KELENGKAPAN',
+        shortBubble: 'Bonus kelengkapan!'
       };
     }
     if (/\b(hino|truk|truck|bus|mobil|angkot|fuso)\b/.test(comment)) {
@@ -1217,7 +1258,7 @@
         return { text: pickFrom(beatPromoFaqs, idx), waText: 'Promo BeAT: DP mulai Rp 500rb · Cicilan -Rp 75rb (35 bln) · 29→28 / 23→22 · Cash -Rp 900rb', banner: 'PROMO BEAT', shortBubble: 'Promo BeAT aktif!' };
       }
       var promoGeneral = [
-        'Siap ' + who + 'buat saat ini promo resmi yang udah masuk sistem itu semua varian New BeAT ya! Kredit ada subsidi DP, cash diskon 900 ribu. Tipe lain bisa cek promo dealer via WA di bio!',
+        'Saat ini promo yang jalan baru khusus New BeAT ya ' + who + 'tipe lain belum termasuk diskon. Info lanjut langsung WA atau klik link di bio!',
         'Info santai ' + who + 'promo yang aktif di layar sekarang khusus keluarga New BeAT ya, mulai DP ringan sampai diskon cash 900 ribu. Kalau incaranmu Vario, Scoopy, atau PCX, langsung chat WA di bio biar dicekin program terbaru!',
         'Ada dong ' + who + 'untuk New BeAT semua varian lagi jalan promonya! Buat tipe Honda lain kita juga sering ada program khusus, tanya santai aja lewat WA di link bio ya!'
       ];
