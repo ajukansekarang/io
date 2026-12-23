@@ -14,7 +14,7 @@
   'use strict';
 
   var STYLE_ID = 'honda-hero-showroom-css';
-  var HERO_VER = '310';
+  var HERO_VER = '311';
 
   var HERO_CUTOUTS = [
     { rx: /beat.*street/i,                    src: 'hero-beat-street.png?v=' + HERO_VER },
@@ -429,9 +429,9 @@
       '    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);',
       '  }',
       '  .hs-pedestal-shadow {',
-      '    position: absolute; left: 10%; width: 80%; bottom: 2%; height: 16px; border-radius: 50%; transform-origin: center center;',
-      '    background: radial-gradient(ellipse at center, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.38) 46%, transparent 74%);',
-      '    z-index: 0;',
+      '    position: absolute; left: 12%; width: 76%; bottom: 0; height: 22px; border-radius: 50%; transform-origin: center center;',
+      '    background: radial-gradient(ellipse at center, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.52) 48%, transparent 78%);',
+      '    filter: blur(4px); z-index: 0;',
       '  }',
       '  .hs-bike-img {',
       '    position: relative; z-index: 1;',
