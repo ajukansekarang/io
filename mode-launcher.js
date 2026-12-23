@@ -624,15 +624,15 @@
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #iosDealerBar .ios-dealer-title { display: inline-flex !important; align-items: center !important; flex-wrap: nowrap !important; white-space: nowrap !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hsStatusBadge, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-status-badge { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #iosDealerBar, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .live-ios-dealer-strip { position: relative !important; left: 0 !important; right: 0 !important; transform: none !important; width: calc(100% - 24px) !important; max-width: calc(100% - 24px) !important; margin: 2px auto 1px !important; padding: 6px 10px !important; border: 0 !important; background: #E4E6EB !important; box-shadow: 4px 4px 9px rgba(15,20,30,0.12), -3px -3px 7px rgba(255,255,255,0.78) !important; box-sizing: border-box !important; z-index: 16 !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 2px !important; position: relative !important; left: 0 !important; right: 0 !important; width: 100% !important; max-width: 100% !important; margin: 6px 0 0 0 !important; padding: 8px 14px 7px !important; min-height: 44px !important; box-sizing: border-box !important; border-radius: 20px 20px 0 0 !important; background: #DFE3EA !important; border: 0 !important; border-bottom: 1px solid rgba(150,160,178,0.22) !important; box-shadow: 0 -4px 12px rgba(15,20,30,0.06), inset 0 1px 0 rgba(255,255,255,0.85) !important; z-index: 16 !important; transition: background 0.2s ease !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck { border-radius: 0 !important; border-top: 0 !important; box-shadow: none !important; background: #DFE3EA !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck #honda-qa-strip { display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 4px !important; position: relative !important; width: calc(100% - 12px) !important; max-width: calc(100% - 12px) !important; margin: 2px auto 6px !important; padding: 0 !important; min-height: 0 !important; box-sizing: border-box !important; border-radius: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; z-index: 2 !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck { border-radius: 22px 22px 0 0 !important; border-top: 0 !important; background: #DFE3EA !important; box-shadow: 0 -8px 22px rgba(15,20,30,0.14), inset 0 1.5px 2px rgba(255,255,255,0.86) !important; }',
       '#honda-qa-strip { display: none; }',
-      '#honda-qa-strip.is-flash { box-shadow: 0 4px 12px rgba(74,17,32,0.18), inset 0 1px 0 rgba(255,255,255,0.95) !important; transform: scale(1.01) !important; }',
+      '#honda-qa-strip.is-flash .hqa-a { box-shadow: inset 2px 2px 5px rgba(74,17,32,0.20), inset -1.5px -1.5px 3px rgba(255,255,255,0.90) !important; color: #3D0D1A !important; }',
       '#honda-qa-strip .hqa-top { display: flex; align-items: center; gap: 6px; min-width: 0; }',
       '#honda-qa-strip .hqa-badge { flex: 0 0 auto; padding: 2px 7px; border-radius: 999px; background: linear-gradient(145deg, #62162A, #440E1D); color: #fff; font-size: 8px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.2; box-shadow: 2px 2px 4px rgba(15,20,30,0.22), inset 0 1px 0 rgba(255,255,255,0.24); }',
       '#honda-qa-strip .hqa-badge.is-non-honda { background: linear-gradient(180deg, #4B5563, #374151); }',
       '#honda-qa-strip .hqa-q { flex: 1 1 auto; min-width: 0; font-size: 10px; font-weight: 600; color: #525B6B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
-      '#honda-qa-strip .hqa-a { font-size: 10.5px; font-weight: 700; color: #1C1C1E; line-height: 1.22; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }',
+      '#honda-qa-strip .hqa-a { font-size: 10.5px; font-weight: 700; color: #1C1C1E; line-height: 1.24; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; background: #D5DAE3; padding: 5px 10px; border-radius: 10px; box-shadow: inset 2px 2px 4px rgba(15,20,30,0.11), inset -1.5px -1.5px 3px rgba(255,255,255,0.78); }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #resultCard { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-specs-row, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-stage-head, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker #motorName { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary { display: block !important; width: calc(100% - 24px) !important; box-sizing: border-box !important; margin: 0 12px 2px !important; padding: 9px 13px 8px !important; border-radius: 18px !important; position: relative !important; z-index: 12 !important; border: 0 !important; background: linear-gradient(145deg, #1B1E24, #101216) !important; box-shadow: 6px 8px 18px rgba(0,0,0,0.28), -2px -2px 6px rgba(255,255,255,0.05), inset 0 1px 0 rgba(255,255,255,0.09) !important; }',
@@ -1826,12 +1826,32 @@
 
   function buildQaStrip() {
     if (document.getElementById('honda-qa-strip')) return;
-    var stack = document.querySelector('.main .stack');
-    if (!stack) return;
     var el = document.createElement('div');
     el.id = 'honda-qa-strip';
-    el.innerHTML = '<div class="hqa-top"><span class="hqa-badge" id="hqaBadge">SIAP JAWAB</span><span class="hqa-q" id="hqaQuestion">Tanya motor, DP, warna, stok, atau syarat di komen</span></div><div class="hqa-a" id="hqaAnswer">DP min 15% · Free ongkir Bandung Raya · Terima tukar tambah</div>';
-    stack.appendChild(el);
+    el.innerHTML = '<div class="hqa-top"><span class="hqa-badge" id="hqaBadge">SIAP JAWAB</span><span class="hqa-q" id="hqaQuestion">Pertanyaan penonton tampil di sini</span></div><div class="hqa-a" id="hqaAnswer">Jawaban otomatis muncul di kotak ini · DP min 15% · Free ongkir Bandung Raya</div>';
+
+    function mountIntoDeck() {
+      var deck = document.getElementById('honda-ps-deck');
+      if (deck) {
+        var grab = deck.querySelector('#psdGrabRow') || deck.querySelector('.psd-grab-row');
+        if (el.parentNode !== deck) {
+          if (grab && grab.nextSibling) deck.insertBefore(el, grab.nextSibling);
+          else if (grab) deck.appendChild(el);
+          else deck.insertBefore(el, deck.firstChild);
+        }
+        return true;
+      }
+      return false;
+    }
+    if (!mountIntoDeck()) {
+      var stack = document.querySelector('.main .stack');
+      if (stack) stack.appendChild(el);
+      var mTries = 0;
+      var mIv = setInterval(function () {
+        mTries++;
+        if (mountIntoDeck() || mTries > 30) clearInterval(mIv);
+      }, 200);
+    }
 
     var flashTimer = null;
     function setQa(tag, user, question, answer, isNonHonda) {
