@@ -618,18 +618,21 @@
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-dynamic-island-host { position: fixed !important; left: 14px !important; right: auto !important; transform: none !important; z-index: 28 !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hml-stage-cta { display: inline-flex !important; align-items: center; gap: 4px; position: absolute; right: 10px; top: -25px; z-index: 20; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(20,23,29,0.88); color: rgba(255,255,255,0.92); font-size: 9.5px; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap; box-shadow: 0 4px 10px rgba(0,0,0,0.30); cursor: pointer; }',
       '.hml-stage-cta { display: none; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlUnitYearBadge { display: inline-flex !important; align-items: center; justify-content: center; position: fixed; top: calc(max(46px, calc(env(safe-area-inset-top, 42px) + 4px)) + 44px); left: 50%; transform: translateX(-50%); z-index: 26; padding: 3px 12px; border-radius: 999px; font-size: 9.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.88); background: rgba(20,23,29,0.78); border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 4px 12px rgba(0,0,0,0.28); pointer-events: none; white-space: nowrap; }',
-      'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlUnitYearBadge { top: calc(max(66px, calc(env(safe-area-inset-top, 59px) + 8px)) + 44px) !important; }',
-      '#hmlUnitYearBadge { display: none; }',
+      '.hml-stage-left-badges { display: none; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hml-stage-left-badges { display: inline-flex !important; align-items: center; gap: 5px; position: absolute; left: 10px; top: -25px; z-index: 20; pointer-events: none; }',
+      '#hmlUnitYearBadge { display: inline-flex; align-items: center; justify-content: center; padding: 3px 9px; border-radius: 999px; font-size: 9px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255,255,255,0.90); background: rgba(20,23,29,0.88); border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 4px 10px rgba(0,0,0,0.30); white-space: nowrap; }',
+      /* Clear, unmistakable ON state for #psdFlamePromoBtn */
+      '#psdFlamePromoBtn { transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease !important; }',
+      '#psdFlamePromoBtn.is-promo-armed { background: linear-gradient(145deg, #7A1A34 0%, #4A1120 100%) !important; color: #FFFFFF !important; border: 0 !important; box-shadow: 0 3px 10px rgba(74,17,32,0.42), inset 0 1px 0 rgba(255,255,255,0.22) !important; }',
+      '#psdFlamePromoBtn.is-promo-armed .psd-fp-ico { color: #FFFFFF !important; fill: #FFE066 !important; }',
+      '#psdFlamePromoBtn.is-promo-armed .psd-fp-dot { background: #4ADE80 !important; opacity: 1 !important; box-shadow: 0 0 6px rgba(74,222,128,0.85) !important; }',
       /* ---- v314: Animated GIF-style Promo Pill (60fps CSS Shimmer + Pulse + Marquee) ---- */
       '@keyframes hmlPromoShimmer { 0% { background-position: -180% 0; } 100% { background-position: 180% 0; } }',
       '@keyframes hmlPromoPulse { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,95,86,0.55), 0 4px 14px rgba(74,17,32,0.45); } 50% { transform: scale(1.03); box-shadow: 0 0 0 6px rgba(255,95,86,0), 0 6px 18px rgba(138,28,54,0.65); } }',
       '@keyframes hmlPromoDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.75); } }',
-      '#hmlPromoAnimPill { display: none; position: fixed; top: calc(max(46px, calc(env(safe-area-inset-top, 42px) + 4px)) + 70px); left: 50%; transform: translateX(-50%); z-index: 27; align-items: center; gap: 6px; max-width: calc(100vw - 36px); padding: 4px 12px; border-radius: 999px; background: linear-gradient(110deg, #5C1327 0%, #8E1B3B 35%, #C83254 50%, #8E1B3B 65%, #4A1120 100%); background-size: 260% 100%; color: #FFFFFF; font-size: 9.5px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border: 1px solid rgba(255,214,222,0.45); pointer-events: none; animation: hmlPromoShimmer 2.6s linear infinite, hmlPromoPulse 1.8s ease-in-out infinite; }',
+      '#hmlPromoAnimPill { display: none; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: linear-gradient(110deg, #5C1327 0%, #8E1B3B 35%, #C83254 50%, #8E1B3B 65%, #4A1120 100%); background-size: 260% 100%; color: #FFFFFF; font-size: 9px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; border: 1px solid rgba(255,214,222,0.45); pointer-events: none; animation: hmlPromoShimmer 2.4s linear infinite, hmlPromoPulse 1.8s ease-in-out infinite; }',
       '#hmlPromoAnimPill.is-active { display: inline-flex !important; }',
-      '#hmlPromoAnimPill .hpa-dot { width: 6px; height: 6px; border-radius: 50%; background: #FFE066; flex-shrink: 0; animation: hmlPromoDot 0.9s ease-in-out infinite; }',
-      'html.is-ios #hmlPromoAnimPill { top: calc(max(66px, calc(env(safe-area-inset-top, 59px) + 8px)) + 70px) !important; }',
-      'html body.has-live-cam #hmlPromoAnimPill, html body.has-compact-mode #hmlPromoAnimPill, html body.hml-is-open #hmlPromoAnimPill { display: none !important; }',
+      '#hmlPromoAnimPill .hpa-dot { width: 5.5px; height: 5.5px; border-radius: 50%; background: #FFE066; flex-shrink: 0; animation: hmlPromoDot 0.85s ease-in-out infinite; }',
 
       '.hml-afk-inline { display: none; align-items: center; gap: 3px; margin-left: 5px; padding: 1px 6px; border-radius: 999px; background: rgba(22,163,74,0.14); color: #15803D; font-size: 8px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; vertical-align: middle; }',
       '.hml-afk-inline.is-on { display: inline-flex; }',
@@ -875,17 +878,14 @@
     var pTxt = document.getElementById('hpaText');
     if (pPill && pTxt) {
       if (pSt && pSt.eligible) {
-        var shortSub = pSt.subsidiDp ? ('SUB. DP ' + (pSt.subsidiDp >= 1000000 ? (pSt.subsidiDp / 1000000).toString().replace('.', ',') + 'JT' : Math.round(pSt.subsidiDp / 1000) + 'RB')) : '';
-        var shortCic = pSt.diskonCicilan ? ('POT. ' + Math.round(pSt.diskonCicilan / 1000) + 'RB/BLN') : '';
-        var msg = pSt.isCash
-          ? ('PROMO CASH · DISKON ' + formatRp(pSt.cashDiscount || 0))
-          : ('PROMO 2026' + (shortSub ? ' · ' + shortSub : '') + (shortCic ? ' · ' + shortCic : ''));
-        pTxt.textContent = msg;
+        pTxt.textContent = pSt.isCash ? 'PROMO CASH' : 'PROMO';
         pPill.classList.add('is-active');
       } else {
         pPill.classList.remove('is-active');
       }
     }
+    var fb = document.getElementById('psdFlamePromoBtn');
+    if (fb) fb.classList.toggle('is-promo-armed', !!window.__isPromoArmed);
     t('hcsDpPct', (otrNum > 0 && dpNum > 0) ? (Math.round((dpNum / otrNum) * 100) + '% dari OTR') : '');
     t('hcsTotal', (cicilNum > 0 && tenorNum > 0) ? formatRp(dpNum + (cicilNum * tenorNum)) : '—');
     var stSrc = document.getElementById('hsStatusBadge');
@@ -1272,7 +1272,7 @@
     var box = document.createElement('div');
     box.id = 'hmlCalcSummary';
     box.innerHTML = [
-      '<button type="button" class="hml-stage-cta" id="hmlStageCta">Cek Cicilan Kamu Disini ›</button><div class="hcs-main-view">',
+      '<div class="hml-stage-left-badges" id="hmlStageLeftBadges"><span id="hmlUnitYearBadge">UNIT 2026</span><span id="hmlPromoAnimPill"><span class="hpa-dot"></span><span id="hpaText">PROMO</span></span></div><button type="button" class="hml-stage-cta" id="hmlStageCta">Cek Cicilan Kamu Disini ›</button><div class="hcs-main-view">',
       '  <div class="hcs-top"><div class="hcs-motor-wrap"><span class="hcs-motor" id="hcsMotor">—</span><span class="hcs-specs" id="hcsSpecs"></span></div><span id="hcsStatusInline">Ready Stok</span></div>',
       '  <div class="hcs-hero"><span class="hcs-cicil" id="hcsCicil">—</span><span class="hcs-per">/ bulan</span><span class="hcs-tenor-pill" id="hcsTenor">—</span></div>',
       '  <div class="hcs-daily" id="hcsDaily">—</div>',
@@ -1880,18 +1880,7 @@
   }
 
   function buildQaStrip() {
-    if (!document.getElementById('hmlUnitYearBadge')) {
-      var uy = document.createElement('div');
-      uy.id = 'hmlUnitYearBadge';
-      uy.textContent = 'UNIT 2026';
-      document.body.appendChild(uy);
-    }
-    if (!document.getElementById('hmlPromoAnimPill')) {
-      var pp = document.createElement('div');
-      pp.id = 'hmlPromoAnimPill';
-      pp.innerHTML = '<span class="hpa-dot"></span><span id="hpaText">PROMO AKTIF 2026</span>';
-      document.body.appendChild(pp);
-    }
+    // Badges now live cleanly inside #hmlCalcSummary (#hmlStageLeftBadges)
     if (document.getElementById('honda-qa-strip')) return;
     var el = document.createElement('div');
     el.id = 'honda-qa-strip';
