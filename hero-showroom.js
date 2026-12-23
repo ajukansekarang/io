@@ -14,7 +14,7 @@
   'use strict';
 
   var STYLE_ID = 'honda-hero-showroom-css';
-  var HERO_VER = '180';
+  var HERO_VER = '309';
 
   var HERO_CUTOUTS = [
     { rx: /beat.*street/i,                    src: 'hero-beat-street.png?v=' + HERO_VER },
@@ -39,7 +39,15 @@
     { rx: /pcx/i,                             src: 'hero-pcx-160.png?v=' + HERO_VER },
     { rx: /adv.*road\s*sync/i,                src: 'hero-adv-roadsync.png?v=' + HERO_VER },
     { rx: /adv.*cbs/i,                        src: 'hero-adv-cbs.png?v=' + HERO_VER },
-    { rx: /adv/i,                             src: 'hero-adv-abs.png?v=' + HERO_VER }
+    { rx: /adv/i,                             src: 'hero-adv-abs.png?v=' + HERO_VER },
+    { rx: /cbr\s*250/i,                       src: 'hero-cbr-250.png?v=' + HERO_VER },
+    { rx: /cbr\s*150|\bcbr\b/i,              src: 'hero-cbr-150.png?v=' + HERO_VER },
+    { rx: /supra.*gtr/i,                      src: 'hero-supra-gtr.png?v=' + HERO_VER },
+    { rx: /supra/i,                           src: 'hero-supra-x.png?v=' + HERO_VER },
+    { rx: /sonic/i,                           src: 'hero-sonic-150.png?v=' + HERO_VER },
+    { rx: /verza/i,                           src: 'hero-verza.png?v=' + HERO_VER },
+    { rx: /icon\s*e|\bicon\b/i,              src: 'hero-icon-e.png?v=' + HERO_VER },
+    { rx: /\bcuv\b/i,                         src: 'hero-cuv-e.png?v=' + HERO_VER }
   ];
 
   // Urutan bersih untuk bayangan carousel kiri/kanan (1 per unit utama)
@@ -58,7 +66,15 @@
     'hero-pcx-cbs.png?v=' + HERO_VER,
     'hero-pcx-roadsync.png?v=' + HERO_VER,
     'hero-adv-cbs.png?v=' + HERO_VER,
-    'hero-adv-roadsync.png?v=' + HERO_VER
+    'hero-adv-roadsync.png?v=' + HERO_VER,
+    'hero-cbr-150.png?v=' + HERO_VER,
+    'hero-cbr-250.png?v=' + HERO_VER,
+    'hero-supra-x.png?v=' + HERO_VER,
+    'hero-supra-gtr.png?v=' + HERO_VER,
+    'hero-sonic-150.png?v=' + HERO_VER,
+    'hero-verza.png?v=' + HERO_VER,
+    'hero-icon-e.png?v=' + HERO_VER,
+    'hero-cuv-e.png?v=' + HERO_VER
   ];
 
   function findCutoutIdx(name) {
