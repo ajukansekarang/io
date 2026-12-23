@@ -885,150 +885,173 @@
     return /\bbeat\b/i.test(String(name || ''));
   }
 
+  // Deteksi kondisi live rame (sliding window 15 detik)
+  var recentCommentTs = [];
+  function recordLiveActivity() {
+    var now = Date.now();
+    recentCommentTs.push(now);
+    var cutoff = now - 15000;
+    while (recentCommentTs.length && recentCommentTs[0] < cutoff) {
+      recentCommentTs.shift();
+    }
+  }
+  function isLiveBusy() {
+    var now = Date.now();
+    var cutoff = now - 15000;
+    while (recentCommentTs.length && recentCommentTs[0] < cutoff) {
+      recentCommentTs.shift();
+    }
+    return recentCommentTs.length >= 3;
+  }
+
+  function formatRpFull(n) {
+    return 'Rp ' + Math.max(0, Math.round(Number(n) || 0)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+  function formatRpCompact(n) {
+    var v = Math.max(0, Math.round(Number(n) || 0));
+    if (v >= 1000000) {
+      var jt = v / 1000000;
+      var s = (v % 1000000 === 0) ? String(jt) : jt.toFixed(v % 100000 === 0 ? 1 : 2).replace('.', ',').replace(/,0+$/, '');
+      return 'Rp ' + s + 'jt';
+    }
+    if (v >= 1000) {
+      return 'Rp ' + Math.round(v / 1000) + 'rb';
+    }
+    return 'Rp ' + v;
+  }
+  function shortMotorLabel(name) {
+    return String(name || 'Honda')
+      .replace(/^(all\s+new|new)\s+/i, '')
+      .replace(/CBS\s+ISS\s+DELUXE\s+SMARTKEY/i, 'Deluxe Smartkey')
+      .replace(/CBS\s+ISS\s+DELUXE/i, 'Deluxe')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  function parseNumericFromText(v) {
+    if (typeof v === 'number' && !isNaN(v)) return v;
+    var s = String(v || '').replace(/[^0-9]/g, '');
+    return s ? parseInt(s, 10) : 0;
+  }
+
   function buildDynamicSimReply(detail, snap) {
     var motorRaw = (detail && detail.motorName) || (snap && snap.motor) || 'Honda';
-    var motorSpoken = pronounceMotor(motorRaw);
+    var motorShort = shortMotorLabel(motorRaw);
+    var motorSpoken = pronounceMotor(motorShort);
     var rawUser = String((detail && detail.user) || '').replace(/^@/, '').replace(/[^a-zA-Z0-9\s._-]/g, '').replace(/\s+/g, ' ').trim();
     var isGenericUser = !rawUser || rawUser.length < 2 || /^(suara|penonton|tester|anon|_anon)$/i.test(rawUser);
-    var who = isGenericUser ? 'Kak' : ('Kak ' + rawUser.slice(0, 14));
+    var who = isGenericUser ? 'Kak' : ('Kak ' + rawUser.slice(0, 12));
     var intent = (detail && detail.intent) || {};
     var isCash = !!intent.isCash;
-    var isCarryover = !!intent.contextCarryover;
-    var isStylo = /stylo/i.test(motorRaw);
     var isBeat = isBeatModel(motorRaw);
+    var busy = isLiveBusy();
 
     var domMotor = (snap && snap.motor) ? snap.motor.toLowerCase() : '';
     var reqMotor = String((detail && detail.motorName) || '').toLowerCase();
     var domMatches = !reqMotor || !domMotor || domMotor.indexOf(reqMotor.split(' ')[0]) !== -1 || reqMotor.indexOf(domMotor.split(' ')[0]) !== -1;
 
-    var dpStr = (domMatches && snap && snap.dp) ? humanizeRpShort(snap.dp) : ((typeof intent.dp === 'number' && intent.dp > 0) ? humanizeRpShort(intent.dp) : '');
-    var cicilStr = (domMatches && snap && snap.cicilan) ? humanizeRpShort(snap.cicilan) : ((typeof intent.cicilan === 'number' && intent.cicilan > 0) ? humanizeRpShort(intent.cicilan) : '');
-    var tenorStr = (domMatches && snap && snap.tenor) ? formatTenorShort(snap.tenor) : (intent.tenor ? formatTenorShort(intent.tenor) : '');
-
-    var idx = simReplyCounter++;
-
+    // Ambil state promo TERBARU langsung dari sumber kebenaran promo-control.js
     var promoSt = null;
     try {
       if (typeof window.__getHondaPromoState === 'function') promoSt = window.__getHondaPromoState();
     } catch (e) {}
-    var isPromoActive = !!(promoSt && promoSt.active);
-    var subDpRp = (promoSt && promoSt.subDp) ? humanizeRpShort(promoSt.subDp) : '';
-    var cashDiscRp = (promoSt && promoSt.cashDiscount) ? humanizeRpShort(promoSt.cashDiscount) : '900 ribu';
-    var netOtrRp = (promoSt && promoSt.netOtr) ? humanizeRpShort(promoSt.netOtr) : '';
 
-    var ctaNotes = [
-      ' Kalau mau lanjut cek berkas atau tanya santai, langsung klik link di bio ya!',
-      ' Mau dibantu hitungin opsi lain atau booking unit? Chat WA di link bio aja!',
-      ' Penasaran warna ready atau mau langsung proses? Gas klik link di bio ya!',
-      ' Biar lebih enak ngobrolin budget, mampir aja ke WA di bio ya Kak!'
-    ];
-    var ctaNote = pickFrom(ctaNotes, idx);
+    // Fallback langsung ke window.PROMO_RULES jika tombol api ON & DOM baru berpindah
+    var baseDpNum = (domMatches && snap && snap.dp) ? parseNumericFromText(snap.dp) : (Number(intent.dp) || 0);
+    var baseCicNum = (domMatches && snap && snap.cicilan) ? parseNumericFromText(snap.cicilan) : (Number(intent.cicilan) || 0);
+    var baseTenorNum = (domMatches && snap && snap.tenor) ? parseNumericFromText(snap.tenor) : (Number(intent.tenor) || 35);
 
+    var isPromoActive = !!(promoSt && promoSt.active && domMatches);
+    var effDpNum = baseDpNum;
+    var effCicNum = baseCicNum;
+    var effTenorNum = baseTenorNum;
+    var potTenorNum = 0;
+    var cashDiscNum = 0;
+    var netOtrNum = 0;
+
+    if (isPromoActive) {
+      if (promoSt.newDp > 0) effDpNum = Number(promoSt.newDp);
+      if (promoSt.newCicilan > 0) effCicNum = Number(promoSt.newCicilan);
+      if (promoSt.newTenor > 0) effTenorNum = Number(promoSt.newTenor);
+      potTenorNum = Number(promoSt.potTenor || 0);
+      cashDiscNum = Number(promoSt.cashDiscount || 0);
+      netOtrNum = Number(promoSt.netOtr || 0);
+    } else if (window.__isPromoArmed && window.PROMO_RULES && window.PROMO_RULES[motorRaw]) {
+      var rule = window.PROMO_RULES[motorRaw];
+      var tKey = String(baseTenorNum || 35);
+      if (isCash && rule.cashDiscount > 0) {
+        isPromoActive = true;
+        cashDiscNum = Number(rule.cashDiscount);
+        var dObj = window.DATA_MOTOR && window.DATA_MOTOR[motorRaw];
+        var otrVal = dObj ? Number(dObj.harga || dObj.otr || 0) : 0;
+        if (otrVal > 0) netOtrNum = Math.max(0, otrVal - cashDiscNum);
+      } else if (!isCash && rule.promos && rule.promos[tKey] && baseDpNum >= (rule.triggerDpMin || 0)) {
+        var pr = rule.promos[tKey];
+        isPromoActive = true;
+        effDpNum = Math.max(0, baseDpNum - Number(pr.subsidiDp || 0));
+        effCicNum = Math.max(0, baseCicNum - Number(pr.diskonCicilan || 0));
+        potTenorNum = Number(pr.potonganTenor || 0);
+        effTenorNum = Math.max(1, baseTenorNum - potTenorNum);
+      }
+    }
+
+    // Jika mode cash
     if (isCash) {
-      var cashPromoList = isBeat ? [
-        'Asik nih ' + who + ', ' + motorSpoken + ' lagi ada diskon cash ' + cashDiscRp + ', jadi tinggal ' + (netOtrRp || 'harga promo di layar') + ' aja!' + ctaNote,
-        'Siap ' + who + ', ' + motorSpoken + ' cash udah kepotong promo ' + cashDiscRp + ' tuh di layar. Lumayan banget kan buat isi bensin!' + ctaNote,
-        'Nih ' + who + ', harga cash ' + motorSpoken + ' udah masuk diskon ' + cashDiscRp + '. Unit 2026 gress, tinggal gas!' + ctaNote,
-        'Oke ' + who + ', buat cash ' + motorSpoken + ' langsung dapet potongan ' + cashDiscRp + ' ya. Angka nettnya udah tampil di layar!' + ctaNote,
-        'Gas ' + who + ', mumpung promo cash ' + motorSpoken + ' lagi jalan, hemat ' + cashDiscRp + ' dari harga normal!' + ctaNote,
-        'Mantap ' + who + ', ambil cash ' + motorSpoken + ' sekarang udah otomatis kepotong ' + cashDiscRp + ' ya. Cocok nih buat harian!' + ctaNote,
-        'Udah muncul ' + who + '! Cash ' + motorSpoken + ' diskon ' + cashDiscRp + ', free ongkir juga buat Bandung Raya!' + ctaNote,
-        'Pilihan cakep ' + who + '! ' + motorSpoken + ' cash udah dapet promo ' + cashDiscRp + '. Tinggal pilih warna favorit di WA!' + ctaNote,
-        'Boleh banget ' + who + ', harga cash ' + motorSpoken + ' sudah netto setelah diskon ' + cashDiscRp + ' ya. Aman transparan di layar!' + ctaNote,
-        'Siap meluncur ' + who + ', ' + motorSpoken + ' cash hemat ' + cashDiscRp + ' tuh! Kapan lagi bawa pulang unit 2026 semurah ini?' + ctaNote
-      ] : [
-        'Siap ' + who + ', ' + motorSpoken + ' cash udah dapet potongan ' + cashDiscRp + ' di layar ya!' + ctaNote,
-        'Mantap ' + who + ', harga cash ' + motorSpoken + ' udah kepotong promo ' + cashDiscRp + ' nih.' + ctaNote
-      ];
-
-      var cashNormalList = isStylo ? [
-        'Siap ' + who + ', harga cash ' + motorSpoken + ' udah tampil di layar ya. Ini masih harga sistem normal, belum termasuk promo dealer. Stailo inden 3 sampai 7 minggu ya!' + ctaNote,
-        'Oke ' + who + ', buat ' + motorSpoken + ' cash masih harga normal sistem nih. Stailo memang lagi banyak peminat jadi inden 3 sampai 7 minggu!' + ctaNote,
-        'Cek layar ya ' + who + ', itu harga cash normal ' + motorSpoken + '. Kalau mau tanya antrean inden 3 sampai 7 minggu atau ada program khusus, WA di bio aja!' + ctaNote
-      ] : [
-        'Siap ' + who + ', harga cash ' + motorSpoken + ' udah tampil ya. Ini masih harga sistem normal, belum kepotong promo dealer.' + ctaNote,
-        'Oke ' + who + ', ' + motorSpoken + ' cash di layar masih harga standar ya Kak. Kalau mau cek penawaran terbaik minggu ini, chat WA di bio!' + ctaNote,
-        'Nih ' + who + ', cash ' + motorSpoken + ' udah keluar. Masih harga normal belum termasuk promo, bisa kita obrolin santai di WA bio!' + ctaNote,
-        'Tuh ' + who + ', angka cash ' + motorSpoken + ' udah mejeng di layar. Itu harga OTR normal ya, cek potongan terbarunya di link bio!' + ctaNote
-      ];
-
-      var chosenCash = isPromoActive ? cashPromoList : cashNormalList;
+      var cashVal = netOtrNum > 0 ? netOtrNum : (promoSt && promoSt.trueOtr ? promoSt.trueOtr : 0);
+      var cashSpoken = cashVal > 0 ? humanizeRpShort(cashVal) : 'di layar';
+      var discSpoken = cashDiscNum > 0 ? humanizeRpShort(cashDiscNum) : '900 ribu';
+      var voiceCash = isPromoActive
+        ? (busy
+            ? (who + ', ' + motorSpoken + ' cash promo ' + cashSpoken + '.')
+            : ('Oke ' + who + ', ' + motorSpoken + ' cash promo ' + cashSpoken + ', hemat ' + discSpoken + '.'))
+        : (busy
+            ? (who + ', ' + motorSpoken + ' cash ' + cashSpoken + '.')
+            : ('Siap ' + who + ', ' + motorSpoken + ' cash ' + cashSpoken + '.'));
+      var waCash = isPromoActive
+        ? (motorShort + ' · Cash ' + (cashVal > 0 ? formatRpFull(cashVal) : 'cek layar') + ' (hemat ' + formatRpCompact(cashDiscNum || 900000) + ')')
+        : (motorShort + ' · Cash ' + (cashVal > 0 ? formatRpFull(cashVal) : 'cek layar'));
       return {
-        text: pickFrom(chosenCash, idx),
-        banner: motorRaw + (isPromoActive ? ' · CASH PROMO' : ' · CASH'),
-        shortBubble: isPromoActive ? ('Hemat ' + cashDiscRp + '!') : 'CASH di layar!'
+        text: voiceCash,
+        waText: waCash,
+        banner: isPromoActive ? 'CASH PROMO' : 'CASH',
+        shortBubble: isPromoActive ? ('Hemat ' + formatRpCompact(cashDiscNum || 900000)) : 'CASH',
+        priority: 3
       };
     }
 
-    var potTenorNum = (promoSt && promoSt.active && promoSt.potTenor > 0) ? promoSt.potTenor : 0;
-    var newTenorNum = (promoSt && promoSt.active && promoSt.newTenor > 0) ? promoSt.newTenor : 0;
-    var spokenTenor = (potTenorNum > 0 && newTenorNum > 0) ? (newTenorNum + ' bulan, potongan ' + potTenorNum + ' bulan dari ' + promoSt.tenor) : tenorStr;
-    var core = motorSpoken +
-      (dpStr ? ', DP ' + dpStr : '') +
-      (cicilStr ? ', cicilan ' + cicilStr + ' per bulan' : '') +
-      (spokenTenor ? ', tenor ' + spokenTenor : '');
-    var styloShort = isStylo ? ' Oh iya, Stailo lagi inden 3 sampai 7 minggu ya.' : '';
+    // Format ringkas untuk suara (tanpa bertele-tele: siapa, motor apa, DP berapa, cicilan berapa, tenor)
+    var dpSpoken = effDpNum > 0 ? humanizeRpShort(effDpNum) : '';
+    var cicSpoken = effCicNum > 0 ? humanizeRpShort(effCicNum) : '';
+    var tenorSpoken = effTenorNum > 0 ? (effTenorNum + ' bulan') : '';
 
-    var templates;
-    if (isPromoActive && isBeat) {
-      var beatPromoTemplates = [
-        'Asik nih ' + who + ', ' + core + '! Ini udah kepotong promo aktif ya' + (subDpRp ? ', subsidi DP ' + subDpRp : '') + '. Ringan banget buat harian!' + ctaNote,
-        'Siap ' + who + ', ' + motorSpoken + ' lagi ada promo kece nih! Jadi ' + (dpStr ? 'DP ' + dpStr : 'DP ringan') + (cicilStr ? ', cicilan ' + cicilStr : '') + (tenorStr ? ' kali ' + tenorStr : '') + '. Gas sebelum kehabisan!' + ctaNote,
-        'Nih ' + who + ', udah diitungin pakai promo ya: ' + core + '. Enak kan? Gaji bulanan masih aman banget!' + ctaNote,
-        'Wih mantap ' + who + ', ' + core + ' udah harga promo! Unit 2026 gress, tinggal pilih warna yang cocok!' + ctaNote,
-        'Oke ' + who + ', khusus ' + motorSpoken + ' promo udah otomatis masuk: ' + core + '. Udah termasuk free ongkir Bandung Raya!' + ctaNote,
-        'Cek layar ya ' + who + '! ' + core + '. Ini bukan harga normal, udah dipotong promo resmi biar makin enteng!' + ctaNote,
-        'Gaskeun ' + who + ', ' + motorSpoken + ' dengan promo aktif jatuhnya ' + (dpStr ? 'DP ' + dpStr : 'ringan') + (cicilStr ? ', angsuran ' + cicilStr : '') + (tenorStr ? ' selama ' + tenorStr : '') + '. Santuy banget di kantong!' + ctaNote,
-        'Udah berubah di layar ' + who + '! ' + core + '. Cocok buat kerja, kuliah, atau antar jemput harian!' + ctaNote,
-        'Buat ' + who + ' yang lagi cari motor irit tapi hemat DP: ' + core + ', udah masuk promo tuh!' + ctaNote,
-        'Beres ' + who + ', simulasi promo ' + core + '. Kalau mau naik DP biar cicilan makin tipis, sebut aja angkanya ya!' + ctaNote
-      ];
-      templates = beatPromoTemplates;
+    var partsVoice = [];
+    if (dpSpoken) partsVoice.push('DP ' + dpSpoken);
+    if (cicSpoken) partsVoice.push('cicilan ' + cicSpoken);
+    if (tenorSpoken) partsVoice.push(tenorSpoken);
+
+    var voiceText;
+    if (busy) {
+      voiceText = who + ', ' + motorSpoken + (partsVoice.length ? ', ' + partsVoice.join(', ') : '') + '.';
     } else if (isPromoActive) {
-      templates = [
-        'Siap ' + who + ', ' + core + '! Promo udah otomatis kepotong di layar ya.' + styloShort + ctaNote,
-        'Asik ' + who + ', ' + core + '. Harga udah termasuk promo aktif bulan ini!' + styloShort + ctaNote,
-        'Nih ' + who + ', udah masuk potongan promo: ' + core + '.' + styloShort + ctaNote,
-        'Mantap ' + who + ', ' + core + ', udah lebih ringan berkat promo aktif!' + styloShort + ctaNote
-      ];
-    } else if (isCarryover && tenorStr) {
-      templates = [
-        'Oke ' + who + ', tenor udah diganti nih: ' + core + '. Ini masih harga sistem normal, belum termasuk promo ya.' + styloShort + ctaNote,
-        'Sip ' + who + ', kalau ' + tenorStr + ' jadi ' + core + '. Catatannya ini masih harga normal belum kepotong promo ya!' + styloShort + ctaNote,
-        'Udah aku geserin ' + who + '! ' + core + '. Masih harga standar sistem, mau cek promo khususnya? WA di bio!' + styloShort + ctaNote,
-        'Gini nih ' + who + ' hitungannya: ' + core + '. Belum masuk potongan promo ya Kak.' + styloShort + ctaNote
-      ];
-    } else if (isCarryover && dpStr) {
-      templates = [
-        'Siap ' + who + ', DP dinaikin jadi ' + core + '. Makin enteng cicilannya! Ini masih harga normal belum promo ya.' + styloShort + ctaNote,
-        'Sip ' + who + ', dengan DP ' + dpStr + ' jadi ' + core + '. Masih harga sistem normal, belum kepotong promo bulan ini.' + styloShort + ctaNote,
-        'Cakep nih ' + who + ', ' + core + '. Makin gede DP makin santai bulanannya. Harga normal belum promo ya!' + styloShort + ctaNote
-      ];
-    } else if (isBeat) {
-      templates = [
-        'Siap ' + who + ', ' + core + '. Ini masih harga sistem normal ya Kak, belum diaktifkan promonya.' + ctaNote,
-        'Oke ' + who + ', ' + core + '. Oh iya, buat New BeAT biasanya ada program promo menarik, tanya langsung di WA bio biar dicekin!' + ctaNote,
-        'Nih ' + who + ', ' + core + '. Masih angka normal sistem, belum kepotong subsidi DP maupun cicilan ya.' + ctaNote,
-        'Cek layar ya ' + who + ', ' + core + '. Kalau mau bandingin sama varian BeAT lain kayak Deluxe atau Street, sebut aja!' + ctaNote,
-        'Mantap ' + who + ', ' + core + '. Masih harga standar ya, kalau promo diaktifin biasanya jauh lebih enteng!' + ctaNote
-      ];
+      voiceText = 'Oke ' + who + ', ' + motorSpoken + ' promo, ' + partsVoice.join(', ') + (potTenorNum > 0 ? ', potongan 1 bulan.' : '.');
     } else {
-      templates = [
-        'Oke ' + who + ', ' + core + '. Ini masih harga sistem normal ya, belum termasuk promo bulan ini.' + styloShort + ctaNote,
-        'Siap ' + who + ', ' + core + '. Catatan ya, angka ini harga normal, belum dapet potongan promo.' + styloShort + ctaNote,
-        'Nih ' + who + ', ' + core + '. Untuk motor ini belum ada promo aktif di sistem, tapi boleh tanya opsi terbaiknya di WA bio!' + styloShort + ctaNote,
-        'Udah tampil di layar ' + who + '! ' + core + '. Masih harga normal ya Kak, santai aja bisa kita atur sesuai budget.' + styloShort + ctaNote,
-        'Cek dulu ya ' + who + ', ' + core + '. Harga standar sistem, belum masuk diskon dealer kalau ada.' + styloShort + ctaNote,
-        'Sip ' + who + ', ' + core + '. Mau naik turunin DP atau ganti tenor? Komen aja, aku siap bantu hitungin!' + styloShort + ctaNote
-      ];
+      voiceText = 'Siap ' + who + ', ' + motorSpoken + ', ' + partsVoice.join(', ') + '.';
     }
 
-    var bubble = (cicilStr ? cicilStr + '/bln' : 'Cek layar!') + (tenorStr ? ' · ' + tenorStr : '');
-    var banner = motorRaw + (isPromoActive ? ' · PROMO' : '') + (dpStr ? ' · DP ' + dpStr : '') + (cicilStr ? ' · ' + cicilStr + '/bln' : '');
+    // Format praktis & ANGKA untuk layout chat WA (bukan kalimat panjang)
+    var waParts = [];
+    if (effDpNum > 0) waParts.push('DP ' + formatRpCompact(effDpNum));
+    if (effCicNum > 0) waParts.push(formatRpCompact(effCicNum) + '/bln');
+    if (effTenorNum > 0) waParts.push(effTenorNum + ' bln' + (potTenorNum > 0 ? ' (pot. 1x)' : ''));
+    var waText = motorShort + (isPromoActive ? ' · PROMO' : '') + (waParts.length ? ' · ' + waParts.join(' · ') : '');
+
+    var banner = isPromoActive ? 'SIMULASI PROMO' : 'SIMULASI';
+    var bubble = (effCicNum > 0 ? formatRpCompact(effCicNum) + '/bln' : 'Cek layar!') + (effTenorNum > 0 ? ' · ' + effTenorNum + ' bln' : '');
     return {
-      text: pickFrom(templates, idx),
+      text: voiceText,
+      waText: waText,
       banner: banner,
-      shortBubble: bubble.slice(0, 22)
+      shortBubble: bubble.slice(0, 22),
+      priority: 3
     };
   }
 
@@ -1092,7 +1115,8 @@
     if (/\b(potongan\s*(tenor|1x|sekali)|maksud(nya)?\s*potongan|29\s*(jadi|ke)\s*28|23\s*(jadi|ke)\s*22)\b/.test(comment)) {
       return {
         text: 'Maksud potongan tenor itu bebas satu kali angsuran terakhir ya ' + who + 'contohnya di promo New BeAT, tenor 29 jadi 28 bulan dan 23 jadi 22 bulan. Lumayan banget kan?',
-        banner: 'Potongan Tenor 1 Bln',
+        waText: 'Bebas 1x angsuran akhir: 29→28 bln · 23→22 bln',
+        banner: 'POT. TENOR',
         shortBubble: '29→28 · 23→22!'
       };
     }
@@ -1134,29 +1158,33 @@
     if (/\b(udah\s*inden|sudah\s*inden|dah\s*inden|blm\s*datang|belum\s*datang|nunggu\s*inden|kapan\s*datang|antrean\s*inden)\b/.test(comment)) {
       return {
         text: 'Waduh sabar ya ' + who + 'ikut deg-degan juga nih nunggu unitnya. Biar nggak nebak-nebak, langsung chat WA di bio buat dicekin posisi antrean indennya sekarang!',
-        banner: 'Cek Antrean Inden',
-        shortBubble: 'Cek antrean di WA!'
+        waText: 'Cek posisi antrean inden: WA 0851-5507-0692',
+        banner: 'ANTREAN',
+        shortBubble: 'Cek WA!'
       };
     }
     if (/\b(pengajuan\s*(ke\s*mana|kemana|lewat\s*mana|gimana)|ajukan\s*(ke\s*mana|kemana)|cara\s*(pengajuan|ajukan|daftar))\b/.test(comment)) {
       return {
         text: 'Pengajuannya resmi ke Daya Motor Cibiru ya ' + who + 'tinggal klik WA di bio, nanti langsung dibantu Dion dari awal sampai beres. Nggak ribet kok!',
-        banner: 'Pengajuan via WA Dion',
-        shortBubble: 'WA Daya Motor Cibiru!'
+        waText: 'Daya Motor Cibiru · Dion · WA 0851-5507-0692',
+        banner: 'PENGAJUAN',
+        shortBubble: 'WA 0851-5507-0692'
       };
     }
     if (/\b(ktp\s*luar|luar\s*(bandung|bdg|kota|daerah)|makassar|palembang|malang|jogja|yogyakarta|bogor|bekasi|jakarta|depok|tangerang|surabaya|semarang|medan|bali|lampung|gunung\s*sindur|sulawesi|sumatra|sumatera|kalimantan|papua|ntt|ntb|aceh|riau|batam)\b/.test(comment)) {
       return {
         text: 'Kalau KTP atau domisili luar Bandung bisa kita obrolin dulu syarat khususnya ya ' + who + 'soalnya tiap area beda ketentuan leasing. Colek santai aja WA di bio!',
-        banner: 'KTP / Area Luar BDG',
+        waText: 'KTP/area luar BDG: syarat khusus cek WA 0851-5507-0692',
+        banner: 'DOMISILI',
         shortBubble: 'Cek area di WA!'
       };
     }
     if (/\b(cbr\s*250|forza|transalp|nx\s*500|dio|monkey|dax|em1|cuv|icon|big\s*bike)\b/.test(comment)) {
       return {
         text: 'Untuk unit khusus itu belum masuk simulasi layar ya ' + who + 'tapi boleh banget tanyain harga resmi dan stoknya langsung lewat WA di bio!',
-        banner: 'Unit Khusus · Cek WA',
-        shortBubble: 'Cek di WA bio!'
+        waText: 'Unit khusus belum ada di layar · Cek OTR via WA',
+        banner: 'UNIT KHUSUS',
+        shortBubble: 'Cek WA!'
       };
     }
     if (/\b(hino|truk|truck|bus|mobil|angkot|fuso)\b/.test(comment)) {
@@ -1186,14 +1214,14 @@
           'Mumpung anget ' + who + 'promo New BeAT lagi aktif banget! BeAT CBS bisa start DP bayar 500 ribu cicilan 818 ribu aja, unit 2026 gress!',
           'Bener banget ' + who + 'buat semua varian BeAT lagi ada promo resmi. Mau kredit dapet subsidi DP gede, mau cash dapet potongan 900 ribu!'
         ];
-        return { text: pickFrom(beatPromoFaqs, idx), banner: 'Promo New BeAT Aktif!', shortBubble: 'Promo BeAT aktif!' };
+        return { text: pickFrom(beatPromoFaqs, idx), waText: 'Promo BeAT: DP mulai Rp 500rb · Cicilan -Rp 75rb (35 bln) · 29→28 / 23→22 · Cash -Rp 900rb', banner: 'PROMO BEAT', shortBubble: 'Promo BeAT aktif!' };
       }
       var promoGeneral = [
         'Siap ' + who + 'buat saat ini promo resmi yang udah masuk sistem itu semua varian New BeAT ya! Kredit ada subsidi DP, cash diskon 900 ribu. Tipe lain bisa cek promo dealer via WA di bio!',
         'Info santai ' + who + 'promo yang aktif di layar sekarang khusus keluarga New BeAT ya, mulai DP ringan sampai diskon cash 900 ribu. Kalau incaranmu Vario, Scoopy, atau PCX, langsung chat WA di bio biar dicekin program terbaru!',
         'Ada dong ' + who + 'untuk New BeAT semua varian lagi jalan promonya! Buat tipe Honda lain kita juga sering ada program khusus, tanya santai aja lewat WA di link bio ya!'
       ];
-      return { text: pickFrom(promoGeneral, idx), banner: 'Info Promo Resmi', shortBubble: 'BeAT lagi promo!' };
+      return { text: pickFrom(promoGeneral, idx), waText: 'Promo aktif: 4 varian New BeAT (DP mulai Rp 500rb · Cash -Rp 900rb). Tipe lain cek WA.', banner: 'INFO PROMO', shortBubble: 'BeAT lagi promo!' };
     }
 
     // 3. Stok / ready / inden
@@ -1203,7 +1231,7 @@
           'Siap ' + who + 'Stailo 160 lagi laris manis nih, jadi posisinya inden 3 sampai 7 minggu ya. Kalau mau ngamanin antrean lebih awal, gas WA di bio!',
           'Jujur apa adanya ya ' + who + 'Stailo 160 itu inden 3 sampai 7 minggu karena peminatnya rame banget. Yang cepet masuk antrean biasanya duluan dapet unit!'
         ];
-        return { text: pickFrom(styloStok, idx), banner: 'Stok Stylo · Inden 3–7 Mgg', shortBubble: 'Stylo inden 3–7 mgg!' };
+        return { text: pickFrom(styloStok, idx), waText: 'Stylo 160: Inden 3–7 minggu · Amankan antrean via WA', banner: 'STOK STYLO', shortBubble: 'Inden 3–7 mgg!' };
       }
       var unitLabel = mSpoken ? ('unit ' + mSpoken) : 'unit Honda lainnya';
       var readyList = [
@@ -1211,7 +1239,7 @@
         'Aman ' + who + 'selain Stailo, ' + unitLabel + ' umumnya ready nih. Mau langsung difotoin warna yang ada di gudang? Klik link di bio ya!',
         'Bisa langsung proses ' + who + unitLabel + ' rata-rata siap meluncur. Tinggal pilih warna favorit, kita bantu sampai unit nyampe rumah!'
       ];
-      return { text: pickFrom(readyList, idx), banner: mName ? ('Cek Stok · ' + mName) : 'Cek Stok Unit', shortBubble: 'Rata-rata ready!' };
+      return { text: pickFrom(readyList, idx), waText: (mName ? shortMotorLabel(mName) : 'Unit Honda') + ': rata-rata ready · Cek warna via WA', banner: 'CEK STOK', shortBubble: 'Rata-rata ready!' };
     }
 
     // 4. DP 0% / tanpa DP
@@ -1220,7 +1248,7 @@
         'Waduh belum ada DP nol persen nih ' + who + 'aturan leasing resmi mulai DP 15 persen dari OTR. Tapi kalau ambil New BeAT pas promo aktif, DP bayarnya bisa enteng banget mulai 500 ribuan aja!',
         'Belum bisa nol persen ' + who + 'biar sama-sama aman dan cepat ACC, minimal DP 15 persen ya. Tenang aja, buat beberapa tipe ada subsidi DP jadi bayar awalnya tetap ramah di kantong!'
       ];
-      return { text: pickFrom(noDpList, idx), banner: 'DP Min 15%', shortBubble: 'DP min 15% ya!' };
+      return { text: pickFrom(noDpList, idx), waText: 'DP min 15% OTR · Promo BeAT DP bayar mulai Rp 500rb', banner: 'DP MIN 15%', shortBubble: 'DP min 15%!' };
     }
 
     // 5. Warna
@@ -1239,7 +1267,7 @@
         'Tenang ' + who + 'nggak ribet kok! Cukup siapin KTP dan KK, nanti tim kita bantu cek kelengkapan dan atur waktu survei yang enak. Estimasi 1 sampai 2 hari beres!',
         'Santuy aja ' + who + 'kalau soal proses atau pengajuan yang masih ragu-ragu, kita bisa bantu cek dulu lewat WA di bio secara privat sebelum jalan. Aman dan nggak dipaksa!'
       ];
-      return { text: pickFrom(prosesList, idx), banner: 'Proses 1–2 Hari · Dibantu ACC', shortBubble: 'Cukup KTP & KK!' };
+      return { text: pickFrom(prosesList, idx), waText: 'Syarat: KTP + KK · Proses 1–2 hari kerja', banner: 'SYARAT', shortBubble: 'KTP + KK!' };
     }
 
     // 7. Area / ongkir / alamat dealer
@@ -1249,7 +1277,7 @@
         'Tenang ' + who + 'pengiriman se-Bandung Raya gratis ongkir ya! Kalau domisili luar Bandung atau KTP daerah, kita bisa obrolin dulu syarat khususnya di WA bio, santai aja!',
         'Bisa mampir atau dianter ' + who + 'markas kita di Daya Motor Cibiru. Khusus Bandung Raya free ongkir ya, tinggal duduk manis di rumah!'
       ];
-      return { text: pickFrom(areaList, idx), banner: 'Free Ongkir Bandung Raya', shortBubble: 'Gratis ongkir BDG!' };
+      return { text: pickFrom(areaList, idx), waText: 'Daya Motor Cibiru · Free ongkir Bandung Raya · Luar BDG cek WA', banner: 'ONGKIR', shortBubble: 'Free ongkir BDG!' };
     }
 
     // 8. Atas nama keluarga
@@ -1280,8 +1308,9 @@
           'Pilihan tenornya fleksibel banget ' + who + 'ada 11, 17, 23, 29, sampai 35 bulan. Tinggal sesuaikan aja sama kenyamanan bulananmu!',
           'Mau cepet lunas bisa ambil 11 atau 17 bulan ' + who + 'mau yang santuy di kantong bisa tarik sampai 35 bulan. Mau aku simulasiin yang mana?'
         ], idx),
-        banner: 'Tenor 11–35 Bulan',
-        shortBubble: 'Tenor 11–35 bln!'
+        waText: 'Tenor: 11 / 17 / 23 / 29 / 35 bln',
+        banner: 'TENOR',
+        shortBubble: '11–35 bln!'
       };
     }
 
@@ -1701,14 +1730,14 @@
     var myToken = playToken;
     ttsCurrentStartedAt = Date.now();
     if (ttsPreemptTimer) { clearTimeout(ttsPreemptTimer); ttsPreemptTimer = null; }
-    var safetyTimer = setTimeout(releaseOnce, 22000);
+    var safetyTimer = setTimeout(releaseOnce, 10000);
     var onDone = function (statusMsg) {
       clearTimeout(safetyTimer);
       activeIsReply = false;
       setSpeakingUI(false);
       emitStatus(statusMsg || 'Selesai · Respon komentar');
       releaseOnce();
-      if (!ttsReplyQueue.length && pref.enabled && pref.tts) scheduleNextInteraction(4500);
+      if (!ttsReplyQueue.length && pref.enabled && pref.tts) scheduleNextInteraction(isLiveBusy() ? 1500 : 4500);
     };
     var onFail = function () {
       clearTimeout(safetyTimer);
@@ -1717,7 +1746,7 @@
         return;
       }
       speakBrowserTtsOrClip(replyObj, fallbackClipId, userName);
-      setTimeout(releaseOnce, 4500);
+      setTimeout(releaseOnce, 2200);
     };
 
     tryLocalNeuralTts(replyObj.text, myToken, replyObj, onDone, onFail);
@@ -1725,29 +1754,48 @@
   }
 
   function speakDynamicOrFallback(replyObj, fallbackClipId, userName, questionText) {
-    if (replyObj && replyObj.text) {
+    recordLiveActivity();
+    var waAnswer = (replyObj && replyObj.waText) ? replyObj.waText : (replyObj ? replyObj.text : '');
+    if (waAnswer) {
       try {
         window.dispatchEvent(new CustomEvent('honda:qa-answer', {
           detail: {
             user: userName || '',
             question: questionText || '',
-            answer: replyObj.text,
-            tag: replyObj.banner || 'JAWAB'
+            answer: waAnswer,
+            tag: (replyObj && replyObj.banner) || 'JAWAB'
           }
         }));
       } catch (eQa1) {}
     }
     if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) return false;
-    // Simpan maksimal 1 antrian terbaru agar penonton tidak menunggu lama
-    if (ttsReplyQueue.length >= 1) ttsReplyQueue = [];
-    ttsReplyQueue.push({ replyObj: replyObj, fallbackClipId: fallbackClipId, userName: userName });
+    var prio = (replyObj && typeof replyObj.priority === 'number') ? replyObj.priority : (fallbackClipId === 'reply_sim' ? 3 : (fallbackClipId === 'reply_greet' || fallbackClipId === 'keep_watching' ? 1 : 2));
+    var busyNow = isLiveBusy();
+    // Saat live rame, skip suara sapaan/non-honda agar fokus ke simulasi & pertanyaan penting (tetap tampil di layout WA!)
+    if (busyNow && prio <= 1 && (ttsQueueBusy || ttsReplyQueue.length > 0)) {
+      logTtsDiag('busy_skip_low', { user: userName || '', prio: prio });
+      return false;
+    }
+    var uNormQ = String(userName || '_anon').toLowerCase();
+    // Hapus duplikat user yang sama di antrian
+    for (var qi = ttsReplyQueue.length - 1; qi >= 0; qi--) {
+      if (String(ttsReplyQueue[qi].userName || '_anon').toLowerCase() === uNormQ) {
+        ttsReplyQueue.splice(qi, 1);
+      }
+    }
+    ttsReplyQueue.push({ replyObj: replyObj, fallbackClipId: fallbackClipId, userName: userName, priority: prio });
+    // Urutkan prioritas tinggi (simulasi) di depan, maksimal 4 antrian agar tidak drop saat rame
+    ttsReplyQueue.sort(function (a, b) { return (b.priority || 2) - (a.priority || 2); });
+    if (ttsReplyQueue.length > 4) ttsReplyQueue.length = 4;
+
     if (!ttsQueueBusy) {
       drainTtsReplyQueue();
     } else {
-      logTtsDiag('queued', { qLen: ttsReplyQueue.length, user: userName || '' });
-      // Jika kalimat sebelumnya sudah jalan >= 2.8 detik, segera potong halus & jawab penonton terbaru
+      logTtsDiag('queued', { qLen: ttsReplyQueue.length, busy: busyNow, prio: prio, user: userName || '' });
+      // Saat rame potong halus setelah 1.8 detik; normal setelah 2.6 detik
+      var minHold = busyNow ? 1800 : 2600;
       var elapsedMs = Date.now() - (ttsCurrentStartedAt || 0);
-      var waitBeforeCut = Math.max(0, 2800 - elapsedMs);
+      var waitBeforeCut = Math.max(0, minHold - elapsedMs);
       if (ttsPreemptTimer) clearTimeout(ttsPreemptTimer);
       ttsPreemptTimer = setTimeout(function () {
         ttsPreemptTimer = null;
@@ -1812,7 +1860,7 @@
       if (deep && deep.text) {
         try {
           window.dispatchEvent(new CustomEvent('honda:qa-answer', {
-            detail: { user: detail.user || '', question: detail.comment || '', answer: deep.text, tag: deep.banner || 'INFO' }
+            detail: { user: detail.user || '', question: detail.comment || '', answer: deep.waText || deep.text, tag: deep.banner || 'INFO' }
           }));
         } catch (eQa0) {}
       }
@@ -1843,7 +1891,7 @@
       var snap = readLiveSnapshot();
       var replyObj = buildDynamicSimReply(detail, snap);
       speakDynamicOrFallback(replyObj, fallbackId, detail.user, detail.comment || '');
-    }, 60);
+    }, 140);
   }
 
   function startScreenAwareness() {
