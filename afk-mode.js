@@ -888,8 +888,8 @@
   function buildDynamicSimReply(detail, snap) {
     var motorRaw = (detail && detail.motorName) || (snap && snap.motor) || 'Honda';
     var motorSpoken = pronounceMotor(motorRaw);
-    var rawUser = String((detail && detail.user) || '').replace(/^@/, '').trim();
-    var isGenericUser = !rawUser || /^(suara|penonton|tester|anon|_anon)$/i.test(rawUser);
+    var rawUser = String((detail && detail.user) || '').replace(/^@/, '').replace(/[^a-zA-Z0-9\s._-]/g, '').replace(/\s+/g, ' ').trim();
+    var isGenericUser = !rawUser || rawUser.length < 2 || /^(suara|penonton|tester|anon|_anon)$/i.test(rawUser);
     var who = isGenericUser ? 'Kak' : ('Kak ' + rawUser.slice(0, 14));
     var intent = (detail && detail.intent) || {};
     var isCash = !!intent.isCash;
@@ -1035,11 +1035,18 @@
   // Jawaban nyeletuk sopan & lucu untuk motor kompetitor (NMAX, Aerox, KLX, Vespa, dll.)
   function buildCompetitorBanterReply(detail) {
     var comment = String((detail && detail.comment) || '').toLowerCase();
-    var rawU = String((detail && detail.user) || '').replace(/^@/, '').trim();
-    var isGenU = !rawU || /^(suara|penonton|tester|anon|_anon)$/i.test(rawU);
+    var rawU = String((detail && detail.user) || '').replace(/^@/, '').replace(/[^a-zA-Z0-9\s._-]/g, '').replace(/\s+/g, ' ').trim();
+    var isGenU = !rawU || rawU.length < 2 || /^(suara|penonton|tester|anon|_anon)$/i.test(rawU);
     var who = isGenU ? 'Kak' : ('Kak ' + rawU.slice(0, 14));
     var idx = infoReplyCounter++;
 
+    if (/\b(hino|truk|truck|bus|mobil|angkot|fuso)\b/.test(comment)) {
+      return {
+        text: 'Waduh ' + who + ', itu mah gede banget haha! Di sini kita jualan motor Honda biar gampang nyelip di Bandung. Mau cek BeAT, Vario, atau PCX?',
+        banner: 'Santuy · Tim Honda',
+        shortBubble: 'Kegedean haha!'
+      };
+    }
     var brandMatch = comment.match(/\b(nmax|n\s*max|aerox|filano|fazzio|lexi|xmax|r15|r25|mt\s*15|mt15|wr\s*155|wr155|yamaha|klx|ninja|kawasaki|vespa|piaggio|suzuki|nex|burgman|satria|gsx|mx\s*king|mio|freego|gear\s*125)\b/);
     var mentioned = brandMatch ? brandMatch[0].toUpperCase().replace(/\s+/g, '') : 'motor sebelah';
 
@@ -1067,8 +1074,8 @@
   // Jawaban kontekstual santuy, enjoy, luas & persuasif untuk semua pertanyaan dasar live
   function buildContextualFaqReply(detail) {
     var comment = String((detail && detail.comment) || '').toLowerCase();
-    var rawFaqU = String((detail && detail.user) || '').replace(/^@/, '').trim();
-    var isGenFaqU = !rawFaqU || /^(suara|penonton|tester|anon|_anon)$/i.test(rawFaqU);
+    var rawFaqU = String((detail && detail.user) || '').replace(/^@/, '').replace(/[^a-zA-Z0-9\s._-]/g, '').replace(/\s+/g, ' ').trim();
+    var isGenFaqU = !rawFaqU || rawFaqU.length < 2 || /^(suara|penonton|tester|anon|_anon)$/i.test(rawFaqU);
     var who = isGenFaqU ? 'Kak, ' : ('Kak ' + rawFaqU.slice(0, 14) + ', ');
     var idx = infoReplyCounter++;
     var mName = String((detail && detail.motorName) || '').trim();
@@ -1080,6 +1087,64 @@
       if (typeof window.__getHondaPromoState === 'function') promoSt = window.__getHondaPromoState();
     } catch (e) {}
     var isPromoActive = !!(promoSt && promoSt.active);
+
+    // 0. Real-log edge cases (potongan tenor, double credit, nego/cashback, BI checking, 24 bln/telur, Sunda/nabung, unit khusus, truk/candaan)
+    if (/\b(potongan\s*(tenor|1x|sekali)|maksud(nya)?\s*potongan|29\s*(jadi|ke)\s*28|23\s*(jadi|ke)\s*22)\b/.test(comment)) {
+      return {
+        text: 'Maksud potongan tenor itu bebas satu kali angsuran terakhir ya ' + who + 'contohnya di promo New BeAT, tenor 29 jadi 28 bulan dan 23 jadi 22 bulan. Lumayan banget kan?',
+        banner: 'Potongan Tenor 1 Bln',
+        shortBubble: '29→28 · 23→22!'
+      };
+    }
+    if (/\b(masih\s*(ada|punya)\s*cicilan|double|dobel|cicilan\s*(berjalan|lain)|belum\s*lunas|take\s*over|ambil\s*lagi)\b/.test(comment)) {
+      return {
+        text: 'Kalau masih ada cicilan berjalan tetap bisa kita bantu cek dulu ya ' + who + 'biasanya leasing lihat riwayat angsuran lancar dan udah jalan minimal beberapa bulan. Konsul privat aja di WA bio!',
+        banner: 'Info Cicilan Berjalan',
+        shortBubble: 'Bantu cek di WA!'
+      };
+    }
+    if (/\b(nego|kurang(in)?|cashback|casback|uang\s*kembali|masuk\s*dp|potong\s*langsung)\b/.test(comment)) {
+      return {
+        text: 'Di sini transparan ya ' + who + 'potongan promo langsung mengurangi DP bayar atau angsuran biar nggak ribet. Kalau mau atur biar pas sama budget bulanan, ngobrol santai aja di WA bio!',
+        banner: 'Transparan Tanpa Ribet',
+        shortBubble: 'Potongan langsung!'
+      };
+    }
+    if (/\b(be\s*ceking|bi\s*ceking|bi\s*check|slik|macet|galbay|telat\s*bayar|blacklist)\b/.test(comment)) {
+      return {
+        text: 'Tenang ' + who + 'kalau soal riwayat kredit atau BI checking, paling enak kita cek privat dulu lewat WA di bio. Santai aja, nggak bakal malu dan kita cariin opsi paling pas!',
+        banner: 'Cek SLIK Privat WA',
+        shortBubble: 'Cek privat di WA!'
+      };
+    }
+    if (/\b(24\s*(bln|bulan)|2\s*(thn|tahun|taun)|telur|1\s*bulan)\b/.test(comment)) {
+      return {
+        text: 'Oke ' + who + 'pilihan tenor resmi kita ada 11, 17, 23, 29, sampai 35 bulan ya. Kalau incaranmu sekitar 2 tahun, paling dekat itu di 23 bulan, dan khusus promo BeAT jadi 22 bulan!',
+        banner: 'Pilihan Tenor Resmi',
+        shortBubble: '2 thn ≈ 23 bln!'
+      };
+    }
+    if (/\b(abi\s*polow|polow\s*heula|follow\s*dulu|ngumpulin\s*dp|nabung|lebaran|nuhun|hatur\s*nuhun|haturnuhun)\b/.test(comment)) {
+      return {
+        text: 'Hatur nuhun pisan ' + who + 'santai aja! Semoga lancar rezekinya biar cepet kebeli motor impiannya. Kapan pun siap gaskeun, tinggal colek kita ya!',
+        banner: 'Hatur Nuhun Pisan!',
+        shortBubble: 'Nuhun! Ditunggu!'
+      };
+    }
+    if (/\b(cbr\s*250|forza|monkey|dax|em1|cuv|icon|big\s*bike)\b/.test(comment)) {
+      return {
+        text: 'Untuk unit khusus itu belum masuk simulasi layar ya ' + who + 'tapi boleh banget tanyain harga resmi dan stoknya langsung lewat WA di bio!',
+        banner: 'Unit Khusus · Cek WA',
+        shortBubble: 'Cek di WA bio!'
+      };
+    }
+    if (/\b(hino|truk|truck|bus|mobil|angkot|fuso)\b/.test(comment)) {
+      return {
+        text: 'Waduh gede banget itu mah ' + who + 'haha! Di sini khusus motor Honda biar enak nyelip di Bandung. Mau cek PCX, Stylo, atau BeAT?',
+        banner: 'Santuy · Tim Honda',
+        shortBubble: 'Kegedean haha!'
+      };
+    }
 
     // 1. Sapaan / greeting santai
     if ((detail && detail.topic === 'greet') || /\b(halo+|hai+|hi+|assalam|sampurasun|punten|wilujeng|pagi|siang|sore|malem|malam|hadir|absen)\b/.test(comment)) {

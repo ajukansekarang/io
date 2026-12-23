@@ -1992,13 +1992,37 @@
       var c = String((detail && detail.comment) || '').toLowerCase();
       var t = String((detail && detail.topic) || '').toLowerCase();
       var m = String((detail && detail.motorName) || '').trim();
-      var uRaw = String((detail && detail.user) || '').replace(/^@/, '').trim();
-      var who = (uRaw && !/^(penonton|suara|_anon|anon)$/i.test(uRaw)) ? ('Kak ' + uRaw.slice(0, 12)) : 'Kak';
+      var uRaw = String((detail && detail.user) || '').replace(/^@/, '').replace(/[^a-zA-Z0-9\s._-]/g, '').replace(/\s+/g, ' ').trim();
+      var who = (uRaw && uRaw.length >= 2 && !/^(penonton|suara|_anon|anon)$/i.test(uRaw)) ? ('Kak ' + uRaw.slice(0, 12)) : 'Kak';
       if (/\b(ktp\s*luar|luar\s*(bandung|bdg|kota|daerah)|beda\s*ktp|domisili|ngontrak|kos)\b/.test(c)) {
         return { tag: 'DOMISILI', ans: 'Kalau KTP luar Bandung bisa kita cek dulu syarat khususnya ya ' + who + ', santai aja langsung ngobrol di WA di atas!' };
       }
       var isPromoArmedNow = !!window.__isPromoArmed;
       var isBeatCtx = /\bbeat\b/.test(c) || /\bbeat\b/i.test(m);
+      if (/\b(potongan\s*(tenor|1x|sekali)|maksud(nya)?\s*potongan|29\s*(jadi|ke)\s*28|23\s*(jadi|ke)\s*22)\b/.test(c)) {
+        return { tag: 'POT. TENOR', ans: 'Maksudnya bebas 1 kali angsuran terakhir ya ' + who + '! Contoh di promo BeAT, tenor 29 jadi 28 bln dan 23 jadi 22 bln.' };
+      }
+      if (/\b(masih\s*(ada|punya)\s*cicilan|double|dobel|cicilan\s*(berjalan|lain)|belum\s*lunas|take\s*over|ambil\s*lagi)\b/.test(c)) {
+        return { tag: 'KREDIT', ans: 'Masih ada cicilan berjalan tetap bisa kita cek dulu peluangnya ya ' + who + ' (biasanya lihat riwayat lancar & masa angsuran). Konsul privat via WA!' };
+      }
+      if (/\b(nego|kurang(in)?|cashback|casback|uang\s*kembali|masuk\s*dp|potong\s*langsung)\b/.test(c)) {
+        return { tag: 'NEGO/PROMO', ans: 'Di sistem kita potongan langsung mengurangi DP bayar/cicilan biar transparan ya ' + who + '. Mau atur sesuai budget? Langsung WA aja santai!' };
+      }
+      if (/\b(be\s*ceking|bi\s*ceking|bi\s*check|slik|macet|galbay|telat\s*bayar|blacklist)\b/.test(c)) {
+        return { tag: 'CEK SLIK', ans: 'Soal riwayat kredit / SLIK paling aman kita bantu cek privat dulu lewat WA di atas ya ' + who + ', biar nggak malu & langsung dikasih solusi!' };
+      }
+      if (/\b(24\s*(bln|bulan)|2\s*(thn|tahun|taun)|telur|1\s*bulan)\b/.test(c)) {
+        return { tag: 'TENOR', ans: 'Pilihan tenor resmi kita 11, 17, 23, 29, & 35 bulan ya ' + who + '. Kalau mau 2 tahun, paling dekat di 23 bln (promo BeAT jadi 22 bln)!' };
+      }
+      if (/\b(abi\s*polow|polow\s*heula|follow\s*dulu|ngumpulin\s*dp|nabung|lebaran|nuhun|hatur\s*nuhun|haturnuhun)\b/.test(c)) {
+        return { tag: 'NUHUN', ans: 'Hatur nuhun pisan ' + who + '! Santai aja, doanya semoga lancar rezekinya—kapan pun siap gaskeun kita tunggu ya!' };
+      }
+      if (/\b(cbr\s*250|forza|monkey|dax|em1|cuv|icon|big\s*bike)\b/.test(c)) {
+        return { tag: 'UNIT KHUSUS', ans: 'Untuk unit khusus itu belum masuk simulasi layar ya ' + who + '. Cek harga OTR & ketersediaannya langsung via WA di atas!' };
+      }
+      if (/\b(hino|truk|truck|bus|mobil|angkot|fuso)\b/.test(c)) {
+        return { tag: 'SANTUY', ans: 'Waduh gede banget itu mah ' + who + ' haha! Di sini khusus motor Honda biar enak nyelip di Bandung. Mau cek PCX atau Vario?' };
+      }
       if (/\b(0\s*dp|dp\s*0|tanpa\s*dp|dp\s*nol|nol\s*dp|gratis\s*dp)\b/.test(c)) {
         if (isBeatCtx && isPromoArmedNow) {
           return { tag: 'DP MIN 15%', ans: 'Belum bisa DP 0% nih ' + who + ', aturan leasing mulai 15%. Tapi khusus New BeAT promo lagi jalan, DP bayar bisa mulai 500rb!' };
