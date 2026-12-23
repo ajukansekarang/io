@@ -864,6 +864,9 @@
       window.showHondaLiveEvent(msg);
       return;
     }
+    if (msg.account || msg.host) {
+      window.__activeTikTokAccount = String(msg.account || msg.host).replace(/^@/, '').trim();
+    }
     if (msg.type === 'status') {
       isLiveConnected = !!msg.tiktokConnected;
       renderStatusBar();
@@ -873,7 +876,7 @@
       var cu = String(msg.comment).trim();
       if (!cu) return;
       var cuUser = String(msg.user || 'penonton').trim() || 'penonton';
-      var cuIsHostReply = cu.charAt(0) === '@' && /^(oeniqlo|bandung_honda)$/i.test(cuUser.replace(/^@/, ''));
+      var cuIsHostReply = cu.charAt(0) === '@' && /^(oeniqlo|bandung_honda|bintang_honda)$/i.test(cuUser.replace(/^@/, ''));
       var cuInfo = cuIsHostReply ? null : detectInfoTopic(cu);
       if (cuInfo && cuInfo.topic && cuInfo.topic !== 'greet') {
         var cuKey = cuUser.toLowerCase();
@@ -884,6 +887,7 @@
             user: cuUser,
             comment: cu,
             topic: cuInfo.topic,
+            account: window.__activeTikTokAccount || '',
             source: 'chat_umum'
           });
           if (typeof window.showHondaSimChat === 'function') window.showHondaSimChat(cuUser, cu);
