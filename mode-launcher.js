@@ -645,7 +645,7 @@
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #iosDealerBar .ios-dealer-title { display: inline-flex !important; align-items: center !important; flex-wrap: nowrap !important; white-space: nowrap !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hsStatusBadge, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-status-badge { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #iosDealerBar, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .live-ios-dealer-strip { position: relative !important; left: 0 !important; right: 0 !important; transform: none !important; width: calc(100% - 24px) !important; max-width: calc(100% - 24px) !important; margin: 2px auto 1px !important; padding: 6px 10px !important; border: 0 !important; background: #E4E6EB !important; box-shadow: 4px 4px 9px rgba(15,20,30,0.12), -3px -3px 7px rgba(255,255,255,0.78) !important; box-sizing: border-box !important; z-index: 16 !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck #honda-qa-strip { display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 3px !important; position: relative !important; width: calc(100% - 12px) !important; max-width: calc(100% - 12px) !important; margin: 1px auto 4px !important; padding: 0 !important; min-height: 0 !important; box-sizing: border-box !important; border-radius: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; z-index: 2 !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 5px !important; position: relative !important; width: calc(100% - 24px) !important; max-width: calc(100% - 24px) !important; margin: 7px auto 2px !important; padding: 8px 11px !important; min-height: 0 !important; box-sizing: border-box !important; border-radius: 16px !important; background: #E4E6EB !important; border: 0 !important; box-shadow: 4px 4px 9px rgba(15,20,30,0.12), -3px -3px 7px rgba(255,255,255,0.78) !important; z-index: 16 !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck { height: auto !important; max-height: 49dvh !important; border-radius: 22px 22px 0 0 !important; border-top: 0 !important; background: #DFE3EA !important; box-shadow: 0 -8px 22px rgba(15,20,30,0.14), inset 0 1.5px 2px rgba(255,255,255,0.86) !important; padding-bottom: max(12px, env(safe-area-inset-bottom, 12px)) !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck .psd-grab-row { padding: 2px 0 1px !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck .psd-slide-ctrl { padding: 3px 10px 4px !important; gap: 5px !important; }',
@@ -659,7 +659,7 @@
       '#honda-qa-strip .hqa-badge { flex: 0 0 auto; padding: 2px 7px; border-radius: 999px; background: linear-gradient(145deg, #62162A, #440E1D); color: #fff; font-size: 8px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; line-height: 1.2; box-shadow: 2px 2px 4px rgba(15,20,30,0.22), inset 0 1px 0 rgba(255,255,255,0.24); }',
       '#honda-qa-strip .hqa-badge.is-non-honda { background: linear-gradient(180deg, #4B5563, #374151); }',
       '#honda-qa-strip .hqa-q { flex: 1 1 auto; min-width: 0; font-size: 10px; font-weight: 600; color: #525B6B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
-      '#honda-qa-strip .hqa-a { font-size: 10px; font-weight: 700; color: #1C1C1E; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; background: #D5DAE3; padding: 4px 10px; border-radius: 10px; box-shadow: inset 2px 2px 4px rgba(15,20,30,0.11), inset -1.5px -1.5px 3px rgba(255,255,255,0.78); }',
+      '#honda-qa-strip .hqa-a { font-size: 11px; font-weight: 700; color: #1C1C1E; line-height: 1.32; min-height: 30px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; background: #D5DAE3; padding: 6px 10px; border-radius: 10px; box-shadow: inset 2px 2px 4px rgba(15,20,30,0.11), inset -1.5px -1.5px 3px rgba(255,255,255,0.78); }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #resultCard { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-specs-row, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-stage-head, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker #motorName { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary { display: block !important; width: calc(100% - 24px) !important; box-sizing: border-box !important; margin: 0 12px 2px !important; padding: 9px 13px 8px !important; border-radius: 18px !important; position: relative !important; z-index: 12 !important; border: 0 !important; background: linear-gradient(145deg, #1B1E24, #101216) !important; box-shadow: 6px 8px 18px rgba(0,0,0,0.28), -2px -2px 6px rgba(255,255,255,0.05), inset 0 1px 0 rgba(255,255,255,0.09) !important; }',
@@ -796,8 +796,8 @@
       'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage { height: clamp(128px, 16.5dvh, 162px) !important; }',
       'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck { padding-bottom: max(16px, env(safe-area-inset-bottom, 16px)) !important; }',
       'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slide-ctrl { padding: 3px 10px 4px !important; }',
-      'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck #honda-qa-strip { gap: 2px !important; margin: 1px auto 3px !important; }',
-      'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck #honda-qa-strip .hqa-a { padding: 4px 9px !important; font-size: 9.5px !important; -webkit-line-clamp: 1 !important; line-height: 1.2 !important; }',
+      'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { gap: 3px !important; margin: 5px auto 2px !important; padding: 6px 9px !important; }',
+      'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-a { padding: 5px 9px !important; font-size: 10px !important; -webkit-line-clamp: 2 !important; line-height: 1.26 !important; min-height: 26px !important; }',
       'html.is-ios body.has-ps-deck #honda-ps-deck .psd-grab-row { padding: 2px 0 1px !important; }',
       'html.is-ios body.has-ps-deck #honda-ps-deck .psd-label-row { margin-bottom: 3px !important; }',
       'html.is-ios body.has-ps-deck #honda-ps-deck .psd-picker-row, html.is-ios body.has-ps-deck #honda-ps-deck .psd-tenor-row, html.is-ios body.has-ps-deck #honda-ps-deck .psd-slider-row { margin-bottom: 4px !important; }',
@@ -1932,15 +1932,18 @@
     el.innerHTML = '<div class="hqa-top"><span class="hqa-badge" id="hqaBadge">SIAP JAWAB</span><span class="hqa-q" id="hqaQuestion">Pertanyaan penonton tampil di sini</span></div><div class="hqa-a" id="hqaAnswer">Tulis tipe motor & tenor di komentar ya</div>';
 
     function mountIntoDeck() {
-      var deck = document.getElementById('honda-ps-deck');
-      if (deck) {
-        var grab = deck.querySelector('#psdGrabRow') || deck.querySelector('.psd-grab-row');
-        if (el.parentNode !== deck) {
-          if (grab && grab.nextSibling) deck.insertBefore(el, grab.nextSibling);
-          else if (grab) deck.appendChild(el);
-          else deck.insertBefore(el, deck.firstChild);
+      var dealerBar = document.getElementById('iosDealerBar');
+      if (dealerBar && dealerBar.parentNode) {
+        if (el.previousSibling !== dealerBar) {
+          if (dealerBar.nextSibling) dealerBar.parentNode.insertBefore(el, dealerBar.nextSibling);
+          else dealerBar.parentNode.appendChild(el);
         }
         return true;
+      }
+      var stack = document.querySelector('.main .stack');
+      if (stack) {
+        if (el.parentNode !== stack) stack.appendChild(el);
+        return false;
       }
       return false;
     }
