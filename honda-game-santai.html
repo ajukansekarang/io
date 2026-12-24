@@ -15,42 +15,10 @@
       --wa-2: #18A75B;
       --ink: #17191E;
       --muted: #5A606B;
-      /* TikTok Live Safe Zone (9:16 portrait) */
-      --tt-safe-top: max(12px, env(safe-area-inset-top, 0px));
-      --tt-safe-right: 10px;
-    }
-    body.is-live-safe {
-      --tt-safe-top: max(62px, calc(env(safe-area-inset-top, 0px) + 44px));
-      --tt-safe-right: 56px;
-      --tt-safe-bottom: 158px;
-    }
-    body.is-live-safe .hud-bottom-bar {
-      bottom: var(--tt-safe-bottom);
-      right: var(--tt-safe-right);
-    }
-    /* Overlay indikator Safe Zone TikTok (hanya muncul saat tombol Safe aktif) */
-    .safe-guide {
-      position: absolute; inset: 0; pointer-events: none; z-index: 4; display: none;
-    }
-    body.is-live-safe .safe-guide { display: block; }
-    .sg-top {
-      position: absolute; top: 0; left: 0; right: 0; height: var(--tt-safe-top);
-      background: rgba(239,68,68,0.16);
-      border-bottom: 1px dashed rgba(250,204,21,0.65);
-      display: flex; align-items: flex-end; justify-content: center; padding-bottom: 3px;
-      font-size: 8px; font-weight: 800; color: rgba(254,240,138,0.9); letter-spacing: 0.4px;
-    }
-    .sg-bot {
-      position: absolute; bottom: 0; left: 0; right: 0; height: var(--tt-safe-bottom);
-      background: rgba(239,68,68,0.18);
-      border-top: 1px dashed rgba(250,204,21,0.7);
-      display: flex; align-items: flex-start; justify-content: center; padding-top: 6px;
-      font-size: 8.5px; font-weight: 800; color: rgba(254,240,138,0.92); letter-spacing: 0.4px;
-    }
-    .sg-right {
-      position: absolute; top: var(--tt-safe-top); bottom: var(--tt-safe-bottom); right: 0; width: 50px;
-      background: rgba(239,68,68,0.12);
-      border-left: 1px dashed rgba(250,204,21,0.5);
+      /* Margin Safe Zone TikTok Live otomatis & permanen (tanpa garis bantu merah) */
+      --tt-safe-top: max(54px, calc(env(safe-area-inset-top, 0px) + 38px));
+      --tt-safe-right: 48px;
+      --tt-safe-bottom: 142px;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -221,42 +189,49 @@
 
     /* Papan Panduan Cara Main & Efek Gift (Terbaca 1 detik oleh penonton baru!) */
     .howto-panel {
-      display: flex; flex-direction: column; gap: 3px;
-      padding: 5px 7px; border-radius: 10px;
-      background: rgba(10,12,17,0.82);
-      border: 1px solid rgba(255,255,255,0.14);
-      backdrop-filter: blur(6px);
+      display: flex; flex-direction: column; gap: 5px;
+      padding: 7px 8px; border-radius: 12px;
+      background: rgba(11,13,19,0.92);
+      border: 1.5px solid rgba(255,255,255,0.2);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.55);
     }
     .howto-panel.hidden { display: none; }
     .howto-row {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      display: grid; grid-template-columns: 1fr; gap: 4px;
     }
     .howto-row.gifts {
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: repeat(3, 1fr); gap: 5px;
     }
     .hw-chip {
-      display: flex; align-items: center; justify-content: space-between; gap: 3px;
-      padding: 3px 6px; border-radius: 6px;
-      background: rgba(255,255,255,0.06);
-      border: 1px solid rgba(255,255,255,0.1);
-      font-size: 8.6px; font-weight: 700; color: #F3F4F6;
-      white-space: nowrap;
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 5px 8px; border-radius: 8px;
+      background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(255,255,255,0.16);
+      font-size: 10.5px; font-weight: 800; color: #FFFFFF;
+      line-height: 1.2;
       transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
     }
     .hw-chip b { color: #FDE047; font-weight: 900; }
-    .hw-chip.is-atk { border-color: rgba(248,113,113,0.4); background: rgba(127,29,29,0.38); }
-    .hw-chip.is-g1 { border-color: rgba(56,189,248,0.42); background: rgba(12,74,110,0.35); }
-    .hw-chip.is-g2 { border-color: rgba(251,146,60,0.45); background: rgba(124,45,18,0.38); }
-    .hw-chip.is-g3 { border-color: rgba(192,132,252,0.55); background: rgba(76,29,149,0.44); }
+    .hw-chip.is-atk { border-color: rgba(248,113,113,0.7); background: rgba(153,27,27,0.52); }
+    .hw-chip.is-gift-card {
+      flex-direction: column; justify-content: center; text-align: center;
+      padding: 5px 4px; gap: 1px;
+    }
+    .hw-chip.is-g1 { border-color: rgba(56,189,248,0.75); background: rgba(12,74,110,0.55); }
+    .hw-chip.is-g2 { border-color: rgba(251,146,60,0.8); background: rgba(124,45,18,0.58); }
+    .hw-chip.is-g3 { border-color: rgba(192,132,252,0.85); background: rgba(76,29,149,0.62); }
+    .hw-gift-ico { font-size: 12px; font-weight: 900; color: #FFFFFF; }
+    .hw-gift-fx { font-size: 9.5px; font-weight: 800; color: #FDE047; }
     .hw-chip.flash {
       transform: scale(1.04);
       border-color: #FACC15 !important;
-      background: rgba(250,204,21,0.28) !important;
-      box-shadow: 0 0 12px rgba(250,204,21,0.5);
+      background: rgba(250,204,21,0.34) !important;
+      box-shadow: 0 0 14px rgba(250,204,21,0.65);
     }
     .hw-sub {
-      font-size: 7.8px; color: #D1D5DB; font-weight: 600;
+      font-size: 10px; color: #4ADE80; font-weight: 900; white-space: nowrap;
     }
+    .hw-chip.is-atk .hw-sub { color: #FCA5A5; }
 
     /* Feed Ticker */
     .feed-stack {
@@ -278,7 +253,7 @@
     /* Rank Strip + Energy Bar */
     .hud-bottom-bar {
       position: absolute;
-      left: 8px; right: 8px; bottom: 7px;
+      left: 10px; right: var(--tt-safe-right); bottom: var(--tt-safe-bottom);
       display: flex; flex-direction: column; gap: 4px;
       pointer-events: none; z-index: 6;
     }
@@ -425,11 +400,7 @@
   <div class="app">
     <div class="race-stage" id="raceStage">
       <canvas id="raceCanvas"></canvas>
-      <div class="safe-guide" aria-hidden="true">
-        <div class="sg-top">AREA HEADER TIKTOK LIVE</div>
-        <div class="sg-right"></div>
-        <div class="sg-bot">AREA KOMENTAR &amp; GIFT TIKTOK LIVE (GAME AMAN DI ATAS)</div>
-      </div>
+
 
       <div class="hud-top">
         <div class="hud-row">
@@ -438,7 +409,6 @@
             <div class="badge"><span class="live-dot offline" id="wsDot"></span><span id="wsLabel">SIM</span></div>
           </div>
           <div class="hud-controls">
-            <button type="button" class="btn-pill" id="btnSafe" title="Safe Zone TikTok">📱 Safe</button>
             <button type="button" class="btn-pill is-on" id="btnZephyr">🎙️ Zephyr</button>
             <button type="button" class="btn-pill is-on" id="btnGuide" title="Tampilkan/Sembunyikan Cara Main">❓</button>
             <button type="button" class="btn-pill is-on" id="btnSfx">🔊 SFX</button>
@@ -471,13 +441,13 @@
 
         <div class="howto-panel" id="howtoPanel">
           <div class="howto-row">
-            <div class="hw-chip" id="hw-komen"><span>💬 <b>BEAT·VARIO·PCX·STYLO</b></span><span class="hw-sub">Gas +14</span></div>
-            <div class="hw-chip is-atk" id="hw-serang"><span>💥 <b>SERANG [tipe]</b></span><span class="hw-sub">Mundur -18</span></div>
+            <div class="hw-chip" id="hw-komen"><span>💬 Komen: <b>BEAT · VARIO · PCX · STYLO</b></span><span class="hw-sub">Gas +14m</span></div>
+            <div class="hw-chip is-atk" id="hw-serang"><span>💥 Komen: <b>SERANG [motor]</b></span><span class="hw-sub">Mundur -18m</span></div>
           </div>
           <div class="howto-row gifts">
-            <div class="hw-chip is-g1" id="hw-g1"><span>🌹 <b>1-19</b></span><span class="hw-sub">🛡️ Shield</span></div>
-            <div class="hw-chip is-g2" id="hw-g2"><span>🍩 <b>20-99</b></span><span class="hw-sub">🚀 Rudal</span></div>
-            <div class="hw-chip is-g3" id="hw-g3"><span>🦁 <b>100+</b></span><span class="hw-sub">⚡ EMP!</span></div>
+            <div class="hw-chip is-gift-card is-g1" id="hw-g1"><span class="hw-gift-ico">🌹 1–19</span><span class="hw-gift-fx">🛡️ Shield</span></div>
+            <div class="hw-chip is-gift-card is-g2" id="hw-g2"><span class="hw-gift-ico">🍩 20–99</span><span class="hw-gift-fx">🚀 Rudal</span></div>
+            <div class="hw-chip is-gift-card is-g3" id="hw-g3"><span class="hw-gift-ico">🦁 100+</span><span class="hw-gift-fx">⚡ EMP!</span></div>
           </div>
         </div>
 
@@ -900,9 +870,8 @@
   }
 
   function getLaneGeom(laneIdx) {
-    const safeOn = document.body.classList.contains('is-live-safe');
-    const trackTop = safeOn ? H * 0.425 : H * 0.495;
-    const trackBottom = safeOn ? H * 0.675 : H * 0.818;
+    const trackTop = H * 0.44;
+    const trackBottom = H * 0.725;
     const trackH = trackBottom - trackTop;
     const yTop = trackTop + (laneIdx / 4) * trackH;
     const yBot = trackTop + ((laneIdx + 1) / 4) * trackH;
@@ -1241,7 +1210,7 @@
 
   // ===== RENDER =====
   function drawSkyAndCity(t) {
-    const horizonY = document.body.classList.contains('is-live-safe') ? H * 0.39 : H * 0.455;
+    const horizonY = H * 0.415;
     const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
     sky.addColorStop(0, '#07080C'); sky.addColorStop(0.55, '#151019'); sky.addColorStop(1, '#31131E');
     ctx.fillStyle = sky; ctx.fillRect(0, 0, W, horizonY + 12);
@@ -1371,9 +1340,8 @@
   }
 
   function drawAsphaltTrack() {
-    const safeOn = document.body.classList.contains('is-live-safe');
-    const topY = safeOn ? H * 0.415 : H * 0.482;
-    const botY = safeOn ? H * 0.688 : H * 0.828;
+    const topY = H * 0.428;
+    const botY = H * 0.736;
     const trackH = botY - topY;
     const rg = ctx.createLinearGradient(0, topY, 0, botY);
     rg.addColorStop(0, '#1B1D23'); rg.addColorStop(0.5, '#22252C'); rg.addColorStop(1, '#17191F');
@@ -1409,7 +1377,7 @@
         ctx.fillStyle = 'rgba(255,255,255,0.72)';
         ctx.fillRect(startLineX, topY, 6, trackH);
         ctx.save();
-        ctx.translate(startLineX - 8, topY + trackH * 0.5);
+        ctx.translate(startLineX - 12, topY + 34);
         ctx.rotate(-Math.PI / 2);
         ctx.fillStyle = 'rgba(250,204,21,0.78)';
         ctx.font = '900 10px -apple-system, sans-serif';
@@ -1608,8 +1576,7 @@
 
   function drawBike(b, t) {
     const g = getLaneGeom(b.lane), x = getBikeScreenX(b), y = g.yMid;
-    const safeMult = document.body.classList.contains('is-live-safe') ? 0.76 : 1.0;
-    const scale = (0.78 + g.depth * 0.24) * safeMult, bw = 90 * scale, bh = 77 * scale;
+    const scale = (0.78 + g.depth * 0.20) * 0.82, bw = 90 * scale, bh = 77 * scale;
     const bob = Math.sin(t * 16 + b.bobPhase) * (racing ? 1.8 : 0.6) + (b.stunTimer > 0 ? Math.sin(t * 48) * 3 : 0);
 
     // Shield Aura
@@ -1646,7 +1613,7 @@
     drawCuteRider(b, bw, bh, t);
     ctx.restore();
 
-    const tagY = y - bh * 0.80 + bob;
+    const tagY = y - bh * 0.72 + bob;
     const label = b.lastSupporter ? `${b.short} · @${b.lastSupporter.slice(0,7)}` : b.short;
     ctx.font = '800 8px -apple-system, sans-serif';
     const tw = ctx.measureText(label).width + 11;
@@ -1783,14 +1750,7 @@
     e.currentTarget.classList.toggle('is-on', !hidden);
     e.currentTarget.classList.toggle('is-muted', hidden);
   });
-  document.getElementById('btnSafe').addEventListener('click', (e) => {
-    const on = document.body.classList.toggle('is-live-safe');
-    e.currentTarget.classList.toggle('is-safe', on);
-    if (on) {
-      document.getElementById('deckBody').classList.add('collapsed');
-      document.getElementById('btnCollapse').textContent = '▴';
-    }
-  });
+
   document.getElementById('btnZephyr').addEventListener('click', (e) => {
     sfx.unlock();
     zephyr.enabled = !zephyr.enabled;
