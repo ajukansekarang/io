@@ -1906,7 +1906,7 @@
         _gw = document.createElement('div');
         _gw.id = 'hmlGameOverlay';
         _gw.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0E0F12;display:flex;flex-direction:column;';
-        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=372" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
+        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=373" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
         document.body.appendChild(_gw);
         window.addEventListener('message', function (ev) {
           if (!ev || !ev.data) return;
@@ -1916,6 +1916,25 @@
           }
           if (ev.data.type === 'honda-game-kanggas-stop') {
             try { window.__kangGasTts.stop(); } catch (e) {}
+            return;
+          }
+                    if (ev.data.type === 'honda-game-speak-native' && ev.data.text) {
+            try {
+              if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                setTimeout(function () {
+                  try {
+                    var u = new SpeechSynthesisUtterance(String(ev.data.text || ''));
+                    u.lang = 'id-ID'; u.rate = 1.04; u.pitch = 1.02; u.volume = 0.96;
+                    var vs = window.speechSynthesis.getVoices() || [];
+                    for (var i = 0; i < vs.length; i++) {
+                      if (/id[-_]?ID|indones/i.test((vs[i].lang || '') + ' ' + (vs[i].name || ''))) { u.voice = vs[i]; break; }
+                    }
+                    window.speechSynthesis.speak(u);
+                  } catch (_se) {}
+                }, 70);
+              }
+            } catch (_e) {}
             return;
           }
           if (ev.data.type === 'honda-game-kanggas-tts' && ev.data.text) {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Honda Gas Bandung 3D WebGL · v372</title>
+<title>Honda Gas Bandung 3D WebGL · v373</title>
 <style>
   :root {
     --bg: #0e0f12;
@@ -206,7 +206,7 @@
   }
 
 
-  /* Live Viewer Name Feed & Top Supporter MVP (v372) */
+  /* Live Viewer Name Feed & Top Supporter MVP (v373) */
   .mvp-pill {
     align-self: flex-start;
     display: inline-flex; align-items: center; gap: 5px;
@@ -415,7 +415,7 @@
       engFilter.frequency.setValueAtTime(240, c.currentTime);
       engFilter.Q.setValueAtTime(2.2, c.currentTime);
       var engG = c.createGain();
-      engG.gain.setValueAtTime(0.055, c.currentTime);
+      engG.gain.setValueAtTime(0.095, c.currentTime);
       engFilter.connect(engG); engG.connect(ambGain);
 
       engOsc1 = c.createOscillator();
@@ -436,7 +436,7 @@
       for (var i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * 0.5;
       var nSrc = c.createBufferSource(); nSrc.buffer = nBuf; nSrc.loop = true;
       var bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(420, c.currentTime); bp.Q.setValueAtTime(0.8, c.currentTime);
-      roadGain = c.createGain(); roadGain.gain.setValueAtTime(0.032, c.currentTime);
+      roadGain = c.createGain(); roadGain.gain.setValueAtTime(0.048, c.currentTime);
       nSrc.connect(bp); bp.connect(roadGain); roadGain.connect(ambGain);
       nSrc.start();
     } catch (e) {}
@@ -507,7 +507,7 @@
   var speakTimer = null;
   var audioUnlocked = false;
   function unlockGameAudio() {
-    if (audioUnlocked) return;
+    if (audioUnlocked && audioCtx && audioCtx.state === 'running') return;
     audioUnlocked = true;
     try { ac(); startStreetAmbience(); } catch (e) {}
     try {
@@ -519,26 +519,32 @@
       }
     } catch (e) {}
   }
-  window.addEventListener('pointerdown', unlockGameAudio, { once: true, passive: true });
+  window.addEventListener('pointerdown', unlockGameAudio, { passive: true });
+  window.addEventListener('touchstart', unlockGameAudio, { passive: true });
   window.addEventListener('click', unlockGameAudio, { once: true, passive: true });
 
   function speak(txt, force) {
-    if (!voiceEnabled || !('speechSynthesis' in window)) return;
-    if (!force && Date.now() - lastSpeakAt < 4800) return;
+    if (!voiceEnabled) return;
+    if (!force && Date.now() - lastSpeakAt < 4600) return;
     lastSpeakAt = Date.now();
+    // Preferred: ask top-level parent window to speak (bypasses Android WebAPK iframe mute!)
+    if (window.parent && window.parent !== window) {
+      try {
+        window.parent.postMessage({ type: 'honda-game-speak-native', text: String(txt || '') }, '*');
+        return;
+      } catch (e) {}
+    }
+    if (!('speechSynthesis' in window)) return;
     try {
       clearTimeout(speakTimer);
       window.speechSynthesis.cancel();
       speakTimer = setTimeout(function () {
         try {
           var u = new SpeechSynthesisUtterance(String(txt || ''));
-          u.lang = 'id-ID'; u.rate = 1.04; u.pitch = 1.02; u.volume = 0.95;
+          u.lang = 'id-ID'; u.rate = 1.04; u.pitch = 1.02; u.volume = 0.96;
           var vs = window.speechSynthesis.getVoices() || [];
           for (var i = 0; i < vs.length; i++) {
-            if (/id[-_]?ID|indones/i.test((vs[i].lang || '') + ' ' + (vs[i].name || ''))) {
-              u.voice = vs[i];
-              break;
-            }
+            if (/id[-_]?ID|indones/i.test((vs[i].lang || '') + ' ' + (vs[i].name || ''))) { u.voice = vs[i]; break; }
           }
           window.speechSynthesis.speak(u);
         } catch (e2) {}
@@ -596,8 +602,8 @@
   scene.fog = new THREE.FogExp2(0x9a7d6c, 0.0085);
 
   var camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.2, 320);
-  camera.position.set(0, 4.8, 11.4);
-  camera.lookAt(0, 1.3, -20);
+  camera.position.set(0, 6.2, 11.8);
+  camera.lookAt(0, 0.9, -24);
 
   // Golden-hour Lighting
   var hemi = new THREE.HemisphereLight(0xffd9b0, 0x32394a, 1.05);
@@ -630,6 +636,69 @@
   skyTex.colorSpace = THREE.SRGBColorSpace;
   var sky = new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false }));
   scene.add(sky);
+
+  // --- Rich Bandung Sunset Sky: Sun Disc, Layered Clouds & Mountain Ridge ---
+  var sunDisc = new THREE.Mesh(
+    new THREE.CircleGeometry(18, 32),
+    new THREE.MeshBasicMaterial({ color: 0xffe4a8, transparent: true, opacity: 0.72, fog: false })
+  );
+  sunDisc.position.set(-22, 24, -185);
+  scene.add(sunDisc);
+
+  var cloudMat = new THREE.MeshBasicMaterial({ color: 0xffc8a2, transparent: true, opacity: 0.34, fog: false });
+  [[-42, 42, -165, 28, 7], [18, 48, -172, 34, 8], [48, 36, -158, 26, 6], [-12, 34, -155, 22, 5.5], [0, 56, -180, 42, 9]].forEach(function (cl) {
+    var cm = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), cloudMat);
+    cm.scale.set(cl[3], cl[4], 6);
+    cm.position.set(cl[0], cl[1], cl[2]);
+    scene.add(cm);
+  });
+
+  // Distant Bandung mountain silhouettes (Tangkuban Perahu / Dago hills)
+  var mntMat = new THREE.MeshBasicMaterial({ color: 0x3b4152, fog: false });
+  [[-68, -165, 48, 28], [-12, -175, 58, 34], [48, -168, 52, 26]].forEach(function (m) {
+    var cone = new THREE.Mesh(new THREE.ConeGeometry(m[2], m[3], 6), mntMat);
+    cone.position.set(m[0], m[3] * 0.42, m[1]);
+    cone.scale.set(1.2, 1, 0.5);
+    scene.add(cone);
+  });
+
+  // --- Iconic 3D Checkered FINISH GATE ("FINISH · DAGO") ---
+  function buildFinishGate() {
+    var fg = new THREE.Group();
+    var pMat = new THREE.MeshStandardMaterial({ color: 0xf5b942, metalness: 0.65, roughness: 0.25 });
+    var pL = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 8.2, 12), pMat);
+    pL.position.set(-6.6, 4.1, 0); fg.add(pL);
+    var pR = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 8.2, 12), pMat);
+    pR.position.set(6.6, 4.1, 0); fg.add(pR);
+
+    // Checkered banner canvas
+    var fc = document.createElement('canvas'); fc.width = 512; fc.height = 128;
+    var fx = fc.getContext('2d');
+    var sq = 32;
+    for (var y = 0; y < 128; y += sq) {
+      for (var x = 0; x < 512; x += sq) {
+        fx.fillStyle = ((x / sq + y / sq) % 2 === 0) ? '#ffffff' : '#111318';
+        fx.fillRect(x, y, sq, sq);
+      }
+    }
+    fx.fillStyle = 'rgba(18, 140, 74, 0.92)';
+    fx.fillRect(110, 26, 292, 76);
+    fx.fillStyle = '#ffffff'; fx.font = 'bold 46px -apple-system, sans-serif'; fx.textAlign = 'center';
+    fx.fillText('FINISH · DAGO', 256, 78);
+    var fTex = new THREE.CanvasTexture(fc); fTex.colorSpace = THREE.SRGBColorSpace;
+    var banner = new THREE.Mesh(new THREE.BoxGeometry(13.8, 2.4, 0.35), new THREE.MeshStandardMaterial({ map: fTex, emissive: 0x0b3320, emissiveIntensity: 0.5 }));
+    banner.position.set(0, 7.6, 0); fg.add(banner);
+
+    // Checkered asphalt finish strip
+    var sTex = new THREE.CanvasTexture(fc); sTex.colorSpace = THREE.SRGBColorSpace;
+    var strip = new THREE.Mesh(new THREE.PlaneGeometry(13.2, 2.6), new THREE.MeshBasicMaterial({ map: sTex }));
+    strip.rotation.x = -Math.PI / 2; strip.position.set(0, 0.03, 0); fg.add(strip);
+    fg.visible = false;
+    return fg;
+  }
+  var finishGate = buildFinishGate();
+  scene.add(finishGate);
+
 
   // Procedural Realistic Asphalt Texture
   function makeAsphaltTex() {
@@ -1136,7 +1205,7 @@
     if (sfxEnabled) startStreetAmbience();
   });
   document.getElementById('btnDemo').addEventListener('click', function () {
-    demoOn = !demoOn; this.classList.toggle('is-on', demoOn);
+    unlockGameAudio(); demoOn = !demoOn; this.classList.toggle('is-on', demoOn);
     if (demoOn) {
       demoTimer = setInterval(function () {
         var r = Math.random(), ids = ['beat', 'vario', 'pcx', 'stylo'];
@@ -1206,7 +1275,7 @@
     var LANES = [-2.6, -0.9, 0.9, 2.6];
     bikes.forEach(function (b) {
       var gap = leadDist - b.dist;
-      var targetZ = -9.2 - Math.min(16, gap * 0.80);
+      var targetZ = -9.5 - Math.min(10.5, gap * 0.42);
       // AI obstacle avoidance: check if any traffic car blocks current lane ahead
       var blocked = traffic.some(function (c) {
         return Math.abs(c.lane - b.targetX) < 1.0 && (c.z - b.rig.mesh.position.z) < 2 && (c.z - b.rig.mesh.position.z) > -18;
@@ -1249,9 +1318,20 @@
       b.rig.tag.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) translate(-50%,-100%)';
     });
 
-    // Subtle dynamic chase-cam sway
-    camera.position.x += ((Math.sin(now * 0.0008) * 0.35) - camera.position.x) * dt * 2;
-    camera.lookAt(0, 1.5, -20);
+    // Sweeping Bandung road curve feeling (belokan alami!)
+    var curve = Math.sin(leadDist * 0.008) * 2.2;
+    camera.position.x += ((curve * 0.38) - camera.position.x) * dt * 2.4;
+    camera.lookAt(curve * 1.45, 0.9, -24);
+    sunDisc.position.x = -22 - curve * 3.0;
+
+    // 3D Checkered Finish Gate visibly rolls closer when < 180m to Dago!
+    var distToFinish = FINISH_M - leadDist;
+    if (distToFinish < 180) {
+      finishGate.visible = true;
+      finishGate.position.z = -9.5 - (distToFinish * 0.85);
+    } else {
+      finishGate.visible = false;
+    }
 
     if (!raceDone && leadDist >= FINISH_M) {
       raceDone = true;
