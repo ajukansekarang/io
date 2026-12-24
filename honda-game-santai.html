@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v386 Foto-Realistis)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v387 Foto-Realistis)</title>
 <style>
   :root {
     --beat: #22a7f0;
@@ -934,78 +934,63 @@
     });
   }
 
-  // Soft Leafy Bandung Roadside Trees (Canvas Foliage Sprites)
-  var treeTex = (function () {
-    var c = document.createElement('canvas'); c.width = 256; c.height = 320;
-    var g = c.getContext('2d');
-    g.fillStyle = '#3b2b1e'; g.fillRect(114, 185, 28, 130);
-    var puffs = [[128,118,74,'#1e4d2b'],[86,142,56,'#245c34'],[170,142,54,'#1b4527'],[112,86,52,'#2d6f3f'],[154,96,46,'#286338'],[128,128,60,'#327844']];
-    puffs.forEach(function (p) {
-      var gr = g.createRadialGradient(p[0]-10, p[1]-12, 6, p[0], p[1], p[2]);
-      gr.addColorStop(0, p[3]); gr.addColorStop(1, '#12301b');
-      g.fillStyle = gr; g.beginPath(); g.arc(p[0], p[1], p[2], 0, Math.PI * 2); g.fill();
-    });
-    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-  })();
-  var treeGeo = new THREE.PlaneGeometry(4.2, 5.2); treeGeo.translate(0, 2.5, 0);
-  var treeMat = new THREE.MeshBasicMaterial({ map: treeTex, transparent: true, alphaTest: 0.12, side: THREE.DoubleSide });
+  // Photorealistic Bandung Roadside Environment (NO cartoon shapes!)
+  var realTreeTex = texLoader.load('assets/bandung/tree_real.png'); realTreeTex.colorSpace = THREE.SRGBColorSpace;
+  var realTreeGeo = new THREE.PlaneGeometry(5.99, 5.4); realTreeGeo.translate(0, 2.7, 0);
+  var realTreeMat = new THREE.MeshBasicMaterial({ map: realTreeTex, transparent: true, alphaTest: 0.14, side: THREE.DoubleSide });
   for (var tri = 0; tri < 8; tri++) {
     [-1, 1].forEach(function (side) {
-      var tm = new THREE.Mesh(treeGeo, treeMat);
-      tm.position.set(side * (ROAD_W / 2 + 2.35 + (tri % 2) * 0.55), 0, -tri * 22 - 14);
+      var tm = new THREE.Mesh(realTreeGeo, realTreeMat);
+      var sc = 0.88 + (tri % 3) * 0.14;
+      tm.scale.set(side === -1 ? sc : -sc, sc, 1);
+      tm.position.set(side * (ROAD_W / 2 + 2.65 + (tri % 2) * 0.65), 0, -tri * 22 - 16);
       scene.add(tm);
       scrollProps.push({ obj: tm, len: 176 });
     });
   }
 
-  // Green overhead Bandung highway signs (high at y=8.4 so never blocked!)
+  // Real Bandung Warkop / Ruko Shophouses (Left Curb)
+  var rukoTex = texLoader.load('assets/bandung/ruko_bdg.png'); rukoTex.colorSpace = THREE.SRGBColorSpace;
+  var rukoGeo = new THREE.PlaneGeometry(8.50, 7.2); rukoGeo.translate(0, 3.6, 0);
+  var rukoMat = new THREE.MeshBasicMaterial({ map: rukoTex, transparent: true, alphaTest: 0.14, side: THREE.DoubleSide });
+  for (var rki = 0; rki < 4; rki++) {
+    var rm = new THREE.Mesh(rukoGeo, rukoMat);
+    rm.position.set(-ROAD_W / 2 - 4.4, 0, -rki * 38 - 28);
+    scene.add(rm);
+    scrollProps.push({ obj: rm, len: 152 });
+  }
+
+  // Real Pasupati Concrete Flyover Piers (Right Curb)
+  var flyTex = texLoader.load('assets/bandung/flyover_bdg.png'); flyTex.colorSpace = THREE.SRGBColorSpace;
+  var flyGeo = new THREE.PlaneGeometry(7.86, 8.6); flyGeo.translate(0, 4.3, 0);
+  var flyMat = new THREE.MeshBasicMaterial({ map: flyTex, transparent: true, alphaTest: 0.14, side: THREE.DoubleSide });
+  for (var fli = 0; fli < 4; fli++) {
+    var fm = new THREE.Mesh(flyGeo, flyMat);
+    fm.position.set(ROAD_W / 2 + 4.3, 0, -fli * 36 - 34);
+    scene.add(fm);
+    scrollProps.push({ obj: fm, len: 144 });
+  }
+
+  // Green overhead Bandung highway signs (high & sleek, fade out before HUD)
   var signSpecs = [
-    ['← Gedung Sate / Braga', '↑ Alun-Alun Bandung', -42],
-    ['← Pasteur / Dago', '↑ Cibiru / Ujungberung', -108]
+    ['← Gedung Sate / Braga', '↑ Alun-Alun Bandung', -44],
+    ['← Pasteur / Dago', '↑ Cibiru / Ujungberung', -110]
   ];
   signSpecs.forEach(function (sp) {
     var sg = new THREE.Group();
     [-1, 1].forEach(function (side) {
-      var p = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 8.2, 8), poleMat);
-      p.position.set(side * (ROAD_W / 2 + 0.8), 4.1, 0); sg.add(p);
+      var p = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.10, 8.6, 8), poleMat);
+      p.position.set(side * (ROAD_W / 2 + 0.65), 4.3, 0); sg.add(p);
     });
-    var bar = new THREE.Mesh(new THREE.BoxGeometry(ROAD_W + 1.8, 0.18, 0.18), poleMat);
-    bar.position.set(0, 8.4, 0); sg.add(bar);
+    var bar = new THREE.Mesh(new THREE.BoxGeometry(ROAD_W + 1.4, 0.15, 0.15), poleMat);
+    bar.position.set(0, 8.45, 0); sg.add(bar);
     var boardMat = new THREE.MeshBasicMaterial({ map: makeSignTex(sp[0], sp[1]), transparent: true, opacity: 0.94 });
-    var board = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.55), boardMat);
-    board.position.set(0, 8.5, 0.18); sg.add(board);
+    var board = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.45), boardMat);
+    board.position.set(0, 8.52, 0.18); sg.add(board);
     sg.position.z = sp[2]; sg.userData = { isSign: true };
     scene.add(sg);
     scrollProps.push({ obj: sg, len: 140 });
   });
-
-  // Daya Motor Cibiru Showroom (left side)
-  var dealerG = new THREE.Group();
-  var dBody = new THREE.Mesh(new THREE.BoxGeometry(3.4, 4.4, 11.0), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.6 }));
-  dBody.position.set(0, 2.2, 0); dealerG.add(dBody);
-  var dGlass = new THREE.Mesh(new THREE.PlaneGeometry(9.6, 2.6), new THREE.MeshBasicMaterial({ color: 0x1e293b }));
-  dGlass.rotation.y = Math.PI / 2; dGlass.position.set(1.72, 1.6, 0); dealerG.add(dGlass);
-  var dSign = new THREE.Mesh(new THREE.PlaneGeometry(10.8, 1.55), new THREE.MeshBasicMaterial({ map: makeBannerTex('DAYA MOTOR CIBIRU', '#b91c1c', '#ffffff', 'HONDA RESMI · 0851-5507-0692') }));
-  dSign.rotation.y = Math.PI / 2; dSign.position.set(1.74, 3.85, 0); dealerG.add(dSign);
-  dealerG.position.set(-ROAD_W / 2 - 2.6, 0, -56);
-  scene.add(dealerG);
-  scrollProps.push({ obj: dealerG, len: 170 });
-
-  // SPBU Pertamina (right side)
-  var spbuG = new THREE.Group();
-  var canopy = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.45, 9.5), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 }));
-  canopy.position.set(0, 4.6, 0); spbuG.add(canopy);
-  var stripe = new THREE.Mesh(new THREE.BoxGeometry(4.25, 0.16, 9.55), new THREE.MeshBasicMaterial({ color: 0x2563eb }));
-  stripe.position.set(0, 4.35, 0); spbuG.add(stripe);
-  [-3.2, 3.2].forEach(function (pz) {
-    var col = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 4.4, 8), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
-    col.position.set(0.6, 2.2, pz); spbuG.add(col);
-  });
-  var sSign = new THREE.Mesh(new THREE.PlaneGeometry(7.6, 1.15), new THREE.MeshBasicMaterial({ map: makeBannerTex('SPBU PERTAMINA', '#dc2626', '#ffffff', '34.406.XX BANDUNG') }));
-  sSign.rotation.y = -Math.PI / 2; sSign.position.set(-2.15, 4.65, 0); spbuG.add(sSign);
-  spbuG.position.set(ROAD_W / 2 + 2.8, 0, -96);
-  scene.add(spbuG);
-  scrollProps.push({ obj: spbuG, len: 170 });
 
   // Right-side Traffic Light (Lampu Merah Bandung — x: +5.2 so never blocks highway sign!)
   var tlGroup = new THREE.Group();
@@ -1560,12 +1545,12 @@
       document.getElementById('lastLapBanner').style.display = 'none';
     }
 
-    // Update Traffic (recycle safely at z > -4.0 so never covers bottom HUD!)
+    // Update Traffic (recycle cleanly ahead of bikes so ZERO clipping/overlap!)
     var carSpdBase = redLightOn ? 0.5 : (weatherMode === 'macet' ? 3.2 : 8.5);
     traffic.forEach(function (c) {
       c.group.position.z += (roadSpd - carSpdBase - (c.spd * 0.25)) * dt;
-      if (c.group.position.z > -4.0) {
-        c.group.position.z = -85 - Math.random() * 45;
+      if (c.group.position.z > -11.5) {
+        c.group.position.z = -82 - Math.random() * 48;
         c.lane = LANES[Math.floor(Math.random() * LANES.length)];
         c.group.position.x = c.lane;
       }
