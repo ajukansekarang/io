@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Honda Gas Bandung 3D WebGL · v366</title>
+<title>Honda Gas Bandung 3D WebGL · v367</title>
 <style>
   :root {
     --bg: #0e0f12;
@@ -166,6 +166,45 @@
     align-items: center; justify-content: center; background: #0e0f12; color: #fff;
     text-align: center; padding: 24px; font-size: 13px;
   }
+
+  /* Compact Right-Side Gift & Action Trigger Board (TikTok Live native style) */
+  .action-board {
+    position: fixed;
+    right: 10px;
+    top: max(186px, env(safe-area-inset-top) + 158px);
+    z-index: 22;
+    width: 122px;
+    padding: 6px;
+    border-radius: 14px;
+    background: rgba(14, 16, 22, 0.70);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.34);
+    display: flex; flex-direction: column; gap: 4px;
+    pointer-events: auto;
+  }
+  .action-board.is-min .ab-list { display: none; }
+  .ab-list { display: flex; flex-direction: column; gap: 3px; }
+  .ab-item {
+    display: flex; align-items: center; gap: 6px;
+    padding: 4px 6px; border-radius: 9px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid transparent;
+    transition: transform .15s ease, background .2s ease, border-color .2s ease;
+  }
+  .ab-item.is-flash {
+    background: rgba(245, 185, 66, 0.34);
+    border-color: rgba(245, 185, 66, 0.85);
+    transform: scale(1.04);
+  }
+  .ab-ico { font-size: 14px; line-height: 1; flex-shrink: 0; }
+  .ab-txt { display: flex; flex-direction: column; min-width: 0; line-height: 1.12; }
+  .ab-k { font-size: 9.5px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ab-v { font-size: 8.5px; font-weight: 650; color: #f5b942; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ab-toggle {
+    width: 100%; border: 0; background: transparent; color: rgba(255,255,255,0.7);
+    font-size: 10px; line-height: 1; padding: 2px 0 1px; cursor: pointer;
+  }
+
 </style>
 </head>
 <body>
@@ -208,6 +247,19 @@
   <div class="feed-line" id="feedLine">Ketik BEAT · VARIO · PCX · STYLO di komentar LIVE!</div>
 </div>
 
+
+<div class="action-board" id="actionBoard">
+  <div class="ab-list">
+    <div class="ab-item" id="abChat"><span class="ab-ico">💬</span><span class="ab-txt"><span class="ab-k">Komen Tipe</span><span class="ab-v">Maju +12m</span></span></div>
+    <div class="ab-item" id="abLike"><span class="ab-ico">❤️</span><span class="ab-txt"><span class="ab-k">Tap / Like</span><span class="ab-v">Turbo +4m</span></span></div>
+    <div class="ab-item" id="abShare"><span class="ab-ico">↗️</span><span class="ab-txt"><span class="ab-k">Share LIVE</span><span class="ab-v">Nitro +18m</span></span></div>
+    <div class="ab-item" id="abShield"><span class="ab-ico">🌹</span><span class="ab-txt"><span class="ab-k">1-19 Koin</span><span class="ab-v">Perisai 6d</span></span></div>
+    <div class="ab-item" id="abRocket"><span class="ab-ico">🍩</span><span class="ab-txt"><span class="ab-k">20-99 Koin</span><span class="ab-v">Rudal -22m</span></span></div>
+    <div class="ab-item" id="abEmp"><span class="ab-ico">👑</span><span class="ab-txt"><span class="ab-k">100+ Koin</span><span class="ab-v">EMP Lawan!</span></span></div>
+  </div>
+  <button type="button" class="ab-toggle" id="btnAbToggle">⌃</button>
+</div>
+
 <div class="hud-safe-bottom">
   <div class="rank-strip" id="rankStrip"></div>
   <div class="guide-card">
@@ -216,7 +268,7 @@
       <span class="guide-chip atk">💥 SERANG</span>
     </div>
     <div class="guide-sub">
-      <span>🌹 Perisai · 🍩 Rudal · 🦁 EMP</span>
+      <span>Daya Motor Cibiru · Gratis Ongkir Bandung</span>
       <span>WA Bio: 0851-5507-0692</span>
     </div>
   </div>
@@ -260,7 +312,7 @@
     return;
   }
 
-  var FINISH_M = 600;
+  var FINISH_M = 2400;
   var glWrap = document.getElementById('glWrap');
   var labelLayer = document.getElementById('labelLayer');
 
@@ -661,10 +713,10 @@
   }
 
   var bikes = [
-    { id: 'beat', name: 'BeAT', hex: '#22a7f0', color: 0x1ea7fd, helmet: 0xffffff, jacket: 0x0284c7, lane: -3.6, dist: 0, speed: 22.0, boost: 0, shield: 0, lean: 0 },
-    { id: 'vario', name: 'Vario', hex: '#ef4444', color: 0xef4444, helmet: 0xf8fafc, jacket: 0x18181b, lane: -1.25, dist: 0, speed: 21.8, boost: 0, shield: 0, lean: 0 },
-    { id: 'pcx', name: 'PCX', hex: '#d4a64a', color: 0x262930, helmet: 0xd4a64a, jacket: 0x374151, lane: 1.25, dist: 0, speed: 21.9, boost: 0, shield: 0, lean: 0 },
-    { id: 'stylo', name: 'Stylo', hex: '#38c172', color: 0x2f9e66, helmet: 0xfef3c7, jacket: 0x128c4a, lane: 3.6, dist: 0, speed: 21.7, boost: 0, shield: 0, lean: 0 }
+    { id: 'beat', name: 'BeAT', hex: '#22a7f0', color: 0x1ea7fd, helmet: 0xffffff, jacket: 0x0284c7, lane: -3.6, dist: 0, speed: 17.8, boost: 0, shield: 0, lean: 0 },
+    { id: 'vario', name: 'Vario', hex: '#ef4444', color: 0xef4444, helmet: 0xf8fafc, jacket: 0x18181b, lane: -1.25, dist: 0, speed: 17.7, boost: 0, shield: 0, lean: 0 },
+    { id: 'pcx', name: 'PCX', hex: '#d4a64a', color: 0x262930, helmet: 0xd4a64a, jacket: 0x374151, lane: 1.25, dist: 0, speed: 17.8, boost: 0, shield: 0, lean: 0 },
+    { id: 'stylo', name: 'Stylo', hex: '#38c172', color: 0x2f9e66, helmet: 0xfef3c7, jacket: 0x128c4a, lane: 3.6, dist: 0, speed: 17.6, boost: 0, shield: 0, lean: 0 }
   ];
   bikes.forEach(function (b) {
     var rig = buildRider3D(b);
@@ -698,6 +750,49 @@
     { mesh: buildCar(0x475569), lane: 3.6, z: -158, speed: 11 }
   ];
   traffic.forEach(function (c) { c.mesh.position.set(c.lane, 0, c.z); scene.add(c.mesh); });
+
+  
+  // --- Action Board Toggle & Highlight Flash ---
+  var abEl = document.getElementById('actionBoard');
+  var abBtn = document.getElementById('btnAbToggle');
+  if (abBtn && abEl) {
+    abBtn.addEventListener('click', function () {
+      var min = abEl.classList.toggle('is-min');
+      abBtn.textContent = min ? '⌄' : '⌃';
+    });
+  }
+  function flashAb(id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('is-flash');
+    void el.offsetWidth;
+    el.classList.add('is-flash');
+    clearTimeout(el._ft);
+    el._ft = setTimeout(function () { el.classList.remove('is-flash'); }, 520);
+  }
+
+  // --- 3D Dramatic Gift FX: EMP Shockwave Ring & Rudal Projectile ---
+  var empRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.6, 1.35, 32),
+    new THREE.MeshBasicMaterial({ color: 0xf5b942, side: THREE.DoubleSide, transparent: true, opacity: 0.9 })
+  );
+  empRing.rotation.x = -Math.PI / 2;
+  empRing.position.set(0, 0.25, -8);
+  empRing.visible = false;
+  scene.add(empRing);
+  var empAnim = 0;
+
+  var rocketMesh = new THREE.Mesh(
+    new THREE.ConeGeometry(0.32, 1.6, 10),
+    new THREE.MeshBasicMaterial({ color: 0xff3b30 })
+  );
+  rocketMesh.rotation.x = -Math.PI / 2;
+  rocketMesh.visible = false;
+  scene.add(rocketMesh);
+  var rocketAnim = 0, rocketTargetLane = 0;
+
+  function triggerEmpFx() { empAnim = 1.0; empRing.visible = true; empRing.scale.setScalar(1); }
+  function triggerRocketFx(lane) { rocketAnim = 1.0; rocketTargetLane = lane; rocketMesh.visible = true; }
 
   // --- Gameplay State & TikTok Live Triggers ---
   var raceStart = performance.now(), raceDone = false, finishTimer = null;
@@ -736,22 +831,42 @@
       else if (/\bpcx\b/.test(msg)) target = 'pcx';
       else if (/\b(stylo|stilo|stlyo|stailo)\b/.test(msg)) target = 'stylo';
       if (target) {
-        if (/\b(serang|rem|mundur|stop|tabrak)\b/.test(msg)) attackBike(target, 10, user + ' serang ' + target.toUpperCase() + ' -10!');
-        else boostBike(target, 8, user + ' gas ' + target.toUpperCase() + ' +8!', false, false);
+        if (/\b(serang|rem|mundur|stop|tabrak)\b/.test(msg)) {
+          flashAb('abRocket');
+          var tBike = bikes.find(function (x) { return x.id === target; });
+          if (tBike) triggerRocketFx(tBike.lane);
+          attackBike(target, 12, user + ' SERANG ' + target.toUpperCase() + ' (-12m)!');
+        } else {
+          flashAb('abChat');
+          boostBike(target, 12, user + ' komen ' + target.toUpperCase() + ' (+12m)!', false, false);
+        }
       }
     } else if (t === 'gift') {
       var coins = Number(ev.diamondCount || ev.coins || 1) || 1;
+      var sortedNow = bikes.slice().sort(function (a, b) { return b.dist - a.dist; });
       var pk = bikes[Math.floor(Math.random() * bikes.length)].id;
       if (coins >= 100) {
-        bikes.forEach(function (x) { if (x.id !== pk) attackBike(x.id, 10, user + ' EMP!'); });
-        boostBike(pk, 16, user + ' kirim EMP Sultan!', true, true);
-      } else if (coins >= 20) boostBike(pk, 12, user + ' kirim Rudal ' + pk.toUpperCase() + '!', true, false);
-      else boostBike(pk, 7, user + ' Perisai ' + pk.toUpperCase() + '!', true, false);
+        flashAb('abEmp'); triggerEmpFx();
+        bikes.forEach(function (x) { if (x.id !== pk) { x.dist = Math.max(0, x.dist - 16); attackBike(x.id, 14, user + ' EMP!'); } });
+        boostBike(pk, 22, user + ' kirim 👑 EMP Sultan!', true, true);
+      } else if (coins >= 20) {
+        flashAb('abRocket');
+        var leadRival = sortedNow[0];
+        triggerRocketFx(leadRival.lane);
+        leadRival.dist = Math.max(0, leadRival.dist - 22);
+        attackBike(leadRival.id, 14, user + ' 🍩 RUDAL ke ' + leadRival.name + ' (-22m)!');
+      } else {
+        flashAb('abShield');
+        var sb = bikes.find(function (x) { return x.id === pk; });
+        if (sb) sb.shield = Math.max(sb.shield, 6.0);
+        boostBike(pk, 9, user + ' 🌹 Perisai 6d ' + pk.toUpperCase() + '!', true, false);
+      }
     } else if (t === 'like' || t === 'share' || t === 'member' || t === 'join') {
       combo = Math.min(99, combo + 1); lastCombo = Date.now();
       var rb = bikes[Math.floor(Math.random() * bikes.length)];
-      rb.boost = Math.min(28, rb.boost + 3.2);
-      setFeed(user + (t === 'share' ? ' share LIVE!' : (t === 'like' ? ' like LIVE!' : ' bergabung!')));
+      if (t === 'share') { flashAb('abShare'); rb.boost = Math.min(30, rb.boost + 18); }
+      else { flashAb('abLike'); rb.boost = Math.min(28, rb.boost + 4.2); }
+      setFeed(user + (t === 'share' ? ' ↗️ share LIVE (+18m)!' : (t === 'like' ? ' ❤️ tap-tap like (+4m)!' : ' bergabung!')));
     }
   }
 
@@ -891,6 +1006,21 @@
         h += '<div class="rank-card' + (i === 0 ? ' is-lead' : '') + '"><div class="rc-top"><i class="rc-dot" style="background:' + x.hex + '"></i>#' + (i + 1) + ' ' + x.name + '</div><div class="rc-dist">' + Math.round(x.dist) + 'm</div></div>';
       }
       document.getElementById('rankStrip').innerHTML = h;
+    }
+
+    
+    // Animate EMP Shockwave Ring & Rudal Projectile
+    if (empAnim > 0) {
+      empAnim = Math.max(0, empAnim - dt * 1.1);
+      var sc = 1 + (1 - empAnim) * 14;
+      empRing.scale.set(sc, sc, 1);
+      empRing.material.opacity = empAnim * 0.9;
+      if (empAnim <= 0) empRing.visible = false;
+    }
+    if (rocketAnim > 0) {
+      rocketAnim = Math.max(0, rocketAnim - dt * 2.2);
+      rocketMesh.position.set(rocketTargetLane, 1.15, 2 - (1 - rocketAnim) * 26);
+      if (rocketAnim <= 0) rocketMesh.visible = false;
     }
 
     renderer.render(scene, camera);
