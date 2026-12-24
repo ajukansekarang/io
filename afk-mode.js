@@ -1740,8 +1740,13 @@
   var ttsQueueBusy = false;
   var activeReplyUser = '';
 
+  var MIN_SCREEN_DWELL_MS = 4500;
+  var screenLockUntil = 0;
+
   window.__hondaIsTtsBusy = function () {
-    if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) return false;
+    if (window.__hondaVoiceListening) return false;
+    if (screenLockUntil > Date.now()) return true;
+    if (!pref.enabled || !pref.tts) return false;
     return !!(ttsQueueBusy || (ttsCurrentStartedAt > 0 && Date.now() - ttsCurrentStartedAt < 10000));
   };
   window.__hondaActiveReplyUser = '';
@@ -1756,19 +1761,29 @@
     ttsQueueBusy = true;
     activeReplyUser = String(item.userName || '').toLowerCase().replace(/^@/, '').trim();
     window.__hondaActiveReplyUser = activeReplyUser;
+    screenLockUntil = Date.now() + MIN_SCREEN_DWELL_MS;
     startDynamicReplyNow(item.replyObj, item.fallbackClipId, item.userName, function () {
-      ttsQueueBusy = false;
-      ttsCurrentStartedAt = 0;
-      activeReplyUser = '';
-      window.__hondaActiveReplyUser = '';
-      if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) return;
-      // Prioritas 1: jalankan simulasi terbaru yg tertahan saat TTS bicara (layar tidak lompat-lompat!)
-      if (typeof window.__hondaFlushPendingSim === 'function' && window.__hondaFlushPendingSim()) {
-        return;
-      }
-      // Prioritas 2: bacakan Q&A terbaru yang tersimpan
-      if (ttsReplyQueue.length > 0) {
-        setTimeout(drainTtsReplyQueue, 100);
+      var remainingDwell = Math.max(0, screenLockUntil - Date.now());
+      var finishUnlock = function () {
+        ttsQueueBusy = false;
+        ttsCurrentStartedAt = 0;
+        activeReplyUser = '';
+        window.__hondaActiveReplyUser = '';
+        screenLockUntil = 0;
+        if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) return;
+        // Prioritas 1: jalankan simulasi terbaru yg tertahan saat TTS bicara (layar tidak lompat-lompat!)
+        if (typeof window.__hondaFlushPendingSim === 'function' && window.__hondaFlushPendingSim()) {
+          return;
+        }
+        // Prioritas 2: bacakan Q&A terbaru yang tersimpan
+        if (ttsReplyQueue.length > 0) {
+          setTimeout(drainTtsReplyQueue, 120);
+        }
+      };
+      if (remainingDwell > 80) {
+        setTimeout(finishUnlock, remainingDwell);
+      } else {
+        finishUnlock();
       }
     });
   }

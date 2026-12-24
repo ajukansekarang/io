@@ -4,12 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#0E0F12">
-  <link rel="manifest" href="manifest.json?v=362">
+  <link rel="manifest" href="manifest.json?v=363">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Honda Live">
-  <link rel="apple-touch-icon" href="icon-192.png?v=362">
+  <link rel="apple-touch-icon" href="icon-192.png?v=363">
   <title>Simulasi Kredit Honda — Bandung</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -432,11 +432,54 @@
   body.has-picker-open #honda-live-dots { opacity: 0 !important; pointer-events: none !important; transition: opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1) !important; }
 </style>
 <style id="viewport-lock">html,body{-webkit-text-size-adjust:100%!important;text-size-adjust:100%!important;touch-action:manipulation;overscroll-behavior:none;}</style>
+
+<style id="appleEmbossWaPolishV363">
+  /* Clean iOS/Apple-grade spacing & high-converting WA Bio CTA focus (v363) */
+  #waBioCtaV363 {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 16px;
+    background: rgba(18, 19, 23, 0.90);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+    color: #F5F6F8;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, sans-serif;
+    text-decoration: none;
+    transition: transform .18s ease, opacity .2s ease;
+  }
+  #waBioCtaV363:active { transform: scale(0.98); }
+  #waBioCtaV363 .wb-left { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+  #waBioCtaV363 .wb-title { font-size: 12px; font-weight: 700; letter-spacing: -0.01em; color: #FFFFFF; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #waBioCtaV363 .wb-sub { font-size: 10.5px; color: rgba(235, 238, 245, 0.72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #waBioCtaV363 .wb-btn {
+    flex: 0 0 auto;
+    padding: 8px 13px;
+    border-radius: 999px;
+    background: #128C4A;
+    color: #FFFFFF;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  }
+  body.hml-is-open #waBioCtaV363,
+  body.has-compact-mode #waBioCtaV363 { opacity: 0; pointer-events: none; }
+  html.is-ios #waBioCtaV363 { -webkit-backdrop-filter: saturate(160%) blur(14px); }
+</style>
+
 </head>
 <body>
 <header class="header">
   <div class="brand">
-    <div class="brand-logo"><img src="logo-honda-wing.png?v=362" alt="Honda" style="width:auto;height:100%;max-width:none;object-fit:contain;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.28));"></div>
+    <div class="brand-logo"><img src="logo-honda-wing.png?v=363" alt="Honda" style="width:auto;height:100%;max-width:none;object-fit:contain;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.28));"></div>
     <div class="brand-text">
       <strong>Cek Cicilan Kamu Disini</strong>
       <span>Daya Motor Cibiru · Bandung</span>
@@ -545,7 +588,7 @@
   <div class="series-chips" id="seriesChips"></div>
   <div class="motor-list" id="motorList"></div>
 </div>
-<script src="data.js?v=362"></script>
+<script src="data.js?v=363"></script>
 <script>
 (function(){
   'use strict';
@@ -1056,25 +1099,31 @@
   buildTenorChips(); updateUI();
 })();
 </script>
-<script src="debug-logger.js?v=362"></script>
-<script src="consumer-insights.js?v=362"></script>
-<script src="sound-fx.js?v=362"></script>
-<script src="live-boost.js?v=362"></script>
-<script src="showroom-polish.js?v=362"></script>
-<script src="portrait-deck.js?v=362"></script>
-<script src="afk-audio-pack.js?v=362"></script>
-<script src="afk-mode.js?v=362"></script>
-<script src="virtual-host.js?v=362"></script>
-<script src="stickman-buddy.js?v=362"></script>
-<script src="voice-dictionary.js?v=362"></script>
-<script src="voice-rules.js?v=362"></script>
-<script src="live-assist.js?v=362"></script>
-<script src="live-events.js?v=362"></script>
-<script src="promo-rules.js?v=362"></script>
-<script src="promo-control.js?v=362"></script>
-<script src="voice-control.js?v=362"></script>
-<script src="tiktok-listener.js?v=362"></script>
-<script src="hero-showroom.js?v=362"></script>
-<script src="mode-launcher.js?v=362"></script>
+<script src="debug-logger.js?v=363"></script>
+<script src="consumer-insights.js?v=363"></script>
+<script src="sound-fx.js?v=363"></script>
+<script src="live-boost.js?v=363"></script>
+<script src="showroom-polish.js?v=363"></script>
+<script src="portrait-deck.js?v=363"></script>
+<script src="afk-audio-pack.js?v=363"></script>
+<script src="afk-mode.js?v=363"></script>
+<script src="virtual-host.js?v=363"></script>
+<script src="stickman-buddy.js?v=363"></script>
+<script src="voice-rules.js?v=363"></script>
+<script src="live-assist.js?v=363"></script>
+<script src="live-events.js?v=363"></script>
+<script src="promo-rules.js?v=363"></script>
+<script src="promo-control.js?v=363"></script>
+<script src="voice-control.js?v=363"></script>
+<script src="tiktok-listener.js?v=363"></script>
+<script src="hero-showroom.js?v=363"></script>
+<script src="mode-launcher.js?v=363"></script>
+<a id="waBioCtaV363" href="https://wa.me/6285155070692?text=Halo%20Dion%2C%20saya%20lihat%20Live%20Honda%20Bandung%2C%20mau%20tanya%20simulasi%20%26%20promo." target="_blank" rel="noopener">
+  <div class="wb-left">
+    <div class="wb-title">Dion Prayoga · Daya Motor Cibiru</div>
+    <div class="wb-sub">Gratis Ongkir Bandung Raya · 0851-5507-0692</div>
+  </div>
+  <span class="wb-btn">WA di Bio</span>
+</a>
 </body>
 </html>

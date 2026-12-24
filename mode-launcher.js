@@ -1932,7 +1932,7 @@
             } catch (e) {}
             var ov = document.getElementById('hmlGameOverlay');
             if (ov) ov.style.display = 'none';
-            if (typeof showLauncher === 'function') showLauncher();
+            if (typeof openLauncher === 'function') openLauncher();
           }
         });
       }
@@ -1974,6 +1974,19 @@
     applyCamVisualVars();
     if (opts && opts.keepLauncherOpen) openLauncher(); else closeLauncher();
   }
+
+  
+  /* __HML_GAME_BRIDGE_V363__ */
+  window.__hmlForwardToGame = function (payload) {
+    try {
+      var ov = document.getElementById('hmlGameOverlay');
+      if (!ov || ov.style.display === 'none') return;
+      var fr = ov.querySelector('iframe');
+      if (fr && fr.contentWindow) {
+        fr.contentWindow.postMessage(Object.assign({ type: 'honda-game-live' }, payload || {}), '*');
+      }
+    } catch (e) {}
+  };
 
   function openLauncher() { closeCamSheet(); stopCamera(); var el = document.getElementById('hondaModeLauncher'); if (el) el.classList.add('is-open'); document.body.classList.add('hml-is-open'); }
   function closeLauncher() { var el = document.getElementById('hondaModeLauncher'); if (el) el.classList.remove('is-open'); document.body.classList.remove('hml-is-open'); }
