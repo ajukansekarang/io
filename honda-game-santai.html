@@ -20,8 +20,37 @@
       --tt-safe-right: 10px;
     }
     body.is-live-safe {
-      --tt-safe-top: max(58px, calc(env(safe-area-inset-top, 0px) + 46px));
-      --tt-safe-right: 52px;
+      --tt-safe-top: max(62px, calc(env(safe-area-inset-top, 0px) + 44px));
+      --tt-safe-right: 56px;
+      --tt-safe-bottom: 158px;
+    }
+    body.is-live-safe .hud-bottom-bar {
+      bottom: var(--tt-safe-bottom);
+      right: var(--tt-safe-right);
+    }
+    /* Overlay indikator Safe Zone TikTok (hanya muncul saat tombol Safe aktif) */
+    .safe-guide {
+      position: absolute; inset: 0; pointer-events: none; z-index: 4; display: none;
+    }
+    body.is-live-safe .safe-guide { display: block; }
+    .sg-top {
+      position: absolute; top: 0; left: 0; right: 0; height: var(--tt-safe-top);
+      background: rgba(239,68,68,0.16);
+      border-bottom: 1px dashed rgba(250,204,21,0.65);
+      display: flex; align-items: flex-end; justify-content: center; padding-bottom: 3px;
+      font-size: 8px; font-weight: 800; color: rgba(254,240,138,0.9); letter-spacing: 0.4px;
+    }
+    .sg-bot {
+      position: absolute; bottom: 0; left: 0; right: 0; height: var(--tt-safe-bottom);
+      background: rgba(239,68,68,0.18);
+      border-top: 1px dashed rgba(250,204,21,0.7);
+      display: flex; align-items: flex-start; justify-content: center; padding-top: 6px;
+      font-size: 8.5px; font-weight: 800; color: rgba(254,240,138,0.92); letter-spacing: 0.4px;
+    }
+    .sg-right {
+      position: absolute; top: var(--tt-safe-top); bottom: var(--tt-safe-bottom); right: 0; width: 50px;
+      background: rgba(239,68,68,0.12);
+      border-left: 1px dashed rgba(250,204,21,0.5);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -396,6 +425,11 @@
   <div class="app">
     <div class="race-stage" id="raceStage">
       <canvas id="raceCanvas"></canvas>
+      <div class="safe-guide" aria-hidden="true">
+        <div class="sg-top">AREA HEADER TIKTOK LIVE</div>
+        <div class="sg-right"></div>
+        <div class="sg-bot">AREA KOMENTAR &amp; GIFT TIKTOK LIVE (GAME AMAN DI ATAS)</div>
+      </div>
 
       <div class="hud-top">
         <div class="hud-row">
@@ -824,7 +858,9 @@
   }
 
   function getLaneGeom(laneIdx) {
-    const trackTop = H * 0.495, trackBottom = H * 0.818;
+    const safeOn = document.body.classList.contains('is-live-safe');
+    const trackTop = safeOn ? H * 0.425 : H * 0.495;
+    const trackBottom = safeOn ? H * 0.675 : H * 0.818;
     const trackH = trackBottom - trackTop;
     const yTop = trackTop + (laneIdx / 4) * trackH;
     const yBot = trackTop + ((laneIdx + 1) / 4) * trackH;
@@ -1163,7 +1199,7 @@
 
   // ===== RENDER =====
   function drawSkyAndCity(t) {
-    const horizonY = H * 0.455;
+    const horizonY = document.body.classList.contains('is-live-safe') ? H * 0.39 : H * 0.455;
     const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
     sky.addColorStop(0, '#07080C'); sky.addColorStop(0.55, '#151019'); sky.addColorStop(1, '#31131E');
     ctx.fillStyle = sky; ctx.fillRect(0, 0, W, horizonY + 12);
@@ -1293,7 +1329,10 @@
   }
 
   function drawAsphaltTrack() {
-    const topY = H * 0.482, botY = H * 0.828, trackH = botY - topY;
+    const safeOn = document.body.classList.contains('is-live-safe');
+    const topY = safeOn ? H * 0.415 : H * 0.482;
+    const botY = safeOn ? H * 0.688 : H * 0.828;
+    const trackH = botY - topY;
     const rg = ctx.createLinearGradient(0, topY, 0, botY);
     rg.addColorStop(0, '#1B1D23'); rg.addColorStop(0.5, '#22252C'); rg.addColorStop(1, '#17191F');
     ctx.fillStyle = rg; ctx.fillRect(0, topY, W, trackH);
@@ -1393,7 +1432,8 @@
 
   function drawBike(b, t) {
     const g = getLaneGeom(b.lane), x = getBikeScreenX(b), y = g.yMid;
-    const scale = 0.78 + g.depth * 0.24, bw = 90 * scale, bh = 77 * scale;
+    const safeMult = document.body.classList.contains('is-live-safe') ? 0.76 : 1.0;
+    const scale = (0.78 + g.depth * 0.24) * safeMult, bw = 90 * scale, bh = 77 * scale;
     const bob = Math.sin(t * 16 + b.bobPhase) * (racing ? 1.8 : 0.6) + (b.stunTimer > 0 ? Math.sin(t * 48) * 3 : 0);
 
     // Shield Aura
@@ -1569,6 +1609,10 @@
   document.getElementById('btnSafe').addEventListener('click', (e) => {
     const on = document.body.classList.toggle('is-live-safe');
     e.currentTarget.classList.toggle('is-safe', on);
+    if (on) {
+      document.getElementById('deckBody').classList.add('collapsed');
+      document.getElementById('btnCollapse').textContent = '▴';
+    }
   });
   document.getElementById('btnZephyr').addEventListener('click', (e) => {
     sfx.unlock();
