@@ -624,14 +624,15 @@
       'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon, html body.has-ps-deck.afk-is-on .live-ios-dealer-strip .ios-dealer-badge-icon, html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon.is-host-speaking, html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon.is-host-listening { position: relative !important; width: 38px !important; min-width: 38px !important; max-width: 38px !important; height: 22px !important; border-radius: 999px !important; border: 1px solid rgba(255,255,255,0.12) !important; background: linear-gradient(180deg, #1E2128 0%, #0E1014 100%) !important; box-shadow: 0 2px 6px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.14) !important; overflow: hidden !important; padding: 0 !important; flex-shrink: 0 !important; transform: none !important; }',
       'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon > img, html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon > svg { display: none !important; opacity: 0 !important; }',
       'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave { position: absolute !important; inset: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 2.5px !important; background: transparent !important; opacity: 1 !important; pointer-events: none !important; border-radius: 999px !important; }',
-      'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave i { display: block !important; width: 2.2px !important; height: 12px !important; border-radius: 99px !important; background: #FFFFFF !important; opacity: 0.96 !important; transform-origin: center center !important; animation: hmlPillWaveIdle 1.25s ease-in-out infinite !important; will-change: transform !important; }',
+      'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave i { display: block !important; width: 2.2px !important; height: 12px !important; border-radius: 99px !important; background: #FFFFFF !important; opacity: 0.96 !important; transform-origin: center center !important; animation: hmlPillWaveIdle 1.6s ease-in-out infinite !important; transition: transform 0.09s ease-out !important; will-change: transform !important; }',
       'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave i:nth-child(1) { animation-delay: 0.00s !important; }',
       'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave i:nth-child(2) { animation-delay: 0.14s !important; }',
       'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave i:nth-child(3) { animation-delay: 0.28s !important; }',
       'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave i:nth-child(4) { animation-delay: 0.14s !important; }',
       'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave i:nth-child(5) { animation-delay: 0.00s !important; }',
-      'html body.has-ps-deck.afk-is-on .live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave i { animation-name: hmlPillWave !important; animation-duration: 0.78s !important; }',
-      'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon.is-host-speaking .hml-avatar-wave i, html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon.is-host-listening .hml-avatar-wave i { animation-name: hmlPillWave !important; animation-duration: 0.46s !important; }',
+      'html body.has-ps-deck.afk-is-on .live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave i { animation-duration: 1.15s !important; }',
+      'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon.is-host-speaking .hml-avatar-wave i { animation: none !important; transform: scaleY(var(--hw, 0.34)) !important; }',
+      'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon.is-host-listening .hml-avatar-wave i { animation-name: hmlPillWave !important; animation-duration: 0.72s !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-logo { margin-top: 8px !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header #ctaBtn, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .cta, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-text { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-afk-banner { display: none !important; opacity: 0 !important; pointer-events: none !important; }',
@@ -2172,10 +2173,31 @@
         var listening = !speaking && !!(di && di.classList.contains('is-listening'));
         av.classList.toggle('is-host-speaking', speaking);
         av.classList.toggle('is-host-listening', listening);
+        window.__hmlWaveSpeaking = speaking;
+      }
+    }
+    // v348: Smooth speech-cadence rhythm envelope (syllable bursts + natural breath pauses)
+    var __hmlWaveT = 0;
+    function __hmlTickWave() {
+      var wv = document.getElementById('hmlAvatarWave');
+      if (wv && window.__hmlWaveSpeaking) {
+        __hmlWaveT += 0.11;
+        var bars = wv.querySelectorAll('i');
+        // Natural phrase envelope: swells on syllables, dips briefly on breath pauses
+        var breath = 0.5 + 0.5 * Math.sin(__hmlWaveT * 0.55);
+        var pauseGate = breath < 0.16 ? 0.24 : 1.0;
+        var syl = 0.42 + 0.58 * Math.abs(Math.sin(__hmlWaveT * 2.15) * Math.cos(__hmlWaveT * 0.87));
+        var weights = [0.58, 0.86, 1.00, 0.84, 0.54];
+        for (var k = 0; k < bars.length; k++) {
+          var ripple = 0.78 + 0.22 * Math.sin(__hmlWaveT * 2.8 - k * 0.9);
+          var v = Math.max(0.24, Math.min(1.0, syl * weights[k] * ripple * pauseGate));
+          bars[k].style.setProperty('--hw', v.toFixed(2));
+        }
       }
     }
     syncAfkInline();
-    setInterval(syncAfkInline, 280);
+    setInterval(syncAfkInline, 240);
+    setInterval(__hmlTickWave, 90);
     window.addEventListener('resize', syncAfkInline);
   }
 
