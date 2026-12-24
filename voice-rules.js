@@ -8,31 +8,31 @@ window.VOICE_RULES = (function () {
 
   var MOTOR_MAP = [
     { keys: ['vario evo nitro', 'vario 160 nitro', 'evo nitro'], name: 'VARIO EVO 160 CBS NITRO' },
-    { keys: ['vario evo abs', 'vario 160 abs', 'evo abs'], name: 'VARIO EVO 160 ABS' },
-    { keys: ['vario evo 160', 'vario evo', 'vario 160', 'evo'], name: 'VARIO EVO 160 CBS' },
+    { keys: ['vario evo abs', 'vario evo abd', 'vario 160 abs', 'evo abs', 'evo abd'], name: 'VARIO EVO 160 ABS' },
+    { keys: ['vario evo 160', 'vario evo', 'vario 160', 'varoi 160', 'varoi', 'vaeio 160', 'vrio', 'evo'], name: 'VARIO EVO 160 CBS' },
     { keys: ['vario 125 iss', 'vario 125 is', 'vario iss'], name: 'All New Vario 125 CBS ISS' },
     { keys: ['vario 125 street', 'vario street'], name: 'New Vario 125 Street' },
     { keys: ['vario 125 cbs', 'vario 125', 'vario'], name: 'All New Vario 125 CBS' },
 
-    { keys: ['beat smartkey', 'beat smart key', 'deluxe smartkey', 'deluxe smart key', 'beat deluxe kunci', 'beat delux kunci', 'beat remote', 'beat remot', 'beat kunci', 'beat keyless'], name: 'New BeAT CBS ISS DELUXE SMARTKEY' },
-    { keys: ['beat deluxe', 'beat deluks', 'beat delux', 'beat dulixe', 'beat iss deluxe', 'beat iss', 'deluxe', 'delux', 'dulixe'], name: 'New BeAT CBS ISS DELUXE' },
+    { keys: ['beat smartkey', 'beat smart key', 'deluxe smartkey', 'deluxe smart key', 'beat deluxe kunci', 'beat delux kunci', 'beat keles', 'beat remote', 'beat remot', 'beat kunci', 'beat keyless'], name: 'New BeAT CBS ISS DELUXE SMARTKEY' },
+    { keys: ['beat deluxe', 'beat deluks', 'beat delux', 'beat deluck', 'beat dulixe', 'beat duluxe', 'beat cbs iss', 'beat iss deluxe', 'beat iss', 'deluxe', 'delux', 'deluck', 'dulixe', 'duluxe'], name: 'New BeAT CBS ISS DELUXE' },
     { keys: ['beat streettt', 'beat streett', 'beat strett', 'beat street', 'beat streat', 'beat setrit', 'beat strit'], name: 'New BeAT Street' },
     { keys: ['beat cbs', 'beat'], name: 'New BeAT CBS' },
 
-    { keys: ['adv 160 abs roadsync', 'adv abs roadsync', 'adv roadsync', 'adv road', 'adv rs'], name: 'ADV 160 ABS ROADSYNC' },
+    { keys: ['adv 160 abs roadsync', 'adv abs roadsync', 'adv roadsync', 'adv roadsinc', 'adv rodsync', 'dav rodsync', 'adv road', 'adv rs'], name: 'ADV 160 ABS ROADSYNC' },
     { keys: ['adv 160 abs', 'adv abs'], name: 'ADV 160 ABS' },
     { keys: ['adv 160 cbs', 'adv cbs', 'adv 160', 'adv'], name: 'ADV 160 CBS' },
 
     { keys: ['stylo 160 abs se', 'stylo abs se', 'stlo abs se', 'stylo 160 se', 'stylo se', 'stylo burgundy', 'stylo bergundy'], name: 'New Stylo 160 ABS SE' },
     { keys: ['stylo 160 abs', 'stylo abs', 'stlo abs'], name: 'New Stylo 160 ABS' },
-    { keys: ['stylo 160 cbs', 'stylo cbs', 'stlo cbs', 'stylo 160', 'stlo 160', 'stylo', 'stlo'], name: 'New Stylo 160 CBS' },
+    { keys: ['stylo 160 cbs', 'stylo cbs', 'stlo cbs', 'stylo 160', 'stlo 160', 'stylo', 'staylo', 'stailo', 'stlo'], name: 'New Stylo 160 CBS' },
 
-    { keys: ['pcx 160 abs roadsync', 'pcx abs roadsync', 'pcx roadsync', 'pcx road', 'pcx rs', 'pck roadsync', 'pck roaad syicyng', 'pck road', 'roaad syicyng', 'roadsing', 'roaad', 'syicyng'], name: 'PCX 160 ABS ROADSYNC' },
-    { keys: ['pcx 160 abs', 'pcx abs', 'pck abs'], name: 'PCX 160 ABS' },
-    { keys: ['pcx 160 cbs', 'pcx cbs', 'pck cbs', 'pck dbs', 'pcx 160', 'pck 160', 'pcx', 'pck'], name: 'PCX 160 CBS' },
+    { keys: ['pcx 160 abs roadsync', 'pcx abs roadsync', 'pcx roadsync', 'pcx roadsynx', 'pcx roadsynk', 'pcx abss rocksing', 'pcx rocksing', 'pcx rodsing', 'pcx road', 'pcx rs', 'pck roadsync', 'pck roaad syicyng', 'pck road', 'roaad syicyng', 'roadsynx', 'roadsynk', 'rocksing', 'rodsing', 'roadsing', 'roaad', 'syicyng'], name: 'PCX 160 ABS ROADSYNC' },
+    { keys: ['pcx 160 abs', 'pcx abs', 'pck abs', 'pxc abs'], name: 'PCX 160 ABS' },
+    { keys: ['pcx 160 cbs', 'pcx cbs', 'pck cbs', 'pck dbs', 'pxc 160', 'pxc', 'pcx 160', 'pck 160', 'pcx', 'pck'], name: 'PCX 160 CBS' },
 
     { keys: ['scoopy prestige', 'scoopy stylish', 'prestige', 'stylish'], name: 'SCOOPY Prestige & Stylish' },
-    { keys: ['scoopy energetic', 'scoopy fashion', 'scoopy'], name: 'SCOOPY Energetic & Fashion' },
+    { keys: ['scoopy energetic', 'scoopy fashion', 'scoopy', 'scoppy', 'scopy'], name: 'SCOOPY Energetic & Fashion' },
 
     { keys: ['genio cbs iss', 'genio iss'], name: 'GENIO CBS ISS' },
     { keys: ['genio white', 'genio red blue'], name: 'GENIO CBS White & White Red Blue' },
@@ -50,7 +50,7 @@ window.VOICE_RULES = (function () {
     { keys: ['cb 150 x se', 'cbx se'], name: 'CB 150 X SE' },
     { keys: ['cb 150 x std', 'cb150x', 'cbx'], name: 'CB 150 X STD' },
     { keys: ['streetfire se', 'cb 150 r se'], name: 'ALL NEW CB 150 R STREETFIRE SE' },
-    { keys: ['streetfire', 'cb 150 r', 'cb150r'], name: 'ALL NEW CB 150 R STREETFIRE STD' },
+    { keys: ['streetfire', 'cb 150 r', 'cb150r', 'cb v4 150 r', 'cb v4'], name: 'ALL NEW CB 150 R STREETFIRE STD' },
     { keys: ['cbr 250 rr qs', 'cbr 250 qs'], name: 'NEW CBR 250 RR QS RACING RED & TRI-COLOR' },
     { keys: ['cbr 250 abs'], name: 'NEW CBR 250 RR ABS MYSTIQUE BLUE' },
     { keys: ['cbr 250 std', 'cbr 250 rr', 'cbr 250rr', 'cbr 250rrr', 'cbr 255 rr', 'cbr 255rr', 'cbr 255', 'cbr 250'], name: 'NEW CBR 250 RR STANDAR BLACK FREEDOM' },
@@ -197,9 +197,9 @@ window.VOICE_RULES = (function () {
     var hasCbs = /\bcbs\b/.test(clean);
     var hasIss = /\b(iss|is)\b/.test(clean);
     var hasSe = /\b(se|special|burgundy)\b/.test(clean);
-    var hasRoadsync = /\b(roadsync|road sync|roadsing|roaad|syicyng|road|rs)\b/.test(clean);
+    var hasRoadsync = /\b(roadsync|road sync|roadsynx|roadsynk|roadsinc|rodsync|rocksing|rodsing|roadsing|roaad|syicyng|road|rs)\b/.test(clean);
     var hasStreet = /\bstreet\b/.test(clean);
-    var hasDeluxe = /\b(deluxe|deluks|delux|dulixe)\b/.test(clean);
+    var hasDeluxe = /\b(deluxe|deluks|delux|deluck|dulixe|duluxe)\b/.test(clean);
     var hasNitro = /\bnitro\b/.test(clean);
     var hasPrestige = /\b(prestige|prestis|stylish|stailis)\b/.test(clean);
 

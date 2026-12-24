@@ -790,7 +790,7 @@
 
   function isCompetitorBrandOnly(rawText) {
     var low = String(rawText || '').toLowerCase();
-    var hasCompetitor = /\b(nmax|n\s*max|aerox|filano|fazzio|lexi|xmax|r15|r25|mt\s*15|mt15|wr\s*155|wr\s*150|wr155|yamaha|klx|ninja|kawasaki|vespa|piaggio|suzuki|nex|burgman|satria|gsx|hino|mx\s*king|mio|freego|gear\s*125)\b/.test(low);
+    var hasCompetitor = /\b(nmax|xsr\s*\d*|yz\s*125|benelli|patagonian|zx\s*25|r\s*15\s*v\s*4|r15|gsx|n\s*max|aerox|filano|fazzio|lexi|xmax|r15|r25|mt\s*15|mt15|wr\s*155|wr\s*150|wr155|yamaha|klx|ninja|kawasaki|vespa|piaggio|suzuki|nex|burgman|satria|gsx|hino|mx\s*king|mio|freego|gear\s*125)\b/.test(low);
     if (!hasCompetitor) return false;
     var hasHonda = /\b(honda|beat|biet|beet|scoopy|scopi|skupi|vario|genio|stylo|stilo|pcx|pck|adv|forza|revo|supra|sonic|gtr|cbr|cb\s*150|cb150|crf|verza|em1|cuv|icon|monkey|dax)\b/.test(low);
     return !hasHonda;
@@ -925,6 +925,18 @@
         return;
       }
       if (typeof window.showHondaSimChat === 'function') window.showHondaSimChat(uRaw, c);
+      if (typeof window.__hondaIsTtsBusy === 'function' && window.__hondaIsTtsBusy()) {
+        // Anti-spam: jangan tumpuk nama user yang sedang dibacakan
+        var actU = String(window.__hondaActiveReplyUser || '').toLowerCase().trim();
+        if (actU && uKeyQuick === actU) {
+          dbgLog('dropped', { user: uKeyQuick, comment: c, reason: 'sedang_dibacakan' });
+          return;
+        }
+        // Simpan HANYA 1 komentar simulasi paling baru (LIFO) agar layar tidak lompat saat bicara
+        window.__hondaLatestPendingSim = { comment: c, user: uRaw, userKey: uKeyQuick, at: Date.now() };
+        dbgLog('info', { user: uRaw, comment: c, topic: 'queued_latest_sim', account: window.__activeTikTokAccount || '' });
+        return;
+      }
       dispatchCommentToSim(c, uRaw);
     }
   }
@@ -939,6 +951,15 @@
     ws.onclose = function () { if (window.__hondaWsWasOpen) { dbgLog('ws', { event: 'disconnected' }); window.__hondaWsWasOpen = false; try { window.dispatchEvent(new CustomEvent('honda:ws-sfx', { detail: { state: 'closed' } })); } catch (e) {} } isLiveConnected = false; renderStatusBar(); reconnectTimer = setTimeout(connectWS, RECONNECT_MS); };
   }
 
+
+  window.__hondaFlushPendingSim = function () {
+    var pending = window.__hondaLatestPendingSim;
+    if (!pending) return false;
+    window.__hondaLatestPendingSim = null;
+    if (Date.now() - (pending.at || 0) > 60000) return false;
+    dispatchCommentToSim(pending.comment, pending.user);
+    return true;
+  };
   window.setHondaAutoSim = function (v) { autoSimEnabled = !!v; renderStatusBar(); };
   window.testHondaSimChat = function (sampleText, sampleUser) {
     var txt = sampleText || 'beat cbs dp 3jt tenor 35';

@@ -1064,6 +1064,22 @@
     var who = isGenU ? 'Kak' : ('Kak ' + rawU.slice(0, 14));
     var idx = infoReplyCounter++;
 
+    if (/\b(brio|mobilio|civic|hrv|crv|jazz|supra\s*mk4|iphone|i[\s-]*phone)\b/.test(comment)) {
+      return {
+        text: 'Waduh itu mobil atau HP ya ' + who + 'haha! Di sini khusus motor Honda nih.',
+        waText: '😅 Di sini khusus motor Honda ya Kak, bukan mobil/HP!',
+        banner: 'SANTUY',
+        shortBubble: 'Khusus motor Honda!'
+      };
+    }
+    if (/\b(dp\s*(apaan|kok)\s*(gede|mahal|tinggi))\b/.test(comment)) {
+      return {
+        text: 'Tenang ' + who + 'itu DP sistem 15 persen dari OTR. Kalau mau yang enteng banget, cek promo New BeAT DP mulai 500 ribu!',
+        waText: '📌 DP sistem 15% OTR · Promo New BeAT DP bayar mulai Rp 500rb',
+        banner: 'DP MIN 15%',
+        shortBubble: 'BeAT mulai Rp 500rb!'
+      };
+    }
     if (/\b(hino|truk|truck|bus|mobil|angkot|fuso)\b/.test(comment)) {
       return {
         text: 'Waduh ' + who + ', itu mah gede banget haha! Di sini kita jualan motor Honda biar gampang nyelip di Bandung. Mau cek BeAT, Vario, atau PCX?',
@@ -1202,7 +1218,7 @@
       };
     }
     // Unit khusus / moge / Wing yang tidak ready
-    if (/\b(cbr\s*600|cbr\s*250|forza|transalp|nx\s*500|dio|monkey|dax|em1|cuv|icon|big\s*bike)\b/.test(comment)) {
+    if (/\b(cbr\s*1000|cbr\s*600|cbr\s*250|forza|transalp|nx\s*500|shadow\s*ace|x[\s-]*adv|adv\s*350|adv\s*750|crf\s*450|dio|monkey|dax|em1|cuv|icon|big\s*bike)\b/.test(comment)) {
       return {
         text: 'Untuk unit itu lagi nggak ready ya ' + who + 'kita fokus unit reguler yang ada di layar aja.',
         waText: '🙏 Unit lagi nggak ready · Fokus unit reguler di layar ya',
@@ -1211,7 +1227,7 @@
       };
     }
     // Unit lawas / diskontinu -> sudah ga produksi, arahkan unit baru / tukar tambah
-    if (/\b(supra\s*fit|vario\s*150|vario\s*110|vario\s*techno|beat\s*esp|beat\s*karbu|delux\w*\s*gen\s*2|led\s*old|scoopy\s*karbu)\b/.test(comment)) {
+    if (/\b(supra\s*fit|tiger\s*revo|cs\s*one|kharisma|vario\s*150|vario\s*110|vario\s*techno|beat\s*esp|beat\s*karbu|delux\w*\s*gen\s*2|led\s*old|scoopy\s*karbu)\b/.test(comment)) {
       return {
         text: 'Unit itu udah nggak produksi ya ' + who + 'kita jual unit baru aja, atau bisa tukar tambah ke unit barunya lewat WA di bio!',
         waText: '🔄 Udah stop produksi · Cek unit baru / tukar tambah via WA bio',
@@ -1722,6 +1738,13 @@
   var ttsCurrentStartedAt = 0;
   var ttsPreemptTimer = null;
   var ttsQueueBusy = false;
+  var activeReplyUser = '';
+
+  window.__hondaIsTtsBusy = function () {
+    if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) return false;
+    return !!(ttsQueueBusy || (ttsCurrentStartedAt > 0 && Date.now() - ttsCurrentStartedAt < 10000));
+  };
+  window.__hondaActiveReplyUser = '';
 
   function drainTtsReplyQueue() {
     if (ttsQueueBusy || !ttsReplyQueue.length) return;
@@ -1731,10 +1754,21 @@
     }
     var item = ttsReplyQueue.shift();
     ttsQueueBusy = true;
+    activeReplyUser = String(item.userName || '').toLowerCase().replace(/^@/, '').trim();
+    window.__hondaActiveReplyUser = activeReplyUser;
     startDynamicReplyNow(item.replyObj, item.fallbackClipId, item.userName, function () {
       ttsQueueBusy = false;
-      if (ttsReplyQueue.length > 0 && pref.enabled && pref.tts && !window.__hondaVoiceListening) {
-        setTimeout(drainTtsReplyQueue, 80);
+      ttsCurrentStartedAt = 0;
+      activeReplyUser = '';
+      window.__hondaActiveReplyUser = '';
+      if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) return;
+      // Prioritas 1: jalankan simulasi terbaru yg tertahan saat TTS bicara (layar tidak lompat-lompat!)
+      if (typeof window.__hondaFlushPendingSim === 'function' && window.__hondaFlushPendingSim()) {
+        return;
+      }
+      // Prioritas 2: bacakan Q&A terbaru yang tersimpan
+      if (ttsReplyQueue.length > 0) {
+        setTimeout(drainTtsReplyQueue, 100);
       }
     });
   }
@@ -1811,43 +1845,27 @@
     }
     if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) return false;
     var prio = (replyObj && typeof replyObj.priority === 'number') ? replyObj.priority : (fallbackClipId === 'reply_sim' ? 3 : (fallbackClipId === 'reply_greet' || fallbackClipId === 'keep_watching' ? 1 : 2));
-    var busyNow = isLiveBusy();
-    // Saat live rame, skip suara sapaan/non-honda agar fokus ke simulasi & pertanyaan penting (tetap tampil di layout WA!)
-    if (busyNow && prio <= 1 && (ttsQueueBusy || ttsReplyQueue.length > 0)) {
-      logTtsDiag('busy_skip_low', { user: userName || '', prio: prio });
-      return false;
-    }
-    var uNormQ = String(userName || '_anon').toLowerCase();
-    // Hapus duplikat user yang sama di antrian
-    for (var qi = ttsReplyQueue.length - 1; qi >= 0; qi--) {
-      if (String(ttsReplyQueue[qi].userName || '_anon').toLowerCase() === uNormQ) {
-        ttsReplyQueue.splice(qi, 1);
-      }
-    }
-    ttsReplyQueue.push({ replyObj: replyObj, fallbackClipId: fallbackClipId, userName: userName, priority: prio });
-    // Urutkan prioritas tinggi (simulasi) di depan, maksimal 4 antrian agar tidak drop saat rame
-    ttsReplyQueue.sort(function (a, b) { return (b.priority || 2) - (a.priority || 2); });
-    if (ttsReplyQueue.length > 4) ttsReplyQueue.length = 4;
+    var uNormQ = String(userName || '').toLowerCase().replace(/^@/, '').trim();
 
     if (!ttsQueueBusy) {
+      ttsReplyQueue = [{ replyObj: replyObj, fallbackClipId: fallbackClipId, userName: userName, priority: prio }];
       drainTtsReplyQueue();
-    } else {
-      logTtsDiag('queued', { qLen: ttsReplyQueue.length, busy: busyNow, prio: prio, user: userName || '' });
-      // Saat rame potong halus setelah 1.8 detik; normal setelah 2.6 detik
-      var minHold = busyNow ? 1800 : 2600;
-      var elapsedMs = Date.now() - (ttsCurrentStartedAt || 0);
-      var waitBeforeCut = Math.max(0, minHold - elapsedMs);
-      if (ttsPreemptTimer) clearTimeout(ttsPreemptTimer);
-      ttsPreemptTimer = setTimeout(function () {
-        ttsPreemptTimer = null;
-        if (ttsQueueBusy && ttsReplyQueue.length > 0 && pref.enabled && pref.tts && !window.__hondaVoiceListening) {
-          stopCurrentPlayback(80);
-          cancelDynamicSpeech();
-          ttsQueueBusy = false;
-          drainTtsReplyQueue();
-        }
-      }, waitBeforeCut);
+      return true;
     }
+
+    // FINISH-FIRST: jangan potong kalimat yang sedang berjalan!
+    // Anti-spam: abaikan komentar susulan dari user yang SEDANG dibacakan
+    if (uNormQ && activeReplyUser && uNormQ === activeReplyUser) {
+      logTtsDiag('skip_same_active_user', { user: uNormQ });
+      return false;
+    }
+    // Single-slot LIFO: simpan 1 komentar PALING BARU saja (komentar sapaan/non-honda tidak menimpa pertanyaan/simulasi)
+    if (ttsReplyQueue.length > 0 && prio < (ttsReplyQueue[0].priority || 2)) {
+      logTtsDiag('skip_lower_prio', { user: uNormQ, prio: prio });
+      return false;
+    }
+    ttsReplyQueue = [{ replyObj: replyObj, fallbackClipId: fallbackClipId, userName: userName, priority: prio }];
+    logTtsDiag('queued_latest', { prio: prio, user: uNormQ || '_anon' });
     return true;
   }
 

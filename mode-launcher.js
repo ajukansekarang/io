@@ -645,7 +645,7 @@
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #iosDealerBar .ios-dealer-title { display: inline-flex !important; align-items: center !important; flex-wrap: nowrap !important; white-space: nowrap !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hsStatusBadge, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-status-badge { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #iosDealerBar, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .live-ios-dealer-strip { position: relative !important; left: 0 !important; right: 0 !important; transform: none !important; width: calc(100% - 24px) !important; max-width: calc(100% - 24px) !important; margin: 4px auto 0 !important; padding: 7px 11px 6px !important; border: 0 !important; border-bottom: 1px solid rgba(15,20,30,0.08) !important; border-radius: 16px 16px 0 0 !important; background: #E4E6EB !important; box-shadow: 0 -2px 8px rgba(255,255,255,0.70), 4px 0 10px rgba(15,20,30,0.08), -3px 0 8px rgba(255,255,255,0.65) !important; box-sizing: border-box !important; z-index: 17 !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 5px !important; position: relative !important; width: calc(100% - 24px) !important; max-width: calc(100% - 24px) !important; margin: 0 auto 2px !important; padding: 7px 10px 8px !important; min-height: 0 !important; box-sizing: border-box !important; border-radius: 0 0 16px 16px !important; background: linear-gradient(180deg, #DDE2EA 0%, #E2E6ED 100%) !important; border: 0 !important; box-shadow: 4px 5px 11px rgba(15,20,30,0.13), -3px 4px 9px rgba(255,255,255,0.68), inset 0 2px 4px rgba(15,20,30,0.04) !important; z-index: 16 !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 4px !important; position: relative !important; width: calc(100% - 24px) !important; max-width: calc(100% - 24px) !important; margin: 0 auto 2px !important; padding: 6px 9px 7px !important; min-height: 0 !important; box-sizing: border-box !important; border-radius: 0 0 16px 16px !important; background: linear-gradient(180deg, #DDE2EA 0%, #E2E6ED 100%) !important; border: 0 !important; box-shadow: 4px 5px 11px rgba(15,20,30,0.13), -3px 4px 9px rgba(255,255,255,0.68), inset 0 2px 4px rgba(15,20,30,0.04) !important; z-index: 16 !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck { height: auto !important; max-height: 49dvh !important; border-radius: 22px 22px 0 0 !important; border-top: 0 !important; background: #DFE3EA !important; box-shadow: 0 -8px 22px rgba(15,20,30,0.14), inset 0 1.5px 2px rgba(255,255,255,0.86) !important; padding-bottom: max(12px, env(safe-area-inset-bottom, 12px)) !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck .psd-grab-row { padding: 2px 0 1px !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck .psd-slides-vp { min-height: 232px !important; }',
@@ -661,12 +661,12 @@
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck .psd-act { height: 34px !important; }',
       '#honda-qa-strip { display: none; }',
       '#honda-qa-strip.is-flash .hqa-a { box-shadow: 0 2px 8px rgba(18,140,74,0.22), inset 0 0 0 1px rgba(18,140,74,0.34) !important; transform: scale(1.01); transition: transform 0.18s ease, box-shadow 0.22s ease; }',
-      '#honda-qa-strip .hqa-top { display: inline-flex; align-items: center; gap: 5px; align-self: flex-start; max-width: 88%; background: #FFFFFF; padding: 4px 9px; border-radius: 3px 12px 12px 12px; box-shadow: 0 1px 3px rgba(15,20,30,0.10); min-width: 0; }',
+      '#honda-qa-strip .hqa-top { display: inline-flex; align-items: flex-start; gap: 5px; align-self: flex-start; max-width: 94%; background: #FFFFFF; padding: 4px 9px; border-radius: 3px 12px 12px 12px; box-shadow: 0 1px 3px rgba(15,20,30,0.10); min-width: 0; }',
       '#honda-qa-strip .hqa-badge { flex: 0 0 auto; padding: 1px 5px; border-radius: 999px; background: rgba(74,17,32,0.10); color: #62162A; font-size: 7.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; line-height: 1.3; }',
       '#honda-qa-strip .hqa-badge.is-non-honda { background: rgba(75,85,99,0.14); color: #374151; }',
-      '#honda-qa-strip .hqa-q { flex: 1 1 auto; min-width: 0; font-size: 9.5px; font-weight: 600; color: #374151; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
-      '#honda-qa-strip .hqa-a { align-self: flex-end; max-width: 94%; display: flex; align-items: flex-end; gap: 5px; background: #E2F5E9; border: 0.75px solid rgba(18,140,74,0.22); padding: 5px 9px 5px 10px; border-radius: 12px 3px 12px 12px; box-shadow: 0 1px 4px rgba(15,20,30,0.09); transition: transform 0.18s ease, box-shadow 0.22s ease; }',
-      '#honda-qa-strip .hqa-a-txt { font-size: 10.5px; font-weight: 700; color: #111827; line-height: 1.28; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }',
+      '#honda-qa-strip .hqa-q { flex: 1 1 auto; min-width: 0; font-size: 9.5px; font-weight: 600; color: #374151; line-height: 1.24; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }',
+      '#honda-qa-strip .hqa-a { align-self: flex-end; max-width: 97%; display: flex; align-items: flex-end; gap: 5px; background: #E2F5E9; border: 0.75px solid rgba(18,140,74,0.22); padding: 5px 9px 5px 10px; border-radius: 12px 3px 12px 12px; box-shadow: 0 1px 4px rgba(15,20,30,0.09); transition: transform 0.18s ease, box-shadow 0.22s ease; }',
+      '#honda-qa-strip .hqa-a-txt { font-size: 10.2px; font-weight: 700; color: #111827; line-height: 1.28; min-height: 2.52em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }',
       '#honda-qa-strip .hqa-ticks { flex: 0 0 auto; font-size: 9.5px; font-weight: 900; color: #128C4A; line-height: 1; letter-spacing: -1.5px; margin-bottom: 1px; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #resultCard { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-specs-row, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-stage-head, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker #motorName { display: none !important; }',
@@ -2009,7 +2009,7 @@
       if (/\b(ktp\s*luar|luar\s*(bandung|bdg|kota|daerah)|beda\s*ktp|jabar|jawa\s*barat|garut|sumedang|tasik|cianjur|subang|karawang|bekasi|bogor|depok|sukabumi|cirebon|majalengka|kuningan|indramayu|purwakarta|banjar|pangandaran|gunung\s*sindur)\b/.test(c)) {
         return { tag: 'KTP JABAR', ans: '✅ KTP Jabar + kerja di BDG: BISA (ada biaya pelwil) · Detail WA di bio' };
       }
-      if (/\b(supra\s*fit|vario\s*150|vario\s*110|vario\s*techno|beat\s*esp|beat\s*karbu|delux\w*\s*gen\s*2|led\s*old|scoopy\s*karbu)\b/.test(c)) {
+      if (/\b(supra\s*fit|tiger\s*revo|cs\s*one|kharisma|vario\s*150|vario\s*110|vario\s*techno|beat\s*esp|beat\s*karbu|delux\w*\s*gen\s*2|led\s*old|scoopy\s*karbu)\b/.test(c)) {
         return { tag: 'UNIT BARU / TT', ans: '🔄 Udah stop produksi · Unit baru / tukar tambah via WA di bio' };
       }
       if (/\b(bonus|hadiah|helm|jaket|jas\s*hujan|toolkit|dudukan\s*plat|kelengkapan)\b/.test(c)) {
@@ -2035,8 +2035,14 @@
       if (/\b(abi\s*polow|polow\s*heula|follow\s*dulu|ngumpulin\s*dp|nabung|lebaran|nuhun|hatur\s*nuhun|haturnuhun)\b/.test(c)) {
         return { tag: 'NUHUN', ans: 'Hatur nuhun pisan ' + who + '! Santai aja, doanya semoga lancar rezekinya—kapan pun siap gaskeun kita tunggu ya!' };
       }
-      if (/\b(cbr\s*600|cbr\s*250|forza|transalp|nx\s*500|dio|monkey|dax|em1|cuv|icon|big\s*bike)\b/.test(c)) {
+      if (/\b(cbr\s*1000|cbr\s*600|cbr\s*250|forza|transalp|nx\s*500|shadow\s*ace|x[\s-]*adv|adv\s*350|adv\s*750|crf\s*450|dio|monkey|dax|em1|cuv|icon|big\s*bike)\b/.test(c)) {
         return { tag: 'TIDAK READY', ans: '🙏 Unit lagi nggak ready · Fokus unit reguler di layar ya' };
+      }
+      if (/\b(brio|mobilio|civic|hrv|crv|jazz|supra\s*mk4|iphone|i[\s-]*phone)\b/.test(c)) {
+        return { tag: 'SANTUY', ans: '😅 Di sini khusus motor Honda ya ' + who + ', bukan mobil/HP!' };
+      }
+      if (/\b(dp\s*(apaan|kok)\s*(gede|mahal|tinggi))\b/.test(c)) {
+        return { tag: 'DP MIN 15%', ans: '📌 DP sistem 15% OTR · Promo New BeAT DP bayar mulai Rp 500rb' };
       }
       if (/\b(hino|truk|truck|bus|mobil|angkot|fuso)\b/.test(c)) {
         return { tag: 'SANTUY', ans: 'Waduh gede banget itu mah ' + who + ' haha! Di sini khusus motor Honda biar enak nyelip di Bandung. Mau cek PCX atau Vario?' };
