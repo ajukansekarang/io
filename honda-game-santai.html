@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Honda Gas Bandung 3D WebGL · v371</title>
+<title>Honda Gas Bandung 3D WebGL · v372</title>
 <style>
   :root {
     --bg: #0e0f12;
@@ -205,6 +205,38 @@
     font-size: 10px; line-height: 1; padding: 2px 0 1px; cursor: pointer;
   }
 
+
+  /* Live Viewer Name Feed & Top Supporter MVP (v372) */
+  .mvp-pill {
+    align-self: flex-start;
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 999px;
+    background: rgba(245, 185, 66, 0.22);
+    border: 1px solid rgba(245, 185, 66, 0.65);
+    font-size: 10px; font-weight: 800; color: #fde68a;
+    max-width: calc(100% - 128px);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .viewer-feed {
+    display: flex; flex-direction: column; gap: 3px;
+    align-items: flex-start;
+    max-width: calc(100% - 128px);
+    pointer-events: none;
+  }
+  .vf-item {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 8px; border-radius: 9px;
+    background: rgba(14, 16, 22, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    font-size: 10px; font-weight: 650; color: #f8fafc;
+    max-width: 100%;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .vf-item.is-gift { border-color: rgba(245, 185, 66, 0.72); background: rgba(34, 24, 12, 0.86); color: #fef3c7; }
+  .vf-item.is-share { border-color: rgba(56, 193, 114, 0.65); }
+  .vf-item.is-atk { border-color: rgba(239, 68, 68, 0.65); }
+  .vf-name { font-weight: 800; color: #f5b942; }
+
 </style>
 </head>
 <body>
@@ -244,7 +276,8 @@
       <span>Dago</span>
     </div>
   </div>
-  <div class="feed-line" id="feedLine">Ketik BEAT · VARIO · PCX · STYLO di komentar LIVE!</div>
+  <div class="mvp-pill" id="mvpPill">👑 MVP: Menunggu supporter LIVE...</div>
+  <div class="viewer-feed" id="viewerFeed"><div class="vf-item">💬 Ketik BEAT · VARIO · PCX · STYLO!</div></div>
 </div>
 
 
@@ -963,8 +996,40 @@
   // --- Gameplay State & TikTok Live Triggers ---
   var raceStart = performance.now(), raceDone = false, finishTimer = null;
   var combo = 1, lastCombo = 0, demoOn = false, demoTimer = null, lastFeed = 0, lastRankSig = '';
-  var feedEl = document.getElementById('feedLine');
-  function setFeed(m) { if (Date.now() - lastFeed < 120) return; lastFeed = Date.now(); feedEl.textContent = m; }
+  var viewerFeedEl = document.getElementById('viewerFeed');
+  var mvpEl = document.getElementById('mvpPill');
+  var viewerItems = [];
+  var supporterScores = {};
+
+  function safeTxt(s) {
+    return String(s || '').replace(/[<>&]/g, '');
+  }
+  function pushViewerEvent(user, label, kind, pts) {
+    var u = safeTxt(user || 'Penonton').slice(0, 14);
+    var p = Number(pts || 0) || 0;
+    if (p > 0 && u && u !== 'Penonton') {
+      supporterScores[u] = (supporterScores[u] || 0) + p;
+      var topUser = '', topScore = 0;
+      for (var k in supporterScores) {
+        if (supporterScores[k] > topScore) { topScore = supporterScores[k]; topUser = k; }
+      }
+      if (topUser && mvpEl) mvpEl.textContent = '👑 MVP: ' + topUser + ' (' + topScore + ' pt)';
+    }
+    var now = Date.now();
+    if (now - lastFeed < 110 && kind !== 'gift') return;
+    lastFeed = now;
+    viewerItems.unshift({ u: u, lbl: safeTxt(label), kind: kind || 'chat' });
+    if (viewerItems.length > 4) viewerItems.length = 4;
+    if (viewerFeedEl) {
+      viewerFeedEl.innerHTML = viewerItems.map(function (it) {
+        var cls = 'vf-item' + (it.kind === 'gift' ? ' is-gift' : (it.kind === 'share' ? ' is-share' : (it.kind === 'atk' ? ' is-atk' : '')));
+        return '<div class="' + cls + '"><span class="vf-name">' + it.u + '</span> ' + it.lbl + '</div>';
+      }).join('');
+    }
+  }
+  function setFeed(m) {
+    pushViewerEvent('', m, /EMP|RUDAL|Perisai/i.test(m) ? 'gift' : (/SERANG|serang/i.test(m) ? 'atk' : (/share/i.test(m) ? 'share' : 'chat')), 0);
+  }
 
   function boostBike(id, amt, label, isGift, bigGift) {
     if (raceDone) return;
@@ -1010,10 +1075,10 @@
           flashAb('abRocket');
           var tBike = bikes.find(function (x) { return x.id === target; });
           if (tBike) triggerRocketFx(tBike.lane);
-          attackBike(target, 12, user + ' SERANG ' + target.toUpperCase() + ' (-12m)!');
+          pushViewerEvent(user, '💥 SERANG ' + target.toUpperCase(), 'atk', 12); attackBike(target, 12, user + ' SERANG ' + target.toUpperCase() + ' (-12m)!');
         } else {
           flashAb('abChat');
-          boostBike(target, 12, user + ' komen ' + target.toUpperCase() + ' (+12m)!', false, false);
+          pushViewerEvent(user, '💬 ' + target.toUpperCase() + ' +12m', 'chat', 10); boostBike(target, 12, user + ' komen ' + target.toUpperCase() + ' (+12m)!', false, false);
         }
       }
     } else if (t === 'gift') {
@@ -1023,25 +1088,25 @@
       if (coins >= 100) {
         flashAb('abEmp'); triggerEmpFx();
         bikes.forEach(function (x) { if (x.id !== pk) { x.dist = Math.max(0, x.dist - 16); attackBike(x.id, 14, user + ' EMP!'); } });
-        boostBike(pk, 22, user + ' kirim 👑 EMP Sultan!', true, true);
+        pushViewerEvent(user, '👑 EMP SULTAN!', 'gift', coins * 2); boostBike(pk, 22, user + ' kirim 👑 EMP Sultan!', true, true);
       } else if (coins >= 20) {
         flashAb('abRocket');
         var leadRival = sortedNow[0];
         triggerRocketFx(leadRival.lane);
         leadRival.dist = Math.max(0, leadRival.dist - 22);
-        attackBike(leadRival.id, 14, user + ' 🍩 RUDAL ke ' + leadRival.name + ' (-22m)!');
+        pushViewerEvent(user, '🍩 RUDAL → ' + leadRival.name, 'gift', coins * 2); attackBike(leadRival.id, 14, user + ' 🍩 RUDAL ke ' + leadRival.name + ' (-22m)!');
       } else {
         flashAb('abShield');
         var sb = bikes.find(function (x) { return x.id === pk; });
         if (sb) sb.shield = Math.max(sb.shield, 6.0);
-        boostBike(pk, 9, user + ' 🌹 Perisai 6d ' + pk.toUpperCase() + '!', true, false);
+        pushViewerEvent(user, '🌹 Perisai ' + pk.toUpperCase(), 'gift', Math.max(15, coins * 2)); boostBike(pk, 9, user + ' 🌹 Perisai 6d ' + pk.toUpperCase() + '!', true, false);
       }
     } else if (t === 'like' || t === 'share' || t === 'member' || t === 'join') {
       combo = Math.min(99, combo + 1); lastCombo = Date.now();
       var rb = bikes[Math.floor(Math.random() * bikes.length)];
       if (t === 'share') { flashAb('abShare'); rb.boost = Math.min(30, rb.boost + 18); }
       else { flashAb('abLike'); rb.boost = Math.min(28, rb.boost + 4.2); }
-      setFeed(user + (t === 'share' ? ' ↗️ share LIVE (+18m)!' : (t === 'like' ? ' ❤️ tap-tap like (+4m)!' : ' bergabung!')));
+      pushViewerEvent(user, t === 'share' ? '↗️ Share +18m' : (t === 'like' ? '❤️ Like +4m' : '👋 Gabung'), t === 'share' ? 'share' : 'chat', t === 'share' ? 25 : (t === 'like' ? 3 : 1));
     }
   }
 
