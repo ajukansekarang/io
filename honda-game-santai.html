@@ -1736,7 +1736,7 @@
     var LANES = [-2.6, -0.9, 0.9, 2.6];
     bikes.forEach(function (b) {
       var gap = leadDist - b.dist;
-      var targetZ = -9.5 - Math.min(10.5, gap * 0.42);
+      var targetZ = -19.5 + Math.min(11.0, gap * 0.42);
       // AI obstacle avoidance: check if any traffic car blocks current lane ahead
       var blocked = traffic.some(function (c) {
         return Math.abs(c.lane - b.targetX) < 1.0 && (c.z - b.rig.mesh.position.z) < 2 && (c.z - b.rig.mesh.position.z) > -18;
@@ -1751,7 +1751,7 @@
           });
         });
         if (openLane !== undefined) { if (b.targetX !== openLane && Date.now() - (lastLaneHorn[b.id] || 0) > 2600) { lastLaneHorn[b.id] = Date.now(); playKlakson('bike'); } b.targetX = openLane; }
-        else targetZ = Math.min(targetZ, b.rig.mesh.position.z - 0.5);
+        else targetZ = Math.max(targetZ, b.rig.mesh.position.z + 0.5);
       } else if (Math.abs(b.targetX - b.lane) > 0.1) {
         // Gently return home lane when clear
         var homeClear = !traffic.some(function (c) {
@@ -1809,7 +1809,7 @@
     var distToFinish = FINISH_M - leadDist;
     if (distToFinish < 180) {
       finishGate.visible = true;
-      finishGate.position.z = -9.5 - (distToFinish * 0.85);
+      finishGate.position.z = -19.5 - (distToFinish * 0.85);
     } else {
       finishGate.visible = false;
     }

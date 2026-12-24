@@ -1755,7 +1755,7 @@
                     try { syn.cancel(); } catch (e) {}
                     postStatus(false, 'offline', 'speech_timeout', reason || 'blocked');
                   }
-                }, 800);
+                }, 1600);
                 return;
               }
             } catch (e) {}
@@ -1894,6 +1894,32 @@
                 clearTimeout(timer);
                 var msg = String((err && err.message) || err || 'fetch_err');
                 logDiag('fetch_err', { err: msg });
+                try {
+                  var directUrl = TTS_URL + '?text=' + encoded + '&src=kanggas&engine=google';
+                  var da = new Audio(directUrl);
+                  audioEl = da;
+                  da.preload = 'auto';
+                  da.volume = 0.98;
+                  da.playbackRate = 1.08;
+                  da.onended = function () {
+                    if (myToken === token) { isPlayingNow = false; postStatus(true, 'google-id', 'done', ''); }
+                  };
+                  da.onerror = function () {
+                    speakBrowserFallback(text, myToken, msg);
+                  };
+                  var dpr = da.play();
+                  if (dpr && typeof dpr.then === 'function') {
+                    dpr.then(function () {
+                      logDiag('play_ok', { via: 'html_audio_direct', engine: 'google-id' });
+                      postStatus(true, 'google-id', 'html_audio', '');
+                    }).catch(function () {
+                      speakBrowserFallback(text, myToken, msg);
+                    });
+                  } else {
+                    postStatus(true, 'google-id', 'html_audio', '');
+                  }
+                  return;
+                } catch (eDirect) {}
                 speakBrowserFallback(text, myToken, msg);
               });
           }
