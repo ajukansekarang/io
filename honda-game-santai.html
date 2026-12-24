@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v389 Hybrid Cozy 3D)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v390 Cozy 3D Clean)</title>
 <style>
   :root {
     --beat: #22a7f0;
@@ -97,10 +97,10 @@
   .bt-pop.is-gift { background: linear-gradient(135deg, #f59e0b, #d97706); color: #160e03; }
 
   #audioUnlockPill {
-    position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 196px); transform: translateX(-50%);
-    z-index: 40; display: none; padding: 10px 18px; border-radius: 999px;
+    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 124px); transform: translateX(-50%);
+    z-index: 40; display: none; padding: 7px 14px; border-radius: 999px;
     border: 1px solid rgba(255,255,255,0.28);
-    background: rgba(14,15,18,0.88); color: #fff; font-weight: 800; font-size: 12px;
+    background: rgba(14,15,18,0.88); color: #fff; font-weight: 800; font-size: 11px; white-space: nowrap;
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     box-shadow: 0 10px 28px rgba(0,0,0,0.45);
   }
@@ -257,7 +257,7 @@
   .sheet-head { display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 14px; }
   .music-track { font-size: 12px; color: var(--muted); background: rgba(255,255,255,0.06); padding: 8px 10px; border-radius: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .music-btns { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 8px; }
-  .music-btn { border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08); color: #fff; padding: 10px; border-radius: 12px; font-weight: 800; font-size: 12px; cursor: pointer; }
+  .music-btn { border: 1px solid rgba(255,255,255,0.18); background: rgba(255,255,255,0.08); color: #fff; padding: 10px; border-radius: 12px; font-weight: 800; font-size: 11px; white-space: nowrap; cursor: pointer; }
   .music-btn.primary { background: #128c4a; border-color: rgba(134,239,172,0.4); }
   .music-vol-row { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
   .music-vol { flex: 1; accent-color: #128c4a; }
@@ -747,7 +747,7 @@
       roadCtx.fillStyle = 'rgba(20, 23, 28, 0.24)';
       roadCtx.fillRect(0, 0, w, h);
     } else {
-      roadCtx.fillStyle = '#333840'; roadCtx.fillRect(0, 0, w, h);
+      var rg = roadCtx.createLinearGradient(0, 0, w, 0); rg.addColorStop(0,'#2c323b'); rg.addColorStop(0.5,'#38404b'); rg.addColorStop(1,'#2c323b'); roadCtx.fillStyle = rg; roadCtx.fillRect(0, 0, w, h);
     }
     // Subtle dark tire wear tracks in all 4 lanes
     [68, 194, 318, 444].forEach(function (cx) {
@@ -779,10 +779,8 @@
     roadCtx.fillRect(w - 26, 0, 4, h);
     roadTex.needsUpdate = true;
   }
+  // Clean smooth stylized Bandung asphalt (matches cozy 3D world — zero noisy photo clash!)
   drawRoadComposite(null);
-  var asphaltImg = new Image();
-  asphaltImg.onload = function () { drawRoadComposite(asphaltImg); };
-  asphaltImg.src = 'assets/bandung/asphalt.jpg';
 
   var ROAD_W = 9.6;
   var roadMat = new THREE.MeshStandardMaterial({
@@ -948,26 +946,45 @@
     var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   })();
 
-  // Left Side: Warm Cozy 3D Bandung Ruko & Buildings + Daya Motor Cibiru
-  var bColors = [0x8b6e5c, 0x6f7a8a, 0x9c7c66, 0x5c6b73, 0xa38b78];
+  // Left Side: Detailed Cozy 3D Bandung Shophouses (roof cornices, awnings, warm lit windows!)
+  var bColors = [0x916e59, 0x68798a, 0xa38368, 0x5a6d75, 0xb0947d];
+  var awningCols = [0x991b1b, 0x166534, 0x1e3a8a, 0x92400e, 0x374151];
   for (var bi = 0; bi < 10; bi++) {
-    var bh = 4.8 + (bi % 4) * 1.9;
-    var bd = 9.5 + (bi % 2) * 3.0;
-    var bMesh = new THREE.Mesh(
+    var bg = new THREE.Group();
+    var bh = 5.0 + (bi % 4) * 1.8;
+    var bd = 10.5 + (bi % 2) * 2.5;
+    var bBody = new THREE.Mesh(
       new THREE.BoxGeometry(5.2, bh, bd),
-      new THREE.MeshStandardMaterial({ color: bColors[bi % bColors.length], roughness: 0.78 })
+      new THREE.MeshStandardMaterial({ color: bColors[bi % bColors.length], roughness: 0.82 })
     );
-    bMesh.position.set(-ROAD_W / 2 - 4.4, bh / 2, -bi * 16 - 10);
-    scene.add(bMesh);
+    bBody.position.y = bh / 2; bg.add(bBody);
+    // Roof cornice overhang
+    var roof = new THREE.Mesh(
+      new THREE.BoxGeometry(5.65, 0.36, bd + 0.4),
+      new THREE.MeshStandardMaterial({ color: 0x3a322d, roughness: 0.75 })
+    );
+    roof.position.y = bh + 0.16; bg.add(roof);
+    // Ground-floor awning
+    var awn = new THREE.Mesh(
+      new THREE.BoxGeometry(1.15, 0.16, bd * 0.88),
+      new THREE.MeshStandardMaterial({ color: awningCols[bi % awningCols.length], roughness: 0.65 })
+    );
+    awn.rotation.z = -0.26; awn.position.set(2.85, 2.55, 0); bg.add(awn);
+    // Warm lit upper windows
     var wPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(bd * 0.82, bh * 0.72),
+      new THREE.PlaneGeometry(bd * 0.78, (bh - 2.6) * 0.82),
       new THREE.MeshBasicMaterial({ map: winTexLight })
     );
-    wPlane.rotation.y = Math.PI / 2;
-    wPlane.position.set(-ROAD_W / 2 - 1.78, bh * 0.56, -bi * 16 - 10);
-    scene.add(wPlane);
-    scrollProps.push({ obj: bMesh, len: 160 });
-    scrollProps.push({ obj: wPlane, len: 160 });
+    wPlane.rotation.y = Math.PI / 2; wPlane.position.set(2.62, 2.6 + (bh - 2.6) * 0.5, 0); bg.add(wPlane);
+    // Dark recessed ground storefront
+    var sf = new THREE.Mesh(
+      new THREE.PlaneGeometry(bd * 0.74, 2.0),
+      new THREE.MeshBasicMaterial({ color: 0x1e242e })
+    );
+    sf.rotation.y = Math.PI / 2; sf.position.set(2.62, 1.05, 0); bg.add(sf);
+    bg.position.set(-ROAD_W / 2 - 4.4, 0, -bi * 16 - 10);
+    scene.add(bg);
+    scrollProps.push({ obj: bg, len: 160 });
   }
 
   // Right Side: Iconic Cozy 3D Concrete Pasupati Flyover Viaduct (just like 1000040384!)
@@ -1152,7 +1169,7 @@
     var planeGeo = new THREE.PlaneGeometry(cfg.h * cfg.aspect, cfg.h);
     planeGeo.translate(0, cfg.h / 2, 0);
     var spriteMesh = new THREE.Mesh(planeGeo, new THREE.MeshBasicMaterial({
-      map: tex, transparent: true, alphaTest: 0.08, side: THREE.DoubleSide
+      map: tex, color: 0xede6dc, transparent: true, alphaTest: 0.14, side: THREE.DoubleSide
     }));
     group.add(spriteMesh);
 
@@ -1218,7 +1235,7 @@
     { img: 'assets/bandung/car_white.png', h: 2.00, aspect: 1.060 }
   ];
   var traffic = [];
-  for (var ti = 0; ti < 5; ti++) {
+  for (var ti = 0; ti < 3; ti++) {
     var spec = TRAFFIC_SPECS[ti % TRAFFIC_SPECS.length];
     var cg = new THREE.Group();
     var cShadow = new THREE.Mesh(
@@ -1244,7 +1261,7 @@
     var cBrakeR = cBrakeL.clone(); cBrakeR.position.x = spec.h * spec.aspect * 0.34; cg.add(cBrakeR);
 
     var startLane = LANES[ti % LANES.length];
-    cg.position.set(startLane, 0, -26 - ti * 24);
+    cg.position.set(startLane, 0, -34 - ti * 30);
     scene.add(cg);
     traffic.push({ group: cg, lane: startLane, spd: 3.8 + (ti % 3) * 0.85, beam: cBeam, brakeL: cBrakeL, brakeR: cBrakeR });
   }
@@ -1512,7 +1529,7 @@
   });
 
   // --- Main 60fps Hybrid Animation Loop ---
-  var tmpVec = new THREE.Vector3(), lastT = performance.now(), scrollDist = 0;
+  var tmpVec = new THREE.Vector3(), lastT = performance.now(), scrollDist = 0, roadSpdCur = 14.5;
   applyWeather(0, false);
 
   function animate(now) {
@@ -1533,8 +1550,8 @@
     if (redLightOn) {
       redLightTimer -= dt;
       tlRedMat.color.setHex(0xff3333); tlGrnMat.color.setHex(0x163822); tlHalo.material.opacity = 0.85;
-      tlGroup.position.z += dt * 4.5;
-      if (tlGroup.position.z > -12) tlGroup.position.z = -12;
+      tlGroup.position.z += dt * 5.2;
+      if (tlGroup.position.z > -17) tlGroup.position.z = -17;
       if (redLightTimer <= 0) {
         redLightOn = false; nextRedLightAt = Date.now() + 30000;
         tlRedMat.color.setHex(0x3a1414); tlGrnMat.color.setHex(0x22c55e); tlHalo.material.opacity = 0;
@@ -1544,7 +1561,7 @@
     }
 
     var wObj = WEATHER_LIST[weatherIdx];
-    var speedMul = wObj.speedMul * (redLightOn ? 0.36 : 1.0);
+    var speedMul = wObj.speedMul * (redLightOn ? 0.0 : 1.0);
     var sorted = bikes.slice().sort(function (a, b) { return b.dist - a.dist; });
     var leader = sorted[0];
 
@@ -1561,8 +1578,10 @@
       });
     }
 
-    // Road Scrolling synced to leader speed
-    var roadSpd = (raceDone ? 2.5 : (14.5 + leader.boost * 8.5)) * speedMul;
+    // Road Scrolling synced to leader speed (true full stop at red light!)
+    var targetRoadSpd = raceDone ? 2.5 : (redLightOn ? 0.0 : (14.5 + leader.boost * 8.5) * wObj.speedMul);
+    roadSpdCur = (typeof roadSpdCur === 'number') ? roadSpdCur + (targetRoadSpd - roadSpdCur) * Math.min(1, dt * 4.5) : targetRoadSpd;
+    var roadSpd = roadSpdCur;
     scrollDist += roadSpd * dt;
     roadTex.offset.y = -(scrollDist * 0.08) % 1;
     waterTex.offset.y = -(scrollDist * 0.05) % 1;
@@ -1598,11 +1617,13 @@
     camera.lookAt(curveX * 1.8, 1.15, -28);
 
     // Update Traffic — cars drive ALL the way past the camera (NEVER pop/disappear early!)
-    var carSpdBase = redLightOn ? 0.5 : (weatherMode === 'macet' ? 3.2 : 8.5);
+    var carSpdBase = redLightOn ? 0.0 : (weatherMode === 'macet' ? 3.2 : 8.5);
     traffic.forEach(function (c) {
-      c.group.position.z += (roadSpd - carSpdBase - (c.spd * 0.25)) * dt;
-      if (c.group.position.z > 13.5) {
-        c.group.position.z = -88 - Math.random() * 46;
+      if (!redLightOn) {
+        c.group.position.z += (roadSpd - carSpdBase - (c.spd * 0.25)) * dt;
+      }
+      if (c.group.position.z > 14.0) {
+        c.group.position.z = -92 - Math.random() * 48;
         c.lane = LANES[Math.floor(Math.random() * LANES.length)];
         c.group.position.x = c.lane;
       }
@@ -1616,7 +1637,14 @@
     bikes.forEach(function (b) {
       var rankIdx = sorted.indexOf(b);
       var diff = b.dist - leader.dist;
-      var targetZ = Math.max(-15.5, Math.min(-1.2, -diff * 0.26 - 3.6));
+      var targetZ = Math.max(-15.5, Math.min(-1.6, -diff * 0.26 - 3.8));
+      for (var k = 0; k < traffic.length; k++) {
+        var cAhead = traffic[k];
+        if (Math.abs(cAhead.group.position.x - b.curX) < 1.35 && cAhead.group.position.z < targetZ + 1.0 && cAhead.group.position.z > targetZ - 3.8) {
+          targetZ = Math.max(-1.6, cAhead.group.position.z + 3.8);
+          targetZ = Math.min(-1.4, targetZ);
+        }
+      }
       var dodge = 0;
       for (var ci2 = 0; ci2 < traffic.length; ci2++) {
         var tc = traffic[ci2];
