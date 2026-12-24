@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Honda Gas Bandung 3D WebGL · v373</title>
+<title>Honda Gas Bandung 3D WebGL · v374</title>
 <style>
   :root {
     --bg: #0e0f12;
@@ -206,7 +206,7 @@
   }
 
 
-  /* Live Viewer Name Feed & Top Supporter MVP (v373) */
+  /* Live Viewer Name Feed & Top Supporter MVP (v374) */
   .mvp-pill {
     align-self: flex-start;
     display: inline-flex; align-items: center; gap: 5px;
@@ -236,6 +236,32 @@
   .vf-item.is-share { border-color: rgba(56, 193, 114, 0.65); }
   .vf-item.is-atk { border-color: rgba(239, 68, 68, 0.65); }
   .vf-name { font-weight: 800; color: #f5b942; }
+
+
+  /* Instant How-To-Play Callout & Per-Bike Action Popups (v374) */
+  .howto-banner {
+    align-self: flex-start;
+    max-width: calc(100% - 128px);
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(18, 140, 74, 0.90), rgba(14, 16, 22, 0.88));
+    border: 1px solid rgba(245, 185, 66, 0.65);
+    font-size: 10.5px; font-weight: 800; color: #fff;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .bike-pop {
+    position: absolute; top: 0; left: 0;
+    transform: translate(-50%, -180%);
+    padding: 2px 7px; border-radius: 999px;
+    font-size: 10px; font-weight: 800; color: #fff;
+    white-space: nowrap; pointer-events: none;
+    background: rgba(18, 140, 74, 0.92);
+    border: 1px solid rgba(255,255,255,0.4);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    transition: opacity .35s ease;
+  }
+  .bike-pop.is-atk { background: rgba(200, 35, 51, 0.94); }
+  .bike-pop.is-gift { background: rgba(217, 155, 22, 0.95); color: #111; }
 
 </style>
 </head>
@@ -276,6 +302,7 @@
       <span>Dago</span>
     </div>
   </div>
+  <div class="howto-banner" id="howtoBanner">1️⃣ Komen BEAT / VARIO / PCX / STYLO = Dorong!</div>
   <div class="mvp-pill" id="mvpPill">👑 MVP: Menunggu supporter LIVE...</div>
   <div class="viewer-feed" id="viewerFeed"><div class="vf-item">💬 Ketik BEAT · VARIO · PCX · STYLO!</div></div>
 </div>
@@ -283,12 +310,12 @@
 
 <div class="action-board" id="actionBoard">
   <div class="ab-list">
-    <div class="ab-item" id="abChat"><span class="ab-ico">💬</span><span class="ab-txt"><span class="ab-k">Komen Tipe</span><span class="ab-v">Maju +12m</span></span></div>
-    <div class="ab-item" id="abLike"><span class="ab-ico">❤️</span><span class="ab-txt"><span class="ab-k">Tap / Like</span><span class="ab-v">Turbo +4m</span></span></div>
+    <div class="ab-item" id="abChat"><span class="ab-ico">💬</span><span class="ab-txt"><span class="ab-k">Komen Tipe</span><span class="ab-v">Gas Jagoanmu</span></span></div>
+    <div class="ab-item" id="abLike"><span class="ab-ico">❤️</span><span class="ab-txt"><span class="ab-k">Tap / Like</span><span class="ab-v">Turbo Acak</span></span></div>
     <div class="ab-item" id="abShare"><span class="ab-ico">↗️</span><span class="ab-txt"><span class="ab-k">Share LIVE</span><span class="ab-v">Nitro +18m</span></span></div>
     <div class="ab-item" id="abShield"><span class="ab-ico">🌹</span><span class="ab-txt"><span class="ab-k">1-19 Koin</span><span class="ab-v">Perisai 6d</span></span></div>
-    <div class="ab-item" id="abRocket"><span class="ab-ico">🍩</span><span class="ab-txt"><span class="ab-k">20-99 Koin</span><span class="ab-v">Rudal -22m</span></span></div>
-    <div class="ab-item" id="abEmp"><span class="ab-ico">👑</span><span class="ab-txt"><span class="ab-k">100+ Koin</span><span class="ab-v">EMP Lawan!</span></span></div>
+    <div class="ab-item" id="abRocket"><span class="ab-ico">🍩</span><span class="ab-txt"><span class="ab-k">20-99 Koin</span><span class="ab-v">Rudal Pimpinan</span></span></div>
+    <div class="ab-item" id="abEmp"><span class="ab-ico">👑</span><span class="ab-txt"><span class="ab-k">100+ Koin</span><span class="ab-v">EMP Semua!</span></span></div>
   </div>
   <button type="button" class="ab-toggle" id="btnAbToggle">⌃</button>
 </div>
@@ -962,7 +989,11 @@
     tag.innerHTML = '<span class="dot" style="background:' + cfg.hex + '"></span>' + cfg.name;
     labelLayer.appendChild(tag);
 
-    return { mesh: g, wRear: wRear, wFront: wFront, shieldMesh: shield, flameMesh: flame, tag: tag };
+    var pop = document.createElement('div');
+    pop.className = 'bike-pop';
+    pop.style.opacity = '0';
+    labelLayer.appendChild(pop);
+    return { mesh: g, wRear: wRear, wFront: wFront, shieldMesh: shield, flameMesh: flame, tag: tag, pop: pop, popUntil: 0 };
   }
 
   var bikes = [
@@ -1096,6 +1127,30 @@
       }).join('');
     }
   }
+  
+  // Rotating How-To-Play Banner (teaches new TikTok viewers in 2 seconds)
+  var HOWTO_STEPS = [
+    '1️⃣ Komen BEAT / VARIO / PCX / STYLO = Dorong!',
+    '2️⃣ Komen SERANG [tipe] = Bikin Lawan Mundur!',
+    '3️⃣ Tap Like = Turbo · Gift = Perisai/Rudal/EMP!'
+  ];
+  var howtoIdx = 0;
+  var howtoEl = document.getElementById('howtoBanner');
+  setInterval(function () {
+    howtoIdx = (howtoIdx + 1) % HOWTO_STEPS.length;
+    if (howtoEl) howtoEl.textContent = HOWTO_STEPS[howtoIdx];
+  }, 4200);
+
+  function showBikePop(bikeId, text, kind) {
+    var b = bikes.find(function (x) { return x.id === bikeId; });
+    if (!b || !b.rig || !b.rig.pop) return;
+    var el = b.rig.pop;
+    el.textContent = text;
+    el.className = 'bike-pop' + (kind === 'atk' ? ' is-atk' : (kind === 'gift' ? ' is-gift' : ''));
+    el.style.opacity = '1';
+    b.rig.popUntil = Date.now() + 1800;
+  }
+
   function setFeed(m) {
     pushViewerEvent('', m, /EMP|RUDAL|Perisai/i.test(m) ? 'gift' : (/SERANG|serang/i.test(m) ? 'atk' : (/share/i.test(m) ? 'share' : 'chat')), 0);
   }
@@ -1144,10 +1199,10 @@
           flashAb('abRocket');
           var tBike = bikes.find(function (x) { return x.id === target; });
           if (tBike) triggerRocketFx(tBike.lane);
-          pushViewerEvent(user, '💥 SERANG ' + target.toUpperCase(), 'atk', 12); attackBike(target, 12, user + ' SERANG ' + target.toUpperCase() + ' (-12m)!');
+          pushViewerEvent(user, '💥 SERANG ' + target.toUpperCase(), 'atk', 12); showBikePop(target, '💥 -12m!', 'atk'); attackBike(target, 12, user + ' SERANG ' + target.toUpperCase() + ' (-12m)!');
         } else {
           flashAb('abChat');
-          pushViewerEvent(user, '💬 ' + target.toUpperCase() + ' +12m', 'chat', 10); boostBike(target, 12, user + ' komen ' + target.toUpperCase() + ' (+12m)!', false, false);
+          pushViewerEvent(user, '💬 ' + target.toUpperCase() + ' +12m', 'chat', 10); showBikePop(target, '🔥 +12m ' + user.slice(0,9), 'chat'); boostBike(target, 12, user + ' komen ' + target.toUpperCase() + ' (+12m)!', false, false);
         }
       }
     } else if (t === 'gift') {
@@ -1157,24 +1212,24 @@
       if (coins >= 100) {
         flashAb('abEmp'); triggerEmpFx();
         bikes.forEach(function (x) { if (x.id !== pk) { x.dist = Math.max(0, x.dist - 16); attackBike(x.id, 14, user + ' EMP!'); } });
-        pushViewerEvent(user, '👑 EMP SULTAN!', 'gift', coins * 2); boostBike(pk, 22, user + ' kirim 👑 EMP Sultan!', true, true);
+        pushViewerEvent(user, '👑 EMP SULTAN!', 'gift', coins * 2); showBikePop(pk, '👑 EMP!', 'gift'); boostBike(pk, 22, user + ' kirim 👑 EMP Sultan!', true, true);
       } else if (coins >= 20) {
         flashAb('abRocket');
         var leadRival = sortedNow[0];
         triggerRocketFx(leadRival.lane);
         leadRival.dist = Math.max(0, leadRival.dist - 22);
-        pushViewerEvent(user, '🍩 RUDAL → ' + leadRival.name, 'gift', coins * 2); attackBike(leadRival.id, 14, user + ' 🍩 RUDAL ke ' + leadRival.name + ' (-22m)!');
+        pushViewerEvent(user, '🍩 RUDAL → ' + leadRival.name, 'gift', coins * 2); showBikePop(leadRival.id, '🍩 -22m!', 'atk'); attackBike(leadRival.id, 14, user + ' 🍩 RUDAL ke ' + leadRival.name + ' (-22m)!');
       } else {
         flashAb('abShield');
         var sb = bikes.find(function (x) { return x.id === pk; });
         if (sb) sb.shield = Math.max(sb.shield, 6.0);
-        pushViewerEvent(user, '🌹 Perisai ' + pk.toUpperCase(), 'gift', Math.max(15, coins * 2)); boostBike(pk, 9, user + ' 🌹 Perisai 6d ' + pk.toUpperCase() + '!', true, false);
+        pushViewerEvent(user, '🌹 Perisai ' + pk.toUpperCase(), 'gift', Math.max(15, coins * 2)); showBikePop(pk, '🛡️ Kebal!', 'gift'); boostBike(pk, 9, user + ' 🌹 Perisai 6d ' + pk.toUpperCase() + '!', true, false);
       }
     } else if (t === 'like' || t === 'share' || t === 'member' || t === 'join') {
       combo = Math.min(99, combo + 1); lastCombo = Date.now();
       var rb = bikes[Math.floor(Math.random() * bikes.length)];
-      if (t === 'share') { flashAb('abShare'); rb.boost = Math.min(30, rb.boost + 18); }
-      else { flashAb('abLike'); rb.boost = Math.min(28, rb.boost + 4.2); }
+      if (t === 'share') { flashAb('abShare'); rb.boost = Math.min(30, rb.boost + 18); showBikePop(rb.id, '↗️ +18m', 'chat'); }
+      else { flashAb('abLike'); rb.boost = Math.min(28, rb.boost + 4.2); showBikePop(rb.id, '❤️ +4m', 'chat'); }
       pushViewerEvent(user, t === 'share' ? '↗️ Share +18m' : (t === 'like' ? '❤️ Like +4m' : '👋 Gabung'), t === 'share' ? 'share' : 'chat', t === 'share' ? 25 : (t === 'like' ? 3 : 1));
     }
   }
@@ -1316,6 +1371,10 @@
       var tx = (tmpVec.x * 0.5 + 0.5) * W;
       var ty = (-tmpVec.y * 0.5 + 0.5) * H;
       b.rig.tag.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) translate(-50%,-100%)';
+      if (b.rig.pop) {
+        b.rig.pop.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + (ty - 20).toFixed(1) + 'px) translate(-50%,-100%)';
+        if (b.rig.popUntil > 0 && Date.now() > b.rig.popUntil) { b.rig.pop.style.opacity = '0'; b.rig.popUntil = 0; }
+      }
     });
 
     // Sweeping Bandung road curve feeling (belokan alami!)
