@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v385 Foto-Realistis)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v386 Foto-Realistis)</title>
 <style>
   :root {
     --beat: #22a7f0;
@@ -696,9 +696,9 @@
   scene.fog = new THREE.FogExp2(0x99b3c7, 0.0042);
 
   // Camera tuned for low dramatic chase-cam like TB Simatupang
-  var camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.2, 260);
-  camera.position.set(0, 3.85, 8.6);
-  camera.lookAt(0, 1.55, -26);
+  var camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.2, 260);
+  camera.position.set(0, 4.75, 11.4);
+  camera.lookAt(0, 1.25, -26);
 
   var hemi = new THREE.HemisphereLight(0xe6f2ff, 0x3b444f, 1.45);
   scene.add(hemi);
@@ -784,7 +784,7 @@
   asphaltImg.onload = function () { drawRoadComposite(asphaltImg); };
   asphaltImg.src = 'assets/bandung/asphalt.jpg';
 
-  var ROAD_W = 11.4;
+  var ROAD_W = 9.6;
   var roadMat = new THREE.MeshStandardMaterial({
     map: roadTex, roughness: 0.78, metalness: 0.08
   });
@@ -793,13 +793,25 @@
   roadMesh.position.set(0, 0, -90);
   scene.add(roadMesh);
 
-  // Sidewalks / Trotoar Bandung
-  var walkMat = new THREE.MeshStandardMaterial({ color: 0x565c64, roughness: 0.90 });
-  var walkL = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.22, 200), walkMat);
-  walkL.position.set(-ROAD_W / 2 - 2.75, 0.04, -90);
+  // Textured Sidewalks / Trotoar Paving Bandung
+  var walkTex = (function () {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d'); g.fillStyle = '#474e57'; g.fillRect(0, 0, 256, 256);
+    g.strokeStyle = 'rgba(20,24,29,0.55)'; g.lineWidth = 3;
+    for (var y = 0; y < 256; y += 32) {
+      g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke();
+      for (var x = ((y / 32) % 2) * 32; x < 256; x += 64) {
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 32); g.stroke();
+      }
+    }
+    var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 24); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  var walkMat = new THREE.MeshStandardMaterial({ map: walkTex, roughness: 0.88 });
+  var walkL = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.22, 200), walkMat);
+  walkL.position.set(-ROAD_W / 2 - 3.25, 0.04, -90);
   scene.add(walkL);
-  var walkR = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.22, 200), walkMat);
-  walkR.position.set(ROAD_W / 2 + 2.75, 0.04, -90);
+  var walkR = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.22, 200), walkMat);
+  walkR.position.set(ROAD_W / 2 + 3.25, 0.04, -90);
   scene.add(walkR);
 
   // Floodwater translucent ripple plane
@@ -922,6 +934,30 @@
     });
   }
 
+  // Soft Leafy Bandung Roadside Trees (Canvas Foliage Sprites)
+  var treeTex = (function () {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 320;
+    var g = c.getContext('2d');
+    g.fillStyle = '#3b2b1e'; g.fillRect(114, 185, 28, 130);
+    var puffs = [[128,118,74,'#1e4d2b'],[86,142,56,'#245c34'],[170,142,54,'#1b4527'],[112,86,52,'#2d6f3f'],[154,96,46,'#286338'],[128,128,60,'#327844']];
+    puffs.forEach(function (p) {
+      var gr = g.createRadialGradient(p[0]-10, p[1]-12, 6, p[0], p[1], p[2]);
+      gr.addColorStop(0, p[3]); gr.addColorStop(1, '#12301b');
+      g.fillStyle = gr; g.beginPath(); g.arc(p[0], p[1], p[2], 0, Math.PI * 2); g.fill();
+    });
+    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  })();
+  var treeGeo = new THREE.PlaneGeometry(4.2, 5.2); treeGeo.translate(0, 2.5, 0);
+  var treeMat = new THREE.MeshBasicMaterial({ map: treeTex, transparent: true, alphaTest: 0.12, side: THREE.DoubleSide });
+  for (var tri = 0; tri < 8; tri++) {
+    [-1, 1].forEach(function (side) {
+      var tm = new THREE.Mesh(treeGeo, treeMat);
+      tm.position.set(side * (ROAD_W / 2 + 2.35 + (tri % 2) * 0.55), 0, -tri * 22 - 14);
+      scene.add(tm);
+      scrollProps.push({ obj: tm, len: 176 });
+    });
+  }
+
   // Green overhead Bandung highway signs (high at y=8.4 so never blocked!)
   var signSpecs = [
     ['← Gedung Sate / Braga', '↑ Alun-Alun Bandung', -42],
@@ -933,11 +969,12 @@
       var p = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.13, 8.2, 8), poleMat);
       p.position.set(side * (ROAD_W / 2 + 0.8), 4.1, 0); sg.add(p);
     });
-    var bar = new THREE.Mesh(new THREE.BoxGeometry(ROAD_W + 2.0, 0.22, 0.22), poleMat);
-    bar.position.set(0, 8.0, 0); sg.add(bar);
-    var board = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 1.95), new THREE.MeshBasicMaterial({ map: makeSignTex(sp[0], sp[1]) }));
-    board.position.set(-0.3, 8.15, 0.18); sg.add(board);
-    sg.position.z = sp[2];
+    var bar = new THREE.Mesh(new THREE.BoxGeometry(ROAD_W + 1.8, 0.18, 0.18), poleMat);
+    bar.position.set(0, 8.4, 0); sg.add(bar);
+    var boardMat = new THREE.MeshBasicMaterial({ map: makeSignTex(sp[0], sp[1]), transparent: true, opacity: 0.94 });
+    var board = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.55), boardMat);
+    board.position.set(0, 8.5, 0.18); sg.add(board);
+    sg.position.z = sp[2]; sg.userData = { isSign: true };
     scene.add(sg);
     scrollProps.push({ obj: sg, len: 140 });
   });
@@ -1047,12 +1084,12 @@
   }
 
   // --- Photorealistic Cutout Motorcycles (4 Strict Dedicated Lanes — Zero Overlap!) ---
-  var LANES = [-3.55, -1.18, 1.18, 3.55];
+  var LANES = [-2.65, -0.88, 0.88, 2.65];
   var BIKE_CONFIG = [
-    { id: 'beat',  name: 'BeAT',  fullName: 'HONDA NEW BeAT',   plate: 'D 4821 BT', hex: '#22a7f0', lane: LANES[0], baseSpeed: 10.6, img: 'assets/bandung/beat.png',  h: 2.38, aspect: 0.448 },
-    { id: 'vario', name: 'Vario', fullName: 'HONDA VARIO 160',  plate: 'D 5160 VR', hex: '#ef4444', lane: LANES[1], baseSpeed: 10.9, img: 'assets/bandung/vario.png', h: 2.46, aspect: 0.435 },
-    { id: 'pcx',   name: 'PCX',   fullName: 'HONDA PCX 160',    plate: 'D 160 PC',  hex: '#d4a64a', lane: LANES[2], baseSpeed: 10.8, img: 'assets/bandung/pcx.png',   h: 2.52, aspect: 0.546 },
-    { id: 'stylo', name: 'Stylo', fullName: 'HONDA STYLO 160',  plate: 'D 160 ST',  hex: '#38c172', lane: LANES[3], baseSpeed: 10.7, img: 'assets/bandung/stylo.png', h: 2.44, aspect: 0.454 }
+    { id: 'beat',  name: 'BeAT',  fullName: 'HONDA NEW BeAT',   plate: 'D 4821 BT', hex: '#22a7f0', lane: LANES[0], baseSpeed: 10.6, img: 'assets/bandung/beat.png',  h: 2.04, aspect: 0.448 },
+    { id: 'vario', name: 'Vario', fullName: 'HONDA VARIO 160',  plate: 'D 5160 VR', hex: '#ef4444', lane: LANES[1], baseSpeed: 10.9, img: 'assets/bandung/vario.png', h: 2.10, aspect: 0.435 },
+    { id: 'pcx',   name: 'PCX',   fullName: 'HONDA PCX 160',    plate: 'D 160 PC',  hex: '#d4a64a', lane: LANES[2], baseSpeed: 10.8, img: 'assets/bandung/pcx.png',   h: 2.16, aspect: 0.546 },
+    { id: 'stylo', name: 'Stylo', fullName: 'HONDA STYLO 160',  plate: 'D 160 ST',  hex: '#38c172', lane: LANES[3], baseSpeed: 10.7, img: 'assets/bandung/stylo.png', h: 2.08, aspect: 0.454 }
   ];
 
   var bikes = [];
@@ -1095,12 +1132,12 @@
     tailGlow.position.set(0, cfg.h * 0.40, 0.12);
     group.add(tailGlow);
 
-    // Twin-layer Nitro Exhaust Flame
-    var flameOuter = new THREE.Mesh(
-      new THREE.ConeGeometry(0.18, 0.78, 8),
-      new THREE.MeshBasicMaterial({ color: 0xff8c00, transparent: true, opacity: 0.85 })
+    // Soft Radial Nitro Glow Flame
+    var flameTex = makeRadialTex([[0, 'rgba(255,255,210,0.95)'], [0.35, 'rgba(255,140,20,0.72)'], [0.72, 'rgba(239,68,68,0.28)'], [1, 'rgba(239,68,68,0)']]);
+    var flameOuter = new THREE.Sprite(
+      new THREE.SpriteMaterial({ map: flameTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
     );
-    flameOuter.rotation.x = Math.PI / 2; flameOuter.position.set(0.18, 0.36, 0.48); flameOuter.visible = false;
+    flameOuter.scale.set(0.55, 0.55, 1); flameOuter.position.set(0.16, 0.32, 0.30); flameOuter.visible = false;
     group.add(flameOuter);
 
     // Emerald Perisai Shield Dome
@@ -1111,12 +1148,13 @@
     shield.position.set(0, 1.15, 0); shield.visible = false;
     group.add(shield);
 
-    // Gold Leader Halo Ring on Asphalt
+    // Soft Glowing Gold Leader Spotlight on Asphalt
+    var leadTex = makeRadialTex([[0, 'rgba(246,196,83,0.0)'], [0.55, 'rgba(246,196,83,0.34)'], [0.76, 'rgba(255,222,120,0.68)'], [1, 'rgba(246,196,83,0)']]);
     var leadRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.82, 1.04, 28),
-      new THREE.MeshBasicMaterial({ color: 0xf6c453, side: THREE.DoubleSide, transparent: true, opacity: 0.88 })
+      new THREE.PlaneGeometry(2.1, 2.35),
+      new THREE.MeshBasicMaterial({ map: leadTex, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false })
     );
-    leadRing.rotation.x = -Math.PI / 2; leadRing.position.set(0, 0.05, 0); leadRing.visible = false;
+    leadRing.rotation.x = -Math.PI / 2; leadRing.position.set(0, 0.04, 0.08); leadRing.visible = false;
     group.add(leadRing);
 
     group.position.set(cfg.lane, 0, 0);
@@ -1143,9 +1181,9 @@
 
   // --- Photorealistic Cutout Traffic Vehicles (Angkot, Innova Red, Veloz White) ---
   var TRAFFIC_SPECS = [
-    { img: 'assets/bandung/angkot.png',    h: 2.55, aspect: 0.790 },
-    { img: 'assets/bandung/car_red.png',   h: 2.32, aspect: 0.996 },
-    { img: 'assets/bandung/car_white.png', h: 2.28, aspect: 1.060 }
+    { img: 'assets/bandung/angkot.png',    h: 2.25, aspect: 0.790 },
+    { img: 'assets/bandung/car_red.png',   h: 2.04, aspect: 0.996 },
+    { img: 'assets/bandung/car_white.png', h: 2.00, aspect: 1.060 }
   ];
   var traffic = [];
   for (var ti = 0; ti < 5; ti++) {
@@ -1186,8 +1224,9 @@
   );
   empRing.rotation.x = -Math.PI / 2; empRing.position.y = 0.2; empRing.visible = false; scene.add(empRing);
   var rocketAnim = 0, rocketTargetLane = 0;
-  var rocketMesh = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.1, 8), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
-  rocketMesh.rotation.x = Math.PI / 2; rocketMesh.visible = false; scene.add(rocketMesh);
+  var rocketGlowTex = makeRadialTex([[0, 'rgba(255,245,180,0.96)'], [0.30, 'rgba(255,95,35,0.85)'], [0.68, 'rgba(239,68,68,0.34)'], [1, 'rgba(239,68,68,0)']]);
+  var rocketMesh = new THREE.Sprite(new THREE.SpriteMaterial({ map: rocketGlowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+  rocketMesh.scale.set(0.95, 0.95, 1); rocketMesh.visible = false; scene.add(rocketMesh);
 
   // --- Weather Switcher ---
   var bgEl = document.getElementById('bandungBg');
@@ -1500,6 +1539,10 @@
     scrollProps.forEach(function (sp) {
       sp.obj.position.z += roadSpd * dt;
       if (sp.obj.position.z > 10) sp.obj.position.z -= sp.len;
+      if (sp.obj.userData && sp.obj.userData.isSign) {
+        var fade = sp.obj.position.z > -20 ? Math.max(0, (-8 - sp.obj.position.z) / 12) : 0.95;
+        sp.obj.children.forEach(function (ch) { if (ch.material && ch.material.transparent) ch.material.opacity = fade; });
+      }
     });
 
     // Finish Gate approaches cleanly at end of race
@@ -1536,8 +1579,8 @@
     bikes.forEach(function (b) {
       var rankIdx = sorted.indexOf(b);
       var diff = b.dist - leader.dist;
-      var targetZ = Math.max(-14.5, Math.min(2.6, -diff * 0.24 - 1.2));
-      var weave = Math.sin(b.phase * 0.85) * 0.28; // Strict ±0.28m inside own lane — ZERO overlap!
+      var targetZ = Math.max(-13.8, Math.min(-0.9, -diff * 0.22 - 2.4));
+      var weave = Math.sin(b.phase * 0.85) * 0.18; // Strict ±0.28m inside own lane — ZERO overlap!
       b.curX += (b.lane + weave - b.curX) * Math.min(1, dt * 6);
       b.group.position.x = b.curX;
       b.group.position.z += (targetZ - b.group.position.z) * Math.min(1, dt * 5.2);
@@ -1549,7 +1592,7 @@
       b.spriteMesh.rotation.z = b.lean;
 
       b.flame.visible = b.boost > 0.35;
-      if (b.flame.visible) b.flame.scale.set(1, 0.7 + Math.random() * 0.75, 1);
+      if (b.flame.visible) { var fs = 0.45 + Math.random() * 0.42; b.flame.scale.set(fs, fs * 1.15, 1); }
       b.shieldMesh.visible = b.shield > 0;
       if (b.shieldMesh.visible) b.shieldMesh.rotation.y += dt * 2.4;
       b.leadRing.visible = (rankIdx === 0);
@@ -1561,7 +1604,7 @@
       }
 
       // Project label above helmet
-      tmpVec.set(b.curX, 2.75, b.group.position.z).project(camera);
+      tmpVec.set(b.curX, 2.38, b.group.position.z).project(camera);
       var sx = (tmpVec.x * 0.5 + 0.5) * w, sy = (-tmpVec.y * 0.5 + 0.5) * h;
       b.tagEl.style.transform = 'translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px) translate(-50%,-100%)';
       b.rankEl.textContent = (rankIdx === 0 ? '👑 ' : '') + '#' + (rankIdx + 1);
