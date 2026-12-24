@@ -620,8 +620,11 @@
       /* v340: Hostlive voice equalizer inside Dion avatar (.ios-dealer-logo) */
       '#iosDealerBar .ios-dealer-logo { position: relative !important; overflow: hidden !important; transition: box-shadow 0.25s ease, transform 0.2s ease !important; }',
       '#iosDealerBar .ios-dealer-logo > img, #iosDealerBar .ios-dealer-logo > svg { transition: opacity 0.2s ease, transform 0.2s ease !important; }',
-      '#iosDealerBar .ios-dealer-logo .hml-avatar-wave { position: absolute !important; inset: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 2px !important; background: linear-gradient(145deg, #5A1427 0%, #2B0912 100%) !important; opacity: 0 !important; pointer-events: none !important; transition: opacity 0.2s ease !important; border-radius: inherit !important; }',
-      '#iosDealerBar .ios-dealer-logo .hml-avatar-wave i { display: block !important; width: 2.3px !important; height: 12px !important; border-radius: 99px !important; background: #4ADE80 !important; transform: scaleY(0.32) !important; transform-origin: center !important; animation: hondaLiveWave 0.62s ease-in-out infinite !important; }',
+      '#iosDealerBar .ios-dealer-logo > img, #iosDealerBar .ios-dealer-logo > svg { opacity: 0 !important; }',
+      '#iosDealerBar .ios-dealer-logo .hml-avatar-wave { position: absolute !important; inset: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 2px !important; background: linear-gradient(145deg, #5A1427 0%, #2B0912 100%) !important; opacity: 1 !important; pointer-events: none !important; border-radius: inherit !important; }',
+      '#iosDealerBar .ios-dealer-logo .hml-avatar-wave i { display: block !important; width: 2.4px !important; height: 13px !important; border-radius: 99px !important; background: #FFFFFF !important; opacity: 0.94 !important; transform: scaleY(0.32) !important; transform-origin: center !important; animation: hondaLiveWave 1.15s ease-in-out infinite !important; }',
+      'body.afk-is-on #iosDealerBar .ios-dealer-logo .hml-avatar-wave i { background: #FBBF24 !important; animation-duration: 0.95s !important; }',
+      '#iosDealerBar .ios-dealer-logo.is-host-speaking .hml-avatar-wave i { background: #4ADE80 !important; animation-duration: 0.52s !important; }',
       '#iosDealerBar .ios-dealer-logo .hml-avatar-wave i:nth-child(1) { animation-delay: 0.00s !important; }',
       '#iosDealerBar .ios-dealer-logo .hml-avatar-wave i:nth-child(2) { animation-delay: 0.12s !important; }',
       '#iosDealerBar .ios-dealer-logo .hml-avatar-wave i:nth-child(3) { animation-delay: 0.24s !important; }',
