@@ -874,11 +874,15 @@
     if (!msg || typeof msg !== 'object') return;
     try {
       window.dispatchEvent(new CustomEvent('honda:game-event', { detail: msg }));
-      var _gf = document.getElementById('hmlGameFrame');
-      if (_gf && _gf.contentWindow) {
-        _gf.contentWindow.postMessage({ type: 'honda-tiktok-msg', payload: msg }, '*');
-      }
+      /* v369: single clean game bridge via window.__hmlForwardToGame */
     } catch (e) {}
+    var _gameOvOpen = (function () {
+      var _go = document.getElementById('hmlGameOverlay');
+      return !!(_go && _go.style.display && _go.style.display !== 'none');
+    })();
+    if (_gameOvOpen && msg.type !== 'status') {
+      return; /* v369: saat Game 3D terbuka, cegah Mode Live bicara/simulasi di belakang layar */
+    }
     if (msg.type === 'live_event' && typeof window.showHondaLiveEvent === 'function') {
       window.showHondaLiveEvent(msg);
       return;

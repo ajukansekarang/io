@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Honda Gas Bandung 3D WebGL · v368</title>
+<title>Honda Gas Bandung 3D WebGL · v369</title>
 <style>
   :root {
     --bg: #0e0f12;
@@ -388,17 +388,45 @@
   };
   var bag = { start: 0, boost: 0, attack: 0, gift: 0, finish: 0 };
   function pick(k) { var a = LINES[k]; return a[(bag[k]++) % a.length]; }
+  var speakTimer = null;
+  var audioUnlocked = false;
+  function unlockGameAudio() {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    try { ac(); } catch (e) {}
+    try {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        var warm = new SpeechSynthesisUtterance('');
+        warm.volume = 0; warm.lang = 'id-ID';
+        window.speechSynthesis.speak(warm);
+      }
+    } catch (e) {}
+  }
+  window.addEventListener('pointerdown', unlockGameAudio, { once: true, passive: true });
+  window.addEventListener('click', unlockGameAudio, { once: true, passive: true });
+
   function speak(txt, force) {
     if (!voiceEnabled || !('speechSynthesis' in window)) return;
-    if (!force && Date.now() - lastSpeakAt < 5000) return;
+    if (!force && Date.now() - lastSpeakAt < 4800) return;
     lastSpeakAt = Date.now();
     try {
+      clearTimeout(speakTimer);
       window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(txt);
-      u.lang = 'id-ID'; u.rate = 1.05; u.pitch = 1.02; u.volume = 0.92;
-      var vs = window.speechSynthesis.getVoices() || [];
-      for (var i = 0; i < vs.length; i++) if (/id[-_]?ID|indones/i.test(vs[i].lang + ' ' + vs[i].name)) { u.voice = vs[i]; break; }
-      window.speechSynthesis.speak(u);
+      speakTimer = setTimeout(function () {
+        try {
+          var u = new SpeechSynthesisUtterance(String(txt || ''));
+          u.lang = 'id-ID'; u.rate = 1.04; u.pitch = 1.02; u.volume = 0.95;
+          var vs = window.speechSynthesis.getVoices() || [];
+          for (var i = 0; i < vs.length; i++) {
+            if (/id[-_]?ID|indones/i.test((vs[i].lang || '') + ' ' + (vs[i].name || ''))) {
+              u.voice = vs[i];
+              break;
+            }
+          }
+          window.speechSynthesis.speak(u);
+        } catch (e2) {}
+      }, 75);
     } catch (e) {}
   }
 
@@ -855,8 +883,17 @@
   }
   function handleLiveEvent(ev) {
     if (!ev || typeof ev !== 'object') return;
-    var t = String(ev.type || ev.event || '').toLowerCase();
-    var user = String(ev.nickname || ev.uniqueId || ev.user || 'Penonton').slice(0, 15);
+    var rawT = String(ev.type || ev.event || '').toLowerCase();
+    // Termux sends live_event wrapper with kind/action/subType inside
+    var t = rawT;
+    if (t === 'live_event') {
+      t = String(ev.kind || ev.eventType || ev.action || ev.subType || ev.event || '').toLowerCase();
+      if (!t && (ev.giftName || ev.diamondCount || ev.coins)) t = 'gift';
+      else if (!t && (ev.likeCount || ev.likes)) t = 'like';
+      else if (!t) t = 'join';
+    }
+    if (t === 'chat_umum') t = 'chat';
+    var user = String(ev.nickname || ev.uniqueId || ev.user || ev.username || 'Penonton').slice(0, 15);
     if (t === 'chat' || t === 'comment') {
       var msg = String(ev.comment || ev.text || '').toLowerCase(), target = null;
       if (/\b(beat|beay|biet|beet)\b/.test(msg)) target = 'beat';
