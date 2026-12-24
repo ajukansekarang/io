@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v390 Cozy 3D Clean)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v391 Full 3D GLB)</title>
 <style>
   :root {
     --beat: #22a7f0;
@@ -332,7 +332,7 @@
       <div class="combo-lbl">KOMBO</div>
     </div>
     <button type="button" class="weather-btn" id="btnWeather" title="Ubah cuaca Bandung">🏔 Sejuk</button>
-    <div class="ws-badge"><span class="ws-dot" id="wsDot"></span><span id="wsTxt">HD · SIM</span></div>
+    <div class="ws-badge"><span class="ws-dot" id="wsDot"></span><span id="wsTxt">3D · SIM</span></div>
   </div>
   <div class="route-card">
     <div class="route-track">
@@ -430,8 +430,18 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-<script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+window.THREE = THREE;
 (function () {
   'use strict';
 
@@ -689,7 +699,9 @@
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.06;
+  renderer.toneMappingExposure = 1.12;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   glWrap.appendChild(renderer.domElement);
 
   var scene = new THREE.Scene();
@@ -703,10 +715,12 @@
   var hemi = new THREE.HemisphereLight(0xffe8cc, 0x4b4252, 1.48);
   scene.add(hemi);
   var sun = new THREE.DirectionalLight(0xffdfb0, 2.15);
-  sun.position.set(16, 26, 18);
+  sun.position.set(14, 24, 16);
+  sun.castShadow = true;
   scene.add(sun);
 
   var texLoader = new THREE.TextureLoader();
+  var gltfLoader = new GLTFLoader();
 
   // --- Shared Radial Glow / Shadow Texture Helpers ---
   function makeRadialTex(stops) {
@@ -1162,23 +1176,24 @@
     beam.rotation.x = -Math.PI / 2; beam.position.set(0, 0.032, -3.4);
     group.add(beam);
 
-    // Photorealistic rider cutout sprite plane anchored at bottom tire!
-    var tex = texLoader.load(cfg.img);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
-    var planeGeo = new THREE.PlaneGeometry(cfg.h * cfg.aspect, cfg.h);
-    planeGeo.translate(0, cfg.h / 2, 0);
-    var spriteMesh = new THREE.Mesh(planeGeo, new THREE.MeshBasicMaterial({
-      map: tex, color: 0xede6dc, transparent: true, alphaTest: 0.14, side: THREE.DoubleSide
-    }));
+    // TRUE 3D .GLB PBR HONDA MOTORCYCLE + RIDER!
+    var spriteMesh = new THREE.Group();
     group.add(spriteMesh);
+    (function (targetGrp, modelId) {
+      gltfLoader.load('assets/models/' + modelId + '.glb', function (gltf) {
+        var m = gltf.scene;
+        m.scale.setScalar(1.06);
+        m.traverse(function (ch) { if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; } });
+        targetGrp.add(m);
+      });
+    })(spriteMesh, cfg.id);
 
     // Glowing Red LED Taillight Pool (extra vivid during Hujan/Banjir/Braking)
     var tailGlow = new THREE.Sprite(new THREE.SpriteMaterial({
       map: redGlowTex, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false
     }));
     tailGlow.scale.set(0.95, 0.55, 1);
-    tailGlow.position.set(0, cfg.h * 0.40, 0.12);
+    tailGlow.position.set(0, 0.80, 0.88);
     group.add(tailGlow);
 
     // Soft Radial Nitro Glow Flame
@@ -1186,7 +1201,7 @@
     var flameOuter = new THREE.Sprite(
       new THREE.SpriteMaterial({ map: flameTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
     );
-    flameOuter.scale.set(0.55, 0.55, 1); flameOuter.position.set(0.16, 0.32, 0.30); flameOuter.visible = false;
+    flameOuter.scale.set(0.52, 0.52, 1); flameOuter.position.set(0.22, 0.32, 0.82); flameOuter.visible = false;
     group.add(flameOuter);
 
     // Emerald Perisai Shield Dome
@@ -1250,15 +1265,27 @@
     );
     cBeam.rotation.x = -Math.PI / 2; cBeam.position.set(0, 0.032, -4.4); cg.add(cBeam);
 
-    var cTex = texLoader.load(spec.img); cTex.colorSpace = THREE.SRGBColorSpace;
-    var cGeo = new THREE.PlaneGeometry(spec.h * spec.aspect, spec.h);
-    cGeo.translate(0, spec.h / 2, 0);
-    var cMesh = new THREE.Mesh(cGeo, new THREE.MeshBasicMaterial({ map: cTex, transparent: true, alphaTest: 0.08, side: THREE.DoubleSide }));
-    cg.add(cMesh);
+    (function (carGrp, idx) {
+      var glbFile = idx === 0 ? 'assets/models/angkot.glb' : 'assets/models/car_mpv.glb';
+      var bodyColors = [null, 0xc8262e, 0xeef1f5];
+      gltfLoader.load(glbFile, function (gltf) {
+        var m = gltf.scene;
+        m.scale.setScalar(0.96);
+        if (bodyColors[idx]) {
+          m.traverse(function (ch) {
+            if (ch.isMesh && ch.material && ch.material.name === 'Body') {
+              ch.material = ch.material.clone();
+              ch.material.color.setHex(bodyColors[idx]);
+            }
+          });
+        }
+        carGrp.add(m);
+      });
+    })(cg, ti);
 
     var cBrakeL = new THREE.Sprite(new THREE.SpriteMaterial({ map: redGlowTex, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false }));
-    cBrakeL.scale.set(0.9, 0.55, 1); cBrakeL.position.set(-spec.h * spec.aspect * 0.34, spec.h * 0.42, 0.16); cg.add(cBrakeL);
-    var cBrakeR = cBrakeL.clone(); cBrakeR.position.x = spec.h * spec.aspect * 0.34; cg.add(cBrakeR);
+    cBrakeL.scale.set(0.85, 0.55, 1); cBrakeL.position.set(-0.62, 0.80, 1.72); cg.add(cBrakeL);
+    var cBrakeR = cBrakeL.clone(); cBrakeR.position.x = 0.62; cg.add(cBrakeR);
 
     var startLane = LANES[ti % LANES.length];
     cg.position.set(startLane, 0, -34 - ti * 30);
@@ -1433,7 +1460,7 @@
     if (!e || !e.data) return;
     if (e.data.type === 'honda-game-live' && e.data.event) {
       document.getElementById('wsDot').classList.add('ok');
-      document.getElementById('wsTxt').textContent = 'HD · LIVE';
+      document.getElementById('wsTxt').textContent = '3D · LIVE';
       handleLiveEvent(e.data.event);
     } else if (e.data.type === 'honda-game-kanggas-status') {
       if (e.data.via === 'done' || !e.data.ok) { kangGasSpeaking = false; kangGasBusyUntil = Date.now() + (e.data.via === 'done' ? 280 : 0); }
@@ -1680,7 +1707,7 @@
       }
 
       // Project label above helmet
-      tmpVec.set(b.curX, 1.98, b.group.position.z).project(camera);
+      tmpVec.set(b.curX, 2.08, b.group.position.z).project(camera);
       var sx = (tmpVec.x * 0.5 + 0.5) * w, sy = (-tmpVec.y * 0.5 + 0.5) * h;
       b.tagEl.style.transform = 'translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px) translate(-50%,-100%)';
       b.rankEl.textContent = (rankIdx === 0 ? '👑 ' : '') + '#' + (rankIdx + 1);
