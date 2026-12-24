@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v388 Hybrid Cozy 3D)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v389 Hybrid Cozy 3D)</title>
 <style>
   :root {
     --beat: #22a7f0;
@@ -97,7 +97,7 @@
   .bt-pop.is-gift { background: linear-gradient(135deg, #f59e0b, #d97706); color: #160e03; }
 
   #audioUnlockPill {
-    position: fixed; left: 50%; top: 56%; transform: translateX(-50%);
+    position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 196px); transform: translateX(-50%);
     z-index: 40; display: none; padding: 10px 18px; border-radius: 999px;
     border: 1px solid rgba(255,255,255,0.28);
     background: rgba(14,15,18,0.88); color: #fff; font-weight: 800; font-size: 12px;
@@ -112,7 +112,7 @@
   /* HUD Layout (TikTok Live Safe Zones) */
   .hud-top {
     position: fixed; left: 0; right: 0; top: 0; z-index: 20;
-    padding: calc(env(safe-area-inset-top, 0px) + 10px) 10px 0;
+    padding: calc(env(safe-area-inset-top, 0px) + 26px) 10px 0;
     display: flex; flex-direction: column; gap: 6px; pointer-events: none;
   }
   .top-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; pointer-events: auto; }
@@ -167,7 +167,7 @@
   .round-pill { padding: 1px 6px; border-radius: 999px; background: rgba(212,166,74,0.26); border: 1px solid rgba(212,166,74,0.55); color: #f6c453; font-weight: 800; }
 
   .hud-left {
-    position: fixed; left: 10px; top: calc(env(safe-area-inset-top, 0px) + 148px);
+    position: fixed; left: 10px; top: calc(env(safe-area-inset-top, 0px) + 164px);
     z-index: 18; display: flex; flex-direction: column; gap: 5px; max-width: 56%;
     pointer-events: none;
   }
@@ -194,7 +194,7 @@
 
   /* Right Gift Legend Board */
   .action-board {
-    position: fixed; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 148px);
+    position: fixed; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 164px);
     z-index: 19; width: 122px; background: rgba(14,15,18,0.78);
     border: 1px solid rgba(255,255,255,0.16); border-radius: 14px;
     padding: 6px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
@@ -697,8 +697,8 @@
 
   // Camera tuned for low dramatic chase-cam like TB Simatupang
   var camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.2, 260);
-  camera.position.set(0, 4.75, 11.4);
-  camera.lookAt(0, 1.25, -26);
+  camera.position.set(0, 5.15, 12.6);
+  camera.lookAt(0, 1.15, -28);
 
   var hemi = new THREE.HemisphereLight(0xffe8cc, 0x4b4252, 1.48);
   scene.add(hemi);
@@ -1118,10 +1118,10 @@
   // --- Photorealistic Cutout Motorcycles (4 Strict Dedicated Lanes — Zero Overlap!) ---
   var LANES = [-2.65, -0.88, 0.88, 2.65];
   var BIKE_CONFIG = [
-    { id: 'beat',  name: 'BeAT',  fullName: 'HONDA NEW BeAT',   plate: 'D 4821 BT', hex: '#22a7f0', lane: LANES[0], baseSpeed: 10.6, img: 'assets/bandung/beat.png',  h: 2.04, aspect: 0.448 },
-    { id: 'vario', name: 'Vario', fullName: 'HONDA VARIO 160',  plate: 'D 5160 VR', hex: '#ef4444', lane: LANES[1], baseSpeed: 10.9, img: 'assets/bandung/vario.png', h: 2.10, aspect: 0.435 },
-    { id: 'pcx',   name: 'PCX',   fullName: 'HONDA PCX 160',    plate: 'D 160 PC',  hex: '#d4a64a', lane: LANES[2], baseSpeed: 10.8, img: 'assets/bandung/pcx.png',   h: 2.16, aspect: 0.546 },
-    { id: 'stylo', name: 'Stylo', fullName: 'HONDA STYLO 160',  plate: 'D 160 ST',  hex: '#38c172', lane: LANES[3], baseSpeed: 10.7, img: 'assets/bandung/stylo.png', h: 2.08, aspect: 0.454 }
+    { id: 'beat',  name: 'BeAT',  fullName: 'HONDA NEW BeAT',   plate: 'D 4821 BT', hex: '#22a7f0', lane: LANES[0], baseSpeed: 10.6, img: 'assets/bandung/beat.png',  h: 1.62, aspect: 0.448 },
+    { id: 'vario', name: 'Vario', fullName: 'HONDA VARIO 160',  plate: 'D 5160 VR', hex: '#ef4444', lane: LANES[1], baseSpeed: 10.9, img: 'assets/bandung/vario.png', h: 1.66, aspect: 0.435 },
+    { id: 'pcx',   name: 'PCX',   fullName: 'HONDA PCX 160',    plate: 'D 160 PC',  hex: '#d4a64a', lane: LANES[2], baseSpeed: 10.8, img: 'assets/bandung/pcx.png',   h: 1.72, aspect: 0.546 },
+    { id: 'stylo', name: 'Stylo', fullName: 'HONDA STYLO 160',  plate: 'D 160 ST',  hex: '#38c172', lane: LANES[3], baseSpeed: 10.7, img: 'assets/bandung/stylo.png', h: 1.64, aspect: 0.454 }
   ];
 
   var bikes = [];
@@ -1131,7 +1131,7 @@
 
     // Soft radial contact shadow flush on asphalt
     var shadow = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.55, 2.35),
+      new THREE.PlaneGeometry(1.18, 1.85),
       new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.85, depthWrite: false })
     );
     shadow.rotation.x = -Math.PI / 2; shadow.position.set(0, 0.02, 0.15);
@@ -1183,7 +1183,7 @@
     // Soft Glowing Gold Leader Spotlight on Asphalt
     var leadTex = makeRadialTex([[0, 'rgba(246,196,83,0.0)'], [0.55, 'rgba(246,196,83,0.34)'], [0.76, 'rgba(255,222,120,0.68)'], [1, 'rgba(246,196,83,0)']]);
     var leadRing = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.1, 2.35),
+      new THREE.PlaneGeometry(1.68, 1.88),
       new THREE.MeshBasicMaterial({ map: leadTex, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false })
     );
     leadRing.rotation.x = -Math.PI / 2; leadRing.position.set(0, 0.04, 0.08); leadRing.visible = false;
@@ -1592,12 +1592,17 @@
       document.getElementById('lastLapBanner').style.display = 'none';
     }
 
-    // Update Traffic (recycle cleanly ahead of bikes so ZERO clipping/overlap!)
+    // Smooth gentle Bandung road curve (live steering feel like 1000040379!)
+    var curveX = Math.sin(scrollDist * 0.018) * 1.15;
+    camera.position.x += (curveX * 0.55 - camera.position.x) * Math.min(1, dt * 3.0);
+    camera.lookAt(curveX * 1.8, 1.15, -28);
+
+    // Update Traffic — cars drive ALL the way past the camera (NEVER pop/disappear early!)
     var carSpdBase = redLightOn ? 0.5 : (weatherMode === 'macet' ? 3.2 : 8.5);
     traffic.forEach(function (c) {
       c.group.position.z += (roadSpd - carSpdBase - (c.spd * 0.25)) * dt;
-      if (c.group.position.z > -11.5) {
-        c.group.position.z = -82 - Math.random() * 48;
+      if (c.group.position.z > 13.5) {
+        c.group.position.z = -88 - Math.random() * 46;
         c.lane = LANES[Math.floor(Math.random() * LANES.length)];
         c.group.position.x = c.lane;
       }
@@ -1611,15 +1616,26 @@
     bikes.forEach(function (b) {
       var rankIdx = sorted.indexOf(b);
       var diff = b.dist - leader.dist;
-      var targetZ = Math.max(-13.8, Math.min(-0.9, -diff * 0.22 - 2.4));
-      var weave = Math.sin(b.phase * 0.85) * 0.18; // Strict ±0.28m inside own lane — ZERO overlap!
-      b.curX += (b.lane + weave - b.curX) * Math.min(1, dt * 6);
+      var targetZ = Math.max(-15.5, Math.min(-1.2, -diff * 0.26 - 3.6));
+      var dodge = 0;
+      for (var ci2 = 0; ci2 < traffic.length; ci2++) {
+        var tc = traffic[ci2];
+        if (Math.abs(tc.group.position.z - b.group.position.z) < 5.2 && Math.abs(tc.group.position.x - b.lane) < 0.95) {
+          dodge = b.lane <= 0 ? 0.62 : -0.62;
+          break;
+        }
+      }
+      var weave = Math.sin(b.phase * 0.85) * 0.22 + dodge;
+      var targetX = Math.max(-4.1, Math.min(4.1, b.lane + weave));
+      var prevX = b.curX;
+      b.curX += (targetX - b.curX) * Math.min(1, dt * 6.5);
+      var latVel = (b.curX - prevX) / Math.max(0.01, dt);
       b.group.position.x = b.curX;
       b.group.position.z += (targetZ - b.group.position.z) * Math.min(1, dt * 5.2);
-      b.group.position.y = Math.abs(Math.sin(b.phase * 3.8)) * 0.04;
+      b.group.position.y = Math.abs(Math.sin(b.phase * 3.8)) * 0.035;
 
-      // Dynamic banking or crash 52° fall tilt!
-      var targetTilt = b.fallTimer > 0 ? (Math.sin(b.phase * 14) > 0 ? 0.90 : -0.90) : (-(weave) * 0.22);
+      // Dynamic banking on turns/dodges or dramatic 52° crash fall tilt!
+      var targetTilt = b.fallTimer > 0 ? (Math.sin(b.phase * 14) > 0 ? 0.90 : -0.90) : Math.max(-0.28, Math.min(0.28, -latVel * 0.085 - curveX * 0.04));
       b.lean += (targetTilt - b.lean) * Math.min(1, dt * 10);
       b.spriteMesh.rotation.z = b.lean;
 
@@ -1636,7 +1652,7 @@
       }
 
       // Project label above helmet
-      tmpVec.set(b.curX, 2.38, b.group.position.z).project(camera);
+      tmpVec.set(b.curX, 1.98, b.group.position.z).project(camera);
       var sx = (tmpVec.x * 0.5 + 0.5) * w, sy = (-tmpVec.y * 0.5 + 0.5) * h;
       b.tagEl.style.transform = 'translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px) translate(-50%,-100%)';
       b.rankEl.textContent = (rankIdx === 0 ? '👑 ' : '') + '#' + (rankIdx + 1);
