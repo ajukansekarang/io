@@ -465,7 +465,7 @@
         </div>
 
         <div class="zephyr-bar" id="zephyrBar">
-          <span class="z-tag">ZEPHYR</span>
+          <span class="z-tag" id="zTag">ZEPHYR</span>
           <span id="zephyrText">Halo semuanya! Gas balap santai Honda Night GP!</span>
         </div>
 
@@ -663,6 +663,10 @@
         }
       } catch (e) {}
     }
+    _setTag(lbl) {
+      const tg = document.getElementById('zTag');
+      if (tg) tg.textContent = lbl;
+    }
     _done() {
       this.speaking = false;
       const bar = document.getElementById('zephyrBar');
@@ -671,6 +675,26 @@
     _onAudioErr() {
       if (this._lastText) this._fallbackSpeech(this._lastText);
       else this._done();
+    }
+    // Cute arcade commentator voice (Web Audio) if Termux 8081 & SpeechSynthesis are blocked in WebView!
+    _playArcadeVoice(text) {
+      if (!this.enabled) { this._done(); return; }
+      this._setTag('ZEPHYR·ARC');
+      sfx.unlock();
+      if (!sfx.ctx) { this._done(); return; }
+      const words = String(text).split(/\s+/).slice(0, 12);
+      const base = 360;
+      let delay = 0;
+      words.forEach((w, i) => {
+        const pitch = base + ((w.charCodeAt(0) % 7) * 34) + (w.endsWith('!') ? 90 : 0);
+        const dur = Math.min(0.095, 0.045 + w.length * 0.006);
+        setTimeout(() => {
+          if (!this.enabled) return;
+          sfx.tone(pitch, dur, 'triangle', 0.085, pitch * 1.12);
+        }, delay);
+        delay += Math.round(dur * 1000) + 28;
+      });
+      setTimeout(() => this._done(), Math.max(400, delay + 120));
     }
     say(text, tag = 'gen', cooldownMs = 5500, force = false) {
       if (!text) return;
@@ -689,17 +713,25 @@
       const bar = document.getElementById('zephyrBar');
       if (bar) bar.classList.add('is-speaking');
 
-      // If embedded in main Honda Live app, ask parent window to play TTS too!
-      if (window.parent && window.parent !== window) {
+      // When running inside the real Honda Live app (parent window has Termux access)
+      if (window.parent && window.parent !== window && /^https?:/.test(location.protocol) && !/canvas|usercontent|about:/i.test(location.href)) {
         try {
+          this._setTag('ZEPHYR·TTS');
           window.parent.postMessage({ type: 'honda-game-tts', text }, '*');
-          setTimeout(() => { if (this.speaking) this._done(); }, 6500);
+          setTimeout(() => { if (this.speaking) this._done(); }, 6000);
           return;
         } catch (e) {}
       }
 
+      // Skip doomed localhost fetch inside sandboxed Canvas preview -> go straight to Speech/Arcade!
+      if (!/^http:\/\/(127\.0\.0\.1|localhost)/.test(location.origin) && !/github\.io/i.test(location.hostname)) {
+        this._fallbackSpeech(text);
+        return;
+      }
+
       const url = `${TTS_ENDPOINT}?text=${encodeURIComponent(text)}`;
       try {
+        this._setTag('ZEPHYR·TTS');
         this.audio.src = url;
         const p = this.audio.play();
         if (p && p.catch) p.catch(() => this._fallbackSpeech(text));
@@ -710,20 +742,30 @@
     }
     _fallbackSpeech(text) {
       try {
-        if ('speechSynthesis' in window && this.enabled) {
-          window.speechSynthesis.cancel();
+        const ss = window.speechSynthesis;
+        if (ss && this.enabled) {
+          let started = false;
+          ss.cancel();
           const u = new SpeechSynthesisUtterance(text);
           u.lang = 'id-ID'; u.rate = 1.08; u.pitch = 1.06;
-          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+          const voices = ss.getVoices ? ss.getVoices() : [];
           const idV = voices.find(v => /id|indones/i.test(v.lang || v.name || ''));
           if (idV) u.voice = idV;
+          u.onstart = () => { started = true; this._setTag('ZEPHYR·HP'); };
           u.onend = () => this._done();
-          u.onerror = () => this._done();
-          window.speechSynthesis.speak(u);
+          u.onerror = () => this._playArcadeVoice(text);
+          ss.speak(u);
+          // If WebView silently blocks SpeechSynthesis after 450ms -> play cute arcade voice!
+          setTimeout(() => {
+            if (!started && this.speaking) {
+              try { ss.cancel(); } catch (e) {}
+              this._playArcadeVoice(text);
+            }
+          }, 450);
           return;
         }
       } catch (e) {}
-      this._done();
+      this._playArcadeVoice(text);
     }
   }
   const zephyr = new ZephyrHost();
@@ -1755,7 +1797,7 @@
     e.currentTarget.classList.toggle('is-on', zephyr.enabled);
     e.currentTarget.classList.toggle('is-muted', !zephyr.enabled);
     e.currentTarget.textContent = zephyr.enabled ? '🎙️ Zephyr' : '🔇 Host';
-    if (zephyr.enabled) zephyr.say('Suara Zephyr aktif! Ayo balapan!', 'tog', 1000, true);
+    if (zephyr.enabled) zephyr.say('Halo warga Bandung! Suara Zephyr aktif nih, ayo gaspol!', 'tog', 200, true);
   });
   document.getElementById('btnSfx').addEventListener('click', (e) => {
     sfx.unlock(); const on = !sfx.enabled; sfx.setEnabled(on);
