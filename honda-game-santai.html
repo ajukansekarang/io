@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Honda Gas Bandung 3D · v383</title>
+<title>Honda Gas Bandung 3D · v384</title>
 <style>
   :root {
     --bg: #0e0f12;
@@ -411,8 +411,8 @@
   <div class="rank-strip" id="rankStrip"></div>
   <div class="guide-card">
     <div class="guide-row">
-      <span class="guide-chip gas">💬 BEAT · VARIO · PCX · STYLO</span>
-      <span class="guide-chip atk">💥 SERANG</span>
+      <span class="guide-chip gas">💬 KETIK TIPE = GAS</span>
+      <span class="guide-chip atk">💥 SERANG = JATUH</span>
       <span class="guide-chip nitro">❤️/↗ Nitro</span>
     </div>
     <div class="guide-sub">
@@ -721,11 +721,11 @@
   scene.background = new THREE.Color(0x527292);
   scene.fog = new THREE.FogExp2(0x9fb8cc, 0.0058);
 
-  var CAM_BASE_Y = 4.55;
-  var CAM_BASE_Z = 6.9;
+  var CAM_BASE_Y = 5.35;
+  var CAM_BASE_Z = 8.1;
   var camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.2, 360);
   camera.position.set(0, CAM_BASE_Y, CAM_BASE_Z);
-  camera.lookAt(0, 1.15, -18);
+  camera.lookAt(0, 1.0, -16);
 
   var hemi = new THREE.HemisphereLight(0xdff0ff, 0x3b4859, 1.35);
   scene.add(hemi);
@@ -984,16 +984,16 @@
   var tlGroup = new THREE.Group();
   var tlPoleMat = new THREE.MeshStandardMaterial({ color: 0x374151, metalness: 0.7, roughness: 0.35 });
   var tlPostR = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.18, 6.2, 8), tlPoleMat); tlPostR.position.set(6.8, 3.1, 0); tlGroup.add(tlPostR);
-  var tlArm = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.22, 0.22), tlPoleMat); tlArm.position.set(2.6, 6.0, 0); tlGroup.add(tlArm);
-  var tlBox = new THREE.Mesh(new THREE.BoxGeometry(0.65, 1.55, 0.42), new THREE.MeshStandardMaterial({ color: 0x111827 })); tlBox.position.set(0, 5.4, 0); tlGroup.add(tlBox);
+  var tlArm = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.22, 0.22), tlPoleMat); tlArm.position.set(5.0, 6.2, 0); tlGroup.add(tlArm);
+  var tlBox = new THREE.Mesh(new THREE.BoxGeometry(0.72, 1.72, 0.46), new THREE.MeshStandardMaterial({ color: 0x111827 })); tlBox.position.set(3.6, 5.5, 0); tlGroup.add(tlBox);
   var tlRedMat = new THREE.MeshBasicMaterial({ color: 0x3b0a0a });
   var tlYelMat = new THREE.MeshBasicMaterial({ color: 0x423007 });
   var tlGrnMat = new THREE.MeshBasicMaterial({ color: 0x22c55e });
-  var tlRed = new THREE.Mesh(new THREE.CircleGeometry(0.19, 14), tlRedMat); tlRed.position.set(0, 5.86, 0.22); tlGroup.add(tlRed);
-  var tlYel = new THREE.Mesh(new THREE.CircleGeometry(0.19, 14), tlYelMat); tlYel.position.set(0, 5.40, 0.22); tlGroup.add(tlYel);
-  var tlGrn = new THREE.Mesh(new THREE.CircleGeometry(0.19, 14), tlGrnMat); tlGrn.position.set(0, 4.94, 0.22); tlGroup.add(tlGrn);
+  var tlRed = new THREE.Mesh(new THREE.CircleGeometry(0.19, 14), tlRedMat); tlRed.position.set(3.6, 6.00, 0.24); tlGroup.add(tlRed);
+  var tlYel = new THREE.Mesh(new THREE.CircleGeometry(0.19, 14), tlYelMat); tlYel.position.set(3.6, 5.50, 0.24); tlGroup.add(tlYel);
+  var tlGrn = new THREE.Mesh(new THREE.CircleGeometry(0.19, 14), tlGrnMat); tlGrn.position.set(3.6, 5.00, 0.24); tlGroup.add(tlGrn);
   var tlHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0x22c55e, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending }));
-  tlHalo.position.set(0, 4.94, 0.32); tlHalo.scale.set(2.4, 2.4, 1); tlGroup.add(tlHalo);
+  tlHalo.position.set(3.6, 5.00, 0.36); tlHalo.scale.set(2.4, 2.4, 1); tlGroup.add(tlHalo);
   // Zebra crossing under the traffic light
   var zc = document.createElement('canvas'); zc.width = 512; zc.height = 96;
   var zx = zc.getContext('2d');
@@ -1276,8 +1276,8 @@
   function makeSignGroup(topTxt, botTxt) {
     var sg = new THREE.Group();
     var poleMat = new THREE.MeshStandardMaterial({ color: 0x3b4048, metalness: 0.6, roughness: 0.4 });
-    var pL = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 8.2, 8), poleMat); pL.position.set(-6.7, 4.1, 0); sg.add(pL);
-    var pR = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 8.2, 8), poleMat); pR.position.set(6.7, 4.1, 0); sg.add(pR);
+    var pL = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 8.2, 8), poleMat); pL.position.set(-6.7, 4.5, 0); sg.add(pL);
+    var pR = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 8.2, 8), poleMat); pR.position.set(6.7, 4.5, 0); sg.add(pR);
     var sc = document.createElement('canvas'); sc.width = 512; sc.height = 160;
     var gx = sc.getContext('2d'); gx.fillStyle = '#0c6b3b'; gx.fillRect(0, 0, 512, 160);
     gx.strokeStyle = '#ffffff'; gx.lineWidth = 10; gx.strokeRect(8, 8, 496, 144);
@@ -1285,7 +1285,7 @@
     gx.fillText(topTxt, 256, 66); gx.fillText(botTxt, 256, 124);
     var sTex = new THREE.CanvasTexture(sc); sTex.colorSpace = THREE.SRGBColorSpace;
     var board = new THREE.Mesh(new THREE.BoxGeometry(8.8, 2.5, 0.28), new THREE.MeshStandardMaterial({ map: sTex, roughness: 0.4, emissive: 0x0b3a22, emissiveIntensity: 0.48 }));
-    board.position.set(0, 7.8, 0); sg.add(board); return sg;
+    board.position.set(0, 8.8, 0); sg.add(board); return sg;
   }
   var sign1 = makeSignGroup('← Pasteur / Dago', '↑ Cibiru / Ujungberung'); sign1.position.z = -62; scene.add(sign1);
   var sign2 = makeSignGroup('← Gedung Sate / Braga', '↑ Alun-Alun Bandung'); sign2.position.z = -170; scene.add(sign2);
@@ -1468,10 +1468,10 @@
   }
 
   var bikes = [
-    { id: 'beat',  name: 'BeAT',  fullName: 'HONDA NEW BeAT',  plate: 'D 4821 BT', hex: '#22a7f0', color: 0x1ea7fd, helmet: 0xffffff, jacket: 0x0284c7, lane: -2.65, curX: -2.65, targetX: -2.65, dist: 0, speed: 17.8, scaleX: 0.95, boost: 0, shield: 0, lean: 0, fallTimer: 0, fallSide: 1 },
-    { id: 'vario', name: 'Vario', fullName: 'HONDA VARIO 160', plate: 'D 5160 VR', hex: '#ef4444', color: 0xef4444, helmet: 0xf8fafc, jacket: 0x18181b, lane: -0.90, curX: -0.90, targetX: -0.90, dist: 0, speed: 17.7, scaleX: 1.02, boost: 0, shield: 0, lean: 0, fallTimer: 0, fallSide: 1 },
-    { id: 'pcx',   name: 'PCX',   fullName: 'HONDA PCX 160',   plate: 'D 160 PC',  hex: '#d4a64a', color: 0x262a32, helmet: 0xd4a64a, jacket: 0x334155, lane:  0.90, curX:  0.90, targetX:  0.90, dist: 0, speed: 17.8, scaleX: 1.12, boost: 0, shield: 0, lean: 0, fallTimer: 0, fallSide: 1 },
-    { id: 'stylo', name: 'Stylo', fullName: 'HONDA STYLO 160', plate: 'D 160 ST',  hex: '#38c172', color: 0x2f9e66, helmet: 0xfef3c7, jacket: 0x128c4a, lane:  2.65, curX:  2.65, targetX:  2.65, dist: 0, speed: 17.6, scaleX: 1.05, boost: 0, shield: 0, lean: 0, fallTimer: 0, fallSide: 1 }
+    { id: 'beat',  name: 'BeAT',  fullName: 'HONDA NEW BeAT',  plate: 'D 4821 BT', hex: '#22a7f0', color: 0x1ea7fd, helmet: 0xffffff, jacket: 0x0284c7, lane: -3.55, curX: -3.55, targetX: -3.55, dist: 0, speed: 17.8, scaleX: 0.95, boost: 0, shield: 0, lean: 0, fallTimer: 0, fallSide: 1 },
+    { id: 'vario', name: 'Vario', fullName: 'HONDA VARIO 160', plate: 'D 5160 VR', hex: '#ef4444', color: 0xef4444, helmet: 0xf8fafc, jacket: 0x18181b, lane: -1.18, curX: -1.18, targetX: -1.18, dist: 0, speed: 17.7, scaleX: 1.02, boost: 0, shield: 0, lean: 0, fallTimer: 0, fallSide: 1 },
+    { id: 'pcx',   name: 'PCX',   fullName: 'HONDA PCX 160',   plate: 'D 160 PC',  hex: '#d4a64a', color: 0x262a32, helmet: 0xd4a64a, jacket: 0x334155, lane:  1.18, curX:  1.18, targetX:  1.18, dist: 0, speed: 17.8, scaleX: 1.12, boost: 0, shield: 0, lean: 0, fallTimer: 0, fallSide: 1 },
+    { id: 'stylo', name: 'Stylo', fullName: 'HONDA STYLO 160', plate: 'D 160 ST',  hex: '#38c172', color: 0x2f9e66, helmet: 0xfef3c7, jacket: 0x128c4a, lane:  3.55, curX:  3.55, targetX:  3.55, dist: 0, speed: 17.6, scaleX: 1.05, boost: 0, shield: 0, lean: 0, fallTimer: 0, fallSide: 1 }
   ];
   bikes.forEach(function (b) { var rig = buildRider3D(b); b.rig = rig; rig.mesh.position.set(b.lane, 0, -13.5); scene.add(rig.mesh); });
 
@@ -1503,8 +1503,16 @@
       var blR2 = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.13, 0.07), blMat); blR2.position.set(0.62, 0.79, 1.96); cg.add(blR2);
       var pl2 = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.04), plateMat); pl2.position.set(0, 0.62, 1.97); cg.add(pl2);
     }
-    var tgPool = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.2), new THREE.MeshBasicMaterial({ map: glowTex, color: 0xff221a, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending }));
-    tgPool.rotation.x = -Math.PI / 2; tgPool.position.set(0, 0.038, 2.5); cg.add(tgPool);
+    var cHeadBeam = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 7.2), new THREE.MeshBasicMaterial({ map: glowTex, color: 0xfff3c4, transparent: true, opacity: 0.20, depthWrite: false, blending: THREE.AdditiveBlending }));
+    cHeadBeam.rotation.x = -Math.PI / 2; cHeadBeam.position.set(0, 0.044, -5.2); cg.add(cHeadBeam);
+    var tgPool = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.6), new THREE.MeshBasicMaterial({ map: glowTex, color: 0xff221a, transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending }));
+    tgPool.rotation.x = -Math.PI / 2; tgPool.position.set(0, 0.040, 2.6); cg.add(tgPool);
+    [-0.62, 0.62].forEach(function (lx) {
+      var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xff3030, transparent: true, opacity: 0.68, blending: THREE.AdditiveBlending }));
+      sp.position.set(lx, isAngkot ? 0.68 : 0.79, isAngkot ? 1.94 : 2.04); sp.scale.set(1.1, 1.1, 1); cg.add(sp);
+    });
+    cg.userData.headBeam = cHeadBeam;
+    cg.userData.tailPool = tgPool;
     return cg;
   }
   var traffic = [
@@ -1777,7 +1785,7 @@
       tlRedMat.color.setHex(redLightOn ? 0xff2222 : 0x3b0a0a);
       tlGrnMat.color.setHex(redLightOn ? 0x0b2e19 : 0x22c55e);
       tlHalo.material.color.setHex(redLightOn ? 0xff2222 : 0x22c55e);
-      tlHalo.position.y = redLightOn ? 5.86 : 4.94;
+      tlHalo.position.y = redLightOn ? 6.00 : 5.00;
       if (redLightOn && !raceDone) {
         tlGroup.position.z = -58;
         playKlakson('car');
@@ -1888,9 +1896,11 @@
       if (!c.mesh.visible) return;
       var stopAhead = redLightOn && c.z < tlGroup.position.z + 2 && c.z > tlGroup.position.z - 6;
       if (!stopAhead) c.z += dt * Math.max(0, worldScroll - c.speed);
-      if (c.z > 15) c.z = -175 - Math.random() * 35;
+      if (c.z > -4) c.z = -175 - Math.random() * 35;
       var dzc = Math.max(0, -c.z); c.mesh.position.x = c.lane + roadCurve * dzc * dzc; c.mesh.position.z = c.z;
       c.mesh.rotation.y = Math.atan(2 * roadCurve * dzc) * -0.45;
+      if (c.mesh.userData.headBeam) c.mesh.userData.headBeam.material.opacity = 0.08 + WEATHERS[weatherIdx].lightBoost * 0.44;
+      if (c.mesh.userData.tailPool) c.mesh.userData.tailPool.material.opacity = stopAhead ? 0.65 : (0.18 + WEATHERS[weatherIdx].lightBoost * 0.42);
     });
 
     // Update 3D Honda Bikes (Tight safe Z band so NO bike clips behind bottom HUD!)
@@ -1900,23 +1910,23 @@
     var tailOp = 0.18 + WEATHERS[weatherIdx].lightBoost * 0.56;
 
     bikes.forEach(function (b) {
+      var rankPos = sorted.indexOf(b) + 1;
       var gap = leadDist - b.dist;
-      var targetZ = -13.5 + Math.min(6.4, gap * 0.28);
+      var targetZ = -16.5 + Math.min(8.2, gap * 0.25);
 
+      // Strictly keep each bike in its OWN dedicated lane (ZERO overlapping ever!)
       var blocked = traffic.some(function (c) {
-        return c.mesh.visible && Math.abs(c.lane - b.targetX) < 1.0 && (c.z - b.rig.mesh.position.z) < 2 && (c.z - b.rig.mesh.position.z) > -18;
+        return c.mesh.visible && Math.abs(c.lane - b.lane) < 1.1 && (c.z - b.rig.mesh.position.z) < 1.5 && (c.z - b.rig.mesh.position.z) > -14;
       });
+      // Slight gentle weave ONLY inside own lane width (±0.35m)
+      b.targetX = b.lane + (blocked ? (b.lane < 0 ? -0.35 : 0.35) : Math.sin(now * 0.0014 + b.lane * 3) * 0.12);
       if (blocked) {
-        var openLane = LANES.slice().sort(function (a, c2) { return Math.abs(a - b.lane) - Math.abs(c2 - b.lane); }).find(function (ln) {
-          return !traffic.some(function (c) { return c.mesh.visible && Math.abs(c.lane - ln) < 1.0 && (c.z - b.rig.mesh.position.z) < 4 && (c.z - b.rig.mesh.position.z) > -20; });
-        });
-        if (openLane !== undefined) {
-          if (b.targetX !== openLane && Date.now() - (lastLaneHorn[b.id] || 0) > 2500) { lastLaneHorn[b.id] = Date.now(); playKlakson('bike'); }
-          b.targetX = openLane;
-        } else targetZ = Math.max(targetZ, b.rig.mesh.position.z + 0.4);
-      } else if (Math.abs(b.targetX - b.lane) > 0.1) {
-        var homeClear = !traffic.some(function (c) { return c.mesh.visible && Math.abs(c.lane - b.lane) < 1.0 && (c.z - b.rig.mesh.position.z) < 5 && (c.z - b.rig.mesh.position.z) > -22; });
-        if (homeClear) b.targetX = b.lane;
+        if (Date.now() - (lastLaneHorn[b.id] || 0) > 2600) { lastLaneHorn[b.id] = Date.now(); playKlakson('bike'); }
+      }
+      // Update floating tag with unmistakable live rank (#1/#2/#3/#4 + crown on leader!)
+      if (b.rig.tag) {
+        var crown = rankPos === 1 ? '👑 ' : '';
+        b.rig.tag.innerHTML = '<span class="dot" style="background:' + b.hex + ';color:' + b.hex + '"></span>' + crown + '#' + rankPos + ' ' + b.name;
       }
 
       var prevX = b.curX;
@@ -1982,7 +1992,7 @@
     var distToFinish = FINISH_M - leadDist;
     if (distToFinish < 180 && distToFinish > -20) {
       finishGate.visible = true;
-      finishGate.position.z = -13.5 - (distToFinish * 0.85);
+      finishGate.position.z = -16.5 - (distToFinish * 0.85);
     } else finishGate.visible = false;
 
     var llb = document.getElementById('lastLapBanner');
@@ -1995,7 +2005,7 @@
     if (!raceDone && leadDist >= FINISH_M && !finishRevealPending) {
       raceDone = true; finishRevealPending = true;
       if (llb) llb.style.display = 'none';
-      spawnConfettiBurst(-13.5); sfxFinish();
+      spawnConfettiBurst(-16.5); sfxFinish();
       var win = sorted[0], mvp = getTopSupporter();
       speak('Finish di Dago! Juara ronde ' + roundNum + ' adalah ' + win.fullName + (mvp ? (', selamat buat MVP ' + mvp.user) : '') + '!', true);
       setTimeout(function () { showFinishPodium(sorted); }, 420);
