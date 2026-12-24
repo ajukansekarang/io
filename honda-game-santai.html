@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Honda Gas Bandung 3D · v365</title>
+<title>Honda Gas Bandung 3D WebGL · v366</title>
 <style>
   :root {
     --bg: #0e0f12;
@@ -11,10 +11,9 @@
     --glass-strong: rgba(14, 16, 22, 0.92);
     --hairline: rgba(255, 255, 255, 0.16);
     --text: #f5f6f8;
-    --muted: rgba(235, 238, 245, 0.76);
+    --muted: rgba(235, 238, 245, 0.78);
     --gold: #f5b942;
     --emerald: #128c4a;
-    --oxblood: #4a1120;
     --beat: #22a7f0;
     --vario: #ef4444;
     --pcx: #d4a64a;
@@ -26,37 +25,44 @@
     overflow: hidden; background: var(--bg); color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, sans-serif;
   }
-  #roadCanvas {
+  #glWrap {
     position: fixed; inset: 0; width: 100%; height: 100%;
-    display: block; transform: translate3d(0, 0, 0);
-    will-change: transform; contain: strict;
+    transform: translate3d(0, 0, 0); will-change: transform;
   }
+  #glWrap canvas { display: block; width: 100%; height: 100%; }
 
-  /* TikTok Live Safe-Zone HUD (no ugly dashed boxes; content sits strictly inside visible zone) */
+  /* Subtle floating 3D name labels projected from real 3D coordinates */
+  #labelLayer { position: fixed; inset: 0; pointer-events: none; z-index: 12; overflow: hidden; }
+  .bike-tag {
+    position: absolute; top: 0; left: 0;
+    transform: translate(-50%, -100%);
+    padding: 2px 8px; border-radius: 999px;
+    background: rgba(14, 16, 22, 0.86);
+    border: 1px solid rgba(255,255,255,0.22);
+    font-size: 10px; font-weight: 800; color: #fff;
+    white-space: nowrap; will-change: transform;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+  }
+  .bike-tag .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+
+  /* TikTok Live Safe-Zone HUD (silent margins, no ugly dashed lines) */
   .hud-top {
     position: fixed;
-    top: max(78px, env(safe-area-inset-top) + 54px);
+    top: max(76px, env(safe-area-inset-top) + 52px);
     left: 12px;
-    right: 54px; /* clear TikTok right-edge controls */
+    right: 54px;
     z-index: 20;
     pointer-events: none;
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
+    display: flex; flex-direction: column; gap: 6px;
   }
-  .hud-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-  }
+  .hud-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .pill {
     pointer-events: auto;
     display: inline-flex; align-items: center; gap: 5px;
     padding: 6px 10px; border-radius: 999px;
-    background: var(--glass);
-    border: 1px solid var(--hairline);
-    color: var(--text);
-    font-size: 11px; font-weight: 680; letter-spacing: -0.01em;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
-    cursor: pointer; transition: transform .12s ease, background .15s ease;
+    background: var(--glass); border: 1px solid var(--hairline);
+    color: var(--text); font-size: 11px; font-weight: 680;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.28); cursor: pointer;
   }
   .pill:active { transform: scale(0.95); }
   .pill.is-on { background: rgba(18, 140, 74, 0.88); border-color: rgba(255,255,255,0.28); }
@@ -68,7 +74,7 @@
     padding: 6px 11px; border-radius: 14px;
     background: var(--glass); border: 1px solid var(--hairline);
   }
-  .timer-val { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--gold); letter-spacing: -0.02em; }
+  .timer-val { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--gold); }
   .combo-wrap { text-align: center; line-height: 1; }
   .combo-val { font-size: 15px; font-weight: 800; color: #fff; }
   .combo-lbl { font-size: 8.5px; font-weight: 700; letter-spacing: 0.08em; color: var(--gold); }
@@ -77,7 +83,7 @@
   .ws-dot.ok { background: #22c55e; }
 
   .route-box {
-    padding: 6px 10px 6px; border-radius: 12px;
+    padding: 5px 10px 6px; border-radius: 12px;
     background: var(--glass); border: 1px solid var(--hairline);
   }
   .route-track { position: relative; height: 5px; border-radius: 999px; background: rgba(255,255,255,0.18); }
@@ -86,125 +92,86 @@
   .route-labels { display: flex; justify-content: space-between; margin-top: 4px; font-size: 9.5px; font-weight: 600; color: var(--muted); }
   .route-labels .active-loc { color: #fff; background: var(--emerald); padding: 1px 7px; border-radius: 999px; font-weight: 700; }
 
-  /* Live Action Indicator (sits cleanly under route bar, inside safe zone) */
   .feed-line {
-    align-self: flex-start;
-    max-width: 100%;
+    align-self: flex-start; max-width: 100%;
     padding: 4px 10px; border-radius: 999px;
-    background: rgba(16, 18, 24, 0.82); border: 1px solid rgba(245, 185, 66, 0.35);
+    background: rgba(16, 18, 24, 0.84); border: 1px solid rgba(245, 185, 66, 0.35);
     font-size: 10.5px; font-weight: 650; color: #fff;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
 
-  /* Lower Safe-Zone Panel: sits ABOVE TikTok Live comments & gift bar (bottom ~29vh left clear) */
+  /* Lower Safe-Zone Panel (strictly ABOVE TikTok Live comments & gifts) */
   .hud-safe-bottom {
-    position: fixed;
-    left: 12px;
-    right: 54px; /* clear TikTok right-edge like/share/gift buttons */
+    position: fixed; left: 12px; right: 54px;
     bottom: max(220px, 28vh);
-    z-index: 20;
-    pointer-events: none;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+    z-index: 20; pointer-events: none;
+    display: flex; flex-direction: column; gap: 6px;
   }
-  .rank-strip {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
-  }
+  .rank-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
   .rank-card {
     padding: 5px 6px; border-radius: 10px;
     background: var(--glass); border: 1px solid var(--hairline);
     display: flex; flex-direction: column; gap: 1px;
   }
-  .rank-card.is-lead { border-color: rgba(245, 185, 66, 0.8); background: rgba(24, 26, 33, 0.9); }
-  .rc-top { display: flex; align-items: center; font-size: 10px; font-weight: 750; }
+  .rank-card.is-lead { border-color: rgba(245,185,66,0.82); background: rgba(24,26,33,0.92); }
+  .rc-top { font-size: 10px; font-weight: 750; display: flex; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .rc-dot { width: 6px; height: 6px; border-radius: 50%; display: inline-block; margin-right: 3px; flex-shrink: 0; }
   .rc-dist { font-size: 9.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .rc-name { display: flex; align-items: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-  /* Crystal-clear Viewer Instruction Card (replaces removed manual TAP GAS button) */
   .guide-card {
-    padding: 7px 10px;
-    border-radius: 12px;
-    background: rgba(14, 16, 22, 0.84);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
+    padding: 7px 10px; border-radius: 12px;
+    background: rgba(14, 16, 22, 0.86); border: 1px solid rgba(255,255,255,0.16);
+    display: flex; flex-direction: column; gap: 4px;
   }
-  .guide-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 6px;
-    font-size: 10px; font-weight: 600; color: #f1f5f9;
-  }
-  .guide-chip {
-    display: inline-flex; align-items: center; gap: 4px;
-    padding: 2px 6px; border-radius: 6px;
-    background: rgba(255,255,255,0.1);
-    font-weight: 700; white-space: nowrap;
-  }
-  .guide-chip.gas { background: rgba(18, 140, 74, 0.55); }
-  .guide-chip.atk { background: rgba(176, 40, 58, 0.55); }
-  .guide-sub {
-    font-size: 9.5px; color: var(--gold); font-weight: 650;
-    display: flex; justify-content: space-between; gap: 6px;
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
+  .guide-row { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: 10px; font-weight: 650; }
+  .guide-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 6px; border-radius: 6px; font-weight: 700; white-space: nowrap; }
+  .guide-chip.gas { background: rgba(18, 140, 74, 0.62); }
+  .guide-chip.atk { background: rgba(176, 40, 58, 0.62); }
+  .guide-sub { font-size: 9.5px; color: var(--gold); font-weight: 650; display: flex; justify-content: space-between; gap: 6px; }
 
-  /* Local Music Sheet */
+  /* Music Modal */
   .sheet-backdrop {
-    position: fixed; inset: 0; z-index: 40;
-    background: rgba(0, 0, 0, 0.58);
+    position: fixed; inset: 0; z-index: 40; background: rgba(0,0,0,0.58);
     display: none; align-items: center; justify-content: center; padding: 16px;
   }
   .sheet-backdrop.is-open { display: flex; }
   .sheet {
-    width: 100%; max-width: 380px;
-    background: var(--glass-strong); border: 1px solid var(--hairline);
-    border-radius: 22px; padding: 16px;
-    box-shadow: 0 18px 40px rgba(0,0,0,0.48);
+    width: 100%; max-width: 380px; background: var(--glass-strong);
+    border: 1px solid var(--hairline); border-radius: 22px; padding: 16px;
     display: flex; flex-direction: column; gap: 11px;
   }
   .sheet-head { display: flex; align-items: center; justify-content: space-between; }
   .sheet-title { font-size: 14.5px; font-weight: 700; }
-  .music-track {
-    font-size: 12px; font-weight: 600; color: var(--gold);
-    padding: 8px 11px; border-radius: 12px;
-    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);
-    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  }
+  .music-track { font-size: 12px; font-weight: 600; color: var(--gold); padding: 8px 11px; border-radius: 12px; background: rgba(255,255,255,0.06); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .music-row { display: flex; align-items: center; gap: 8px; }
-  .music-btn {
-    flex: 1; padding: 9px 10px; border-radius: 12px;
-    border: 1px solid var(--hairline); background: rgba(255,255,255,0.08);
-    color: #fff; font-size: 12px; font-weight: 700; cursor: pointer;
-  }
-  .music-btn.primary { background: var(--emerald); border-color: rgba(255,255,255,0.22); }
-  .music-file-lbl {
-    display: block; text-align: center; padding: 10px;
-    border-radius: 12px; border: 1px dashed rgba(255,255,255,0.28);
-    font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer;
-  }
+  .music-btn { flex: 1; padding: 9px 10px; border-radius: 12px; border: 1px solid var(--hairline); background: rgba(255,255,255,0.08); color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .music-btn.primary { background: var(--emerald); }
+  .music-file-lbl { display: block; text-align: center; padding: 10px; border-radius: 12px; border: 1px dashed rgba(255,255,255,0.28); font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer; }
   .music-vol { width: 100%; accent-color: #128c4a; }
 
-  /* Finish Overlay */
   #finishBanner {
-    position: fixed; inset: 0; z-index: 35;
-    display: none; align-items: center; justify-content: center;
-    background: rgba(0,0,0,0.48); padding: 18px;
+    position: fixed; inset: 0; z-index: 35; display: none;
+    align-items: center; justify-content: center; background: rgba(0,0,0,0.5); padding: 18px;
   }
   #finishBanner.is-open { display: flex; }
   .finish-card {
-    width: 100%; max-width: 310px; text-align: center;
-    padding: 18px; border-radius: 22px;
-    background: var(--glass-strong); border: 1px solid rgba(245,185,66,0.55);
+    width: 100%; max-width: 310px; text-align: center; padding: 18px;
+    border-radius: 22px; background: var(--glass-strong); border: 1px solid rgba(245,185,66,0.55);
     display: flex; flex-direction: column; gap: 8px;
   }
   .finish-title { font-size: 18px; font-weight: 800; color: var(--gold); }
-  .finish-sub { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .finish-sub { font-size: 12px; color: var(--muted); }
+  #webglError {
+    position: fixed; inset: 0; z-index: 50; display: none;
+    align-items: center; justify-content: center; background: #0e0f12; color: #fff;
+    text-align: center; padding: 24px; font-size: 13px;
+  }
 </style>
 </head>
 <body>
-<canvas id="roadCanvas"></canvas>
+<div id="glWrap"></div>
+<div id="labelLayer"></div>
+<div id="webglError">WebGL 3D membutuhkan koneksi awal untuk memuat Three.js CDN. Pastikan internet aktif lalu buka ulang.</div>
 
 <div class="hud-top">
   <div class="hud-row">
@@ -216,16 +183,14 @@
       <button type="button" class="pill" id="btnDemo">Demo</button>
     </div>
   </div>
-
   <div class="timer-bar">
     <div class="timer-val" id="timerVal">00:00.0</div>
     <div class="combo-wrap">
       <div class="combo-val" id="comboVal">x1</div>
       <div class="combo-lbl">KOMBO</div>
     </div>
-    <div class="ws-badge"><span class="ws-dot" id="wsDot"></span><span id="wsTxt">SIM</span></div>
+    <div class="ws-badge"><span class="ws-dot" id="wsDot"></span><span id="wsTxt">3D · SIM</span></div>
   </div>
-
   <div class="route-box">
     <div class="route-track">
       <div class="route-fill" id="routeFill"></div>
@@ -240,17 +205,15 @@
       <span>Dago</span>
     </div>
   </div>
-
-  <div class="feed-line" id="feedLine">Ketik BEAT · VARIO · PCX · STYLO di komentar untuk dorong motor!</div>
+  <div class="feed-line" id="feedLine">Ketik BEAT · VARIO · PCX · STYLO di komentar LIVE!</div>
 </div>
 
-<!-- Lower Safe-Zone (strictly ABOVE TikTok Live comments & gift bar) -->
 <div class="hud-safe-bottom">
   <div class="rank-strip" id="rankStrip"></div>
   <div class="guide-card">
     <div class="guide-row">
       <span class="guide-chip gas">💬 BEAT · VARIO · PCX · STYLO = Gas</span>
-      <span class="guide-chip atk">💥 SERANG [tipe]</span>
+      <span class="guide-chip atk">💥 SERANG</span>
     </div>
     <div class="guide-sub">
       <span>🌹 Perisai · 🍩 Rudal · 🦁 EMP</span>
@@ -259,7 +222,6 @@
   </div>
 </div>
 
-<!-- Local File Music Sheet -->
 <div class="sheet-backdrop" id="musicSheet">
   <div class="sheet">
     <div class="sheet-head">
@@ -288,158 +250,110 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 (function () {
   'use strict';
 
-  var FINISH_M = 600;
-  var WS_URL = 'ws://127.0.0.1:8080';
-  var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-  var canvas = document.getElementById('roadCanvas');
-  var ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
-  var W = 390, H = 844;
-
-  function resize() {
-    W = window.innerWidth;
-    H = window.innerHeight;
-    canvas.width = Math.max(1, Math.floor(W * dpr));
-    canvas.height = Math.max(1, Math.floor(H * dpr));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (typeof THREE === 'undefined') {
+    document.getElementById('webglError').style.display = 'flex';
+    return;
   }
-  resize();
-  window.addEventListener('resize', resize);
 
-  // Clean, punchy layered Web Audio SFX (zero muddy drone, cooldown throttled)
-  var sfxEnabled = true;
-  var audioCtx = null;
-  var lastSfxAt = { boost: 0, hit: 0, gift: 0, fanfare: 0 };
-  function ensureAudio() {
+  var FINISH_M = 600;
+  var glWrap = document.getElementById('glWrap');
+  var labelLayer = document.getElementById('labelLayer');
+
+  // --- Web Audio Clean SFX ---
+  var sfxEnabled = true, audioCtx = null;
+  var lastSfxAt = { boost: 0, hit: 0, gift: 0, fin: 0 };
+  function ac() {
     if (!audioCtx) {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (AC) audioCtx = new AC();
     }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      try { audioCtx.resume(); } catch (e) {}
-    }
+    if (audioCtx && audioCtx.state === 'suspended') try { audioCtx.resume(); } catch (e) {}
     return audioCtx;
   }
-  function note(ac, f0, f1, start, dur, vol, type) {
-    var osc = ac.createOscillator();
-    var g = ac.createGain();
-    osc.type = type || 'triangle';
-    osc.frequency.setValueAtTime(f0, start);
-    if (f1 !== f0) osc.frequency.exponentialRampToValueAtTime(Math.max(55, f1), start + dur);
-    g.gain.setValueAtTime(0.0001, start);
-    g.gain.linearRampToValueAtTime(vol, start + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
-    osc.connect(g); g.connect(ac.destination);
-    osc.start(start); osc.stop(start + dur + 0.02);
+  function tone(c, f0, f1, st, d, v, type) {
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'triangle';
+    o.frequency.setValueAtTime(f0, st);
+    if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(50, f1), st + d);
+    g.gain.setValueAtTime(0.0001, st);
+    g.gain.linearRampToValueAtTime(v, st + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, st + d);
+    o.connect(g); g.connect(c.destination); o.start(st); o.stop(st + d + 0.02);
   }
   function sfxBoost() {
-    if (!sfxEnabled) return;
-    var now = Date.now();
-    if (now - lastSfxAt.boost < 160) return;
-    lastSfxAt.boost = now;
-    var ac = ensureAudio(); if (!ac) return;
-    var t = ac.currentTime;
-    note(ac, 240, 560, t, 0.14, 0.075, 'triangle');
-    note(ac, 520, 780, t + 0.03, 0.12, 0.045, 'sine');
+    if (!sfxEnabled || Date.now() - lastSfxAt.boost < 160) return;
+    lastSfxAt.boost = Date.now();
+    var c = ac(); if (!c) return;
+    var t = c.currentTime;
+    tone(c, 250, 590, t, 0.14, 0.075, 'triangle');
+    tone(c, 540, 820, t + 0.03, 0.12, 0.04, 'sine');
   }
   function sfxAttack() {
-    if (!sfxEnabled) return;
-    var now = Date.now();
-    if (now - lastSfxAt.hit < 220) return;
-    lastSfxAt.hit = now;
-    var ac = ensureAudio(); if (!ac) return;
-    var t = ac.currentTime;
-    note(ac, 220, 82, t, 0.18, 0.09, 'sawtooth');
-    note(ac, 140, 65, t, 0.16, 0.06, 'triangle');
+    if (!sfxEnabled || Date.now() - lastSfxAt.hit < 220) return;
+    lastSfxAt.hit = Date.now();
+    var c = ac(); if (!c) return;
+    var t = c.currentTime;
+    tone(c, 210, 78, t, 0.18, 0.09, 'sawtooth');
+    tone(c, 130, 62, t, 0.15, 0.055, 'triangle');
   }
   function sfxGift(big) {
-    if (!sfxEnabled) return;
-    var now = Date.now();
-    if (now - lastSfxAt.gift < 280) return;
-    lastSfxAt.gift = now;
-    var ac = ensureAudio(); if (!ac) return;
-    var t = ac.currentTime;
-    var notes = big ? [523, 659, 784, 1046] : [523, 659, 784];
-    notes.forEach(function (f, i) {
-      note(ac, f, f * 1.01, t + i * 0.065, 0.22, 0.07, 'sine');
+    if (!sfxEnabled || Date.now() - lastSfxAt.gift < 280) return;
+    lastSfxAt.gift = Date.now();
+    var c = ac(); if (!c) return;
+    var t = c.currentTime;
+    (big ? [523, 659, 784, 1046] : [523, 659, 784]).forEach(function (f, i) {
+      tone(c, f, f * 1.01, t + i * 0.065, 0.22, 0.07, 'sine');
     });
   }
   function sfxFinish() {
-    if (!sfxEnabled) return;
-    var now = Date.now();
-    if (now - lastSfxAt.fanfare < 800) return;
-    lastSfxAt.fanfare = now;
-    var ac = ensureAudio(); if (!ac) return;
-    var t = ac.currentTime;
-    [523, 659, 784, 1046].forEach(function (f, i) {
-      note(ac, f, f, t + i * 0.11, 0.36, 0.08, 'triangle');
-    });
+    if (!sfxEnabled || Date.now() - lastSfxAt.fin < 800) return;
+    lastSfxAt.fin = Date.now();
+    var c = ac(); if (!c) return;
+    var t = c.currentTime;
+    [523, 659, 784, 1046].forEach(function (f, i) { tone(c, f, f, t + i * 0.11, 0.36, 0.08, 'triangle'); });
   }
 
-  // Native default device voice (speechSynthesis id-ID) for Kang Gas
-  var voiceEnabled = true;
-  var lastSpeakAt = 0;
-  var KANG_GAS = {
+  // --- Native Default Device Voice (Kang Gas) ---
+  var voiceEnabled = true, lastSpeakAt = 0;
+  var LINES = {
     start: [
-      'Gas pol Bandung! Komen Beat, Vario, PCX, atau Stylo buat dorong jagoanmu!',
-      'Lampu hijau di Pasupati! Ayo barudak, dukung motor favorit di komentar!',
-      'Start dari Cibiru menuju Dago! Jangan lupa komen tipe motor biar melesat!'
+      'Gas pol Bandung! Komen Beat, Vario, PCX, atau Stylo buat dorong motormu!',
+      'Lampu hijau di Pasupati! Dukung jagoanmu di komentar TikTok Live!'
     ],
     boost: [
       'Wih ngebut euy! Komentar masuk langsung melesat!',
-      'Mantap pisan, langsung nyalip di jalur kanan!',
-      'Gaskeun barudak, speed naik drastis!',
-      'Yang mau simulasi cicilan asli cek WA di bio Daya Motor Cibiru ya!'
+      'Mantap pisan! Nyalip mulus di jalur kanan!',
+      'Gaskeun barudak! Yang mau simulasi cicilan cek WA di bio ya.'
     ],
-    attack: [
-      'Waduh diserang! Pengereman mendadak!',
-      'Aduh kesalip, ayo komen lagi buat ngejar!'
-    ],
-    gift: [
-      'Hatur nuhun gift-nya! Perisai aktif melaju mulus!',
-      'Sultan Bandung turun tangan! Booster EMP nyala!'
-    ],
-    finish: [
-      'Finish di Dago! Selamat buat juara sore ini!',
-      'Balapan selesai! Mau bawa pulang unit aslinya? Chat WA di bio ya.'
-    ]
+    attack: ['Waduh diserang! Rem mendadak!', 'Aduh kesalip, ayo komen lagi!'],
+    gift: ['Hatur nuhun gift-nya! Perisai aktif!', 'Sultan Bandung turun tangan! EMP nyala!'],
+    finish: ['Finish di Dago! Selamat buat juara sore ini!', 'Mau unit aslinya? Chat WA di bio Daya Motor Cibiru ya.']
   };
   var bag = { start: 0, boost: 0, attack: 0, gift: 0, finish: 0 };
-  function pick(cat) {
-    var arr = KANG_GAS[cat] || KANG_GAS.boost;
-    var s = arr[bag[cat] % arr.length];
-    bag[cat]++;
-    return s;
-  }
-  function speak(text, force) {
+  function pick(k) { var a = LINES[k]; return a[(bag[k]++) % a.length]; }
+  function speak(txt, force) {
     if (!voiceEnabled || !('speechSynthesis' in window)) return;
-    var now = Date.now();
-    if (!force && now - lastSpeakAt < 5000) return;
-    lastSpeakAt = now;
+    if (!force && Date.now() - lastSpeakAt < 5000) return;
+    lastSpeakAt = Date.now();
     try {
       window.speechSynthesis.cancel();
-      var u = new SpeechSynthesisUtterance(text);
-      u.lang = 'id-ID'; u.rate = 1.05; u.pitch = 1.03; u.volume = 0.92;
+      var u = new SpeechSynthesisUtterance(txt);
+      u.lang = 'id-ID'; u.rate = 1.05; u.pitch = 1.02; u.volume = 0.92;
       var vs = window.speechSynthesis.getVoices() || [];
-      for (var i = 0; i < vs.length; i++) {
-        if (/id[-_]?ID|indones/i.test(vs[i].lang + ' ' + vs[i].name)) { u.voice = vs[i]; break; }
-      }
+      for (var i = 0; i < vs.length; i++) if (/id[-_]?ID|indones/i.test(vs[i].lang + ' ' + vs[i].name)) { u.voice = vs[i]; break; }
       window.speechSynthesis.speak(u);
     } catch (e) {}
   }
 
-  // Local Music Player (exact Mode Live workflow)
-  var musicAudio = new Audio();
-  var playlist = [];
-  var trackIdx = 0;
-  var musicPlaying = false;
+  // --- Local Music Player ---
+  var musicAudio = new Audio(), playlist = [], trackIdx = 0, musicPlaying = false;
   musicAudio.volume = 0.35;
-  musicAudio.addEventListener('ended', function () {
-    if (playlist.length) loadTrack((trackIdx + 1) % playlist.length, true);
-  });
+  musicAudio.addEventListener('ended', function () { if (playlist.length) loadTrack((trackIdx + 1) % playlist.length, true); });
   function loadTrack(idx, auto) {
     if (!playlist.length) return;
     trackIdx = ((idx % playlist.length) + playlist.length) % playlist.length;
@@ -447,13 +361,11 @@
     if (musicAudio.src && musicAudio.src.indexOf('blob:') === 0) try { URL.revokeObjectURL(musicAudio.src); } catch (e) {}
     musicAudio.src = URL.createObjectURL(f);
     document.getElementById('musicTrackName').textContent = (trackIdx + 1) + '/' + playlist.length + ' · ' + f.name;
-    if (auto) {
-      musicAudio.play().then(function () {
-        musicPlaying = true;
-        document.getElementById('btnPlayPause').textContent = '⏸ Jeda';
-        document.getElementById('btnMusic').classList.add('is-on');
-      }).catch(function () {});
-    }
+    if (auto) musicAudio.play().then(function () {
+      musicPlaying = true;
+      document.getElementById('btnPlayPause').textContent = '⏸ Jeda';
+      document.getElementById('btnMusic').classList.add('is-on');
+    }).catch(function () {});
   }
   document.getElementById('musicFileInput').addEventListener('change', function (e) {
     var fs = Array.prototype.slice.call(e.target.files || []);
@@ -461,17 +373,11 @@
   });
   document.getElementById('btnPlayPause').addEventListener('click', function () {
     if (!playlist.length) { document.getElementById('musicFileInput').click(); return; }
-    if (musicAudio.paused) {
-      musicAudio.play().then(function () {
-        musicPlaying = true;
-        document.getElementById('btnPlayPause').textContent = '⏸ Jeda';
-        document.getElementById('btnMusic').classList.add('is-on');
-      }).catch(function () {});
-    } else {
-      musicAudio.pause(); musicPlaying = false;
-      document.getElementById('btnPlayPause').textContent = '▶ Putar';
-      document.getElementById('btnMusic').classList.remove('is-on');
-    }
+    if (musicAudio.paused) musicAudio.play().then(function () {
+      musicPlaying = true; document.getElementById('btnPlayPause').textContent = '⏸ Jeda';
+      document.getElementById('btnMusic').classList.add('is-on');
+    }).catch(function () {});
+    else { musicAudio.pause(); musicPlaying = false; document.getElementById('btnPlayPause').textContent = '▶ Putar'; document.getElementById('btnMusic').classList.remove('is-on'); }
   });
   document.getElementById('btnPrevTrack').addEventListener('click', function () { loadTrack(trackIdx - 1, musicPlaying); });
   document.getElementById('btnNextTrack').addEventListener('click', function () { loadTrack(trackIdx + 1, musicPlaying); });
@@ -479,107 +385,370 @@
   document.getElementById('btnMusic').addEventListener('click', function () { document.getElementById('musicSheet').classList.add('is-open'); });
   document.getElementById('btnCloseMusic').addEventListener('click', function () { document.getElementById('musicSheet').classList.remove('is-open'); });
 
-  // Racers (4 cute Honda bikes with riders)
-  var bikes = [
-    { id: 'beat', name: 'BeAT', color: '#22a7f0', trim: '#0d6ca8', helmet: '#ffffff', jacket: '#0ea5e9', lane: -1.18, dist: 0, speed: 22.0, boost: 0, shield: 0, lean: 0 },
-    { id: 'vario', name: 'Vario', color: '#ef4444', trim: '#991b1b', helmet: '#f8fafc', jacket: '#18181b', lane: -0.40, dist: 0, speed: 21.8, boost: 0, shield: 0, lean: 0 },
-    { id: 'pcx', name: 'PCX', color: '#d4a64a', trim: '#3b3f47', helmet: '#18181b', jacket: '#374151', lane: 0.40, dist: 0, speed: 21.9, boost: 0, shield: 0, lean: 0 },
-    { id: 'stylo', name: 'Stylo', color: '#38c172', trim: '#166534', helmet: '#fef3c7', jacket: '#128c4a', lane: 1.18, dist: 0, speed: 21.7, boost: 0, shield: 0, lean: 0 }
-  ];
+  // --- THREE.JS GPU 3D SCENE ---
+  var renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  glWrap.appendChild(renderer.domElement);
 
-  // Traffic cars ahead (strictly far ahead z >= 38 so never clip through racers)
-  var carColors = ['#b91c1c', '#d1c29d', '#e5e7eb', '#475569'];
-  var traffic = [
-    { lane: -1.18, z: 58, color: carColors[0], speed: 12 },
-    { lane: 0.40, z: 96, color: carColors[1], speed: 11 },
-    { lane: -0.40, z: 138, color: carColors[2], speed: 13 },
-    { lane: 1.18, z: 174, color: carColors[3], speed: 10 }
-  ];
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x2d3a50);
+  scene.fog = new THREE.FogExp2(0x9a7d6c, 0.0085);
 
-  var SIGNS = [
-    { l: '← Pasteur / Dago', r: '↑ Cibiru' },
-    { l: '← Gedung Sate', r: '↑ Asia Afrika' },
-    { l: '← Alun-Alun', r: '↑ Buahbatu' }
-  ];
+  var camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.2, 320);
+  camera.position.set(0, 4.1, 8.8);
+  camera.lookAt(0, 1.4, -18);
 
-  var raceStart = performance.now();
-  var raceDone = false;
-  var finishTimer = null;
-  var camZ = 0;
-  var combo = 1;
-  var lastCombo = 0;
-  var demoOn = false;
-  var demoTimer = null;
-  var feedEl = document.getElementById('feedLine');
-  var lastFeed = 0;
-  var lastRankSig = '';
+  // Golden-hour Lighting
+  var hemi = new THREE.HemisphereLight(0xffd9b0, 0x32394a, 1.05);
+  scene.add(hemi);
+  var sun = new THREE.DirectionalLight(0xffc988, 2.2);
+  sun.position.set(-18, 24, -45);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.near = 1;
+  sun.shadow.camera.far = 140;
+  sun.shadow.camera.left = -22;
+  sun.shadow.camera.right = 22;
+  sun.shadow.camera.top = 22;
+  sun.shadow.camera.bottom = -22;
+  scene.add(sun);
 
-  function setFeed(msg) {
-    var now = Date.now();
-    if (now - lastFeed < 120) return;
-    lastFeed = now;
-    feedEl.textContent = msg;
+  // Gradient Sky Dome
+  var skyGeo = new THREE.SphereGeometry(220, 24, 16);
+  var skyCanvas = document.createElement('canvas');
+  skyCanvas.width = 16; skyCanvas.height = 256;
+  var sctx = skyCanvas.getContext('2d');
+  var sgrad = sctx.createLinearGradient(0, 0, 0, 256);
+  sgrad.addColorStop(0.0, '#18263f');
+  sgrad.addColorStop(0.38, '#4f6280');
+  sgrad.addColorStop(0.68, '#d28f67');
+  sgrad.addColorStop(0.84, '#f3c694');
+  sgrad.addColorStop(1.0, '#3a414c');
+  sctx.fillStyle = sgrad; sctx.fillRect(0, 0, 16, 256);
+  var skyTex = new THREE.CanvasTexture(skyCanvas);
+  skyTex.colorSpace = THREE.SRGBColorSpace;
+  var sky = new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false }));
+  scene.add(sky);
+
+  // Procedural Realistic Asphalt Texture
+  function makeAsphaltTex() {
+    var c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    var g = c.getContext('2d');
+    g.fillStyle = '#2d3138'; g.fillRect(0, 0, 512, 512);
+    // Fine grain aggregate noise
+    for (var i = 0; i < 6500; i++) {
+      var x = Math.random() * 512, y = Math.random() * 512;
+      var v = 34 + Math.floor(Math.random() * 28);
+      g.fillStyle = 'rgb(' + v + ',' + (v + 2) + ',' + (v + 6) + ')';
+      g.fillRect(x, y, 2, 2);
+    }
+    // Tire wear tracks
+    g.fillStyle = 'rgba(18,20,25,0.28)';
+    [80, 175, 295, 405].forEach(function (tx) { g.fillRect(tx, 0, 32, 512); });
+    // Edge curbs (black & white zebra)
+    for (var k = 0; k < 8; k++) {
+      g.fillStyle = (k % 2 === 0) ? '#e5e7eb' : '#181a1f';
+      g.fillRect(0, k * 64, 18, 64);
+      g.fillRect(494, k * 64, 18, 64);
+    }
+    // Double yellow center line
+    g.fillStyle = '#eab308';
+    g.fillRect(249, 0, 5, 512);
+    g.fillRect(258, 0, 5, 512);
+    // Dashed white lane dividers
+    g.fillStyle = 'rgba(248,250,252,0.85)';
+    for (var d = 0; d < 4; d++) {
+      g.fillRect(128, d * 128 + 18, 6, 72);
+      g.fillRect(378, d * 128 + 18, 6, 72);
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1, 14);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
   }
+
+  var roadTex = makeAsphaltTex();
+  var road = new THREE.Mesh(
+    new THREE.PlaneGeometry(13.2, 260),
+    new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.78, metalness: 0.08 })
+  );
+  road.rotation.x = -Math.PI / 2;
+  road.position.set(0, 0, -110);
+  road.receiveShadow = true;
+  scene.add(road);
+
+  // Sidewalks
+  var sideMat = new THREE.MeshStandardMaterial({ color: 0x565c66, roughness: 0.9 });
+  var sideL = new THREE.Mesh(new THREE.BoxGeometry(6, 0.22, 260), sideMat);
+  sideL.position.set(-9.6, 0.1, -110); sideL.receiveShadow = true; scene.add(sideL);
+  var sideR = new THREE.Mesh(new THREE.BoxGeometry(10, 0.22, 260), sideMat);
+  sideR.position.set(11.6, 0.1, -110); sideR.receiveShadow = true; scene.add(sideR);
+
+  // Ruko Window Facade Texture
+  function makeRukoTex(baseHex) {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    var g = c.getContext('2d');
+    g.fillStyle = baseHex; g.fillRect(0, 0, 256, 256);
+    g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(0, 128, 256, 128);
+    // Upper glowing windows
+    for (var i = 0; i < 3; i++) {
+      g.fillStyle = '#fde68a';
+      g.fillRect(28 + i * 76, 36, 48, 52);
+      g.strokeStyle = '#1f2937'; g.lineWidth = 4;
+      g.strokeRect(28 + i * 76, 36, 48, 52);
+    }
+    // Shop awning & signage
+    g.fillStyle = '#0f766e'; g.fillRect(10, 134, 236, 26);
+    g.fillStyle = '#f8fafc'; g.fillRect(24, 168, 208, 68);
+    g.fillStyle = '#1e293b'; g.fillRect(36, 180, 184, 56);
+    var tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  }
+
+  // Scrolling World Props (Bandung Rukos, Trees, Pasupati Flyover Pillars & Lamps)
+  var propsGroup = new THREE.Group();
+  scene.add(propsGroup);
+  var rukoColors = ['#8c6d62', '#68737d', '#9e7c5f', '#726a67'];
+  var rukoMats = rukoColors.map(function (col) {
+    return new THREE.MeshStandardMaterial({ map: makeRukoTex(col), roughness: 0.72 });
+  });
+  var concreteMat = new THREE.MeshStandardMaterial({ color: 0x7b8088, roughness: 0.88 });
+  var darkConcreteMat = new THREE.MeshStandardMaterial({ color: 0x525760, roughness: 0.9 });
+  var trunkMat = new THREE.MeshStandardMaterial({ color: 0x543c2c, roughness: 0.95 });
+  var leafMat = new THREE.MeshStandardMaterial({ color: 0x2f6f4e, roughness: 0.85 });
+  var lampMat = new THREE.MeshBasicMaterial({ color: 0xffe4a1 });
+
+  var propSlices = [];
+  for (var i = 0; i < 12; i++) {
+    var slice = new THREE.Group();
+    slice.position.z = -i * 18;
+
+    // Left shophouse (ruko)
+    var rh = 7.5 + (i % 3) * 1.8;
+    var ruko = new THREE.Mesh(new THREE.BoxGeometry(7.2, rh, 12.5), rukoMats[i % rukoMats.length]);
+    ruko.position.set(-12.2, rh / 2, 0);
+    ruko.castShadow = true; ruko.receiveShadow = true;
+    slice.add(ruko);
+
+    // Tropical Bandung tree along left sidewalk
+    var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.25, 2.8, 7), trunkMat);
+    trunk.position.set(-7.6, 1.4, 5.8); slice.add(trunk);
+    var canopy = new THREE.Mesh(new THREE.DodecahedronGeometry(1.55, 1), leafMat);
+    canopy.position.set(-7.6, 3.6, 5.8); slice.add(canopy);
+
+    // Right Pasupati concrete flyover pillar + deck + warm street lamp
+    var pillar = new THREE.Mesh(new THREE.BoxGeometry(1.9, 8.2, 1.9), concreteMat);
+    pillar.position.set(8.6, 4.1, 0); pillar.castShadow = true; slice.add(pillar);
+    var deck = new THREE.Mesh(new THREE.BoxGeometry(11, 1.3, 18.2), darkConcreteMat);
+    deck.position.set(12.2, 8.6, 0); slice.add(deck);
+    var rail = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.85, 18.2), concreteMat);
+    rail.position.set(6.8, 9.5, 0); slice.add(rail);
+    var lampBulb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), lampMat);
+    lampBulb.position.set(6.6, 10.6, 0); slice.add(lampBulb);
+
+    propsGroup.add(slice);
+    propSlices.push(slice);
+  }
+
+  // Overhead Green Bandung Road Sign (high-res crisp CanvasTexture)
+  function makeSignGroup(topTxt, botTxt) {
+    var sg = new THREE.Group();
+    var poleMat = new THREE.MeshStandardMaterial({ color: 0x3b4048, metalness: 0.6, roughness: 0.4 });
+    var pL = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 7.6, 8), poleMat);
+    pL.position.set(-6.4, 3.8, 0); sg.add(pL);
+    var pR = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.2, 7.6, 8), poleMat);
+    pR.position.set(6.4, 3.8, 0); sg.add(pR);
+
+    var sc = document.createElement('canvas'); sc.width = 512; sc.height = 160;
+    var gx = sc.getContext('2d');
+    gx.fillStyle = '#0c6b3b'; gx.fillRect(0, 0, 512, 160);
+    gx.strokeStyle = '#ffffff'; gx.lineWidth = 10; gx.strokeRect(8, 8, 496, 144);
+    gx.fillStyle = '#ffffff'; gx.font = 'bold 42px -apple-system, sans-serif';
+    gx.textAlign = 'center'; gx.fillText(topTxt, 256, 68);
+    gx.fillText(botTxt, 256, 126);
+    var sTex = new THREE.CanvasTexture(sc); sTex.colorSpace = THREE.SRGBColorSpace;
+    var board = new THREE.Mesh(
+      new THREE.BoxGeometry(8.6, 2.5, 0.28),
+      new THREE.MeshStandardMaterial({ map: sTex, roughness: 0.45 })
+    );
+    board.position.set(0, 7.4, 0); sg.add(board);
+    return sg;
+  }
+  var sign1 = makeSignGroup('← Pasteur / Dago', '↑ Cibiru / Ujungberung');
+  sign1.position.z = -58;
+  scene.add(sign1);
+  var sign2 = makeSignGroup('← Gedung Sate', '↑ Alun-Alun Bandung');
+  sign2.position.z = -168;
+  scene.add(sign2);
+
+  // Build Detailed 3D Honda Scooter + Cute Rider
+  function buildRider3D(cfg) {
+    var g = new THREE.Group();
+    var bodyMat = new THREE.MeshStandardMaterial({ color: cfg.color, metalness: 0.42, roughness: 0.28 });
+    var trimMat = new THREE.MeshStandardMaterial({ color: 0x1e2128, roughness: 0.55, metalness: 0.2 });
+    var chromeMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.85, roughness: 0.2 });
+    var tireMat = new THREE.MeshStandardMaterial({ color: 0x121316, roughness: 0.9 });
+    var tailMat = new THREE.MeshStandardMaterial({ color: 0xff1f44, emissive: 0xff1a3c, emissiveIntensity: 2.2 });
+    var helmetMat = new THREE.MeshStandardMaterial({ color: cfg.helmet, metalness: 0.25, roughness: 0.16 });
+    var visorMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.9, roughness: 0.08 });
+    var jacketMat = new THREE.MeshStandardMaterial({ color: cfg.jacket, roughness: 0.72 });
+
+    // Tires
+    var wheelGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.18, 16);
+    wheelGeo.rotateZ(Math.PI / 2);
+    var wRear = new THREE.Mesh(wheelGeo, tireMat); wRear.position.set(0, 0.32, 0.62); wRear.castShadow = true; g.add(wRear);
+    var wFront = new THREE.Mesh(wheelGeo, tireMat); wFront.position.set(0, 0.32, -0.68); wFront.castShadow = true; g.add(wFront);
+
+    // Sculpted rear body & front shield
+    var bodyRear = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.46, 0.95), bodyMat);
+    bodyRear.position.set(0, 0.64, 0.32); bodyRear.castShadow = true; g.add(bodyRear);
+    var seat = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.16, 0.78), trimMat);
+    seat.position.set(0, 0.90, 0.22); g.add(seat);
+    var frontFairing = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.74, 0.42), bodyMat);
+    frontFairing.position.set(0, 0.78, -0.52); frontFairing.rotation.x = 0.22; g.add(frontFairing);
+
+    // Exhaust muffler (right)
+    var pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.08, 0.72, 10), chromeMat);
+    pipe.rotation.x = Math.PI / 2 - 0.18; pipe.position.set(0.34, 0.38, 0.56); g.add(pipe);
+
+    // Glowing LED tail light
+    var tail = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.12, 0.08), tailMat);
+    tail.position.set(0, 0.72, 0.81); g.add(tail);
+
+    // Handlebars + mirrors
+    var bar = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.92, 8), chromeMat);
+    bar.rotation.z = Math.PI / 2; bar.position.set(0, 1.18, -0.44); g.add(bar);
+
+    // Cute 3D Rider
+    var torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.62, 0.34), jacketMat);
+    torso.position.set(0, 1.24, 0.08); torso.rotation.x = 0.18; torso.castShadow = true; g.add(torso);
+    var pack = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.42, 0.16), trimMat);
+    pack.position.set(0, 1.26, 0.28); pack.rotation.x = 0.18; g.add(pack);
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.26, 16, 16), helmetMat);
+    head.position.set(0, 1.72, -0.02); head.castShadow = true; g.add(head);
+    var visor = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 0.14), visorMat);
+    visor.position.set(0, 1.74, -0.22); g.add(visor);
+
+    // Shield bubble
+    var shield = new THREE.Mesh(
+      new THREE.SphereGeometry(1.18, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0x38c172, transparent: true, opacity: 0.22, wireframe: false })
+    );
+    shield.position.set(0, 1.0, 0); shield.visible = false; g.add(shield);
+
+    // Boost flame cone
+    var flame = new THREE.Mesh(
+      new THREE.ConeGeometry(0.24, 1.1, 10),
+      new THREE.MeshBasicMaterial({ color: 0xf5b942, transparent: true, opacity: 0.85 })
+    );
+    flame.rotation.x = Math.PI / 2; flame.position.set(0.34, 0.38, 1.38); flame.visible = false; g.add(flame);
+
+    // Floating 3D-projected HTML tag
+    var tag = document.createElement('div');
+    tag.className = 'bike-tag';
+    tag.innerHTML = '<span class="dot" style="background:' + cfg.hex + '"></span>' + cfg.name;
+    labelLayer.appendChild(tag);
+
+    return { mesh: g, wRear: wRear, wFront: wFront, shieldMesh: shield, flameMesh: flame, tag: tag };
+  }
+
+  var bikes = [
+    { id: 'beat', name: 'BeAT', hex: '#22a7f0', color: 0x1ea7fd, helmet: 0xffffff, jacket: 0x0284c7, lane: -3.6, dist: 0, speed: 22.0, boost: 0, shield: 0, lean: 0 },
+    { id: 'vario', name: 'Vario', hex: '#ef4444', color: 0xef4444, helmet: 0xf8fafc, jacket: 0x18181b, lane: -1.25, dist: 0, speed: 21.8, boost: 0, shield: 0, lean: 0 },
+    { id: 'pcx', name: 'PCX', hex: '#d4a64a', color: 0x262930, helmet: 0xd4a64a, jacket: 0x374151, lane: 1.25, dist: 0, speed: 21.9, boost: 0, shield: 0, lean: 0 },
+    { id: 'stylo', name: 'Stylo', hex: '#38c172', color: 0x2f9e66, helmet: 0xfef3c7, jacket: 0x128c4a, lane: 3.6, dist: 0, speed: 21.7, boost: 0, shield: 0, lean: 0 }
+  ];
+  bikes.forEach(function (b) {
+    var rig = buildRider3D(b);
+    b.rig = rig;
+    rig.mesh.position.set(b.lane, 0, -2.5);
+    scene.add(rig.mesh);
+  });
+
+  // Real 3D Traffic Cars ahead
+  function buildCar(hex) {
+    var cg = new THREE.Group();
+    var body = new THREE.Mesh(
+      new THREE.BoxGeometry(1.88, 0.78, 3.85),
+      new THREE.MeshStandardMaterial({ color: hex, metalness: 0.45, roughness: 0.32 })
+    );
+    body.position.y = 0.68; body.castShadow = true; cg.add(body);
+    var cabin = new THREE.Mesh(
+      new THREE.BoxGeometry(1.64, 0.62, 2.15),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.14 })
+    );
+    cabin.position.set(0, 1.32, 0.15); cg.add(cabin);
+    var blMat = new THREE.MeshBasicMaterial({ color: 0xff2d20 });
+    var blL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.08), blMat); blL.position.set(-0.62, 0.74, 1.94); cg.add(blL);
+    var blR = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.16, 0.08), blMat); blR.position.set(0.62, 0.74, 1.94); cg.add(blR);
+    return cg;
+  }
+  var traffic = [
+    { mesh: buildCar(0xb91c1c), lane: -3.6, z: -48, speed: 12 },
+    { mesh: buildCar(0xd1c29d), lane: 1.25, z: -86, speed: 10 },
+    { mesh: buildCar(0xe5e7eb), lane: -1.25, z: -124, speed: 13 },
+    { mesh: buildCar(0x475569), lane: 3.6, z: -158, speed: 11 }
+  ];
+  traffic.forEach(function (c) { c.mesh.position.set(c.lane, 0, c.z); scene.add(c.mesh); });
+
+  // --- Gameplay State & TikTok Live Triggers ---
+  var raceStart = performance.now(), raceDone = false, finishTimer = null;
+  var combo = 1, lastCombo = 0, demoOn = false, demoTimer = null, lastFeed = 0, lastRankSig = '';
+  var feedEl = document.getElementById('feedLine');
+  function setFeed(m) { if (Date.now() - lastFeed < 120) return; lastFeed = Date.now(); feedEl.textContent = m; }
 
   function boostBike(id, amt, label, isGift, bigGift) {
     if (raceDone) return;
-    var b = bikes.find(function (x) { return x.id === id; });
-    if (!b) return;
+    var b = bikes.find(function (x) { return x.id === id; }); if (!b) return;
     b.boost = Math.min(28, b.boost + amt);
     b.lean = (Math.random() - 0.5) * 0.45;
     if (isGift) b.shield = Math.max(b.shield, 4.5);
-    combo = Math.min(99, combo + 1);
-    lastCombo = Date.now();
+    combo = Math.min(99, combo + 1); lastCombo = Date.now();
     setFeed(label);
     if (isGift) sfxGift(!!bigGift); else sfxBoost();
     if (Math.random() < (isGift ? 0.85 : 0.25)) speak(pick(isGift ? 'gift' : 'boost'), !!isGift);
   }
-
   function attackBike(id, amt, label) {
     if (raceDone) return;
-    var b = bikes.find(function (x) { return x.id === id; });
-    if (!b) return;
+    var b = bikes.find(function (x) { return x.id === id; }); if (!b) return;
     if (b.shield > 0) { setFeed(b.name + ' terlindungi Perisai!'); return; }
     b.boost = Math.max(-13, b.boost - amt);
-    b.lean = (Math.random() > 0.5 ? 0.55 : -0.55);
-    setFeed(label);
-    sfxAttack();
+    b.lean = (Math.random() > 0.5 ? 0.5 : -0.5);
+    setFeed(label); sfxAttack();
     if (Math.random() < 0.35) speak(pick('attack'), false);
   }
-
   function handleLiveEvent(ev) {
     if (!ev || typeof ev !== 'object') return;
     var t = String(ev.type || ev.event || '').toLowerCase();
     var user = String(ev.nickname || ev.uniqueId || ev.user || 'Penonton').slice(0, 15);
     if (t === 'chat' || t === 'comment') {
-      var msg = String(ev.comment || ev.text || '').toLowerCase();
-      var target = null;
+      var msg = String(ev.comment || ev.text || '').toLowerCase(), target = null;
       if (/\b(beat|beay|biet|beet)\b/.test(msg)) target = 'beat';
       else if (/\bvario\b/.test(msg)) target = 'vario';
       else if (/\bpcx\b/.test(msg)) target = 'pcx';
       else if (/\b(stylo|stilo|stlyo|stailo)\b/.test(msg)) target = 'stylo';
       if (target) {
-        if (/\b(serang|rem|mundur|stop|tabrak)\b/.test(msg)) {
-          attackBike(target, 10, user + ' serang ' + target.toUpperCase() + ' -10!');
-        } else {
-          boostBike(target, 8, user + ' gas ' + target.toUpperCase() + ' +8!', false, false);
-        }
+        if (/\b(serang|rem|mundur|stop|tabrak)\b/.test(msg)) attackBike(target, 10, user + ' serang ' + target.toUpperCase() + ' -10!');
+        else boostBike(target, 8, user + ' gas ' + target.toUpperCase() + ' +8!', false, false);
       }
     } else if (t === 'gift') {
       var coins = Number(ev.diamondCount || ev.coins || 1) || 1;
-      var pickBike = bikes[Math.floor(Math.random() * bikes.length)].id;
+      var pk = bikes[Math.floor(Math.random() * bikes.length)].id;
       if (coins >= 100) {
-        bikes.forEach(function (x) { if (x.id !== pickBike) attackBike(x.id, 10, user + ' EMP!'); });
-        boostBike(pickBike, 16, user + ' kirim EMP Sultan!', true, true);
-      } else if (coins >= 20) {
-        boostBike(pickBike, 12, user + ' kirim Rudal ' + pickBike.toUpperCase() + '!', true, false);
-      } else {
-        boostBike(pickBike, 7, user + ' Perisai ' + pickBike.toUpperCase() + '!', true, false);
-      }
+        bikes.forEach(function (x) { if (x.id !== pk) attackBike(x.id, 10, user + ' EMP!'); });
+        boostBike(pk, 16, user + ' kirim EMP Sultan!', true, true);
+      } else if (coins >= 20) boostBike(pk, 12, user + ' kirim Rudal ' + pk.toUpperCase() + '!', true, false);
+      else boostBike(pk, 7, user + ' Perisai ' + pk.toUpperCase() + '!', true, false);
     } else if (t === 'like' || t === 'share' || t === 'member' || t === 'join') {
-      // Viewer TikTok Like/Share/Join triggers mild team turbo
-      combo = Math.min(99, combo + 1);
-      lastCombo = Date.now();
+      combo = Math.min(99, combo + 1); lastCombo = Date.now();
       var rb = bikes[Math.floor(Math.random() * bikes.length)];
       rb.boost = Math.min(28, rb.boost + 3.2);
       setFeed(user + (t === 'share' ? ' share LIVE!' : (t === 'like' ? ' like LIVE!' : ' bergabung!')));
@@ -587,10 +756,9 @@
   }
 
   window.addEventListener('message', function (e) {
-    if (!e || !e.data) return;
-    if (e.data.type === 'honda-game-live' && e.data.event) {
+    if (e && e.data && e.data.type === 'honda-game-live' && e.data.event) {
       document.getElementById('wsDot').classList.add('ok');
-      document.getElementById('wsTxt').textContent = 'LIVE';
+      document.getElementById('wsTxt').textContent = '3D · LIVE';
       handleLiveEvent(e.data.event);
     }
   });
@@ -598,383 +766,57 @@
   document.getElementById('btnExit').addEventListener('click', function () {
     try { window.speechSynthesis.cancel(); } catch (e) {}
     try { musicAudio.pause(); } catch (e) {}
-    if (window.parent && window.parent !== window) {
-      window.parent.postMessage({ type: 'honda-game-exit' }, '*');
-    } else {
-      window.location.href = 'index.html';
-    }
+    if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'honda-game-exit' }, '*');
+    else window.location.href = 'index.html';
   });
   document.getElementById('btnVoice').addEventListener('click', function () {
-    voiceEnabled = !voiceEnabled;
-    this.classList.toggle('is-on', voiceEnabled);
+    voiceEnabled = !voiceEnabled; this.classList.toggle('is-on', voiceEnabled);
     if (!voiceEnabled) try { window.speechSynthesis.cancel(); } catch (e) {}
-    else speak('Suara Kang Gas aktif! Ayo komen tipe motormu!', true);
+    else speak('Suara Kang Gas aktif!', true);
   });
   document.getElementById('btnSfx').addEventListener('click', function () {
-    sfxEnabled = !sfxEnabled;
-    this.classList.toggle('is-on', sfxEnabled);
+    sfxEnabled = !sfxEnabled; this.classList.toggle('is-on', sfxEnabled);
     this.textContent = sfxEnabled ? '🔊' : '🔇';
   });
   document.getElementById('btnDemo').addEventListener('click', function () {
-    demoOn = !demoOn;
-    this.classList.toggle('is-on', demoOn);
+    demoOn = !demoOn; this.classList.toggle('is-on', demoOn);
     if (demoOn) {
       demoTimer = setInterval(function () {
-        var r = Math.random();
-        var ids = ['beat', 'vario', 'pcx', 'stylo'];
+        var r = Math.random(), ids = ['beat', 'vario', 'pcx', 'stylo'];
         var id = ids[Math.floor(Math.random() * ids.length)];
         if (r < 0.72) handleLiveEvent({ type: 'chat', user: 'KangDedi', comment: id + ' gas' });
         else if (r < 0.88) handleLiveEvent({ type: 'chat', user: 'TehNana', comment: 'serang ' + id });
         else handleLiveEvent({ type: 'gift', user: 'SultanBdg', diamondCount: r > 0.96 ? 120 : 25 });
       }, 1050);
-    } else {
-      clearInterval(demoTimer);
-    }
+    } else clearInterval(demoTimer);
   });
 
   function restart() {
-    raceDone = false;
-    clearTimeout(finishTimer);
+    raceDone = false; clearTimeout(finishTimer);
     document.getElementById('finishBanner').classList.remove('is-open');
     bikes.forEach(function (b) { b.dist = 0; b.boost = 0; b.shield = 0; b.lean = 0; });
-    camZ = 0;
-    raceStart = performance.now();
-    speak(pick('start'), true);
+    raceStart = performance.now(); speak(pick('start'), true);
   }
 
-  // Smooth 3D Chase-Cam Projection (horizon positioned cleanly between top HUD & lower safe panel)
-  var HORIZON_RATIO = 0.37;
-  function proj(wx, wy, rz) {
-    var horizon = H * HORIZON_RATIO;
-    var fov = Math.min(W * 0.92, 360);
-    var s = fov / Math.max(2.2, rz);
-    return { x: W * 0.5 + wx * s, y: horizon + (wy + 4.3) * s, s: s };
-  }
+  window.addEventListener('resize', function () {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
 
-  function drawSkyAndHills() {
-    var horizon = H * HORIZON_RATIO;
-    var sky = ctx.createLinearGradient(0, 0, 0, horizon + 8);
-    sky.addColorStop(0, '#1e2c44');
-    sky.addColorStop(0.45, '#59637a');
-    sky.addColorStop(0.82, '#c88e68');
-    sky.addColorStop(1, '#efc596');
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, W, horizon + 8);
-
-    // Warm golden-hour sun halo
-    ctx.fillStyle = 'rgba(255, 228, 184, 0.25)';
-    ctx.beginPath();
-    ctx.arc(W * 0.5, horizon - 18, 86, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255, 238, 206, 0.52)';
-    ctx.beginPath();
-    ctx.arc(W * 0.5, horizon - 18, 46, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Distant Tangkuban Perahu / Dago hills silhouette
-    ctx.fillStyle = '#3c4558';
-    ctx.beginPath();
-    ctx.moveTo(0, horizon + 4);
-    ctx.lineTo(W * 0.14, horizon - 26);
-    ctx.lineTo(W * 0.34, horizon - 12);
-    ctx.lineTo(W * 0.52, horizon - 32);
-    ctx.lineTo(W * 0.72, horizon - 14);
-    ctx.lineTo(W * 0.90, horizon - 28);
-    ctx.lineTo(W, horizon - 18);
-    ctx.lineTo(W, horizon + 4);
-    ctx.closePath();
-    ctx.fill();
-
-    // Solid ground fill below horizon (eliminates striped artifacts!)
-    var grd = ctx.createLinearGradient(0, horizon, 0, H);
-    grd.addColorStop(0, '#3a3f4a');
-    grd.addColorStop(0.35, '#2b2f37');
-    grd.addColorStop(1, '#1d2026');
-    ctx.fillStyle = grd;
-    ctx.fillRect(0, horizon, W, H - horizon);
-  }
-
-  function drawRoadAndBandung() {
-    var scroll = camZ * 4.0;
-    var roadHalf = 2.25;
-    var pNearL = proj(-roadHalf, 0, 2.3), pNearR = proj(roadHalf, 0, 2.3);
-    var pFarL = proj(-roadHalf, 0, 220), pFarR = proj(roadHalf, 0, 220);
-
-    // Smooth continuous asphalt trapezoid (zero seams!)
-    var asphalt = ctx.createLinearGradient(0, pFarL.y, 0, pNearL.y);
-    asphalt.addColorStop(0, '#3a3f48');
-    asphalt.addColorStop(0.4, '#2c3038');
-    asphalt.addColorStop(1, '#23262d');
-    ctx.fillStyle = asphalt;
-    ctx.beginPath();
-    ctx.moveTo(pFarL.x, pFarL.y);
-    ctx.lineTo(pFarR.x, pFarR.y);
-    ctx.lineTo(pNearR.x, pNearR.y);
-    ctx.lineTo(pNearL.x, pNearL.y);
-    ctx.closePath();
-    ctx.fill();
-
-    // Continuous concrete edge curbs
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.moveTo(pFarL.x, pFarL.y); ctx.lineTo(pNearL.x, pNearL.y); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(pFarR.x, pFarR.y); ctx.lineTo(pNearR.x, pNearR.y); ctx.stroke();
-
-    // Moving lane dashes & alternating curb blocks
-    for (var i = 0; i < 24; i++) {
-      var z0 = ((i * 9) - (scroll % 9)) + 2.5;
-      var z1 = z0 + 4.2;
-      if (z1 < 2.5 || z0 > 200) continue;
-      if (z0 < 2.5) z0 = 2.5;
-
-      // White dashed lane dividers
-      ctx.fillStyle = 'rgba(255,255,255,0.68)';
-      [-0.78, 0.78].forEach(function (lx) {
-        var d0 = proj(lx, 0, z0), d1 = proj(lx, 0, z1);
-        var w0 = Math.max(1, d0.s * 0.03), w1 = Math.max(1, d1.s * 0.03);
-        ctx.beginPath();
-        ctx.moveTo(d0.x - w0, d0.y); ctx.lineTo(d0.x + w0, d0.y);
-        ctx.lineTo(d1.x + w1, d1.y); ctx.lineTo(d1.x - w1, d1.y);
-        ctx.closePath(); ctx.fill();
-      });
-
-      // Warm golden double center line
-      var c0 = proj(0, 0, z0), c1 = proj(0, 0, z1);
-      var cw0 = Math.max(1, c0.s * 0.025), cw1 = Math.max(1, c1.s * 0.025);
-      ctx.fillStyle = 'rgba(245, 185, 66, 0.72)';
-      ctx.beginPath();
-      ctx.moveTo(c0.x - cw0, c0.y); ctx.lineTo(c0.x + cw0, c0.y);
-      ctx.lineTo(c1.x + cw1, c1.y); ctx.lineTo(c1.x - cw1, c1.y);
-      ctx.closePath(); ctx.fill();
-    }
-
-    // Left Bandung shophouses & trees | Right Pasupati Flyover viaduct
-    for (var k = 9; k >= 1; k--) {
-      var bz = ((k * 20) - (scroll % 20)) + 6;
-      if (bz < 7) continue;
-
-      // Left shophouse (ruko)
-      var lp = proj(-3.1, 0, bz);
-      var rw = lp.s * 1.5, rh = lp.s * (2.6 + (k % 2) * 0.55);
-      ctx.fillStyle = (k % 3 === 0) ? '#6f655d' : (k % 2 === 0 ? '#515b66' : '#7c5346');
-      ctx.fillRect(lp.x - rw, lp.y - rh, rw, rh);
-      ctx.fillStyle = 'rgba(245, 200, 118, 0.72)';
-      ctx.fillRect(lp.x - rw * 0.82, lp.y - rh * 0.62, rw * 0.64, rh * 0.14);
-
-      // Green tropical tree near sidewalk
-      var tp = proj(-2.55, 0, bz - 8);
-      if (tp.s > 6 && bz - 8 > 6) {
-        ctx.fillStyle = '#4b382a';
-        ctx.fillRect(tp.x - tp.s * 0.06, tp.y - tp.s * 0.9, tp.s * 0.12, tp.s * 0.9);
-        ctx.fillStyle = '#2d6a4f';
-        ctx.beginPath();
-        ctx.arc(tp.x, tp.y - tp.s * 1.15, tp.s * 0.42, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Right elevated Pasupati Flyover pillar & concrete deck
-      var rp = proj(2.95, 0, bz);
-      var pw = Math.max(4, rp.s * 0.48), ph = rp.s * 4.1;
-      ctx.fillStyle = '#686e78';
-      ctx.fillRect(rp.x, rp.y - ph, pw, ph);
-      ctx.fillStyle = '#4f555e';
-      ctx.fillRect(rp.x - pw * 0.8, rp.y - ph - rp.s * 0.6, pw * 3.4, rp.s * 0.62);
-      // Warm street lamp glow on flyover
-      ctx.fillStyle = 'rgba(255, 224, 150, 0.75)';
-      ctx.beginPath();
-      ctx.arc(rp.x - pw * 0.3, rp.y - ph - rp.s * 0.64, Math.max(2, rp.s * 0.08), 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Crisp green Indonesian overhead directional sign (text strictly clipped inside board!)
-    var sz = 165 - (scroll % 165);
-    if (sz > 18 && sz < 130) {
-      var sp = proj(0, 0, sz);
-      var sw = sp.s * 3.2, sh = sp.s * 0.86;
-      var sy = sp.y - sp.s * 3.5;
-      ctx.fillStyle = '#3b4048';
-      ctx.fillRect(sp.x - sw * 0.46, sy + sh, Math.max(2, sp.s * 0.07), sp.s * 3.5);
-      ctx.fillRect(sp.x + sw * 0.42, sy + sh, Math.max(2, sp.s * 0.07), sp.s * 3.5);
-
-      ctx.fillStyle = '#0f6a3b';
-      ctx.fillRect(sp.x - sw / 2, sy, sw, sh);
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = Math.max(1.2, sp.s * 0.04);
-      ctx.strokeRect(sp.x - sw / 2, sy, sw, sh);
-
-      if (sw >= 105) {
-        var sg = SIGNS[Math.floor(camZ / 45) % SIGNS.length];
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(sp.x - sw / 2 + 4, sy + 2, sw - 8, sh - 4);
-        ctx.clip();
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '700 ' + Math.max(9, Math.min(14, Math.floor(sh * 0.28))) + 'px -apple-system, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(sg.l, sp.x, sy + sh * 0.42);
-        ctx.fillText(sg.r, sp.x, sy + sh * 0.80);
-        ctx.restore();
-      }
-    }
-  }
-
-  function drawTraffic() {
-    traffic.slice().sort(function (a, b) { return b.z - a.z; }).forEach(function (c) {
-      if (c.z < 36 || c.z > 195) return;
-      var p = proj(c.lane, 0, c.z);
-      var w = p.s * 0.68, h = p.s * 0.44;
-      ctx.fillStyle = 'rgba(0,0,0,0.35)';
-      ctx.fillRect(p.x - w * 0.54, p.y - 2, w * 1.08, Math.max(2, h * 0.14));
-      ctx.fillStyle = c.color;
-      ctx.beginPath(); ctx.roundRect(p.x - w / 2, p.y - h, w, h, 3); ctx.fill();
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(p.x - w * 0.36, p.y - h * 0.84, w * 0.72, h * 0.30);
-      ctx.fillStyle = '#ff3b30';
-      ctx.fillRect(p.x - w * 0.44, p.y - h * 0.40, w * 0.18, h * 0.14);
-      ctx.fillRect(p.x + w * 0.26, p.y - h * 0.40, w * 0.18, h * 0.14);
-    });
-  }
-
-  function drawRacer(b, leadDist, tNow) {
-    var gap = leadDist - b.dist;
-    var relZ = 10.5 + Math.max(0, Math.min(20, gap * 0.55));
-    var p = proj(b.lane, 0, relZ);
-    var s = p.s * 1.15;
-    var bob = Math.sin(tNow * 0.015 + b.lane * 3) * (s * 0.025);
-
-    ctx.save();
-    ctx.translate(p.x, p.y + bob);
-    ctx.rotate(b.lean * 0.22);
-
-    // Ground shadow
-    ctx.fillStyle = 'rgba(0,0,0,0.44)';
-    ctx.beginPath();
-    ctx.ellipse(0, 0, s * 0.28, s * 0.09, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Boost glow
-    if (b.boost > 2.5) {
-      ctx.fillStyle = 'rgba(245, 185, 66, 0.85)';
-      ctx.beginPath();
-      ctx.ellipse(0, -s * 0.08, s * 0.18, s * 0.08, 0, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Rear tire
-    ctx.fillStyle = '#111318';
-    ctx.beginPath(); ctx.roundRect(-s * 0.08, -s * 0.34, s * 0.16, s * 0.34, s * 0.06); ctx.fill();
-
-    // Exhaust pipe on right
-    ctx.fillStyle = '#64748b';
-    ctx.fillRect(s * 0.14, -s * 0.32, s * 0.07, s * 0.22);
-
-    // Wide sculpted scooter rear body
-    ctx.fillStyle = b.color;
-    ctx.beginPath();
-    ctx.roundRect(-s * 0.26, -s * 0.66, s * 0.52, s * 0.38, s * 0.14);
-    ctx.fill();
-
-    // Dark side trim & rear grab rail
-    ctx.fillStyle = b.trim;
-    ctx.fillRect(-s * 0.22, -s * 0.68, s * 0.44, s * 0.08);
-
-    // Bright LED tail light
-    ctx.fillStyle = '#ff2d55';
-    ctx.beginPath(); ctx.roundRect(-s * 0.14, -s * 0.56, s * 0.28, s * 0.08, 4); ctx.fill();
-
-    // Handlebars + side mirrors
-    ctx.strokeStyle = '#cbd5e1';
-    ctx.lineWidth = Math.max(1.5, s * 0.045);
-    ctx.beginPath();
-    ctx.moveTo(-s * 0.34, -s * 0.96);
-    ctx.lineTo(s * 0.34, -s * 0.96);
-    ctx.stroke();
-
-    // Cute rider torso / jacket
-    ctx.fillStyle = b.jacket;
-    ctx.beginPath();
-    ctx.roundRect(-s * 0.22, -s * 1.08, s * 0.44, s * 0.48, s * 0.16);
-    ctx.fill();
-
-    // Rider backpack/emblem highlight
-    ctx.fillStyle = 'rgba(255,255,255,0.22)';
-    ctx.beginPath();
-    ctx.roundRect(-s * 0.11, -s * 0.96, s * 0.22, s * 0.24, s * 0.06);
-    ctx.fill();
-
-    // Cute glossy helmet
-    ctx.fillStyle = b.helmet;
-    ctx.beginPath();
-    ctx.arc(0, -s * 1.30, s * 0.22, 0, Math.PI * 2);
-    ctx.fill();
-    // Visor gloss stripe
-    ctx.fillStyle = 'rgba(30,41,59,0.28)';
-    ctx.beginPath();
-    ctx.arc(-s * 0.05, -s * 1.35, s * 0.08, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Shield ring
-    if (b.shield > 0) {
-      ctx.strokeStyle = 'rgba(56, 193, 114, 0.95)';
-      ctx.lineWidth = 2.8;
-      ctx.beginPath();
-      ctx.arc(0, -s * 0.78, s * 0.62, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-
-    // Crisp name pill above helmet
-    ctx.fillStyle = 'rgba(14, 16, 22, 0.88)';
-    ctx.beginPath();
-    ctx.roundRect(-s * 0.38, -s * 1.82, s * 0.76, s * 0.28, 9);
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '700 ' + Math.max(10, Math.floor(s * 0.17)) + 'px -apple-system, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(b.name, 0, -s * 1.63);
-
-    ctx.restore();
-  }
-
-  function updateUI(sorted, sec) {
-    var mm = String(Math.floor(sec / 60)).padStart(2, '0');
-    var ss = String(Math.floor(sec % 60)).padStart(2, '0');
-    var ds = Math.floor((sec * 10) % 10);
-    document.getElementById('timerVal').textContent = mm + ':' + ss + '.' + ds;
-    document.getElementById('comboVal').textContent = 'x' + combo;
-
-    var pct = Math.min(100, (sorted[0].dist / FINISH_M) * 100);
-    document.getElementById('routeFill').style.width = pct + '%';
-    document.getElementById('locBadge').textContent = pct < 35 ? 'Cibiru' : (pct < 72 ? 'Pasupati' : 'Dago');
-    var ids = { beat: 'dotBeat', vario: 'dotVario', pcx: 'dotPcx', stylo: 'dotStylo' };
-    bikes.forEach(function (b) {
-      var d = document.getElementById(ids[b.id]);
-      if (d) d.style.left = Math.min(100, (b.dist / FINISH_M) * 100) + '%';
-    });
-
-    var sig = sorted.map(function (b, i) { return b.id + ':' + i + ':' + Math.round(b.dist); }).join('|');
-    if (sig !== lastRankSig) {
-      lastRankSig = sig;
-      var h = '';
-      for (var i = 0; i < sorted.length; i++) {
-        var x = sorted[i];
-        h += '<div class="rank-card' + (i === 0 ? ' is-lead' : '') + '">' +
-          '<div class="rc-top"><span class="rc-name"><i class="rc-dot" style="background:' + x.color + '"></i>#' + (i + 1) + ' ' + x.name + '</span></div>' +
-          '<div class="rc-dist">' + Math.round(x.dist) + 'm</div></div>';
-      }
-      document.getElementById('rankStrip').innerHTML = h;
-    }
-  }
-
-  var lastF = performance.now();
-  function loop(now) {
-    var dt = Math.min(0.05, (now - lastF) / 1000);
-    lastF = now;
+  // --- Animation Loop (60fps GPU) ---
+  var tmpVec = new THREE.Vector3();
+  var lastT = performance.now();
+  function animate(now) {
+    requestAnimationFrame(animate);
+    var dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
 
     if (!raceDone) {
       bikes.forEach(function (b) {
         b.dist += Math.max(8, b.speed + Math.sin(now * 0.002 + b.lane) * 1.1 + b.boost) * dt;
         b.boost *= Math.pow(0.45, dt);
-        b.lean *= Math.pow(0.18, dt);
+        b.lean *= Math.pow(0.16, dt);
         if (b.shield > 0) b.shield = Math.max(0, b.shield - dt);
       });
       if (Date.now() - lastCombo > 4200 && combo > 1) combo = Math.max(1, combo - 1);
@@ -982,33 +824,80 @@
 
     var sorted = bikes.slice().sort(function (a, b) { return b.dist - a.dist; });
     var leadDist = sorted[0].dist;
-    camZ += (leadDist - camZ) * Math.min(1, dt * 6);
 
-    traffic.forEach(function (c) {
-      c.z -= (c.speed + 8) * dt;
-      if (c.z < 36) c.z = 185 + Math.random() * 40;
+    // Scroll road texture & props
+    roadTex.offset.y -= dt * 1.45;
+    propSlices.forEach(function (sl) {
+      sl.position.z += dt * 36;
+      if (sl.position.z > 20) sl.position.z -= propSlices.length * 18;
     });
+    [sign1, sign2].forEach(function (sg) {
+      sg.position.z += dt * 36;
+      if (sg.position.z > 18) sg.position.z -= 220;
+    });
+    traffic.forEach(function (c) {
+      c.z += dt * (36 - c.speed);
+      if (c.z > 16) c.z = -180 - Math.random() * 40;
+      c.mesh.position.z = c.z;
+    });
+
+    // Update 3D Honda bikes + projected tags
+    var W = window.innerWidth, H = window.innerHeight;
+    bikes.forEach(function (b) {
+      var gap = leadDist - b.dist;
+      var targetZ = -4.2 - Math.min(20, gap * 0.9);
+      b.rig.mesh.position.z += (targetZ - b.rig.mesh.position.z) * Math.min(1, dt * 6);
+      b.rig.mesh.rotation.z = b.lean * 0.45;
+      b.rig.wRear.rotation.x -= dt * 18;
+      b.rig.wFront.rotation.x -= dt * 18;
+      b.rig.shieldMesh.visible = b.shield > 0;
+      b.rig.flameMesh.visible = b.boost > 2.2;
+      if (b.rig.flameMesh.visible) b.rig.flameMesh.scale.setScalar(0.8 + Math.sin(now * 0.04) * 0.25);
+
+      tmpVec.set(b.rig.mesh.position.x, 2.35, b.rig.mesh.position.z).project(camera);
+      var tx = (tmpVec.x * 0.5 + 0.5) * W;
+      var ty = (-tmpVec.y * 0.5 + 0.5) * H;
+      b.rig.tag.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) translate(-50%,-100%)';
+    });
+
+    // Subtle dynamic chase-cam sway
+    camera.position.x += ((Math.sin(now * 0.0008) * 0.35) - camera.position.x) * dt * 2;
+    camera.lookAt(0, 1.5, -20);
 
     if (!raceDone && leadDist >= FINISH_M) {
       raceDone = true;
       document.getElementById('finishTitle').textContent = 'Juara: ' + sorted[0].name + '!';
       document.getElementById('finishSub').textContent = 'Finish di Dago! Balapan baru otomatis dimulai dalam 5 detik.';
       document.getElementById('finishBanner').classList.add('is-open');
-      sfxFinish();
-      speak(pick('finish'), true);
+      sfxFinish(); speak(pick('finish'), true);
       finishTimer = setTimeout(restart, 5000);
     }
 
-    drawSkyAndHills();
-    drawRoadAndBandung();
-    drawTraffic();
-    sorted.slice().reverse().forEach(function (b) { drawRacer(b, leadDist, now); });
-    updateUI(sorted, (now - raceStart) / 1000);
-    requestAnimationFrame(loop);
+    // Minimal DOM UI update
+    var sec = (now - raceStart) / 1000;
+    document.getElementById('timerVal').textContent = String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(Math.floor(sec % 60)).padStart(2, '0') + '.' + Math.floor((sec * 10) % 10);
+    document.getElementById('comboVal').textContent = 'x' + combo;
+    var pct = Math.min(100, (leadDist / FINISH_M) * 100);
+    document.getElementById('routeFill').style.width = pct + '%';
+    document.getElementById('locBadge').textContent = pct < 35 ? 'Cibiru' : (pct < 72 ? 'Pasupati' : 'Dago');
+    var map = { beat: 'dotBeat', vario: 'dotVario', pcx: 'dotPcx', stylo: 'dotStylo' };
+    bikes.forEach(function (b) { var d = document.getElementById(map[b.id]); if (d) d.style.left = Math.min(100, (b.dist / FINISH_M) * 100) + '%'; });
+    var sig = sorted.map(function (b, i) { return b.id + ':' + i + ':' + Math.round(b.dist); }).join('|');
+    if (sig !== lastRankSig) {
+      lastRankSig = sig;
+      var h = '';
+      for (var i = 0; i < sorted.length; i++) {
+        var x = sorted[i];
+        h += '<div class="rank-card' + (i === 0 ? ' is-lead' : '') + '"><div class="rc-top"><i class="rc-dot" style="background:' + x.hex + '"></i>#' + (i + 1) + ' ' + x.name + '</div><div class="rc-dist">' + Math.round(x.dist) + 'm</div></div>';
+      }
+      document.getElementById('rankStrip').innerHTML = h;
+    }
+
+    renderer.render(scene, camera);
   }
 
   speak(pick('start'), false);
-  requestAnimationFrame(loop);
+  requestAnimationFrame(animate);
 })();
 </script>
 </body>
