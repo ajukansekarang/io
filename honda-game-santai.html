@@ -589,11 +589,11 @@
   var speakTimer = null;
   var audioUnlocked = false;
   function unlockGameAudio() {
+    if (audioUnlocked && audioCtx && audioCtx.state === 'running') return;
+    audioUnlocked = true;
     if (window.parent && window.parent !== window) {
       try { window.parent.postMessage({ type: 'honda-game-kanggas-unlock' }, '*'); } catch (e) {}
     }
-    if (audioUnlocked && audioCtx && audioCtx.state === 'running') return;
-    audioUnlocked = true;
     try { ac(); startStreetAmbience(); } catch (e) {}
     try {
       if ('speechSynthesis' in window) {
@@ -649,7 +649,7 @@
     // Preferred: Termux Google TTS via top-level window.__kangGasTts (http://127.0.0.1:8081/tts?engine=google)
     if (window.parent && window.parent !== window) {
       try {
-        window.parent.postMessage({ type: 'honda-game-kanggas-tts', text: msg }, '*');
+        window.parent.postMessage({ type: 'honda-game-kanggas-tts', text: msg, force: !!force }, '*');
         return;
       } catch (e) {}
     }
@@ -1470,8 +1470,13 @@
       var bv = document.getElementById('btnVoice');
       if (bv && voiceEnabled) {
         lastGoogleOk = !!e.data.ok;
-        if (e.data.ok) { bv.textContent = '🎙 Google TTS'; bv.style.background = ''; }
-        else { bv.textContent = '🎙 TTS Off?'; bv.style.background = 'rgba(220, 38, 38, 0.72)'; }
+        if (e.data.ok) {
+          bv.textContent = (e.data.via === 'html_audio' || e.data.via === 'webaudio' || e.data.via === 'speech') ? '🔊 Bicara...' : '🎙 Google TTS';
+          bv.style.background = '';
+        } else {
+          bv.textContent = '🎙 TTS Off?';
+          bv.style.background = 'rgba(220, 38, 38, 0.72)';
+        }
       }
     }
   });

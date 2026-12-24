@@ -1642,6 +1642,7 @@
 
           function stopAll() {
             token++;
+            isPlayingNow = false;
             try {
               if (audioEl) { audioEl.pause(); audioEl.currentTime = 0; }
             } catch (e) {}
@@ -1681,10 +1682,10 @@
             }
             unlocked = true;
             try {
-              var el = ensureAudioEl();
-              if (el) {
-                el.src = SILENT_WAV;
-                var pr = el.play();
+              if (typeof Audio === 'function') {
+                var uel = new Audio(SILENT_WAV);
+                uel.volume = 0.01;
+                var pr = uel.play();
                 if (pr && pr.catch) pr.catch(function () {});
               }
             } catch (e) {}
@@ -1783,7 +1784,7 @@
                   activeBufSrc = src;
                   src.onended = function () {
                     if (activeBufSrc === src) activeBufSrc = null;
-                    if (myToken === token) postStatus(true, cleanEng, 'done', '');
+                    if (myToken === token) { isPlayingNow = false; postStatus(true, cleanEng, 'done', ''); }
                   };
                   src.start(0);
                   logDiag('play_ok', { via: 'webaudio', engine: cleanEng });
@@ -1804,11 +1805,15 @@
             }
           }
 
-          function speak(rawText) {
+          var isPlayingNow = false;
+          function speak(rawText, force) {
             var text = cleanText(rawText);
             if (!text) return;
+            if (!force && isPlayingNow) return;
             stopAll();
+            isPlayingNow = true;
             var myToken = token;
+            setTimeout(function () { if (myToken === token) isPlayingNow = false; }, 9000);
             if (typeof fetch !== 'function') {
               speakBrowserFallback(text, myToken, 'no_fetch');
               return;
@@ -1839,31 +1844,39 @@
                 }
                 var copyForWa = res.arrBuf.slice(0);
                 try {
-                  var el = ensureAudioEl();
-                  if (el && typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+                  if (typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' && typeof Audio === 'function') {
                     revokeBlob();
                     var blob = new Blob([res.arrBuf], { type: (res.ctype || 'audio/mpeg').split(';')[0] });
                     var blobUrl = URL.createObjectURL(blob);
                     activeBlobUrl = blobUrl;
+                    var el = new Audio(blobUrl);
+                    audioEl = el;
+                    el.preload = 'auto';
+                    el.volume = 0.98;
+                    el.playbackRate = (res.eng === 'google-id') ? 1.08 : 1.0;
+                    var cleaned = false;
+                    var cleanup = function () {
+                      if (cleaned) return;
+                      cleaned = true;
+                      try { URL.revokeObjectURL(blobUrl); } catch (e) {}
+                      if (activeBlobUrl === blobUrl) activeBlobUrl = null;
+                    };
                     el.onended = function () {
-                      revokeBlob();
-                      if (myToken === token) postStatus(true, res.eng, 'done', '');
+                      cleanup();
+                      if (myToken === token) { isPlayingNow = false; postStatus(true, res.eng, 'done', ''); }
                     };
                     el.onerror = function () {
-                      revokeBlob();
+                      cleanup();
                       logDiag('html_audio_err', { engine: res.eng });
                       playViaWebAudio(copyForWa, res.eng, myToken, text);
                     };
-                    el.src = blobUrl;
-                    el.volume = 0.98;
-                    el.playbackRate = (res.eng === 'google-id') ? 1.08 : 1.0;
                     var pr = el.play();
                     if (pr && typeof pr.then === 'function') {
                       pr.then(function () {
                         logDiag('play_ok', { via: 'html_audio', engine: res.eng });
                         postStatus(true, res.eng, 'html_audio', '');
                       }).catch(function (err) {
-                        revokeBlob();
+                        cleanup();
                         logDiag('html_audio_play_err', { err: String((err && err.message) || err) });
                         playViaWebAudio(copyForWa, res.eng, myToken, text);
                       });
@@ -1906,7 +1919,7 @@
         _gw = document.createElement('div');
         _gw.id = 'hmlGameOverlay';
         _gw.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0E0F12;display:flex;flex-direction:column;';
-        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=379" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
+        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=380" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
         document.body.appendChild(_gw);
         window.addEventListener('message', function (ev) {
           if (!ev || !ev.data) return;
@@ -1938,7 +1951,7 @@
             return;
           }
           if (ev.data.type === 'honda-game-kanggas-tts' && ev.data.text) {
-            try { window.__kangGasTts.speak(ev.data.text); } catch (e) {}
+            try { window.__kangGasTts.speak(ev.data.text, !!ev.data.force); } catch (e) {}
             return;
           }
           if (ev.data.type === 'honda-game-exit') {
