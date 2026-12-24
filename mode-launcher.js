@@ -1598,23 +1598,321 @@
   function applyMode(mode, opts) {
     if (mode === 'game') {
       currentMode = 'game';
+      if (!window.__hondaGameTts) {
+        window.__hondaGameTts = (function () {
+          var TTS_URL = 'http://127.0.0.1:8081/tts';
+          var SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+          var token = 0;
+          var audioEl = null;
+          var audioCtx = null;
+          var activeBufSrc = null;
+          var activeBlobUrl = null;
+          var unlocked = false;
+
+          function logDiag(evName, detail) {
+            try {
+              if (window.HondaDebugLog && typeof window.HondaDebugLog.record === 'function') {
+                window.HondaDebugLog.record('game_tts', Object.assign({ event: evName }, detail || {}));
+              }
+            } catch (e) {}
+          }
+
+          function postStatus(ok, engine, via, err) {
+            try {
+              var fr = document.getElementById('hmlGameFrame');
+              if (fr && fr.contentWindow) {
+                fr.contentWindow.postMessage({
+                  type: 'honda-game-tts-status',
+                  ok: !!ok,
+                  engine: String(engine || ''),
+                  via: String(via || ''),
+                  err: err ? String(err) : ''
+                }, '*');
+              }
+            } catch (e) {}
+          }
+
+          function revokeBlob() {
+            if (activeBlobUrl) {
+              try { URL.revokeObjectURL(activeBlobUrl); } catch (e) {}
+              activeBlobUrl = null;
+            }
+          }
+
+          function stopAll() {
+            token++;
+            try {
+              if (audioEl) { audioEl.pause(); audioEl.currentTime = 0; }
+            } catch (e) {}
+            try {
+              if (activeBufSrc) { activeBufSrc.stop(0); activeBufSrc = null; }
+            } catch (e) {}
+            try {
+              if (typeof window.speechSynthesis !== 'undefined') window.speechSynthesis.cancel();
+            } catch (e) {}
+            revokeBlob();
+          }
+
+          function ensureAudioEl() {
+            if (!audioEl && typeof Audio === 'function') {
+              audioEl = new Audio();
+              audioEl.preload = 'auto';
+              audioEl.volume = 0.98;
+            }
+            return audioEl;
+          }
+
+          function ensureCtx() {
+            if (!audioCtx) {
+              var AC = window.AudioContext || window.webkitAudioContext;
+              if (AC) { try { audioCtx = new AC(); } catch (e) {} }
+            }
+            return audioCtx;
+          }
+
+          function unlock() {
+            if (unlocked) {
+              var ctx0 = ensureCtx();
+              if (ctx0 && ctx0.state === 'suspended' && ctx0.resume) {
+                try { ctx0.resume().catch(function () {}); } catch (e) {}
+              }
+              return;
+            }
+            unlocked = true;
+            try {
+              var el = ensureAudioEl();
+              if (el) {
+                el.src = SILENT_WAV;
+                var pr = el.play();
+                if (pr && pr.catch) pr.catch(function () {});
+              }
+            } catch (e) {}
+            try {
+              var ctx = ensureCtx();
+              if (ctx && ctx.state === 'suspended' && ctx.resume) {
+                ctx.resume().catch(function () {});
+              }
+            } catch (e) {}
+            try {
+              if (typeof window.speechSynthesis !== 'undefined') window.speechSynthesis.getVoices();
+            } catch (e) {}
+          }
+
+          function cleanText(raw) {
+            var s = String(raw || '');
+            var out = '';
+            for (var i = 0; i < s.length; i++) {
+              var c = s.charCodeAt(i);
+              if (c >= 0xD800 && c <= 0xDBFF) {
+                if (i + 1 < s.length) {
+                  var n = s.charCodeAt(i + 1);
+                  if (n >= 0xDC00 && n <= 0xDFFF) { out += s.charAt(i) + s.charAt(i + 1); i++; }
+                }
+              } else if (c >= 0xDC00 && c <= 0xDFFF) {
+                // drop lone low surrogate
+              } else {
+                out += s.charAt(i);
+              }
+            }
+            return out.trim();
+          }
+
+          function speakBrowserFallback(text, myToken, reason) {
+            if (myToken !== token) return;
+            try {
+              var syn = window.speechSynthesis;
+              if (typeof syn !== 'undefined' && typeof SpeechSynthesisUtterance !== 'undefined') {
+                var started = false;
+                syn.cancel();
+                var u = new SpeechSynthesisUtterance(text);
+                u.lang = 'id-ID';
+                u.rate = 1.08;
+                u.pitch = 1.06;
+                u.volume = 1.0;
+                var voices = (syn.getVoices && syn.getVoices()) || [];
+                var idV = null;
+                for (var vi = 0; vi < voices.length; vi++) {
+                  if (/id|indones/i.test((voices[vi].lang || '') + ' ' + (voices[vi].name || ''))) { idV = voices[vi]; break; }
+                }
+                if (idV) u.voice = idV;
+                u.onstart = function () {
+                  started = true;
+                  postStatus(true, 'browser-tts', 'speech', reason || '');
+                };
+                u.onend = function () {
+                  if (myToken === token) postStatus(true, 'browser-tts', 'done', '');
+                };
+                u.onerror = function (ev) {
+                  if (!started && myToken === token) {
+                    postStatus(false, 'offline', 'speech_err', (ev && ev.error) || reason || 'speech_fail');
+                  }
+                };
+                syn.speak(u);
+                setTimeout(function () {
+                  if (!started && myToken === token) {
+                    try { syn.cancel(); } catch (e) {}
+                    postStatus(false, 'offline', 'speech_timeout', reason || 'blocked');
+                  }
+                }, 800);
+                return;
+              }
+            } catch (e) {}
+            postStatus(false, 'offline', 'none', reason || 'unavailable');
+          }
+
+          function playViaWebAudio(bufCopy, cleanEng, myToken, text) {
+            var ctx = ensureCtx();
+            if (!ctx || typeof ctx.decodeAudioData !== 'function') {
+              logDiag('webaudio_unavailable', { engine: cleanEng });
+              speakBrowserFallback(text, myToken, 'webaudio_unavailable');
+              return;
+            }
+            var startDecode = function () {
+              if (myToken !== token) return;
+              ctx.decodeAudioData(bufCopy, function (decoded) {
+                if (myToken !== token) return;
+                try {
+                  var src = ctx.createBufferSource();
+                  src.buffer = decoded;
+                  if (cleanEng === 'google-id') src.playbackRate.value = 1.16;
+                  var gain = ctx.createGain();
+                  gain.gain.value = 0.96;
+                  src.connect(gain);
+                  gain.connect(ctx.destination);
+                  activeBufSrc = src;
+                  src.onended = function () {
+                    if (activeBufSrc === src) activeBufSrc = null;
+                    if (myToken === token) postStatus(true, cleanEng, 'done', '');
+                  };
+                  src.start(0);
+                  logDiag('play_ok', { via: 'webaudio', engine: cleanEng });
+                  postStatus(true, cleanEng, 'webaudio', '');
+                } catch (e) {
+                  logDiag('webaudio_start_err', { err: String((e && e.message) || e) });
+                  speakBrowserFallback(text, myToken, 'webaudio_start_err');
+                }
+              }, function (err) {
+                logDiag('webaudio_decode_err', { err: String((err && err.message) || err || 'decode_fail') });
+                speakBrowserFallback(text, myToken, 'decode_fail');
+              });
+            };
+            if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+              ctx.resume().then(startDecode, startDecode);
+            } else {
+              startDecode();
+            }
+          }
+
+          function speak(rawText) {
+            var text = cleanText(rawText);
+            if (!text) return;
+            stopAll();
+            var myToken = token;
+            if (typeof fetch !== 'function') {
+              speakBrowserFallback(text, myToken, 'no_fetch');
+              return;
+            }
+            var encoded = '';
+            try { encoded = encodeURIComponent(text); } catch (e) { encoded = encodeURIComponent(text.replace(/[^\x20-\x7E]/g, ' ')); }
+            var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+            var timer = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 6500);
+            fetch(TTS_URL + '?text=' + encoded, ctrl ? { signal: ctrl.signal } : undefined)
+              .then(function (resp) {
+                clearTimeout(timer);
+                if (!resp || !resp.ok) throw new Error('HTTP ' + (resp ? resp.status : 0));
+                var engHdr = '';
+                var ctype = 'audio/mpeg';
+                try { engHdr = (resp.headers && resp.headers.get && resp.headers.get('X-TTS-Engine')) || ''; } catch (e) {}
+                try { ctype = (resp.headers && resp.headers.get && resp.headers.get('Content-Type')) || 'audio/mpeg'; } catch (e) {}
+                var cleanEng = String(engHdr).replace(/^cache:/i, '') || 'google-id';
+                return resp.arrayBuffer().then(function (arrBuf) {
+                  return { arrBuf: arrBuf, eng: cleanEng, ctype: ctype };
+                });
+              })
+              .then(function (res) {
+                if (myToken !== token) return;
+                logDiag('fetched', { engine: res.eng, bytes: res.arrBuf ? res.arrBuf.byteLength : 0, ctype: res.ctype });
+                if (!res.arrBuf || res.arrBuf.byteLength < 64) {
+                  speakBrowserFallback(text, myToken, 'empty_audio');
+                  return;
+                }
+                var copyForWa = res.arrBuf.slice(0);
+                try {
+                  var el = ensureAudioEl();
+                  if (el && typeof Blob === 'function' && typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function') {
+                    revokeBlob();
+                    var blob = new Blob([res.arrBuf], { type: (res.ctype || 'audio/mpeg').split(';')[0] });
+                    var blobUrl = URL.createObjectURL(blob);
+                    activeBlobUrl = blobUrl;
+                    el.onended = function () {
+                      revokeBlob();
+                      if (myToken === token) postStatus(true, res.eng, 'done', '');
+                    };
+                    el.onerror = function () {
+                      revokeBlob();
+                      logDiag('html_audio_err', { engine: res.eng });
+                      playViaWebAudio(copyForWa, res.eng, myToken, text);
+                    };
+                    el.src = blobUrl;
+                    el.volume = 0.98;
+                    el.playbackRate = (res.eng === 'google-id') ? 1.16 : 1.0;
+                    var pr = el.play();
+                    if (pr && typeof pr.then === 'function') {
+                      pr.then(function () {
+                        logDiag('play_ok', { via: 'html_audio', engine: res.eng });
+                        postStatus(true, res.eng, 'html_audio', '');
+                      }).catch(function (err) {
+                        revokeBlob();
+                        logDiag('html_audio_play_err', { err: String((err && err.message) || err) });
+                        playViaWebAudio(copyForWa, res.eng, myToken, text);
+                      });
+                    } else {
+                      postStatus(true, res.eng, 'html_audio', '');
+                    }
+                    return;
+                  }
+                } catch (e) {
+                  logDiag('html_audio_init_err', { err: String((e && e.message) || e) });
+                }
+                playViaWebAudio(copyForWa, res.eng, myToken, text);
+              })
+              .catch(function (err) {
+                clearTimeout(timer);
+                var msg = String((err && err.message) || err || 'fetch_err');
+                logDiag('fetch_err', { err: msg });
+                speakBrowserFallback(text, myToken, msg);
+              });
+          }
+
+          return { unlock: unlock, speak: speak, stop: stopAll };
+        })();
+      }
+      // Unlock audio inside user gesture when tapping Game Santai card
+      try { window.__hondaGameTts.unlock(); } catch (e) {}
+
       var _gw = document.getElementById('hmlGameOverlay');
       if (!_gw) {
         _gw = document.createElement('div');
         _gw.id = 'hmlGameOverlay';
         _gw.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0E0F12;display:flex;flex-direction:column;';
-        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=358" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
+        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=359" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
         document.body.appendChild(_gw);
         window.addEventListener('message', function (ev) {
-          if (ev && ev.data && ev.data.type === 'honda-game-tts' && ev.data.text) {
-            try {
-              var _ga = new Audio('http://127.0.0.1:8081/tts?text=' + encodeURIComponent(String(ev.data.text)));
-              var _gp = _ga.play();
-              if (_gp && _gp.catch) _gp.catch(function(){});
-            } catch (e) {}
+          if (!ev || !ev.data) return;
+          if (ev.data.type === 'honda-game-tts-unlock') {
+            try { window.__hondaGameTts.unlock(); } catch (e) {}
             return;
           }
-          if (ev && ev.data && ev.data.type === 'honda-game-exit') {
+          if (ev.data.type === 'honda-game-tts-stop') {
+            try { window.__hondaGameTts.stop(); } catch (e) {}
+            return;
+          }
+          if (ev.data.type === 'honda-game-tts' && ev.data.text) {
+            try { window.__hondaGameTts.speak(ev.data.text); } catch (e) {}
+            return;
+          }
+          if (ev.data.type === 'honda-game-exit') {
+            try { window.__hondaGameTts.stop(); } catch (e) {}
             var ov = document.getElementById('hmlGameOverlay');
             if (ov) ov.style.display = 'none';
             if (typeof showLauncher === 'function') showLauncher();

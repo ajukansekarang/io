@@ -603,7 +603,7 @@
   }
   const sfx = new RaceSFX();
 
-  // ===== KOMENTATOR ZEPHYR (Termux Local Hybrid TTS http://127.0.0.1:8081/tts) =====
+  // ===== KOMENTATOR ZEPHYR (Termux Local Hybrid TTS http://127.0.0.1:8081/tts via fetch->Blob + fallback) =====
   class ZephyrHost {
     constructor() {
       this.enabled = true;
@@ -613,12 +613,19 @@
       this.lastByTag = {};
       this.audio = new Audio();
       this.audio.preload = 'auto';
-      this.audio.crossOrigin = 'anonymous';
       this.audio.onended = () => this._done();
       this.audio.onerror = () => this._onAudioErr();
       this._lastText = '';
+      this._blobUrl = null;
+      this._token = 0;
+    }
+    _isEmbeddedApp() {
+      return !!(window.parent && window.parent !== window && /^https?:/.test(location.protocol) && !/canvas|usercontent|about:/i.test(location.href));
     }
     unlock() {
+      if (this._isEmbeddedApp()) {
+        try { window.parent.postMessage({ type: 'honda-game-tts-unlock' }, '*'); } catch (e) {}
+      }
       if (this.unlocked) return;
       this.unlocked = true;
       try {
@@ -628,10 +635,14 @@
         if (pr && pr.catch) pr.catch(() => {});
       } catch (e) {}
       try {
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.getVoices();
-        }
+        if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
       } catch (e) {}
+    }
+    _revokeBlob() {
+      if (this._blobUrl) {
+        try { URL.revokeObjectURL(this._blobUrl); } catch (e) {}
+        this._blobUrl = null;
+      }
     }
     _setTag(lbl) {
       const tg = document.getElementById('zTag');
@@ -643,10 +654,11 @@
       if (bar) bar.classList.remove('is-speaking');
     }
     _onAudioErr() {
+      this._revokeBlob();
       if (this._lastText) this._fallbackSpeech(this._lastText);
       else this._done();
     }
-    // Cute arcade commentator voice (Web Audio) if Termux 8081 & SpeechSynthesis are blocked in WebView!
+    // Cute arcade commentator voice (Web Audio) if Termux 8081 & SpeechSynthesis are unavailable
     _playArcadeVoice(text) {
       if (!this.enabled) { this._done(); return; }
       this._setTag('ZEPHYR·ARC');
@@ -655,7 +667,7 @@
       const words = String(text).split(/\s+/).slice(0, 12);
       const base = 360;
       let delay = 0;
-      words.forEach((w, i) => {
+      words.forEach((w) => {
         const pitch = base + ((w.charCodeAt(0) % 7) * 34) + (w.endsWith('!') ? 90 : 0);
         const dur = Math.min(0.095, 0.045 + w.length * 0.006);
         setTimeout(() => {
@@ -665,6 +677,28 @@
         delay += Math.round(dur * 1000) + 28;
       });
       setTimeout(() => this._done(), Math.max(400, delay + 120));
+    }
+    _handleParentStatus(data) {
+      if (!data) return;
+      if (data.via === 'done') {
+        this._done();
+        return;
+      }
+      if (data.ok) {
+        const eng = String(data.engine || '').toLowerCase();
+        if (eng.indexOf('gemini') >= 0 || eng.indexOf('zephyr') >= 0) this._setTag('ZEPHYR·OK');
+        else if (eng.indexOf('google') >= 0) this._setTag('ZEPHYR·ID');
+        else if (eng.indexOf('browser') >= 0) this._setTag('ZEPHYR·HP');
+        else this._setTag('ZEPHYR·ON');
+      } else {
+        // Parent TTS offline / blocked -> immediately run iframe fallback so it is never silent!
+        if (this.enabled && this._lastText) {
+          this._setTag('TTS·OFF');
+          this._fallbackSpeech(this._lastText);
+        } else {
+          this._done();
+        }
+      }
     }
     say(text, tag = 'gen', cooldownMs = 5500, force = false) {
       if (!text) return;
@@ -680,15 +714,16 @@
       this.lastByTag[tag] = now;
       this.lastSpokeAt = now;
       this.speaking = true;
+      const myToken = ++this._token;
       const bar = document.getElementById('zephyrBar');
       if (bar) bar.classList.add('is-speaking');
 
-      // When running inside the real Honda Live app (parent window has Termux access)
-      if (window.parent && window.parent !== window && /^https?:/.test(location.protocol) && !/canvas|usercontent|about:/i.test(location.href)) {
+      // When running inside the real Honda Live app, route through parent's proven fetch->Blob TTS player
+      if (this._isEmbeddedApp()) {
         try {
-          this._setTag('ZEPHYR·TTS');
+          this._setTag('ZEPHYR...');
           window.parent.postMessage({ type: 'honda-game-tts', text }, '*');
-          setTimeout(() => { if (this.speaking) this._done(); }, 6000);
+          setTimeout(() => { if (this._token === myToken && this.speaking) this._done(); }, 7500);
           return;
         } catch (e) {}
       }
@@ -699,16 +734,45 @@
         return;
       }
 
+      // Standalone direct fetch->Blob pipeline (same proven path as afk-mode.js)
+      this._setTag('ZEPHYR...');
       const url = `${TTS_ENDPOINT}?text=${encodeURIComponent(text)}`;
-      try {
-        this._setTag('ZEPHYR·TTS');
-        this.audio.src = url;
-        const p = this.audio.play();
-        if (p && p.catch) p.catch(() => this._fallbackSpeech(text));
-      } catch (e) {
-        this._fallbackSpeech(text);
-      }
-      setTimeout(() => { if (this.speaking) this._done(); }, 7000);
+      const ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+      const abortTimer = setTimeout(() => { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 6000);
+      fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
+        .then(resp => {
+          clearTimeout(abortTimer);
+          if (!resp || !resp.ok) throw new Error('HTTP ' + (resp ? resp.status : 0));
+          const eng = String((resp.headers && resp.headers.get && resp.headers.get('X-TTS-Engine')) || 'google-id').replace(/^cache:/i, '');
+          const ctype = String((resp.headers && resp.headers.get && resp.headers.get('Content-Type')) || 'audio/mpeg').split(';')[0];
+          return resp.arrayBuffer().then(buf => ({ buf, eng, ctype }));
+        })
+        .then(res => {
+          if (myToken !== this._token || !this.enabled) return;
+          if (!res.buf || res.buf.byteLength < 64) { this._fallbackSpeech(text); return; }
+          this._revokeBlob();
+          const blob = new Blob([res.buf], { type: res.ctype });
+          this._blobUrl = URL.createObjectURL(blob);
+          this.audio.src = this._blobUrl;
+          this.audio.volume = 0.98;
+          this.audio.playbackRate = /google/i.test(res.eng) ? 1.16 : 1.0;
+          const pr = this.audio.play();
+          if (pr && pr.then) {
+            pr.then(() => {
+              this._setTag(/gemini|zephyr/i.test(res.eng) ? 'ZEPHYR·OK' : 'ZEPHYR·ID');
+            }).catch(() => {
+              this._revokeBlob();
+              this._fallbackSpeech(text);
+            });
+          } else {
+            this._setTag(/gemini|zephyr/i.test(res.eng) ? 'ZEPHYR·OK' : 'ZEPHYR·ID');
+          }
+        })
+        .catch(() => {
+          clearTimeout(abortTimer);
+          if (myToken === this._token) this._fallbackSpeech(text);
+        });
+      setTimeout(() => { if (this._token === myToken && this.speaking) this._done(); }, 7500);
     }
     _fallbackSpeech(text) {
       try {
@@ -725,13 +789,12 @@
           u.onend = () => this._done();
           u.onerror = () => this._playArcadeVoice(text);
           ss.speak(u);
-          // If WebView silently blocks SpeechSynthesis after 450ms -> play cute arcade voice!
           setTimeout(() => {
             if (!started && this.speaking) {
               try { ss.cancel(); } catch (e) {}
               this._playArcadeVoice(text);
             }
-          }, 450);
+          }, 550);
           return;
         }
       } catch (e) {}
@@ -740,6 +803,11 @@
   }
   const zephyr = new ZephyrHost();
 
+  window.addEventListener('message', (ev) => {
+    if (ev && ev.data && ev.data.type === 'honda-game-tts-status') {
+      zephyr._handleParentStatus(ev.data);
+    }
+  });
   window.addEventListener('pointerdown', () => { sfx.unlock(); zephyr.unlock(); }, { passive: true });
 
   // Embedded back button
@@ -1757,7 +1825,12 @@
     e.currentTarget.classList.toggle('is-on', zephyr.enabled);
     e.currentTarget.classList.toggle('is-muted', !zephyr.enabled);
     e.currentTarget.textContent = zephyr.enabled ? '🎙️ Zephyr' : '🔇 Host';
-    if (zephyr.enabled) zephyr.say('Halo warga Bandung! Suara Zephyr aktif nih, ayo gaspol!', 'tog', 200, true);
+    if (zephyr.enabled) {
+      zephyr.unlock();
+      zephyr.say('Halo warga Bandung! Suara Zephyr aktif nih, ayo gaspol!', 'tog', 200, true);
+    } else if (zephyr._isEmbeddedApp()) {
+      try { window.parent.postMessage({ type: 'honda-game-tts-stop' }, '*'); } catch (err) {}
+    }
   });
   document.getElementById('btnSfx').addEventListener('click', (e) => {
     sfx.unlock(); const on = !sfx.enabled; sfx.setEnabled(on);
