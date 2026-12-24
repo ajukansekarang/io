@@ -168,7 +168,7 @@
     .speedo-val { font-size: 14px; font-weight: 900; color: #38BDF8; line-height: 1; }
     .speedo-unit { font-size: 7.5px; font-weight: 700; color: #9CA3AF; }
 
-    /* Subtitle Komentator Zephyr */
+    /* Subtitle Komentator Kang Gas */
     .zephyr-bar {
       display: inline-flex; align-items: center; gap: 6px;
       max-width: 100%;
@@ -410,7 +410,7 @@
             <div class="badge"><span class="live-dot offline" id="wsDot"></span><span id="wsLabel">SIM</span></div>
           </div>
           <div class="hud-controls">
-            <button type="button" class="btn-pill is-on" id="btnZephyr">🎙️ Zephyr</button>
+            <button type="button" class="btn-pill is-on" id="btnKangGas">🎙️ Kang Gas</button>
             <button type="button" class="btn-pill is-on" id="btnGuide" title="Tampilkan/Sembunyikan Cara Main">❓</button>
             <button type="button" class="btn-pill is-on" id="btnSfx">🔊 SFX</button>
           </div>
@@ -435,9 +435,9 @@
           </div>
         </div>
 
-        <div class="zephyr-bar" id="zephyrBar">
-          <span class="z-tag" id="zTag">ZEPHYR</span>
-          <span id="zephyrText">Halo semuanya! Gas balap santai Honda Night GP!</span>
+        <div class="zephyr-bar" id="kgBar">
+          <span class="z-tag" id="kgTag">KANG GAS</span>
+          <span id="kgText">Kang Gas siap mandu balapan! Ketik tipe motor atau serang!</span>
         </div>
 
         <div class="howto-panel" id="howtoPanel">
@@ -604,9 +604,12 @@
   }
   const sfx = new RaceSFX();
 
-  // ===== KOMENTATOR ZEPHYR (Termux Local Hybrid TTS http://127.0.0.1:8081/tts via fetch->Blob + fallback) =====
-  class ZephyrHost {
+  const KANG_GAS_LINES = {"start": ["Ronde {round} dimulai! Wilujeng sumping di sirkuit malam Bandung, gaspol!", "Lampu start siap menyala! Ketik nama motor andalan kamu sekarang!", "Ayo warga Bandung! Ronde {round} jarak 500 meter, siapa paling kenceng nih?", "Mesin sudah panas nih! Pilih BeAT, Vario, PCX, atau Stylo di komentar!", "Siap-siap start ronde {round}! Jangan lupa ketik serang buat ganggu lawan!", "Asap knalpot tipis-tipis di bawah langit Bandung! Start dimulai sekarang!", "Halo semuanya, bareng Kang Gas lagi! Saatnya geber motor jagoan kamu!", "Ronde {round} dibuka! Komentar kamu langsung bikin motor melesat!", "Gaskan bosku! Yang paling kompak di komentar pasti naik podium!", "Sirkuit Daya Motor Cibiru siap memanas! Tiga, dua, satu, gaspol!", "Jangan cuma nonton ya! Ketik tipe motor biar jagoanmu gak ketinggalan!", "Ayo buktikan tim mana yang paling solid di ronde {round} malam ini!", "Trek 500 meter menanti! Siapa yang bakal pecahin rekor malam ini?", "Kang Gas siap mandu balapan! Gas komentar, tap like, dan kirim gift!", "Start resmi dimulai! Semoga motor favoritmu bawa pulang piala ronde {round}!"], "gas": ["Mantap {user}! {motor} langsung dapat dorongan gas tambahan!", "Cakep nih {user}, tarikan {motor} makin enteng melesat!", "Gaskan terus {user}! {motor} langsung tancap gas ke depan!", "Dukungan masuk dari {user}! Knalpot {motor} bunyi makin gahar!", "Wuidih, {motor} dapat bensin semangat dari {user}!", "Ayo {user}, spam lagi biar {motor} gak kesalip lawan!", "Suntikan tenaga buat {motor} dari {user}! Mantul pisan!", "Gas tipis-tipis berubah ngebut gara-gara {user} dukung {motor}!", "Asik! {user} turun tangan, {motor} langsung loncat ke depan!", "Tarikan matic Honda makin kerasa! Makasih {user} buat {motor}!", "Keren {user}! {motor} langsung naik speed di lintasan lurus!", "Tim {motor} makin rame nih gara-gara {user} ikut ngegas!", "Hati-hati lawan, {motor} baru dapat turbo mini dari {user}!", "Ngegas pol bareng {user}! {motor} makin pede kejar garis finish!", "Satu komentar dari {user}, {motor} langsung tambah kenceng!", "Wah rame pisan! {user} terus dorong {motor} tanpa ampun!", "Spontan ngebut! {motor} dapat dorongan kilat dari {user}!", "Teruskan {user}, garis finish sudah nungguin {motor}!", "Gaspol rem blong versi santai! {user} bikin {motor} makin kencang!", "Juara banget semangatnya {user}! {motor} melaju mulus!"], "attack": ["Aduh! {user} lempar serangan, {target} kepeleset mundur!", "Waduh bahaya! {target} kena tembakan komentar dari {user}!", "Plak! {target} oleng mundur gara-gara serangan jitu {user}!", "Ngeri nih {user}! {target} langsung pusing kena sabotase!", "Ampun! {target} dipaksa ngerem mendadak sama {user}!", "Hati-hati di jalan! {user} baru saja jegal {target} di trek!", "Wkwk, {target} langsung bintang-bintang di kepala gara-gara {user}!", "Serangan tepat sasaran dari {user}! {target} melorot ke belakang!", "Aduh kasihan {target}, lajunya diputus paksa oleh {user}!", "Mantap strategi liciknya {user}! {target} mundur 18 meter!", "Bum! Roket komentar {user} bikin {target} sempoyongan!", "Gawat! {target} kena efek balik gara-gara {user}!", "Waduh, {target} keserempet serangan {user}, langsung mundur!", "Seru pisan! {user} berhasil hambat laju {target}!", "Ayo balas dong tim {target}! {user} barusan nyerang nih!", "Stun masuk! {target} berhenti sebentar karena ulah {user}!", "Pukulan telak dari {user}! Posisi {target} jadi terancam!", "Drama di lintasan! {user} bikin {target} mundur lagi!", "Kena mental dikit ya {target}, barusan disenggol {user}!", "Lawan ketar-ketir! {user} aktifin mode serangan ke {target}!"], "gift_small": ["Makasih {user} kirim {gift}! {motor} langsung pasang perisai aman!", "Cihuy! {gift} dari {user} jadi tameng sakti buat {motor}!", "Mantul {user}! Berkat {gift}, {motor} kebal serangan sebentar!", "Keren pisan {user} kasih {gift}! Perisai {motor} nyala terang!", "Aman sentosa! {motor} dilindungi tameng dari {gift} {user}!", "Terima kasih {user} buat {gift}! {motor} makin pede ngegas!", "Perisai aktif! Serangan lawan mental semua dari {motor}, makasih {user}!", "Gaskeun! {gift} {user} bikin {motor} meluncur plus tameng!", "Asik banget {user}! {gift} kecil tapi efeknya besar buat {motor}!", "Berkat {gift} dari {user}, {motor} dapet tambahan tenaga aman!", "Tim {motor} sorak! {user} baru turunin {gift} pelindung!", "Hatur nuhun {user} buat {gift}! {motor} makin sulit dijatuhkan!", "Top markotop! {gift} {user} kasih shield berkilau buat {motor}!", "Lawan bingung mau serang, {motor} lagi dilindungi {gift} dari {user}!", "Dorongan plus perisai! Mantap pisan kiriman {gift} dari {user}!"], "gift_mid": ["Wuidih gila! {user} kirim {gift}! Nitro aktif plus rudal meluncur!", "Bahaya nih! {gift} dari {user} kasih {motor} turbo sekaligus rudal!", "Meledak! Rudal {gift} kiriman {user} bikin lawan langsung mundur!", "Sultan sedang turun! {user} kasih {gift}, {motor} terbang ngebut!", "Gaspol maksimal! Berkat {gift} {user}, {motor} buka nitro ungu!", "Aduh sakit! {motor} melesat pakai nitro {user} sambil nembak rudal!", "Hatur nuhun {user}! {gift} langsung ubah jalannya balapan!", "Spectacular! Rudal dari {gift} {user} melesat tepat ke pemimpin!", "Gokil pisan {user}! Nitro {motor} nyala terang kayak lampu Pasupati!", "Siap-siap disalip! {user} baru saja kirim paket nitro dan rudal!", "Efek {gift} dari {user} gak main-main, {motor} lompat jauh ke depan!", "Kenceng banget! {motor} dapet booster turbo berkat {gift} {user}!", "Tembakan rudal masuk! Makasih {user} sudah meramaikan lewat {gift}!", "Api knalpot ungu menyala! {motor} menggila karena {gift} {user}!", "Lawan langsung panik! {user} dorong {motor} pakai rudal dan nitro!"], "gift_emp": ["Edan pisan! {user} turunin {gift}! Gelombang E M P hajar semua lawan!", "Sultan Bandung datang! {gift} dari {user} bikin semua lawan mundur!", "Pecah abis! E M P {user} melumpuhkan lintasan, {motor} melesat sendirian!", "Gila gila gila! {user} kirim {gift}, efek kejut bikin semua kocar-kacir!", "Hatur nuhun pisan {user}! {gift} ini beneran penentu juara!", "Langit Bandung sampai bergetar! Gelombang E M P {user} aktif penuh!", "Semua lawan terlempar ke belakang! {motor} pesta pora berkat {gift} {user}!", "Revolusi lintasan! {user} pakai {gift} buat angkat {motor} ke puncak!", "Momen paling epic malam ini! Makasih {user} atas {gift} spesialnya!", "Gak ada obat! E M P dahsyat dari {user} langsung sapu bersih rival!", "Sorak-sorai buat {user}! {gift} raksasa bikin {motor} jauh tak terkejar!", "Satu {gift} dari {user}, empat lawan langsung bingung putar balik!", "Sirkuit malam membara! {motor} jadi raja berkat E M P dari {user}!", "Luar biasa {user}! Dorongan E M P maksimal sudah diterima {motor}!", "Terima kasih sultan {user}! {gift} kamu bikin ronde ini makin panas!"], "overtake": ["Salip-menyalip seru! {motor} berhasil ambil alih posisi satu!", "Waduh berubah lagi! Sekarang {motor} memimpin balapan!", "Geser ke pinggir! {motor} baru saja salip pemimpin lama!", "Manuver mulus! {motor} resmi naik ke peringkat pertama!", "Kenceng banget! {motor} rebut P1 dengan penuh gaya!", "Persaingan makin ketat! Kini giliran {motor} pegang kendali!", "Jangan lengah! {motor} diam-diam sudah naik paling depan!", "Aksi overtake ciamik! {motor} kuasai sirkuit malam Bandung!", "Posisi satu berganti tangan ke {motor}! Siapa berani kejar?", "Ngebut tanpa rem! {motor} melesat lewati semua rivalnya!", "Drama baru lagi! {motor} sekarang ada di paling depan!", "Ayo lawan kejar! {motor} sudah mulai menjauh di posisi satu!", "Luar biasa {motor}! Dari belakang langsung melompat jadi pemimpin!", "Ganti pimpinan ronde {round}! {motor} pimpin di depan!", "Angin malam berpihak pada {motor}, resmi rebut takhta sementara!"], "finish": ["Finish! {motor} resmi juara ronde {round}! Selamat buat semua pendukungnya!", "Bendera kotak-kotak berkibar! {motor} finis paling pertama!", "Gokil! {motor} bawa pulang piala ronde {round}! Hatur nuhun penonton!", "Akhirnya sampai finish 500 meter! Pemenangnya adalah {motor}!", "Sorak buat {motor}! Juara ronde {round} dengan kerja sama tim yang mantap!", "Podium utama milik {motor}! Siap-siap ronde berikutnya makin seru!", "Balapan tuntas! {motor} sukses tahan semua serangan dan finis juara!", "Tepuk tangan dulu dong! {motor} jadi raja sirkuit Bandung ronde {round}!", "Kemenangan dramatis! {motor} berhasil sentuh garis finish duluan!", "Terima kasih semua yang sudah gas dan serang! {motor} juara malam ini!", "Luar biasa kompak! Tim {motor} buktikan mental juara di ronde {round}!", "Hasil akhir keluar, {motor} tak terbendung sampai meter ke-500!", "Yeay! {motor} menang ronde {round}! Ayo siap-siap balas di ronde depan!", "Garis finish ditembus duluan oleh {motor}! Gas lagi ronde selanjutnya?", "Kang Gas ucapin selamat buat {motor}! Juara mutlak ronde {round}!"], "bandung_promo": ["Sambil balap santai, info nih warga Bandung! New BeAT lagi ada subsidi DP 2,5 juta tenor 35!", "Nyaman pisan naik Honda keliling Dago sampai Braga! Cek promo di spanduk sirkuit ya!", "Buat yang cari cicilan ringan, New BeAT lagi potong tenor 29 jadi 28 dan 23 jadi 22!", "Diskon cash New BeAT lagi 900 ribu nih! Bonus helm, jaket, dudukan plat, sama toolkit!", "Pengiriman motor gratis se-Bandung Raya dari Daya Motor Cibiru! Gas tanya di komentar!", "Udara Bandung malam ini adem, cocok buat balapan santai bareng Kang Gas!", "Lihat tuh Gedung Sate sama Jembatan Pasupati di belakang, makin keren kalau ditemani Honda baru!", "Mau simulasi DP atau cicilan? Tulis aja tipe motor yang kamu mau di komentar live!", "Diskon cicilan 75 ribu per bulan buat tenor 35! Lumayan banget buat jajan seblak!", "Jangan lupa tap-tap layar biar energi balap penuh dan kecepatan motor naik terus!", "Info promo aktif ya: DP minimal 15 persen, proses dibantu sampai unit dikirim ke rumah!", "Ayo ajak teman buat dukung motor favoritmu! Makin rame komentar, makin seru serangannya!", "Mau lihat Vario, PCX, Stylo, atau BeAT? Semua ada di Daya Motor Cibiru Bandung!", "Santai tapi pasti! Yang ketinggalan di belakang jangan nyerah, satu gift EMP bisa balik keadaan!", "Asik banget malam ini nonton balap sambil ngopi di Bandung! Yuk terus gas komentarnya!", "Kabar gembira buat tim cash, potongan 900 ribu buat New BeAT masih jalan nih!", "Helm dan jaket Honda sudah menanti buat setiap pembelian unit baru! Mantul pisan!", "Kalau ada pertanyaan kredit atau syarat KTP, ketik aja nanti dibantu langsung!", "Rame-rame share live ini biar makin banyak warga Bandung ikut balapan bareng Kang Gas!", "Ingat ya, ketik serang spasi nama motor buat mundurin musuh yang lagi sok di depan!"]};
+
+  // ===== KOMENTATOR KANG GAS (Suara Khusus Game Santai, 150 Kalimat, Anti-Bentrok dengan Zephyr) =====
+  class KangGasHost {
     constructor() {
+      this.name = 'KANG GAS';
       this.enabled = true;
       this.speaking = false;
       this.unlocked = false;
@@ -619,18 +622,34 @@
       this._lastText = '';
       this._blobUrl = null;
       this._token = 0;
+      this._bags = {};
     }
     _isEmbeddedApp() {
       return !!(window.parent && window.parent !== window && /^https?:/.test(location.protocol) && !/canvas|usercontent|about:/i.test(location.href));
     }
+    pickLine(cat, vars = {}) {
+      const pool = KANG_GAS_LINES[cat] || KANG_GAS_LINES.bandung_promo;
+      if (!this._bags[cat] || this._bags[cat].length === 0) {
+        const idxs = pool.map((_, i) => i);
+        for (let i = idxs.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = idxs[i]; idxs[i] = idxs[j]; idxs[j] = tmp;
+        }
+        this._bags[cat] = idxs;
+      }
+      let tpl = pool[this._bags[cat].pop()] || pool[0];
+      return tpl.replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined && vars[k] !== null ? String(vars[k]) : ''));
+    }
+    sayCat(cat, vars = {}, tag = cat, cooldownMs = 5500, force = false) {
+      return this.say(this.pickLine(cat, vars), tag, cooldownMs, force);
+    }
     unlock() {
       if (this._isEmbeddedApp()) {
-        try { window.parent.postMessage({ type: 'honda-game-tts-unlock' }, '*'); } catch (e) {}
+        try { window.parent.postMessage({ type: 'honda-game-kanggas-unlock' }, '*'); } catch (e) {}
       }
       if (this.unlocked) return;
       this.unlocked = true;
       try {
-        // Silent WAV unlock for iOS Safari & Android WebView autoplay policy
         this.audio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
         const pr = this.audio.play();
         if (pr && pr.catch) pr.catch(() => {});
@@ -646,12 +665,12 @@
       }
     }
     _setTag(lbl) {
-      const tg = document.getElementById('zTag');
+      const tg = document.getElementById('kgTag');
       if (tg) tg.textContent = lbl;
     }
     _done() {
       this.speaking = false;
-      const bar = document.getElementById('zephyrBar');
+      const bar = document.getElementById('kgBar');
       if (bar) bar.classList.remove('is-speaking');
     }
     _onAudioErr() {
@@ -659,14 +678,13 @@
       if (this._lastText) this._fallbackSpeech(this._lastText);
       else this._done();
     }
-    // Cute arcade commentator voice (Web Audio) if Termux 8081 & SpeechSynthesis are unavailable
     _playArcadeVoice(text) {
       if (!this.enabled) { this._done(); return; }
-      this._setTag('ZEPHYR·ARC');
+      this._setTag('KGAS·ARC');
       sfx.unlock();
       if (!sfx.ctx) { this._done(); return; }
       const words = String(text).split(/\s+/).slice(0, 12);
-      const base = 360;
+      const base = 390;
       let delay = 0;
       words.forEach((w) => {
         const pitch = base + ((w.charCodeAt(0) % 7) * 34) + (w.endsWith('!') ? 90 : 0);
@@ -681,20 +699,16 @@
     }
     _handleParentStatus(data) {
       if (!data) return;
-      if (data.via === 'done') {
-        this._done();
-        return;
-      }
+      if (data.via === 'done') { this._done(); return; }
       if (data.ok) {
         const eng = String(data.engine || '').toLowerCase();
-        if (eng.indexOf('gemini') >= 0 || eng.indexOf('zephyr') >= 0) this._setTag('ZEPHYR·OK');
-        else if (eng.indexOf('google') >= 0) this._setTag('ZEPHYR·ID');
-        else if (eng.indexOf('browser') >= 0) this._setTag('ZEPHYR·HP');
-        else this._setTag('ZEPHYR·ON');
+        if (eng.indexOf('gemini') >= 0 || eng.indexOf('zephyr') >= 0) this._setTag('KGAS·OK');
+        else if (eng.indexOf('google') >= 0) this._setTag('KGAS·ID');
+        else if (eng.indexOf('browser') >= 0) this._setTag('KGAS·HP');
+        else this._setTag('KGAS·ON');
       } else {
-        // Parent TTS offline / blocked -> immediately run iframe fallback so it is never silent!
         if (this.enabled && this._lastText) {
-          this._setTag('TTS·OFF');
+          this._setTag('KGAS·HP');
           this._fallbackSpeech(this._lastText);
         } else {
           this._done();
@@ -704,7 +718,7 @@
     say(text, tag = 'gen', cooldownMs = 5500, force = false) {
       if (!text) return;
       this._lastText = text;
-      const zt = document.getElementById('zephyrText');
+      const zt = document.getElementById('kgText');
       if (zt) zt.textContent = text;
       if (!this.enabled) return;
       const now = Date.now();
@@ -716,28 +730,25 @@
       this.lastSpokeAt = now;
       this.speaking = true;
       const myToken = ++this._token;
-      const bar = document.getElementById('zephyrBar');
+      const bar = document.getElementById('kgBar');
       if (bar) bar.classList.add('is-speaking');
 
-      // When running inside the real Honda Live app, route through parent's proven fetch->Blob TTS player
       if (this._isEmbeddedApp()) {
         try {
-          this._setTag('ZEPHYR...');
-          window.parent.postMessage({ type: 'honda-game-tts', text }, '*');
+          this._setTag('KGAS...');
+          window.parent.postMessage({ type: 'honda-game-kanggas-tts', text }, '*');
           setTimeout(() => { if (this._token === myToken && this.speaking) this._done(); }, 7500);
           return;
         } catch (e) {}
       }
 
-      // Skip doomed localhost fetch inside sandboxed Canvas preview -> go straight to Speech/Arcade!
       if (!/^http:\/\/(127\.0\.0\.1|localhost)/.test(location.origin) && !/github\.io/i.test(location.hostname)) {
         this._fallbackSpeech(text);
         return;
       }
 
-      // Standalone direct fetch->Blob pipeline (same proven path as afk-mode.js)
-      this._setTag('ZEPHYR...');
-      const url = `${TTS_ENDPOINT}?text=${encodeURIComponent(text)}`;
+      this._setTag('KGAS...');
+      const url = `${TTS_ENDPOINT}?text=${encodeURIComponent(text)}&src=kanggas`;
       const ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
       const abortTimer = setTimeout(() => { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 6000);
       fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
@@ -760,13 +771,13 @@
           const pr = this.audio.play();
           if (pr && pr.then) {
             pr.then(() => {
-              this._setTag(/gemini|zephyr/i.test(res.eng) ? 'ZEPHYR·OK' : 'ZEPHYR·ID');
+              this._setTag(/gemini|zephyr/i.test(res.eng) ? 'KGAS·OK' : 'KGAS·ID');
             }).catch(() => {
               this._revokeBlob();
               this._fallbackSpeech(text);
             });
           } else {
-            this._setTag(/gemini|zephyr/i.test(res.eng) ? 'ZEPHYR·OK' : 'ZEPHYR·ID');
+            this._setTag(/gemini|zephyr/i.test(res.eng) ? 'KGAS·OK' : 'KGAS·ID');
           }
         })
         .catch(() => {
@@ -782,11 +793,11 @@
           let started = false;
           ss.cancel();
           const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'id-ID'; u.rate = 1.08; u.pitch = 1.06;
+          u.lang = 'id-ID'; u.rate = 1.08; u.pitch = 1.04;
           const voices = ss.getVoices ? ss.getVoices() : [];
           const idV = voices.find(v => /id|indones/i.test(v.lang || v.name || ''));
           if (idV) u.voice = idV;
-          u.onstart = () => { started = true; this._setTag('ZEPHYR·HP'); };
+          u.onstart = () => { started = true; this._setTag('KGAS·HP'); };
           u.onend = () => this._done();
           u.onerror = () => this._playArcadeVoice(text);
           ss.speak(u);
@@ -802,14 +813,14 @@
       this._playArcadeVoice(text);
     }
   }
-  const zephyr = new ZephyrHost();
+  const kangGas = new KangGasHost();
 
   window.addEventListener('message', (ev) => {
-    if (ev && ev.data && ev.data.type === 'honda-game-tts-status') {
-      zephyr._handleParentStatus(ev.data);
+    if (ev && ev.data && ev.data.type === 'honda-game-kanggas-status') {
+      kangGas._handleParentStatus(ev.data);
     }
   });
-  window.addEventListener('pointerdown', () => { sfx.unlock(); zephyr.unlock(); }, { passive: true });
+  window.addEventListener('pointerdown', () => { sfx.unlock(); kangGas.unlock(); }, { passive: true });
 
   // Embedded back button
   const params = new URLSearchParams(location.search);
@@ -1048,7 +1059,7 @@
         spawnSparks(tx, g.yMid + 4, '#EF4444', 18);
         sfx.attack();
         setToast(`💥 ${user} ${reason} ${tBike.short} mundur -${knockback}m!`, 'is-attack');
-        zephyr.say(`Aduh kena serangan dari ${user}! ${tBike.short} kepeleset mundur nih!`, 'atk', 7500);
+        kangGas.sayCat('attack', { user, target: tBike.short }, 'atk', 6500);
       }
     });
   }
@@ -1088,7 +1099,7 @@
 
     pushFeed('special', user, `${gName} → EMP! Lawan mundur!`);
     setToast(`🦁 GIFT SPESIAL ${user}! ${hero.short} +42m, LAWAN MUNDUR!`, 'is-special');
-    zephyr.say(`Gila! ${user} turunin gift spesial! Gelombang E M P bikin semua lawan mundur! ${hero.short} melesat!`, 'emp', 6000, true);
+    kangGas.sayCat('gift_emp', { user, motor: hero.short, gift: 'Gift Spesial' }, 'emp', 5000, true);
     checkFinish(hero);
   }
 
@@ -1103,7 +1114,7 @@
       const sorted = [...bikes].sort((a, z) => z.pos - a.pos);
 
       setToast(`🏁 ${b.name} JUARA RONDE ${roundNum}!`, 'is-special');
-      zephyr.say(`Gokil! ${b.short} juara ronde ${roundNum}! Terima kasih penonton, siap-siap ronde berikutnya!`, 'fin', 3000, true);
+      kangGas.sayCat('finish', { motor: b.short, round: roundNum }, 'fin', 3000, true);
 
       setTimeout(() => {
         document.getElementById('podiumRound').textContent = roundNum;
@@ -1121,7 +1132,7 @@
   }
 
   function triggerCountdownAndReset() {
-    sfx.unlock(); zephyr.unlock();
+    sfx.unlock(); kangGas.unlock();
     if (finished) roundNum += 1;
     finished = false; racing = false; countdownActive = true;
     particles.length = 0; floaters.length = 0; confetti.length = 0; projectiles.length = 0;
@@ -1140,7 +1151,7 @@
     b1.className = b2.className = b3.className = 'bulb';
     lights.classList.add('show');
     txt.textContent = '3'; b1.classList.add('red'); sfx.countdown(false);
-    zephyr.say(`Ronde ${roundNum} siap! Ketik tipe motor atau ketik serang untuk mundurin lawan!`, 'start', 2000, true);
+    kangGas.sayCat('start', { round: roundNum }, 'start', 2000, true);
     setTimeout(() => { txt.textContent = '2'; b2.classList.add('red'); sfx.countdown(false); }, 550);
     setTimeout(() => { txt.textContent = '1'; b3.classList.add('red'); sfx.countdown(false); }, 1100);
     setTimeout(() => {
@@ -1217,7 +1228,7 @@
           pushFeed('gift', user, `${gname} → Shield ${pick.short}!`);
           flashLegend('hw-g1');
           boostBike(pick.id, 16, 'shield', `🛡️ +16m`, user);
-          zephyr.say(`Mantap ${user} kirim ${gname}! ${pick.short} dapat perisai!`, 'gift', 6500);
+          kangGas.sayCat(diamonds >= 20 ? 'gift_mid' : 'gift_small', { user, gift: gname, motor: pick.short }, 'gift', 5500);
         }
       }
       updateHUD();
@@ -1265,7 +1276,7 @@
     if (lead.id !== leaderId && racing && lead.pos > 25) {
       leaderId = lead.id; sfx.overtake();
       setToast(`⚡ SALIP! ${lead.name} ambil alih P1!`);
-      zephyr.say(`Waduh disalip! ${lead.short} ambil alih posisi satu!`, 'ov', 7500);
+      kangGas.sayCat('overtake', { motor: lead.short, round: roundNum }, 'ov', 7000);
     }
     document.getElementById('mmDist').textContent = `${Math.round(lead.pos)}/${RACE_DIST}m`;
     const rankSig = sorted.map(b => `${b.id}:${Math.round(b.pos)}:${b.wins}:${b.shieldTimer>0?1:0}:${b.stunTimer>0?1:0}:${(b.lastSupporter||'').slice(0,6)}`).join('|');
@@ -1807,14 +1818,9 @@
       if (pr.x >= pr.tx) { pr.onHit(); projectiles.splice(i, 1); }
     }
 
-    // Idle Zephyr hype talk every 18s during race
-    if (racing && !finished && (Date.now() - lastEventAt) > 18000) {
-      lastEventAt = Date.now();
-      const idleLines = [
-        'Yuk warga Bandung Raya, ketik BEAT, VARIO, PCX, atau STYLO! Ketik SERANG buat bikin lawan mundur!',
-        'Info santai nih! New BeAT lagi promo DP mulai tiga juta, subsidi DP dua setengah juta. Cek link di bio ya!'
-      ];
-      zephyr.say(idleLines[Math.floor(Math.random() * idleLines.length)], 'idle', 22000);
+    // Idle Kang Gas Bandung promo banter every 20s during race
+    if (racing && !finished && Math.random() < dt * 0.08) {
+      kangGas.sayCat('bandung_promo', {}, 'idle', 20000);
     }
 
     bikes.forEach(b => {
@@ -1866,17 +1872,17 @@
     e.currentTarget.classList.toggle('is-muted', hidden);
   });
 
-  document.getElementById('btnZephyr').addEventListener('click', (e) => {
+  document.getElementById('btnKangGas').addEventListener('click', (e) => {
     sfx.unlock();
-    zephyr.enabled = !zephyr.enabled;
-    e.currentTarget.classList.toggle('is-on', zephyr.enabled);
-    e.currentTarget.classList.toggle('is-muted', !zephyr.enabled);
-    e.currentTarget.textContent = zephyr.enabled ? '🎙️ Zephyr' : '🔇 Host';
-    if (zephyr.enabled) {
-      zephyr.unlock();
-      zephyr.say('Halo warga Bandung! Suara Zephyr aktif nih, ayo gaspol!', 'tog', 200, true);
-    } else if (zephyr._isEmbeddedApp()) {
-      try { window.parent.postMessage({ type: 'honda-game-tts-stop' }, '*'); } catch (err) {}
+    kangGas.enabled = !kangGas.enabled;
+    e.currentTarget.classList.toggle('is-on', kangGas.enabled);
+    e.currentTarget.classList.toggle('is-muted', !kangGas.enabled);
+    e.currentTarget.textContent = kangGas.enabled ? '🎙️ Kang Gas' : '🔇 Kang Gas';
+    if (kangGas.enabled) {
+      kangGas.unlock();
+      kangGas.sayCat('bandung_promo', {}, 'tog', 200, true);
+    } else if (kangGas._isEmbeddedApp()) {
+      try { window.parent.postMessage({ type: 'honda-game-kanggas-stop' }, '*'); } catch (err) {}
     }
   });
   document.getElementById('btnSfx').addEventListener('click', (e) => {
@@ -1907,7 +1913,7 @@
 
   const btnDemo = document.getElementById('btnDemo');
   btnDemo.addEventListener('click', () => {
-    sfx.unlock(); zephyr.unlock();
+    sfx.unlock(); kangGas.unlock();
     if (demoTimer) {
       clearInterval(demoTimer); demoTimer = null;
       btnDemo.classList.remove('active'); btnDemo.textContent = '▶ Demo';

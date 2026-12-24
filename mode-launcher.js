@@ -1598,9 +1598,10 @@
   function applyMode(mode, opts) {
     if (mode === 'game') {
       currentMode = 'game';
-      if (!window.__hondaGameTts) {
-        window.__hondaGameTts = (function () {
+      if (!window.__kangGasTts) {
+        window.__kangGasTts = (function () {
           var TTS_URL = 'http://127.0.0.1:8081/tts';
+          var savedAfkWasOn = null;
           var SILENT_WAV = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
           var token = 0;
           var audioEl = null;
@@ -1612,7 +1613,7 @@
           function logDiag(evName, detail) {
             try {
               if (window.HondaDebugLog && typeof window.HondaDebugLog.record === 'function') {
-                window.HondaDebugLog.record('game_tts', Object.assign({ event: evName }, detail || {}));
+                window.HondaDebugLog.record('kang_gas_tts', Object.assign({ event: evName }, detail || {}));
               }
             } catch (e) {}
           }
@@ -1622,7 +1623,7 @@
               var fr = document.getElementById('hmlGameFrame');
               if (fr && fr.contentWindow) {
                 fr.contentWindow.postMessage({
-                  type: 'honda-game-tts-status',
+                  type: 'honda-game-kanggas-status',
                   ok: !!ok,
                   engine: String(engine || ''),
                   via: String(via || ''),
@@ -1816,7 +1817,7 @@
             try { encoded = encodeURIComponent(text); } catch (e) { encoded = encodeURIComponent(text.replace(/[^\x20-\x7E]/g, ' ')); }
             var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
             var timer = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 6500);
-            fetch(TTS_URL + '?text=' + encoded, ctrl ? { signal: ctrl.signal } : undefined)
+            fetch(TTS_URL + '?text=' + encoded + '&src=kanggas', ctrl ? { signal: ctrl.signal } : undefined)
               .then(function (resp) {
                 clearTimeout(timer);
                 if (!resp || !resp.ok) throw new Error('HTTP ' + (resp ? resp.status : 0));
@@ -1887,32 +1888,48 @@
           return { unlock: unlock, speak: speak, stop: stopAll };
         })();
       }
+      // Pause main app AFK Zephyr so Kang Gas in Game Santai never collides
+      try {
+        if (window.HondaAfkMode && typeof window.HondaAfkMode.isEnabled === 'function') {
+          var _wasOn = !!window.HondaAfkMode.isEnabled();
+          if (_wasOn) {
+            window.__kangGasRestoreAfk = true;
+            if (typeof window.HondaAfkMode.setEnabled === 'function') window.HondaAfkMode.setEnabled(false);
+          }
+        }
+      } catch (e) {}
       // Unlock audio inside user gesture when tapping Game Santai card
-      try { window.__hondaGameTts.unlock(); } catch (e) {}
+      try { window.__kangGasTts.unlock(); } catch (e) {}
 
       var _gw = document.getElementById('hmlGameOverlay');
       if (!_gw) {
         _gw = document.createElement('div');
         _gw.id = 'hmlGameOverlay';
         _gw.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0E0F12;display:flex;flex-direction:column;';
-        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=360" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
+        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=361" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
         document.body.appendChild(_gw);
         window.addEventListener('message', function (ev) {
           if (!ev || !ev.data) return;
-          if (ev.data.type === 'honda-game-tts-unlock') {
-            try { window.__hondaGameTts.unlock(); } catch (e) {}
+          if (ev.data.type === 'honda-game-kanggas-unlock') {
+            try { window.__kangGasTts.unlock(); } catch (e) {}
             return;
           }
-          if (ev.data.type === 'honda-game-tts-stop') {
-            try { window.__hondaGameTts.stop(); } catch (e) {}
+          if (ev.data.type === 'honda-game-kanggas-stop') {
+            try { window.__kangGasTts.stop(); } catch (e) {}
             return;
           }
-          if (ev.data.type === 'honda-game-tts' && ev.data.text) {
-            try { window.__hondaGameTts.speak(ev.data.text); } catch (e) {}
+          if (ev.data.type === 'honda-game-kanggas-tts' && ev.data.text) {
+            try { window.__kangGasTts.speak(ev.data.text); } catch (e) {}
             return;
           }
           if (ev.data.type === 'honda-game-exit') {
-            try { window.__hondaGameTts.stop(); } catch (e) {}
+            try { window.__kangGasTts.stop(); } catch (e) {}
+            try {
+              if (window.__kangGasRestoreAfk && window.HondaAfkMode && typeof window.HondaAfkMode.setEnabled === 'function') {
+                window.HondaAfkMode.setEnabled(true);
+              }
+              window.__kangGasRestoreAfk = false;
+            } catch (e) {}
             var ov = document.getElementById('hmlGameOverlay');
             if (ov) ov.style.display = 'none';
             if (typeof showLauncher === 'function') showLauncher();
