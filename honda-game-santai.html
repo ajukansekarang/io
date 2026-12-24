@@ -1430,6 +1430,140 @@
     ctx.fillStyle = fg; ctx.fillRect(0, botY + 9, W, H - botY);
   }
 
+  // Pengendara chibi lucu unik di atas masing-masing motor Honda!
+  function drawCuteRider(b, bw, bh, t) {
+    const rx = -bw * 0.08;
+    const ry = -bh * 0.41;
+    const lean = b.boostTimer > 0 ? 0.22 : (b.stunTimer > 0 ? -0.18 : 0.06);
+    const wave = Math.sin(t * (b.boostTimer > 0 ? 28 : 13) + b.bobPhase);
+
+    const styleMap = {
+      beat:  { helm: '#0EA5E9', visor: '#0C4A6E', suit: '#0369A1', scarf: '#67E8F9', extra: 'cat' },
+      vario: { helm: '#EF4444', visor: '#450A0A', suit: '#B91C1C', scarf: '#FDE047', extra: 'horn' },
+      pcx:   { helm: '#1E293B', visor: '#FACC15', suit: '#334155', scarf: '#FACC15', extra: 'crown' },
+      stylo: { helm: '#ECFDF5', visor: '#065F46', suit: '#047857', scarf: '#FDA4AF', extra: 'goggle' },
+    };
+    const st = styleMap[b.id] || styleMap.beat;
+
+    ctx.save();
+    ctx.translate(rx, ry);
+    ctx.rotate(lean);
+
+    // 1. Syal / scarf lucu berkibar di angin belakang!
+    ctx.strokeStyle = st.scarf;
+    ctx.lineWidth = Math.max(2.6, bw * 0.048);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-bw * 0.05, bh * 0.06);
+    const sLen = b.boostTimer > 0 ? bw * 0.34 : bw * 0.22;
+    ctx.quadraticCurveTo(-sLen * 0.5, bh * 0.04 + wave * 4.5, -sLen, bh * 0.08 - wave * 5);
+    ctx.stroke();
+
+    // 2. Badan mungil duduk di jok
+    ctx.fillStyle = st.suit;
+    ctx.beginPath();
+    ctx.ellipse(-bw * 0.02, bh * 0.14, bw * 0.11, bh * 0.12, -0.22, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Lengan kecil memegang stang depan
+    ctx.strokeStyle = st.suit;
+    ctx.lineWidth = Math.max(3, bw * 0.055);
+    ctx.beginPath();
+    ctx.moveTo(bw * 0.02, bh * 0.08);
+    ctx.lineTo(bw * 0.18, bh * 0.12);
+    ctx.stroke();
+
+    // Sarung tangan putih mungil
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(bw * 0.19, bh * 0.12, bw * 0.032, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 3. Kepala / Helm Chibi Besar Menggemaskan
+    const hr = bw * 0.145;
+    // Aksesori helm unik tiap motor
+    if (st.extra === 'cat') {
+      // Telinga kucing lucu (BeAT)
+      ctx.fillStyle = st.helm;
+      ctx.beginPath(); ctx.moveTo(-hr * 0.55, -hr * 0.65); ctx.lineTo(-hr * 0.25, -hr * 1.25); ctx.lineTo(0, -hr * 0.78); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(hr * 0.05, -hr * 0.78); ctx.lineTo(hr * 0.38, -hr * 1.25); ctx.lineTo(hr * 0.62, -hr * 0.62); ctx.fill();
+      ctx.fillStyle = '#FDA4AF';
+      ctx.beginPath(); ctx.moveTo(-hr * 0.42, -hr * 0.72); ctx.lineTo(-hr * 0.25, -hr * 1.05); ctx.lineTo(-hr * 0.08, -hr * 0.78); ctx.fill();
+    } else if (st.extra === 'horn') {
+      // Tanduk mini sporty (Vario)
+      ctx.fillStyle = '#FACC15';
+      ctx.beginPath(); ctx.moveTo(-hr * 0.2, -hr * 0.85); ctx.lineTo(-hr * 0.45, -hr * 1.3); ctx.lineTo(hr * 0.1, -hr * 0.92); ctx.fill();
+    } else if (st.extra === 'crown') {
+      // Mahkota mini sultan (PCX)
+      ctx.fillStyle = '#FACC15';
+      ctx.beginPath();
+      ctx.moveTo(-hr * 0.48, -hr * 0.82);
+      ctx.lineTo(-hr * 0.52, -hr * 1.28);
+      ctx.lineTo(-hr * 0.18, -hr * 1.02);
+      ctx.lineTo(0, -hr * 1.38);
+      ctx.lineTo(hr * 0.2, -hr * 1.02);
+      ctx.lineTo(hr * 0.48, -hr * 1.26);
+      ctx.lineTo(hr * 0.42, -hr * 0.82);
+      ctx.closePath(); ctx.fill();
+    }
+
+    // Helm bulat utama
+    ctx.fillStyle = st.helm;
+    ctx.strokeStyle = 'rgba(0,0,0,0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.arc(0, 0, hr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+    // Kilau helm glossy
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.beginPath(); ctx.ellipse(-hr * 0.25, -hr * 0.48, hr * 0.32, hr * 0.14, -0.35, 0, Math.PI * 2); ctx.fill();
+
+    // Kacamata retro di atas helm (Stylo)
+    if (st.extra === 'goggle') {
+      ctx.fillStyle = '#B45309';
+      ctx.fillRect(-hr * 0.85, -hr * 0.62, hr * 1.7, hr * 0.22);
+      ctx.fillStyle = '#38BDF8';
+      ctx.strokeStyle = '#FDE047'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(hr * 0.25, -hr * 0.52, hr * 0.28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    // Wajah / visor menghadap kanan
+    ctx.fillStyle = '#FFE4C7';
+    ctx.beginPath();
+    ctx.ellipse(hr * 0.46, hr * 0.08, hr * 0.42, hr * 0.44, 0, -Math.PI * 0.62, Math.PI * 0.62);
+    ctx.fill();
+
+    // Pipi merona lucu
+    ctx.fillStyle = 'rgba(244,63,94,0.45)';
+    ctx.beginPath(); ctx.ellipse(hr * 0.42, hr * 0.24, hr * 0.14, hr * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Ekspresi mata mengikuti kondisi balap!
+    ctx.strokeStyle = '#1E293B'; ctx.fillStyle = '#1E293B'; ctx.lineWidth = 1.4;
+    if (b.stunTimer > 0) {
+      // Mata pusing X saat kena serangan / mundur!
+      const ex = hr * 0.56, ey = 0;
+      ctx.beginPath(); ctx.moveTo(ex - 2.5, ey - 2.5); ctx.lineTo(ex + 2.5, ey + 2.5);
+      ctx.moveTo(ex + 2.5, ey - 2.5); ctx.lineTo(ex - 2.5, ey + 2.5); ctx.stroke();
+      // Bintang pusing di atas kepala
+      ctx.fillStyle = '#FDE047'; ctx.font = 'bold 9px sans-serif';
+      ctx.fillText('★', Math.sin(t * 9) * 8, -hr * 1.45);
+    } else if (b.boostTimer > 0) {
+      // Mata semangat > saat turbo/nitro!
+      ctx.beginPath(); ctx.moveTo(hr * 0.44, -3); ctx.lineTo(hr * 0.66, 0); ctx.lineTo(hr * 0.44, 3); ctx.stroke();
+    } else {
+      // Mata bulat berkedip lucu
+      const blink = Math.sin(t * 1.8 + b.bobPhase) > 0.96;
+      if (blink) {
+        ctx.beginPath(); ctx.moveTo(hr * 0.44, 0); ctx.lineTo(hr * 0.68, 0); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(hr * 0.58, 0, Math.max(1.5, hr * 0.16), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(hr * 0.63, -hr * 0.05, Math.max(0.7, hr * 0.06), 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    ctx.restore();
+  }
+
   function drawBike(b, t) {
     const g = getLaneGeom(b.lane), x = getBikeScreenX(b), y = g.yMid;
     const safeMult = document.body.classList.contains('is-live-safe') ? 0.76 : 1.0;
@@ -1467,9 +1601,10 @@
     if (b.stunTimer > 0) ctx.filter = 'brightness(0.75) sepia(1) hue-rotate(-50deg) saturate(3)';
     else if (b.boostTimer > 0) { ctx.shadowColor = b.boostType === 'nitro' ? '#A855F7' : b.color; ctx.shadowBlur = 16; }
     if (b.imgReady) ctx.drawImage(b.img, -bw / 2, -bh * 0.62, bw, bh);
+    drawCuteRider(b, bw, bh, t);
     ctx.restore();
 
-    const tagY = y - bh * 0.66 + bob;
+    const tagY = y - bh * 0.80 + bob;
     const label = b.lastSupporter ? `${b.short} · @${b.lastSupporter.slice(0,7)}` : b.short;
     ctx.font = '800 8px -apple-system, sans-serif';
     const tw = ctx.measureText(label).width + 11;
