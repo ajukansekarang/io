@@ -1775,7 +1775,7 @@
                 try {
                   var src = ctx.createBufferSource();
                   src.buffer = decoded;
-                  if (cleanEng === 'google-id') src.playbackRate.value = 1.16;
+                  if (cleanEng === 'google-id') src.playbackRate.value = 1.08;
                   var gain = ctx.createGain();
                   gain.gain.value = 0.96;
                   src.connect(gain);
@@ -1817,7 +1817,7 @@
             try { encoded = encodeURIComponent(text); } catch (e) { encoded = encodeURIComponent(text.replace(/[^\x20-\x7E]/g, ' ')); }
             var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
             var timer = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 6500);
-            fetch(TTS_URL + '?text=' + encoded + '&src=kanggas', ctrl ? { signal: ctrl.signal } : undefined)
+            fetch(TTS_URL + '?text=' + encoded + '&src=kanggas&engine=google', ctrl ? { signal: ctrl.signal } : undefined)
               .then(function (resp) {
                 clearTimeout(timer);
                 if (!resp || !resp.ok) throw new Error('HTTP ' + (resp ? resp.status : 0));
@@ -1856,7 +1856,7 @@
                     };
                     el.src = blobUrl;
                     el.volume = 0.98;
-                    el.playbackRate = (res.eng === 'google-id') ? 1.16 : 1.0;
+                    el.playbackRate = (res.eng === 'google-id') ? 1.08 : 1.0;
                     var pr = el.play();
                     if (pr && typeof pr.then === 'function') {
                       pr.then(function () {
@@ -1906,7 +1906,7 @@
         _gw = document.createElement('div');
         _gw.id = 'hmlGameOverlay';
         _gw.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0E0F12;display:flex;flex-direction:column;';
-        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=377" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
+        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=378" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
         document.body.appendChild(_gw);
         window.addEventListener('message', function (ev) {
           if (!ev || !ev.data) return;

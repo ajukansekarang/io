@@ -330,7 +330,7 @@
     <button type="button" class="pill" id="btnExit">‹ Mode</button>
     <div class="hud-actions">
       <button type="button" class="pill" id="btnMusic">♪ Musik</button>
-      <button type="button" class="pill is-on" id="btnVoice">🎙 Kang Gas</button>
+      <button type="button" class="pill is-on" id="btnVoice">🎙 Google TTS</button>
       <button type="button" class="pill icon-only is-on" id="btnSfx">🔊</button>
       <button type="button" class="pill" id="btnDemo">Demo</button>
     </div>
@@ -589,6 +589,9 @@
   var speakTimer = null;
   var audioUnlocked = false;
   function unlockGameAudio() {
+    if (window.parent && window.parent !== window) {
+      try { window.parent.postMessage({ type: 'honda-game-kanggas-unlock' }, '*'); } catch (e) {}
+    }
     if (audioUnlocked && audioCtx && audioCtx.state === 'running') return;
     audioUnlocked = true;
     try { ac(); startStreetAmbience(); } catch (e) {}
@@ -622,33 +625,73 @@
 
   window.addEventListener('click', unlockGameAudio, { once: true, passive: true });
 
+  var kangGasSpeaking = false;
+  var kangGasBusyUntil = 0;
+  var lastEventSpeakAt = { join: 0, like: 0, share: 0, chat: 0, atk: 0 };
+  var lastGoogleOk = true;
+
+  function cleanNameForTts(raw) {
+    var s = String(raw || 'Penonton').replace(/[@_\.]+/g, ' ').replace(/[^\w\s]/g, '').trim();
+    if (!s) return 'teman';
+    return s.split(/\s+/)[0].slice(0, 14);
+  }
+
   function speak(txt, force) {
     if (!voiceEnabled) return;
-    if (!force && Date.now() - lastSpeakAt < 4600) return;
-    lastSpeakAt = Date.now();
-    // Preferred: ask top-level parent window to speak (bypasses Android WebAPK iframe mute!)
+    var msg = String(txt || '').trim();
+    if (!msg) return;
+    var now = Date.now();
+    if (!force && (now < kangGasBusyUntil || now - lastSpeakAt < 3400)) return;
+    lastSpeakAt = now;
+    kangGasSpeaking = true;
+    kangGasBusyUntil = now + Math.min(7200, Math.max(2600, msg.length * 75));
+
+    // Preferred: Termux Google TTS via top-level window.__kangGasTts (http://127.0.0.1:8081/tts?engine=google)
     if (window.parent && window.parent !== window) {
       try {
-        window.parent.postMessage({ type: 'honda-game-speak-native', text: String(txt || '') }, '*');
+        window.parent.postMessage({ type: 'honda-game-kanggas-tts', text: msg }, '*');
         return;
       } catch (e) {}
     }
-    if (!('speechSynthesis' in window)) return;
+
+    // Standalone fallback (when opened directly outside Mode Launcher)
     try {
-      clearTimeout(speakTimer);
-      window.speechSynthesis.cancel();
-      speakTimer = setTimeout(function () {
-        try {
-          var u = new SpeechSynthesisUtterance(String(txt || ''));
-          u.lang = 'id-ID'; u.rate = 1.04; u.pitch = 1.02; u.volume = 0.96;
-          var vs = window.speechSynthesis.getVoices() || [];
-          for (var i = 0; i < vs.length; i++) {
-            if (/id[-_]?ID|indones/i.test((vs[i].lang || '') + ' ' + (vs[i].name || ''))) { u.voice = vs[i]; break; }
-          }
-          window.speechSynthesis.speak(u);
-        } catch (e2) {}
-      }, 75);
+      var u = 'http://127.0.0.1:8081/tts?text=' + encodeURIComponent(msg) + '&src=kanggas&engine=google';
+      var a = new Audio(u);
+      a.playbackRate = 1.08;
+      a.volume = 0.96;
+      a.onended = function () { kangGasSpeaking = false; kangGasBusyUntil = Date.now() + 250; };
+      a.onerror = function () { kangGasSpeaking = false; kangGasBusyUntil = 0; };
+      a.play().catch(function () {
+        kangGasSpeaking = false; kangGasBusyUntil = 0;
+        if ('speechSynthesis' in window) {
+          clearTimeout(speakTimer);
+          window.speechSynthesis.cancel();
+          speakTimer = setTimeout(function () {
+            try {
+              var ut = new SpeechSynthesisUtterance(msg);
+              ut.lang = 'id-ID'; ut.rate = 1.08; ut.pitch = 1.04; ut.volume = 0.96;
+              var vs = window.speechSynthesis.getVoices() || [];
+              for (var i = 0; i < vs.length; i++) {
+                if (/id[-_]?ID|indones/i.test((vs[i].lang || '') + ' ' + (vs[i].name || ''))) { ut.voice = vs[i]; break; }
+              }
+              window.speechSynthesis.speak(ut);
+            } catch (e2) {}
+          }, 75);
+        }
+      });
     } catch (e) {}
+  }
+
+  function speakLiveEvent(kind, txt, cooldownMs, force) {
+    if (!voiceEnabled) return;
+    var now = Date.now();
+    if (!force) {
+      if (now < kangGasBusyUntil) return;
+      if (now - (lastEventSpeakAt[kind] || 0) < (cooldownMs || 4500)) return;
+    }
+    lastEventSpeakAt[kind] = now;
+    speak(txt, !!force);
   }
 
   // --- Local Music Player ---
@@ -1294,7 +1337,7 @@
     setFeed(label);
     fovPunch = Math.min(6.5, fovPunch + (isGift ? 4.8 : 2.2));
     if (isGift) { sfxGift(!!bigGift); pulseFlash(bigGift ? 'rgba(245,185,66,0.52)' : 'rgba(56,193,114,0.42)'); } else sfxBoost();
-    if (Math.random() < (isGift ? 0.85 : 0.25)) speak(pick(isGift ? 'gift' : 'boost'), !!isGift);
+    // named callouts handled in handleLiveEvent
   }
   function attackBike(id, amt, label) {
     if (raceDone) return;
@@ -1303,7 +1346,7 @@
     b.boost = Math.max(-13, b.boost - amt);
     b.lean = (Math.random() > 0.5 ? 0.5 : -0.5);
     camShake = Math.min(0.45, camShake + 0.28); pulseFlash('rgba(239,68,68,0.42)'); setFeed(label); sfxAttack();
-    if (Math.random() < 0.35) speak(pick('attack'), false);
+    // named callouts handled in handleLiveEvent
   }
   function handleLiveEvent(ev) {
     if (!ev || typeof ev !== 'object') return;
@@ -1330,9 +1373,11 @@
           var tBike = bikes.find(function (x) { return x.id === target; });
           if (tBike) triggerRocketFx(tBike.lane);
           pushViewerEvent(user, '💥 SERANG ' + target.toUpperCase(), 'atk', 12); showBikePop(target, '💥 -12m!', 'atk'); attackBike(target, 12, user + ' SERANG ' + target.toUpperCase() + ' (-12m)!');
+          speakLiveEvent('atk', 'Waduh, ' + cleanNameForTts(user) + ' serang ' + target.toUpperCase() + '! Langsung mundur!', 3400, false);
         } else {
           flashAb('abChat');
           joinTeam(user, target); pushViewerEvent(user, '💬 ' + target.toUpperCase() + ' +12m', 'chat', 10); showBikePop(target, '🔥 +12m ' + user.slice(0,9), 'chat'); boostBike(target, 12, user + ' komen ' + target.toUpperCase() + ' (+12m)!', false, false);
+          speakLiveEvent('chat', cleanNameForTts(user) + ' dorong ' + target.toUpperCase() + '! Melesat dua belas meter!', 3600, false);
         }
       }
     } else if (t === 'gift') {
@@ -1343,17 +1388,20 @@
         flashAb('abEmp'); triggerEmpFx();
         bikes.forEach(function (x) { if (x.id !== pk) { x.dist = Math.max(0, x.dist - 16); attackBike(x.id, 14, user + ' EMP!'); } });
         pushViewerEvent(user, '👑 EMP SULTAN!', 'gift', coins * 2); showBikePop(pk, '👑 EMP!', 'gift'); boostBike(pk, 22, user + ' kirim 👑 EMP Sultan!', true, true);
+        speakLiveEvent('gift', 'Sultan ' + cleanNameForTts(user) + ' turun tangan! E M P nyala, semua lawan mundur!', 0, true);
       } else if (coins >= 20) {
         flashAb('abRocket');
         var leadRival = sortedNow[0];
         triggerRocketFx(leadRival.lane);
         leadRival.dist = Math.max(0, leadRival.dist - 22);
         pushViewerEvent(user, '🍩 RUDAL → ' + leadRival.name, 'gift', coins * 2); showBikePop(leadRival.id, '🍩 -22m!', 'atk'); attackBike(leadRival.id, 14, user + ' 🍩 RUDAL ke ' + leadRival.name + ' (-22m)!');
+        speakLiveEvent('gift', 'Bahaya! ' + cleanNameForTts(user) + ' tembak rudal ke ' + leadRival.name + '!', 0, true);
       } else {
         flashAb('abShield');
         var sb = bikes.find(function (x) { return x.id === pk; });
         if (sb) sb.shield = Math.max(sb.shield, 6.0);
         pushViewerEvent(user, '🌹 Perisai ' + pk.toUpperCase(), 'gift', Math.max(15, coins * 2)); showBikePop(pk, '🛡️ Kebal!', 'gift'); boostBike(pk, 9, user + ' 🌹 Perisai 6d ' + pk.toUpperCase() + '!', true, false);
+        speakLiveEvent('gift', 'Hatur nuhun ' + cleanNameForTts(user) + '! Perisai enam detik buat ' + pk.toUpperCase() + '!', 0, true);
       }
     } else if (t === 'like' || t === 'share' || t === 'member' || t === 'join') {
       combo = Math.min(99, combo + 1); lastCombo = Date.now();
@@ -1361,18 +1409,38 @@
       if (t === 'share') { flashAb('abShare'); rb.boost = Math.min(30, rb.boost + 18); showBikePop(rb.id, '↗️ +18m', 'chat'); }
       else { flashAb('abLike'); rb.boost = Math.min(28, rb.boost + 4.2); showBikePop(rb.id, '❤️ +4m', 'chat'); }
       pushViewerEvent(user, t === 'share' ? '↗️ Share +18m' : (t === 'like' ? '❤️ Like +4m' : '👋 Gabung'), t === 'share' ? 'share' : 'chat', t === 'share' ? 25 : (t === 'like' ? 3 : 1));
+      if (t === 'share') {
+        speakLiveEvent('share', 'Gokil ' + cleanNameForTts(user) + ' udah share live! Nitro buat ' + rb.name + '!', 3500, false);
+      } else if (t === 'like') {
+        speakLiveEvent('like', 'Makasih ' + cleanNameForTts(user) + ' tap-tap layarnya! ' + rb.name + ' makin ngebut!', 5500, false);
+      } else {
+        speakLiveEvent('join', 'Selamat datang ' + cleanNameForTts(user) + '! Ketik Beat, Vario, PCX, atau Stylo buat ikut balap!', 6000, false);
+      }
     }
   }
 
   window.addEventListener('message', function (e) {
-    if (e && e.data && e.data.type === 'honda-game-live' && e.data.event) {
+    if (!e || !e.data) return;
+    if (e.data.type === 'honda-game-live' && e.data.event) {
       document.getElementById('wsDot').classList.add('ok');
       document.getElementById('wsTxt').textContent = '3D · LIVE';
       handleLiveEvent(e.data.event);
+    } else if (e.data.type === 'honda-game-kanggas-status') {
+      if (e.data.via === 'done' || !e.data.ok) {
+        kangGasSpeaking = false;
+        kangGasBusyUntil = Date.now() + (e.data.via === 'done' ? 280 : 0);
+      }
+      var bv = document.getElementById('btnVoice');
+      if (bv && voiceEnabled) {
+        lastGoogleOk = !!e.data.ok;
+        if (e.data.ok) bv.textContent = '🎙 Google TTS';
+        else bv.textContent = '🎙 TTS Off?';
+      }
     }
   });
 
   document.getElementById('btnExit').addEventListener('click', function () {
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'honda-game-kanggas-stop' }, '*'); } catch (e) {}
     try { window.speechSynthesis.cancel(); } catch (e) {}
     try { musicAudio.pause(); } catch (e) {}
     try { stopStreetAmbience(); } catch (e) {}
@@ -1381,8 +1449,16 @@
   });
   document.getElementById('btnVoice').addEventListener('click', function () {
     voiceEnabled = !voiceEnabled; this.classList.toggle('is-on', voiceEnabled);
-    if (!voiceEnabled) try { window.speechSynthesis.cancel(); } catch (e) {}
-    else speak('Suara Kang Gas aktif!', true);
+    if (!voiceEnabled) {
+      kangGasSpeaking = false; kangGasBusyUntil = 0;
+      this.textContent = '🔇 TTS Off';
+      try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'honda-game-kanggas-stop' }, '*'); } catch (e) {}
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    } else {
+      this.textContent = '🎙 Google TTS';
+      unlockGameAudio();
+      speak('Suara Google Kang Gas aktif! Ayo komen dan tap-tap layar!', true);
+    }
   });
   document.getElementById('btnSfx').addEventListener('click', function () {
     sfxEnabled = !sfxEnabled; this.classList.toggle('is-on', sfxEnabled);
@@ -1395,8 +1471,11 @@
       demoTimer = setInterval(function () {
         var r = Math.random(), ids = ['beat', 'vario', 'pcx', 'stylo'];
         var id = ids[Math.floor(Math.random() * ids.length)];
-        if (r < 0.72) handleLiveEvent({ type: 'chat', user: 'KangDedi', comment: id + ' gas' });
-        else if (r < 0.88) handleLiveEvent({ type: 'chat', user: 'TehNana', comment: 'serang ' + id });
+        if (r < 0.38) handleLiveEvent({ type: 'chat', user: 'KangDedi', comment: id + ' gas' });
+        else if (r < 0.56) handleLiveEvent({ type: 'like', user: 'TehSiti' });
+        else if (r < 0.70) handleLiveEvent({ type: 'join', user: 'MasRizky' });
+        else if (r < 0.82) handleLiveEvent({ type: 'share', user: 'MangUjang' });
+        else if (r < 0.92) handleLiveEvent({ type: 'chat', user: 'TehNana', comment: 'serang ' + id });
         else handleLiveEvent({ type: 'gift', user: 'SultanBdg', diamondCount: r > 0.96 ? 120 : 25 });
       }, 1050);
     } else clearInterval(demoTimer);

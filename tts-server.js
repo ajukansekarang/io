@@ -390,8 +390,19 @@ async function synthesizeGoogle(text) {
   return { buf, contentType: 'audio/mpeg', engine: 'google-id' };
 }
 
-async function synthesizeAudio(text) {
+async function synthesizeAudio(text, opts) {
+  const forceGoogle = !!(opts && opts.forceGoogle);
   const bankText = normalizeForZephyrBank(text);
+  const fKey = 'google::' + bankText;
+  if (forceGoogle) {
+    if (audioCache.has(fKey)) {
+      const hit = audioCache.get(fKey);
+      return { buf: hit.buf, contentType: hit.contentType, engine: 'cache:google-id' };
+    }
+    const fb = await synthesizeGoogle(text);
+    cacheSet(fKey, fb);
+    return fb;
+  }
   // 1. Cek bank suara Zephyr permanen di penyimpanan HP (0 kuota API, tetap jalan offline)
   const wavFile = diskCachePath(bankText);
   try {
@@ -405,7 +416,6 @@ async function synthesizeAudio(text) {
 
   // 2. Cek RAM cache (cek Gemini lalu Google-ID agar fallback juga instan <5ms)
   const gKey = GEMINI_VOICE + '::' + bankText;
-  const fKey = 'google::' + bankText;
   if (audioCache.has(gKey)) {
     const hit = audioCache.get(gKey);
     return { buf: hit.buf, contentType: hit.contentType, engine: 'cache:' + hit.engine };
@@ -522,8 +532,11 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  const reqEngine = String(parsed.searchParams.get('engine') || '').toLowerCase();
+  const reqSrc = String(parsed.searchParams.get('src') || '').toLowerCase();
+  const forceGoogle = reqEngine === 'google' || (reqSrc === 'kanggas' && reqEngine !== 'gemini');
   try {
-    const out = await synthesizeAudio(text);
+    const out = await synthesizeAudio(text, { forceGoogle });
     res.writeHead(200, {
       'Content-Type': String(out.contentType || 'audio/mpeg').split(',')[0].trim(),
       'Content-Length': out.buf.length,
@@ -542,5 +555,5 @@ if (process.argv.includes('--warm')) {
   runPrewarm();
 } else server.listen(PORT, HOST, () => {
   const mode = GEMINI_API_KEY ? ('Gemini ' + GEMINI_VOICE + ' + fallback Google ID') : 'Google ID (set GEMINI_API_KEY untuk suara Zephyr)';
-  console.log(`Honda TTS Server v5.1 (v4 Bank-Reuse | Gemini 6.5s / Google 4s) aktif di http://${HOST}:${PORT}/tts [${mode}] | Cache: ${CACHE_DIR} (${countDiskCache()} file)`);
+  console.log(`Honda TTS Server v5.2 (v4 Bank-Reuse | KangGas=Google-ID | Gemini 6.5s / Google 4s) aktif di http://${HOST}:${PORT}/tts [${mode}] | Cache: ${CACHE_DIR} (${countDiskCache()} file)`);
 });
