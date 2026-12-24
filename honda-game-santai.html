@@ -653,7 +653,19 @@
     x: i * 54, w: 28 + Math.random() * 28, h: 34 + Math.random() * 62,
     lit: Array.from({ length: 6 }, () => ({ rx: 0.2 + Math.random() * 0.6, ry: 0.15 + Math.random() * 0.7 }))
   }));
-  const sponsors = ['DAYA MOTOR CIBIRU', 'HONDA NIGHT GP', 'SERANG = MUNDUR!', 'GIFT SPESIAL = EMP'];
+  const sponsors = [
+    'PROMO NEW BeAT · DP MULAI 3 JT',
+    'SUBSIDI DP 2,5 JT · TENOR 35 BLN',
+    'POTONG TENOR 29→28 · 23→22',
+    'DISKON CASH 900 RB · READY STOK',
+    'DAYA MOTOR CIBIRU · BANDUNG RAYA',
+    'WA 0851-5507-0692 · KLIK BIO!'
+  ];
+  const archBanners = [
+    { top: 'PROMO NEW BeAT · BANDUNG RAYA', sub: 'DP MULAI 3 JUTA · SUBSIDI DP 2,5 JT', col: '#4A1120', acc: '#FACC15' },
+    { top: 'DAYA MOTOR CIBIRU', sub: 'DISKON CASH 900 RB · BONUS HELM & JAKET', col: '#0B3B24', acc: '#4ADE80' },
+    { top: 'SUBSIDI CICILAN 75 RB / BLN', sub: 'TENOR 35 BLN · WA 0851-5507-0692', col: '#1E293B', acc: '#38BDF8' }
+  ];
   const sampleUsers = ['Rizky_BDG', 'Teh_Sari', 'AsepNmax', 'Dinda_CB', 'FajarMotor', 'Kaka_Cibiru', 'Agung99', 'Budi_Beat', 'Neng_Maya'];
   const pickUser = (u) => (u && String(u).trim()) ? String(u).trim().slice(0, 14) : sampleUsers[Math.floor(Math.random() * sampleUsers.length)];
 
@@ -1099,7 +1111,73 @@
     }
     ctx.globalAlpha = 1;
 
-    const wallY = horizonY - 12, wallH = 18, segW = 190;
+    // Pegunungan Bandung Utara (Tangkuban Perahu / Manglayang silhouette)
+    ctx.fillStyle = '#0B0C12';
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY);
+    const mShift = (scrollX * 0.03) % 520;
+    for (let x = -mShift - 120; x < W + 240; x += 130) {
+      ctx.lineTo(x + 65, horizonY - 68 - Math.sin(x * 0.01) * 14);
+      ctx.lineTo(x + 130, horizonY - 36);
+    }
+    ctx.lineTo(W, horizonY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Landmark 1: Siluet Gedung Sate (menara ikonik Bandung!)
+    const gsX = ((W * 0.72 - (scrollX * 0.055)) % (W + 420) + (W + 420)) % (W + 420) - 120;
+    const gsBaseY = horizonY - 40;
+    ctx.save();
+    ctx.fillStyle = '#141720';
+    // Sayap kiri & kanan + badan utama
+    ctx.fillRect(gsX - 46, gsBaseY - 18, 92, 22);
+    ctx.fillRect(gsX - 24, gsBaseY - 34, 48, 22);
+    // Menara bertingkat khas Gedung Sate
+    ctx.fillRect(gsX - 10, gsBaseY - 54, 20, 22);
+    ctx.fillRect(gsX - 13, gsBaseY - 58, 26, 5);
+    ctx.fillRect(gsX - 6, gsBaseY - 69, 12, 12);
+    // Tusuk sate emas ikonik!
+    ctx.strokeStyle = '#FACC15';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(gsX, gsBaseY - 69);
+    ctx.lineTo(gsX, gsBaseY - 86);
+    ctx.stroke();
+    ctx.fillStyle = '#FDE047';
+    [73, 77, 81].forEach(oy => {
+      ctx.beginPath(); ctx.arc(gsX, gsBaseY - oy, 1.8, 0, Math.PI * 2); ctx.fill();
+    });
+    // Warm architectural uplight windows
+    ctx.fillStyle = 'rgba(250,204,21,0.38)';
+    for (let wx = -36; wx <= 36; wx += 12) ctx.fillRect(gsX + wx - 2, gsBaseY - 12, 4, 5);
+    ctx.restore();
+
+    // Landmark 2: Jembatan Pasupati (cable-stayed bridge Bandung!)
+    const pjX = ((W * 0.28 - (scrollX * 0.09)) % (W + 480) + (W + 480)) % (W + 480) - 180;
+    const pjY = horizonY - 40;
+    ctx.save();
+    ctx.fillStyle = '#10131B';
+    ctx.fillRect(pjX - 110, pjY - 22, 220, 5); // bridge deck
+    ctx.fillRect(pjX - 6, pjY - 78, 5, 58);   // pylon left
+    ctx.fillRect(pjX + 3, pjY - 78, 5, 58);   // pylon right
+    // Neon cable-stayed lines (biru & emas khas malam Bandung)
+    ctx.lineWidth = 1;
+    for (let ci = 1; ci <= 5; ci++) {
+      ctx.strokeStyle = ci % 2 === 0 ? 'rgba(56,189,248,0.45)' : 'rgba(250,204,21,0.38)';
+      ctx.beginPath(); ctx.moveTo(pjX - 3, pjY - 74 + ci * 5); ctx.lineTo(pjX - 18 - ci * 18, pjY - 22); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(pjX + 5, pjY - 74 + ci * 5); ctx.lineTo(pjX + 20 + ci * 18, pjY - 22); ctx.stroke();
+    }
+    ctx.restore();
+
+    // Subtle city badge "BANDUNG NIGHT GP"
+    ctx.save();
+    ctx.fillStyle = 'rgba(250,204,21,0.16)';
+    ctx.font = '900 10px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('BANDUNG · DAYA MOTOR CIBIRU', W * 0.5, horizonY - 94);
+    ctx.restore();
+
+    const wallY = horizonY - 12, wallH = 19, segW = 225;
     ctx.fillStyle = '#181B22'; ctx.fillRect(0, wallY, W, wallH);
     const wallShift = (scrollX * 0.55) % (segW * sponsors.length);
     for (let rep = -1; rep <= 1; rep++) {
@@ -1108,7 +1186,7 @@
         if (sx > W + 40 || sx + segW < -40) return;
         ctx.fillStyle = idx % 2 === 0 ? '#4A1120' : '#10141C';
         ctx.fillRect(sx + 2, wallY + 2, segW - 4, wallH - 4);
-        ctx.fillStyle = '#F3F4F6'; ctx.font = '800 8.5px -apple-system, sans-serif';
+        ctx.fillStyle = '#F3F4F6'; ctx.font = '800 8.2px -apple-system, sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.fillText(txt, sx + segW / 2, wallY + wallH / 2 + 0.5);
       });
@@ -1159,6 +1237,38 @@
         ctx.fillStyle = '#FACC15'; ctx.font = '900 10px -apple-system, sans-serif';
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('FINISH', finX + 12, topY - 74);
       }
+    }
+
+    // Overhead Spanduk Promo New BeAT melintas berkala di atas sirkuit!
+    const archPeriod = 640;
+    const archShift = (scrollX * 0.85) % (archPeriod * archBanners.length);
+    for (let rep = -1; rep <= 1; rep++) {
+      archBanners.forEach((bn, idx) => {
+        const ax = idx * archPeriod - archShift + rep * (archPeriod * archBanners.length);
+        if (ax > W + 160 || ax + 185 < -160) return;
+        // Tiang penyangga spanduk di pinggir atas trek
+        ctx.fillStyle = '#374151';
+        ctx.fillRect(ax + 8, topY - 82, 5, 82);
+        ctx.fillRect(ax + 167, topY - 82, 5, 82);
+        // Kain spanduk promo
+        ctx.save();
+        ctx.fillStyle = bn.col;
+        ctx.strokeStyle = bn.acc;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(ax, topY - 82, 180, 32, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = bn.acc;
+        ctx.font = '900 9.5px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(bn.top, ax + 90, topY - 71);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 8px -apple-system, sans-serif';
+        ctx.fillText(bn.sub, ax + 90, topY - 58);
+        ctx.restore();
+      });
     }
 
     const fg = ctx.createLinearGradient(0, botY + 9, 0, H);
@@ -1286,7 +1396,11 @@
     // Idle Zephyr hype talk every 18s during race
     if (racing && !finished && (Date.now() - lastEventAt) > 18000) {
       lastEventAt = Date.now();
-      zephyr.say('Yuk yang baru join, ketik BEAT, VARIO, PCX, atau STYLO! Ketik SERANG buat bikin lawan mundur!', 'idle', 20000);
+      const idleLines = [
+        'Yuk warga Bandung Raya, ketik BEAT, VARIO, PCX, atau STYLO! Ketik SERANG buat bikin lawan mundur!',
+        'Info santai nih! New BeAT lagi promo DP mulai tiga juta, subsidi DP dua setengah juta. Cek link di bio ya!'
+      ];
+      zephyr.say(idleLines[Math.floor(Math.random() * idleLines.length)], 'idle', 22000);
     }
 
     bikes.forEach(b => {
