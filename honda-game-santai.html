@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Honda Gas Bandung 3D WebGL · v375</title>
+<title>Honda Gas Bandung 3D WebGL · v377</title>
 <style>
   :root {
     --bg: #0e0f12;
@@ -206,7 +206,7 @@
   }
 
 
-  /* Live Viewer Name Feed & Top Supporter MVP (v375) */
+  /* Live Viewer Name Feed & Top Supporter MVP (v377) */
   .mvp-pill {
     align-self: flex-start;
     display: inline-flex; align-items: center; gap: 5px;
@@ -238,7 +238,7 @@
   .vf-name { font-weight: 800; color: #f5b942; }
 
 
-  /* Instant How-To-Play Callout & Per-Bike Action Popups (v375) */
+  /* Instant How-To-Play Callout & Per-Bike Action Popups (v377) */
   .howto-banner {
     align-self: flex-start;
     max-width: calc(100% - 128px);
@@ -264,7 +264,7 @@
   .bike-pop.is-gift { background: rgba(217, 155, 22, 0.95); color: #111; }
 
 
-  /* iOS / Apple Spatial Glass Polish & Impact Flash (v375) */
+  /* iOS / Apple Spatial Glass Polish & Impact Flash (v377) */
   .pill, .timer-bar, .route-box, .action-board, .rank-card, .guide-card {
     -webkit-backdrop-filter: blur(18px) saturate(165%);
     backdrop-filter: blur(18px) saturate(165%);
@@ -282,12 +282,47 @@
   }
   .viewer-feed { max-width: calc(100% - 132px); }
 
+
+  #audioUnlockPill {
+    position: fixed; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 45;
+    padding: 10px 18px; border-radius: 999px;
+    background: rgba(18, 140, 74, 0.94);
+    border: 1.5px solid rgba(255,255,255,0.65);
+    color: #fff; font-size: 13px; font-weight: 800;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    cursor: pointer; display: none;
+  }
+
+
+  /* v377: Round Badge & Last-Lap Hype Banner */
+  #lastLapBanner {
+    position: fixed; left: 50%; top: max(198px, env(safe-area-inset-top) + 172px);
+    transform: translateX(-50%);
+    z-index: 28; display: none;
+    padding: 6px 14px; border-radius: 999px;
+    background: linear-gradient(90deg, rgba(200,35,51,0.92), rgba(217,155,22,0.92));
+    border: 1.5px solid rgba(255,255,255,0.65);
+    color: #fff; font-size: 11.5px; font-weight: 850; letter-spacing: 0.02em;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.42);
+    white-space: nowrap;
+  }
+  .round-pill {
+    font-size: 9.5px; font-weight: 800; color: #f5b942;
+    padding: 2px 7px; border-radius: 999px;
+    background: rgba(245,185,66,0.18); border: 1px solid rgba(245,185,66,0.45);
+    margin-left: 4px;
+  }
+
 </style>
 </head>
 <body>
 <div id="glWrap"></div>
 <div id="labelLayer"></div>
 <div id="fxFlash"></div>
+<div id="lastLapBanner">🔥 LAST LAP! Dago di depan mata!</div>
+<button type="button" id="audioUnlockPill">🔊 Tap untuk Aktifkan Suara Mesin & Knalpot</button>
 <div id="webglError">WebGL 3D membutuhkan koneksi awal untuk memuat Three.js CDN. Pastikan internet aktif lalu buka ulang.</div>
 
 <div class="hud-top">
@@ -318,7 +353,7 @@
     </div>
     <div class="route-labels">
       <span>Cibiru</span>
-      <span class="active-loc" id="locBadge">Pasupati</span>
+      <span class="active-loc" id="locBadge">Pasupati</span><span class="round-pill" id="roundPill">R1</span>
       <span>Dago</span>
     </div>
   </div>
@@ -348,7 +383,7 @@
       <span class="guide-chip atk">💥 SERANG</span>
     </div>
     <div class="guide-sub">
-      <span>Daya Motor Cibiru · Gratis Ongkir Bandung</span>
+      <span id="dealerCtaText">Promo New BeAT · DP 3jt · Gratis Ongkir Bdg</span>
       <span>WA Bio: 0851-5507-0692</span>
     </div>
   </div>
@@ -459,10 +494,10 @@
       // Smooth warm matic scooter engine (lowpass filtered dual oscillators — NO harsh buzz!)
       engFilter = c.createBiquadFilter();
       engFilter.type = 'lowpass';
-      engFilter.frequency.setValueAtTime(240, c.currentTime);
-      engFilter.Q.setValueAtTime(2.2, c.currentTime);
+      engFilter.frequency.setValueAtTime(480, c.currentTime);
+      engFilter.Q.setValueAtTime(3.2, c.currentTime);
       var engG = c.createGain();
-      engG.gain.setValueAtTime(0.095, c.currentTime);
+      engG.gain.setValueAtTime(0.28, c.currentTime);
       engFilter.connect(engG); engG.connect(ambGain);
 
       engOsc1 = c.createOscillator();
@@ -473,7 +508,7 @@
       engOsc2 = c.createOscillator();
       engOsc2.type = 'sawtooth';
       engOsc2.frequency.setValueAtTime(152, c.currentTime);
-      var o2g = c.createGain(); o2g.gain.setValueAtTime(0.22, c.currentTime);
+      var o2g = c.createGain(); o2g.gain.setValueAtTime(0.58, c.currentTime);
       engOsc2.connect(o2g); o2g.connect(engFilter); engOsc2.start();
 
       // Soft wind & asphalt tire roll bed (bandpass white noise)
@@ -483,7 +518,7 @@
       for (var i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * 0.5;
       var nSrc = c.createBufferSource(); nSrc.buffer = nBuf; nSrc.loop = true;
       var bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(420, c.currentTime); bp.Q.setValueAtTime(0.8, c.currentTime);
-      roadGain = c.createGain(); roadGain.gain.setValueAtTime(0.048, c.currentTime);
+      roadGain = c.createGain(); roadGain.gain.setValueAtTime(0.11, c.currentTime);
       nSrc.connect(bp); bp.connect(roadGain); roadGain.connect(ambGain);
       nSrc.start();
     } catch (e) {}
@@ -492,10 +527,10 @@
   function updateEnginePitch(leadBoost) {
     if (!ambStarted || !engOsc1 || !engOsc2 || !engFilter || !audioCtx) return;
     var t = audioCtx.currentTime;
-    var targetFreq = 78 + Math.min(48, Math.max(0, leadBoost * 1.9));
+    var targetFreq = 86 + Math.min(72, Math.max(0, leadBoost * 2.8));
     engOsc1.frequency.setTargetAtTime(targetFreq, t, 0.14);
     engOsc2.frequency.setTargetAtTime(targetFreq * 2.01, t, 0.14);
-    engFilter.frequency.setTargetAtTime(220 + Math.min(280, Math.max(0, leadBoost * 11)), t, 0.14);
+    engFilter.frequency.setTargetAtTime(440 + Math.min(540, Math.max(0, leadBoost * 22)), t, 0.10);
     if (ambGain) ambGain.gain.setTargetAtTime(sfxEnabled ? 1 : 0, t, 0.08);
   }
 
@@ -510,13 +545,13 @@
     if (kind === 'car') {
       // Deeper dual-tone MPV/SUV horn ("toot!")
       [330, 415].forEach(function (f) {
-        tone(c, f, f, t, 0.22, 0.042, 'sawtooth');
+        tone(c, f, f, t, 0.26, 0.13, 'sawtooth');
       });
     } else {
       // Classic bright Indonesian scooter "tin-tin!"
       [520, 650].forEach(function (f) {
-        tone(c, f, f, t, 0.085, 0.038, 'triangle');
-        tone(c, f, f, t + 0.125, 0.095, 0.042, 'triangle');
+        tone(c, f, f, t, 0.095, 0.12, 'triangle');
+        tone(c, f, f, t + 0.125, 0.105, 0.13, 'triangle');
       });
     }
   }
@@ -568,6 +603,23 @@
   }
   window.addEventListener('pointerdown', unlockGameAudio, { passive: true });
   window.addEventListener('touchstart', unlockGameAudio, { passive: true });
+
+  var unlockBtn = document.getElementById('audioUnlockPill');
+  function syncUnlockPill() {
+    if (!unlockBtn) return;
+    unlockBtn.style.display = (sfxEnabled && (!audioCtx || audioCtx.state !== 'running')) ? 'block' : 'none';
+  }
+  if (unlockBtn) {
+    unlockBtn.addEventListener('click', function () {
+      unlockGameAudio();
+      startStreetAmbience();
+      sfxBoost();
+      setTimeout(syncUnlockPill, 150);
+    });
+  }
+  setTimeout(syncUnlockPill, 600);
+  setInterval(syncUnlockPill, 1800);
+
   window.addEventListener('click', unlockGameAudio, { once: true, passive: true });
 
   function speak(txt, force) {
@@ -1140,6 +1192,31 @@
   var viewerItems = [];
   var supporterScores = {};
 
+  // --- v377: Round Cycle, Team Membership & Last-Lap Hype ---
+  var roundNum = 1;
+  var lastLapAnnounced = false;
+  var teamMembers = { beat: {}, vario: {}, pcx: {}, stylo: {} };
+  var userTeam = {};
+  function joinTeam(user, bikeId) {
+    var u = String(user || '').trim().slice(0, 16);
+    if (!u || u === 'Penonton' || !teamMembers[bikeId]) return;
+    var prev = userTeam[u];
+    if (prev && prev !== bikeId) delete teamMembers[prev][u];
+    userTeam[u] = bikeId;
+    teamMembers[bikeId][u] = 1;
+  }
+  function getTeamCount(bikeId) {
+    return Object.keys(teamMembers[bikeId] || {}).length;
+  }
+  function getTopSupporter() {
+    var topU = '', topP = 0;
+    for (var k in supporterScores) {
+      if (supporterScores[k] > topP) { topP = supporterScores[k]; topU = k; }
+    }
+    return topU ? { user: topU, pts: topP } : null;
+  }
+
+
   function safeTxt(s) {
     return String(s || '').replace(/[<>&]/g, '');
   }
@@ -1169,12 +1246,25 @@
   
   // Rotating How-To-Play Banner (teaches new TikTok viewers in 2 seconds)
   var HOWTO_STEPS = [
-    '1️⃣ Komen BEAT / VARIO / PCX / STYLO = Dorong!',
-    '2️⃣ Komen SERANG [tipe] = Bikin Lawan Mundur!',
-    '3️⃣ Tap Like = Turbo · Gift = Perisai/Rudal/EMP!'
+    'LIVE GAME · Komen: BEAT / VARIO / PCX / STYLO',
+    'SERANG [tipe] = Lawan Mundur · Share = Nitro!',
+    'Gift: 🌹 Perisai · 🍩 Rudal · 👑 EMP Semua!'
   ];
   var howtoIdx = 0;
   var howtoEl = document.getElementById('howtoBanner');
+
+  var DEALER_CTAS = [
+    'Promo New BeAT · DP 3jt · Gratis Ongkir Bdg',
+    'Potong Tenor 29→28 & 23→22 · Daya Motor Cibiru',
+    'Bonus Helm, Jaket & Toolkit · Chat WA Bio!'
+  ];
+  var dcIdx = 0;
+  setInterval(function () {
+    dcIdx = (dcIdx + 1) % DEALER_CTAS.length;
+    var el = document.getElementById('dealerCtaText');
+    if (el) el.textContent = DEALER_CTAS[dcIdx];
+  }, 4500);
+
   setInterval(function () {
     howtoIdx = (howtoIdx + 1) % HOWTO_STEPS.length;
     if (howtoEl) howtoEl.textContent = HOWTO_STEPS[howtoIdx];
@@ -1242,7 +1332,7 @@
           pushViewerEvent(user, '💥 SERANG ' + target.toUpperCase(), 'atk', 12); showBikePop(target, '💥 -12m!', 'atk'); attackBike(target, 12, user + ' SERANG ' + target.toUpperCase() + ' (-12m)!');
         } else {
           flashAb('abChat');
-          pushViewerEvent(user, '💬 ' + target.toUpperCase() + ' +12m', 'chat', 10); showBikePop(target, '🔥 +12m ' + user.slice(0,9), 'chat'); boostBike(target, 12, user + ' komen ' + target.toUpperCase() + ' (+12m)!', false, false);
+          joinTeam(user, target); pushViewerEvent(user, '💬 ' + target.toUpperCase() + ' +12m', 'chat', 10); showBikePop(target, '🔥 +12m ' + user.slice(0,9), 'chat'); boostBike(target, 12, user + ' komen ' + target.toUpperCase() + ' (+12m)!', false, false);
         }
       }
     } else if (t === 'gift') {
@@ -1313,10 +1403,18 @@
   });
 
   function restart() {
+    roundNum++;
+    lastLapAnnounced = false;
+    teamMembers = { beat: {}, vario: {}, pcx: {}, stylo: {} };
+    userTeam = {};
+    supporterScores = {};
+    if (mvpEl) mvpEl.textContent = '👑 MVP R' + roundNum + ': Menunggu supporter...';
+    var rp = document.getElementById('roundPill'); if (rp) rp.textContent = 'R' + roundNum;
     raceDone = false; clearTimeout(finishTimer);
     document.getElementById('finishBanner').classList.remove('is-open');
     bikes.forEach(function (b) { b.dist = 0; b.boost = 0; b.shield = 0; b.lean = 0; });
-    raceStart = performance.now(); speak(pick('start'), true);
+    raceStart = performance.now();
+    speak('Ronde ' + roundNum + ' dimulai! Ketik Beat, Vario, PCX, atau Stylo buat masuk tim sekarang!', true);
   }
 
   window.addEventListener('resize', function () {
@@ -1348,20 +1446,27 @@
     updateEnginePitch(sorted[0].boost);
     if (!raceDone && Math.random() < 0.0022) playKlakson('car');
 
-    // Scroll road texture & props
+    // True sweeping Bandung road curve bending (tikungan nyata!)
+    var roadCurve = Math.sin(leadDist * 0.009) * 0.0016;
     roadTex.offset.y -= dt * 1.45;
     propSlices.forEach(function (sl) {
       sl.position.z += dt * 36;
       if (sl.position.z > 20) sl.position.z -= propSlices.length * 18;
+      var dz = Math.max(0, -sl.position.z);
+      sl.position.x = roadCurve * dz * dz;
     });
     [sign1, sign2].forEach(function (sg) {
       sg.position.z += dt * 36;
       if (sg.position.z > 18) sg.position.z -= 220;
       sg.visible = sg.position.z < -6;
+      var dzs = Math.max(0, -sg.position.z);
+      sg.position.x = roadCurve * dzs * dzs;
     });
     traffic.forEach(function (c) {
       c.z += dt * (36 - c.speed);
       if (c.z > 16) c.z = -180 - Math.random() * 40;
+      var dzc = Math.max(0, -c.z);
+      c.mesh.position.x = c.lane + roadCurve * dzc * dzc;
       c.mesh.position.z = c.z;
     });
 
@@ -1446,14 +1551,24 @@
     } else {
       finishGate.visible = false;
     }
+    var llb = document.getElementById('lastLapBanner');
+    if (llb) llb.style.display = (!raceDone && distToFinish <= 320 && distToFinish > 0) ? 'block' : 'none';
+    if (!raceDone && !lastLapAnnounced && distToFinish <= 320) {
+      lastLapAnnounced = true;
+      speak('Last lap! 300 meter lagi finish di Dago! Ayo tim ' + sorted[0].name + ' pertahankan, tim lain kejar sekarang!', true);
+    }
 
     if (!raceDone && leadDist >= FINISH_M) {
       raceDone = true;
-      document.getElementById('finishTitle').textContent = 'Juara: ' + sorted[0].name + '!';
-      document.getElementById('finishSub').textContent = 'Finish di Dago! Balapan baru otomatis dimulai dalam 5 detik.';
+      var mvp = getTopSupporter();
+      var winCount = getTeamCount(sorted[0].id);
+      document.getElementById('finishTitle').textContent = '🏆 R' + roundNum + ' · Juara: Tim ' + sorted[0].name + '!';
+      document.getElementById('finishSub').textContent = (mvp ? ('👑 MVP: ' + mvp.user + ' (' + mvp.pts + ' pt) · ') : '') + '👥 ' + winCount + ' pendukung. Ronde ' + (roundNum + 1) + ' mulai dalam 6 detik...';
       document.getElementById('finishBanner').classList.add('is-open');
-      sfxFinish(); speak(pick('finish'), true);
-      finishTimer = setTimeout(restart, 5000);
+      var llbHide = document.getElementById('lastLapBanner'); if (llbHide) llbHide.style.display = 'none';
+      sfxFinish();
+      speak('Finish di Dago! Juara ronde ' + roundNum + ' adalah Tim ' + sorted[0].name + (mvp ? (', selamat buat MVP ' + mvp.user) : '') + '! Ronde berikutnya segera dimulai!', true);
+      finishTimer = setTimeout(restart, 6000);
     }
 
     // Minimal DOM UI update
@@ -1465,13 +1580,13 @@
     document.getElementById('locBadge').textContent = pct < 35 ? 'Cibiru' : (pct < 72 ? 'Pasupati' : 'Dago');
     var map = { beat: 'dotBeat', vario: 'dotVario', pcx: 'dotPcx', stylo: 'dotStylo' };
     bikes.forEach(function (b) { var d = document.getElementById(map[b.id]); if (d) d.style.left = Math.min(100, (b.dist / FINISH_M) * 100) + '%'; });
-    var sig = sorted.map(function (b, i) { return b.id + ':' + i + ':' + Math.round(b.dist); }).join('|');
+    var sig = sorted.map(function (b, i) { return b.id + ':' + i + ':' + Math.round(b.dist) + ':' + getTeamCount(b.id); }).join('|');
     if (sig !== lastRankSig) {
       lastRankSig = sig;
       var h = '';
       for (var i = 0; i < sorted.length; i++) {
         var x = sorted[i];
-        h += '<div class="rank-card' + (i === 0 ? ' is-lead' : '') + '"><div class="rc-top"><i class="rc-dot" style="background:' + x.hex + '"></i>#' + (i + 1) + ' ' + x.name + '</div><div class="rc-dist">' + Math.round(x.dist) + 'm</div></div>';
+        h += '<div class="rank-card' + (i === 0 ? ' is-lead' : '') + '"><div class="rc-top"><i class="rc-dot" style="background:' + x.hex + '"></i>#' + (i + 1) + ' ' + x.name + '</div><div class="rc-dist">' + Math.round(x.dist) + 'm · 👥' + getTeamCount(x.id) + '</div></div>';
       }
       document.getElementById('rankStrip').innerHTML = h;
     }
