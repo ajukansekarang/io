@@ -75,7 +75,7 @@
       padding: 4px 8px; border-radius: 999px;
       background: rgba(14,15,18,0.84);
       border: 1px solid rgba(255,255,255,0.14);
-      backdrop-filter: blur(8px);
+      /* GPU-safe fill, no readback blur */
       font-size: 9.5px; font-weight: 800; letter-spacing: 0.3px;
       color: #F4F5F7; white-space: nowrap;
     }
@@ -107,7 +107,7 @@
       border-radius: 9px;
       background: rgba(10,11,15,0.82);
       border: 1px solid rgba(255,255,255,0.12);
-      backdrop-filter: blur(6px);
+      /* GPU-safe fill, no readback blur */
       padding: 0 56px 0 9px;
       display: flex; align-items: center;
     }
@@ -319,7 +319,7 @@
     /* Winner Podium */
     .podium {
       position: absolute; inset: 0;
-      background: rgba(8,9,13,0.84); backdrop-filter: blur(8px);
+      background: rgba(8,9,13,0.84); /* GPU-safe fill, no readback blur */
       display: none; flex-direction: column; align-items: center; justify-content: center;
       padding: 18px; z-index: 20; text-align: center;
     }
@@ -394,7 +394,8 @@
     .btn-emboss.is-special span { color: #FDE047; }
     .btn-emboss.is-follow { background: linear-gradient(180deg, #D97706, #B45309); color: #fff; }
     .btn-emboss.is-follow span { color: rgba(255,255,255,0.88); }
-  </style>
+    #raceCanvas { transform: translate3d(0,0,0); will-change: transform; backface-visibility: hidden; }
+</style>
 </head>
 <body>
   <div class="app">
@@ -835,7 +836,7 @@
 
   const stage = document.getElementById('raceStage');
   const canvas = document.getElementById('raceCanvas');
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true }) || canvas.getContext('2d');
   let W = 0, H = 0, DPR = 1;
 
   let roundNum = 1, scrollX = 0, camSpeed = 160, shake = 0, speedFlash = 0, empWave = 0;
@@ -847,6 +848,9 @@
 
   const particles = [], floaters = [], confetti = [], projectiles = [];
   const feedItems = [];
+  const MAX_PARTICLES = 60, MAX_PROJECTILES = 12, MAX_FLOATERS = 10, MAX_CONFETTI = 50;
+  const _gradCache = { w: 0, h: 0, sky: null, road: null, floor: null };
+  let _feedTimer = null, _lastRankSig = '';
   const stars = Array.from({ length: 34 }, () => ({ x: Math.random(), y: Math.random() * 0.25, r: 0.6 + Math.random() * 1.3, tw: Math.random() * Math.PI * 2 }));
   const buildings = Array.from({ length: 22 }, (_, i) => ({
     x: i * 54, w: 28 + Math.random() * 28, h: 34 + Math.random() * 62,
@@ -869,7 +873,7 @@
   const pickUser = (u) => (u && String(u).trim()) ? String(u).trim().slice(0, 14) : sampleUsers[Math.floor(Math.random() * sampleUsers.length)];
 
   function resize() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    DPR = Math.min(window.devicePixelRatio || 1, 1.5); if (typeof _gradCache !== 'undefined') { _gradCache.w = 0; }
     W = stage.clientWidth; H = stage.clientHeight;
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -896,13 +900,19 @@
   function pushFeed(kind, user, text) {
     feedItems.unshift({ kind, user, text });
     if (feedItems.length > 2) feedItems.pop();
-    document.getElementById('feedStack').innerHTML = feedItems.map(it =>
-      `<div class="feed-item is-${it.kind}"><b>${escapeHtml(it.user)}</b> ${escapeHtml(it.text)}</div>`
-    ).join('');
+    if (_feedTimer) return;
+    _feedTimer = setTimeout(() => {
+      _feedTimer = null;
+      const el = document.getElementById('feedStack');
+      if (el) el.innerHTML = feedItems.map(it =>
+        `<div class="feed-item is-${it.kind}"><b>${escapeHtml(it.user)}</b> ${escapeHtml(it.text)}</div>`
+      ).join('');
+    }, 160);
   }
 
   function spawnExhaust(x, y, color, intensity) {
-    const count = intensity > 1.5 ? 4 : 2;
+    if (particles.length >= MAX_PARTICLES) return;
+    const count = particles.length > 35 ? 1 : (intensity > 1.5 ? 3 : 2);
     for (let i = 0; i < count; i++) {
       particles.push({
         x, y: y + (Math.random() - 0.5) * 8,
@@ -914,7 +924,10 @@
     }
   }
   function spawnSparks(x, y, color, count = 10) {
-    for (let i = 0; i < count; i++) {
+    const room = MAX_PARTICLES - particles.length;
+    if (room <= 0) return;
+    const n = Math.min(count, room, 12);
+    for (let i = 0; i < n; i++) {
       particles.push({
         x, y, vx: -120 - Math.random() * 280, vy: -90 + Math.random() * 140,
         life: 0.28 + Math.random() * 0.28, maxLife: 0.56,
@@ -924,7 +937,7 @@
   }
   function spawnConfetti() {
     const colors = ['#FACC15', '#EF4444', '#0EA5E9', '#22C55E', '#FFFFFF', '#A855F7'];
-    for (let i = 0; i < 75; i++) {
+    for (let i = 0; i < MAX_CONFETTI; i++) {
       confetti.push({
         x: Math.random() * W, y: -20 - Math.random() * 140,
         vx: (Math.random() - 0.5) * 90, vy: 110 + Math.random() * 180,
@@ -934,6 +947,7 @@
     }
   }
   function spawnFloater(x, y, text, color) {
+    if (floaters.length >= MAX_FLOATERS) floaters.shift();
     floaters.push({ x, y, text, color, life: 1.0, maxLife: 1.0 });
   }
 
@@ -1013,6 +1027,7 @@
     const tx = getBikeScreenX(tBike);
 
     // Visual projectile flying into the target!
+    if (projectiles.length >= MAX_PROJECTILES) { const oldPr = projectiles.shift(); if (oldPr && oldPr.onHit) oldPr.onHit(); }
     projectiles.push({
       x: 10, y: g.yMid, tx, ty: g.yMid,
       color: '#EF4444', speed: 860,
@@ -1253,18 +1268,22 @@
       zephyr.say(`Waduh disalip! ${lead.short} ambil alih posisi satu!`, 'ov', 7500);
     }
     document.getElementById('mmDist').textContent = `${Math.round(lead.pos)}/${RACE_DIST}m`;
-    document.getElementById('rankStrip').innerHTML = sorted.map((b, i) => `
-      <div class="rank-pill ${i === 0 ? 'is-lead' : ''} ${b.stunTimer > 0 ? 'is-stun' : ''} ${b.shieldTimer > 0 ? 'is-shield' : ''}">
-        <div class="rank-top">
-          <span class="rank-name"><span class="rank-swatch" style="background:${b.color}"></span>#${i+1} ${b.short}</span>
-          <span class="rank-dist">${Math.round(b.pos)}m</span>
+    const rankSig = sorted.map(b => `${b.id}:${Math.round(b.pos)}:${b.wins}:${b.shieldTimer>0?1:0}:${b.stunTimer>0?1:0}:${(b.lastSupporter||'').slice(0,6)}`).join('|');
+    if (rankSig !== _lastRankSig) {
+      _lastRankSig = rankSig;
+      document.getElementById('rankStrip').innerHTML = sorted.map((b, i) => `
+        <div class="rank-pill ${i === 0 ? 'is-lead' : ''} ${b.stunTimer > 0 ? 'is-stun' : ''} ${b.shieldTimer > 0 ? 'is-shield' : ''}">
+          <div class="rank-top">
+            <span class="rank-name"><span class="rank-swatch" style="background:${b.color}"></span>#${i+1} ${b.short}</span>
+            <span class="rank-dist">${Math.round(b.pos)}m</span>
+          </div>
+          <div class="rank-meta">
+            <span>${b.shieldTimer > 0 ? '🛡️' : b.stunTimer > 0 ? '💥' : (b.lastSupporter ? '@' + b.lastSupporter.slice(0,6) : 'gas')}</span>
+            <span class="rank-wins">${b.wins}W</span>
+          </div>
         </div>
-        <div class="rank-meta">
-          <span>${b.shieldTimer > 0 ? '🛡️' : b.stunTimer > 0 ? '💥' : (b.lastSupporter ? '@' + b.lastSupporter.slice(0,6) : 'gas')}</span>
-          <span class="rank-wins">${b.wins}W</span>
-        </div>
-      </div>
-    `).join('');
+      `).join('');
+    }
     bikes.forEach(b => {
       const el = document.getElementById('mm-' + b.id);
       if (el) el.style.left = Math.min(100, (b.dispPos / RACE_DIST) * 100) + '%';
@@ -1279,8 +1298,14 @@
   // ===== RENDER =====
   function drawSkyAndCity(t) {
     const horizonY = H * 0.415;
-    const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
-    sky.addColorStop(0, '#07080C'); sky.addColorStop(0.55, '#151019'); sky.addColorStop(1, '#31131E');
+    if (_gradCache.w !== W || _gradCache.h !== H || !_gradCache.sky) {
+      _gradCache.w = W; _gradCache.h = H;
+      const _s = ctx.createLinearGradient(0, 0, 0, horizonY);
+      _s.addColorStop(0, '#07080C'); _s.addColorStop(0.55, '#151019'); _s.addColorStop(1, '#31131E');
+      _gradCache.sky = _s;
+      _gradCache.road = null; _gradCache.floor = null;
+    }
+    const sky = _gradCache.sky;
     ctx.fillStyle = sky; ctx.fillRect(0, 0, W, horizonY + 12);
 
     for (const s of stars) {
@@ -1411,8 +1436,12 @@
     const topY = H * 0.428;
     const botY = H * 0.736;
     const trackH = botY - topY;
-    const rg = ctx.createLinearGradient(0, topY, 0, botY);
-    rg.addColorStop(0, '#1B1D23'); rg.addColorStop(0.5, '#22252C'); rg.addColorStop(1, '#17191F');
+    if (!_gradCache.road) {
+      const _r = ctx.createLinearGradient(0, topY, 0, botY);
+      _r.addColorStop(0, '#1B1D23'); _r.addColorStop(0.5, '#22252C'); _r.addColorStop(1, '#17191F');
+      _gradCache.road = _r;
+    }
+    const rg = _gradCache.road;
     ctx.fillStyle = rg; ctx.fillRect(0, topY, W, trackH);
 
     ctx.fillStyle = 'rgba(255,255,255,0.035)';
@@ -1503,8 +1532,12 @@
       });
     }
 
-    const fg = ctx.createLinearGradient(0, botY + 9, 0, H);
-    fg.addColorStop(0, '#0B0C10'); fg.addColorStop(1, '#07080A');
+    if (!_gradCache.floor) {
+      const _f = ctx.createLinearGradient(0, botY + 9, 0, H);
+      _f.addColorStop(0, '#0B0C10'); _f.addColorStop(1, '#07080A');
+      _gradCache.floor = _f;
+    }
+    const fg = _gradCache.floor;
     ctx.fillStyle = fg; ctx.fillRect(0, botY + 9, W, H - botY);
   }
 
@@ -1675,8 +1708,19 @@
     }
 
     ctx.save(); ctx.translate(x, y + bob); ctx.rotate(-b.wheelie);
-    if (b.stunTimer > 0) ctx.filter = 'brightness(0.75) sepia(1) hue-rotate(-50deg) saturate(3)';
-    else if (b.boostTimer > 0) { ctx.shadowColor = b.boostType === 'nitro' ? '#A855F7' : b.color; ctx.shadowBlur = 16; }
+    if (b.boostTimer > 0) {
+      ctx.save();
+      ctx.globalAlpha = 0.28 + Math.sin(t * 22) * 0.08;
+      ctx.fillStyle = b.boostType === 'nitro' ? '#A855F7' : b.color;
+      ctx.beginPath(); ctx.ellipse(0, -bh * 0.08, bw * 0.56, bh * 0.44, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    } else if (b.stunTimer > 0) {
+      ctx.save();
+      ctx.globalAlpha = 0.34 + Math.sin(t * 28) * 0.16;
+      ctx.fillStyle = '#EF4444';
+      ctx.beginPath(); ctx.ellipse(0, -bh * 0.08, bw * 0.52, bh * 0.40, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
     if (b.imgReady) ctx.drawImage(b.img, -bw / 2, -bh * 0.62, bw, bh);
     drawCuteRider(b, bw, bh, t);
     ctx.restore();
@@ -1703,13 +1747,16 @@
       ctx.restore();
     }
 
-    // Attack Projectiles
+    // Attack Projectiles (double-layer glow, zero shadowBlur)
     for (const pr of projectiles) {
-      ctx.save();
-      ctx.fillStyle = pr.color; ctx.shadowColor = '#EF4444'; ctx.shadowBlur = 14;
+      ctx.globalAlpha = 0.35;
+      ctx.fillStyle = '#EF4444';
+      ctx.beginPath(); ctx.ellipse(pr.x, pr.y, 20, 9, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = pr.color;
       ctx.beginPath(); ctx.ellipse(pr.x, pr.y, 14, 4.5, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#FEF08A'; ctx.beginPath(); ctx.arc(pr.x + 10, pr.y, 3.5, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
+      ctx.fillStyle = '#FEF08A';
+      ctx.beginPath(); ctx.arc(pr.x + 10, pr.y, 3.5, 0, Math.PI * 2); ctx.fill();
     }
 
     for (const p of particles) {
