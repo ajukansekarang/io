@@ -298,8 +298,8 @@
 
   /* v377: Round Badge & Last-Lap Hype Banner */
   #lastLapBanner {
-    position: fixed; left: 50%; top: max(198px, env(safe-area-inset-top) + 172px);
-    transform: translateX(-50%);
+    position: fixed; left: 12px; top: max(304px, env(safe-area-inset-top) + 278px);
+    transform: none;
     z-index: 28; display: none;
     padding: 6px 14px; border-radius: 999px;
     background: linear-gradient(90deg, rgba(200,35,51,0.92), rgba(217,155,22,0.92));
@@ -1040,100 +1040,226 @@
   sign2.position.z = -168;
   scene.add(sign2);
 
-  // Build Sculpted Rounded 3D Honda Scooter + Cute Rider (proper matic proportions)
+  // Helper: Realistic Bandung license plate CanvasTexture
+  function makePlateTex(plateStr) {
+    var c = document.createElement('canvas'); c.width = 160; c.height = 76;
+    var g = c.getContext('2d');
+    g.fillStyle = '#f8fafc'; g.fillRect(0, 0, 160, 76);
+    g.strokeStyle = '#111827'; g.lineWidth = 6; g.strokeRect(3, 3, 154, 70);
+    g.fillStyle = '#111827'; g.font = 'bold 28px Arial, sans-serif'; g.textAlign = 'center';
+    g.fillText(plateStr, 80, 42);
+    g.font = 'bold 14px Arial, sans-serif';
+    g.fillText('12 · 29', 80, 62);
+    var t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }
+
+  // Build Detailed Model-Specific 3D Honda Matic Scooter + Tailored Rider
   function buildRider3D(cfg) {
     var g = new THREE.Group();
+    var id = cfg.id || 'beat';
     var sx = cfg.scaleX || 1.0, sw = cfg.scaleW || 1.0;
-    var bodyMat = new THREE.MeshStandardMaterial({ color: cfg.color, metalness: 0.48, roughness: 0.24 });
-    var trimMat = new THREE.MeshStandardMaterial({ color: 0x1b1e24, roughness: 0.55, metalness: 0.18 });
-    var chromeMat = new THREE.MeshStandardMaterial({ color: 0xd8dce2, metalness: 0.88, roughness: 0.18 });
-    var tireMat = new THREE.MeshStandardMaterial({ color: 0x101216, roughness: 0.92 });
-    var tailMat = new THREE.MeshStandardMaterial({ color: 0xff1f44, emissive: 0xff1a3c, emissiveIntensity: 2.4 });
-    var plateMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
-    var helmetMat = new THREE.MeshStandardMaterial({ color: cfg.helmet, metalness: 0.22, roughness: 0.14 });
-    var visorMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.92, roughness: 0.06 });
-    var jacketMat = new THREE.MeshStandardMaterial({ color: cfg.jacket, roughness: 0.72 });
-    var pantsMat = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.82 });
 
-    // Rounded Tires
-    var wheelGeo = new THREE.CylinderGeometry(0.30, 0.30, 0.17, 20);
-    wheelGeo.rotateZ(Math.PI / 2);
-    var wRear = new THREE.Mesh(wheelGeo, tireMat); wRear.position.set(0, 0.30, 0.66); wRear.castShadow = true; g.add(wRear);
-    var wFront = new THREE.Mesh(wheelGeo, tireMat); wFront.position.set(0, 0.30, -0.68); wFront.castShadow = true; g.add(wFront);
+    var isPcx = (id === 'pcx');
+    var isStylo = (id === 'stylo');
+    var isVario = (id === 'vario');
 
-    // Rear mudguard / fender + white Bandung plate
-    var fender = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.30, 0.08), trimMat);
-    fender.position.set(0, 0.44, 0.90); fender.rotation.x = 0.32; g.add(fender);
-    var plate = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.12, 0.03), plateMat);
-    plate.position.set(0, 0.48, 0.95); plate.rotation.x = 0.32; g.add(plate);
+    var bodyMat = new THREE.MeshStandardMaterial({ color: cfg.color, metalness: isPcx ? 0.62 : 0.48, roughness: isPcx ? 0.18 : 0.24 });
+    var accentMat = new THREE.MeshStandardMaterial({ color: isStylo ? 0xd9d2c5 : (isVario ? 0x18181b : (isPcx ? 0x9ca3af : 0xe5e7eb)), metalness: isStylo ? 0.5 : 0.25, roughness: 0.28 });
+    var trimMat = new THREE.MeshStandardMaterial({ color: 0x16191f, roughness: 0.58, metalness: 0.16 });
+    var seatMat = new THREE.MeshStandardMaterial({ color: isStylo ? 0x5c3a21 : 0x1b1d22, roughness: 0.72, metalness: 0.05 });
+    var chromeMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.9, roughness: 0.15 });
+    var shockMat = new THREE.MeshStandardMaterial({ color: isVario ? 0xef4444 : (isPcx ? 0xf5b942 : 0xcbd5e1), metalness: 0.78, roughness: 0.22 });
+    var tireMat = new THREE.MeshStandardMaterial({ color: 0x0f1115, roughness: 0.94, metalness: 0.04 });
+    var rimMat = new THREE.MeshStandardMaterial({ color: isStylo ? 0xc7ccd4 : (isPcx ? 0xd4a64a : 0x20242c), metalness: 0.72, roughness: 0.28 });
+    var tailMat = new THREE.MeshStandardMaterial({ color: 0xff1a3c, emissive: 0xff1433, emissiveIntensity: 2.8 });
+    var amberMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 1.5 });
+    var plateMap = makePlateTex(isPcx ? 'D 160 PC' : (isVario ? 'D 5160 VR' : (isStylo ? 'D 160 ST' : 'D 4821 BT')));
+    var plateMat = new THREE.MeshStandardMaterial({ map: plateMap, roughness: 0.42 });
+    var helmetMat = new THREE.MeshStandardMaterial({ color: cfg.helmet, metalness: 0.28, roughness: 0.12 });
+    var visorMat = new THREE.MeshStandardMaterial({ color: 0x0c111d, metalness: 0.94, roughness: 0.05 });
+    var jacketMat = new THREE.MeshStandardMaterial({ color: cfg.jacket, roughness: 0.68 });
+    var pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
 
-    // Sculpted rounded rear fairing (scaled capsule/sphere feel, NOT flat box!)
-    var bodyCore = new THREE.Mesh(new THREE.SphereGeometry(0.38, 18, 14), bodyMat);
-    bodyCore.scale.set(0.95 * sx, 0.68 * sw, 1.55);
-    bodyCore.position.set(0, 0.64, 0.28); bodyCore.castShadow = true; g.add(bodyCore);
+    // --- Helper: Wheel with Tire + Alloy Rim + Hub + Spokes ---
+    function makeWheel(radius, width) {
+      var wg = new THREE.Group();
+      var tire = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.78, width * 0.44, 12, 24), tireMat);
+      tire.rotation.y = Math.PI / 2; tire.castShadow = true; wg.add(tire);
+      var rim = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.56, radius * 0.56, width * 0.68, 16), rimMat);
+      rim.rotation.z = Math.PI / 2; wg.add(rim);
+      var hub = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.22, radius * 0.22, width * 0.82, 12), chromeMat);
+      hub.rotation.z = Math.PI / 2; wg.add(hub);
+      return wg;
+    }
+    var rRad = isPcx ? 0.34 : (isVario ? 0.33 : 0.30);
+    var rWid = isPcx ? 0.24 : (isVario ? 0.21 : 0.18);
+    var wRear = makeWheel(rRad, rWid); wRear.position.set(0, rRad, 0.72); g.add(wRear);
+    var wFront = makeWheel(rRad * 0.96, rWid * 0.86); wFront.position.set(0, rRad * 0.96, -0.74); g.add(wFront);
 
-    // Contoured seat & rear grab rail
-    var seat = new THREE.Mesh(new THREE.CapsuleGeometry(0.18 * sx, 0.56, 6, 12), trimMat);
-    seat.rotation.x = Math.PI / 2; seat.scale.set(1.2, 1.0, 0.62);
-    seat.position.set(0, 0.86, 0.22); g.add(seat);
-    var grab = new THREE.Mesh(new THREE.TorusGeometry(0.22 * sx, 0.03, 6, 14, Math.PI), chromeMat);
-    grab.rotation.x = Math.PI / 2; grab.position.set(0, 0.84, 0.64); g.add(grab);
+    // --- Mechanical Rear: CVT Box (Left), Coil Shock Absorbers, Swingarm ---
+    var cvt = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.20, 0.62), new THREE.MeshStandardMaterial({ color: 0x262a33, metalness: 0.55, roughness: 0.38 }));
+    cvt.position.set(-0.18 * sx, 0.34, 0.48); cvt.rotation.x = 0.08; g.add(cvt);
+    var cvtCap = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.18, 12), chromeMat);
+    cvtCap.rotation.z = Math.PI / 2; cvtCap.position.set(-0.18 * sx, 0.35, 0.70); g.add(cvtCap);
 
-    // Angled chrome exhaust muffler (right)
-    var pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.072, 0.68, 12), chromeMat);
-    pipe.rotation.x = Math.PI / 2 - 0.22; pipe.position.set(0.29 * sx, 0.34, 0.58); g.add(pipe);
+    // Rear Shock(s) — PCX gets twin shocks!
+    var shockXs = isPcx ? [-0.21 * sx, 0.21 * sx] : [-0.19 * sx];
+    shockXs.forEach(function (shX) {
+      var sh = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.34, 10), shockMat);
+      sh.position.set(shX, 0.52, 0.62); sh.rotation.x = -0.32; g.add(sh);
+    });
 
-    // Front shield
-    var frontFair = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), bodyMat);
-    frontFair.scale.set(0.92 * sx, 1.15, 0.68);
-    frontFair.position.set(0, 0.78, -0.48); frontFair.rotation.x = 0.2; g.add(frontFair);
+    // --- Angled Exhaust Muffler + Heat Shield (Right Side) ---
+    var pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.082, isPcx ? 0.78 : 0.66, 12), trimMat);
+    pipe.rotation.x = Math.PI / 2 - 0.24; pipe.position.set(0.28 * sx, 0.37, 0.58); pipe.castShadow = true; g.add(pipe);
+    var shieldHeat = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.11, isPcx ? 0.48 : 0.38), isStylo ? chromeMat : accentMat);
+    shieldHeat.rotation.x = -0.24; shieldHeat.position.set(0.35 * sx, 0.38, 0.57); g.add(shieldHeat);
+    var tip = new THREE.Mesh(new THREE.CylinderGeometry(0.046, 0.054, 0.12, 10), chromeMat);
+    tip.rotation.x = Math.PI / 2 - 0.24; tip.position.set(0.28 * sx, 0.45, 0.90); g.add(tip);
 
-    // Bright curved LED tail light
-    var tail = new THREE.Mesh(new THREE.BoxGeometry(0.34 * sx, 0.09, 0.07), tailMat);
-    tail.position.set(0, 0.70, 0.85); g.add(tail);
+    // --- Rear Fender / Spakbor + Realistic Bandung Plate + Separated Sein ---
+    var fender = new THREE.Mesh(new THREE.BoxGeometry(0.28 * sx, 0.34, 0.06), trimMat);
+    fender.position.set(0, 0.48, 0.95); fender.rotation.x = 0.28; g.add(fender);
+    var plate = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.135, 0.024), plateMat);
+    plate.position.set(0, 0.49, 0.99); plate.rotation.x = 0.28; g.add(plate);
+    // Amber turn signal pods (sein kiri/kanan)
+    [-0.19 * sx, 0.19 * sx].forEach(function (ax) {
+      var stalkS = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.032, 0.032), trimMat);
+      stalkS.position.set(ax * 0.85, 0.56, 0.93); g.add(stalkS);
+      var bulb = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.045, 0.042), amberMat);
+      bulb.position.set(ax * 1.12, 0.56, 0.93); g.add(bulb);
+    });
 
-    // Handlebars + dual side mirrors
-    var bar = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.86, 8), chromeMat);
-    bar.rotation.z = Math.PI / 2; bar.position.set(0, 1.16, -0.42); g.add(bar);
+    // --- Model-Specific Sculpted Rear Fairings (BeAT / Vario / PCX / Stylo) ---
+    if (isStylo) {
+      // Retro wide European hips + chrome belt line
+      var hipL = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), bodyMat);
+      hipL.scale.set(0.68, 0.78, 1.58); hipL.position.set(-0.20, 0.68, 0.36); hipL.castShadow = true; g.add(hipL);
+      var hipR = hipL.clone(); hipR.position.x = 0.20; g.add(hipR);
+      var belt = new THREE.Mesh(new THREE.TorusGeometry(0.35, 0.024, 8, 20, Math.PI), chromeMat);
+      belt.rotation.x = Math.PI / 2; belt.scale.set(1.06, 1.48, 1); belt.position.set(0, 0.70, 0.34); g.add(belt);
+      var centerTail = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.28, 0.52), bodyMat);
+      centerTail.position.set(0, 0.70, 0.56); g.add(centerTail);
+    } else if (isPcx) {
+      // Long, wide maxi-scooter luxury body
+      var sideL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.36, 1.18), bodyMat);
+      sideL.position.set(-0.26, 0.69, 0.30); sideL.rotation.x = -0.10; sideL.rotation.y = 0.08; sideL.castShadow = true; g.add(sideL);
+      var sideR = sideL.clone(); sideR.position.x = 0.26; sideR.rotation.y = -0.08; g.add(sideR);
+      var deck = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.26, 0.92), bodyMat);
+      deck.position.set(0, 0.72, 0.44); g.add(deck);
+      var chromeTrim = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.05, 0.72), chromeMat);
+      chromeTrim.position.set(0, 0.60, 0.42); g.add(chromeTrim);
+    } else if (isVario) {
+      // Aggressive muscular sharp angular fairing
+      var vL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.34, 0.98), bodyMat);
+      vL.position.set(-0.22, 0.72, 0.36); vL.rotation.x = -0.22; vL.rotation.y = 0.14; vL.castShadow = true; g.add(vL);
+      var vR = vL.clone(); vR.position.x = 0.22; vR.rotation.y = -0.14; g.add(vR);
+      var vCore = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.26, 0.74), accentMat);
+      vCore.position.set(0, 0.74, 0.46); vCore.rotation.x = -0.20; g.add(vCore);
+      var vTop = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.12, 0.46), bodyMat);
+      vTop.position.set(0, 0.84, 0.54); vTop.rotation.x = -0.22; g.add(vTop);
+    } else {
+      // BeAT: compact, sleek, sporty slim tail with white racing stripe
+      var bCore = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.24, 0.82), bodyMat);
+      bCore.position.set(0, 0.70, 0.38); bCore.rotation.x = -0.20; bCore.castShadow = true; g.add(bCore);
+      var bL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.18, 0.68), accentMat);
+      bL.position.set(-0.20, 0.72, 0.42); bL.rotation.x = -0.22; bL.rotation.y = 0.10; g.add(bL);
+      var bR = bL.clone(); bR.position.x = 0.20; bR.rotation.y = -0.10; g.add(bR);
+    }
+
+    // --- Signature Per-Model Glowing LED Tail Light ---
+    if (isPcx) {
+      // Iconic PCX X-shape LED bar
+      var x1 = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.055, 0.06), tailMat);
+      x1.position.set(0, 0.76, 0.90); x1.rotation.z = 0.18; g.add(x1);
+      var x2 = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.055, 0.06), tailMat);
+      x2.position.set(0, 0.76, 0.90); x2.rotation.z = -0.18; g.add(x2);
+    } else if (isStylo) {
+      // Oval retro chrome-bezel tail lamp
+      var bezel = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.022, 8, 18), chromeMat);
+      bezel.scale.set(1.35, 0.78, 1); bezel.position.set(0, 0.73, 0.84); g.add(bezel);
+      var oLamp = new THREE.Mesh(new THREE.SphereGeometry(0.105, 14, 10), tailMat);
+      oLamp.scale.set(1.28, 0.72, 0.45); oLamp.position.set(0, 0.73, 0.84); g.add(oLamp);
+    } else if (isVario) {
+      // Sharp V-blade dual LED
+      [-0.12, 0.12].forEach(function (vx, i) {
+        var barV = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.06, 0.06), tailMat);
+        barV.position.set(vx, 0.78, 0.89); barV.rotation.z = i === 0 ? -0.34 : 0.34; g.add(barV);
+      });
+    } else {
+      // BeAT split sporty red tail
+      var tL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.075, 0.06), tailMat);
+      tL.position.set(-0.09, 0.76, 0.84); tL.rotation.z = -0.15; g.add(tL);
+      var tR = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.075, 0.06), tailMat);
+      tR.position.set(0.09, 0.76, 0.84); tR.rotation.z = 0.15; g.add(tR);
+    }
+
+    // --- Floorboard & Front Leg Shield ---
+    var floor = new THREE.Mesh(new THREE.BoxGeometry(0.42 * sx, 0.10, 0.62), trimMat);
+    floor.position.set(0, 0.44, -0.22); g.add(floor);
+    var frontFair = new THREE.Mesh(new THREE.BoxGeometry(0.48 * sx, 0.66, 0.24), bodyMat);
+    frontFair.position.set(0, 0.78, -0.54); frontFair.rotation.x = 0.22; g.add(frontFair);
+
+    // --- Contoured Stepped Seat & Rear Grab Rail (Behel) ---
+    var seat = new THREE.Mesh(new THREE.BoxGeometry(0.36 * sx, 0.13, isPcx ? 0.90 : 0.76), seatMat);
+    seat.position.set(0, 0.88, 0.18); g.add(seat);
+    var grab = new THREE.Mesh(new THREE.TorusGeometry(0.20 * sx, 0.026, 6, 14, Math.PI), isStylo ? chromeMat : (isVario ? trimMat : chromeMat));
+    grab.rotation.x = Math.PI / 2; grab.position.set(0, 0.90, 0.66); g.add(grab);
+
+    // --- Handlebars + Grips + Dual Mirrors ---
+    var bar = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.84, 8), trimMat);
+    bar.rotation.z = Math.PI / 2; bar.position.set(0, 1.18, -0.44); g.add(bar);
     [-0.36, 0.36].forEach(function (mx) {
       var stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.22, 6), trimMat);
-      stalk.position.set(mx, 1.28, -0.42); stalk.rotation.z = mx < 0 ? 0.28 : -0.28; g.add(stalk);
-      var mir = new THREE.Mesh(new THREE.SphereGeometry(0.075, 10, 8), trimMat);
-      mir.scale.set(1.25, 0.75, 0.4); mir.position.set(mx * 1.18, 1.38, -0.42); g.add(mir);
+      stalk.position.set(mx, 1.30, -0.44); stalk.rotation.z = mx < 0 ? 0.28 : -0.28; g.add(stalk);
+      var mir = new THREE.Mesh(isStylo ? new THREE.CylinderGeometry(0.068, 0.068, 0.026, 14) : new THREE.BoxGeometry(0.14, 0.08, 0.032), isStylo ? chromeMat : trimMat);
+      if (isStylo) mir.rotation.x = Math.PI / 2;
+      mir.position.set(mx * 1.18, 1.40, -0.44); g.add(mir);
     });
 
-    // Cute 3D Rider: legs, rounded torso, arms gripping handlebar, backpack, glossy helmet
-    [-0.19, 0.19].forEach(function (lx) {
-      var leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.085, 0.38, 6, 10), pantsMat);
-      leg.position.set(lx * sx, 0.74, -0.05); leg.rotation.x = -0.35; g.add(leg);
+    // --- Tailored Realistic Rider (shoulders, jacket, collar, helmet w/ aero spoiler) ---
+    [-0.20, 0.20].forEach(function (lx) {
+      var leg = new THREE.Mesh(new THREE.CapsuleGeometry(0.082, 0.38, 6, 10), pantsMat);
+      leg.position.set(lx * sx, 0.72, -0.06); leg.rotation.x = -0.38; g.add(leg);
     });
-    var torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.21, 0.28, 8, 14), jacketMat);
-    torso.scale.set(1.15, 1.0, 0.76);
-    torso.position.set(0, 1.18, 0.10); torso.rotation.x = 0.24; torso.castShadow = true; g.add(torso);
-    [-0.23, 0.23].forEach(function (ax) {
-      var arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.36, 6, 10), jacketMat);
-      arm.position.set(ax, 1.18, -0.18); arm.rotation.x = 1.25; arm.rotation.z = ax < 0 ? -0.18 : 0.18; g.add(arm);
+    var torso = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.44, 0.24), jacketMat);
+    torso.position.set(0, 1.22, 0.11); torso.rotation.x = 0.26; torso.castShadow = true; g.add(torso);
+    var shBar = new THREE.Mesh(new THREE.CapsuleGeometry(0.10, 0.36, 6, 10), jacketMat);
+    shBar.rotation.z = Math.PI / 2; shBar.position.set(0, 1.38, 0.06); g.add(shBar);
+    [-0.24, 0.24].forEach(function (ax) {
+      var arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.062, 0.36, 6, 10), jacketMat);
+      arm.position.set(ax, 1.22, -0.18); arm.rotation.x = 1.24; arm.rotation.z = ax < 0 ? -0.16 : 0.16; g.add(arm);
     });
-    var pack = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.32, 0.13), trimMat);
-    pack.position.set(0, 1.20, 0.28); pack.rotation.x = 0.24; g.add(pack);
-    var head = new THREE.Mesh(new THREE.SphereGeometry(0.235, 18, 18), helmetMat);
-    head.position.set(0, 1.62, 0.01); head.castShadow = true; g.add(head);
+    var collar = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.13, 0.08, 12), trimMat);
+    collar.position.set(0, 1.46, 0.04); g.add(collar);
+    var head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 16), helmetMat);
+    head.scale.set(0.96, 1.0, 1.12);
+    head.position.set(0, 1.66, 0.01); head.castShadow = true; g.add(head);
+    // Helmet rear aero spoiler + neck roll + color stripe
+    var spoiler = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.045, 0.12), trimMat);
+    spoiler.position.set(0, 1.69, 0.24); spoiler.rotation.x = 0.28; g.add(spoiler);
+    var hStripe = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.30, 0.28), bodyMat);
+    hStripe.position.set(0, 1.72, 0.04); g.add(hStripe);
+    var neckRoll = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.036, 8, 14), trimMat);
+    neckRoll.rotation.x = Math.PI / 2; neckRoll.position.set(0, 1.50, 0.02); g.add(neckRoll);
     var visor = new THREE.Mesh(new THREE.SphereGeometry(0.18, 14, 12), visorMat);
-    visor.scale.set(1.15, 0.52, 0.9); visor.position.set(0, 1.63, -0.14); g.add(visor);
+    visor.scale.set(1.12, 0.50, 0.9); visor.position.set(0, 1.66, -0.14); g.add(visor);
 
     // Shield bubble
     var shield = new THREE.Mesh(
-      new THREE.SphereGeometry(1.12, 18, 16),
+      new THREE.SphereGeometry(1.18, 18, 16),
       new THREE.MeshBasicMaterial({ color: 0x38c172, transparent: true, opacity: 0.24 })
     );
-    shield.position.set(0, 0.96, 0.05); shield.visible = false; g.add(shield);
+    shield.position.set(0, 0.96, 0.08); shield.visible = false; g.add(shield);
 
     // Boost flame cone
     var flame = new THREE.Mesh(
-      new THREE.ConeGeometry(0.20, 0.95, 10),
+      new THREE.ConeGeometry(0.20, 0.98, 10),
       new THREE.MeshBasicMaterial({ color: 0xf5b942, transparent: true, opacity: 0.88 })
     );
-    flame.rotation.x = Math.PI / 2; flame.position.set(0.29 * sx, 0.34, 1.32); flame.visible = false; g.add(flame);
+    flame.rotation.x = Math.PI / 2; flame.position.set(0.28 * sx, 0.45, 1.38); flame.visible = false; g.add(flame);
 
     // Floating 3D-projected HTML tag
     var tag = document.createElement('div');
@@ -1471,11 +1597,14 @@
       if (bv && voiceEnabled) {
         lastGoogleOk = !!e.data.ok;
         if (e.data.ok) {
-          bv.textContent = (e.data.via === 'html_audio' || e.data.via === 'webaudio' || e.data.via === 'speech') ? '🔊 Bicara...' : '🎙 Google TTS';
+          if (e.data.via === 'html_audio') bv.textContent = '🔊 HTML';
+          else if (e.data.via === 'webaudio') bv.textContent = '🔊 WA';
+          else if (e.data.via === 'speech') bv.textContent = '🔊 HP';
+          else bv.textContent = '🎙 Google TTS';
           bv.style.background = '';
         } else {
-          bv.textContent = '🎙 TTS Off?';
-          bv.style.background = 'rgba(220, 38, 38, 0.72)';
+          bv.textContent = '⚠ ' + String(e.data.err || 'TTS Err').slice(0, 14);
+          bv.style.background = 'rgba(220, 38, 38, 0.78)';
         }
       }
     }
@@ -1490,6 +1619,14 @@
     else window.location.href = 'index.html';
   });
   document.getElementById('btnVoice').addEventListener('click', function () {
+    if (voiceEnabled && !lastGoogleOk) {
+      lastGoogleOk = true;
+      this.textContent = '🎙 Google TTS';
+      this.style.background = '';
+      unlockGameAudio();
+      speak('Suara Google Kang Gas aktif! Ayo komen dan tap-tap layar!', true);
+      return;
+    }
     voiceEnabled = !voiceEnabled; this.classList.toggle('is-on', voiceEnabled);
     if (!voiceEnabled) {
       kangGasSpeaking = false; kangGasBusyUntil = 0;
