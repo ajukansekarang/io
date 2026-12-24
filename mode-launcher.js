@@ -2169,7 +2169,7 @@
         }
         var speaking = document.body.classList.contains('afk-is-speaking')
           || !!(di && di.classList.contains('afk-di-speaking'))
-          || !!window.__hondaIsTtsBusy;
+          || !!(typeof window.__hondaIsTtsBusy === 'function' ? window.__hondaIsTtsBusy() : window.__hondaIsTtsBusy);
         var listening = !speaking && !!(di && di.classList.contains('is-listening'));
         av.classList.toggle('is-host-speaking', speaking);
         av.classList.toggle('is-host-listening', listening);
