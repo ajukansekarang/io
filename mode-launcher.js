@@ -796,7 +796,9 @@
       'html body.has-compact-mode #psdOpenSettings { display: none !important; }',
       'html body.has-compact-mode.has-ps-deck .header { min-height: calc(max(44px, calc(env(safe-area-inset-top, 40px) + 4px)) + 28px) !important; height: calc(max(44px, calc(env(safe-area-inset-top, 40px) + 4px)) + 28px) !important; padding: 0 !important; background: #0E0F12 !important; box-shadow: none !important; border-bottom: 0 !important; }',
       /* ---- v307: iPhone / iOS Safari Safe Zone & Viewport Fit (Android 100% Untouched) ---- */
-      'html.is-ios body.has-ps-deck #hmlModeBackBtn { top: max(66px, calc(env(safe-area-inset-top, 59px) + 8px)) !important; z-index: 2147483640 !important; }',
+      'html.is-ios { background-color: #0E0F12 !important; }',
+      'html.is-ios body.has-ps-deck:not(.has-live-cam)::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: max(54px, env(safe-area-inset-top, 59px)); background: #0E0F12; z-index: 2147483630; pointer-events: none; }',
+      'html.is-ios body.has-ps-deck #hmlModeBackBtn { top: max(62px, calc(env(safe-area-inset-top, 59px) + 12px)) !important; z-index: 2147483640 !important; }',
       'html.is-ios body.has-compact-mode #hmlCompactTitle { top: max(66px, calc(env(safe-area-inset-top, 59px) + 8px)) !important; z-index: 2147483635 !important; }',
       'html.is-ios body.has-live-cam #hlcTopBar, html.is-ios body.has-live-cam #hmlCamTopBar { top: 0 !important; height: calc(max(66px, calc(env(safe-area-inset-top, 59px) + 8px)) + 36px) !important; padding-top: max(66px, calc(env(safe-area-inset-top, 59px) + 8px)) !important; z-index: 2147483638 !important; }',
       'html.is-ios body.has-live-cam .hlc-badge { top: calc(max(66px, calc(env(safe-area-inset-top, 59px) + 8px)) + 40px) !important; }',
