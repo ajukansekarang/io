@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Honda Gas Bandung 3D WebGL · v374</title>
+<title>Honda Gas Bandung 3D WebGL · v375</title>
 <style>
   :root {
     --bg: #0e0f12;
@@ -206,7 +206,7 @@
   }
 
 
-  /* Live Viewer Name Feed & Top Supporter MVP (v374) */
+  /* Live Viewer Name Feed & Top Supporter MVP (v375) */
   .mvp-pill {
     align-self: flex-start;
     display: inline-flex; align-items: center; gap: 5px;
@@ -238,7 +238,7 @@
   .vf-name { font-weight: 800; color: #f5b942; }
 
 
-  /* Instant How-To-Play Callout & Per-Bike Action Popups (v374) */
+  /* Instant How-To-Play Callout & Per-Bike Action Popups (v375) */
   .howto-banner {
     align-self: flex-start;
     max-width: calc(100% - 128px);
@@ -263,11 +263,31 @@
   .bike-pop.is-atk { background: rgba(200, 35, 51, 0.94); }
   .bike-pop.is-gift { background: rgba(217, 155, 22, 0.95); color: #111; }
 
+
+  /* iOS / Apple Spatial Glass Polish & Impact Flash (v375) */
+  .pill, .timer-bar, .route-box, .action-board, .rank-card, .guide-card {
+    -webkit-backdrop-filter: blur(18px) saturate(165%);
+    backdrop-filter: blur(18px) saturate(165%);
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  }
+  .rank-card.is-lead {
+    background: linear-gradient(180deg, rgba(245, 185, 66, 0.26), rgba(20, 22, 28, 0.86));
+    border-color: rgba(245, 185, 66, 0.92);
+  }
+  #fxFlash {
+    position: fixed; inset: 0; pointer-events: none; z-index: 15;
+    opacity: 0; transition: opacity .22s ease;
+    background: radial-gradient(circle at center, transparent 48%, rgba(245, 185, 66, 0.42) 100%);
+  }
+  .viewer-feed { max-width: calc(100% - 132px); }
+
 </style>
 </head>
 <body>
 <div id="glWrap"></div>
 <div id="labelLayer"></div>
+<div id="fxFlash"></div>
 <div id="webglError">WebGL 3D membutuhkan koneksi awal untuk memuat Three.js CDN. Pastikan internet aktif lalu buka ulang.</div>
 
 <div class="hud-top">
@@ -619,23 +639,23 @@
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.24;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   glWrap.appendChild(renderer.domElement);
 
   var scene = new THREE.Scene();
   scene.background = new THREE.Color(0x2d3a50);
-  scene.fog = new THREE.FogExp2(0x9a7d6c, 0.0085);
+  scene.fog = new THREE.FogExp2(0xc9b4a4, 0.0068);
 
   var camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.2, 320);
   camera.position.set(0, 6.2, 11.8);
   camera.lookAt(0, 0.9, -24);
 
   // Golden-hour Lighting
-  var hemi = new THREE.HemisphereLight(0xffd9b0, 0x32394a, 1.05);
+  var hemi = new THREE.HemisphereLight(0xeef4ff, 0x424a5c, 1.28);
   scene.add(hemi);
-  var sun = new THREE.DirectionalLight(0xffc988, 2.2);
+  var sun = new THREE.DirectionalLight(0xffd6a0, 2.55);
   sun.position.set(-18, 24, -45);
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
@@ -1070,6 +1090,25 @@
     el._ft = setTimeout(function () { el.classList.remove('is-flash'); }, 520);
   }
 
+  
+  // --- Golden Ground Spotlight Ring under #1 Leader + Game Feel (FOV Punch, Shake, Impact Flash) ---
+  var leaderRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.95, 1.22, 32),
+    new THREE.MeshBasicMaterial({ color: 0xf5b942, side: THREE.DoubleSide, transparent: true, opacity: 0.78 })
+  );
+  leaderRing.rotation.x = -Math.PI / 2;
+  leaderRing.position.set(0, 0.05, -9.5);
+  scene.add(leaderRing);
+
+  var camShake = 0, fovPunch = 0, flashEl = document.getElementById('fxFlash'), flashTimer = null;
+  function pulseFlash(colorRgba) {
+    if (!flashEl) return;
+    flashEl.style.background = 'radial-gradient(circle at center, transparent 46%, ' + colorRgba + ' 100%)';
+    flashEl.style.opacity = '1';
+    clearTimeout(flashTimer);
+    flashTimer = setTimeout(function () { flashEl.style.opacity = '0'; }, 240);
+  }
+
   // --- 3D Dramatic Gift FX: EMP Shockwave Ring & Rudal Projectile ---
   var empRing = new THREE.Mesh(
     new THREE.RingGeometry(0.6, 1.35, 32),
@@ -1163,7 +1202,8 @@
     if (isGift) b.shield = Math.max(b.shield, 4.5);
     combo = Math.min(99, combo + 1); lastCombo = Date.now();
     setFeed(label);
-    if (isGift) sfxGift(!!bigGift); else sfxBoost();
+    fovPunch = Math.min(6.5, fovPunch + (isGift ? 4.8 : 2.2));
+    if (isGift) { sfxGift(!!bigGift); pulseFlash(bigGift ? 'rgba(245,185,66,0.52)' : 'rgba(56,193,114,0.42)'); } else sfxBoost();
     if (Math.random() < (isGift ? 0.85 : 0.25)) speak(pick(isGift ? 'gift' : 'boost'), !!isGift);
   }
   function attackBike(id, amt, label) {
@@ -1172,7 +1212,7 @@
     if (b.shield > 0) { setFeed(b.name + ' terlindungi Perisai!'); return; }
     b.boost = Math.max(-13, b.boost - amt);
     b.lean = (Math.random() > 0.5 ? 0.5 : -0.5);
-    setFeed(label); sfxAttack();
+    camShake = Math.min(0.45, camShake + 0.28); pulseFlash('rgba(239,68,68,0.42)'); setFeed(label); sfxAttack();
     if (Math.random() < 0.35) speak(pick('attack'), false);
   }
   function handleLiveEvent(ev) {
@@ -1380,7 +1420,22 @@
     // Sweeping Bandung road curve feeling (belokan alami!)
     var curve = Math.sin(leadDist * 0.008) * 2.2;
     camera.position.x += ((curve * 0.38) - camera.position.x) * dt * 2.4;
+    if (camShake > 0.005) {
+      camera.position.x += (Math.random() - 0.5) * camShake;
+      camera.position.y = 6.2 + (Math.random() - 0.5) * camShake * 0.6;
+      camShake *= Math.pow(0.04, dt);
+    } else { camera.position.y = 6.2; }
+    if (fovPunch > 0.05) { fovPunch *= Math.pow(0.18, dt); }
+    camera.fov = 62 + fovPunch;
+    camera.updateProjectionMatrix();
     camera.lookAt(curve * 1.45, 0.9, -24);
+    // Keep golden spotlight ring smoothly under #1 leader
+    if (sorted[0] && sorted[0].rig) {
+      leaderRing.position.x = sorted[0].rig.mesh.position.x;
+      leaderRing.position.z = sorted[0].rig.mesh.position.z;
+      var lrPulse = 1 + Math.sin(now * 0.008) * 0.08;
+      leaderRing.scale.set(lrPulse, lrPulse, 1);
+    }
     sunDisc.position.x = -22 - curve * 3.0;
 
     // 3D Checkered Finish Gate visibly rolls closer when < 180m to Dago!
