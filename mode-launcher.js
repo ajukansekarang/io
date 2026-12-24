@@ -617,27 +617,27 @@
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header #ctaBtn, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .cta, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-text { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-afk-banner { display: none !important; opacity: 0 !important; pointer-events: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-dynamic-island-host { display: none !important; opacity: 0 !important; pointer-events: none !important; }',
-      /* v340: Hostlive voice equalizer inside Dion avatar (.ios-dealer-logo) */
-      '#iosDealerBar .ios-dealer-logo { position: relative !important; overflow: hidden !important; transition: box-shadow 0.25s ease, transform 0.2s ease !important; }',
-      '#iosDealerBar .ios-dealer-logo > img, #iosDealerBar .ios-dealer-logo > svg { transition: opacity 0.2s ease, transform 0.2s ease !important; }',
-      '#iosDealerBar .ios-dealer-logo > img, #iosDealerBar .ios-dealer-logo > svg { opacity: 0 !important; }',
-      '#iosDealerBar .ios-dealer-logo .hml-avatar-wave { position: absolute !important; inset: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 2px !important; background: linear-gradient(145deg, #5A1427 0%, #2B0912 100%) !important; opacity: 1 !important; pointer-events: none !important; border-radius: inherit !important; }',
-      '#iosDealerBar .ios-dealer-logo .hml-avatar-wave i { display: block !important; width: 2.4px !important; height: 13px !important; border-radius: 99px !important; background: #FFFFFF !important; opacity: 0.94 !important; transform: scaleY(0.32) !important; transform-origin: center !important; animation: hondaLiveWave 1.15s ease-in-out infinite !important; }',
-      'body.afk-is-on #iosDealerBar .ios-dealer-logo .hml-avatar-wave i { background: #FBBF24 !important; animation-duration: 0.95s !important; }',
-      '#iosDealerBar .ios-dealer-logo.is-host-speaking .hml-avatar-wave i { background: #4ADE80 !important; animation-duration: 0.52s !important; }',
-      '#iosDealerBar .ios-dealer-logo .hml-avatar-wave i:nth-child(1) { animation-delay: 0.00s !important; }',
-      '#iosDealerBar .ios-dealer-logo .hml-avatar-wave i:nth-child(2) { animation-delay: 0.12s !important; }',
-      '#iosDealerBar .ios-dealer-logo .hml-avatar-wave i:nth-child(3) { animation-delay: 0.24s !important; }',
-      '#iosDealerBar .ios-dealer-logo .hml-avatar-wave i:nth-child(4) { animation-delay: 0.12s !important; }',
-      '#iosDealerBar .ios-dealer-logo .hml-avatar-wave i:nth-child(5) { animation-delay: 0.00s !important; }',
-      'body.afk-is-on #iosDealerBar .ios-dealer-logo { box-shadow: 0 0 0 1.5px rgba(245,158,11,0.72), 0 0 8px rgba(245,158,11,0.28) !important; }',
-      '#iosDealerBar .ios-dealer-logo.is-host-speaking { box-shadow: 0 0 0 2px rgba(74,222,128,0.88), 0 0 12px rgba(74,222,128,0.45) !important; transform: scale(1.04) !important; }',
-      '#iosDealerBar .ios-dealer-logo.is-host-speaking > img, #iosDealerBar .ios-dealer-logo.is-host-speaking > svg { opacity: 0 !important; transform: scale(0.75) !important; }',
-      '#iosDealerBar .ios-dealer-logo.is-host-speaking .hml-avatar-wave { opacity: 1 !important; }',
-      '#iosDealerBar .ios-dealer-logo.is-host-listening .hml-avatar-wave i { background: #FBBF24 !important; animation-duration: 0.9s !important; }',
-      '#iosDealerBar .ios-dealer-logo.is-host-listening { box-shadow: 0 0 0 2px rgba(251,191,36,0.82), 0 0 10px rgba(251,191,36,0.38) !important; }',
-      '#iosDealerBar .ios-dealer-logo.is-host-listening > img, #iosDealerBar .ios-dealer-logo.is-host-listening > svg { opacity: 0 !important; transform: scale(0.75) !important; }',
-      '#iosDealerBar .ios-dealer-logo.is-host-listening .hml-avatar-wave { opacity: 1 !important; }',
+      /* v340: Hostlive voice equalizer inside Dion avatar (.ios-dealer-badge-icon) */
+      '.live-ios-dealer-strip .ios-dealer-badge-icon { position: relative !important; overflow: hidden !important; transition: box-shadow 0.25s ease, transform 0.2s ease !important; }',
+      '.live-ios-dealer-strip .ios-dealer-badge-icon > img, .live-ios-dealer-strip .ios-dealer-badge-icon > svg { transition: opacity 0.2s ease, transform 0.2s ease !important; }',
+      '.live-ios-dealer-strip .ios-dealer-badge-icon > img, .live-ios-dealer-strip .ios-dealer-badge-icon > svg { opacity: 0 !important; }',
+      '.live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave { position: absolute !important; inset: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 2px !important; background: linear-gradient(145deg, #5A1427 0%, #2B0912 100%) !important; opacity: 1 !important; pointer-events: none !important; border-radius: inherit !important; }',
+      '.live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave i { display: block !important; width: 2.4px !important; height: 13px !important; border-radius: 99px !important; background: #FFFFFF !important; opacity: 0.94 !important; transform: scaleY(0.32) !important; transform-origin: center !important; animation: hondaLiveWave 1.15s ease-in-out infinite !important; }',
+      'body.afk-is-on .live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave i { background: #FBBF24 !important; animation-duration: 0.95s !important; }',
+      '.live-ios-dealer-strip .ios-dealer-badge-icon.is-host-speaking .hml-avatar-wave i { background: #4ADE80 !important; animation-duration: 0.52s !important; }',
+      '.live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave i:nth-child(1) { animation-delay: 0.00s !important; }',
+      '.live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave i:nth-child(2) { animation-delay: 0.12s !important; }',
+      '.live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave i:nth-child(3) { animation-delay: 0.24s !important; }',
+      '.live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave i:nth-child(4) { animation-delay: 0.12s !important; }',
+      '.live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave i:nth-child(5) { animation-delay: 0.00s !important; }',
+      'body.afk-is-on .live-ios-dealer-strip .ios-dealer-badge-icon { box-shadow: 0 0 0 1.5px rgba(245,158,11,0.72), 0 0 8px rgba(245,158,11,0.28) !important; }',
+      '.live-ios-dealer-strip .ios-dealer-badge-icon.is-host-speaking { box-shadow: 0 0 0 2px rgba(74,222,128,0.88), 0 0 12px rgba(74,222,128,0.45) !important; transform: scale(1.04) !important; }',
+      '.live-ios-dealer-strip .ios-dealer-badge-icon.is-host-speaking > img, .live-ios-dealer-strip .ios-dealer-badge-icon.is-host-speaking > svg { opacity: 0 !important; transform: scale(0.75) !important; }',
+      '.live-ios-dealer-strip .ios-dealer-badge-icon.is-host-speaking .hml-avatar-wave { opacity: 1 !important; }',
+      '.live-ios-dealer-strip .ios-dealer-badge-icon.is-host-listening .hml-avatar-wave i { background: #FBBF24 !important; animation-duration: 0.9s !important; }',
+      '.live-ios-dealer-strip .ios-dealer-badge-icon.is-host-listening { box-shadow: 0 0 0 2px rgba(251,191,36,0.82), 0 0 10px rgba(251,191,36,0.38) !important; }',
+      '.live-ios-dealer-strip .ios-dealer-badge-icon.is-host-listening > img, .live-ios-dealer-strip .ios-dealer-badge-icon.is-host-listening > svg { opacity: 0 !important; transform: scale(0.75) !important; }',
+      '.live-ios-dealer-strip .ios-dealer-badge-icon.is-host-listening .hml-avatar-wave { opacity: 1 !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hml-stage-cta { display: inline-flex !important; align-items: center; gap: 4px; position: absolute; right: 10px; top: -25px; z-index: 20; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.12); background: rgba(20,23,29,0.88); color: rgba(255,255,255,0.92); font-size: 9.5px; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap; box-shadow: 0 4px 10px rgba(0,0,0,0.30); cursor: pointer; }',
       '.hml-stage-cta { display: none; }',
       '.hml-stage-left-badges { display: none; }',
@@ -2141,23 +2141,24 @@
 
     // Inline AFK badge right beside "Dion · Daya Motor Cibiru"
     function syncAfkInline() {
-      var titleEl = document.querySelector('#iosDealerBar .ios-dealer-title');
-      if (!titleEl) return;
-      var badge = document.getElementById('hmlAfkInline');
-      if (!badge) {
-        badge = document.createElement('span');
-        badge.id = 'hmlAfkInline';
-        badge.className = 'hml-afk-inline';
-        badge.innerHTML = '<span class="hml-afk-inline-dot"></span>AFK';
-        titleEl.appendChild(badge);
+      var titleEl = document.querySelector('.live-ios-dealer-strip .ios-dealer-title, #iosDealerBar .ios-dealer-title');
+      if (titleEl) {
+        var badge = document.getElementById('hmlAfkInline');
+        if (!badge) {
+          badge = document.createElement('span');
+          badge.id = 'hmlAfkInline';
+          badge.className = 'hml-afk-inline';
+          badge.innerHTML = '<span class="hml-afk-inline-dot"></span>AFK';
+          titleEl.appendChild(badge);
+        }
+        var ban = document.getElementById('honda-afk-banner');
+        var isOn = !!(ban && ban.classList.contains('is-on'));
+        badge.classList.toggle('is-on', isOn);
       }
-      var ban = document.getElementById('honda-afk-banner');
-      var isOn = !!(ban && ban.classList.contains('is-on'));
-      badge.classList.toggle('is-on', isOn);
 
-      // v340: Mirror Host Live equalizer into Dion avatar (.ios-dealer-logo)
+      // v342: Mirror Host Live equalizer into Dion avatar (.ios-dealer-badge-icon)
       var di = document.getElementById('honda-dynamic-island-host');
-      var av = document.querySelector('#iosDealerBar .ios-dealer-logo');
+      var av = document.querySelector('.live-ios-dealer-strip .ios-dealer-badge-icon, #iosDealerBar .ios-dealer-badge-icon');
       if (av) {
         if (!document.getElementById('hmlAvatarWave')) {
           var wv = document.createElement('span');
