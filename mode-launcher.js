@@ -1603,9 +1603,17 @@
         _gw = document.createElement('div');
         _gw.id = 'hmlGameOverlay';
         _gw.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0E0F12;display:flex;flex-direction:column;';
-        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=352" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
+        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=353" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
         document.body.appendChild(_gw);
         window.addEventListener('message', function (ev) {
+          if (ev && ev.data && ev.data.type === 'honda-game-tts' && ev.data.text) {
+            try {
+              var _ga = new Audio('http://127.0.0.1:8081/tts?text=' + encodeURIComponent(String(ev.data.text)));
+              var _gp = _ga.play();
+              if (_gp && _gp.catch) _gp.catch(function(){});
+            } catch (e) {}
+            return;
+          }
           if (ev && ev.data && ev.data.type === 'honda-game-exit') {
             var ov = document.getElementById('hmlGameOverlay');
             if (ov) ov.style.display = 'none';

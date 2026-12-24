@@ -556,20 +556,45 @@
     constructor() {
       this.enabled = true;
       this.speaking = false;
+      this.unlocked = false;
       this.lastSpokeAt = 0;
       this.lastByTag = {};
       this.audio = new Audio();
       this.audio.preload = 'auto';
+      this.audio.crossOrigin = 'anonymous';
       this.audio.onended = () => this._done();
-      this.audio.onerror = () => this._done();
+      this.audio.onerror = () => this._onAudioErr();
+      this._lastText = '';
+    }
+    unlock() {
+      if (this.unlocked) return;
+      this.unlocked = true;
+      try {
+        // Silent WAV unlock for iOS Safari & Android WebView autoplay policy
+        this.audio.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+        const pr = this.audio.play();
+        if (pr && pr.catch) pr.catch(() => {});
+      } catch (e) {}
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.getVoices();
+        }
+      } catch (e) {}
     }
     _done() {
       this.speaking = false;
-      document.getElementById('zephyrBar').classList.remove('is-speaking');
+      const bar = document.getElementById('zephyrBar');
+      if (bar) bar.classList.remove('is-speaking');
+    }
+    _onAudioErr() {
+      if (this._lastText) this._fallbackSpeech(this._lastText);
+      else this._done();
     }
     say(text, tag = 'gen', cooldownMs = 5500, force = false) {
       if (!text) return;
-      document.getElementById('zephyrText').textContent = text;
+      this._lastText = text;
+      const zt = document.getElementById('zephyrText');
+      if (zt) zt.textContent = text;
       if (!this.enabled) return;
       const now = Date.now();
       if (!force && this.speaking) return;
@@ -579,9 +604,19 @@
       this.lastByTag[tag] = now;
       this.lastSpokeAt = now;
       this.speaking = true;
-      document.getElementById('zephyrBar').classList.add('is-speaking');
+      const bar = document.getElementById('zephyrBar');
+      if (bar) bar.classList.add('is-speaking');
 
-      const url = `${TTS_ENDPOINT}?text=${encodeURIComponent(text)}&voice=Zephyr`;
+      // If embedded in main Honda Live app, ask parent window to play TTS too!
+      if (window.parent && window.parent !== window) {
+        try {
+          window.parent.postMessage({ type: 'honda-game-tts', text }, '*');
+          setTimeout(() => { if (this.speaking) this._done(); }, 6500);
+          return;
+        } catch (e) {}
+      }
+
+      const url = `${TTS_ENDPOINT}?text=${encodeURIComponent(text)}`;
       try {
         this.audio.src = url;
         const p = this.audio.play();
@@ -589,7 +624,6 @@
       } catch (e) {
         this._fallbackSpeech(text);
       }
-      // Safety unlock in case TTS server offline
       setTimeout(() => { if (this.speaking) this._done(); }, 7000);
     }
     _fallbackSpeech(text) {
@@ -597,7 +631,10 @@
         if ('speechSynthesis' in window && this.enabled) {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
-          u.lang = 'id-ID'; u.rate = 1.08; u.pitch = 1.08;
+          u.lang = 'id-ID'; u.rate = 1.08; u.pitch = 1.06;
+          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+          const idV = voices.find(v => /id|indones/i.test(v.lang || v.name || ''));
+          if (idV) u.voice = idV;
           u.onend = () => this._done();
           u.onerror = () => this._done();
           window.speechSynthesis.speak(u);
@@ -609,7 +646,7 @@
   }
   const zephyr = new ZephyrHost();
 
-  window.addEventListener('pointerdown', () => sfx.unlock(), { passive: true });
+  window.addEventListener('pointerdown', () => { sfx.unlock(); zephyr.unlock(); }, { passive: true });
 
   // Embedded back button
   const params = new URLSearchParams(location.search);
@@ -731,7 +768,7 @@
   }
 
   function getLaneGeom(laneIdx) {
-    const trackTop = H * 0.47, trackBottom = H * 0.81;
+    const trackTop = H * 0.495, trackBottom = H * 0.818;
     const trackH = trackBottom - trackTop;
     const yTop = trackTop + (laneIdx / 4) * trackH;
     const yBot = trackTop + ((laneIdx + 1) / 4) * trackH;
@@ -739,13 +776,14 @@
   }
 
   function getBikeScreenX(b) {
-    const maxLead = Math.max(...bikes.map(x => x.dispPos), 0.01);
-    const spread = Math.min(W * 0.52, 225);
-    const minX = W * 0.14, maxX = W * 0.72;
+    const maxLead = Math.max(...bikes.map(x => x.dispPos), 0);
+    const progress = Math.min(1, maxLead / RACE_DIST);
+    // Start strictly from LEFT grid (W*0.19) and progress smoothly toward RIGHT (W*0.72)!
+    const leadAnchor = W * 0.19 + progress * (W * 0.53);
     const diff = maxLead - b.dispPos;
-    let x = maxX - diff * (spread / 140);
-    if (finished && b.pos >= RACE_DIST) x = Math.min(W * 0.79, x + 28);
-    return Math.max(minX, Math.min(W * 0.80, x));
+    let x = leadAnchor - diff * Math.max(2.2, W * 0.0085);
+    if (finished && b.pos >= RACE_DIST) x = Math.min(W * 0.79, x + 26);
+    return Math.max(W * 0.11, Math.min(W * 0.79, x));
   }
 
   function addEnergy(amt) {
@@ -897,7 +935,7 @@
   }
 
   function triggerCountdownAndReset() {
-    sfx.unlock();
+    sfx.unlock(); zephyr.unlock();
     if (finished) roundNum += 1;
     finished = false; racing = false; countdownActive = true;
     particles.length = 0; floaters.length = 0; confetti.length = 0; projectiles.length = 0;
@@ -1194,7 +1232,7 @@
   }
 
   function drawAsphaltTrack() {
-    const topY = H * 0.468, botY = H * 0.825, trackH = botY - topY;
+    const topY = H * 0.482, botY = H * 0.828, trackH = botY - topY;
     const rg = ctx.createLinearGradient(0, topY, 0, botY);
     rg.addColorStop(0, '#1B1D23'); rg.addColorStop(0.5, '#22252C'); rg.addColorStop(1, '#17191F');
     ctx.fillStyle = rg; ctx.fillRect(0, topY, W, trackH);
@@ -1222,6 +1260,22 @@
     }
 
     const maxLead = Math.max(...bikes.map(x => x.dispPos), 0);
+    // Painted START grid line on the LEFT early in the race
+    if (maxLead < 45) {
+      const startLineX = W * 0.27 - maxLead * 3.8;
+      if (startLineX > -20 && startLineX < W) {
+        ctx.fillStyle = 'rgba(255,255,255,0.72)';
+        ctx.fillRect(startLineX, topY, 6, trackH);
+        ctx.save();
+        ctx.translate(startLineX - 8, topY + trackH * 0.5);
+        ctx.rotate(-Math.PI / 2);
+        ctx.fillStyle = 'rgba(250,204,21,0.78)';
+        ctx.font = '900 10px -apple-system, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('START GRID', 0, 0);
+        ctx.restore();
+      }
+    }
     if (maxLead >= RACE_DIST - 95) {
       const remain = RACE_DIST - maxLead;
       const finX = W * 0.68 + remain * 3.8;
@@ -1486,7 +1540,7 @@
 
   const btnDemo = document.getElementById('btnDemo');
   btnDemo.addEventListener('click', () => {
-    sfx.unlock();
+    sfx.unlock(); zephyr.unlock();
     if (demoTimer) {
       clearInterval(demoTimer); demoTimer = null;
       btnDemo.classList.remove('active'); btnDemo.textContent = '▶ Demo';
