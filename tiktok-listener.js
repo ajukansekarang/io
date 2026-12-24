@@ -860,6 +860,13 @@
     var msg = null;
     try { msg = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) { return; }
     if (!msg || typeof msg !== 'object') return;
+    try {
+      window.dispatchEvent(new CustomEvent('honda:game-event', { detail: msg }));
+      var _gf = document.getElementById('hmlGameFrame');
+      if (_gf && _gf.contentWindow) {
+        _gf.contentWindow.postMessage({ type: 'honda-tiktok-msg', payload: msg }, '*');
+      }
+    } catch (e) {}
     if (msg.type === 'live_event' && typeof window.showHondaLiveEvent === 'function') {
       window.showHondaLiveEvent(msg);
       return;

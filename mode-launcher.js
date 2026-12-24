@@ -1596,6 +1596,30 @@
   }
 
   function applyMode(mode, opts) {
+    if (mode === 'game') {
+      currentMode = 'game';
+      var _gw = document.getElementById('hmlGameOverlay');
+      if (!_gw) {
+        _gw = document.createElement('div');
+        _gw.id = 'hmlGameOverlay';
+        _gw.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0E0F12;display:flex;flex-direction:column;';
+        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=350" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
+        document.body.appendChild(_gw);
+        window.addEventListener('message', function (ev) {
+          if (ev && ev.data && ev.data.type === 'honda-game-exit') {
+            var ov = document.getElementById('hmlGameOverlay');
+            if (ov) ov.style.display = 'none';
+            if (typeof showLauncher === 'function') showLauncher();
+          }
+        });
+      }
+      _gw.style.display = 'flex';
+      var _lnch = document.getElementById('hondaModeLauncher');
+      if (_lnch) _lnch.classList.remove('is-open');
+      return;
+    }
+    var _existingGw = document.getElementById('hmlGameOverlay');
+    if (_existingGw) _existingGw.style.display = 'none';
     if (mode !== 'live' && mode !== 'live_cam' && mode !== 'compact') mode = 'live';
     var prev = currentMode;
     currentMode = mode;
@@ -1885,6 +1909,11 @@
       '    <button type="button" class="hml-card" data-mode="compact">',
       '      <span class="hml-ico is-cmp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="8" x2="8" y1="10" y2="10"/><line x1="12" x2="12" y1="10" y2="10"/><line x1="16" x2="16" y1="10" y2="10"/><line x1="8" x2="8" y1="14" y2="14"/><line x1="12" x2="12" y1="14" y2="14"/><line x1="16" x2="16" y1="14" y2="14"/><line x1="8" x2="16" y1="18" y2="18"/></svg></span>',
       '      <span class="hml-meta"><span class="hml-name-row"><span class="hml-name">Kalkulator Ringkas</span></span><span class="hml-desc">Rincian OTR, DP, Total &amp; Input Ketik DP</span></span>',
+      '      <svg class="hml-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+      '    </button>',
+      '    <button type="button" class="hml-card" data-mode="game">',
+      '      <span class="hml-ico is-game" style="background:linear-gradient(135deg,#4A1120,#128C4A);color:#fff;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg></span>',
+      '      <span class="hml-meta"><span class="hml-name-row"><span class="hml-name">Game Santai</span><span class="hml-badge" style="background:#128C4A;color:#fff;">NEW</span></span><span class="hml-desc">Balap Night GP · SFX &amp; Event TikTok Live</span></span>',
       '      <svg class="hml-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
       '    </button>',
       '  </div>',
