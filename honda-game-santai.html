@@ -190,6 +190,45 @@
       padding: 1.5px 5px; border-radius: 999px; letter-spacing: 0.4px; flex-shrink: 0;
     }
 
+    /* Papan Panduan Cara Main & Efek Gift (Terbaca 1 detik oleh penonton baru!) */
+    .howto-panel {
+      display: flex; flex-direction: column; gap: 3px;
+      padding: 5px 7px; border-radius: 10px;
+      background: rgba(10,12,17,0.82);
+      border: 1px solid rgba(255,255,255,0.14);
+      backdrop-filter: blur(6px);
+    }
+    .howto-panel.hidden { display: none; }
+    .howto-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+    }
+    .howto-row.gifts {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+    .hw-chip {
+      display: flex; align-items: center; justify-content: space-between; gap: 3px;
+      padding: 3px 6px; border-radius: 6px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      font-size: 8.6px; font-weight: 700; color: #F3F4F6;
+      white-space: nowrap;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+    .hw-chip b { color: #FDE047; font-weight: 900; }
+    .hw-chip.is-atk { border-color: rgba(248,113,113,0.4); background: rgba(127,29,29,0.38); }
+    .hw-chip.is-g1 { border-color: rgba(56,189,248,0.42); background: rgba(12,74,110,0.35); }
+    .hw-chip.is-g2 { border-color: rgba(251,146,60,0.45); background: rgba(124,45,18,0.38); }
+    .hw-chip.is-g3 { border-color: rgba(192,132,252,0.55); background: rgba(76,29,149,0.44); }
+    .hw-chip.flash {
+      transform: scale(1.04);
+      border-color: #FACC15 !important;
+      background: rgba(250,204,21,0.28) !important;
+      box-shadow: 0 0 12px rgba(250,204,21,0.5);
+    }
+    .hw-sub {
+      font-size: 7.8px; color: #D1D5DB; font-weight: 600;
+    }
+
     /* Feed Ticker */
     .feed-stack {
       display: flex; flex-direction: column; gap: 2.5px; max-width: 82%;
@@ -367,6 +406,7 @@
           <div class="hud-controls">
             <button type="button" class="btn-pill" id="btnSafe" title="Safe Zone TikTok">📱 Safe</button>
             <button type="button" class="btn-pill is-on" id="btnZephyr">🎙️ Zephyr</button>
+            <button type="button" class="btn-pill is-on" id="btnGuide" title="Tampilkan/Sembunyikan Cara Main">❓</button>
             <button type="button" class="btn-pill is-on" id="btnSfx">🔊 SFX</button>
           </div>
         </div>
@@ -395,6 +435,18 @@
           <span id="zephyrText">Halo semuanya! Gas balap santai Honda Night GP!</span>
         </div>
 
+        <div class="howto-panel" id="howtoPanel">
+          <div class="howto-row">
+            <div class="hw-chip" id="hw-komen"><span>💬 <b>BEAT·VARIO·PCX·STYLO</b></span><span class="hw-sub">Gas +14</span></div>
+            <div class="hw-chip is-atk" id="hw-serang"><span>💥 <b>SERANG [tipe]</b></span><span class="hw-sub">Mundur -18</span></div>
+          </div>
+          <div class="howto-row gifts">
+            <div class="hw-chip is-g1" id="hw-g1"><span>🌹 <b>1-19</b></span><span class="hw-sub">🛡️ Shield</span></div>
+            <div class="hw-chip is-g2" id="hw-g2"><span>🍩 <b>20-99</b></span><span class="hw-sub">🚀 Rudal</span></div>
+            <div class="hw-chip is-g3" id="hw-g3"><span>🦁 <b>100+</b></span><span class="hw-sub">⚡ EMP!</span></div>
+          </div>
+        </div>
+
         <div class="feed-stack" id="feedStack"></div>
       </div>
 
@@ -408,11 +460,7 @@
       </div>
 
       <div class="hud-bottom-bar">
-        <div class="guide-strip">
-          <span>💬 Tipe=Gas</span>
-          <span>💥 SERANG [tipe]=Mundur</span>
-          <span>🎁 Gift=Shield/Rudal/EMP</span>
-        </div>
+
         <div class="rank-strip" id="rankStrip"></div>
         <div class="energy-row">
           <div class="energy-label">ENERGI</div>
@@ -720,6 +768,14 @@
     el.textContent = msg;
     el.className = 'toast-banner' + (cls ? ' ' + cls : '');
   }
+  function flashLegend(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('flash');
+    void el.offsetWidth;
+    el.classList.add('flash');
+    setTimeout(() => el.classList.remove('flash'), 650);
+  }
   function escapeHtml(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
   }
@@ -1014,6 +1070,7 @@
         const gname = msg.giftName || 'Gift';
         if (diamonds >= 100) {
           addEnergy(35);
+          flashLegend('hw-g3');
           triggerSpecialEMP(user, gname);
         } else if (diamonds >= 20) {
           addEnergy(20);
@@ -1021,12 +1078,14 @@
           const target = sorted[0];
           const hero = bikes.find(x => x.id !== target.id) || bikes[0];
           pushFeed('gift', user, `${gname} → Rudal ke ${target.short}!`);
+          flashLegend('hw-g2');
           boostBike(hero.id, 26, 'nitro', 'NITRO +26m!', user);
           attackBike(target.id, 18, user, `tembak ${gname}!`);
         } else {
           addEnergy(12);
           const pick = bikes[Math.floor(Math.random() * bikes.length)];
           pushFeed('gift', user, `${gname} → Shield ${pick.short}!`);
+          flashLegend('hw-g1');
           boostBike(pick.id, 16, 'shield', `🛡️ +16m`, user);
           zephyr.say(`Mantap ${user} kirim ${gname}! ${pick.short} dapat perisai!`, 'gift', 6500);
         }
@@ -1043,6 +1102,7 @@
         const sorted = [...bikes].sort((a, z) => z.pos - a.pos);
         const victim = target || sorted[0].id;
         pushFeed('attack', user, `SERANG ${victim.toUpperCase()}! 💥`);
+        flashLegend('hw-serang');
         attackBike(victim, 18, user, 'serang!');
         return;
       }
@@ -1050,6 +1110,7 @@
         addEnergy(4);
         const hype = /(gas|gaspol|turbo|nitro|juara|menang|kencang|ngebut)/i.test(text);
         pushFeed('komen', user, `: "${text.slice(0, 18)}"`);
+        flashLegend('hw-komen');
         boostBike(target, hype ? 18 : 14, hype ? 'turbo' : 'komen', hype ? 'GASPOL +18!' : '+14m GAS!', user);
       }
     }
@@ -1500,6 +1561,11 @@
   requestAnimationFrame(loop);
 
   // ===== BUTTONS =====
+  document.getElementById('btnGuide').addEventListener('click', (e) => {
+    const hidden = document.getElementById('howtoPanel').classList.toggle('hidden');
+    e.currentTarget.classList.toggle('is-on', !hidden);
+    e.currentTarget.classList.toggle('is-muted', hidden);
+  });
   document.getElementById('btnSafe').addEventListener('click', (e) => {
     const on = document.body.classList.toggle('is-live-safe');
     e.currentTarget.classList.toggle('is-safe', on);
