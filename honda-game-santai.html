@@ -882,21 +882,58 @@
   }
 
   var roadTex = makeAsphaltTex();
+  var roadGeo = new THREE.PlaneGeometry(13.2, 260, 1, 52);
   var road = new THREE.Mesh(
-    new THREE.PlaneGeometry(13.2, 260),
+    roadGeo,
     new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.78, metalness: 0.08 })
   );
   road.rotation.x = -Math.PI / 2;
   road.position.set(0, 0, -110);
   road.receiveShadow = true;
   scene.add(road);
+  var roadBaseX = new Float32Array(roadGeo.attributes.position.count);
+  var roadBaseZ = new Float32Array(roadGeo.attributes.position.count);
+  for (var ri = 0; ri < roadGeo.attributes.position.count; ri++) {
+    roadBaseX[ri] = roadGeo.attributes.position.getX(ri);
+    // After rotation.x = -PI/2, local +y maps to world -z
+    roadBaseZ[ri] = road.position.z - roadGeo.attributes.position.getY(ri);
+  }
 
-  // Sidewalks
+  // Subdivided Sidewalks (follow the exact same 3D road curve!)
   var sideMat = new THREE.MeshStandardMaterial({ color: 0x565c66, roughness: 0.9 });
-  var sideL = new THREE.Mesh(new THREE.BoxGeometry(6, 0.22, 260), sideMat);
-  sideL.position.set(-9.6, 0.1, -110); sideL.receiveShadow = true; scene.add(sideL);
-  var sideR = new THREE.Mesh(new THREE.BoxGeometry(10, 0.22, 260), sideMat);
-  sideR.position.set(11.6, 0.1, -110); sideR.receiveShadow = true; scene.add(sideR);
+  function makeCurvedSidewalk(width, cx) {
+    var g = new THREE.BoxGeometry(width, 0.22, 260, 1, 1, 52);
+    var m = new THREE.Mesh(g, sideMat);
+    m.position.set(cx, 0.1, -110);
+    m.receiveShadow = true;
+    scene.add(m);
+    var bx = new Float32Array(g.attributes.position.count);
+    var bz = new Float32Array(g.attributes.position.count);
+    for (var i = 0; i < g.attributes.position.count; i++) {
+      bx[i] = g.attributes.position.getX(i);
+      bz[i] = m.position.z + g.attributes.position.getZ(i);
+    }
+    return { mesh: m, geo: g, bx: bx, bz: bz };
+  }
+  var sideLObj = makeCurvedSidewalk(6, -9.6);
+  var sideRObj = makeCurvedSidewalk(10, 11.6);
+
+  function bendRoadMeshes(rc) {
+    var rPos = roadGeo.attributes.position;
+    for (var i = 0; i < rPos.count; i++) {
+      var dz = Math.max(0, -roadBaseZ[i]);
+      rPos.setX(i, roadBaseX[i] + rc * dz * dz);
+    }
+    rPos.needsUpdate = true;
+    [sideLObj, sideRObj].forEach(function (so) {
+      var sp = so.geo.attributes.position;
+      for (var j = 0; j < sp.count; j++) {
+        var dzs = Math.max(0, -so.bz[j]);
+        sp.setX(j, so.bx[j] + rc * dzs * dzs);
+      }
+      sp.needsUpdate = true;
+    });
+  }
 
   // Ruko Window Facade Texture
   function makeRukoTex(baseHex) {
@@ -1289,9 +1326,9 @@
   
   // Rotating How-To-Play Banner (teaches new TikTok viewers in 2 seconds)
   var HOWTO_STEPS = [
-    'LIVE GAME · Komen: BEAT / VARIO / PCX / STYLO',
-    'SERANG [tipe] = Lawan Mundur · Share = Nitro!',
-    'Gift: 🌹 Perisai · 🍩 Rudal · 👑 EMP Semua!'
+    'Komen: BEAT · VARIO · PCX · STYLO',
+    'SERANG [tipe] · Share = Nitro!',
+    '🌹 Perisai · 🍩 Rudal · 👑 EMP!'
   ];
   var howtoIdx = 0;
   var howtoEl = document.getElementById('howtoBanner');
@@ -1433,8 +1470,8 @@
       var bv = document.getElementById('btnVoice');
       if (bv && voiceEnabled) {
         lastGoogleOk = !!e.data.ok;
-        if (e.data.ok) bv.textContent = '🎙 Google TTS';
-        else bv.textContent = '🎙 TTS Off?';
+        if (e.data.ok) { bv.textContent = '🎙 Google TTS'; bv.style.background = ''; }
+        else { bv.textContent = '🎙 TTS Off?'; bv.style.background = 'rgba(220, 38, 38, 0.72)'; }
       }
     }
   });
@@ -1525,14 +1562,16 @@
     updateEnginePitch(sorted[0].boost);
     if (!raceDone && Math.random() < 0.0022) playKlakson('car');
 
-    // True sweeping Bandung road curve bending (tikungan nyata!)
-    var roadCurve = Math.sin(leadDist * 0.009) * 0.0016;
+    // Cohesive sweeping Bandung road curve bending (road, curbs, props, signs, cars all aligned!)
+    var roadCurve = Math.sin(leadDist * 0.0075) * 0.00055;
+    bendRoadMeshes(roadCurve);
     roadTex.offset.y -= dt * 1.45;
     propSlices.forEach(function (sl) {
       sl.position.z += dt * 36;
       if (sl.position.z > 20) sl.position.z -= propSlices.length * 18;
       var dz = Math.max(0, -sl.position.z);
       sl.position.x = roadCurve * dz * dz;
+      sl.rotation.y = Math.atan(2 * roadCurve * dz) * -0.35;
     });
     [sign1, sign2].forEach(function (sg) {
       sg.position.z += dt * 36;
@@ -1547,6 +1586,7 @@
       var dzc = Math.max(0, -c.z);
       c.mesh.position.x = c.lane + roadCurve * dzc * dzc;
       c.mesh.position.z = c.z;
+      c.mesh.rotation.y = Math.atan(2 * roadCurve * dzc) * -0.45;
     });
 
     // Update 3D Honda bikes + projected tags
@@ -1581,8 +1621,9 @@
       var prevX = b.curX;
       b.curX += (b.targetX - b.curX) * Math.min(1, dt * 6.5);
       var steerLean = Math.max(-0.42, Math.min(0.42, -(b.curX - prevX) / Math.max(0.016, dt) * 0.08));
-      b.rig.mesh.position.x = b.curX;
       b.rig.mesh.position.z += (targetZ - b.rig.mesh.position.z) * Math.min(1, dt * 6);
+      var dzb = Math.max(0, -b.rig.mesh.position.z);
+      b.rig.mesh.position.x = b.curX + roadCurve * dzb * dzb;
       b.rig.mesh.rotation.z = b.lean * 0.35 + steerLean;
       b.rig.mesh.rotation.y = steerLean * 0.38;
       b.rig.wRear.rotation.x -= dt * 18;
