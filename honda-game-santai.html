@@ -200,25 +200,28 @@
   /* TikTok LIVE Safezone Bottom Rank Strip + Dealer Promo */
   .hud-bottom {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 21;
-    padding: 0 12px calc(var(--safe-bot) + var(--tt-bot)) 12px;
-    display: flex; flex-direction: column; gap: 5px; pointer-events: none;
+    padding: 0 10px calc(var(--safe-bot) + var(--tt-bot)) 10px;
+    display: flex; flex-direction: column; gap: 4px; pointer-events: none;
   }
-  .rank-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .rank-strip { display: flex; gap: 4px; align-items: center; justify-content: center; flex-wrap: nowrap; }
   .rk-card {
-    background: var(--mat-regular); border: 0.5px solid var(--hairline); border-radius: 9px;
-    padding: 3.5px 5px; backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+    flex: 1 1 0; min-width: 0;
+    background: rgba(15, 20, 28, 0.56); border: 0.5px solid rgba(255,255,255,0.22); border-radius: 999px;
+    padding: 3px 8px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: space-between; gap: 4px;
   }
   .rk-card.is-1 {
-    border-color: rgba(245,196,81,0.72);
-    background: rgba(44, 34, 14, 0.78);
+    border-color: rgba(245,196,81,0.85);
+    background: rgba(38, 29, 10, 0.68);
   }
-  .rk-top { display: flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rk-top { display: flex; align-items: center; gap: 3px; font-size: 8.8px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #FFFFFF; }
   .rk-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-  .rk-bot { display: flex; justify-content: space-between; font-size: 9px; font-weight: 500; color: var(--label-2); margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .rk-gap { font-size: 8.2px; font-weight: 700; color: rgba(255,255,255,0.78); font-variant-numeric: tabular-nums; flex-shrink: 0; }
+  .rk-card.is-1 .rk-gap { color: #F5C451; }
   .dealer-bar {
-    background: var(--mat-regular); border: 0.5px solid var(--hairline); border-radius: var(--r-md);
-    padding: 6px 10px; display: flex; flex-direction: column; gap: 2px;
-    backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+    background: rgba(15, 20, 28, 0.58); border: 0.5px solid rgba(255,255,255,0.18); border-radius: 10px;
+    padding: 4px 10px; display: flex; flex-direction: column; gap: 2px;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   }
   .db-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 9.5px; font-weight: 600; }
   .db-cta { color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -410,12 +413,15 @@
 
 <div class="hud-bottom">
   <div class="rank-strip" id="rankStrip"></div>
-  <div class="cta-banner" style="padding:5px 10px;text-align:center;">
-    <div id="rotCueMain" style="font-size:10px;font-weight:800;color:#FFFFFF;letter-spacing:0.01em;transition:opacity 0.25s ease;">💬 KETIK NAMA MOTOR = GAS!</div>
-    <div id="rotCueSub" style="font-size:8.6px;font-weight:600;color:#FDE68A;transition:opacity 0.25s ease;">BeAT · Genio · Scoopy · Vario 125/160 · Stylo · PCX · ADV</div>
-  </div>
-  <div class="dealer-bar" style="padding:4px 9px;">
-    <div class="db-row"><span class="db-cta" id="dealerCta">Promo New BeAT · DP 3jt · Gratis Ongkir Bandung</span><span class="db-wa">WA Bio: 0851-5507-0692</span></div>
+  <div class="dealer-bar">
+    <div style="display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+      <span id="rotCueMain" style="font-size:9.6px;font-weight:800;color:#FFFFFF;transition:opacity 0.25s ease;">💬 KETIK MOTOR = GAS!</span>
+      <span id="rotCueSub" style="font-size:8.4px;font-weight:600;color:#FDE68A;transition:opacity 0.25s ease;">BeAT · Genio · Scoopy · Vario · Stylo · PCX · ADV</span>
+    </div>
+    <div class="db-row" style="font-size:8.2px;border-top:0.5px solid rgba(255,255,255,0.12);padding-top:2px;">
+      <span class="db-cta" id="dealerCta">Promo New BeAT · DP 3jt · Gratis Ongkir Bandung</span>
+      <span class="db-wa">WA Bio: 0851-5507-0692</span>
+    </div>
   </div>
 </div>
 
@@ -495,9 +501,9 @@
     'Potong Tenor 29→28 & 23→22 · Daya Motor Cibiru'
   ];
     var CUE_SLIDES = [
-    ['💬 KETIK NAMA MOTOR = GAS!', 'BeAT · Genio · Scoopy · Vario 125/160 · Stylo · PCX · ADV'],
-    ['❤️ TAP LAYAR & ↗️ SHARE = DORONG', 'Komen & tap terus biar jagoanmu nggak disalip!'],
-    ['🎁 GIFT = PERISAI / SERANG LAWAN', 'Duel ketat! Final Lap efek dukungan naik 1.5x!']
+    ['💬 KETIK MOTOR = GAS!', 'BeAT · Genio · Scoopy · Vario · Stylo · PCX · ADV'],
+    ['❤️ TAP & ↗️ SHARE = GAS!', 'Bantu jagoanmu jangan disalip!'],
+    ['🎁 GIFT = PERISAI / SERANG', 'Final Lap efek dukungan 1.5×!']
   ];
   var cueIdx = 0;
   setInterval(function () {
@@ -866,23 +872,23 @@
   var apronMat = new THREE.MeshStandardMaterial({ map: apronEdgeTex, roughness: 0.88, side: THREE.DoubleSide });
   trackGroup.add(buildRibbon(TRACK_W / 2 + 2.4, -0.012, apronMat, 88, 0));
 
-  // Fine Asphalt Texture
+  // Bright Mid-Light Slate Grey MotoGP Asphalt (high contrast so all 8 scooters pop!)
   var roadTex = makeSignTex(256, 512, function (g, w, h) {
-    g.fillStyle = '#262b33'; g.fillRect(0, 0, w, h);
-    for (var i = 0; i < 2000; i++) {
-      var v = 30 + Math.floor(Math.random() * 20);
-      g.fillStyle = 'rgb(' + v + ',' + (v + 2) + ',' + (v + 5) + ')';
+    g.fillStyle = '#6c7785'; g.fillRect(0, 0, w, h);
+    for (var i = 0; i < 2200; i++) {
+      var v = 98 + Math.floor(Math.random() * 28);
+      g.fillStyle = 'rgb(' + v + ',' + (v + 6) + ',' + (v + 12) + ')';
       g.fillRect(Math.random() * w, Math.random() * h, 2, 2);
     }
-    g.fillStyle = 'rgba(10,12,16,0.22)'; g.fillRect(46, 0, 164, h);
-    g.fillStyle = '#f1f5f9'; g.fillRect(7, 0, 5, h); g.fillRect(244, 0, 5, h);
-    g.fillStyle = 'rgba(255,255,255,0.34)';
+    g.fillStyle = 'rgba(55,65,81,0.16)'; g.fillRect(48, 0, 160, h);
+    g.fillStyle = '#ffffff'; g.fillRect(7, 0, 5, h); g.fillRect(244, 0, 5, h);
+    g.fillStyle = 'rgba(255,255,255,0.58)';
     for (var y = 0; y < h; y += 64) { g.fillRect(68, y, 3, 30); g.fillRect(185, y, 3, 30); }
-    g.fillStyle = 'rgba(245,196,81,0.70)';
+    g.fillStyle = 'rgba(253,224,71,0.88)';
     for (var y2 = 0; y2 < h; y2 += 64) { g.fillRect(126, y2, 4, 32); }
   });
   roadTex.wrapS = roadTex.wrapT = THREE.RepeatWrapping;
-  var roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.74, metalness: 0.14, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 });
+  var roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.86, metalness: 0.04, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 });
   trackGroup.add(buildRibbon(TRACK_W / 2, 0.02, roadMat, 96, 0));
 
   // Crisp Red/White Rumble Curbs
@@ -2228,8 +2234,10 @@
           mEl.setAttribute('stroke-width', isLead ? '3.4' : '2');
         }
       });
-      document.getElementById('rankStrip').innerHTML = sorted.map(function (b, i) {
-        var fpI = finishOrder.indexOf(b); var gapTxt = racePhase === 'finishing' ? (fpI >= 0 ? ('FIN #' + (fpI + 1)) : ('-' + Math.max(1, Math.round(RACE_DIST - b.dist)) + 'm')) : (i === 0 ? 'LEAD' : ('-' + Math.max(0, Math.round(leader.dist - b.dist)) + 'm')); return '<div class="rk-card' + (i === 0 ? ' is-1' : '') + '"><div class="rk-top" style="font-size:8.6px;"><span class="rk-dot" style="background:' + b.hex + '"></span>' + (i === 0 ? '👑' : '') + '#' + (i + 1) + ' ' + b.name + '</div><div class="rk-bot" style="font-size:8px;margin-top:1px;"><span>' + gapTxt + '</span><span>' + (seasonPts[b.id] > 0 ? seasonPts[b.id] + 'pt' : '') + '</span></div></div>';
+      document.getElementById('rankStrip').innerHTML = sorted.slice(0, 3).map(function (b, i) {
+        var fpI = finishOrder.indexOf(b);
+        var gapTxt = racePhase === 'finishing' ? (fpI >= 0 ? ('FIN #' + (fpI + 1)) : ('-' + Math.max(1, Math.round(RACE_DIST - b.dist)) + 'm')) : (i === 0 ? 'LEAD' : ('-' + Math.max(0, Math.round(leader.dist - b.dist)) + 'm'));
+        return '<div class="rk-card' + (i === 0 ? ' is-1' : '') + '"><span class="rk-top"><span class="rk-dot" style="background:' + b.hex + '"></span>' + (i === 0 ? '👑' : '') + '#' + (i + 1) + ' ' + b.name + '</span><span class="rk-gap">' + gapTxt + '</span></div>';
       }).join('');
     }
 
