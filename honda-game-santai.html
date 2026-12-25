@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
 <meta name="theme-color" content="#0d111a" />
-<title>Sirkuit Honda Bandung · GP Clean Pro (v444)</title>
+<title>Sirkuit Honda Bandung · GP Competitive (v445)</title>
 <style>
   /* Apple iOS Human Interface Guidelines (Dark Mode Frosted Glass Tokens) */
   :root {
@@ -399,20 +399,20 @@
 <div class="action-board is-collapsed" id="actionBoard">
   <div class="ab-head"><span>🎁 GIFT</span><button type="button" class="ab-toggle" id="btnAbToggle">⌄</button></div>
   <div class="ab-list">
-    <div class="ab-item" id="abChat"><span class="ab-ico">💬</span><div class="ab-txt"><span class="ab-k">Komen</span><span class="ab-v">+12m Gas</span></div></div>
-    <div class="ab-item" id="abLike"><span class="ab-ico">❤️</span><div class="ab-txt"><span class="ab-k">Tap/Like</span><span class="ab-v">+4-10m</span></div></div>
-    <div class="ab-item" id="abShare"><span class="ab-ico">↗️</span><div class="ab-txt"><span class="ab-k">Share</span><span class="ab-v">Nitro +18m</span></div></div>
-    <div class="ab-item" id="abShield"><span class="ab-ico">🌹</span><div class="ab-txt"><span class="ab-k">1-19</span><span class="ab-v">Perisai 6d</span></div></div>
-    <div class="ab-item" id="abRocket"><span class="ab-ico">🍩</span><div class="ab-txt"><span class="ab-k">20-99</span><span class="ab-v">Slow -24m</span></div></div>
-    <div class="ab-item" id="abEmp"><span class="ab-ico">👑</span><div class="ab-txt"><span class="ab-k">100+</span><span class="ab-v">EMP -36m</span></div></div>
+    <div class="ab-item" id="abChat"><span class="ab-ico">💬</span><div class="ab-txt"><span class="ab-k">Komen</span><span class="ab-v">+1.8m</span></div></div>
+    <div class="ab-item" id="abLike"><span class="ab-ico">❤️</span><div class="ab-txt"><span class="ab-k">Tap/Like</span><span class="ab-v">+1-2m</span></div></div>
+    <div class="ab-item" id="abShare"><span class="ab-ico">↗️</span><div class="ab-txt"><span class="ab-k">Share</span><span class="ab-v">+3m</span></div></div>
+    <div class="ab-item" id="abShield"><span class="ab-ico">🌹</span><div class="ab-txt"><span class="ab-k">1-19</span><span class="ab-v">🛡 +2m</span></div></div>
+    <div class="ab-item" id="abRocket"><span class="ab-ico">🍩</span><div class="ab-txt"><span class="ab-k">20-99</span><span class="ab-v">-5m</span></div></div>
+    <div class="ab-item" id="abEmp"><span class="ab-ico">👑</span><div class="ab-txt"><span class="ab-k">100+</span><span class="ab-v">-7.5m</span></div></div>
   </div>
 </div>
 
 <div class="hud-bottom">
   <div class="rank-strip" id="rankStrip"></div>
-  <div class="cta-banner">
-    <div class="cta-main" style="font-size:9.3px;"><span>💬 BEAT · GENIO · SCOOPY · V125 · V160 · STYLO · PCX · ADV</span><span style="color:#30D158;flex-shrink:0;">+12m</span></div>
-    <div class="cta-sub"><span>❤️ TAP = +8m · ↗️ SHARE = NITRO</span><span style="color:#FF6B6B;">🎁 GIFT = PERISAI/SERANG</span></div>
+  <div class="cta-banner" style="padding:5px 10px;text-align:center;">
+    <div id="rotCueMain" style="font-size:10px;font-weight:800;color:#FFFFFF;letter-spacing:0.01em;transition:opacity 0.25s ease;">💬 KETIK NAMA MOTOR = GAS!</div>
+    <div id="rotCueSub" style="font-size:8.6px;font-weight:600;color:#FDE68A;transition:opacity 0.25s ease;">BeAT · Genio · Scoopy · Vario 125/160 · Stylo · PCX · ADV</div>
   </div>
   <div class="dealer-bar" style="padding:4px 9px;">
     <div class="db-row"><span class="db-cta" id="dealerCta">Promo New BeAT · DP 3jt · Gratis Ongkir Bandung</span><span class="db-wa">WA Bio: 0851-5507-0692</span></div>
@@ -494,6 +494,23 @@
     'Stylo 160 Retro · Bonus Helm, Jaket & Toolkit',
     'Potong Tenor 29→28 & 23→22 · Daya Motor Cibiru'
   ];
+    var CUE_SLIDES = [
+    ['💬 KETIK NAMA MOTOR = GAS!', 'BeAT · Genio · Scoopy · Vario 125/160 · Stylo · PCX · ADV'],
+    ['❤️ TAP LAYAR & ↗️ SHARE = DORONG', 'Komen & tap terus biar jagoanmu nggak disalip!'],
+    ['🎁 GIFT = PERISAI / SERANG LAWAN', 'Duel ketat! Final Lap efek dukungan naik 1.5x!']
+  ];
+  var cueIdx = 0;
+  setInterval(function () {
+    var mEl = document.getElementById('rotCueMain'), sEl = document.getElementById('rotCueSub');
+    if (!mEl || !sEl) return;
+    mEl.style.opacity = '0'; sEl.style.opacity = '0';
+    setTimeout(function () {
+      cueIdx = (cueIdx + 1) % CUE_SLIDES.length;
+      mEl.textContent = CUE_SLIDES[cueIdx][0];
+      sEl.textContent = CUE_SLIDES[cueIdx][1];
+      mEl.style.opacity = '1'; sEl.style.opacity = '1';
+    }, 240);
+  }, 4500);
   var pIdx = 0;
   setInterval(function () {
     pIdx = (pIdx + 1) % PROMOS.length;
@@ -1328,14 +1345,14 @@
     adv:      { body: 0x166534, rough: 0.54, metal: 0.22, seat: 0x1c1917, rim: 0x111827, shock: 0xeab308, jacket: 0x14532d, pants: 0x1c1917, helmet: 0x10b981, visor: 0x090b10 }
   };
   var bikes = [
-    { id: 'beat',     name: 'BeAT',      fullName: 'Honda New BeAT Deluxe',     hex: '#C8A27A', model: 'assets/models/beat.glb',  scaleMul: 1.00, laneOff: -5.4, baseSpeed: 18.4, dist: -3.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
-    { id: 'genio',    name: 'Genio',     fullName: 'Honda Genio CBS-ISS',       hex: '#38BDF8', model: 'assets/models/beat.glb',  scaleMul: 0.97, laneOff: -3.9, baseSpeed: 18.5, dist: -3.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
-    { id: 'scoopy',   name: 'Scoopy',    fullName: 'Honda Scoopy Prestige',     hex: '#F5E6CA', model: 'assets/models/stylo.glb', scaleMul: 0.95, laneOff: -2.4, baseSpeed: 18.6, dist: -6.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
-    { id: 'vario125', name: 'Vario 125', fullName: 'Honda Vario 125 CBS-ISS',   hex: '#3B82F6', model: 'assets/models/vario.glb', scaleMul: 0.96, laneOff: -0.9, baseSpeed: 18.8, dist: -6.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
-    { id: 'vario160', name: 'Vario 160', fullName: 'Honda Vario 160 EVO',       hex: '#D4E626', model: 'assets/models/vario.glb', scaleMul: 1.02, laneOff:  0.9, baseSpeed: 19.1, dist: -9.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
-    { id: 'stylo',    name: 'Stylo',     fullName: 'Honda Stylo 160 Retro',     hex: '#F472B6', model: 'assets/models/stylo.glb', scaleMul: 1.00, laneOff:  2.4, baseSpeed: 18.9, dist: -9.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
-    { id: 'pcx',      name: 'PCX 160',   fullName: 'Honda PCX 160 RoadSync',    hex: '#E11D48', model: 'assets/models/pcx.glb',   scaleMul: 1.00, laneOff:  3.9, baseSpeed: 19.0, dist: -12.4, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
-    { id: 'adv',      name: 'ADV 160',   fullName: 'Honda ADV 160 Explorer',    hex: '#10B981', model: 'assets/models/pcx.glb',   scaleMul: 1.06, laneOff:  5.4, baseSpeed: 19.1, dist: -12.4, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 }
+    { id: 'beat',     name: 'BeAT',      fullName: 'Honda New BeAT Deluxe',     hex: '#C8A27A', model: 'assets/models/beat.glb',  scaleMul: 1.00, laneOff: -5.4, baseSpeed: 18.60, dist: -3.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
+    { id: 'genio',    name: 'Genio',     fullName: 'Honda Genio CBS-ISS',       hex: '#38BDF8', model: 'assets/models/beat.glb',  scaleMul: 0.97, laneOff: -3.9, baseSpeed: 18.62, dist: -3.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
+    { id: 'scoopy',   name: 'Scoopy',    fullName: 'Honda Scoopy Prestige',     hex: '#F5E6CA', model: 'assets/models/stylo.glb', scaleMul: 0.95, laneOff: -2.4, baseSpeed: 18.66, dist: -6.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
+    { id: 'vario125', name: 'Vario 125', fullName: 'Honda Vario 125 CBS-ISS',   hex: '#3B82F6', model: 'assets/models/vario.glb', scaleMul: 0.96, laneOff: -0.9, baseSpeed: 18.74, dist: -6.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
+    { id: 'vario160', name: 'Vario 160', fullName: 'Honda Vario 160 EVO',       hex: '#D4E626', model: 'assets/models/vario.glb', scaleMul: 1.02, laneOff:  0.9, baseSpeed: 18.82, dist: -9.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
+    { id: 'stylo',    name: 'Stylo',     fullName: 'Honda Stylo 160 Retro',     hex: '#F472B6', model: 'assets/models/stylo.glb', scaleMul: 1.00, laneOff:  2.4, baseSpeed: 18.76, dist: -9.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
+    { id: 'pcx',      name: 'PCX 160',   fullName: 'Honda PCX 160 RoadSync',    hex: '#E11D48', model: 'assets/models/pcx.glb',   scaleMul: 1.00, laneOff:  3.9, baseSpeed: 18.78, dist: -12.4, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
+    { id: 'adv',      name: 'ADV 160',   fullName: 'Honda ADV 160 Explorer',    hex: '#10B981', model: 'assets/models/pcx.glb',   scaleMul: 1.06, laneOff:  5.4, baseSpeed: 18.80, dist: -12.4, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 }
   ];
 
   bikes.forEach(function (b) {
@@ -1568,12 +1585,19 @@
     // (Prevents motion sickness when chat/likes/gifts fire rapidly.)
     return;
   }
+  function isFinalSprint() {
+    var sr = bikes.slice().sort(function (a, b) { return b.dist - a.dist; });
+    return (RACE_DIST - (sr[0] ? sr[0].dist : 0)) <= 420;
+  }
   function boostBike(id, amt, label, isGift, bigGift) {
     var b = bikes.find(function (x) { return x.id === id; }); if (!b || racePhase !== 'racing') return;
-    b.dist = Math.min(RACE_DIST, b.dist + amt);
-    b.boost = Math.min(4.0, b.boost + (bigGift ? 3.2 : (isGift ? 2.2 : 1.35)));
-    window.__nitroFlashT = Math.max(window.__nitroFlashT || 0, bigGift ? 1.1 : 0.45);
-    showBikePop(id, '⚡ ' + label, isGift ? 'gift' : '');
+    var mult = isFinalSprint() ? 1.5 : 1.0;
+    // Competitive micro-impulse: always keeps battles tight & rewards active chat/tap spam!
+    var capAmt = Math.min(bigGift ? 6.0 : (isGift ? 3.6 : 2.6), amt) * mult;
+    b.dist = Math.min(RACE_DIST, b.dist + capAmt);
+    b.boost = Math.min(1.6, b.boost + (bigGift ? 0.85 : (isGift ? 0.55 : 0.34)) * mult);
+    window.__nitroFlashT = Math.max(window.__nitroFlashT || 0, bigGift ? 0.55 : 0.18);
+    showBikePop(id, (isFinalSprint() ? '🔥 ' : '⚡ ') + label, isGift ? 'gift' : '');
     combo = Math.min(99, combo + 1); comboResetAt = Date.now() + 4500;
     if (isGift) sfxGift(!!bigGift); else sfxBoost();
   }
@@ -1583,9 +1607,10 @@
       b.shield = Math.max(0, b.shield - 0.8);
       showBikePop(id, '🛡 PANTUL!', 'gift'); pulseFlash('rgba(48,209,88,0.22)'); sfxGift(false); return;
     }
-    b.dist = Math.max(0, b.dist - amt); b.boost = 0;
-    b.fallTimer = amt >= 30 ? 1.9 : 1.4;
-    showBikePop(id, '🌀 SLOW! ' + label, 'atk');
+    var capAtk = Math.min(7.5, Math.max(2.2, amt * 0.22));
+    b.dist = Math.max(0, b.dist - capAtk); b.boost = 0;
+    b.fallTimer = amt >= 30 ? 1.35 : 0.95;
+    showBikePop(id, '🌀 -' + capAtk.toFixed(1) + 'm', 'atk');
     pulseFlash('rgba(255,69,58,0.24)'); sfxAttack();
   }
 
@@ -1638,6 +1663,7 @@
       else if (ev.diamondCount || ev.coins) rawType = 'gift';
       else if (ev.likeCount) rawType = 'like';
     }
+    window.__lastRealEventAt = Date.now();
     var evType = /join|member|welcome|follow|sub/.test(rawType) ? 'join'
       : /like|tap|heart|love/.test(rawType) ? 'like'
       : /share|social|repost/.test(rawType) ? 'share'
@@ -1656,13 +1682,13 @@
       ]), 10000, false);
     } else if (evType === 'like') {
       var pickB = bikes[Math.floor(Math.random() * bikes.length)];
-      var lk = Math.min(10, Math.max(4, Number(ev.likeCount || ev.count || 1) * 2 + 2));
-      boostBike(pickB.id, lk, '❤️ ' + nm + ' +' + lk + 'm', false, false);
+      var lk = Math.min(1.8, Math.max(0.8, Number(ev.likeCount || ev.count || 1) * 0.35 + 0.6));
+      boostBike(pickB.id, lk, '❤️ ' + nm, false, false);
       focusCamOnEvent(pickB.id, 'LIVE · ' + nm + ' → ' + pickB.name.toUpperCase(), 2000);
       flashAb('abLike'); pushViewerEvent(u, '❤️ Like +' + lk + 'm', 'like', 8);
       speakLiveEvent('like', pickB.name + ' dibantu tap tap oleh ' + nm + '!', 11000, false);
     } else if (evType === 'share') {
-      boostBike(ctx.lead.id, 18, '↗️ ' + nm + ' +18m', false, false);
+      boostBike(ctx.lead.id, 3.0, '↗️ ' + nm, false, false);
       focusCamOnEvent(ctx.lead.id, 'NITRO SHARE · ' + nm, 2400);
       flashAb('abShare'); pushViewerEvent(u, '↗️ Share +18m', 'share', 18);
       speakLiveEvent('share', ctx.lead.name + ' dapat nitro share dari ' + nm + '!', 9000, false);
@@ -1686,7 +1712,7 @@
         speakLiveEvent('atk', tb.name + ' melambat dan mundur karena serangan ' + nm + '!', 6500, false);
       } else {
         joinTeam(u, target);
-        boostBike(target, 12, '💬 +12m ' + nm, false, false);
+        boostBike(target, 1.8, '💬 ' + nm, false, false);
         focusCamOnEvent(target, 'DUKUNGAN · ' + nm + ' → ' + tb.name.toUpperCase(), 2100);
         flashAb('abChat'); pushViewerEvent(u, '💬 ' + target.toUpperCase() + ' +12m', 'chat', 10);
         speakLiveEvent('chat', nm + ' mendorong ' + tb.name + ' di lintasan!', 5200, false);
@@ -1697,7 +1723,7 @@
       var tg = bikes.find(function (b) { return b.id === tId; }) || ctx.lead;
       if (coins >= 100) {
         bikes.forEach(function (b) { if (b.id !== tId) attackBike(b.id, 36, 'EMP -36m'); });
-        boostBike(tId, 32, '👑 SULTAN +32m', true, true);
+        boostBike(tId, 5.5, '👑 ' + nm, true, true);
         focusCamOnEvent(tId, '👑 EMP SULTAN · ' + nm, 3200);
         flashAb('abEmp'); pushViewerEvent(u, '👑 EMP SULTAN!', 'gift', 120);
         speakLiveEvent('gift', tg.name + ' dapat gift sultan dari ' + nm + '!', 4000, true);
@@ -1709,7 +1735,7 @@
         speakLiveEvent('gift', 'Kiriman donat ' + nm + ' tepat mengenai ' + opp.name + '!', 5000, true);
       } else {
         tg.shield = 6.0;
-        boostBike(tId, 10, '🌹 Perisai 6d', true, false);
+        boostBike(tId, 2.2, '🌹 Perisai', true, false);
         focusCamOnEvent(tId, '🌹 PERISAI · ' + tg.name.toUpperCase(), 2400);
         flashAb('abShield'); pushViewerEvent(u, '🌹 Perisai 6d', 'gift', 25);
         speakLiveEvent('gift', tg.name + ' dapat perisai dari ' + nm + '!', 5500, false);
@@ -1885,6 +1911,20 @@
     lastT = now;
 
     if (Date.now() > comboResetAt && combo > 1) combo = 1;
+    // Auto-trigger thrilling rivalry duel when TikTok Live chat is quiet (> 10s)
+    if (racePhase === 'racing' && (Date.now() - (window.__lastRealEventAt || 0) > 10000) && (!window.__idleDuel || Date.now() > window.__idleDuel.nextAt)) {
+      var rivalPairs = [['beat', 'scoopy'], ['vario160', 'pcx'], ['adv', 'vario125'], ['genio', 'stylo'], ['beat', 'vario160'], ['scoopy', 'stylo']];
+      var rpPick = rivalPairs[Math.floor(Math.random() * rivalPairs.length)];
+      window.__idleDuel = { a: rpPick[0], b: rpPick[1], until: Date.now() + 7500, nextAt: Date.now() + 18000 };
+      var ba = bikes.find(function (x) { return x.id === rpPick[0]; });
+      var bb = bikes.find(function (x) { return x.id === rpPick[1]; });
+      if (ba && bb) {
+        pushViewerEvent('⚔️ DUEL', ba.name + ' vs ' + bb.name + ' · Dukung sekarang!', 'gift', 0);
+        showBikePop(ba.id, '⚔️ DUEL!', 'gift');
+        showBikePop(bb.id, '⚔️ DUEL!', 'gift');
+        speakLiveEvent('color', 'Duel sengit sekarang antara ' + ba.name + ' dan ' + bb.name + '! Ayo ketik dukunganmu di komentar biar jagoanmu menang!', 14000, false);
+      }
+    }
     maybeColorCommentary();
 
     var sorted = bikes.slice().sort(function (a, b) { return b.dist - a.dist; });
@@ -1925,8 +1965,22 @@
         if (b.fallTimer > 0) b.fallTimer = Math.max(0, b.fallTimer - dt);
         if (b.shield > 0) b.shield = Math.max(0, b.shield - dt);
         if (b.boost > 0) b.boost = Math.max(0, b.boost - dt * 1.15);
-        var rb = (leader.dist - b.dist > 95) ? Math.min(5.2, (leader.dist - b.dist - 95) * 0.032) : 0;
-        var spd = (b.baseSpeed * (0.45 + 0.55 * launchFactor) + rb + b.boost * 18.5) * fell;
+        var gapBehind = leader.dist - b.dist;
+        // Tight MotoGP slipstream draft: kicks in gently at > 16m so no single motor runs away solo!
+        var rb = gapBehind > 16 ? Math.min(3.4, (gapBehind - 16) * 0.055) : 0;
+        // Subtle headwind drag if leader pulls > 34m ahead of P2
+        var gap12Now = sorted.length > 1 ? (leader.dist - sorted[1].dist) : 0;
+        var leadDrag = (b === leader && gap12Now > 34) ? -Math.min(1.6, (gap12Now - 34) * 0.035) : 0;
+        // Organic sinusoidal pack ebb-and-flow so rankings keep fighting closely even in quiet moments
+        var bikeIdx = bikes.indexOf(b);
+        var wave = Math.sin(now * 0.00055 + bikeIdx * 1.45) * 0.48;
+        // Active Idle Duel rivalry boost between 2 rotating scooters when live is quiet
+        var duelBonus = 0;
+        if (window.__idleDuel && Date.now() < window.__idleDuel.until) {
+          if (b.id === window.__idleDuel.a) duelBonus = 0.65 + Math.sin(now * 0.004) * 0.35;
+          else if (b.id === window.__idleDuel.b) duelBonus = 0.65 - Math.sin(now * 0.004) * 0.35;
+        }
+        var spd = (b.baseSpeed * (0.45 + 0.55 * launchFactor) + rb + leadDrag + wave + duelBonus + b.boost * 5.2) * fell;
         b.spdNow = spd;
         b.dist = Math.min(RACE_DIST, b.dist + spd * dt);
       });
@@ -2116,7 +2170,7 @@
       var mm = String(Math.floor(sec / 60)).padStart(2, '0'), ss = (sec % 60).toFixed(1).padStart(4, '0');
       document.getElementById('timerVal').textContent = mm + ':' + ss;
       var lapNow = Math.min(TOTAL_LAPS, Math.max(1, Math.floor(Math.max(0, leader.dist) / LAP_LEN) + 1));
-      document.getElementById('lapBadge').innerHTML = (racePhase === 'countdown' ? 'GRID START' : (racePhase === 'podium' ? 'FINISH!' : ('LAP ' + lapNow + ' / ' + TOTAL_LAPS))) + '<span class="lap-sub">Seri ' + (circuitIdx + 1) + '/7 · ' + GP_CIRCUITS[circuitIdx].name + '</span>';
+      document.getElementById('lapBadge').innerHTML = (racePhase === 'countdown' ? 'GRID START' : (racePhase === 'podium' ? 'FINISH!' : (isFinalSprint() ? '🔥 FINAL SPRINT' : ('LAP ' + lapNow + ' / ' + TOTAL_LAPS)))) + '<span class="lap-sub">Seri ' + (circuitIdx + 1) + '/7 · ' + GP_CIRCUITS[circuitIdx].name + '</span>';
       bikes.forEach(function (b) {
         var uMap = (((b.dist % LAP_LEN) + LAP_LEN) % LAP_LEN) / LAP_LEN;
         var mp = circuitCurve.getPointAt(uMap);
@@ -2132,7 +2186,7 @@
         }
       });
       document.getElementById('rankStrip').innerHTML = sorted.map(function (b, i) {
-        return '<div class="rk-card' + (i === 0 ? ' is-1' : '') + '"><div class="rk-top" style="font-size:8.6px;"><span class="rk-dot" style="background:' + b.hex + '"></span>' + (i === 0 ? '👑' : '') + '#' + (i + 1) + ' ' + b.name + '</div><div class="rk-bot" style="font-size:8px;margin-top:1px;"><span>' + Math.max(0, Math.round(b.dist)) + 'm</span><span>' + (seasonPts[b.id] > 0 ? seasonPts[b.id] + 'pt' : '') + '</span></div></div>';
+        return '<div class="rk-card' + (i === 0 ? ' is-1' : '') + '"><div class="rk-top" style="font-size:8.6px;"><span class="rk-dot" style="background:' + b.hex + '"></span>' + (i === 0 ? '👑' : '') + '#' + (i + 1) + ' ' + b.name + '</div><div class="rk-bot" style="font-size:8px;margin-top:1px;"><span>' + (i === 0 ? 'LEAD' : ('-' + Math.max(0, Math.round(leader.dist - b.dist)) + 'm')) + '</span><span>' + (seasonPts[b.id] > 0 ? seasonPts[b.id] + 'pt' : '') + '</span></div></div>';
       }).join('');
     }
 
