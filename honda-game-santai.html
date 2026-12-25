@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
 <meta name="theme-color" content="#0b1018" />
-<title>Balap Sirkuit TV · Honda Bandung (v426 Fixed Asphalt & Broadcast)</title>
+<title>Sirkuit Havana TV · Honda Bandung (v427 Asphalt Injection GLB)</title>
 <style>
   :root {
     --beat: #0A84FF;
@@ -226,7 +226,7 @@
   </div>
   <div class="score-bar">
     <div class="timer-val" id="timerVal">00:00.0</div>
-    <div class="lap-badge" id="lapBadge">LAP 1 / 3<span class="lap-sub" id="locSub">Ronde 1 · Sirkuit Bandung</span></div>
+    <div class="lap-badge" id="lapBadge">LAP 1 / 3<span class="lap-sub" id="locSub">Ronde 1 · Sirkuit Havana</span></div>
     <button type="button" class="cam-pill" id="btnCamMode">AUTO ↻</button>
     <div class="ws-badge"><span class="ws-dot" id="wsDot"></span><span id="wsTxt">TV · SIM</span></div>
   </div>
@@ -301,7 +301,7 @@
   'use strict';
 
   // --- Race State (3 Laps x 800m = 2400m real closed-loop circuit!) ---
-  var LAP_LEN = 800;
+  var LAP_LEN = 766;
   var TOTAL_LAPS = 3;
   var RACE_DIST = LAP_LEN * TOTAL_LAPS;
   var roundNum = 1, raceDone = false, raceStart = performance.now();
@@ -489,33 +489,102 @@
   scene.background = new THREE.Color(WEATHER_MODES[0].sky);
   scene.fog = new THREE.FogExp2(WEATHER_MODES[0].fog, WEATHER_MODES[0].fogD);
 
-  var camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.5, 420);
-  var hemi = new THREE.HemisphereLight(0xe0f2fe, 0x334155, Math.max(0.75, WEATHER_MODES[0].hemi));
+  var camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.5, 950);
+  var hemi = new THREE.HemisphereLight(0xfff4df, 0x475569, Math.max(0.95, WEATHER_MODES[0].hemi));
   scene.add(hemi);
   var sun = new THREE.DirectionalLight(WEATHER_MODES[0].sunCol, WEATHER_MODES[0].sun);
   sun.position.set(45, 75, 40);
   scene.add(sun);
 
-  // Infield grass ground
-  var grassMat = new THREE.MeshStandardMaterial({ color: 0x143326, roughness: 0.96 });
-  var ground = new THREE.Mesh(new THREE.PlaneGeometry(520, 520), grassMat);
-  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.18;
-  scene.add(ground);
+  // Procedural fallback group (hidden automatically once real Havana GLB finishes loading!)
+  var procEnvGrp = new THREE.Group(); scene.add(procEnvGrp);
+  var grassMat = new THREE.MeshStandardMaterial({ color: 0x1e2c26, roughness: 0.96 });
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), grassMat);
+  ground.rotation.x = -Math.PI / 2; ground.position.y = -0.45;
+  procEnvGrp.add(ground);
+
+  // Load real Asphalt Injection Havana street circuit GLB (scale 0.001 -> ~442m x 256m)
+  gltfLoader.load('assets/models/havana.glb', function (gltf) {
+    var h = gltf.scene;
+    h.scale.setScalar(0.001);
+    h.traverse(function (ch) {
+      if (!ch.isMesh) return;
+      ch.castShadow = false;
+      ch.receiveShadow = false;
+      var mat = ch.material;
+      if (mat) {
+        var mn = String(mat.name || '').toLowerCase();
+        if (mn.indexOf('alpha') >= 0) {
+          mat.alphaTest = 0.42;
+          mat.transparent = false;
+          mat.side = THREE.DoubleSide;
+          mat.depthWrite = true;
+        } else if (mn.indexOf('asphalt') >= 0 || mn.indexOf('road') >= 0 || mn.indexOf('floor') >= 0) {
+          mat.side = THREE.DoubleSide;
+          mat.roughness = 0.80;
+          mat.metalness = 0.12;
+        }
+        if (mat.map && renderer.capabilities && renderer.capabilities.getMaxAnisotropy) {
+          mat.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+        }
+      }
+    });
+    scene.add(h);
+    procEnvGrp.visible = false;
+  }, undefined, function (err) {
+    console.warn('Havana GLB failed, keeping fallback circuit:', err);
+  });
 
   // Smooth Closed-Loop Racing Circuit Curve (sweeping oval + chicane + hairpin!)
+  // Exact 47 closed-loop waypoints extracted from Asphalt Injection Havana GLB (765.7m lap)
   var trackPts = [
-    new THREE.Vector3(0, 0, 58),
-    new THREE.Vector3(46, 0, 56),
-    new THREE.Vector3(78, 0, 34),
-    new THREE.Vector3(82, 0, 2),
-    new THREE.Vector3(64, 0, -26),
-    new THREE.Vector3(42, 0, -34),
-    new THREE.Vector3(24, 0, -56),
-    new THREE.Vector3(-18, 0, -64),
-    new THREE.Vector3(-62, 0, -48),
-    new THREE.Vector3(-82, 0, -14),
-    new THREE.Vector3(-76, 0, 28),
-    new THREE.Vector3(-48, 0, 54)
+    new THREE.Vector3(-128.15, 0.22, -14.89),
+    new THREE.Vector3(-125.26, 0.11, -48.15),
+    new THREE.Vector3(-114.46, 0.24, -65.90),
+    new THREE.Vector3(-99.10, 0.74, -75.17),
+    new THREE.Vector3(-81.82, 1.01, -84.20),
+    new THREE.Vector3(-67.09, 0.78, -93.96),
+    new THREE.Vector3(-53.25, 0.54, -100.84),
+    new THREE.Vector3(-37.10, 0.56, -103.75),
+    new THREE.Vector3(-20.52, 0.57, -104.93),
+    new THREE.Vector3(-5.70, 0.52, -105.10),
+    new THREE.Vector3(7.98, 0.75, -104.70),
+    new THREE.Vector3(22.55, 1.05, -103.78),
+    new THREE.Vector3(37.57, 1.22, -102.32),
+    new THREE.Vector3(51.79, 1.19, -100.19),
+    new THREE.Vector3(65.74, 1.36, -98.19),
+    new THREE.Vector3(81.19, 1.67, -95.59),
+    new THREE.Vector3(97.14, 1.96, -92.58),
+    new THREE.Vector3(111.74, 1.97, -86.36),
+    new THREE.Vector3(120.62, 1.30, -71.08),
+    new THREE.Vector3(127.64, 0.68, -55.25),
+    new THREE.Vector3(133.25, 0.34, -42.56),
+    new THREE.Vector3(136.43, 0.26, -29.12),
+    new THREE.Vector3(138.16, 0.40, -10.63),
+    new THREE.Vector3(142.21, 0.79, 7.99),
+    new THREE.Vector3(147.01, 1.29, 27.13),
+    new THREE.Vector3(149.44, 1.69, 43.61),
+    new THREE.Vector3(143.88, 1.90, 55.28),
+    new THREE.Vector3(126.33, 2.06, 66.96),
+    new THREE.Vector3(106.81, 2.08, 75.61),
+    new THREE.Vector3(94.34, 2.04, 79.65),
+    new THREE.Vector3(79.29, 1.94, 82.47),
+    new THREE.Vector3(65.19, 1.85, 82.68),
+    new THREE.Vector3(51.66, 1.68, 82.66),
+    new THREE.Vector3(36.87, 1.45, 83.16),
+    new THREE.Vector3(22.62, 1.34, 82.63),
+    new THREE.Vector3(11.50, 1.40, 82.29),
+    new THREE.Vector3(-1.17, 1.60, 82.64),
+    new THREE.Vector3(-14.06, 1.85, 82.53),
+    new THREE.Vector3(-24.45, 1.97, 80.19),
+    new THREE.Vector3(-33.56, 1.95, 74.06),
+    new THREE.Vector3(-40.02, 1.82, 65.25),
+    new THREE.Vector3(-45.79, 1.59, 55.17),
+    new THREE.Vector3(-51.22, 1.31, 44.41),
+    new THREE.Vector3(-57.56, 1.01, 33.50),
+    new THREE.Vector3(-72.49, 0.65, 23.74),
+    new THREE.Vector3(-98.93, 0.30, 15.94),
+    new THREE.Vector3(-121.00, 0.21, 4.10)
   ];
   var circuitCurve = new THREE.CatmullRomCurve3(trackPts, true, 'catmullrom', 0.45);
   var SEGS = 280;
@@ -568,9 +637,9 @@
 
   roadTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4);
   var gravelMat = new THREE.MeshStandardMaterial({ color: 0x8d8272, roughness: 0.98, metalness: 0.0, side: THREE.DoubleSide });
-  scene.add(buildRibbon(TRACK_W / 2 + 4.2, -0.05, gravelMat, 24, 0, 0));
+  procEnvGrp.add(buildRibbon(TRACK_W / 2 + 4.2, -0.05, gravelMat, 24, 0, 0));
   var roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.78, metalness: 0.14, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-  scene.add(buildRibbon(TRACK_W / 2, 0.02, roadMat, 48, 0, 0));
+  procEnvGrp.add(buildRibbon(TRACK_W / 2, 0.02, roadMat, 48, 0, 0));
 
   // Red & white rumble curbs on both edges
   var curbTex = (function () {
@@ -582,8 +651,8 @@
   })();
   curbTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4);
   var curbMat = new THREE.MeshStandardMaterial({ map: curbTex, roughness: 0.68, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  scene.add(buildRibbon(0.68, 0.05, curbMat, 110, -TRACK_W / 2 - 0.68, -TRACK_W / 2 - 0.68));
-  scene.add(buildRibbon(0.68, 0.05, curbMat, 110, TRACK_W / 2 + 0.68, TRACK_W / 2 + 0.68));
+  procEnvGrp.add(buildRibbon(0.68, 0.05, curbMat, 110, -TRACK_W / 2 - 0.68, -TRACK_W / 2 - 0.68));
+  procEnvGrp.add(buildRibbon(0.68, 0.05, curbMat, 110, TRACK_W / 2 + 0.68, TRACK_W / 2 + 0.68));
 
   // Start / Finish Checkered Gantry Arch at t = 0
   var sfPos = circuitCurve.getPointAt(0);
@@ -634,15 +703,15 @@
       );
       bd.position.set(off.x, 0.58, off.z);
       bd.lookAt(off.clone().add(btan));
-      scene.add(bd);
+      procEnvGrp.add(bd);
     });
     // Tall circuit floodlight towers every 6 segments
     if (bi % 6 === 0) {
       var lp = bp.clone().addScaledVector(br, (bi % 12 === 0 ? 1 : -1) * (TRACK_W / 2 + 6.5));
       var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 18, 6), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6 }));
-      pole.position.set(lp.x, 9, lp.z); scene.add(pole);
+      pole.position.set(lp.x, 9, lp.z); procEnvGrp.add(pole);
       var head = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.1, 0.8), new THREE.MeshBasicMaterial({ color: 0xfef3c7 }));
-      head.position.set(lp.x, 18.2, lp.z); head.lookAt(bp.x, 0, bp.z); scene.add(head);
+      head.position.set(lp.x, 18.2, lp.z); head.lookAt(bp.x, 0, bp.z); procEnvGrp.add(head);
     }
   }
 
@@ -664,7 +733,7 @@
     }
     var roof = new THREE.Mesh(new THREE.BoxGeometry(25, 0.5, 11.5), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5, metalness: 0.4 }));
     roof.position.set(0, 8.2, -3.5); g.add(roof);
-    scene.add(g);
+    procEnvGrp.add(g);
   });
 
   // Infield scenic trees & city skyline silhouette
@@ -677,14 +746,14 @@
     tr.position.set(Math.cos(ang) * rad, 0, Math.sin(ang) * (rad * 0.68));
     var tk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 3.4, 6), treeTrunkMat); tk.position.y = 1.7; tr.add(tk);
     var lf = new THREE.Mesh(new THREE.SphereGeometry(2.6 + Math.random() * 1.2, 8, 6), treeLeafMat); lf.position.y = 4.6; tr.add(lf);
-    scene.add(tr);
+    procEnvGrp.add(tr);
   }
   for (var si = 0; si < 18; si++) {
     var sa = (si / 18) * Math.PI * 2;
     var hB = 22 + Math.random() * 44;
     var bldg = new THREE.Mesh(new THREE.BoxGeometry(14 + Math.random() * 12, hB, 14 + Math.random() * 12), new THREE.MeshStandardMaterial({ color: 0x162033, roughness: 0.8 }));
     bldg.position.set(Math.cos(sa) * 142, hB / 2 - 0.5, Math.sin(sa) * 116);
-    scene.add(bldg);
+    procEnvGrp.add(bldg);
   }
 
   // Rain particles (toggled by weather)
@@ -990,7 +1059,7 @@
     scene.background.setHex(wm.sky); scene.fog.color.setHex(wm.fog); scene.fog.density = wm.fogD;
     hemi.intensity = wm.hemi; sun.intensity = wm.sun; sun.color.setHex(wm.sunCol); rainPts.visible = wm.rain;
     document.getElementById('weatherLbl').textContent = wm.id;
-    speak('Ronde ' + roundNum + ' dimulai di Sirkuit Bandung! Ketik Beat, Vario, PCX, atau Stylo!', true);
+    speak('Ronde ' + roundNum + ' dimulai di Sirkuit Havana! Ketik Beat, Vario, PCX, atau Stylo!', true);
   }
   document.getElementById('btnNextRoundNow').addEventListener('click', function () { unlockGameAudio(); restart(); });
 
@@ -1197,7 +1266,7 @@
       var mm = String(Math.floor(sec / 60)).padStart(2, '0'), ss = (sec % 60).toFixed(1).padStart(4, '0');
       document.getElementById('timerVal').textContent = mm + ':' + ss;
       var lapNow = Math.min(TOTAL_LAPS, Math.floor(leader.dist / LAP_LEN) + 1);
-      document.getElementById('lapBadge').innerHTML = 'LAP ' + lapNow + ' / ' + TOTAL_LAPS + '<span class="lap-sub">Ronde ' + roundNum + ' · Sirkuit Bandung</span>';
+      document.getElementById('lapBadge').innerHTML = 'LAP ' + lapNow + ' / ' + TOTAL_LAPS + '<span class="lap-sub">Ronde ' + roundNum + ' · Sirkuit Havana</span>';
       var pct = Math.min(100, (leader.dist / RACE_DIST) * 100);
       document.getElementById('routeFill').style.width = pct.toFixed(1) + '%';
       bikes.forEach(function (b) {
@@ -1211,7 +1280,7 @@
 
     if (!raceDone && leader.dist >= RACE_DIST) {
       raceDone = true; sfxFinish();
-      speak('Finish! Juara ronde ' + roundNum + ' di Sirkuit Bandung adalah ' + leader.fullName + '!', true);
+      speak('Finish! Juara ronde ' + roundNum + ' di Sirkuit Havana adalah ' + leader.fullName + '!', true);
       showFinish(sorted);
       if (finishTimer) clearTimeout(finishTimer);
       finishTimer = setTimeout(restart, 6000);
