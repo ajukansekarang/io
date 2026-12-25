@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
 <meta name="theme-color" content="#0b1018" />
-<title>Sirkuit Havana TV · Honda Bandung (v431 Lite 60FPS + Exact Road)</title>
+<title>Sirkuit Havana TV · Honda Bandung (v432 Lite 60FPS + Exact Road)</title>
 <style>
   :root {
     --beat: #0A84FF;
@@ -508,30 +508,52 @@
   gltfLoader.load('assets/models/havana.glb', function (gltf) {
     var h = gltf.scene;
     h.scale.setScalar(0.001);
+    var hideRe = /godray|bluearrow|turnarrow|skybox|previewcam|racestartcam|the_sun|box_sun|camerapath|dir_light|beachstuff|lannz|lantzi/i;
     h.traverse(function (ch) {
+      var nn = String(ch.name || '');
+      if (hideRe.test(nn)) { ch.visible = false; return; }
       if (!ch.isMesh) return;
       ch.castShadow = false;
       ch.receiveShadow = false;
       var matsArr = Array.isArray(ch.material) ? ch.material : (ch.material ? [ch.material] : []);
+      var hideByMat = false;
       matsArr.forEach(function (mat) {
         var mn = String(mat.name || '').toLowerCase();
+        if (mn.indexOf('2462__hav_atlas04_building') >= 0 || mn.indexOf('turnarrows') >= 0 || mn.indexOf('hav_sky3') >= 0) {
+          hideByMat = true;
+          return;
+        }
         if (mn.indexOf('alpha') >= 0) {
-          mat.alphaTest = 0.42;
+          mat.alphaTest = 0.45;
           mat.transparent = false;
           mat.side = THREE.DoubleSide;
           mat.depthWrite = true;
         } else if (mn.indexOf('asphalt') >= 0 || mn.indexOf('road') >= 0 || mn.indexOf('floor') >= 0) {
           mat.side = THREE.DoubleSide;
-          mat.roughness = 0.80;
-          mat.metalness = 0.12;
+          mat.transparent = false;
+          mat.depthWrite = true;
+          mat.roughness = 0.82;
+          mat.metalness = 0.08;
+        } else if (mn.indexOf('building') >= 0 || mn.indexOf('atlas') >= 0 || mn.indexOf('grass') >= 0 || mn.indexOf('stoneroad') >= 0) {
+          mat.transparent = false;
+          mat.depthWrite = true;
+          mat.alphaTest = 0;
+          mat.roughness = 0.90;
+          mat.metalness = 0.0;
+          mat.side = THREE.FrontSide;
         }
         if (mat.map && renderer.capabilities && renderer.capabilities.getMaxAnisotropy) {
           mat.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
         }
       });
+      if (hideByMat) { ch.visible = false; }
     });
     scene.add(h);
     procEnvGrp.visible = false;
+    if (typeof sfGrp !== 'undefined' && sfGrp) {
+      sfGrp.scale.set(0.58, 0.58, 0.58);
+      sfGrp.visible = false;
+    }
   }, undefined, function (err) {
     console.warn('Havana GLB failed, keeping fallback circuit:', err);
   });
@@ -539,8 +561,8 @@
   // Smooth Closed-Loop Racing Circuit Curve (sweeping oval + chicane + hairpin!)
   // Exact 47 closed-loop waypoints snapped strictly onto Havana asphalt centerline (v2)
   var trackPts = [
-    new THREE.Vector3(-130.00, 0.30, -14.00),
-    new THREE.Vector3(-124.55, 0.23, -44.31),
+    new THREE.Vector3(-135.86, 0.40, -12.80),
+    new THREE.Vector3(-133.82, 0.09, -53.23),
     new THREE.Vector3(-112.55, 0.60, -62.92),
     new THREE.Vector3(-98.03, 1.22, -72.29),
     new THREE.Vector3(-81.43, 1.14, -82.03),
@@ -558,7 +580,7 @@
     new THREE.Vector3(95.82, 1.94, -90.30),
     new THREE.Vector3(107.90, 1.83, -82.27),
     new THREE.Vector3(118.40, 1.29, -69.36),
-    new THREE.Vector3(126.91, 0.76, -54.49),
+    new THREE.Vector3(127.47, 0.66, -53.02),
     new THREE.Vector3(132.52, 0.33, -42.32),
     new THREE.Vector3(135.50, 0.25, -29.24),
     new THREE.Vector3(137.00, 0.43, -9.88),
@@ -758,7 +780,7 @@
   }
 
 
-  // Trackside NPC crowd removed in v431 for lightweight 60fps mobile racing
+  // Trackside NPC crowd removed in v432 for lightweight 60fps mobile racing
 
   // Rain particles (toggled by weather)
   var rainCnt = 600, rainGeo = new THREE.BufferGeometry(), rainArr = new Float32Array(rainCnt * 3);
