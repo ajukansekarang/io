@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Live" />
 <meta name="theme-color" content="#0E0F12" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v416)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v417)</title>
 <style>
   :root {
     --beat: #0A84FF;
@@ -250,7 +250,7 @@
   /* Bottom Rank Strip + Promo Ticker */
   .hud-bottom {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-    padding: 0 10px calc(env(safe-area-inset-bottom, 0px) + 182px) 10px;
+    padding: 0 10px calc(env(safe-area-inset-bottom, 0px) + 196px) 10px;
     display: flex; flex-direction: column; gap: 6px; pointer-events: none;
   }
   .rank-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
@@ -389,6 +389,7 @@
 <div class="hud-left">
   <div class="status-pill" id="lastLapBanner">🔥 LAST LAP! Dago di depan!</div>
   <div class="mvp-pill" id="mvpPill">👑 MVP: Menunggu supporter LIVE...</div>
+  <div class="viewer-feed" style="pointer-events:none;"><div class="vf-item" style="background:rgba(12,18,28,0.82);border-color:rgba(56,189,248,0.45);color:#e0f2fe;font-size:9px;">💬 Tipe = Gas · ❤️ Tap = Dorong · ↗️ Share = +18m · 🎁 Gift = Rudal</div></div>
   <div class="viewer-feed" id="viewerFeed"><div class="vf-item">💬 Komen: BEAT · VARIO · PCX · STYLO</div></div>
 </div>
 
@@ -399,12 +400,12 @@
     <button type="button" class="ab-toggle" id="btnAbToggle">⌃</button>
   </div>
   <div class="ab-list">
-    <div class="ab-item" id="abChat"><span class="ab-ico">💬</span><span class="ab-txt"><span class="ab-k">Komen Tipe</span><span class="ab-v">+20m Gas!</span></span></div>
-    <div class="ab-item" id="abLike"><span class="ab-ico">❤️</span><span class="ab-txt"><span class="ab-k">Tap / Like</span><span class="ab-v">+10m Acak</span></span></div>
-    <div class="ab-item" id="abShare"><span class="ab-ico">↗️</span><span class="ab-txt"><span class="ab-k">Share LIVE</span><span class="ab-v">Nitro +32m</span></span></div>
+    <div class="ab-item" id="abChat"><span class="ab-ico">💬</span><span class="ab-txt"><span class="ab-k">Komen Tipe</span><span class="ab-v">+12m Gas!</span></span></div>
+    <div class="ab-item" id="abLike"><span class="ab-ico">❤️</span><span class="ab-txt"><span class="ab-k">Tap / Like</span><span class="ab-v">+4-10m Acak</span></span></div>
+    <div class="ab-item" id="abShare"><span class="ab-ico">↗️</span><span class="ab-txt"><span class="ab-k">Share LIVE</span><span class="ab-v">Nitro +18m</span></span></div>
     <div class="ab-item" id="abShield"><span class="ab-ico">🌹</span><span class="ab-txt"><span class="ab-k">1-19 Koin</span><span class="ab-v">Perisai 6d</span></span></div>
-    <div class="ab-item" id="abRocket"><span class="ab-ico">🍩</span><span class="ab-txt"><span class="ab-k">20-99 Koin</span><span class="ab-v">Rudal -42m</span></span></div>
-    <div class="ab-item" id="abEmp"><span class="ab-ico">👑</span><span class="ab-txt"><span class="ab-k">100+ Koin</span><span class="ab-v">EMP -55m!</span></span></div>
+    <div class="ab-item" id="abRocket"><span class="ab-ico">🍩</span><span class="ab-txt"><span class="ab-k">20-99 Koin</span><span class="ab-v">Kepleset -24m</span></span></div>
+    <div class="ab-item" id="abEmp"><span class="ab-ico">👑</span><span class="ab-txt"><span class="ab-k">100+ Koin</span><span class="ab-v">EMP -36m!</span></span></div>
   </div>
 </div>
 
@@ -478,7 +479,7 @@
   }
 
   // --- Shared State ---
-  var RACE_DIST = 1400;
+  var RACE_DIST = 2800;
   var roundNum = 1, raceDone = false, raceStart = performance.now();
   var combo = 1, comboResetAt = 0, finishTimer = null, lastLapAnnounced = false, finishRevealPending = false;
   var demoOn = false, demoTimer = null;
@@ -1379,15 +1380,31 @@
     var sz = new THREE.Vector3(); bx.getSize(sz);
     var longDim = Math.max(sz.x, sz.z, 0.01);
     if (sz.x > sz.z) holder.rotation.y = Math.PI / 2;
-    var sc = 34.0 / longDim;
+    // v417: Long multi-car commuter/Whoosh trainset (2 coupled units ~112m total!)
+    var sc = 56.0 / longDim;
     holder.scale.setScalar(sc);
     holder.updateMatrixWorld(true);
     var bx2 = new THREE.Box3().setFromObject(holder);
     var cen = new THREE.Vector3(); bx2.getCenter(cen);
+    var unitLen = (bx2.max.z - bx2.min.z) + 0.85;
     holder.position.x -= cen.x;
     holder.position.z -= cen.z;
     holder.position.y -= bx2.min.y;
-    whooshGroup.add(holder);
+    var trainSet = new THREE.Group();
+    var car1 = holder;
+    car1.position.z = -unitLen * 0.5;
+    trainSet.add(car1);
+    var car2 = holder.clone(true);
+    car2.position.z = unitLen * 0.5;
+    trainSet.add(car2);
+    // Dark coupler gangway between sets
+    var cpl = new THREE.Mesh(
+      new THREE.BoxGeometry(1.7, 2.0, 1.4),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 })
+    );
+    cpl.position.set(0, 1.35, 0);
+    trainSet.add(cpl);
+    whooshGroup.add(trainSet);
   }, undefined, function () {
     gltfLoader.load('assets/models/whoosh_train.glb', function (gltf) {
       upgradeGlbTextures(gltf.scene);
@@ -1421,6 +1438,44 @@
       cyberCityGrp.add(m);
     });
   }
+
+  // v417: Iconic Bandung Cable-Stayed Arch Bridge spanning the highway!
+  var bridgeGrp = new THREE.Group();
+  var brWhite = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.42, metalness: 0.32 });
+  var brSteel = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.35, metalness: 0.72 });
+  var brLed = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 });
+  var brSpan = ROAD_W + 4.8;
+  [-brSpan / 2, brSpan / 2].forEach(function (px) {
+    // Tall concrete/steel pylon legs
+    var pylon = new THREE.Mesh(new THREE.BoxGeometry(0.95, 16.5, 1.35), brWhite);
+    pylon.position.set(px, 8.25, 0); bridgeGrp.add(pylon);
+    // Glowing vertical LED accent strip on pylon
+    var led = new THREE.Mesh(new THREE.BoxGeometry(0.18, 13.0, 0.18), brLed);
+    led.position.set(px + (px < 0 ? 0.52 : -0.52), 8.2, 0.65); bridgeGrp.add(led);
+  });
+  // Overhead steel cross-beam & arch truss
+  var beam = new THREE.Mesh(new THREE.BoxGeometry(brSpan + 2.0, 1.15, 2.2), brWhite);
+  beam.position.set(0, 11.4, 0); bridgeGrp.add(beam);
+  var arch = new THREE.Mesh(new THREE.TorusGeometry(brSpan * 0.5, 0.42, 8, 28, Math.PI), brWhite);
+  arch.position.set(0, 11.2, 0); bridgeGrp.add(arch);
+  var archLed = new THREE.Mesh(new THREE.TorusGeometry(brSpan * 0.5 - 0.15, 0.12, 6, 28, Math.PI), brLed);
+  archLed.position.set(0, 11.2, 0.42); bridgeGrp.add(archLed);
+  // Diagonal stay cables
+  [-brSpan * 0.36, -brSpan * 0.22, -brSpan * 0.08, brSpan * 0.08, brSpan * 0.22, brSpan * 0.36].forEach(function (cx) {
+    var ch = Math.sqrt(Math.max(0.1, (brSpan * 0.5) * (brSpan * 0.5) - cx * cx));
+    var cable = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, Math.max(1.2, ch), 5), brSteel);
+    cable.position.set(cx, 11.4 + ch * 0.5, 0);
+    bridgeGrp.add(cable);
+  });
+  // Bridge banner sign ("JEMBATAN PASUPATI")
+  var brSign = new THREE.Mesh(
+    new THREE.BoxGeometry(brSpan * 0.58, 1.1, 0.22),
+    new THREE.MeshBasicMaterial({ color: 0x0f766e })
+  );
+  brSign.position.set(0, 10.65, 1.18); bridgeGrp.add(brSign);
+  bridgeGrp.position.set(0, 0, -92);
+  scene.add(bridgeGrp);
+  scrollProps.push({ obj: bridgeGrp, len: 185.0 });
 
   // Modern Street Lamps (.glb) with warm glowing halo & wet-road light pool
   var lampWarmTex = makeRadialTex([[0, 'rgba(255,244,204,0.95)'], [0.35, 'rgba(253,224,132,0.45)'], [1, 'rgba(253,224,132,0)']]);
@@ -1908,8 +1963,8 @@
   function boostBike(id, amt, label, isGift, bigGift) {
     var b = bikes.find(function (x) { return x.id === id; }); if (!b || raceDone) return;
     b.dist = Math.min(RACE_DIST, b.dist + amt);
-    b.boost = Math.min(6.5, b.boost + (bigGift ? 5.2 : (isGift ? 3.8 : 2.4)));
-    b.surgeZ = Math.max(-8.8, b.surgeZ - (bigGift ? 6.2 : (isGift ? 4.2 : 2.8)));
+    b.boost = Math.min(4.0, b.boost + (bigGift ? 3.2 : (isGift ? 2.2 : 1.35)));
+    b.surgeZ = Math.max(-6.2, b.surgeZ - (bigGift ? 4.2 : (isGift ? 2.8 : 1.8)));
     spawnCrashSparks(b.curX, b.group.position.z + 0.82);
     spawnCrashSparks(b.curX, b.group.position.z + 0.82);
     window.__nitroFlashT = Math.max(window.__nitroFlashT || 0, bigGift ? 1.15 : (isGift ? 0.72 : 0.42));
@@ -1939,7 +1994,8 @@
     b.skidDir = b.fallSide;
     camShake = Math.max(camShake, amt >= 45 ? 0.62 : 0.42);
     spawnCrashSparks(b.curX, b.group.position.z);
-    showBikePop(id, '💥 MUNDUR ' + label, 'atk');
+    showBikePop(id, '🌀 KEPLESET! ' + label, 'atk');
+    b.slipSpin = amt >= 30 ? 1.55 : 1.15;
     pulseFlash('rgba(239,68,68,0.32)');
     sfxAttack();
   }
@@ -1967,28 +2023,28 @@
       speakLiveEvent('join', 'Wilujeng sumping ' + nm + '! Ketik Beat, Vario, PCX, atau Stylo!', 9500, false);
     } else if (evType === 'like') {
       var pickB = bikes[Math.floor(Math.random() * bikes.length)];
-      var lkBoost = Math.min(24, Math.max(10, Number(ev.likeCount || ev.count || 1) * 3 + 7));
+      var lkBoost = Math.min(10, Math.max(4, Number(ev.likeCount || ev.count || 1) * 2 + 2));
       boostBike(pickB.id, lkBoost, '❤️ ' + nm + ' +' + lkBoost + 'm', false, false);
       flashAb('abLike'); pushViewerEvent(u, '❤️ Like +' + lkBoost + 'm', 'like', 8);
       speakLiveEvent('like', 'Nuhun tap tap ' + nm + '! ' + pickB.name + ' tambah ngebut!', 13000, false);
     } else if (evType === 'share') {
       var lead = bikes.slice().sort(function (a, b) { return b.dist - a.dist; })[0];
-      boostBike(lead.id, 38, '↗️ ' + nm + ' +38m', false, false);
-      flashAb('abShare'); pushViewerEvent(u, '↗️ Share +38m', 'share', 24);
+      boostBike(lead.id, 18, '↗️ ' + nm + ' +18m', false, false);
+      flashAb('abShare'); pushViewerEvent(u, '↗️ Share +18m', 'share', 18);
       speakLiveEvent('share', 'Hatur nuhun ' + nm + ' sudah share live!', 9000, false);
     } else if (evType === 'chat') {
       var txt = String(ev.comment || ev.text || ev.message || '').toLowerCase();
       var target = txt.indexOf('beat') >= 0 ? 'beat' : (txt.indexOf('vario') >= 0 ? 'vario' : (txt.indexOf('pcx') >= 0 ? 'pcx' : (txt.indexOf('stylo') >= 0 ? 'stylo' : null)));
       if (!target) return;
       if (txt.indexOf('serang') >= 0 || txt.indexOf('tabrak') >= 0 || txt.indexOf('jatuh') >= 0) {
-        attackBike(target, 30, '-30m');
+        attackBike(target, 18, '-18m');
         triggerRocketFx(bikes.find(function (x) { return x.id === target; }).lane);
         pushViewerEvent(u, '💥 Serang ' + target.toUpperCase(), 'atk', 14);
         speakLiveEvent('atk', 'Waduh ' + nm + ' nyerang ' + target + ' sampai jatuh!', 6500, false);
       } else {
         joinTeam(u, target);
-        boostBike(target, 20, '💬 +20m ' + nm, false, false);
-        flashAb('abChat'); pushViewerEvent(u, '💬 ' + target.toUpperCase() + ' +20m', 'chat', 12);
+        boostBike(target, 12, '💬 +12m ' + nm, false, false);
+        flashAb('abChat'); pushViewerEvent(u, '💬 ' + target.toUpperCase() + ' +12m', 'chat', 10);
         speakLiveEvent('chat', nm + ' ngegas ' + target + '!', 5200, false);
       }
     } else if (evType === 'gift') {
@@ -1996,21 +2052,21 @@
       var leadG = bikes.slice().sort(function (a, b) { return b.dist - a.dist; })[0];
       var tId = userTeam[u] || leadG.id;
       if (coins >= 100) {
-        bikes.forEach(function (b) { if (b.id !== tId) attackBike(b.id, 55, 'EMP -55m'); });
-        boostBike(tId, 58, '👑 SULTAN +58m', true, true);
+        bikes.forEach(function (b) { if (b.id !== tId) attackBike(b.id, 36, 'EMP -36m'); });
+        boostBike(tId, 32, '👑 SULTAN +32m', true, true);
         triggerEmpFx(); camShake = 0.65; flashAb('abEmp'); pulseFlash('rgba(56,189,248,0.42)');
         pushViewerEvent(u, '👑 EMP SULTAN!', 'gift', 120);
         speakLiveEvent('gift', 'Sultan ' + nm + ' turun tangan! EMP aktif semua lawan jatuh!', 4000, true);
       } else if (coins >= 20) {
         var opp = bikes.find(function (b) { return b.id !== tId; }) || leadG;
-        attackBike(opp.id, 42, '🍩 Rudal -42m');
+        attackBike(opp.id, 24, '🍩 Rudal -24m');
         triggerRocketFx(opp.lane); camShake = 0.50; flashAb('abRocket');
-        pushViewerEvent(u, '🍩 Rudal -42m', 'gift', 65);
+        pushViewerEvent(u, '🍩 Kepleset -24m', 'gift', 65);
         speakLiveEvent('gift', 'Hatur nuhun donatnya ' + nm + '! Rudal meluncur!', 5000, true);
       } else {
         var tb = bikes.find(function (b) { return b.id === tId; });
         if (tb) tb.shield = 6.0;
-        boostBike(tId, 14, '🌹 Perisai 6d', true, false);
+        boostBike(tId, 10, '🌹 Perisai 6d', true, false);
         flashAb('abShield');
         pushViewerEvent(u, '🌹 Perisai 6d', 'gift', 25);
         speakLiveEvent('gift', 'Hatur nuhun mawarnya ' + nm + '! Perisai aktif!', 5500, false);
@@ -2167,15 +2223,15 @@
         var fellMul = b.fallTimer > 0 ? 0.08 : 1.0;
         if (b.fallTimer > 0) b.fallTimer = Math.max(0, b.fallTimer - dt);
         if (b.shield > 0) b.shield = Math.max(0, b.shield - dt);
-        if (b.boost > 0) b.boost = Math.max(0, b.boost - dt * 0.92);
-        // v414: Kontribusi penonton jadi mesin utama! Tanpa interaksi, motor hanya jalan santai pelan.
-        var spd = (b.baseSpeed * 0.14 + Math.sin(b.phase * 0.7) * 0.05 + b.boost * 12.5) * speedMul * fellMul;
+        if (b.boost > 0) b.boost = Math.max(0, b.boost - dt * 1.15);
+        // v417: Kontes lebih lama & skala kecepatan lebih enak dilihat; interaksi penonton jadi penentu utama!
+        var spd = (b.baseSpeed * 0.08 + Math.sin(b.phase * 0.7) * 0.04 + b.boost * 4.8) * speedMul * fellMul;
         b.dist = Math.min(RACE_DIST, b.dist + spd * dt);
       });
     }
 
     // Road Scrolling synced to leader speed (true full stop at red light!)
-    var targetRoadSpd = raceDone ? 2.5 : (6.5 + leader.boost * 11.0) * wObj.speedMul;
+    var targetRoadSpd = raceDone ? 2.5 : (8.5 + leader.boost * 5.2) * wObj.speedMul;
     roadSpdCur = (typeof roadSpdCur === 'number') ? roadSpdCur + (targetRoadSpd - roadSpdCur) * Math.min(1, dt * 4.5) : targetRoadSpd;
     var roadSpd = roadSpdCur;
     scrollDist += roadSpd * dt;
@@ -2242,10 +2298,14 @@
     } else if (_elSpeedLines && _elSpeedLines.style.opacity !== '0') {
       _elSpeedLines.style.opacity = '0';
     }
-    camera.position.x += (curveX * 0.42 - camera.position.x) * Math.min(1, dt * 3.2);
+    // v417: Dynamic S-curve feel (left/right bends + gentle drone banking!)
+    var bendWave = Math.sin(scrollDist * 0.0085) * 4.4 + Math.sin(scrollDist * 0.0031) * 2.2;
+    curveX += (bendWave - curveX) * Math.min(1, dt * 1.8);
+    camera.position.x += (curveX * 0.56 - camera.position.x) * Math.min(1, dt * 3.2);
     camera.position.y = 11.2 + shakeY;
     camera.position.z = 18.2;
-    camera.lookAt(curveX * 1.2 + shakeX, 0.4 + shakeY * 0.35, -28);
+    camera.lookAt(curveX * 1.85 + shakeX, 0.4 + shakeY * 0.35, -28);
+    camera.rotation.z = -curveX * 0.011;
 
     // Update Traffic Cars & Angkots
     var carSpdBase = (weatherMode === 'macet' ? 3.2 : 8.2);
@@ -2327,9 +2387,9 @@
       // Dramatic true-to-score 3D highway separation!
       // Tight neck-and-neck battles stay close; big leads stretch across the WHOLE highway (-34 to +6.5)!
       // v415: Dramatic visual spread (-36.5 to -4.2) while keeping ALL 4 bikes strictly inside the camera frame & ABOVE the TikTok Live safezone HUD!
-      var baseLeadZ = -34.5;
-      var rawZ = baseLeadZ + Math.min(28.0, gap * 0.14 + rankIdx * 2.8);
-      var targetZ = Math.max(-36.5, Math.min(-4.2, rawZ + b.knockZ * 0.55 + b.surgeZ * 0.55));
+      var baseLeadZ = -34.0;
+      var rawZ = baseLeadZ + Math.min(26.0, gap * 0.12 + rankIdx * 2.6);
+      var targetZ = Math.max(-35.5, Math.min(-5.8, rawZ + b.knockZ * 0.45 + b.surgeZ * 0.45));
 
       // Keep each bike in its OWN lane & NEVER stack onto another player bike!
       var chosenLane = b.lane;
@@ -2389,9 +2449,15 @@
 
       // Realistic single-direction bump/skid lean with ease-out recovery (NO metronome flipping!)
       var targetTilt = 0;
+      if (b.slipSpin > 0) {
+        b.slipSpin = Math.max(0, b.slipSpin - dt);
+        b.spriteMesh.rotation.y = Math.sin(b.slipSpin * 16.0) * 0.52 * (b.slipSpin / 1.55);
+      } else if (Math.abs(b.spriteMesh.rotation.y) > 0.01) {
+        b.spriteMesh.rotation.y *= Math.max(0, 1 - dt * 10.0);
+      }
       if (b.fallTimer > 0) {
         var fNorm = Math.min(1, b.fallTimer / 1.35);
-        targetTilt = b.fallSide * (0.48 * fNorm + Math.sin(b.fallTimer * 10) * 0.08 * fNorm);
+        targetTilt = b.fallSide * (0.58 * fNorm + Math.sin(b.fallTimer * 14) * 0.14 * fNorm);
       } else if (b.skidTimer > 0) {
         targetTilt = skidOffset * 0.82;
       } else {
@@ -2462,9 +2528,13 @@
       var _ry = Math.max(120, Math.min(h - 180, Math.round(tcItem.sy)));
       tcItem.b.tagEl.style.transform = 'translate3d(' + _rx + 'px,' + _ry + 'px,0) translate(-50%,-100%)';
       var _gapM = Math.round(leader.dist - tcItem.b.dist);
+      var _emo = tcItem.b.fallTimer > 0 ? '😵💫 '
+        : (tcItem.b.shield > 0 ? '🛡️ '
+        : (tcItem.rankIdx === 0 ? (tcItem.b.boost > 0.8 ? '👑🔥 ' : '👑😎 ')
+        : (_gapM > 200 ? '😰 ' : (_gapM > 80 ? '😤 ' : '⚔️ '))));
       tcItem.b.rankEl.textContent = tcItem.rankIdx === 0
-        ? '👑 #1'
-        : ('#' + (tcItem.rankIdx + 1) + (_gapM > 15 ? ' -' + _gapM + 'm' : ' · SENGIT!'));
+        ? (_emo + '#1')
+        : (_emo + '#' + (tcItem.rankIdx + 1) + (tcItem.b.fallTimer > 0 ? ' KEPLESET!' : (_gapM > 20 ? ' -' + _gapM + 'm' : ' SENGIT!')));
       tcItem.b.pillEl.classList.toggle('is-lead', tcItem.rankIdx === 0);
     }
 
