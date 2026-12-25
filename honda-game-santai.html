@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v393 All-GLB 3D)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v394 All-GLB UMD)</title>
 <style>
   :root {
     --beat: #22a7f0;
@@ -430,18 +430,9 @@
   </div>
 </div>
 
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-  }
-}
-</script>
-<script type="module">
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-window.THREE = THREE;
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
 (function () {
   'use strict';
 
@@ -698,7 +689,7 @@ window.THREE = THREE;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setClearColor(0x000000, 0);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
   renderer.shadowMap.enabled = true;
@@ -721,7 +712,7 @@ window.THREE = THREE;
   scene.add(sun);
 
   var texLoader = new THREE.TextureLoader();
-  var gltfLoader = new GLTFLoader();
+  var gltfLoader = (THREE && THREE.GLTFLoader) ? new THREE.GLTFLoader() : null;
 
   // --- Shared Radial Glow / Shadow Texture Helpers ---
   function makeRadialTex(stops) {
@@ -729,7 +720,7 @@ window.THREE = THREE;
     var g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 2, 64, 64, 62);
     stops.forEach(function (s) { gr.addColorStop(s[0], s[1]); });
     g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
-    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+    var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
   }
   var shadowTex = makeRadialTex([[0, 'rgba(0,0,0,0.72)'], [0.45, 'rgba(0,0,0,0.36)'], [1, 'rgba(0,0,0,0)']]);
   var redGlowTex = makeRadialTex([[0, 'rgba(255,45,45,0.95)'], [0.35, 'rgba(255,20,20,0.48)'], [1, 'rgba(255,0,0,0)']]);
@@ -741,7 +732,7 @@ window.THREE = THREE;
     gr.addColorStop(1, 'rgba(255,240,190,0)');
     g.fillStyle = gr;
     g.beginPath(); g.moveTo(46, 256); g.lineTo(82, 256); g.lineTo(124, 0); g.lineTo(4, 0); g.closePath(); g.fill();
-    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+    var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
   })();
   var lampPoolTex = makeRadialTex([[0, 'rgba(255,222,150,0.62)'], [0.45, 'rgba(255,200,110,0.22)'], [1, 'rgba(255,190,90,0)']]);
 
@@ -753,7 +744,7 @@ window.THREE = THREE;
   roadTex.wrapS = THREE.RepeatWrapping; roadTex.wrapT = THREE.RepeatWrapping;
   roadTex.repeat.set(1, 16);
   roadTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
-  roadTex.colorSpace = THREE.SRGBColorSpace;
+  roadTex.encoding = THREE.sRGBEncoding;
 
   function drawRoadComposite(img) {
     var w = 512, h = 512;
@@ -817,7 +808,7 @@ window.THREE = THREE;
         g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 32); g.stroke();
       }
     }
-    var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 24); t.colorSpace = THREE.SRGBColorSpace; return t;
+    var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 24); t.encoding = THREE.sRGBEncoding; return t;
   })();
   var walkMat = new THREE.MeshStandardMaterial({ map: walkTex, roughness: 0.88 });
   var walkL = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.22, 200), walkMat);
@@ -836,7 +827,7 @@ window.THREE = THREE;
       var x = Math.random() * 256, y = Math.random() * 256;
       g.beginPath(); g.ellipse(x, y, 16 + Math.random() * 22, 3 + Math.random() * 4, 0, 0, Math.PI * 2); g.stroke();
     }
-    var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 8); t.colorSpace = THREE.SRGBColorSpace; return t;
+    var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 8); t.encoding = THREE.sRGBEncoding; return t;
   })();
   var floodMat = new THREE.MeshStandardMaterial({ map: waterTex, color: 0x3b8ea5, transparent: true, opacity: 0.0, roughness: 0.08, metalness: 0.72 });
   var floodPlane = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_W + 0.6, 200), floodMat);
@@ -913,7 +904,7 @@ window.THREE = THREE;
     g.fillStyle = '#ffffff'; g.font = '800 38px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(topTxt, 256, 52);
     g.font = '700 33px sans-serif'; g.fillText(botTxt, 256, 102);
-    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+    var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
   }
   function makeBannerTex(txt, bg, fg, sub) {
     var c = document.createElement('canvas'); c.width = 384; c.height = 128;
@@ -921,7 +912,7 @@ window.THREE = THREE;
     g.fillStyle = fg; g.font = '900 46px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(txt, 192, sub ? 46 : 64);
     if (sub) { g.font = '700 22px sans-serif'; g.fillText(sub, 192, 92); }
-    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+    var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
   }
 
   var poleMat = new THREE.MeshStandardMaterial({ color: 0x262b33, roughness: 0.5, metalness: 0.6 });
@@ -1062,7 +1053,7 @@ window.THREE = THREE;
     g.strokeStyle = '#f6c453'; g.lineWidth = 4; g.strokeRect(76, 16, 360, 80);
     g.fillStyle = '#ffffff'; g.font = '900 40px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText('FINISH · DAGO', 256, 57);
-    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+    var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
   })();
   var finCheckTex = (function () {
     var c = document.createElement('canvas'); c.width = 512; c.height = 64;
@@ -1073,7 +1064,7 @@ window.THREE = THREE;
         g.fillRect(x, y, 32, 32);
       }
     }
-    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+    var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
   })();
   [-1, 1].forEach(function (side) {
     var fp = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 6.4, 8), new THREE.MeshStandardMaterial({ color: 0xf6c453, metalness: 0.5, roughness: 0.3 }));
