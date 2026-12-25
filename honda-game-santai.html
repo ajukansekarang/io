@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
 <meta name="theme-color" content="#0d111a" />
-<title>Sirkuit Honda Bandung · GP Competitive (v445)</title>
+<title>Sirkuit GP Honda · Live Broadcast (v448)</title>
 <style>
   /* Apple iOS Human Interface Guidelines (Dark Mode Frosted Glass Tokens) */
   :root {
@@ -311,22 +311,7 @@
     box-shadow: 0 4px 14px rgba(0,0,0,0.32);
   }
   .mini-map-svg { width: 100%; height: 100%; overflow: visible; }
-  /* Bold High-Contrast Viewer Command Strip inside TikTok Safezone */
-  .cta-banner {
-    background: rgba(18, 22, 30, 0.86); border: 1px solid rgba(245,196,81,0.58);
-    border-radius: 12px; padding: 6px 10px;
-    display: flex; flex-direction: column; gap: 3px;
-    backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
-    box-shadow: 0 6px 20px rgba(0,0,0,0.38);
-  }
-  .cta-main {
-    display: flex; justify-content: space-between; align-items: center; gap: 6px;
-    font-size: 10.5px; font-weight: 800; color: #FFFFFF; letter-spacing: 0.01em;
-  }
-  .cta-sub {
-    display: flex; justify-content: space-between; align-items: center; gap: 6px;
-    font-size: 9px; font-weight: 600; color: #FDE68A;
-  }
+  /* (cta-banner merged into compact .dealer-bar in v447) */
 </style>
 </head>
 <body>
@@ -373,7 +358,7 @@
       <button type="button" class="cam-pill" id="btnCamMode">AUTO ↻</button>
       <div class="ws-badge"><span class="ws-dot" id="wsDot"></span><span id="wsTxt">SIM</span></div>
     </div>
-    <div class="route-labels" style="margin-top:0;"><span>🏁 Sirkuit GP Bandung</span><span id="weatherLbl">Siang · Cerah</span><span id="lapInfoLbl">4 Lap · ~4.9km</span></div>
+    <div class="route-labels" style="margin-top:0;"><span id="circuitShortLbl">🏁 Sirkuit Honda Bandung</span><span id="weatherLbl">Siang · Cerah</span><span id="lapInfoLbl">3 Lap · 3.6km</span></div>
   </div>
 </div>
 
@@ -1216,6 +1201,7 @@
     hemi.intensity = wm.hemi; sun.intensity = wm.sun; sun.color.setHex(wm.sunCol); rainPts.visible = wm.rain;
     var wEl = document.getElementById('weatherLbl'); if (wEl) wEl.textContent = wm.id;
     var liEl = document.getElementById('lapInfoLbl'); if (liEl) liEl.textContent = TOTAL_LAPS + ' Lap · ' + (RACE_DIST / 1000).toFixed(1) + 'km';
+    var csEl = document.getElementById('circuitShortLbl'); if (csEl) csEl.textContent = '🏁 ' + c.name;
     updateMiniMapSvg();
     refreshSampledTrack();
   }
@@ -1643,7 +1629,7 @@
     var c = getRaceCtx();
     speakLiveEvent('color', pickFresh('color', [
       c.lead.name + ' memimpin di lap ' + c.lap + '! Unggul ' + c.gap12 + ' meter dari ' + c.p2.name + '.',
-      'Duel ketat melewati Tikungan Utama dan Race Control Sirkuit Honda Bandung! ' + c.lead.name + ' terus menekan sementara ' + c.last.name + ' mengejar.',
+      'Duel ketat melewati Tikungan Utama dan Race Control ' + GP_CIRCUITS[circuitIdx].name + '! ' + c.lead.name + ' terus menekan sementara ' + c.last.name + ' mengejar.',
       'Sisa ' + c.remM + ' meter menuju garis finish! Ayo ketik tipe motor favoritmu sekarang!'
     ]), 16000, false);
   }
@@ -1691,13 +1677,15 @@
       var lk = Math.min(1.8, Math.max(0.8, Number(ev.likeCount || ev.count || 1) * 0.35 + 0.6));
       boostBike(pickB.id, lk, '❤️ ' + nm, false, false);
       focusCamOnEvent(pickB.id, 'LIVE · ' + nm + ' → ' + pickB.name.toUpperCase(), 2000);
-      flashAb('abLike'); pushViewerEvent(u, '❤️ Like +' + lk + 'm', 'like', 8);
+      flashAb('abLike'); pushViewerEvent(u, '❤️ Like +' + lk.toFixed(1) + 'm', 'like', 8);
       speakLiveEvent('like', pickB.name + ' dibantu tap tap oleh ' + nm + '!', 11000, false);
     } else if (evType === 'share') {
-      boostBike(ctx.lead.id, 3.0, '↗️ ' + nm, false, false);
-      focusCamOnEvent(ctx.lead.id, 'NITRO SHARE · ' + nm, 2400);
-      flashAb('abShare'); pushViewerEvent(u, '↗️ Share +18m', 'share', 18);
-      speakLiveEvent('share', ctx.lead.name + ' dapat nitro share dari ' + nm + '!', 9000, false);
+      var shId = userTeam[u] || ctx.lead.id;
+      var shB = bikes.find(function (b) { return b.id === shId; }) || ctx.lead;
+      boostBike(shB.id, 3.0, '↗️ ' + nm, false, false);
+      focusCamOnEvent(shB.id, 'NITRO SHARE · ' + nm, 2400);
+      flashAb('abShare'); pushViewerEvent(u, '↗️ Share ' + shB.name + ' +3m', 'share', 18);
+      speakLiveEvent('share', shB.name + ' dapat dorongan share dari ' + nm + '!', 9000, false);
     } else if (evType === 'chat') {
       var txt = String(ev.comment || ev.text || ev.message || '').toLowerCase();
       var target =
@@ -1712,7 +1700,7 @@
       if (!target) return;
       var tb = bikes.find(function (x) { return x.id === target; });
       if (/serang|tabrak|jatuh|kepleset|mundur/.test(txt)) {
-        attackBike(target, 18, '-18m');
+        attackBike(target, 18, '-4m');
         focusCamOnEvent(target, 'SERANGAN · ' + tb.name.toUpperCase(), 2500);
         pushViewerEvent(u, '🌀 Mundur ' + target.toUpperCase(), 'atk', 14);
         speakLiveEvent('atk', tb.name + ' melambat dan mundur karena serangan ' + nm + '!', 6500, false);
@@ -1720,7 +1708,7 @@
         joinTeam(u, target);
         boostBike(target, 1.8, '💬 ' + nm, false, false);
         focusCamOnEvent(target, 'DUKUNGAN · ' + nm + ' → ' + tb.name.toUpperCase(), 2100);
-        flashAb('abChat'); pushViewerEvent(u, '💬 ' + target.toUpperCase() + ' +12m', 'chat', 10);
+        flashAb('abChat'); pushViewerEvent(u, '💬 ' + target.toUpperCase() + ' +1.8m', 'chat', 10);
         speakLiveEvent('chat', nm + ' mendorong ' + tb.name + ' di lintasan!', 5200, false);
       }
     } else if (evType === 'gift') {
@@ -1728,16 +1716,16 @@
       var tId = userTeam[u] || ctx.lead.id;
       var tg = bikes.find(function (b) { return b.id === tId; }) || ctx.lead;
       if (coins >= 100) {
-        bikes.forEach(function (b) { if (b.id !== tId) attackBike(b.id, 36, 'EMP -36m'); });
+        bikes.forEach(function (b) { if (b.id !== tId) attackBike(b.id, 36, 'EMP -7.5m'); });
         boostBike(tId, 5.5, '👑 ' + nm, true, true);
         focusCamOnEvent(tId, '👑 EMP SULTAN · ' + nm, 3200);
         flashAb('abEmp'); pushViewerEvent(u, '👑 EMP SULTAN!', 'gift', 120);
         speakLiveEvent('gift', tg.name + ' dapat gift sultan dari ' + nm + '!', 4000, true);
       } else if (coins >= 20) {
-        var opp = bikes.find(function (b) { return b.id !== tId; }) || ctx.lead;
-        attackBike(opp.id, 24, '🍩 Rudal -24m');
+        var opp = ctx.sorted.find(function (b) { return b.id !== tId; }) || ctx.lead;
+        attackBike(opp.id, 24, '🍩 Rudal -5.3m');
         focusCamOnEvent(opp.id, '🍩 RUDAL GIFT · ' + opp.name.toUpperCase(), 2700);
-        flashAb('abRocket'); pushViewerEvent(u, '🍩 Slow -24m', 'gift', 65);
+        flashAb('abRocket'); pushViewerEvent(u, '🍩 Slow ' + opp.name + ' -5.3m', 'gift', 65);
         speakLiveEvent('gift', 'Kiriman donat ' + nm + ' tepat mengenai ' + opp.name + '!', 5000, true);
       } else {
         tg.shield = 6.0;
@@ -2147,7 +2135,7 @@
         } else if (camActiveMode === 'heli') {
           tPos.copy(leader.group.position).addScaledVector(ltLead, -20.0).addScaledVector(lRLead, -9.5).add(new THREE.Vector3(0, 15.5, 0));
           tLook.copy(leader.group.position).addScaledVector(ltLead, 6.0).add(new THREE.Vector3(0, 0.0, 0));
-          camTxt.textContent = 'HELI CAM · BANDUNG';
+          camTxt.textContent = 'HELI CAM · ' + GP_CIRCUITS[circuitIdx].short;
         } else if (camActiveMode === 'duel') {
           var mid = duelA.group.position.clone().lerp(duelB.group.position, 0.5);
           var dT = (((duelA.dist % LAP_LEN) + LAP_LEN) % LAP_LEN) / LAP_LEN;
