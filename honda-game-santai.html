@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v403 Elevated Broadcast POV & Anti-Overlap)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v404 Whoosh Bandung & Vivid HD)</title>
 <style>
   :root {
     --beat: #22a7f0;
@@ -459,10 +459,10 @@
   var userTeam = {}, supporterScores = {};
 
   var WEATHER_LIST = [
-    { id: 'sejuk',  label: '🏔 Sejuk',        rain: 0.0,  flood: 0.0,  fog: 0.0044, fogCol: 0x99b3c7, speedMul: 1.00, wet: 0.10, lights: 0.22 },
-    { id: 'hujan',  label: '🌧 Hujan Deras',  rain: 0.92, flood: 0.34, fog: 0.0092, fogCol: 0x3f5368, speedMul: 0.84, wet: 0.82, lights: 1.00 },
-    { id: 'banjir', label: '⛈ Badai/Banjir', rain: 1.00, flood: 0.78, fog: 0.0118, fogCol: 0x263846, speedMul: 0.66, wet: 1.00, lights: 1.00 },
-    { id: 'macet',  label: '🚗 Macet',        rain: 0.0,  flood: 0.0,  fog: 0.0064, fogCol: 0x7c6a5e, speedMul: 0.70, wet: 0.22, lights: 0.78 }
+    { id: 'sejuk',  label: '🏔 Sejuk',  rain: 0.0,  flood: 0.0,  fog: 0.0028, fogCol: 0x89b4d8, speedMul: 1.00, wet: 0.12, lights: 0.20 },
+    { id: 'hujan',  label: '🌧 Hujan',  rain: 0.82, flood: 0.28, fog: 0.0056, fogCol: 0x3c5875, speedMul: 0.86, wet: 0.86, lights: 1.00 },
+    { id: 'banjir', label: '⛈ Badai',  rain: 0.96, flood: 0.56, fog: 0.0068, fogCol: 0x284359, speedMul: 0.70, wet: 1.00, lights: 1.00 },
+    { id: 'macet',  label: '🚗 Macet',  rain: 0.0,  flood: 0.0,  fog: 0.0042, fogCol: 0x8a705c, speedMul: 0.72, wet: 0.20, lights: 0.75 }
   ];
   var weatherIdx = 0, weatherMode = 'sejuk', weatherAutoAt = Date.now() + 42000;
   var redLightOn = false, redLightTimer = 0, nextRedLightAt = Date.now() + 26000;
@@ -709,7 +709,7 @@
   renderer.setClearColor(0x000000, 0);
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.90;
+  renderer.toneMappingExposure = 1.04;
   renderer.physicallyCorrectLights = false;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -769,7 +769,7 @@
 
   var hemi = new THREE.HemisphereLight(0xffe8cc, 0x3b3440, 0.62);
   scene.add(hemi);
-  var sun = new THREE.DirectionalLight(0xffdfb0, 0.96);
+  var sun = new THREE.DirectionalLight(0xfff1dc, 1.12);
   sun.position.set(14, 24, 16);
   sun.castShadow = true;
   // Crisp GPU-accelerated 2048px shadow map tightly framed around the active race zone
@@ -927,15 +927,15 @@
   // Floodwater translucent ripple plane
   var waterTex = (function () {
     var c = document.createElement('canvas'); c.width = 256; c.height = 256;
-    var g = c.getContext('2d'); g.fillStyle = '#2d6d82'; g.fillRect(0, 0, 256, 256);
-    g.strokeStyle = 'rgba(186,230,253,0.32)'; g.lineWidth = 2;
-    for (var i = 0; i < 36; i++) {
-      var x = Math.random() * 256, y = Math.random() * 256;
-      g.beginPath(); g.ellipse(x, y, 16 + Math.random() * 22, 3 + Math.random() * 4, 0, 0, Math.PI * 2); g.stroke();
+    var g = c.getContext('2d'); g.fillStyle = '#0e2230'; g.fillRect(0, 0, 256, 256);
+    // Fine glossy rain streaks instead of giant milky circles
+    g.fillStyle = 'rgba(186,230,253,0.10)';
+    for (var i = 0; i < 48; i++) {
+      g.fillRect(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 2, 18 + Math.random() * 28);
     }
-    var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 8); t.anisotropy = MAX_ANISO; t.encoding = THREE.sRGBEncoding; return t;
+    var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 12); t.anisotropy = MAX_ANISO; t.encoding = THREE.sRGBEncoding; return t;
   })();
-  var floodMat = new THREE.MeshStandardMaterial({ map: waterTex, color: 0x3b8ea5, transparent: true, opacity: 0.0, roughness: 0.08, metalness: 0.72 });
+  var floodMat = new THREE.MeshStandardMaterial({ map: waterTex, color: 0x164e63, transparent: true, opacity: 0.0, roughness: 0.04, metalness: 0.88 });
   var floodPlane = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_W + 0.6, 200), floodMat);
   floodPlane.rotation.x = -Math.PI / 2; floodPlane.position.set(0, 0.035, -90);
   scene.add(floodPlane);
@@ -1003,14 +1003,14 @@
   var lampGlows = [];
   var lampPools = [];
   function makeSignTex(topTxt, botTxt) {
-    var c = document.createElement('canvas'); c.width = 512; c.height = 148;
+    var c = document.createElement('canvas'); c.width = 1024; c.height = 256;
     var g = c.getContext('2d');
-    g.fillStyle = '#0f6a3c'; g.fillRect(0, 0, 512, 148);
-    g.strokeStyle = '#ffffff'; g.lineWidth = 7; g.strokeRect(8, 8, 496, 132);
-    g.fillStyle = '#ffffff'; g.font = '800 38px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(topTxt, 256, 52);
-    g.font = '700 33px sans-serif'; g.fillText(botTxt, 256, 102);
-    var t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; return t;
+    g.fillStyle = '#0a7a42'; g.fillRect(0, 0, 1024, 256);
+    g.strokeStyle = '#ffffff'; g.lineWidth = 12; g.strokeRect(14, 14, 996, 228);
+    g.fillStyle = '#ffffff'; g.font = '900 72px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(topTxt, 512, 92);
+    g.font = '800 60px sans-serif'; g.fillText(botTxt, 512, 178);
+    var t = new THREE.CanvasTexture(c); t.anisotropy = MAX_ANISO; t.encoding = THREE.sRGBEncoding; return t;
   }
   function makeBannerTex(txt, bg, fg, sub) {
     var c = document.createElement('canvas'); c.width = 384; c.height = 128;
@@ -1126,6 +1126,34 @@
       });
     })(rti);
   }
+
+  // Tall Urban Bandung Skyline Towers (26m office/hotel towers behind ruko & flyover!)
+  var towerSpecs = [
+    [-ROAD_W / 2 - 14.5, -28], [-ROAD_W / 2 - 15.2, -74], [-ROAD_W / 2 - 14.0, -122],
+    [ROAD_W / 2 + 21.5, -36],  [ROAD_W / 2 + 22.8, -86],  [ROAD_W / 2 + 21.0, -134]
+  ];
+  towerSpecs.forEach(function (ts, ti) {
+    var ta = new THREE.Group();
+    ta.position.set(ts[0], 0, ts[1]);
+    ta.scale.set(0.95 + (ti % 2) * 0.18, 0.92 + (ti % 3) * 0.18, 1.0);
+    scene.add(ta);
+    scrollProps.push({ obj: ta, len: 162.0 });
+    gltfLoader.load('assets/models/tower_bandung.glb', function (gltf) {
+      upgradeGlbTextures(gltf.scene);
+      ta.add(gltf.scene);
+    });
+  });
+
+  // Iconic KCJB WHOOSH High-Speed Bullet Train zipping along the top of the right Pasupati viaduct!
+  var whooshGroup = new THREE.Group();
+  whooshGroup.position.set(ROAD_W / 2 + 6.15, 7.30, -145);
+  scene.add(whooshGroup);
+  gltfLoader.load('assets/models/whoosh_train.glb', function (gltf) {
+    var wm = gltf.scene;
+    upgradeGlbTextures(wm);
+    whooshGroup.add(wm);
+  });
+  var whooshCooldown = 2.0, whooshActive = false;
 
   // Modern Street Lamps (.glb) with warm glowing halo & wet-road light pool
   var lampWarmTex = makeRadialTex([[0, 'rgba(255,244,204,0.95)'], [0.35, 'rgba(253,224,132,0.45)'], [1, 'rgba(253,224,132,0)']]);
@@ -1467,7 +1495,7 @@
     scene.fog.density = w.fog;
     roadMat.roughness = 0.82 - w.wet * 0.70;
     roadMat.metalness = 0.06 + w.wet * 0.56;
-    floodMat.opacity = w.flood * 0.62;
+    floodMat.opacity = w.flood * 0.34;
     rainMat.opacity = w.rain * 0.68;
     rainLines.visible = w.rain > 0.05;
     lampGlows.forEach(function (g) { g.material.opacity = 0.16 + w.lights * 0.72; });
@@ -1575,11 +1603,11 @@
       speakLiveEvent('join', 'Wilujeng sumping ' + nm + '! Ketik Beat, Vario, PCX, atau Stylo!', 12000, false);
     } else if (ev.type === 'like') {
       var pickB = bikes[Math.floor(Math.random() * bikes.length)];
-      boostBike(pickB.id, 10, '❤️ +10m', false, false);
+      boostBike(pickB.id, 10, '❤️ ' + nm + ' +10m', false, false);
       flashAb('abLike'); pushViewerEvent(u, '❤️ Like +10m', 'like', 8);
     } else if (ev.type === 'share') {
       var lead = bikes.slice().sort(function (a, b) { return b.dist - a.dist; })[0];
-      boostBike(lead.id, 32, '↗️ Nitro +32m', false, false);
+      boostBike(lead.id, 32, '↗️ ' + nm + ' +32m', false, false);
       flashAb('abShare'); pushViewerEvent(u, '↗️ Share +32m', 'share', 24);
       speakLiveEvent('share', 'Hatur nuhun ' + nm + ' sudah share live!', 9000, false);
     } else if (ev.type === 'chat') {
@@ -1640,8 +1668,8 @@
           bv.textContent = e.data.via === 'html_audio' ? '🔊 HTML' : (e.data.via === 'webaudio' ? '🔊 WA' : (e.data.via === 'speech' ? '🔊 HP' : '🎙 Google TTS'));
           bv.style.background = '';
         } else {
-          bv.textContent = '⚠ ' + String(e.data.err || 'TTS Err').slice(0, 14);
-          bv.style.background = 'rgba(220, 38, 38, 0.78)';
+          bv.textContent = '🔇 TTS';
+          bv.style.background = 'rgba(24, 28, 36, 0.76)';
         }
       }
     }
@@ -1843,9 +1871,9 @@
       if (_sl0) _sl0.style.opacity = '0';
     }
     camera.position.x += (curveX * 0.42 - camera.position.x) * Math.min(1, dt * 3.2);
-    camera.position.y = 8.45 + shakeY;
-    camera.position.z = 15.8;
-    camera.lookAt(curveX * 1.4 + shakeX, 0.75 + shakeY * 0.4, -22);
+    camera.position.y = 8.6 + shakeY;
+    camera.position.z = 16.2;
+    camera.lookAt(curveX * 1.2 + shakeX, 0.9 + shakeY * 0.4, -26);
 
     // Update Traffic Cars & Angkots
     var carSpdBase = redLightOn ? 0.0 : (weatherMode === 'macet' ? 3.2 : 8.2);
@@ -1862,6 +1890,23 @@
       c.brakeL.material.opacity = brk; c.brakeR.material.opacity = brk;
       c.beam.material.opacity = 0.14 + wObj.lights * 0.38;
     });
+
+    // Animate Iconic KCJB Whoosh Bullet Train on the right viaduct!
+    if (!whooshActive) {
+      whooshCooldown -= dt;
+      if (whooshCooldown <= 0) {
+        whooshActive = true;
+        whooshGroup.position.z = -155;
+        whooshGroup.visible = true;
+      }
+    } else {
+      whooshGroup.position.z += 68.0 * dt;
+      if (whooshGroup.position.z > 42) {
+        whooshActive = false;
+        whooshGroup.visible = false;
+        whooshCooldown = 7.5 + Math.random() * 5.0;
+      }
+    }
 
     // Update NPC Commuter Motorcycles
     npcBikes.forEach(function (nb) {
@@ -1891,10 +1936,11 @@
       b.knockZ *= Math.max(0, 1 - dt * 2.2);
       b.surgeZ *= Math.max(0, 1 - dt * 2.4);
       // Clear 3D depth separation: #1 leader clearly UP FRONT (-15.8), trailing bikes clearly BEHIND!
-      // Strong unmistakable rank-ordered depth separation matching the scoreboard 100%!
-      var rankFloorZ = -21.0 + rankIdx * 3.8;
-      var gapOffset = Math.min(16.0, gap * 0.65);
-      var targetZ = Math.max(-23.5, Math.min(5.2, Math.max(rankFloorZ, -21.0 + gapOffset) + b.knockZ * 0.8 + b.surgeZ * 0.8));
+      // Dramatic true-to-score 3D highway separation!
+      // Tight neck-and-neck battles stay close; big leads stretch across the WHOLE highway (-34 to +6.5)!
+      var baseLeadZ = -28.0;
+      var rawZ = baseLeadZ + Math.min(34.5, gap * 0.042 + rankIdx * 2.8);
+      var targetZ = Math.max(-36.0, Math.min(6.5, rawZ + b.knockZ * 0.9 + b.surgeZ * 0.9));
 
       // Keep each bike in its OWN lane & NEVER stack onto another player bike!
       var chosenLane = b.lane;
@@ -2023,7 +2069,10 @@
       }
       var tcItem = tagCoords[ti];
       tcItem.b.tagEl.style.transform = 'translate(' + tcItem.sx.toFixed(1) + 'px,' + tcItem.sy.toFixed(1) + 'px) translate(-50%,-100%)';
-      tcItem.b.rankEl.textContent = (tcItem.rankIdx === 0 ? '👑 ' : '') + '#' + (tcItem.rankIdx + 1);
+      var _gapM = Math.round(leader.dist - tcItem.b.dist);
+      tcItem.b.rankEl.textContent = tcItem.rankIdx === 0
+        ? '👑 #1'
+        : ('#' + (tcItem.rankIdx + 1) + (_gapM > 15 ? ' -' + _gapM + 'm' : ' · SENGIT!'));
       tcItem.b.pillEl.classList.toggle('is-lead', tcItem.rankIdx === 0);
     }
 
