@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v408 Anti-Glitch & CPU/GPU Optimized)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v409 Final 60FPS Bandung Pro-GLB)</title>
 <style>
   :root {
     --beat: #22a7f0;
@@ -717,7 +717,7 @@
     depth: true,
     preserveDrawingBuffer: false
   });
-  var MAX_PR = Math.min(window.devicePixelRatio || 1, 2.5);
+  var MAX_PR = Math.min(window.devicePixelRatio || 1, 1.75);
   var curPR = MAX_PR;
   renderer.setPixelRatio(curPR);
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -788,7 +788,7 @@
   sun.position.set(14, 24, 16);
   sun.castShadow = true;
   // Crisp GPU-accelerated 2048px shadow map tightly framed around the active race zone
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.near = 2;
   sun.shadow.camera.far = 95;
   sun.shadow.camera.left = -20;
@@ -957,7 +957,7 @@
   scene.add(floodPlane);
 
   // --- Storm Rain Streaks (Heavy Bandung Hujan Badai) ---
-  var RAIN_COUNT = 520;
+  var RAIN_COUNT = 340;
   var rainPos = new Float32Array(RAIN_COUNT * 6);
   for (var ri = 0; ri < RAIN_COUNT; ri++) {
     var rx = (Math.random() - 0.5) * 26, ry = Math.random() * 16, rz = -Math.random() * 72 + 8;
@@ -1069,7 +1069,7 @@
             ch.material = ch.material.clone();
             ch.material.color.setHex(rukoColors[idx % rukoColors.length]);
           }
-          if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; }
+          if (ch.isMesh) { ch.castShadow = false; ch.receiveShadow = false; }
         });
         anchor.add(m);
       });
@@ -1085,7 +1085,7 @@
       scrollProps.push({ obj: anchor, len: 176.0 });
       gltfLoader.load('assets/models/flyover_bay.glb', function (gltf) {
         var m = gltf.scene;
-        m.traverse(function (ch) { if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; } });
+        m.traverse(function (ch) { if (ch.isMesh) { ch.castShadow = false; ch.receiveShadow = false; } });
         anchor.add(m);
       });
     })(fi);
@@ -1102,7 +1102,7 @@
       scrollProps.push({ obj: anchor, len: 160.0 });
       gltfLoader.load('assets/models/tree_bandung.glb', function (gltf) {
         var m = gltf.scene;
-        m.traverse(function (ch) { if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; } });
+        m.traverse(function (ch) { if (ch.isMesh) { ch.castShadow = false; ch.receiveShadow = false; } });
         anchor.add(m);
       });
     })(tri);
@@ -1145,8 +1145,8 @@
 
   // Real Artist-Made High-Detail Urban Buildings from Sketchfab `city_buildings.glb`!
   var _citySlots = [
-    [-ROAD_W / 2 - 17.5, -24,  1], [-ROAD_W / 2 - 18.5, -62,  1], [-ROAD_W / 2 - 17.0, -104, 1], [-ROAD_W / 2 - 18.0, -144, 1],
-    [ROAD_W / 2 + 23.0,  -32, -1], [ROAD_W / 2 + 24.5,  -72, -1], [ROAD_W / 2 + 23.5,  -114, -1], [ROAD_W / 2 + 24.0, -152, -1]
+    [-ROAD_W / 2 - 18.5, -36,  1], [-ROAD_W / 2 - 18.0, -108,  1],
+    [ROAD_W / 2 + 24.0,  -46, -1], [ROAD_W / 2 + 24.0, -118, -1]
   ];
   var _cityAnchors = _citySlots.map(function (cs) {
     var g = new THREE.Group();
@@ -1163,6 +1163,7 @@
       var srcNode = gltf.scene.getObjectByName(nm);
       if (!srcNode) return;
       var clone = srcNode.clone(true);
+      clone.traverse(function (ch) { if (ch.isMesh) { ch.castShadow = false; ch.receiveShadow = false; } });
       upgradeGlbTextures(clone);
       clone.position.set(0, 0, 0);
       clone.rotation.set(0, slot.side > 0 ? Math.PI / 2 : -Math.PI / 2, 0);
@@ -1217,7 +1218,7 @@
   gltfLoader.load('assets/models/tangara_train.glb', function (gltf) {
     var tm = gltf.scene;
     upgradeGlbTextures(tm);
-    tm.traverse(function (ch) { if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; } });
+    tm.traverse(function (ch) { if (ch.isMesh) { ch.castShadow = false; ch.receiveShadow = false; } });
     var holder = new THREE.Group();
     holder.add(tm);
     holder.updateMatrixWorld(true);
@@ -1242,45 +1243,7 @@
   });
   var whooshCooldown = 2.0, whooshActive = false;
 
-  // Lazy-loaded real Sketchfab distant skylines for 🌙 Malam (`city_night.glb`) & 🌆 Neon (`cybercity.glb`)
-  var nightCityGrp = new THREE.Group(); nightCityGrp.visible = false; scene.add(nightCityGrp);
-  var cyberCityGrp = new THREE.Group(); cyberCityGrp.visible = false; scene.add(cyberCityGrp);
-  var _nightLoaded = false, _cyberLoaded = false;
-  function loadBackdropCity(kind) {
-    if (kind === 'malam' && !_nightLoaded) {
-      _nightLoaded = true;
-      gltfLoader.load('assets/models/city_night.glb', function (gltf) {
-        var m = gltf.scene;
-        upgradeGlbTextures(m);
-        var bx = new THREE.Box3().setFromObject(m);
-        var sz = new THREE.Vector3(); bx.getSize(sz);
-        var maxXZ = Math.max(sz.x, sz.z, 0.01);
-        var sc = 120.0 / maxXZ;
-        m.scale.setScalar(sc);
-        m.updateMatrixWorld(true);
-        var b2 = new THREE.Box3().setFromObject(m);
-        var cen = new THREE.Vector3(); b2.getCenter(cen);
-        m.position.set(-cen.x, -b2.min.y - 1.5, -135 - cen.z);
-        nightCityGrp.add(m);
-      });
-    } else if (kind === 'neon' && !_cyberLoaded) {
-      _cyberLoaded = true;
-      gltfLoader.load('assets/models/cybercity.glb', function (gltf) {
-        var m = gltf.scene;
-        upgradeGlbTextures(m);
-        var bx = new THREE.Box3().setFromObject(m);
-        var sz = new THREE.Vector3(); bx.getSize(sz);
-        var maxXZ = Math.max(sz.x, sz.z, 0.01);
-        var sc = 135.0 / maxXZ;
-        m.scale.setScalar(sc);
-        m.updateMatrixWorld(true);
-        var b2 = new THREE.Box3().setFromObject(m);
-        var cen = new THREE.Vector3(); b2.getCenter(cen);
-        m.position.set(-cen.x, -b2.min.y - 1.2, -138 - cen.z);
-        cyberCityGrp.add(m);
-      });
-    }
-  }
+  // Clean open horizon for Malam & Neon modes (removed road-blocking diorama piles for silky 60fps!)
 
   // Modern Street Lamps (.glb) with warm glowing halo & wet-road light pool
   var lampWarmTex = makeRadialTex([[0, 'rgba(255,244,204,0.95)'], [0.35, 'rgba(253,224,132,0.45)'], [1, 'rgba(253,224,132,0)']]);
@@ -1563,7 +1526,7 @@
       upgradeGlbTextures(bodyClone);
       bodyClone.traverse(function (ch) {
         if (ch.isMesh) {
-          ch.castShadow = true; ch.receiveShadow = true;
+          ch.castShadow = false; ch.receiveShadow = true;
           if (ch.material && /body/i.test(ch.material.name || '')) {
             ch.material = ch.material.clone();
             ch.material.color.setHex(_packColors[slotIdx % _packColors.length]);
@@ -1673,10 +1636,7 @@
     rainLines.visible = w.rain > 0.05;
     lampGlows.forEach(function (g) { g.material.opacity = (w.id === 'malam' || w.id === 'neon') ? 1.0 : (0.16 + w.lights * 0.72); });
     lampPools.forEach(function (p) { p.material.opacity = (w.id === 'malam' || w.id === 'neon') ? 0.65 : (0.06 + w.lights * 0.34); });
-    nightCityGrp.visible = (w.id === 'malam');
-    cyberCityGrp.visible = (w.id === 'neon');
-    if (w.id === 'malam') loadBackdropCity('malam');
-    if (w.id === 'neon') loadBackdropCity('neon');
+    // Malam & Neon use lightweight GPU dynamic fog/lighting with zero road obstruction
     hemi.intensity = w.id === 'sejuk' ? 0.64 : (w.id === 'malam' ? 0.24 : (w.id === 'neon' ? 0.32 : (w.id === 'macet' ? 0.54 : 0.38)));
     sun.intensity = (w.id === 'malam' || w.id === 'neon') ? 0.26 : (w.id === 'banjir' ? 0.62 : 1.12);
     sun.color.setHex(w.id === 'neon' ? 0x38bdf8 : (w.id === 'malam' ? 0x6ea8ff : (w.id === 'macet' ? 0xffd2a1 : 0xfff1dc)));
