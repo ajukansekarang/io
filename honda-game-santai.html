@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v410 Final 60FPS Bandung Pro-GLB)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v411 Final Pro Cars & Neon City)</title>
 <style>
   :root {
     --beat: #22a7f0;
@@ -1509,23 +1509,10 @@
     );
     cBeam.rotation.x = -Math.PI / 2; cBeam.position.set(0, 0.068, -4.4); cg.add(cBeam);
 
-    (function (carGrp, idx) {
-      var isAngkot = (idx === 0 || idx === 5);
-      if (isAngkot) {
-        gltfLoader.load('assets/models/angkot.glb', function (gltf) {
-          var m = gltf.scene;
-          m.scale.setScalar(0.96);
-          upgradeGlbTextures(m);
-          m.traverse(function (ch) { if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; } });
-          carGrp.add(m);
-        });
-      } else {
-        carGrp.userData.realCarIdx = idx;
-      }
-    })(cg, ti);
+    cg.userData.realCarIdx = ti;
 
     var cBrakeL = new THREE.Sprite(new THREE.SpriteMaterial({ map: redGlowTex, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false }));
-    cBrakeL.scale.set(0.85, 0.55, 1); cBrakeL.position.set(-0.62, 0.80, 1.98); cg.add(cBrakeL);
+    cBrakeL.scale.set(0.75, 0.48, 1); cBrakeL.position.set(-0.66, 0.72, 2.08); cg.add(cBrakeL);
     var cBrakeR = cBrakeL.clone(); cBrakeR.position.x = 0.62; cg.add(cBrakeR);
 
     var startLane = CAR_LANES[ti % CAR_LANES.length];
@@ -1535,7 +1522,7 @@
   }
 
   // Load real artist-made cars from Sketchfab `car_pack.glb` with sanitized-name lookup + 4 closest wheels paired!
-  var _REAL_CAR_NAMES = ['Sedan Body', 'SUV Body', 'Hatchback Body', 'minivan body', 'Pickup Body', 'Compact Body', 'Coupe Body', 'Wagon Body'];
+  var _REAL_CAR_NAMES = ['Sedan Body', 'SUV Body', 'Hatchback Body', 'minivan body', 'Pickup Body', 'Compact Body', 'Wagon Body'];
   function _findCarNode(root, targetName) {
     var san = targetName.replace(/\s+/g, '_');
     var exact = root.getObjectByName(targetName) || root.getObjectByName(san);
@@ -1569,7 +1556,7 @@
         }
       }
     });
-    var _packColors = [0xc8262e, 0xeef1f5, 0x2563eb, 0x64748b, 0x111827, 0x991b1b, 0xd97706];
+    var _packColors = [0xd62828, 0xf1f5f9, 0x2563eb, 0x475569, 0x1e293b, 0x0f766e, 0xd97706];
     traffic.forEach(function (tr, slotIdx) {
       if (tr.group.userData.realCarIdx === undefined) return;
       var bodyName = _REAL_CAR_NAMES[slotIdx % _REAL_CAR_NAMES.length];
@@ -1613,8 +1600,7 @@
       var maxDim = Math.max(sz.x, sz.z, 0.01);
       var sc = 4.25 / maxDim;
       holder.scale.setScalar(sc);
-      if (sz.x > sz.z) holder.rotation.y = Math.PI / 2;
-      else holder.rotation.y = Math.PI;
+      holder.rotation.y = 0;
       holder.updateMatrixWorld(true);
       var bx2 = new THREE.Box3().setFromObject(holder);
       var cen = new THREE.Vector3(); bx2.getCenter(cen);
