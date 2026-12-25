@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v405 Night Mode & Route Rank Fix)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v406 Real Sketchfab Cars & City Pack)</title>
 <style>
   :root {
     --beat: #22a7f0;
@@ -1139,6 +1139,48 @@
     })(rti);
   }
 
+  // Real Artist-Made High-Detail Urban Buildings from Sketchfab `city_buildings.glb`!
+  var _citySlots = [
+    [-ROAD_W / 2 - 17.5, -24,  1], [-ROAD_W / 2 - 18.5, -62,  1], [-ROAD_W / 2 - 17.0, -104, 1], [-ROAD_W / 2 - 18.0, -144, 1],
+    [ROAD_W / 2 + 23.0,  -32, -1], [ROAD_W / 2 + 24.5,  -72, -1], [ROAD_W / 2 + 23.5,  -114, -1], [ROAD_W / 2 + 24.0, -152, -1]
+  ];
+  var _cityAnchors = _citySlots.map(function (cs) {
+    var g = new THREE.Group();
+    g.position.set(cs[0], 0, cs[1]);
+    scene.add(g);
+    scrollProps.push({ obj: g, len: 168.0 });
+    return { g: g, side: cs[2] };
+  });
+  var _CITY_NAMES = ['Projects', 'LM_Paramount1', 'Filler_Housing', 'LM_Laundrette', 'LM_PawnShop1', 'Projects1', 'LM_Clinic2', 'FFactory'];
+  gltfLoader.load('assets/models/city_buildings.glb', function (gltf) {
+    gltf.scene.updateMatrixWorld(true);
+    _cityAnchors.forEach(function (slot, idx) {
+      var nm = _CITY_NAMES[idx % _CITY_NAMES.length];
+      var srcNode = gltf.scene.getObjectByName(nm);
+      if (!srcNode) return;
+      var clone = srcNode.clone(true);
+      upgradeGlbTextures(clone);
+      clone.position.set(0, 0, 0);
+      clone.rotation.set(0, slot.side > 0 ? Math.PI / 2 : -Math.PI / 2, 0);
+      clone.updateMatrixWorld(true);
+      var box = new THREE.Box3().setFromObject(clone);
+      var sz = new THREE.Vector3(); box.getSize(sz);
+      var maxH = Math.max(sz.y, 0.01);
+      var targetH = 19.0 + (idx % 3) * 4.5;
+      var sc = targetH / maxH;
+      if (sc > 0.0001 && sc < 50) {
+        clone.scale.multiplyScalar(sc);
+        clone.updateMatrixWorld(true);
+        var b2 = new THREE.Box3().setFromObject(clone);
+        var cen = new THREE.Vector3(); b2.getCenter(cen);
+        clone.position.x -= cen.x;
+        clone.position.z -= cen.z;
+        clone.position.y -= b2.min.y;
+        slot.g.add(clone);
+      }
+    });
+  });
+
   // Tall Urban Bandung Skyline Towers (26m office/hotel towers behind ruko & flyover!)
   var towerSpecs = [
     [-ROAD_W / 2 - 14.5, -28], [-ROAD_W / 2 - 15.2, -74], [-ROAD_W / 2 - 14.0, -122],
@@ -1418,23 +1460,17 @@
 
     (function (carGrp, idx) {
       var isAngkot = (idx === 0 || idx === 5);
-      var glbFile = isAngkot ? 'assets/models/angkot.glb' : 'assets/models/car_mpv.glb';
-      var colHex = CAR_PALETTE[idx % CAR_PALETTE.length];
-      gltfLoader.load(glbFile, function (gltf) {
-        var m = gltf.scene;
-        m.scale.setScalar(0.96);
-        if (colHex && !isAngkot) {
-          m.traverse(function (ch) {
-            if (ch.isMesh && ch.material && ch.material.name === 'Body') {
-              ch.material = ch.material.clone();
-              ch.material.color.setHex(colHex);
-            }
-          });
-        }
-        upgradeGlbTextures(m);
-        m.traverse(function (ch) { if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; } });
-        carGrp.add(m);
-      });
+      if (isAngkot) {
+        gltfLoader.load('assets/models/angkot.glb', function (gltf) {
+          var m = gltf.scene;
+          m.scale.setScalar(0.96);
+          upgradeGlbTextures(m);
+          m.traverse(function (ch) { if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; } });
+          carGrp.add(m);
+        });
+      } else {
+        carGrp.userData.realCarIdx = idx;
+      }
     })(cg, ti);
 
     var cBrakeL = new THREE.Sprite(new THREE.SpriteMaterial({ map: redGlowTex, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false }));
@@ -1446,6 +1482,58 @@
     scene.add(cg);
     traffic.push({ group: cg, lane: startLane, spd: 3.2 + (ti % 4) * 0.9, beam: cBeam, brakeL: cBrakeL, brakeR: cBrakeR, isNpcBike: false });
   }
+
+  // Load real artist-made cars from Sketchfab `car_pack.glb` (Sedan, SUV, Hatchback, Pickup, Minivan, Compact!)
+  var _REAL_CAR_NAMES = ['Sedan Body', 'SUV Body', 'Hatchback Body', 'minivan body', 'Pickup Body', 'Compact Body', 'Coupe Body', 'Wagon Body'];
+  gltfLoader.load('assets/models/car_pack.glb', function (gltf) {
+    gltf.scene.updateMatrixWorld(true);
+    var _packColors = [0xc8262e, 0xeef1f5, 0x2563eb, 0x64748b, 0x111827, 0x991b1b, 0xd97706];
+    traffic.forEach(function (tr, slotIdx) {
+      if (tr.group.userData.realCarIdx === undefined) return;
+      var bodyName = _REAL_CAR_NAMES[slotIdx % _REAL_CAR_NAMES.length];
+      var srcBody = gltf.scene.getObjectByName(bodyName);
+      if (!srcBody) return;
+      var holder = new THREE.Group();
+      var bodyClone = srcBody.clone(true);
+      upgradeGlbTextures(bodyClone);
+      bodyClone.traverse(function (ch) {
+        if (ch.isMesh) {
+          ch.castShadow = true; ch.receiveShadow = true;
+          if (ch.material && /body/i.test(ch.material.name || '')) {
+            ch.material = ch.material.clone();
+            ch.material.color.setHex(_packColors[slotIdx % _packColors.length]);
+            ch.material.metalness = 0.62;
+            ch.material.roughness = 0.22;
+          }
+        }
+      });
+      holder.add(bodyClone);
+      holder.updateMatrixWorld(true);
+      var bx = new THREE.Box3().setFromObject(holder);
+      var sz = new THREE.Vector3(); bx.getSize(sz);
+      var maxDim = Math.max(sz.x, sz.z, 0.01);
+      var targetLen = 4.25;
+      var sc = targetLen / maxDim;
+      holder.scale.setScalar(sc);
+      holder.rotation.y = Math.PI;
+      holder.updateMatrixWorld(true);
+      var bx2 = new THREE.Box3().setFromObject(holder);
+      var cen = new THREE.Vector3(); bx2.getCenter(cen);
+      holder.position.x -= cen.x;
+      holder.position.z -= cen.z;
+      holder.position.y -= bx2.min.y - 0.24;
+      tr.group.add(holder);
+    });
+  }, undefined, function () {
+    // Fallback to car_mpv.glb if car_pack.glb fails to load
+    traffic.forEach(function (tr) {
+      if (tr.group.userData.realCarIdx === undefined) return;
+      gltfLoader.load('assets/models/car_mpv.glb', function (g) {
+        upgradeGlbTextures(g.scene);
+        tr.group.add(g.scene);
+      });
+    });
+  });
 
   // NPC Commuter Motorcycles (authentic busy Bandung traffic!)
   var npcBikes = [];
