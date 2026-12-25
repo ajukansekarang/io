@@ -1961,7 +1961,7 @@
         _gw = document.createElement('div');
         _gw.id = 'hmlGameOverlay';
         _gw.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0E0F12;display:flex;flex-direction:column;';
-        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=418" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
+        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=419" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
         document.body.appendChild(_gw);
         window.addEventListener('message', function (ev) {
           if (!ev || !ev.data) return;
@@ -2051,6 +2051,7 @@
 
   
   /* __HML_GAME_BRIDGE_V363__ */
+  var _hmlLastFwdSig = '', _hmlLastFwdAt = 0;
   window.__hmlForwardToGame = function (payload) {
     try {
       var ov = document.getElementById('hmlGameOverlay');
@@ -2058,10 +2059,26 @@
       var fr = ov.querySelector('iframe');
       if (fr && fr.contentWindow) {
         var _ev = (payload && typeof payload === 'object' && payload.event) ? payload.event : payload;
-        if (_ev) fr.contentWindow.postMessage({ type: 'honda-game-live', event: _ev }, '*');
+        if (!_ev) return;
+        var _sig = '';
+        try { _sig = JSON.stringify(_ev).slice(0, 140); } catch (_se) {}
+        var _now = Date.now();
+        if (_sig && _sig === _hmlLastFwdSig && (_now - _hmlLastFwdAt) < 120) return;
+        _hmlLastFwdSig = _sig; _hmlLastFwdAt = _now;
+        fr.contentWindow.postMessage({ type: 'honda-game-live', event: _ev }, '*');
       }
     } catch (e) {}
   };
+  if (!window.__hmlLiveRelayBound) {
+    window.__hmlLiveRelayBound = true;
+    ['honda:game-event', 'honda:live-event'].forEach(function (evName) {
+      window.addEventListener(evName, function (ce) {
+        if (ce && ce.detail && typeof window.__hmlForwardToGame === 'function') {
+          window.__hmlForwardToGame({ event: ce.detail });
+        }
+      });
+    });
+  }
 
   function openLauncher() { closeCamSheet(); stopCamera(); var el = document.getElementById('hondaModeLauncher'); if (el) el.classList.add('is-open'); document.body.classList.add('hml-is-open'); }
   function closeLauncher() { var el = document.getElementById('hondaModeLauncher'); if (el) el.classList.remove('is-open'); document.body.classList.remove('hml-is-open'); }

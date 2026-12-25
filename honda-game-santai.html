@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Live" />
 <meta name="theme-color" content="#0E0F12" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v418)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v419)</title>
 <style>
   :root {
     --beat: #0A84FF;
@@ -637,7 +637,7 @@
   // --- Voice / Host TTS ---
   var voiceEnabled = true, lastSpeakAt = 0, speakTimer = null, audioUnlocked = false;
   var kangGasSpeaking = false, kangGasBusyUntil = 0, lastGoogleOk = true;
-  var lastEventSpeakAt = { join: 0, like: 0, share: 0, chat: 0, atk: 0, weather: 0, light: 0 };
+  var lastEventSpeakAt = { join: 0, like: 0, share: 0, chat: 0, atk: 0, weather: 0, color: 0 };
   var LINES = {
     start: ['Gas pol Bandung! Komen Beat, Vario, PCX, atau Stylo buat dorong motormu!', 'Lampu hijau di Pasupati! Dukung jagoanmu di komentar TikTok Live!'],
     boost: ['Wih ngebut euy! Komentar masuk langsung melesat!', 'Mantap pisan! Nyalip mulus di jalur kanan!'],
@@ -2003,76 +2003,228 @@
     sfxAttack();
   }
 
+  // v419: Smart Race-Aware Host Commentary (anti-repetitif, paham situasi balapan!)
+  var _lastLinePick = {};
+  var _lastColorCastAt = Date.now() + 14000;
+  function pickFresh(bucket, arr) {
+    if (!arr || !arr.length) return '';
+    if (arr.length === 1) return arr[0];
+    var prev = _lastLinePick[bucket];
+    var idx = Math.floor(Math.random() * arr.length);
+    if (idx === prev) idx = (idx + 1 + Math.floor(Math.random() * (arr.length - 1))) % arr.length;
+    _lastLinePick[bucket] = idx;
+    return arr[idx];
+  }
+  function getRaceCtx() {
+    var sr = bikes.slice().sort(function (a, b) { return b.dist - a.dist; });
+    var lead = sr[0] || bikes[0], p2 = sr[1] || bikes[1], last = sr[sr.length - 1] || bikes[bikes.length - 1];
+    return {
+      sorted: sr,
+      lead: lead,
+      p2: p2,
+      last: last,
+      gap12: Math.max(0, Math.round(lead.dist - p2.dist)),
+      pct: Math.round((lead.dist / RACE_DIST) * 100),
+      remM: Math.max(0, Math.round(RACE_DIST - lead.dist))
+    };
+  }
+  function castJoin(nm) {
+    var ctx = getRaceCtx();
+    return pickFresh('join', [
+      'Wilujeng sumping ' + nm + '! ' + ctx.lead.name + ' lagi memimpin, dukung jagoanmu di kolom komentar!',
+      'Halo ' + nm + ', selamat gabung! Jarak ' + ctx.lead.name + ' dan ' + ctx.p2.name + ' cuma ' + ctx.gap12 + ' meter nih.',
+      'Mantap ' + nm + ' hadir! Tim ' + ctx.last.name + ' lagi butuh dorongan di belakang, ayo bantu komen!',
+      'Selamat datang ' + nm + '! Ketik Beat, Vario, PCX, atau Stylo buat ikut ngegas bareng!',
+      'Hadir lagi nih ' + nm + '! Bantu tap-tap layar atau komen biar balapan makin panas!'
+    ]);
+  }
+  function castLike(nm, bike) {
+    var ctx = getRaceCtx();
+    var isLead = ctx.lead.id === bike.id;
+    var lines = isLead ? [
+      'Nuhun tap-tapnya ' + nm + '! ' + bike.name + ' makin nyaman di posisi satu!',
+      'Asik ' + nm + ' bantu dorong ' + bike.name + ', makin jauh di depan euy!',
+      'Terima kasih ' + nm + '! Tap-tapmu bikin ' + bike.name + ' makin susah dikejar.'
+    ] : [
+      'Nuhun tap-tapnya ' + nm + '! ' + bike.name + ' pelan-pelan merangkak naik!',
+      'Mantap ' + nm + ', layar diketuk terus bikin ' + bike.name + ' dapat tenaga tambahan!',
+      'Gas tipis dari ' + nm + ' buat ' + bike.name + '! Ayo kejar ' + ctx.lead.name + '!',
+      'Hatur nuhun ' + nm + '! ' + bike.name + ' ikut memanaskan perebutan posisi!'
+    ];
+    return pickFresh('like', lines);
+  }
+  function castShare(nm, bike) {
+    var ctx = getRaceCtx();
+    return pickFresh('share', [
+      'Hatur nuhun ' + nm + ' sudah bagikan live! Nitro masuk buat ' + bike.name + '!',
+      'Luar biasa ' + nm + ' share live kita! Sisa ' + ctx.remM + ' meter menuju Dago nih!',
+      'Terima kasih banyak ' + nm + ' sudah bantu share! ' + bike.name + ' langsung melaju lebih kencang!',
+      'Bantuan besar dari ' + nm + '! Share live membuat suasana balapan makin ramai!'
+    ]);
+  }
+  function castChat(nm, targetBike) {
+    var ctx = getRaceCtx();
+    var rank = ctx.sorted.indexOf(targetBike) + 1;
+    var gap = Math.max(0, Math.round(ctx.lead.dist - targetBike.dist));
+    if (rank === 1) {
+      return pickFresh('chat_lead', [
+        nm + ' makin memantapkan ' + targetBike.name + ' di puncak!',
+        'Kuat pisan! ' + nm + ' dorong ' + targetBike.name + ' unggul ' + ctx.gap12 + ' meter dari ' + ctx.p2.name + '!',
+        'Tidak mau tersalip, ' + nm + ' langsung tancap gas untuk ' + targetBike.name + '!'
+      ]);
+    }
+    if (gap <= 60) {
+      return pickFresh('chat_close', [
+        'Sengit pisan! ' + nm + ' bawa ' + targetBike.name + ' menempel ketat ' + ctx.lead.name + '!',
+        'Hati-hati ' + ctx.lead.name + ', ' + nm + ' dorong ' + targetBike.name + ' siap menyalip nih!',
+        'Duel panas di Bandung! Dukungan ' + nm + ' bikin ' + targetBike.name + ' cuma tertinggal ' + gap + ' meter!'
+      ]);
+    }
+    return pickFresh('chat_chase', [
+      'Semangat ' + nm + '! ' + targetBike.name + ' mulai ngejar dari posisi ' + rank + '!',
+      'Aksi comeback dari ' + nm + ', ' + targetBike.name + ' tancap gas pangkas jarak!',
+      'Mantap ' + nm + ' tidak menyerah, terus dukung ' + targetBike.name + ' biar bisa masuk tiga besar!',
+      'Dukungan masuk dari ' + nm + ' buat ' + targetBike.name + '! Ayo tambah komentarnya!'
+    ]);
+  }
+  function castAttack(nm, targetBike) {
+    return pickFresh('atk', [
+      'Waduh ' + nm + ' bikin ' + targetBike.name + ' kepleset oleng di aspal!',
+      'Aduh bahaya! Serangan dari ' + nm + ' bikin ' + targetBike.name + ' kehilangan kendali!',
+      'Drama di lintasan! ' + targetBike.name + ' kena hantam kiriman ' + nm + ', mundur ke belakang!',
+      'Oleng parah nih ' + targetBike.name + ' gara-gara ' + nm + '! Ayo tim lain manfaatkan!'
+    ]);
+  }
+  function castGift(nm, tier, targetBike) {
+    if (tier === 'emp') {
+      return pickFresh('gift_emp', [
+        'Sultan ' + nm + ' turun tangan! EMP aktif, semua lawan kepleset dan ' + targetBike.name + ' melesat!',
+        'Luar biasa ' + nm + '! Satu lintasan langsung goyang kena EMP, ' + targetBike.name + ' ambil alih!',
+        'Geger Bandung! Gift sultan dari ' + nm + ' langsung membalikkan keadaan!'
+      ]);
+    }
+    if (tier === 'donut') {
+      return pickFresh('gift_donut', [
+        'Hatur nuhun donatnya ' + nm + '! Rudal meluncur bikin ' + targetBike.name + ' kepleset!',
+        'Wah kiriman ' + nm + ' tepat sasaran! ' + targetBike.name + ' langsung oleng!',
+        'Mantap ' + nm + ', strategi mantap buat menjatuhkan ' + targetBike.name + '!'
+      ]);
+    }
+    return pickFresh('gift_rose', [
+      'Hatur nuhun mawarnya ' + nm + '! Perisai aktif melindungi ' + targetBike.name + '!',
+      'Terima kasih ' + nm + '! ' + targetBike.name + ' sekarang kebal serangan enam detik!',
+      'Aman terkendali berkat mawar ' + nm + ', perisai ' + targetBike.name + ' menyala!'
+    ]);
+  }
+  function maybeColorCommentary() {
+    if (!voiceEnabled || raceDone || isVoiceActive() || Date.now() < _lastColorCastAt) return;
+    _lastColorCastAt = Date.now() + 21000 + Math.random() * 9000;
+    var ctx = getRaceCtx();
+    var lines = [];
+    if (typeof wasOnBridge !== 'undefined' && wasOnBridge) {
+      lines.push('Kita sedang melintasi jembatan tinggi! ' + ctx.lead.name + ' masih di depan dengan jarak ' + ctx.gap12 + ' meter.');
+    }
+    if (ctx.remM <= 650 && ctx.remM > 120) {
+      lines.push('Tinggal ' + ctx.remM + ' meter lagi menuju garis finish Dago! Siapa yang bakal jadi juara ronde ' + roundNum + '?');
+    } else if (ctx.gap12 <= 50) {
+      lines.push('Wah ketat banget! ' + ctx.lead.name + ' dan ' + ctx.p2.name + ' bersaing tipis cuma ' + ctx.gap12 + ' meter.');
+    } else {
+      lines.push(ctx.lead.name + ' sementara memimpin sejauh ' + Math.round(ctx.lead.dist) + ' meter. ' + ctx.last.name + ' masih berpeluang comeback, yuk bantu di komentar!');
+      lines.push('Suasana Bandung lagi ' + (WEATHER_LIST[weatherIdx] ? WEATHER_LIST[weatherIdx].id : 'ramai') + '. Ketik tipe Honda favoritmu atau tap-tap layar buat dorong timmu!');
+    }
+    speakLiveEvent('color', pickFresh('color', lines), 18000, false);
+  }
+
   function handleLiveEvent(ev) {
+    if (typeof ev === 'string') {
+      try { ev = JSON.parse(ev); } catch (_pe) { return; }
+    }
     if (!ev || typeof ev !== 'object') return;
-    // Unwrap nested event objects from Termux / postMessage bridge
+    // Unwrap nested event objects from Termux / postMessage / CustomEvent bridge
+    if (ev.detail && typeof ev.detail === 'object') ev = ev.detail;
     if (ev.event && typeof ev.event === 'object') ev = ev.event;
+    if (ev.payload && typeof ev.payload === 'object') ev = ev.payload;
     if (ev.data && typeof ev.data === 'object' && !ev.eventType && !ev.comment) ev = ev.data;
-    // Termux tiktok-listener sends { type: 'live_event', eventType: 'like'|'share'|'gift'|'follow'|'join' }
+
     var topType = String(ev.type || '').toLowerCase();
-    var subType = String(ev.eventType || ev.event || ev.action || ev.kind || ev.subType || '').toLowerCase();
+    var subType = String(ev.eventType || ev.event || ev.action || ev.kind || ev.subType || ev.msgType || ev.eventName || ev.displayType || '').toLowerCase();
+    var rawText = String(ev.text || ev.label || ev.msg || ev.description || ev.comment || ev.message || '').toLowerCase();
     var rawType = (topType === 'live_event' || topType === 'event' || !topType) ? subType : topType;
+
+    // Fallback keyword match from Indonesian/English display text if type is generic or missing
+    if (!rawType || rawType === 'live_event' || rawType === 'event') {
+      if (/menyukai|tap|like|heart|suka/.test(rawText)) rawType = 'like';
+      else if (/membagikan|bagikan|share|repost/.test(rawText)) rawType = 'share';
+      else if (/gift|diamond|koin|coin|mawar|rose|donat|donut|kirim/.test(rawText)) rawType = 'gift';
+      else if (/bergabung|gabung|join|mengikuti|follow/.test(rawText)) rawType = 'join';
+      else if (ev.comment || ev.message) rawType = 'chat';
+      else if (ev.diamondCount || ev.coins || ev.giftName) rawType = 'gift';
+      else if (ev.likeCount) rawType = 'like';
+    }
     if (!rawType) return;
+
     var evType = (rawType.indexOf('join') >= 0 || rawType.indexOf('member') >= 0 || rawType.indexOf('welcome') >= 0 || rawType.indexOf('follow') >= 0 || rawType.indexOf('sub') >= 0) ? 'join'
-      : (rawType.indexOf('like') >= 0 || rawType.indexOf('tap') >= 0 || rawType.indexOf('heart') >= 0) ? 'like'
+      : (rawType.indexOf('like') >= 0 || rawType.indexOf('tap') >= 0 || rawType.indexOf('heart') >= 0 || rawType.indexOf('love') >= 0) ? 'like'
       : (rawType.indexOf('share') >= 0 || rawType.indexOf('social') >= 0 || rawType.indexOf('repost') >= 0) ? 'share'
-      : (rawType.indexOf('gift') >= 0 || rawType.indexOf('diamond') >= 0 || rawType.indexOf('coin') >= 0) ? 'gift'
+      : (rawType.indexOf('gift') >= 0 || rawType.indexOf('diamond') >= 0 || rawType.indexOf('coin') >= 0 || rawType.indexOf('rose') >= 0 || rawType.indexOf('donut') >= 0) ? 'gift'
       : (rawType.indexOf('chat') >= 0 || rawType.indexOf('comment') >= 0 || rawType.indexOf('msg') >= 0) ? 'chat'
       : rawType;
+
     var u = ev.user || ev.nickname || ev.uniqueId || ev.username || 'Penonton';
     var nm = cleanNameForTts(u);
     if (evType === 'join') {
       pushViewerEvent(u, '👋 Gabung', 'join', 0);
-      speakLiveEvent('join', 'Wilujeng sumping ' + nm + '! Ketik Beat, Vario, PCX, atau Stylo!', 9500, false);
+      speakLiveEvent('join', castJoin(nm), 10000, false);
     } else if (evType === 'like') {
       var pickB = bikes[Math.floor(Math.random() * bikes.length)];
       var lkBoost = Math.min(10, Math.max(4, Number(ev.likeCount || ev.count || 1) * 2 + 2));
       boostBike(pickB.id, lkBoost, '❤️ ' + nm + ' +' + lkBoost + 'm', false, false);
       flashAb('abLike'); pushViewerEvent(u, '❤️ Like +' + lkBoost + 'm', 'like', 8);
-      speakLiveEvent('like', 'Nuhun tap tap ' + nm + '! ' + pickB.name + ' tambah ngebut!', 13000, false);
+      speakLiveEvent('like', castLike(nm, pickB), 12000, false);
     } else if (evType === 'share') {
       var lead = bikes.slice().sort(function (a, b) { return b.dist - a.dist; })[0];
       boostBike(lead.id, 18, '↗️ ' + nm + ' +18m', false, false);
       flashAb('abShare'); pushViewerEvent(u, '↗️ Share +18m', 'share', 18);
-      speakLiveEvent('share', 'Hatur nuhun ' + nm + ' sudah share live!', 9000, false);
+      speakLiveEvent('share', castShare(nm, lead), 9000, false);
     } else if (evType === 'chat') {
       var txt = String(ev.comment || ev.text || ev.message || '').toLowerCase();
       var target = txt.indexOf('beat') >= 0 ? 'beat' : (txt.indexOf('vario') >= 0 ? 'vario' : (txt.indexOf('pcx') >= 0 ? 'pcx' : (txt.indexOf('stylo') >= 0 ? 'stylo' : null)));
       if (!target) return;
-      if (txt.indexOf('serang') >= 0 || txt.indexOf('tabrak') >= 0 || txt.indexOf('jatuh') >= 0) {
+      var tbChat = bikes.find(function (x) { return x.id === target; });
+      if (txt.indexOf('serang') >= 0 || txt.indexOf('tabrak') >= 0 || txt.indexOf('jatuh') >= 0 || txt.indexOf('kepleset') >= 0) {
         attackBike(target, 18, '-18m');
-        triggerRocketFx(bikes.find(function (x) { return x.id === target; }).lane);
-        pushViewerEvent(u, '💥 Serang ' + target.toUpperCase(), 'atk', 14);
-        speakLiveEvent('atk', 'Waduh ' + nm + ' nyerang ' + target + ' sampai jatuh!', 6500, false);
+        triggerRocketFx(tbChat.lane);
+        pushViewerEvent(u, '🌀 Kepleset ' + target.toUpperCase(), 'atk', 14);
+        speakLiveEvent('atk', castAttack(nm, tbChat), 6500, false);
       } else {
         joinTeam(u, target);
         boostBike(target, 12, '💬 +12m ' + nm, false, false);
         flashAb('abChat'); pushViewerEvent(u, '💬 ' + target.toUpperCase() + ' +12m', 'chat', 10);
-        speakLiveEvent('chat', nm + ' ngegas ' + target + '!', 5200, false);
+        speakLiveEvent('chat', castChat(nm, tbChat), 5200, false);
       }
     } else if (evType === 'gift') {
       var coins = Number(ev.diamondCount || ev.coins || ev.diamond || ev.coin || ev.value || 1);
       var leadG = bikes.slice().sort(function (a, b) { return b.dist - a.dist; })[0];
       var tId = userTeam[u] || leadG.id;
+      var tbGift = bikes.find(function (b) { return b.id === tId; }) || leadG;
       if (coins >= 100) {
         bikes.forEach(function (b) { if (b.id !== tId) attackBike(b.id, 36, 'EMP -36m'); });
         boostBike(tId, 32, '👑 SULTAN +32m', true, true);
         triggerEmpFx(); camShake = 0.65; flashAb('abEmp'); pulseFlash('rgba(56,189,248,0.42)');
         pushViewerEvent(u, '👑 EMP SULTAN!', 'gift', 120);
-        speakLiveEvent('gift', 'Sultan ' + nm + ' turun tangan! EMP aktif semua lawan jatuh!', 4000, true);
+        speakLiveEvent('gift', castGift(nm, 'emp', tbGift), 4000, true);
       } else if (coins >= 20) {
         var opp = bikes.find(function (b) { return b.id !== tId; }) || leadG;
         attackBike(opp.id, 24, '🍩 Rudal -24m');
         triggerRocketFx(opp.lane); camShake = 0.50; flashAb('abRocket');
         pushViewerEvent(u, '🍩 Kepleset -24m', 'gift', 65);
-        speakLiveEvent('gift', 'Hatur nuhun donatnya ' + nm + '! Rudal meluncur!', 5000, true);
+        speakLiveEvent('gift', castGift(nm, 'donut', opp), 5000, true);
       } else {
-        var tb = bikes.find(function (b) { return b.id === tId; });
-        if (tb) tb.shield = 6.0;
+        tbGift.shield = 6.0;
         boostBike(tId, 10, '🌹 Perisai 6d', true, false);
         flashAb('abShield');
         pushViewerEvent(u, '🌹 Perisai 6d', 'gift', 25);
-        speakLiveEvent('gift', 'Hatur nuhun mawarnya ' + nm + '! Perisai aktif!', 5500, false);
+        speakLiveEvent('gift', castGift(nm, 'rose', tbGift), 5500, false);
       }
     }
   }
@@ -2211,6 +2363,7 @@
 
     if (Date.now() > weatherAutoAt) { weatherAutoAt = Date.now() + 42000; applyWeather(weatherIdx + 1, true); }
     if (Date.now() > comboResetAt && combo > 1) combo = 1;
+    maybeColorCommentary();
     if (combo !== _lastComboVal) { _lastComboVal = combo; _elCombo.textContent = 'x' + combo; }
 
 
