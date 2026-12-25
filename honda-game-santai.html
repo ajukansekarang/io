@@ -3,17 +3,24 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v412 Final Fixed Car Turntable Angles)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v413 iOS Edition)</title>
 <style>
   :root {
-    --beat: #22a7f0;
-    --vario: #ef4444;
-    --pcx: #d4a64a;
-    --stylo: #38c172;
-    --glass: rgba(14, 15, 18, 0.72);
+    --beat: #0A84FF;
+    --vario: #FF453A;
+    --pcx: #FFD60A;
+    --stylo: #30D158;
+    --ios-bg: #1C1C1E;
+    --ios-surface: rgba(28, 28, 30, 0.60);
+    --ios-line: rgba(255, 255, 255, 0.18);
+    --ios-green: #30D158;
+    --ios-red: #FF453A;
+    --ios-amber: #FFD60A;
+    --ios-blue: #0A84FF;
+    --glass: rgba(28, 28, 30, 0.60);
     --line: rgba(255, 255, 255, 0.16);
-    --ink: #f4f5f7;
-    --muted: rgba(244, 245, 247, 0.72);
+    --ink: #F5F5F7;
+    --muted: rgba(245, 245, 247, 0.70);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -137,7 +144,9 @@
   }
   .pill.is-on { background: rgba(18, 140, 74, 0.85); border-color: rgba(134, 239, 172, 0.42); }
   .pill.icon-only { padding: 6px 8px; }
-  #btnVoice.is-on { background: rgba(185, 28, 28, 0.78); border-color: rgba(252, 165, 165, 0.35); }
+  #btnVoice.is-on { background: rgba(48, 209, 88, 0.24); border-color: rgba(48, 209, 88, 0.55); color: #F5F5F7; }
+  .pill, .hud-card, .stand-card, .gift-panel, .ev-pill { backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .hud-card, .stand-card, .gift-panel { border-color: rgba(255, 255, 255, 0.16) !important; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.26), inset 0 0.5px 0 rgba(255, 255, 255, 0.22); }
 
   .score-bar {
     display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 8px;
@@ -341,7 +350,7 @@
     <button type="button" class="pill" id="btnExit">‹ Mode</button>
     <div class="top-right">
       <button type="button" class="pill" id="btnMusic">♪ Musik</button>
-      <button type="button" class="pill is-on" id="btnVoice">🎙 Google TTS</button>
+      <button type="button" class="pill is-on" id="btnVoice">🎙 Suara</button>
       <button type="button" class="pill icon-only is-on" id="btnSfx">🔊</button>
       <button type="button" class="pill" id="btnDemo">Demo</button>
     </div>
@@ -657,11 +666,33 @@
       });
     } catch (e) {}
   }
+  var ttsQueue = [];
+  function flushTtsQueue() {
+    if (!voiceEnabled || !ttsQueue.length) return;
+    if (Date.now() < kangGasBusyUntil) return;
+    var next = ttsQueue.shift();
+    if (next && next.txt) speak(next.txt, false);
+  }
+  setInterval(flushTtsQueue, 450);
+
   function speakLiveEvent(kind, txt, cooldownMs, force) {
     if (!voiceEnabled) return;
     var now = Date.now();
-    if (!force && (now < kangGasBusyUntil || now - (lastEventSpeakAt[kind] || 0) < (cooldownMs || 4500))) return;
-    lastEventSpeakAt[kind] = now; speak(txt, !!force);
+    if (!force && now - (lastEventSpeakAt[kind] || 0) < (cooldownMs || 4500)) return;
+    lastEventSpeakAt[kind] = now;
+    if (force) {
+      ttsQueue.length = 0;
+      speak(txt, true);
+      return;
+    }
+    if (now < kangGasBusyUntil) {
+      if (ttsQueue.length < 2) {
+        var dup = ttsQueue.some(function (q) { return q.kind === kind || q.txt === txt; });
+        if (!dup) ttsQueue.push({ kind: kind, txt: txt });
+      }
+      return;
+    }
+    speak(txt, false);
   }
 
   // --- Local Music Player ---
@@ -1808,21 +1839,27 @@
 
   function handleLiveEvent(ev) {
     if (!ev || !ev.type) return;
+    var rawType = String(ev.type || '').toLowerCase();
+    var evType = (rawType === 'member' || rawType === 'welcome' || rawType === 'follow') ? 'join'
+      : (rawType === 'tap' || rawType === 'likes') ? 'like'
+      : (rawType === 'social' || rawType === 'repost') ? 'share'
+      : rawType;
     var u = ev.user || ev.nickname || 'Penonton';
     var nm = cleanNameForTts(u);
-    if (ev.type === 'join') {
+    if (evType === 'join') {
       pushViewerEvent(u, '👋 Gabung', 'join', 0);
-      speakLiveEvent('join', 'Wilujeng sumping ' + nm + '! Ketik Beat, Vario, PCX, atau Stylo!', 12000, false);
-    } else if (ev.type === 'like') {
+      speakLiveEvent('join', 'Wilujeng sumping ' + nm + '! Ketik Beat, Vario, PCX, atau Stylo!', 9500, false);
+    } else if (evType === 'like') {
       var pickB = bikes[Math.floor(Math.random() * bikes.length)];
       boostBike(pickB.id, 10, '❤️ ' + nm + ' +10m', false, false);
       flashAb('abLike'); pushViewerEvent(u, '❤️ Like +10m', 'like', 8);
-    } else if (ev.type === 'share') {
+      speakLiveEvent('like', 'Nuhun tap tap ' + nm + '! ' + pickB.name + ' tambah ngebut!', 13000, false);
+    } else if (evType === 'share') {
       var lead = bikes.slice().sort(function (a, b) { return b.dist - a.dist; })[0];
       boostBike(lead.id, 32, '↗️ ' + nm + ' +32m', false, false);
       flashAb('abShare'); pushViewerEvent(u, '↗️ Share +32m', 'share', 24);
       speakLiveEvent('share', 'Hatur nuhun ' + nm + ' sudah share live!', 9000, false);
-    } else if (ev.type === 'chat') {
+    } else if (evType === 'chat') {
       var txt = String(ev.comment || '').toLowerCase();
       var target = txt.indexOf('beat') >= 0 ? 'beat' : (txt.indexOf('vario') >= 0 ? 'vario' : (txt.indexOf('pcx') >= 0 ? 'pcx' : (txt.indexOf('stylo') >= 0 ? 'stylo' : null)));
       if (!target) return;
@@ -1837,7 +1874,7 @@
         flashAb('abChat'); pushViewerEvent(u, '💬 ' + target.toUpperCase() + ' +20m', 'chat', 12);
         speakLiveEvent('chat', nm + ' ngegas ' + target + '!', 5200, false);
       }
-    } else if (ev.type === 'gift') {
+    } else if (evType === 'gift') {
       var coins = Number(ev.diamondCount || 1);
       var leadG = bikes.slice().sort(function (a, b) { return b.dist - a.dist; })[0];
       var tId = userTeam[u] || leadG.id;
@@ -1877,7 +1914,7 @@
       if (bv && voiceEnabled) {
         lastGoogleOk = !!e.data.ok;
         if (e.data.ok) {
-          bv.textContent = e.data.via === 'html_audio' ? '🔊 HTML' : (e.data.via === 'webaudio' ? '🔊 WA' : (e.data.via === 'speech' ? '🔊 HP' : '🎙 Google TTS'));
+          bv.textContent = e.data.via === 'done' ? '🎙 Suara' : '🔊 Suara';
           bv.style.background = '';
         } else {
           bv.textContent = '🔇 TTS';
@@ -1893,10 +1930,10 @@
     if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'honda-game-exit' }, '*'); else window.location.href = 'index.html';
   });
   document.getElementById('btnVoice').addEventListener('click', function () {
-    if (voiceEnabled && !lastGoogleOk) { lastGoogleOk = true; this.textContent = '🎙 Google TTS'; this.style.background = ''; unlockGameAudio(); speak('Suara Google Kang Gas aktif! Ayo komen dan tap-tap layar!', true); return; }
+    if (voiceEnabled && !lastGoogleOk) { lastGoogleOk = true; this.textContent = '🎙 Suara'; this.style.background = ''; unlockGameAudio(); speak('Suara aktif! Ayo komen, tap-tap, dan share live!', true); return; }
     voiceEnabled = !voiceEnabled; this.classList.toggle('is-on', voiceEnabled);
-    if (!voiceEnabled) { kangGasSpeaking = false; kangGasBusyUntil = 0; this.textContent = '🔇 TTS Off'; try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'honda-game-kanggas-stop' }, '*'); } catch (e) {} try { window.speechSynthesis.cancel(); } catch (e) {} }
-    else { this.textContent = '🎙 Google TTS'; unlockGameAudio(); speak('Suara Google Kang Gas aktif! Ayo komen dan tap-tap layar!', true); }
+    if (!voiceEnabled) { kangGasSpeaking = false; kangGasBusyUntil = 0; ttsQueue.length = 0; this.textContent = '🔇 Bisu'; try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'honda-game-kanggas-stop' }, '*'); } catch (e) {} try { window.speechSynthesis.cancel(); } catch (e) {} }
+    else { this.textContent = '🎙 Suara'; unlockGameAudio(); speak('Suara aktif! Ayo komen, tap-tap, dan share live!', true); }
   });
   document.getElementById('btnSfx').addEventListener('click', function () { sfxEnabled = !sfxEnabled; this.classList.toggle('is-on', sfxEnabled); this.textContent = sfxEnabled ? '🔊' : '🔇'; if (sfxEnabled) startStreetAmbience(); });
   document.getElementById('btnDemo').addEventListener('click', function () {
@@ -2017,7 +2054,7 @@
         if (b.fallTimer > 0) b.fallTimer = Math.max(0, b.fallTimer - dt);
         if (b.shield > 0) b.shield = Math.max(0, b.shield - dt);
         if (b.boost > 0) b.boost = Math.max(0, b.boost - dt * 1.15);
-        var spd = (b.baseSpeed + Math.sin(b.phase * 0.7) * 0.25 + b.boost * 6.8) * speedMul * fellMul;
+        var spd = (b.baseSpeed * 0.55 + Math.sin(b.phase * 0.7) * 0.14 + b.boost * 8.2) * speedMul * fellMul;
         b.dist = Math.min(RACE_DIST, b.dist + spd * dt);
       });
     }
@@ -2078,7 +2115,7 @@
       camShake = Math.max(0, camShake - dt * 1.8);
     }
     // Elevated Broadcast Drone Chase-Cam + subtle Nitro FOV rush
-    var targetFov = 66 + Math.min(6, leader.boost * 1.4) + (window.__nitroFlashT > 0 ? 2.0 : 0);
+    var targetFov = 62 + Math.min(5, leader.boost * 1.3) + (window.__nitroFlashT > 0 ? 2.0 : 0);
     if (Math.abs(targetFov - camera.fov) > 0.05) {
       camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 5.0);
       camera.updateProjectionMatrix();
@@ -2090,9 +2127,9 @@
       _elSpeedLines.style.opacity = '0';
     }
     camera.position.x += (curveX * 0.42 - camera.position.x) * Math.min(1, dt * 3.2);
-    camera.position.y = 8.6 + shakeY;
-    camera.position.z = 16.2;
-    camera.lookAt(curveX * 1.2 + shakeX, 0.9 + shakeY * 0.4, -26);
+    camera.position.y = 11.2 + shakeY;
+    camera.position.z = 18.2;
+    camera.lookAt(curveX * 1.2 + shakeX, 0.4 + shakeY * 0.35, -28);
 
     // Update Traffic Cars & Angkots
     var carSpdBase = redLightOn ? 0.0 : (weatherMode === 'macet' ? 3.2 : 8.2);

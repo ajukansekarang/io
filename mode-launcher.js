@@ -1820,9 +1820,24 @@
             }
             var encoded = '';
             try { encoded = encodeURIComponent(text); } catch (e) { encoded = encodeURIComponent(text.replace(/[^\x20-\x7E]/g, ' ')); }
+            var directTtsUrl = TTS_URL + '?text=' + encoded + '&src=kanggas&engine=google';
+            if (window.__hmlDirectTtsOnly) {
+              try {
+                var daFast = new Audio(directTtsUrl);
+                audioEl = daFast; daFast.preload = 'auto'; daFast.volume = 0.98; daFast.playbackRate = 1.08;
+                daFast.onended = function () { if (myToken === token) { isPlayingNow = false; postStatus(true, 'google-id', 'done', ''); } };
+                daFast.onerror = function () { speakBrowserFallback(text, myToken, 'direct_err'); };
+                var dpf = daFast.play();
+                if (dpf && typeof dpf.then === 'function') {
+                  dpf.then(function () { logDiag('play_ok', { via: 'html_audio_direct_fast', engine: 'google-id' }); postStatus(true, 'google-id', 'html_audio', ''); })
+                     .catch(function () { speakBrowserFallback(text, myToken, 'direct_play_err'); });
+                } else { postStatus(true, 'google-id', 'html_audio', ''); }
+                return;
+              } catch (eFast) {}
+            }
             var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
             var timer = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 6500);
-            fetch(TTS_URL + '?text=' + encoded + '&src=kanggas&engine=google', ctrl ? { signal: ctrl.signal } : undefined)
+            fetch(directTtsUrl, ctrl ? { signal: ctrl.signal } : undefined)
               .then(function (resp) {
                 clearTimeout(timer);
                 if (!resp || !resp.ok) throw new Error('HTTP ' + (resp ? resp.status : 0));
@@ -1894,6 +1909,7 @@
                 clearTimeout(timer);
                 var msg = String((err && err.message) || err || 'fetch_err');
                 logDiag('fetch_err', { err: msg });
+                window.__hmlDirectTtsOnly = true;
                 try {
                   var directUrl = TTS_URL + '?text=' + encoded + '&src=kanggas&engine=google';
                   var da = new Audio(directUrl);
@@ -2638,7 +2654,7 @@
     window.addEventListener('honda:tts-state', function (e) {
       var d = (e && e.detail) || {}; var eng = String(d.engine || '').toLowerCase();
       if (eng.indexOf('gemini') >= 0) ttsEngineTxt = 'Gemini Zephyr';
-      else if (eng.indexOf('google') >= 0) ttsEngineTxt = 'Google ID';
+      else if (eng.indexOf('google') >= 0) ttsEngineTxt = 'Suara';
       else if (eng.indexOf('clip') >= 0) ttsEngineTxt = 'Klip Lokal';
       else ttsEngineTxt = d.online ? 'Server TTS' : 'TTS Lokal';
       updateStatusPill();
