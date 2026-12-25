@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v392 All-GLB 3D)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v393 All-GLB 3D)</title>
 <style>
   :root {
     --beat: #22a7f0;
@@ -112,7 +112,7 @@
   /* HUD Layout (TikTok Live Safe Zones) */
   .hud-top {
     position: fixed; left: 0; right: 0; top: 0; z-index: 20;
-    padding: calc(env(safe-area-inset-top, 0px) + 26px) 10px 0;
+    padding: calc(env(safe-area-inset-top, 0px) + 28px) 10px 0;
     display: flex; flex-direction: column; gap: 6px; pointer-events: none;
   }
   .top-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; pointer-events: auto; }
@@ -217,7 +217,7 @@
   /* Bottom Rank Strip + Promo Ticker */
   .hud-bottom {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-    padding: 0 10px calc(env(safe-area-inset-bottom, 0px) + 12px);
+    padding: 0 10px calc(env(safe-area-inset-bottom, 0px) + 22px);
     display: flex; flex-direction: column; gap: 6px; pointer-events: none;
   }
   .rank-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
@@ -445,6 +445,7 @@ window.THREE = THREE;
 (function () {
   'use strict';
 
+  window.addEventListener('error', function(ev){ var el = document.getElementById('webglError'); if(el){ el.style.display='flex'; el.textContent='Error: '+(ev.message||ev); } });
   var glWrap = document.getElementById('glWrap');
   if (!window.THREE) {
     document.getElementById('webglError').style.display = 'flex';
@@ -923,6 +924,7 @@ window.THREE = THREE;
     var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   }
 
+  var poleMat = new THREE.MeshStandardMaterial({ color: 0x262b33, roughness: 0.5, metalness: 0.6 });
   // (Old primitive lamps replaced by street_lamp.glb)
 
   // FULL 3D .GLB BANDUNG ENVIRONMENT (v392 — 100% Unified PBR World!)
