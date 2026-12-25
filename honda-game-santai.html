@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v394 All-GLB UMD)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v395 Live-Ready 3D GLB)</title>
 <style>
   :root {
     --beat: #22a7f0;
@@ -112,7 +112,7 @@
   /* HUD Layout (TikTok Live Safe Zones) */
   .hud-top {
     position: fixed; left: 0; right: 0; top: 0; z-index: 20;
-    padding: calc(env(safe-area-inset-top, 0px) + 28px) 10px 0;
+    padding: calc(env(safe-area-inset-top, 0px) + 38px) 14px 0;
     display: flex; flex-direction: column; gap: 6px; pointer-events: none;
   }
   .top-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; pointer-events: auto; }
@@ -167,7 +167,7 @@
   .round-pill { padding: 1px 6px; border-radius: 999px; background: rgba(212,166,74,0.26); border: 1px solid rgba(212,166,74,0.55); color: #f6c453; font-weight: 800; }
 
   .hud-left {
-    position: fixed; left: 10px; top: calc(env(safe-area-inset-top, 0px) + 164px);
+    position: fixed; left: 12px; top: calc(env(safe-area-inset-top, 0px) + 178px);
     z-index: 18; display: flex; flex-direction: column; gap: 5px; max-width: 56%;
     pointer-events: none;
   }
@@ -194,7 +194,7 @@
 
   /* Right Gift Legend Board */
   .action-board {
-    position: fixed; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 164px);
+    position: fixed; right: 44px; top: calc(env(safe-area-inset-top, 0px) + 178px);
     z-index: 19; width: 122px; background: rgba(14,15,18,0.78);
     border: 1px solid rgba(255,255,255,0.16); border-radius: 14px;
     padding: 6px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
@@ -217,7 +217,7 @@
   /* Bottom Rank Strip + Promo Ticker */
   .hud-bottom {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-    padding: 0 10px calc(env(safe-area-inset-bottom, 0px) + 22px);
+    padding: 0 12px calc(env(safe-area-inset-bottom, 0px) + 34px);
     display: flex; flex-direction: column; gap: 6px; pointer-events: none;
   }
   .rank-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
@@ -691,7 +691,7 @@
   renderer.setClearColor(0x000000, 0);
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 0.92;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   glWrap.appendChild(renderer.domElement);
@@ -704,9 +704,9 @@
   camera.position.set(0, 5.15, 12.6);
   camera.lookAt(0, 1.15, -28);
 
-  var hemi = new THREE.HemisphereLight(0xffe8cc, 0x4b4252, 1.48);
+  var hemi = new THREE.HemisphereLight(0xffe8cc, 0x3b3440, 0.58);
   scene.add(hemi);
-  var sun = new THREE.DirectionalLight(0xffdfb0, 2.15);
+  var sun = new THREE.DirectionalLight(0xffdfb0, 0.88);
   sun.position.set(14, 24, 16);
   sun.castShadow = true;
   scene.add(sun);
@@ -1273,7 +1273,7 @@
     rainLines.visible = w.rain > 0.05;
     lampGlows.forEach(function (g) { g.material.opacity = 0.16 + w.lights * 0.72; });
     lampPools.forEach(function (p) { p.material.opacity = 0.06 + w.lights * 0.34; });
-    hemi.intensity = w.id === 'sejuk' ? 1.48 : (w.id === 'macet' ? 1.24 : 0.92);
+    hemi.intensity = w.id === 'sejuk' ? 0.62 : (w.id === 'macet' ? 0.54 : 0.38);
     if (announce) speakLiveEvent('weather', 'Info cuaca Bandung! Sekarang kondisi ' + w.id + ', hati-hati di jalan!', 9000, false);
   }
   document.getElementById('btnWeather').addEventListener('click', function () {
@@ -1618,7 +1618,7 @@
       for (var k = 0; k < traffic.length; k++) {
         var cAhead = traffic[k];
         if (Math.abs(cAhead.group.position.x - b.curX) < 1.35 && cAhead.group.position.z < targetZ + 1.0 && cAhead.group.position.z > targetZ - 3.8) {
-          targetZ = Math.max(-1.6, cAhead.group.position.z + 3.8);
+          targetZ = Math.max(-1.6, cAhead.group.position.z + 4.4);
           targetZ = Math.min(-1.4, targetZ);
         }
       }
@@ -1657,7 +1657,7 @@
       }
 
       // Project label above helmet
-      tmpVec.set(b.curX, 2.08, b.group.position.z).project(camera);
+      tmpVec.set(b.curX, 2.06 + (rankIdx % 2) * 0.24, b.group.position.z).project(camera);
       var sx = (tmpVec.x * 0.5 + 0.5) * w, sy = (-tmpVec.y * 0.5 + 0.5) * h;
       b.tagEl.style.transform = 'translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px) translate(-50%,-100%)';
       b.rankEl.textContent = (rankIdx === 0 ? '👑 ' : '') + '#' + (rankIdx + 1);
