@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
 <meta name="theme-color" content="#0d111a" />
-<title>Sirkuit Honda Bandung · GP 7-Seri Championship (v440)</title>
+<title>Sirkuit Honda Bandung · GP 7-Seri Pro (v441)</title>
 <style>
   /* Apple iOS Human Interface Guidelines (Dark Mode Frosted Glass Tokens) */
   :root {
@@ -20,6 +20,7 @@
     --pcx: #E11D48;
     --stylo: #F472B6;
     --adv: #10B981;
+    --green: #30D158;
     --gold: #F5C451;
     --mat-regular: rgba(28, 28, 30, 0.70);
     --mat-thick: rgba(20, 20, 24, 0.80);
@@ -118,7 +119,7 @@
   }
   .ws-badge { display: flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 600; color: var(--label-2); }
   .ws-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--pcx); }
-  .ws-dot.ok { background: var(--stylo); box-shadow: 0 0 6px var(--stylo); }
+  .ws-dot.ok { background: var(--green); box-shadow: 0 0 6px var(--green); }
   .route-track { position: relative; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.14); }
   .route-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: 99px; background: linear-gradient(90deg, var(--beat), var(--gold)); }
   .route-dot { position: absolute; top: 50%; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #141418; transform: translate(-50%,-50%); transition: left 0.14s linear; }
@@ -187,7 +188,7 @@
   }
   .sg-dot { width: 15px; height: 15px; border-radius: 50%; background: #2c2c2e; border: 1.5px solid rgba(255,255,255,0.14); transition: all 0.14s ease; }
   .sg-dot.is-red { background: var(--vario); box-shadow: 0 0 14px var(--vario); border-color: #ffd0cc; }
-  .sg-dot.is-green { background: var(--stylo); box-shadow: 0 0 16px var(--stylo); border-color: #d1fae5; }
+  .sg-dot.is-green { background: var(--green); box-shadow: 0 0 16px var(--green); border-color: #d1fae5; }
   .sg-txt { font-size: 40px; font-weight: 800; letter-spacing: 0.04em; color: #fff; text-shadow: 0 4px 18px rgba(0,0,0,0.65); line-height: 1; }
   .sg-txt.is-go { color: var(--stylo); }
   .sg-sub {
@@ -221,7 +222,7 @@
   }
   .db-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 9.5px; font-weight: 600; }
   .db-cta { color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .db-wa { color: var(--stylo); white-space: nowrap; flex-shrink: 0; font-weight: 700; }
+  .db-wa { color: var(--green); white-space: nowrap; flex-shrink: 0; font-weight: 700; }
 
   #audioUnlockPill {
     position: fixed; left: 50%; bottom: calc(var(--safe-bot) + 465px); transform: translateX(-50%);
@@ -234,9 +235,12 @@
   #finishBanner {
     position: fixed; inset: 0; z-index: 45; display: none; flex-direction: column;
     justify-content: space-between; align-items: center; pointer-events: none;
-    padding: calc(var(--safe-top) + 150px) 12px calc(var(--safe-bot) + var(--tt-bot));
+    padding: calc(var(--safe-top) + 236px) 12px calc(var(--safe-bot) + var(--tt-bot));
   }
   #finishBanner.is-open { display: flex; }
+  body.is-podium .hud-left,
+  body.is-podium .hud-bottom,
+  body.is-podium .action-board { opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
   .fin-top-pill {
     pointer-events: auto; text-align: center; padding: 10px 18px; border-radius: var(--r-lg);
     background: var(--mat-thick); border: 1px solid rgba(245,196,81,0.68);
@@ -261,7 +265,7 @@
   .finish-sub { font-size: 10.5px; color: var(--label-2); }
   .btn-primary {
     appearance: none; border: 0; border-radius: var(--r-md); padding: 10px; font-size: 12.5px; font-weight: 700;
-    background: var(--stylo); color: #052e16; cursor: pointer;
+    background: var(--green); color: #052e16; cursor: pointer;
   }
 
   /* Music Sheet */
@@ -270,7 +274,7 @@
   .sheet-card { width: 100%; max-width: 440px; background: #1c1c1e; border: 0.5px solid var(--hairline); border-radius: 22px 22px 0 0; padding: 16px 16px calc(var(--safe-bot) + 20px); display: flex; flex-direction: column; gap: 11px; }
   .music-btns { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 8px; }
   .music-btn { border: 0.5px solid var(--hairline); background: rgba(255,255,255,0.08); color: var(--label); padding: 10px; border-radius: 12px; font-weight: 600; font-size: 11.5px; cursor: pointer; }
-  .music-btn.primary { background: var(--stylo); color: #052e16; font-weight: 700; }
+  .music-btn.primary { background: var(--green); color: #052e16; font-weight: 700; }
 
   /* Toggleable TikTok LIVE 9:16 Safezone Guide */
   #ttSafeGuide {
@@ -389,11 +393,11 @@
   </div>
   <div class="cam-live-pill"><span class="cam-live-dot"></span><span id="camLiveTxt">STARTING GRID · LIVE</span></div>
   <div class="mvp-pill" id="mvpPill">👑 MVP: Menunggu supporter</div>
-  <div class="viewer-feed" id="viewerFeed"><div class="vf-item">💬 BEAT · GENIO · SCOOPY · VARIO · PCX · STYLO · ADV</div></div>
+  <div class="viewer-feed" id="viewerFeed"></div>
 </div>
 
-<div class="action-board" id="actionBoard">
-  <div class="ab-head"><span>🎁 GIFT</span><button type="button" class="ab-toggle" id="btnAbToggle">⌃</button></div>
+<div class="action-board is-collapsed" id="actionBoard">
+  <div class="ab-head"><span>🎁 GIFT</span><button type="button" class="ab-toggle" id="btnAbToggle">⌄</button></div>
   <div class="ab-list">
     <div class="ab-item" id="abChat"><span class="ab-ico">💬</span><div class="ab-txt"><span class="ab-k">Komen</span><span class="ab-v">+12m Gas</span></div></div>
     <div class="ab-item" id="abLike"><span class="ab-ico">❤️</span><div class="ab-txt"><span class="ab-k">Tap/Like</span><span class="ab-v">+4-10m</span></div></div>
@@ -833,7 +837,8 @@
     }
   });
   gravelTex.wrapS = gravelTex.wrapT = THREE.RepeatWrapping;
-  scene.add(buildRibbon(TRACK_W / 2 + 9.2, -0.03, new THREE.MeshStandardMaterial({ map: gravelTex, roughness: 0.98, side: THREE.DoubleSide }), 32, 0));
+  var gravelMat = new THREE.MeshStandardMaterial({ map: gravelTex, roughness: 0.98, side: THREE.DoubleSide });
+  trackGroup.add(buildRibbon(TRACK_W / 2 + 9.2, -0.03, gravelMat, 64, 0));
 
   // Painted Motorsport Track Runoff Shoulder Apron
   var apronEdgeTex = makeSignTex(64, 64, function (g, w, h) {
@@ -841,7 +846,8 @@
     g.fillStyle = '#dc2626'; g.fillRect(0, 0, 12, h); g.fillRect(w - 12, 0, 12, h);
   });
   apronEdgeTex.wrapS = apronEdgeTex.wrapT = THREE.RepeatWrapping;
-  scene.add(buildRibbon(TRACK_W / 2 + 2.4, -0.012, new THREE.MeshStandardMaterial({ map: apronEdgeTex, roughness: 0.88, side: THREE.DoubleSide }), 44, 0));
+  var apronMat = new THREE.MeshStandardMaterial({ map: apronEdgeTex, roughness: 0.88, side: THREE.DoubleSide });
+  trackGroup.add(buildRibbon(TRACK_W / 2 + 2.4, -0.012, apronMat, 88, 0));
 
   // Fine Asphalt Texture
   var roadTex = makeSignTex(256, 512, function (g, w, h) {
@@ -1768,6 +1774,7 @@
     if (window.__finishCdIv) { clearInterval(window.__finishCdIv); window.__finishCdIv = null; }
     if (finishTimer) { clearTimeout(finishTimer); finishTimer = null; }
     document.getElementById('finishBanner').classList.remove('is-open');
+    document.body.classList.remove('is-podium');
     podiumGrp.visible = false; raceDone = false; racePhase = 'countdown';
     countdownStart = performance.now(); lastCdStep = -1;
     camSeqIdx = 0; camActiveMode = 'front'; camHoldUntil = 0; eventCamUntil = 0;
@@ -1791,7 +1798,7 @@
     } else {
       roundNum += 1;
     }
-    rebuildCircuit(nextIdx);
+    try { rebuildCircuit(nextIdx); } catch (err) { console.error('[GP] rebuildCircuit error:', err); }
     resetToGrid();
     var cNow = GP_CIRCUITS[circuitIdx];
     speak('Seri ' + (circuitIdx + 1) + ' dari 7! Selamat datang di ' + cNow.name + ' dengan cuaca ' + WEATHER_MODES[wIdx].id + '!', true);
@@ -1845,6 +1852,7 @@
       if (left <= 0) { clearInterval(window.__finishCdIv); window.__finishCdIv = null; }
     }, 1000);
     document.getElementById('finishBanner').classList.add('is-open');
+    document.body.classList.add('is-podium');
     var pSpots = [{ x: 0.0, y: 2.00 }, { x: -2.8, y: 1.50 }, { x: 2.8, y: 1.17 }];
     var podDisplay = isGrandFinal ? champBoard : sorted;
     podDisplay.forEach(function (b, i) {
@@ -1967,6 +1975,8 @@
       camera.position.copy(camPosSm); camera.lookAt(camLookSm);
       camera.fov += (50 - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix();
       document.getElementById('camLiveTxt').textContent = '🏆 PODIUM JUARA · LIVE';
+      var maxPodSec = (circuitIdx === GP_CIRCUITS.length - 1) ? 12.5 : 8.5;
+      if (pt >= maxPodSec) { restart(); return; }
     }
 
     if (audioCtx) {
@@ -2039,12 +2049,12 @@
         var lRLead = new THREE.Vector3().crossVectors(ltLead, upV).normalize();
 
         if (camActiveMode === 'front') {
-          tPos.copy(leader.group.position).addScaledVector(ltLead, 13.5).addScaledVector(lRLead, 3.8).add(new THREE.Vector3(0, 3.2, 0));
-          tLook.copy(leader.group.position).addScaledVector(ltLead, -2.5).add(new THREE.Vector3(0, 0.9, 0));
+          tPos.copy(leader.group.position).addScaledVector(ltLead, 16.5).addScaledVector(lRLead, 4.2).add(new THREE.Vector3(0, 4.8, 0));
+          tLook.copy(leader.group.position).addScaledVector(ltLead, -3.0).add(new THREE.Vector3(0, 0.2, 0));
           camTxt.textContent = 'FRONT CAM · LIVE';
         } else if (camActiveMode === 'chase') {
-          tPos.copy(leader.group.position).addScaledVector(ltLead, -10.5).add(new THREE.Vector3(0, 3.6, 0));
-          tLook.copy(leader.group.position).addScaledVector(ltLead, 10.5).add(new THREE.Vector3(0, 0.85, 0));
+          tPos.copy(leader.group.position).addScaledVector(ltLead, -13.0).add(new THREE.Vector3(0, 5.2, 0));
+          tLook.copy(leader.group.position).addScaledVector(ltLead, 9.0).add(new THREE.Vector3(0, 0.2, 0));
           camTxt.textContent = 'CHASE CAM · LIVE';
         } else if (camActiveMode === 'heli') {
           tPos.copy(leader.group.position).addScaledVector(ltLead, -18.5).addScaledVector(lRLead, -12.5).add(new THREE.Vector3(0, 14.5, 0));
@@ -2055,8 +2065,8 @@
           var dT = (((duelA.dist % LAP_LEN) + LAP_LEN) % LAP_LEN) / LAP_LEN;
           var dtTan = circuitCurve.getTangentAt(dT).normalize();
           var dRight = new THREE.Vector3().crossVectors(dtTan, upV).normalize();
-          tPos.copy(mid).addScaledVector(dRight, 5.2).addScaledVector(dtTan, -9.2).add(new THREE.Vector3(0, 3.1, 0));
-          tLook.copy(mid).addScaledVector(dtTan, 5.0).add(new THREE.Vector3(0, 0.85, 0));
+          tPos.copy(mid).addScaledVector(dRight, 6.4).addScaledVector(dtTan, -12.0).add(new THREE.Vector3(0, 4.8, 0));
+          tLook.copy(mid).addScaledVector(dtTan, 3.5).add(new THREE.Vector3(0, 0.2, 0));
           camTxt.textContent = 'DUEL · ' + duelA.name + ' vs ' + duelB.name;
         } else {
           tPos.copy(leader.group.position).addScaledVector(ltLead, -8.4).addScaledVector(lRLead, 2.5).add(new THREE.Vector3(0, 2.9, 0));
@@ -2081,11 +2091,11 @@
       tmpVec.copy(b.group.position).add(new THREE.Vector3(0, 1.95, 0)).project(camera);
       if (tmpVec.z > 1) { b.tagEl.style.opacity = '0'; b.hasSm = false; return; }
       var rawX = Math.max(58, Math.min(w - 58, (tmpVec.x * 0.5 + 0.5) * w));
-      var rawY = Math.max(240, Math.min(h - 455, (-tmpVec.y * 0.5 + 0.5) * h));
+      var rawY = Math.max(255, Math.min(h - 472, (-tmpVec.y * 0.5 + 0.5) * h));
       for (var pi = 0; pi < placedTags.length; pi++) {
         var pt = placedTags[pi];
         if (Math.abs(rawX - pt.x) < 72 && Math.abs(rawY - pt.y) < 22) {
-          rawY = Math.max(240, pt.y - 22);
+          rawY = Math.max(255, pt.y - 22);
         }
       }
       placedTags.push({ x: rawX, y: rawY });
@@ -2121,7 +2131,7 @@
         }
       });
       document.getElementById('rankStrip').innerHTML = sorted.map(function (b, i) {
-        return '<div class="rk-card' + (i === 0 ? ' is-1' : '') + '"><div class="rk-top" style="font-size:8.6px;"><span class="rk-dot" style="background:' + b.hex + '"></span>' + (i === 0 ? '👑' : '') + '#' + (i + 1) + ' ' + b.name + '</div><div class="rk-bot" style="font-size:8px;margin-top:1px;"><span>' + Math.max(0, Math.round(b.dist)) + 'm</span><span>' + (seasonPts[b.id] || 0) + 'pt·👥' + getTeamCount(b.id) + '</span></div></div>';
+        return '<div class="rk-card' + (i === 0 ? ' is-1' : '') + '"><div class="rk-top" style="font-size:8.6px;"><span class="rk-dot" style="background:' + b.hex + '"></span>' + (i === 0 ? '👑' : '') + '#' + (i + 1) + ' ' + b.name + '</div><div class="rk-bot" style="font-size:8px;margin-top:1px;"><span>' + Math.max(0, Math.round(b.dist)) + 'm</span><span>' + (seasonPts[b.id] || 0) + 'p · 👥' + getTeamCount(b.id) + '</span></div></div>';
       }).join('');
     }
 
