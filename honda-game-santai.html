@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Live" />
 <meta name="theme-color" content="#0E0F12" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v417)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v418)</title>
 <style>
   :root {
     --beat: #0A84FF;
@@ -120,7 +120,7 @@
   .bt-pop.is-gift { background: linear-gradient(135deg, #f59e0b, #d97706); color: #160e03; }
 
   #audioUnlockPill {
-    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 252px); transform: translateX(-50%);
+    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 312px); transform: translateX(-50%);
     z-index: 40; display: none; padding: 6px 13px; border-radius: 999px;
     border: 1px solid rgba(255,255,255,0.32);
     background: rgba(14,15,18,0.92); color: #fff; font-weight: 800; font-size: 11px; white-space: nowrap;
@@ -1439,43 +1439,46 @@
     });
   }
 
-  // v417: Iconic Bandung Cable-Stayed Arch Bridge spanning the highway!
-  var bridgeGrp = new THREE.Group();
-  var brWhite = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.42, metalness: 0.32 });
-  var brSteel = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.35, metalness: 0.72 });
-  var brLed = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 });
-  var brSpan = ROAD_W + 4.8;
-  [-brSpan / 2, brSpan / 2].forEach(function (px) {
-    // Tall concrete/steel pylon legs
-    var pylon = new THREE.Mesh(new THREE.BoxGeometry(0.95, 16.5, 1.35), brWhite);
-    pylon.position.set(px, 8.25, 0); bridgeGrp.add(pylon);
-    // Glowing vertical LED accent strip on pylon
-    var led = new THREE.Mesh(new THREE.BoxGeometry(0.18, 13.0, 0.18), brLed);
-    led.position.set(px + (px < 0 ? 0.52 : -0.52), 8.2, 0.65); bridgeGrp.add(led);
+  // v418: True Ride-On Elevated Bridge Side Railings + Deck Lamps + Suspension Pylons
+  var bridgeRailGrp = new THREE.Group();
+  var brSteelMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.42, metalness: 0.55 });
+  var brPostMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.5, metalness: 0.65 });
+  var brDeckLedMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.90 });
+  var brEdgeX = ROAD_W / 2 + 0.55;
+  [-brEdgeX, brEdgeX].forEach(function (rx) {
+    // Low safety parapet curb + upper steel guardrail running along the bridge edges
+    var curb = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.72, 160), brSteelMat);
+    curb.position.set(rx, 0.36, -65); bridgeRailGrp.add(curb);
+    var topBar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 160), brPostMat);
+    topBar.position.set(rx, 1.28, -65); bridgeRailGrp.add(topBar);
+    var ledStrip = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 160), brDeckLedMat);
+    ledStrip.position.set(rx + (rx < 0 ? 0.24 : -0.24), 0.72, -65); bridgeRailGrp.add(ledStrip);
+    for (var pi = 0; pi < 13; pi++) {
+      var pz = 10 - pi * 12.5;
+      var post = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.38, 0.18), brPostMat);
+      post.position.set(rx, 0.69, pz); bridgeRailGrp.add(post);
+      // Warm bridge lamp globe every 25m
+      if (pi % 2 === 0) {
+        var lampP = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 2.8, 6), brPostMat);
+        lampP.position.set(rx, 2.5, pz); bridgeRailGrp.add(lampP);
+        var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfde68a }));
+        bulb.position.set(rx, 3.92, pz); bridgeRailGrp.add(bulb);
+      }
+    }
   });
-  // Overhead steel cross-beam & arch truss
-  var beam = new THREE.Mesh(new THREE.BoxGeometry(brSpan + 2.0, 1.15, 2.2), brWhite);
-  beam.position.set(0, 11.4, 0); bridgeGrp.add(beam);
-  var arch = new THREE.Mesh(new THREE.TorusGeometry(brSpan * 0.5, 0.42, 8, 28, Math.PI), brWhite);
-  arch.position.set(0, 11.2, 0); bridgeGrp.add(arch);
-  var archLed = new THREE.Mesh(new THREE.TorusGeometry(brSpan * 0.5 - 0.15, 0.12, 6, 28, Math.PI), brLed);
-  archLed.position.set(0, 11.2, 0.42); bridgeGrp.add(archLed);
-  // Diagonal stay cables
-  [-brSpan * 0.36, -brSpan * 0.22, -brSpan * 0.08, brSpan * 0.08, brSpan * 0.22, brSpan * 0.36].forEach(function (cx) {
-    var ch = Math.sqrt(Math.max(0.1, (brSpan * 0.5) * (brSpan * 0.5) - cx * cx));
-    var cable = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, Math.max(1.2, ch), 5), brSteel);
-    cable.position.set(cx, 11.4 + ch * 0.5, 0);
-    bridgeGrp.add(cable);
-  });
-  // Bridge banner sign ("JEMBATAN PASUPATI")
-  var brSign = new THREE.Mesh(
-    new THREE.BoxGeometry(brSpan * 0.58, 1.1, 0.22),
-    new THREE.MeshBasicMaterial({ color: 0x0f766e })
+  bridgeRailGrp.visible = false;
+  scene.add(bridgeRailGrp);
+  // Subtle under-bridge river/valley shimmer visible along the bridge edges
+  var bridgeValley = new THREE.Mesh(
+    new THREE.PlaneGeometry(180, 220),
+    new THREE.MeshBasicMaterial({ color: 0x0b2538, transparent: true, opacity: 0.75 })
   );
-  brSign.position.set(0, 10.65, 1.18); bridgeGrp.add(brSign);
-  bridgeGrp.position.set(0, 0, -92);
-  scene.add(bridgeGrp);
-  scrollProps.push({ obj: bridgeGrp, len: 185.0 });
+  bridgeValley.rotation.x = -Math.PI / 2;
+  bridgeValley.position.set(0, -3.6, -90);
+  bridgeValley.visible = false;
+  scene.add(bridgeValley);
+  // Persistent smooth curve & bridge elevation state (ZERO per-frame reset jitter!)
+  var curveXSmooth = 0, bridgeElev = 0, wasOnBridge = false;
 
   // Modern Street Lamps (.glb) with warm glowing halo & wet-road light pool
   var lampWarmTex = makeRadialTex([[0, 'rgba(255,244,204,0.95)'], [0.35, 'rgba(253,224,132,0.45)'], [1, 'rgba(253,224,132,0)']]);
@@ -2278,8 +2281,28 @@
       hemi.intensity = wObj.id === 'sejuk' ? 0.64 : (wObj.id === 'malam' ? 0.24 : (wObj.id === 'neon' ? 0.32 : (wObj.id === 'macet' ? 0.54 : (wObj.id === 'banjir' ? 0.30 : 0.38))));
     }
 
-    // Smooth Bandung road curve + impact camera shake
-    var curveX = Math.sin(scrollDist * 0.018) * 1.15;
+    // v418: Single smooth S-curve wave (ZERO jitter!) + real ride-on bridge elevation cycle
+    var _bendTarget = Math.sin(scrollDist * 0.0068) * 3.1;
+    curveXSmooth += (_bendTarget - curveXSmooth) * Math.min(1, dt * 1.4);
+    var curveX = curveXSmooth;
+    var _bPhase = (scrollDist % 290) / 290;
+    // Smooth bridge window between 35% and 78% of each 290m cycle
+    var _bRaw = 0;
+    if (_bPhase > 0.35 && _bPhase < 0.78) {
+      var _bt = (_bPhase - 0.35) / 0.43;
+      _bRaw = Math.sin(_bt * Math.PI);
+    }
+    var _onBridge = _bRaw > 0.14;
+    bridgeElev += (_bRaw * 2.8 - bridgeElev) * Math.min(1, dt * 2.2);
+    if (typeof bridgeRailGrp !== 'undefined') { bridgeRailGrp.visible = _onBridge; bridgeRailGrp.position.y = bridgeElev * 0.06; }
+    if (typeof bridgeValley !== 'undefined') { bridgeValley.visible = _onBridge; }
+    // Drop roadside buildings/trees slightly below the elevated bridge deck so bikes genuinely cross ABOVE!
+    for (var _spi = 0; _spi < scrollProps.length; _spi++) {
+      var _spO = scrollProps[_spi].obj;
+      if (_spO && _spO !== bridgeRailGrp) _spO.position.y = -bridgeElev * 1.35;
+    }
+    if (_onBridge && !wasOnBridge) { wasOnBridge = true; showBikePop(leader.id, '🌉 JEMBATAN!', ''); }
+    else if (!_onBridge && wasOnBridge) { wasOnBridge = false; }
     var shakeX = 0, shakeY = 0;
     if (camShake > 0.005) {
       shakeX = (Math.random() - 0.5) * camShake * 0.65;
@@ -2298,14 +2321,13 @@
     } else if (_elSpeedLines && _elSpeedLines.style.opacity !== '0') {
       _elSpeedLines.style.opacity = '0';
     }
-    // v417: Dynamic S-curve feel (left/right bends + gentle drone banking!)
-    var bendWave = Math.sin(scrollDist * 0.0085) * 4.4 + Math.sin(scrollDist * 0.0031) * 2.2;
-    curveX += (bendWave - curveX) * Math.min(1, dt * 1.8);
-    camera.position.x += (curveX * 0.56 - camera.position.x) * Math.min(1, dt * 3.2);
-    camera.position.y = 11.2 + shakeY;
+    // v418: Silky-smooth drone camera banking using camera.up BEFORE lookAt() (zero Euler gimbal jitter!)
+    var _bankAng = Math.max(-0.048, Math.min(0.048, -curveX * 0.013));
+    camera.position.x += (curveX * 0.52 - camera.position.x) * Math.min(1, dt * 2.6);
+    camera.position.y = 11.2 + bridgeElev * 0.35 + shakeY;
     camera.position.z = 18.2;
-    camera.lookAt(curveX * 1.85 + shakeX, 0.4 + shakeY * 0.35, -28);
-    camera.rotation.z = -curveX * 0.011;
+    camera.up.set(Math.sin(_bankAng), Math.cos(_bankAng), 0);
+    camera.lookAt(curveX * 1.55 + shakeX, 0.4 + bridgeElev * 0.12 + shakeY * 0.35, -28);
 
     // Update Traffic Cars & Angkots
     var carSpdBase = (weatherMode === 'macet' ? 3.2 : 8.2);
