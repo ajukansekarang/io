@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v407 Real Train, Night City & Cybercity)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v408 Anti-Glitch & CPU/GPU Optimized)</title>
 <style>
   :root {
     --beat: #22a7f0;
@@ -731,7 +731,7 @@
   glWrap.appendChild(renderer.domElement);
 
   // Detect active GPU renderer string (for diagnostics / verification)
-  var MAX_ANISO = Math.min(16, renderer.capabilities.getMaxAnisotropy() || 4);
+  var MAX_ANISO = Math.min(8, renderer.capabilities.getMaxAnisotropy() || 4);
   try {
     var _gl = renderer.getContext();
     var _dbg = _gl.getExtension('WEBGL_debug_renderer_info');
@@ -778,7 +778,7 @@
   } catch (e) {}
 
   // Camera tuned for low dramatic chase-cam like TB Simatupang
-  var camera = new THREE.PerspectiveCamera(66, window.innerWidth / window.innerHeight, 0.2, 300);
+  var camera = new THREE.PerspectiveCamera(66, window.innerWidth / window.innerHeight, 0.65, 290);
   camera.position.set(0, 8.45, 15.8);
   camera.lookAt(0, 0.75, -22);
 
@@ -890,7 +890,8 @@
 
   var ROAD_W = 9.6;
   var roadMat = new THREE.MeshStandardMaterial({
-    map: roadTex, roughness: 0.78, metalness: 0.08
+    map: roadTex, roughness: 0.78, metalness: 0.08,
+    polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1
   });
   var roadMesh = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_W, 200), roadMat);
   roadMesh.receiveShadow = true;
@@ -950,9 +951,9 @@
     }
     var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 12); t.anisotropy = MAX_ANISO; t.encoding = THREE.sRGBEncoding; return t;
   })();
-  var floodMat = new THREE.MeshStandardMaterial({ map: waterTex, color: 0x164e63, transparent: true, opacity: 0.0, roughness: 0.04, metalness: 0.88 });
+  var floodMat = new THREE.MeshStandardMaterial({ map: waterTex, color: 0x164e63, transparent: true, opacity: 0.0, roughness: 0.04, metalness: 0.88, depthWrite: false });
   var floodPlane = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_W + 0.6, 200), floodMat);
-  floodPlane.rotation.x = -Math.PI / 2; floodPlane.position.set(0, 0.035, -90);
+  floodPlane.rotation.x = -Math.PI / 2; floodPlane.position.set(0, 0.025, -90);
   scene.add(floodPlane);
 
   // --- Storm Rain Streaks (Heavy Bandung Hujan Badai) ---
@@ -1295,7 +1296,7 @@
       var lg = new THREE.Sprite(new THREE.SpriteMaterial({ map: lampWarmTex, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false }));
       lg.scale.set(2.4, 2.4, 1); lg.position.set(1.68, 6.95, 0); anchor.add(lg); lampGlows.push(lg);
       var lp = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 5.8), new THREE.MeshBasicMaterial({ map: lampWarmTex, transparent: true, opacity: 0.08, blending: THREE.AdditiveBlending, depthWrite: false }));
-      lp.rotation.x = -Math.PI / 2; lp.position.set(2.35, 0.036, 0); anchor.add(lp); lampPools.push(lp);
+      lp.rotation.x = -Math.PI / 2; lp.position.set(2.35, 0.090, 0); anchor.add(lp); lampPools.push(lp);
     })(sli);
   }
 
@@ -1373,7 +1374,7 @@
   var finBanner = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_W + 0.8, 2.2), new THREE.MeshBasicMaterial({ map: finTex, side: THREE.DoubleSide }));
   finBanner.position.set(0, 5.4, 0); finishGroup.add(finBanner);
   var finStrip = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_W, 1.8), new THREE.MeshBasicMaterial({ map: finCheckTex }));
-  finStrip.rotation.x = -Math.PI / 2; finStrip.position.set(0, 0.045, 0); finishGroup.add(finStrip);
+  finStrip.rotation.x = -Math.PI / 2; finStrip.position.set(0, 0.135, 0); finishGroup.add(finStrip);
   finishGroup.visible = false;
   scene.add(finishGroup);
 
@@ -1415,7 +1416,7 @@
       new THREE.PlaneGeometry(1.18, 1.85),
       new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.85, depthWrite: false })
     );
-    shadow.rotation.x = -Math.PI / 2; shadow.position.set(0, 0.02, 0.15);
+    shadow.rotation.x = -Math.PI / 2; shadow.position.set(0, 0.045, 0.15);
     group.add(shadow);
 
     // Forward headlight beam cone on wet/dark road
@@ -1423,7 +1424,7 @@
       new THREE.PlaneGeometry(1.9, 6.2),
       new THREE.MeshBasicMaterial({ map: headBeamTex, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false })
     );
-    beam.rotation.x = -Math.PI / 2; beam.position.set(0, 0.032, -3.4);
+    beam.rotation.x = -Math.PI / 2; beam.position.set(0, 0.068, -3.4);
     group.add(beam);
 
     // TRUE 3D .GLB PBR HONDA MOTORCYCLE + RIDER!
@@ -1474,7 +1475,7 @@
       new THREE.PlaneGeometry(2.25, 2.55),
       new THREE.MeshBasicMaterial({ map: leadTex, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false })
     );
-    leadRing.rotation.x = -Math.PI / 2; leadRing.position.set(0, 0.04, 0.08); leadRing.visible = false;
+    leadRing.rotation.x = -Math.PI / 2; leadRing.position.set(0, 0.115, 0.08); leadRing.visible = false;
     group.add(leadRing);
 
     group.position.set(cfg.lane, 0, 0);
@@ -1514,13 +1515,13 @@
       new THREE.PlaneGeometry(2.5, 3.8),
       new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.85, depthWrite: false })
     );
-    cShadow.rotation.x = -Math.PI / 2; cShadow.position.set(0, 0.02, 0.15); cg.add(cShadow);
+    cShadow.rotation.x = -Math.PI / 2; cShadow.position.set(0, 0.045, 0.15); cg.add(cShadow);
 
     var cBeam = new THREE.Mesh(
       new THREE.PlaneGeometry(3.2, 7.6),
       new THREE.MeshBasicMaterial({ map: headBeamTex, transparent: true, opacity: 0.30, blending: THREE.AdditiveBlending, depthWrite: false })
     );
-    cBeam.rotation.x = -Math.PI / 2; cBeam.position.set(0, 0.032, -4.4); cg.add(cBeam);
+    cBeam.rotation.x = -Math.PI / 2; cBeam.position.set(0, 0.068, -4.4); cg.add(cBeam);
 
     (function (carGrp, idx) {
       var isAngkot = (idx === 0 || idx === 5);
@@ -1609,12 +1610,12 @@
       new THREE.PlaneGeometry(0.95, 1.55),
       new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.78, depthWrite: false })
     );
-    nShadow.rotation.x = -Math.PI / 2; nShadow.position.set(0, 0.02, 0.1); ng.add(nShadow);
+    nShadow.rotation.x = -Math.PI / 2; nShadow.position.set(0, 0.045, 0.1); ng.add(nShadow);
     var nBeam = new THREE.Mesh(
       new THREE.PlaneGeometry(1.4, 4.8),
       new THREE.MeshBasicMaterial({ map: headBeamTex, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false })
     );
-    nBeam.rotation.x = -Math.PI / 2; nBeam.position.set(0, 0.032, -2.6); ng.add(nBeam);
+    nBeam.rotation.x = -Math.PI / 2; nBeam.position.set(0, 0.068, -2.6); ng.add(nBeam);
     var nTail = new THREE.Sprite(new THREE.SpriteMaterial({ map: redGlowTex, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false }));
     nTail.scale.set(0.62, 0.36, 1); nTail.position.set(0, 0.74, 0.72); ng.add(nTail);
 
@@ -1932,6 +1933,13 @@
 
   // --- Main 60fps Hybrid Animation Loop ---
   var tmpVec = new THREE.Vector3(), lastT = performance.now(), scrollDist = 0, roadSpdCur = 14.5;
+  var _elCombo = document.getElementById('comboVal');
+  var _elTimer = document.getElementById('timerVal');
+  var _elRouteFill = document.getElementById('routeFill');
+  var _elLocBadge = document.getElementById('locBadge');
+  var _elSpeedLines = document.getElementById('speedLines');
+  var _elRankStrip = document.getElementById('rankStrip');
+  var _lastTimerStr = '', _lastComboVal = -1, _lastProgStr = '', _lastLocStr = '';
   applyWeather(0, false);
 
   function animate(now) {
@@ -1940,7 +1948,7 @@
 
     if (Date.now() > weatherAutoAt) { weatherAutoAt = Date.now() + 42000; applyWeather(weatherIdx + 1, true); }
     if (Date.now() > comboResetAt && combo > 1) combo = 1;
-    document.getElementById('comboVal').textContent = 'x' + combo;
+    if (combo !== _lastComboVal) { _lastComboVal = combo; _elCombo.textContent = 'x' + combo; }
 
     // Red Light Cycle (moves strictly with roadSpd — NEVER slides on its own!)
     if (!redLightOn && Date.now() > nextRedLightAt && !raceDone) {
@@ -2038,15 +2046,15 @@
     }
     // Elevated Broadcast Drone Chase-Cam + subtle Nitro FOV rush
     var targetFov = 66 + Math.min(6, leader.boost * 1.4) + (window.__nitroFlashT > 0 ? 2.0 : 0);
-    camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 5.0);
-    camera.updateProjectionMatrix();
+    if (Math.abs(targetFov - camera.fov) > 0.05) {
+      camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 5.0);
+      camera.updateProjectionMatrix();
+    }
     if (window.__nitroFlashT > 0) {
       window.__nitroFlashT = Math.max(0, window.__nitroFlashT - dt);
-      var _sl = document.getElementById('speedLines');
-      if (_sl) _sl.style.opacity = Math.min(0.85, window.__nitroFlashT * 1.1).toFixed(2);
-    } else {
-      var _sl0 = document.getElementById('speedLines');
-      if (_sl0) _sl0.style.opacity = '0';
+      if (_elSpeedLines) _elSpeedLines.style.opacity = Math.min(0.85, window.__nitroFlashT * 1.1).toFixed(2);
+    } else if (_elSpeedLines && _elSpeedLines.style.opacity !== '0') {
+      _elSpeedLines.style.opacity = '0';
     }
     camera.position.x += (curveX * 0.42 - camera.position.x) * Math.min(1, dt * 3.2);
     camera.position.y = 8.6 + shakeY;
@@ -2060,8 +2068,16 @@
         c.group.position.z += (roadSpd - carSpdBase - (c.spd * 0.25)) * dt;
       }
       if (c.group.position.z > 14.0) {
-        c.group.position.z = -108 - Math.random() * 44;
-        c.lane = LANES[Math.floor(Math.random() * LANES.length)];
+        var newLane = LANES[Math.floor(Math.random() * LANES.length)];
+        var newZ = -108 - Math.random() * 44;
+        for (var sc = 0; sc < traffic.length; sc++) {
+          var oc = traffic[sc];
+          if (oc !== c && Math.abs(oc.group.position.x - newLane) < 1.2 && Math.abs(oc.group.position.z - newZ) < 15.0) {
+            newZ -= 16.0;
+          }
+        }
+        c.group.position.z = newZ;
+        c.lane = newLane;
         c.group.position.x = c.lane;
       }
       var brk = (redLightOn || weatherMode === 'macet') ? 0.95 : (0.35 + wObj.lights * 0.45);
@@ -2096,8 +2112,16 @@
         }
       }
       if (nb.group.position.z > 13.5) {
-        nb.group.position.z = -95 - Math.random() * 42;
-        nb.lane = [-3.65, -2.0, 1.0, 3.25][Math.floor(Math.random() * 4)];
+        var nNewLane = [-3.65, -2.0, 1.0, 3.25][Math.floor(Math.random() * 4)];
+        var nNewZ = -95 - Math.random() * 42;
+        for (var sni = 0; sni < npcBikes.length; sni++) {
+          var onb = npcBikes[sni];
+          if (onb !== nb && Math.abs(onb.group.position.x - nNewLane) < 1.0 && Math.abs(onb.group.position.z - nNewZ) < 10.0) {
+            nNewZ -= 11.0;
+          }
+        }
+        nb.group.position.z = nNewZ;
+        nb.lane = nNewLane;
         nb.group.position.x = nb.lane;
       }
       nb.beam.material.opacity = 0.14 + wObj.lights * 0.36;
@@ -2241,12 +2265,15 @@
     tagCoords.sort(function (a, c2) { return c2.sy - a.sy; });
     for (var ti = 0; ti < tagCoords.length; ti++) {
       for (var tj = 0; tj < ti; tj++) {
-        if (Math.abs(tagCoords[ti].sx - tagCoords[tj].sx) < 82 && Math.abs(tagCoords[ti].sy - tagCoords[tj].sy) < 24) {
-          tagCoords[ti].sy = tagCoords[tj].sy - 26;
+        var _minGapY = (tagCoords[tj].b.popTimer > 0 || tagCoords[ti].b.popTimer > 0) ? 44 : 30;
+        if (Math.abs(tagCoords[ti].sx - tagCoords[tj].sx) < 102 && Math.abs(tagCoords[ti].sy - tagCoords[tj].sy) < _minGapY) {
+          tagCoords[ti].sy = tagCoords[tj].sy - _minGapY;
         }
       }
       var tcItem = tagCoords[ti];
-      tcItem.b.tagEl.style.transform = 'translate(' + tcItem.sx.toFixed(1) + 'px,' + tcItem.sy.toFixed(1) + 'px) translate(-50%,-100%)';
+      var _rx = Math.max(46, Math.min(w - 46, Math.round(tcItem.sx)));
+      var _ry = Math.max(120, Math.min(h - 180, Math.round(tcItem.sy)));
+      tcItem.b.tagEl.style.transform = 'translate3d(' + _rx + 'px,' + _ry + 'px,0) translate(-50%,-100%)';
       var _gapM = Math.round(leader.dist - tcItem.b.dist);
       tcItem.b.rankEl.textContent = tcItem.rankIdx === 0
         ? '👑 #1'
@@ -2308,11 +2335,14 @@
     // Update Timer, Route Progress, Location & Rank Strip
     var elapsed = (now - raceStart) / 1000;
     var mm = Math.floor(elapsed / 60), ss = Math.floor(elapsed % 60), ds = Math.floor((elapsed % 1) * 10);
-    document.getElementById('timerVal').textContent = (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss + '.' + ds;
+    var _tStr = (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss + '.' + ds;
+    if (_tStr !== _lastTimerStr) { _lastTimerStr = _tStr; _elTimer.textContent = _tStr; }
 
     var prog = Math.min(100, (leader.dist / RACE_DIST) * 100);
-    document.getElementById('routeFill').style.width = prog.toFixed(1) + '%';
-    document.getElementById('locBadge').textContent = prog < 30 ? 'Cibiru' : (prog < 62 ? 'Pasupati' : (prog < 88 ? 'Gedung Sate' : 'Dago'));
+    var _pStr = prog.toFixed(1) + '%';
+    if (_pStr !== _lastProgStr) { _lastProgStr = _pStr; _elRouteFill.style.width = _pStr; }
+    var _lStr = prog < 30 ? 'Cibiru' : (prog < 62 ? 'Pasupati' : (prog < 88 ? 'Gedung Sate' : 'Dago'));
+    if (_lStr !== _lastLocStr) { _lastLocStr = _lStr; _elLocBadge.textContent = _lStr; }
     var _dotMap = { beat: 'dotBeat', vario: 'dotVario', pcx: 'dotPcx', stylo: 'dotStylo' };
     sorted.forEach(function (b, rIdx) {
       var dot = document.getElementById(_dotMap[b.id]);
@@ -2327,7 +2357,7 @@
     var _rankSig = sorted.map(function (b, i) { return b.id + i + Math.round(b.dist) + (teamMembers[b.id] ? Object.keys(teamMembers[b.id]).length : 0); }).join('|');
     if (_rankSig !== window.__lastRankSigV397) {
       window.__lastRankSigV397 = _rankSig;
-      document.getElementById('rankStrip').innerHTML = sorted.map(function (b, i) {
+      _elRankStrip.innerHTML = sorted.map(function (b, i) {
       return '<div class="rk-card' + (i === 0 ? ' is-1' : '') + '">' +
         '<div class="rk-top"><span class="rk-dot" style="background:' + b.hex + '"></span>' + (i === 0 ? '👑 ' : '') + '#' + (i + 1) + ' ' + b.name + '</div>' +
         '<div class="rk-bot"><span>' + Math.round(b.dist) + 'm</span><span>👥' + getTeamCount(b.id) + '</span></div></div>';
