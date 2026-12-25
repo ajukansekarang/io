@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
 <meta name="theme-color" content="#0d111a" />
-<title>Sirkuit Honda Bandung · GP 7-Seri New GLB (v442)</title>
+<title>Sirkuit Honda Bandung · GP 7-Seri Smooth 8 (v443)</title>
 <style>
   /* Apple iOS Human Interface Guidelines (Dark Mode Frosted Glass Tokens) */
   :root {
@@ -1318,23 +1318,23 @@
   var labelLayer = document.getElementById('labelLayer');
   // Exact Real-Life Livery & Material Profiles adapted from the 4 uploaded Honda 360 GIFs!
   var LIVERY_CFG = {
-    beat:     { body: 0x4b433d, rough: 0.72, metal: 0.14, seat: 0x1a1b1e, rim: 0x1c1d21, shock: 0x52525b, jacket: 0x3f3731, pants: 0x181c24, helmet: 0x2a2623, visor: 0x090b10 },
+    beat:     { body: 0x5a4e46, rough: 0.60, metal: 0.18, seat: 0x1a1b1e, rim: 0x1c1d21, shock: 0x52525b, jacket: 0x3f3731, pants: 0x181c24, helmet: 0x2a2623, visor: 0x090b10 },
     genio:    { body: 0x0284c7, rough: 0.30, metal: 0.25, seat: 0x4a2f1d, rim: 0x262626, shock: 0x38bdf8, jacket: 0x0c4a6e, pants: 0x181c24, helmet: 0x38bdf8, visor: 0x090b10 },
     scoopy:   { body: 0xf1e7d0, rough: 0.24, metal: 0.18, seat: 0x6b3e26, rim: 0x9ca3af, shock: 0xd6d3d1, jacket: 0x78350f, pants: 0x292524, helmet: 0xfef3c7, visor: 0x1c1917 },
     vario125: { body: 0x1d4ed8, rough: 0.30, metal: 0.34, seat: 0x17181b, rim: 0x1e293b, shock: 0x3b82f6, jacket: 0x1e3a8a, pants: 0x0f172a, helmet: 0x3b82f6, visor: 0x090b10 },
-    vario160: { body: 0xb4b8bc, rough: 0.28, metal: 0.28, seat: 0x17181b, rim: 0x1b1d22, shock: 0xd4e626, jacket: 0x2c3238, pants: 0x141820, helmet: 0xd4e626, visor: 0x090b10 },
-    stylo:    { body: 0x9d174d, rough: 0.22, metal: 0.38, seat: 0x7c4a28, rim: 0xc8cdd4, shock: 0xcbd5e1, jacket: 0xd8c3a5, pants: 0x2c221b, helmet: 0xfce7f3, visor: 0x1f1916 },
-    pcx:      { body: 0x7c1826, rough: 0.24, metal: 0.36, seat: 0x1c1d21, rim: 0x4b515a, shock: 0x8a929e, jacket: 0x5c1420, pants: 0x14171f, helmet: 0x1c1c1e, visor: 0x090b10 },
+    vario160: { body: 0xbfc4c9, rough: 0.20, metal: 0.38, seat: 0x17181b, rim: 0x1b1d22, shock: 0xd4e626, jacket: 0x2c3238, pants: 0x141820, helmet: 0xd4e626, visor: 0x090b10 },
+    stylo:    { body: 0x8f1d2c, rough: 0.18, metal: 0.42, seat: 0x7c4a28, rim: 0xd1d5db, shock: 0xcbd5e1, jacket: 0xd8c3a5, pants: 0x2c221b, helmet: 0xf5efe6, visor: 0x1f1916 },
+    pcx:      { body: 0x6f1522, rough: 0.18, metal: 0.42, seat: 0x1c1d21, rim: 0x64748b, shock: 0x94a3b8, jacket: 0x4a121b, pants: 0x14171f, helmet: 0x1c1c1e, visor: 0x090b10 },
     adv:      { body: 0x166534, rough: 0.54, metal: 0.22, seat: 0x1c1917, rim: 0x111827, shock: 0xeab308, jacket: 0x14532d, pants: 0x1c1917, helmet: 0x10b981, visor: 0x090b10 }
   };
   var bikes = [
-    { id: 'beat',     name: 'BeAT',      fullName: 'Honda New BeAT Deluxe',     hex: '#C8A27A', model: 'assets/models/beat_new.glb', isNewGlb: true, scaleMul: 1.00, laneOff: -5.4, baseSpeed: 18.4, dist: -3.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
+    { id: 'beat',     name: 'BeAT',      fullName: 'Honda New BeAT Deluxe',     hex: '#C8A27A', model: 'assets/models/beat.glb',  scaleMul: 1.00, laneOff: -5.4, baseSpeed: 18.4, dist: -3.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
     { id: 'genio',    name: 'Genio',     fullName: 'Honda Genio CBS-ISS',       hex: '#38BDF8', model: 'assets/models/beat.glb',  scaleMul: 0.97, laneOff: -3.9, baseSpeed: 18.5, dist: -3.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
     { id: 'scoopy',   name: 'Scoopy',    fullName: 'Honda Scoopy Prestige',     hex: '#F5E6CA', model: 'assets/models/stylo.glb', scaleMul: 0.95, laneOff: -2.4, baseSpeed: 18.6, dist: -6.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
     { id: 'vario125', name: 'Vario 125', fullName: 'Honda Vario 125 CBS-ISS',   hex: '#3B82F6', model: 'assets/models/vario.glb', scaleMul: 0.96, laneOff: -0.9, baseSpeed: 18.8, dist: -6.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
-    { id: 'vario160', name: 'Vario 160', fullName: 'Honda Vario 160 EVO',       hex: '#D4E626', model: 'assets/models/vario160_new.glb', isNewGlb: true, scaleMul: 1.02, laneOff:  0.9, baseSpeed: 19.1, dist: -9.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
-    { id: 'stylo',    name: 'Stylo',     fullName: 'Honda Stylo 160 Retro',     hex: '#F472B6', model: 'assets/models/stylo_new.glb', isNewGlb: true, scaleMul: 1.00, laneOff:  2.4, baseSpeed: 18.9, dist: -9.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
-    { id: 'pcx',      name: 'PCX 160',   fullName: 'Honda PCX 160 RoadSync',    hex: '#E11D48', model: 'assets/models/pcx_new.glb', isNewGlb: true, scaleMul: 1.00, laneOff:  3.9, baseSpeed: 19.0, dist: -12.4, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
+    { id: 'vario160', name: 'Vario 160', fullName: 'Honda Vario 160 EVO',       hex: '#D4E626', model: 'assets/models/vario.glb', scaleMul: 1.02, laneOff:  0.9, baseSpeed: 19.1, dist: -9.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
+    { id: 'stylo',    name: 'Stylo',     fullName: 'Honda Stylo 160 Retro',     hex: '#F472B6', model: 'assets/models/stylo.glb', scaleMul: 1.00, laneOff:  2.4, baseSpeed: 18.9, dist: -9.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
+    { id: 'pcx',      name: 'PCX 160',   fullName: 'Honda PCX 160 RoadSync',    hex: '#E11D48', model: 'assets/models/pcx.glb',   scaleMul: 1.00, laneOff:  3.9, baseSpeed: 19.0, dist: -12.4, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
     { id: 'adv',      name: 'ADV 160',   fullName: 'Honda ADV 160 Explorer',    hex: '#10B981', model: 'assets/models/pcx.glb',   scaleMul: 1.06, laneOff:  5.4, baseSpeed: 19.1, dist: -12.4, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 }
   ];
 
@@ -1352,58 +1352,6 @@
       var m = gltf.scene;
       var cfg = LIVERY_CFG[b.id];
       b.wheels = [];
-      if (b.isNewGlb) {
-        m.traverse(function (ch) {
-          if (!ch.isMesh) return;
-          ch.castShadow = false; ch.receiveShadow = false;
-          var hasVCol = !!(ch.geometry && ch.geometry.attributes && ch.geometry.attributes.color);
-          var mats = Array.isArray(ch.material) ? ch.material : (ch.material ? [ch.material] : []);
-          mats.forEach(function (mat) {
-            if (!mat) return;
-            if (hasVCol) mat.vertexColors = true;
-            mat.side = THREE.DoubleSide;
-            mat.needsUpdate = true;
-          });
-        });
-        var nBox = new THREE.Box3().setFromObject(m);
-        var nSz = new THREE.Vector3(); nBox.getSize(nSz);
-        var nSc = (1.96 * (b.scaleMul || 1.0)) / Math.max(nSz.z, nSz.x, 0.1);
-        m.scale.setScalar(nSc);
-        m.rotation.y = 0; // New GLBs already face +Z!
-        var nB2 = new THREE.Box3().setFromObject(m);
-        var nCen = new THREE.Vector3(); nB2.getCenter(nCen);
-        m.position.set(-nCen.x, -nB2.min.y, -nCen.z);
-        meshWrap.add(m);
-        // Clean sculpted racing rider matching each bike's real livery
-        if (cfg) {
-          var rg = new THREE.Group();
-          var jMat = new THREE.MeshStandardMaterial({ color: cfg.jacket, roughness: 0.58, metalness: 0.08 });
-          var pMat = new THREE.MeshStandardMaterial({ color: cfg.pants, roughness: 0.72, metalness: 0.04 });
-          var hMat = new THREE.MeshStandardMaterial({ color: cfg.helmet, roughness: 0.22, metalness: 0.32 });
-          var vMat = new THREE.MeshStandardMaterial({ color: cfg.visor, roughness: 0.08, metalness: 0.85 });
-          var skinMat = new THREE.MeshStandardMaterial({ color: 0x262626, roughness: 0.75 });
-          var torso = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.44, 12), jMat);
-          torso.scale.set(1.18, 1.0, 0.72); torso.position.set(0, 1.04, -0.10); torso.rotation.x = 0.22; rg.add(torso);
-          var pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), pMat);
-          pelvis.scale.set(1.22, 0.70, 0.90); pelvis.position.set(0, 0.84, -0.16); rg.add(pelvis);
-          var head = new THREE.Mesh(new THREE.SphereGeometry(0.145, 14, 12), hMat);
-          head.position.set(0, 1.38, -0.02); rg.add(head);
-          var visor = new THREE.Mesh(new THREE.SphereGeometry(0.132, 12, 8, -0.9, 1.8, 0.35, 0.75), vMat);
-          visor.position.set(0, 1.38, 0.015); visor.rotation.y = Math.PI * 0.5; rg.add(visor);
-          [-0.20, 0.20].forEach(function (ax) {
-            var arm = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.036, 0.42, 8), jMat);
-            arm.position.set(ax * 0.95, 1.06, 0.12); arm.rotation.x = 1.18; arm.rotation.z = ax > 0 ? 0.18 : -0.18; rg.add(arm);
-            var glove = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), skinMat);
-            glove.position.set(ax * 1.10, 0.98, 0.30); rg.add(glove);
-            var thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.052, 0.38, 8), pMat);
-            thigh.position.set(ax * 0.85, 0.74, 0.02); thigh.rotation.x = 1.12; rg.add(thigh);
-            var shin = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.042, 0.34, 8), pMat);
-            shin.position.set(ax * 0.85, 0.50, 0.14); shin.rotation.x = -0.18; rg.add(shin);
-          });
-          meshWrap.add(rg);
-        }
-        return;
-      }
       var jacketMatRef = null;
       m.traverse(function (ch) {
         var nn = String(ch.name || '').toLowerCase();
