@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v404 Whoosh Bandung & Vivid HD)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v405 Night Mode & Route Rank Fix)</title>
 <style>
   :root {
     --beat: #22a7f0;
@@ -43,6 +43,7 @@
   #bandungBg.w-hujan  { filter: brightness(0.60) saturate(0.68) contrast(1.08) hue-rotate(-6deg); }
   #bandungBg.w-banjir { filter: brightness(0.50) saturate(0.58) contrast(1.12) hue-rotate(-10deg); }
   #bandungBg.w-macet  { filter: brightness(0.84) saturate(1.12) sepia(0.14); }
+  #bandungBg.w-malam  { filter: brightness(0.32) saturate(1.22) contrast(1.22) hue-rotate(-14deg); }
 
   /* Subtle vignette & rain overlay on top of sky */
   #weatherTint {
@@ -52,6 +53,7 @@
   #weatherTint.w-hujan  { background: linear-gradient(180deg, rgba(15,28,48,0.34) 0%, rgba(15,28,48,0.14) 55%, rgba(12,24,42,0.28) 100%); }
   #weatherTint.w-banjir { background: linear-gradient(180deg, rgba(8,22,34,0.44) 0%, rgba(14,44,58,0.22) 55%, rgba(10,36,48,0.36) 100%); }
   #weatherTint.w-macet  { background: linear-gradient(180deg, rgba(96,52,24,0.18) 0%, rgba(60,34,18,0.06) 55%, rgba(30,18,12,0.20) 100%); }
+  #weatherTint.w-malam  { background: linear-gradient(180deg, rgba(6,12,28,0.62) 0%, rgba(10,18,38,0.34) 55%, rgba(16,12,26,0.48) 100%); }
 
   #glWrap { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; }
   #glWrap canvas { display: block; width: 100% !important; height: 100% !important; transform: translateZ(0); will-change: transform; }
@@ -165,8 +167,17 @@
   .route-track { position: relative; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.12); margin-bottom: 4px; }
   .route-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #38bdf8, #22c55e, #f59e0b); }
   .route-dot {
-    position: absolute; top: 50%; width: 10px; height: 10px; border-radius: 50%;
-    transform: translate(-50%, -50%); border: 1.5px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,0.6);
+    position: absolute; top: 50%; width: 17px; height: 17px; border-radius: 50%;
+    transform: translate(-50%, -50%); border: 2px solid #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.75);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 900; color: #0c0e12; line-height: 1;
+    transition: left 0.14s linear;
+  }
+  .route-dot.is-lead {
+    width: 20px; height: 20px; border-color: #fde047;
+    box-shadow: 0 0 10px rgba(253,224,71,0.92), 0 2px 6px rgba(0,0,0,0.8);
+    z-index: 6;
   }
   .route-labels { display: flex; justify-content: space-between; align-items: center; font-size: 10px; color: var(--muted); font-weight: 700; }
   .route-mid { display: inline-flex; align-items: center; gap: 6px; }
@@ -451,7 +462,7 @@
   }
 
   // --- Shared State ---
-  var RACE_DIST = 2400;
+  var RACE_DIST = 1400;
   var roundNum = 1, raceDone = false, raceStart = performance.now();
   var combo = 1, comboResetAt = 0, finishTimer = null, lastLapAnnounced = false, finishRevealPending = false;
   var demoOn = false, demoTimer = null;
@@ -460,6 +471,7 @@
 
   var WEATHER_LIST = [
     { id: 'sejuk',  label: '🏔 Sejuk',  rain: 0.0,  flood: 0.0,  fog: 0.0028, fogCol: 0x89b4d8, speedMul: 1.00, wet: 0.12, lights: 0.20 },
+    { id: 'malam',  label: '🌙 Malam',  rain: 0.0,  flood: 0.0,  fog: 0.0048, fogCol: 0x0b1328, speedMul: 1.02, wet: 0.42, lights: 1.00 },
     { id: 'hujan',  label: '🌧 Hujan',  rain: 0.82, flood: 0.28, fog: 0.0056, fogCol: 0x3c5875, speedMul: 0.86, wet: 0.86, lights: 1.00 },
     { id: 'banjir', label: '⛈ Badai',  rain: 0.96, flood: 0.56, fog: 0.0068, fogCol: 0x284359, speedMul: 0.70, wet: 1.00, lights: 1.00 },
     { id: 'macet',  label: '🚗 Macet',  rain: 0.0,  flood: 0.0,  fog: 0.0042, fogCol: 0x8a705c, speedMul: 0.72, wet: 0.20, lights: 0.75 }
@@ -1038,7 +1050,7 @@
   }
 
   // Left Side: Shophouse Ruko + Daya Motor Cibiru Showroom (.glb)
-  var rukoColors = [0x9c7c66, 0x6f7f91, 0xa88a70, 0x5c6e78, 0xb2967f];
+  var rukoColors = [0x4c5a69, 0x6e4f42, 0x3c4b59, 0x5d4c5c, 0x3d554f];
   for (var bi = 0; bi < 9; bi++) {
     (function (idx) {
       var glbP = (idx === 2 || idx === 6) ? 'assets/models/shophouse_dealer.glb' : 'assets/models/shophouse_a.glb';
@@ -1093,7 +1105,7 @@
   }
 
   // Right Side Beyond Flyover: Distant Bandung Ruko & Angsana Trees (rich skyline, zero jurang!)
-  var rukoRightCols = [0x687b8c, 0x8b7665, 0x5c6e78, 0x998170, 0x6c7d72];
+  var rukoRightCols = [0x394554, 0x58463e, 0x34434e, 0x4b4152, 0x384a45];
   for (var rbi = 0; rbi < 8; rbi++) {
     (function (idx) {
       var anchor = new THREE.Group();
@@ -1138,9 +1150,17 @@
     ta.scale.set(0.95 + (ti % 2) * 0.18, 0.92 + (ti % 3) * 0.18, 1.0);
     scene.add(ta);
     scrollProps.push({ obj: ta, len: 162.0 });
+    var _tCols = [0x2a3544, 0x343f52, 0x3f3c4a, 0x263845, 0x383d42, 0x2f3848];
     gltfLoader.load('assets/models/tower_bandung.glb', function (gltf) {
-      upgradeGlbTextures(gltf.scene);
-      ta.add(gltf.scene);
+      var tm = gltf.scene;
+      tm.traverse(function (ch) {
+        if (ch.isMesh && ch.material && ch.material.name === 'Wall') {
+          ch.material = ch.material.clone();
+          ch.material.color.setHex(_tCols[ti % _tCols.length]);
+        }
+      });
+      upgradeGlbTextures(tm);
+      ta.add(tm);
     });
   });
 
@@ -1498,9 +1518,11 @@
     floodMat.opacity = w.flood * 0.34;
     rainMat.opacity = w.rain * 0.68;
     rainLines.visible = w.rain > 0.05;
-    lampGlows.forEach(function (g) { g.material.opacity = 0.16 + w.lights * 0.72; });
-    lampPools.forEach(function (p) { p.material.opacity = 0.06 + w.lights * 0.34; });
-    hemi.intensity = w.id === 'sejuk' ? 0.62 : (w.id === 'macet' ? 0.54 : 0.38);
+    lampGlows.forEach(function (g) { g.material.opacity = w.id === 'malam' ? 1.0 : (0.16 + w.lights * 0.72); });
+    lampPools.forEach(function (p) { p.material.opacity = w.id === 'malam' ? 0.62 : (0.06 + w.lights * 0.34); });
+    hemi.intensity = w.id === 'sejuk' ? 0.64 : (w.id === 'malam' ? 0.24 : (w.id === 'macet' ? 0.54 : 0.38));
+    sun.intensity = w.id === 'malam' ? 0.22 : (w.id === 'banjir' ? 0.62 : 1.12);
+    sun.color.setHex(w.id === 'malam' ? 0x6ea8ff : (w.id === 'macet' ? 0xffd2a1 : 0xfff1dc));
     if (announce) speakLiveEvent('weather', 'Info cuaca Bandung! Sekarang kondisi ' + w.id + ', hati-hati di jalan!', 9000, false);
   }
   document.getElementById('btnWeather').addEventListener('click', function () {
@@ -1692,12 +1714,12 @@
     if (demoOn) {
       demoTimer = setInterval(function () {
         var r = Math.random(), ids = ['beat', 'vario', 'pcx', 'stylo'], id = ids[Math.floor(Math.random() * ids.length)];
-        if (r < 0.36) handleLiveEvent({ type: 'chat', user: 'KangDedi', comment: id + ' gas' });
-        else if (r < 0.54) handleLiveEvent({ type: 'like', user: 'TehSiti' });
+        if (r < 0.42) handleLiveEvent({ type: 'chat', user: 'KangDedi', comment: id + ' gas' });
+        else if (r < 0.58) handleLiveEvent({ type: 'like', user: 'TehSiti' });
         else if (r < 0.68) handleLiveEvent({ type: 'join', user: 'MasRizky' });
-        else if (r < 0.80) handleLiveEvent({ type: 'share', user: 'MangUjang' });
-        else if (r < 0.92) handleLiveEvent({ type: 'chat', user: 'TehNana', comment: 'serang ' + id });
-        else handleLiveEvent({ type: 'gift', user: 'SultanBdg', diamondCount: r > 0.96 ? 120 : 25 });
+        else if (r < 0.82) handleLiveEvent({ type: 'share', user: 'MangUjang' });
+        else if (r < 0.93) handleLiveEvent({ type: 'chat', user: 'TehNana', comment: 'serang ' + id });
+        else handleLiveEvent({ type: 'gift', user: 'SultanBdg', diamondCount: r > 0.97 ? 120 : 25 });
       }, 1050);
     } else clearInterval(demoTimer);
   });
@@ -1847,7 +1869,7 @@
       lightningTimer = Math.max(0, lightningTimer - dt);
       hemi.intensity = 1.85;
     } else {
-      hemi.intensity = wObj.id === 'sejuk' ? 0.64 : (wObj.id === 'macet' ? 0.54 : (wObj.id === 'banjir' ? 0.30 : 0.38));
+      hemi.intensity = wObj.id === 'sejuk' ? 0.64 : (wObj.id === 'malam' ? 0.24 : (wObj.id === 'macet' ? 0.54 : (wObj.id === 'banjir' ? 0.30 : 0.38)));
     }
 
     // Smooth Bandung road curve + impact camera shake
@@ -2135,9 +2157,15 @@
     var prog = Math.min(100, (leader.dist / RACE_DIST) * 100);
     document.getElementById('routeFill').style.width = prog.toFixed(1) + '%';
     document.getElementById('locBadge').textContent = prog < 30 ? 'Cibiru' : (prog < 62 ? 'Pasupati' : (prog < 88 ? 'Gedung Sate' : 'Dago'));
-    bikes.forEach(function (b) {
-      var dot = document.getElementById('dot' + b.name);
-      if (dot) dot.style.left = Math.min(100, (b.dist / RACE_DIST) * 100).toFixed(1) + '%';
+    var _dotMap = { beat: 'dotBeat', vario: 'dotVario', pcx: 'dotPcx', stylo: 'dotStylo' };
+    sorted.forEach(function (b, rIdx) {
+      var dot = document.getElementById(_dotMap[b.id]);
+      if (dot) {
+        dot.style.left = Math.min(100, Math.max(0, (b.dist / RACE_DIST) * 100)).toFixed(1) + '%';
+        dot.textContent = String(rIdx + 1);
+        dot.style.zIndex = String(10 - rIdx);
+        dot.classList.toggle('is-lead', rIdx === 0);
+      }
     });
 
     var _rankSig = sorted.map(function (b, i) { return b.id + i + Math.round(b.dist) + (teamMembers[b.id] ? Object.keys(teamMembers[b.id]).length : 0); }).join('|');
