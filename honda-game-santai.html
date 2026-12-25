@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v411 Final Pro Cars & Neon City)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v412 Final Fixed Car Turntable Angles)</title>
 <style>
   :root {
     --beat: #22a7f0;
@@ -1521,8 +1521,19 @@
     traffic.push({ group: cg, lane: startLane, spd: 3.2 + (ti % 4) * 0.9, beam: cBeam, brakeL: cBrakeL, brakeR: cBrakeR, isNpcBike: false });
   }
 
-  // Load real artist-made cars from Sketchfab `car_pack.glb` with sanitized-name lookup + 4 closest wheels paired!
-  var _REAL_CAR_NAMES = ['Sedan Body', 'SUV Body', 'Hatchback Body', 'minivan body', 'Pickup Body', 'Compact Body', 'Wagon Body'];
+  // Load real artist-made cars from Sketchfab `car_pack.glb`!
+  // Note: the original Sketchfab scene arranges all 10 cars in a 360° circle turntable,
+  // so each car has its own baked yaw angle. We subtract each car's exact measured yaw
+  // so ALL 7 cars face 100% straight forward (-Z), parallel to the road and Honda bikes!
+  var _REAL_CAR_SPECS = [
+    { name: 'Sedan Body',     yawDeg:  180.0, col: 0xd62828 }, // Merah
+    { name: 'SUV Body',       yawDeg:  -72.0, col: 0x1e293b }, // Hitam Slate
+    { name: 'Hatchback Body', yawDeg:   35.0, col: 0x2563eb }, // Biru
+    { name: 'minivan body',   yawDeg:   71.5, col: 0xf1f5f9 }, // Putih Mutiara
+    { name: 'Pickup Body',    yawDeg:    0.0, col: 0x475569 }, // Abu Metalik
+    { name: 'Compact Body',   yawDeg:  143.3, col: 0x0f766e }, // Hijau Teal
+    { name: 'Wagon Body',     yawDeg: -144.6, col: 0xd97706 }  // Amber
+  ];
   function _findCarNode(root, targetName) {
     var san = targetName.replace(/\s+/g, '_');
     var exact = root.getObjectByName(targetName) || root.getObjectByName(san);
@@ -1545,7 +1556,6 @@
   }
   gltfLoader.load('assets/models/car_pack.glb', function (gltf) {
     gltf.scene.updateMatrixWorld(true);
-    // Index all wheel nodes once using world Box3 centers
     var wheelEntries = [];
     gltf.scene.traverse(function (o) {
       if (/^Wheel_[A-Z]/i.test(o.name || '') && o.children && o.children.length > 0 && !/_0$/.test(o.name || '')) {
@@ -1556,17 +1566,17 @@
         }
       }
     });
-    var _packColors = [0xd62828, 0xf1f5f9, 0x2563eb, 0x475569, 0x1e293b, 0x0f766e, 0xd97706];
     traffic.forEach(function (tr, slotIdx) {
       if (tr.group.userData.realCarIdx === undefined) return;
-      var bodyName = _REAL_CAR_NAMES[slotIdx % _REAL_CAR_NAMES.length];
-      var srcBody = _findCarNode(gltf.scene, bodyName);
+      var spec = _REAL_CAR_SPECS[slotIdx % _REAL_CAR_SPECS.length];
+      var srcBody = _findCarNode(gltf.scene, spec.name);
       if (!srcBody) { _loadFallbackCar(tr); return; }
 
       var bb = new THREE.Box3().setFromObject(srcBody);
       var bCen = new THREE.Vector3(); bb.getCenter(bCen);
 
-      var holder = new THREE.Group();
+      // Put body + its 4 closest wheels inside a local pivot centered at the car's own center
+      var pivot = new THREE.Group();
       var bodyClone = srcBody.clone(true);
       upgradeGlbTextures(bodyClone);
       bodyClone.traverse(function (ch) {
@@ -1574,15 +1584,14 @@
           ch.castShadow = false; ch.receiveShadow = true;
           if (ch.material && /body/i.test(ch.material.name || '')) {
             ch.material = ch.material.clone();
-            ch.material.color.setHex(_packColors[slotIdx % _packColors.length]);
+            ch.material.color.setHex(spec.col);
             ch.material.metalness = 0.58;
             ch.material.roughness = 0.24;
           }
         }
       });
-      holder.add(bodyClone);
+      pivot.add(bodyClone);
 
-      // Attach the 4 closest wheels belonging to this car body
       var nearestWheels = wheelEntries.slice().sort(function (a, b) {
         var da = Math.hypot(a.center.x - bCen.x, a.center.z - bCen.z);
         var db = Math.hypot(b.center.x - bCen.x, b.center.z - bCen.z);
@@ -1591,21 +1600,31 @@
       nearestWheels.forEach(function (we) {
         var wClone = we.node.clone(true);
         wClone.traverse(function (ch) { if (ch.isMesh) { ch.castShadow = false; ch.receiveShadow = true; } });
-        holder.add(wClone);
+        pivot.add(wClone);
       });
 
+      // Center pivot around its own bounding-box center so rotation never swings off-lane!
+      pivot.updateMatrixWorld(true);
+      var pBox = new THREE.Box3().setFromObject(pivot);
+      var pCen = new THREE.Vector3(); pBox.getCenter(pCen);
+      pivot.position.set(-pCen.x, -pBox.min.y, -pCen.z);
+
+      var holder = new THREE.Group();
+      holder.add(pivot);
+      // Cancel exact Sketchfab turntable yaw so EVERY car faces strictly -Z (forward!)
+      holder.rotation.y = ((180.0 - spec.yawDeg) * Math.PI) / 180.0;
       holder.updateMatrixWorld(true);
+
       var bx = new THREE.Box3().setFromObject(holder);
       var sz = new THREE.Vector3(); bx.getSize(sz);
-      var maxDim = Math.max(sz.x, sz.z, 0.01);
-      var sc = 4.25 / maxDim;
+      var sc = 4.25 / Math.max(sz.z, sz.x, 0.01);
       holder.scale.setScalar(sc);
-      holder.rotation.y = 0;
       holder.updateMatrixWorld(true);
+
       var bx2 = new THREE.Box3().setFromObject(holder);
-      var cen = new THREE.Vector3(); bx2.getCenter(cen);
-      holder.position.x -= cen.x;
-      holder.position.z -= cen.z;
+      var c2 = new THREE.Vector3(); bx2.getCenter(c2);
+      holder.position.x -= c2.x;
+      holder.position.z -= c2.z;
       holder.position.y -= bx2.min.y;
       tr.group.add(holder);
     });
