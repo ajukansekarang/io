@@ -8,14 +8,18 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
 <meta name="theme-color" content="#0d111a" />
-<title>Sirkuit Honda Bandung · Moto Circuit Pro (v438)</title>
+<title>Sirkuit Honda Bandung · GP 7-Seri Championship (v440)</title>
 <style>
   /* Apple iOS Human Interface Guidelines (Dark Mode Frosted Glass Tokens) */
   :root {
     --beat: #C8A27A;
+    --genio: #38BDF8;
+    --scoopy: #F5E6CA;
+    --vario125: #3B82F6;
     --vario: #D4E626;
     --pcx: #E11D48;
-    --stylo: #F59E0B;
+    --stylo: #F472B6;
+    --adv: #10B981;
     --gold: #F5C451;
     --mat-regular: rgba(28, 28, 30, 0.70);
     --mat-thick: rgba(20, 20, 24, 0.80);
@@ -29,9 +33,9 @@
     --r-lg: 18px;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bot: env(safe-area-inset-bottom, 0px);
-    --tt-top: 10px;
+    --tt-top: 146px;
     --tt-right: 68px;
-    --tt-bot: 236px;
+    --tt-bot: 328px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -85,14 +89,14 @@
   /* Unified Compact iOS Top Navigation + Broadcast Scoreboard */
   .hud-top {
     position: fixed; top: 0; left: 0; right: 0; z-index: 22;
-    padding: calc(var(--safe-top) + 14px) 12px 0 12px;
+    padding: calc(var(--safe-top) + var(--tt-top)) 10px 0 10px;
     display: flex; flex-direction: column; gap: 6px; pointer-events: none;
   }
   .top-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; pointer-events: auto; }
   .top-right { display: flex; align-items: center; gap: 5px; }
   .pill {
     appearance: none; border: 0.5px solid var(--hairline); background: var(--mat-regular); color: var(--label);
-    padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: -0.01em;
+    padding: 4px 8.5px; border-radius: 999px; font-size: 10px; font-weight: 600; letter-spacing: -0.01em;
     backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); cursor: pointer; white-space: nowrap;
   }
   .pill.is-on { background: rgba(48, 209, 88, 0.88); border-color: rgba(255,255,255,0.22); color: #052e16; font-weight: 700; }
@@ -122,7 +126,7 @@
 
   /* Clean Upper-Left Broadcast Chyron + Compact 2-line Viewer Feed */
   .hud-left {
-    position: fixed; left: 12px; top: calc(var(--safe-top) + 98px);
+    position: fixed; left: 10px; top: calc(var(--safe-top) + 236px);
     z-index: 20; display: flex; flex-direction: column; gap: 4px; pointer-events: none;
     max-width: calc(100vw - 130px);
   }
@@ -152,7 +156,7 @@
 
   /* Slim Collapsible Gift Legend (respects TikTok right edge!) */
   .action-board {
-    position: fixed; right: 12px; top: calc(var(--safe-top) + 98px);
+    position: fixed; right: 10px; top: calc(var(--safe-top) + 236px);
     z-index: 20; width: 92px; background: var(--mat-regular); border: 0.5px solid var(--hairline);
     border-radius: var(--r-md); padding: 5px; backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
   }
@@ -169,7 +173,7 @@
 
   /* Centered Non-Blocking Starting Grid Countdown (positioned ABOVE bikes!) */
   #startOverlay {
-    position: fixed; top: calc(var(--safe-top) + 178px); left: 50%; transform: translateX(-50%) scale(0.96);
+    position: fixed; top: calc(var(--safe-top) + 256px); left: 50%; transform: translateX(-50%) scale(0.96);
     z-index: 35; pointer-events: none;
     display: flex; flex-direction: column; align-items: center; gap: 6px;
     opacity: 0; transition: opacity 0.24s ease, transform 0.24s ease;
@@ -198,10 +202,10 @@
     padding: 0 12px calc(var(--safe-bot) + var(--tt-bot)) 12px;
     display: flex; flex-direction: column; gap: 5px; pointer-events: none;
   }
-  .rank-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .rank-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
   .rk-card {
-    background: var(--mat-regular); border: 0.5px solid var(--hairline); border-radius: var(--r-sm);
-    padding: 5px 6px; backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+    background: var(--mat-regular); border: 0.5px solid var(--hairline); border-radius: 9px;
+    padding: 3.5px 5px; backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
   }
   .rk-card.is-1 {
     border-color: rgba(245,196,81,0.72);
@@ -220,7 +224,7 @@
   .db-wa { color: var(--stylo); white-space: nowrap; flex-shrink: 0; font-weight: 700; }
 
   #audioUnlockPill {
-    position: fixed; left: 50%; bottom: calc(var(--safe-bot) + 322px); transform: translateX(-50%);
+    position: fixed; left: 50%; bottom: calc(var(--safe-bot) + 465px); transform: translateX(-50%);
     z-index: 40; display: none; padding: 7px 14px; border-radius: 999px; border: 0.5px solid rgba(255,255,255,0.28);
     background: var(--mat-thick); color: var(--label); font-size: 11px; font-weight: 600; cursor: pointer;
     backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
@@ -230,7 +234,7 @@
   #finishBanner {
     position: fixed; inset: 0; z-index: 45; display: none; flex-direction: column;
     justify-content: space-between; align-items: center; pointer-events: none;
-    padding: calc(var(--safe-top) + 124px) 14px calc(var(--safe-bot) + var(--tt-bot));
+    padding: calc(var(--safe-top) + 150px) 12px calc(var(--safe-bot) + var(--tt-bot));
   }
   #finishBanner.is-open { display: flex; }
   .fin-top-pill {
@@ -280,11 +284,11 @@
     background: rgba(239, 68, 68, 0.22); border: 1px dashed rgba(248, 113, 113, 0.85);
     padding: 4px;
   }
-  .sz-top { top: 0; left: 0; right: 0; height: calc(var(--safe-top) + 64px); }
-  .sz-bot { bottom: 0; left: 0; right: 0; height: calc(var(--safe-bot) + 232px); }
-  .sz-right { top: calc(var(--safe-top) + 180px); right: 0; width: 64px; bottom: calc(var(--safe-bot) + 234px); writing-mode: vertical-rl; }
+  .sz-top { top: 0; left: 0; right: 0; height: calc(var(--safe-top) + 144px); }
+  .sz-bot { bottom: 0; left: 0; right: 0; height: calc(var(--safe-bot) + 326px); }
+  .sz-right { top: calc(var(--safe-top) + 236px); right: 0; width: 62px; bottom: calc(var(--safe-bot) + 328px); writing-mode: vertical-rl; }
   .sz-safe {
-    position: fixed; top: calc(var(--safe-top) + 68px); left: 8px; right: 68px; bottom: calc(var(--safe-bot) + 236px);
+    position: fixed; top: calc(var(--safe-top) + 146px); left: 8px; right: 66px; bottom: calc(var(--safe-bot) + 328px);
     border: 1.5px dashed rgba(48, 209, 88, 0.90); border-radius: 12px;
     background: rgba(48, 209, 88, 0.05);
     display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px;
@@ -293,7 +297,7 @@
 
   /* Live 2D SVG Mini-Circuit Track Map */
   .mini-map-card {
-    width: 112px; height: 74px; border-radius: 12px;
+    width: 118px; height: 80px; border-radius: 11px;
     background: rgba(16, 20, 28, 0.72); border: 0.5px solid rgba(255,255,255,0.18);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     padding: 4px; display: flex; align-items: center; justify-content: center;
@@ -322,7 +326,7 @@
 <div id="ttSafeGuide">
   <div class="sz-zone sz-top">AREA HOST &amp; STATUS TIKTOK LIVE</div>
   <div class="sz-zone sz-right">TOMBOL KANAN</div>
-  <div class="sz-zone sz-bot">AREA KOMEN &amp; GIFT TIKTOK (232px)</div>
+  <div class="sz-zone sz-bot">AREA KOMEN &amp; GIFT TIKTOK (326px)</div>
   <div class="sz-safe">ZONA AMAN BALAP 9:16</div>
 </div>
 <div id="glWrap"></div>
@@ -362,26 +366,30 @@
       <button type="button" class="cam-pill" id="btnCamMode">AUTO ↻</button>
       <div class="ws-badge"><span class="ws-dot" id="wsDot"></span><span id="wsTxt">SIM</span></div>
     </div>
-    <div class="route-labels" style="margin-top:0;"><span>🏁 Grid Start · Paddock</span><span id="weatherLbl">Siang · Cerah</span><span>3 Lap · Circuit</span></div>
+    <div class="route-labels" style="margin-top:0;"><span>🏁 Sirkuit GP Bandung</span><span id="weatherLbl">Siang · Cerah</span><span id="lapInfoLbl">4 Lap · ~4.9km</span></div>
   </div>
 </div>
 
 <div class="hud-left">
   <div class="mini-map-card">
-    <svg id="miniMapSvg" class="mini-map-svg" viewBox="-106 -68 212 136">
-      <path id="mmOuter" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
-      <path id="mmTrack" fill="none" stroke="#2c333d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
-      <path id="mmLine" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1" stroke-dasharray="4 4"/>
-      <line id="mmSF" stroke="#ef4444" stroke-width="3"/>
-      <circle id="mapBeat" r="4.5" fill="#C8A27A" stroke="#111" stroke-width="1.2"/>
-      <circle id="mapVario" r="4.5" fill="#D4E626" stroke="#111" stroke-width="1.2"/>
-      <circle id="mapPcx" r="4.5" fill="#E11D48" stroke="#111" stroke-width="1.2"/>
-      <circle id="mapStylo" r="4.5" fill="#F59E0B" stroke="#111" stroke-width="1.2"/>
+    <svg id="miniMapSvg" class="mini-map-svg" viewBox="-210 -170 420 320">
+      <path id="mmOuter" fill="none" stroke="rgba(255,255,255,0.24)" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+      <path id="mmTrack" fill="none" stroke="#252c36" stroke-width="15" stroke-linejoin="round" stroke-linecap="round"/>
+      <path id="mmLine" fill="none" stroke="rgba(255,255,255,0.58)" stroke-width="2.2" stroke-dasharray="8 8"/>
+      <line id="mmSF" stroke="#ef4444" stroke-width="6"/>
+      <circle id="mapBeat" r="8" fill="#C8A27A" stroke="#111" stroke-width="2"/>
+      <circle id="mapGenio" r="8" fill="#38BDF8" stroke="#111" stroke-width="2"/>
+      <circle id="mapScoopy" r="8" fill="#F5E6CA" stroke="#111" stroke-width="2"/>
+      <circle id="mapVario125" r="8" fill="#3B82F6" stroke="#111" stroke-width="2"/>
+      <circle id="mapVario160" r="8" fill="#D4E626" stroke="#111" stroke-width="2"/>
+      <circle id="mapStylo" r="8" fill="#F472B6" stroke="#111" stroke-width="2"/>
+      <circle id="mapPcx" r="8" fill="#E11D48" stroke="#111" stroke-width="2"/>
+      <circle id="mapAdv" r="8" fill="#10B981" stroke="#111" stroke-width="2"/>
     </svg>
   </div>
   <div class="cam-live-pill"><span class="cam-live-dot"></span><span id="camLiveTxt">STARTING GRID · LIVE</span></div>
   <div class="mvp-pill" id="mvpPill">👑 MVP: Menunggu supporter</div>
-  <div class="viewer-feed" id="viewerFeed"><div class="vf-item">💬 Komen: BEAT · VARIO · PCX · STYLO</div></div>
+  <div class="viewer-feed" id="viewerFeed"><div class="vf-item">💬 BEAT · GENIO · SCOOPY · VARIO · PCX · STYLO · ADV</div></div>
 </div>
 
 <div class="action-board" id="actionBoard">
@@ -399,7 +407,7 @@
 <div class="hud-bottom">
   <div class="rank-strip" id="rankStrip"></div>
   <div class="cta-banner">
-    <div class="cta-main"><span>💬 KETIK: BEAT / VARIO / PCX / STYLO</span><span style="color:#30D158;">+12m GAS</span></div>
+    <div class="cta-main" style="font-size:9.3px;"><span>💬 BEAT · GENIO · SCOOPY · V125 · V160 · STYLO · PCX · ADV</span><span style="color:#30D158;flex-shrink:0;">+12m</span></div>
     <div class="cta-sub"><span>❤️ TAP = +8m · ↗️ SHARE = NITRO</span><span style="color:#FF6B6B;">🎁 GIFT = PERISAI/SERANG</span></div>
   </div>
   <div class="dealer-bar" style="padding:4px 9px;">
@@ -416,7 +424,7 @@
     <div class="finish-podium" id="finishPodium"></div>
     <div class="mvp-pill" id="finishMvp" style="margin:0 auto;">👑 MVP: Menunggu supporter</div>
     <div class="finish-sub" id="finishSub">Ronde 2 dimulai dalam 8 detik...</div>
-    <button type="button" class="btn-primary" id="btnNextRoundNow">Gas Ronde Berikutnya →</button>
+    <button type="button" class="btn-primary" id="btnNextRoundNow">Lanjut Seri Berikutnya →</button>
   </div>
 </div>
 
@@ -441,8 +449,8 @@
   'use strict';
 
   var TOTAL_LAPS = 3;
-  var TRACK_W = 14.0;
-  var LAP_LEN = 540;
+  var TRACK_W = 16.5;
+  var LAP_LEN = 1215;
   var RACE_DIST = LAP_LEN * TOTAL_LAPS;
   var roundNum = 1, racePhase = 'countdown', raceStart = performance.now(), countdownStart = performance.now();
   var raceDone = false, finishAt = 0;
@@ -455,12 +463,26 @@
   var eventCamUntil = 0, eventCamTargetId = null, eventCamLabel = '';
 
   var WEATHER_MODES = [
-    { id: 'Siang · Cerah', skyTop: '#2b6cb0', skyMid: '#68a3d8', skyBot: '#e3eff9', fog: 0xb7d4ec, fogD: 0.0014, hemi: 0.88, sun: 1.15, sunCol: 0xfff6e3, rain: false },
-    { id: 'Senja · Emas',  skyTop: '#1e2948', skyMid: '#563c5e', skyBot: '#df9a6d', fog: 0x614453, fogD: 0.0018, hemi: 0.74, sun: 1.02, sunCol: 0xffc88a, rain: false },
-    { id: 'Malam · Cerah', skyTop: '#070b18', skyMid: '#121d38', skyBot: '#243b61', fog: 0x111a2e, fogD: 0.0024, hemi: 0.62, sun: 0.78, sunCol: 0x93c5fd, rain: false },
-    { id: 'Malam · Hujan', skyTop: '#090e1a', skyMid: '#152236', skyBot: '#26384d', fog: 0x121d2d, fogD: 0.0034, hemi: 0.52, sun: 0.50, sunCol: 0x7dd3fc, rain: true }
+    { id: 'Siang · Cerah',  skyTop: '#2b6cb0', skyMid: '#68a3d8', skyBot: '#e3eff9', fog: 0xb7d4ec, fogD: 0.0013, hemi: 0.90, sun: 1.18, sunCol: 0xfff6e3, rain: false },
+    { id: 'Malam · Neon',   skyTop: '#060a17', skyMid: '#121d3b', skyBot: '#253c69', fog: 0x10182b, fogD: 0.0022, hemi: 0.66, sun: 0.82, sunCol: 0x93c5fd, rain: false },
+    { id: 'Malam · Hujan',  skyTop: '#080e1a', skyMid: '#132033', skyBot: '#23364c', fog: 0x111c2c, fogD: 0.0030, hemi: 0.56, sun: 0.55, sunCol: 0x7dd3fc, rain: true },
+    { id: 'Senja · Emas',   skyTop: '#1e2948', skyMid: '#5a3d5c', skyBot: '#df9a6d', fog: 0x624554, fogD: 0.0017, hemi: 0.76, sun: 1.05, sunCol: 0xffc88a, rain: false },
+    { id: 'Berawan · Adem', skyTop: '#475569', skyMid: '#7d8fa3', skyBot: '#cbd5e1', fog: 0x9fb0c2, fogD: 0.0018, hemi: 0.82, sun: 0.72, sunCol: 0xe2e8f0, rain: false },
+    { id: 'Malam · Cerah',  skyTop: '#070b18', skyMid: '#152242', skyBot: '#2b4470', fog: 0x131d33, fogD: 0.0021, hemi: 0.64, sun: 0.80, sunCol: 0xa5b4fc, rain: false },
+    { id: 'Senja · Hujan',  skyTop: '#172033', skyMid: '#3b374e', skyBot: '#7a5961', fog: 0x3b3848, fogD: 0.0028, hemi: 0.60, sun: 0.62, sunCol: 0xfdba74, rain: true }
   ];
-  var wIdx = 0;
+  var GP_PTS_POINTS = [25, 20, 16, 13, 11, 10, 9, 8];
+  var GP_CIRCUITS = [
+    { name: 'Sirkuit Honda Bandung',    short: 'BANDUNG',   wIdx: 0, pts: [[-60,110],[0,110],[70,110],[128,104],[168,72],[172,18],[138,-12],[102,14],[74,-16],[112,-56],[158,-88],[148,-134],[95,-142],[15,-138],[-68,-132],[-112,-100],[-156,-108],[-182,-62],[-152,-16],[-116,16],[-144,64],[-118,102]] },
+    { name: 'Sirkuit Malam Jakarta',    short: 'JAKARTA',   wIdx: 1, pts: [[-80,120],[0,120],[90,120],[160,115],[175,65],[155,15],[100,25],[85,-25],[150,-40],[170,-95],[135,-135],[60,-140],[-30,-130],[-100,-135],[-160,-110],[-175,-50],[-125,-25],[-110,30],[-165,55],[-150,105]] },
+    { name: 'Sirkuit Hujan Mandalika',  short: 'MANDALIKA', wIdx: 2, pts: [[-50,105],[20,105],[95,105],[155,85],[185,35],[165,-25],[120,-55],[145,-105],[115,-148],[45,-150],[-25,-125],[-85,-145],[-150,-120],[-178,-65],[-145,-10],[-105,25],[-155,60],[-120,102]] },
+    { name: 'Sirkuit Senja Sentul',     short: 'SENTUL',    wIdx: 3, pts: [[-70,112],[0,112],[82,112],[152,96],[182,42],[168,-30],[125,-72],[82,-62],[68,-102],[118,-138],[50,-155],[-38,-148],[-112,-128],[-162,-82],[-175,-20],[-132,12],[-158,68],[-128,108]] },
+    { name: 'Sirkuit Berawan Surabaya', short: 'SURABAYA',  wIdx: 4, pts: [[-65,108],[0,108],[75,108],[138,94],[168,48],[132,10],[158,-38],[128,-88],[155,-128],[95,-148],[22,-132],[-42,-148],[-115,-125],[-168,-88],[-142,-38],[-172,14],[-138,62],[-122,102]] },
+    { name: 'Sirkuit Malam Bali',       short: 'BALI',      wIdx: 5, pts: [[-55,115],[10,115],[88,110],[148,78],[172,22],[122,-10],[158,-68],[118,-122],[58,-142],[-8,-118],[-72,-142],[-138,-118],[-172,-62],[-132,-18],[-98,28],[-148,72],[-115,112]] },
+    { name: 'Grand Final Cibiru GP',    short: 'CIBIRU GP', wIdx: 6, pts: [[-72,118],[0,118],[84,118],[152,106],[186,58],[174,-4],[128,-22],[92,16],[68,-26],[118,-68],[168,-102],[145,-148],[72,-152],[-5,-138],[-82,-150],[-148,-126],[-182,-72],[-152,-18],[-112,24],[-158,72],[-126,112]] }
+  ];
+  var circuitIdx = 0, seasonNum = 1, wIdx = 0;
+  var seasonPts = {}, seasonWins = {};
 
   var PROMOS = [
     'Promo New BeAT · DP 3jt · Gratis Ongkir Bandung',
@@ -716,55 +738,61 @@
     }
   });
   groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping;
-  groundTex.repeat.set(28, 28);
-  var ground = new THREE.Mesh(new THREE.PlaneGeometry(760, 760), new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.95 }));
+  groundTex.repeat.set(52, 52);
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.95 }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.06;
   scene.add(ground);
 
-  // Smooth Closed-Loop Stadium City Circuit
-  var trackPts = [
-    new THREE.Vector3(  0, 0,  52),
-    new THREE.Vector3( 36, 0,  52),
-    new THREE.Vector3( 66, 0,  46),
-    new THREE.Vector3( 86, 0,  22),
-    new THREE.Vector3( 86, 0, -22),
-    new THREE.Vector3( 66, 0, -46),
-    new THREE.Vector3( 32, 0, -52),
-    new THREE.Vector3(  0, 0, -52),
-    new THREE.Vector3(-36, 0, -52),
-    new THREE.Vector3(-68, 0, -44),
-    new THREE.Vector3(-88, 0, -18),
-    new THREE.Vector3(-84, 0,  26),
-    new THREE.Vector3(-62, 0,  48),
-    new THREE.Vector3(-32, 0,  52)
-  ];
-  var circuitCurve = new THREE.CatmullRomCurve3(trackPts, true, 'catmullrom', 0.45);
+  var trackGroup = new THREE.Group();
+  scene.add(trackGroup);
+  var floodGroup = new THREE.Group();
+  scene.add(floodGroup);
+  var circuitCurve = null;
+  var SEGS = 520;
+  var sampledTrack = [];
+
+  function makeCurveForCircuit(idx) {
+    var raw = GP_CIRCUITS[idx % GP_CIRCUITS.length].pts;
+    var vPts = raw.map(function (p) { return new THREE.Vector3(p[0], 0, p[1]); });
+    return new THREE.CatmullRomCurve3(vPts, true, 'catmullrom', 0.42);
+  }
+  circuitCurve = makeCurveForCircuit(0);
   LAP_LEN = circuitCurve.getLength();
   RACE_DIST = LAP_LEN * TOTAL_LAPS;
-  var SEGS = 300;
+  var _lapLbl = document.getElementById('lapInfoLbl');
+  if (_lapLbl) _lapLbl.textContent = TOTAL_LAPS + ' Lap · ' + (RACE_DIST / 1000).toFixed(1) + 'km';
 
-
-  // Build real 2D SVG Mini-Circuit Map from exact circuitCurve coordinates
-  (function initMiniMapSvg() {
-    var dStr = '';
-    for (var mi = 0; mi < 90; mi++) {
-      var mp = circuitCurve.getPointAt(mi / 90);
+  function updateMiniMapSvg() {
+    var dStr = '', minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
+    var samples = 140;
+    for (var mi = 0; mi < samples; mi++) {
+      var mp = circuitCurve.getPointAt(mi / samples);
+      if (mp.x < minX) minX = mp.x; if (mp.x > maxX) maxX = mp.x;
+      if (mp.z < minZ) minZ = mp.z; if (mp.z > maxZ) maxZ = mp.z;
       dStr += (mi === 0 ? 'M' : 'L') + mp.x.toFixed(1) + ',' + mp.z.toFixed(1);
     }
     dStr += 'Z';
+    var pad = 28;
+    var svgEl = document.getElementById('miniMapSvg');
+    if (svgEl) {
+      svgEl.setAttribute('viewBox', (minX - pad).toFixed(1) + ' ' + (minZ - pad).toFixed(1) + ' ' + (maxX - minX + pad * 2).toFixed(1) + ' ' + (maxZ - minZ + pad * 2).toFixed(1));
+    }
     ['mmOuter', 'mmTrack', 'mmLine'].forEach(function (id) {
       var el = document.getElementById(id); if (el) el.setAttribute('d', dStr);
     });
     var p0 = circuitCurve.getPointAt(0), t0 = circuitCurve.getTangentAt(0).normalize();
     var sf = document.getElementById('mmSF');
     if (sf) {
-      sf.setAttribute('x1', (p0.x - t0.z * 9).toFixed(1)); sf.setAttribute('y1', (p0.z + t0.x * 9).toFixed(1));
-      sf.setAttribute('x2', (p0.x + t0.z * 9).toFixed(1)); sf.setAttribute('y2', (p0.z - t0.x * 9).toFixed(1));
+      sf.setAttribute('x1', (p0.x - t0.z * 16).toFixed(1)); sf.setAttribute('y1', (p0.z + t0.x * 16).toFixed(1));
+      sf.setAttribute('x2', (p0.x + t0.z * 16).toFixed(1)); sf.setAttribute('y2', (p0.z - t0.x * 16).toFixed(1));
     }
-  })();
-
-  var sampledTrack = [];
-  for (var si = 0; si < 120; si++) sampledTrack.push(circuitCurve.getPointAt(si / 120));
+  }
+  function refreshSampledTrack() {
+    sampledTrack = [];
+    for (var si = 0; si < 200; si++) sampledTrack.push(circuitCurve.getPointAt(si / 200));
+  }
+  updateMiniMapSvg();
+  refreshSampledTrack();
   function distToTrack(x, z) {
     var best = 1e9;
     for (var i = 0; i < sampledTrack.length; i++) {
@@ -831,7 +859,8 @@
     for (var y2 = 0; y2 < h; y2 += 64) { g.fillRect(126, y2, 4, 32); }
   });
   roadTex.wrapS = roadTex.wrapT = THREE.RepeatWrapping;
-  scene.add(buildRibbon(TRACK_W / 2, 0.02, new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.74, metalness: 0.14, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 }), 46, 0));
+  var roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.74, metalness: 0.14, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 });
+  trackGroup.add(buildRibbon(TRACK_W / 2, 0.02, roadMat, 96, 0));
 
   // Crisp Red/White Rumble Curbs
   var curbTex = makeSignTex(32, 128, function (g, w, h) {
@@ -840,8 +869,8 @@
   });
   curbTex.wrapS = curbTex.wrapT = THREE.RepeatWrapping;
   var curbMat = new THREE.MeshStandardMaterial({ map: curbTex, roughness: 0.70, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
-  scene.add(buildRibbon(0.75, 0.045, curbMat, 96, -TRACK_W / 2 - 0.75));
-  scene.add(buildRibbon(0.75, 0.045, curbMat, 96,  TRACK_W / 2 + 0.75));
+  trackGroup.add(buildRibbon(0.75, 0.045, curbMat, 192, -TRACK_W / 2 - 0.75));
+  trackGroup.add(buildRibbon(0.75, 0.045, curbMat, 192,  TRACK_W / 2 + 0.75));
 
   // Continuous Low-Profile Concrete Safety Walls (replaces tilted boxes!)
   var wallTex = makeSignTex(512, 64, function (g, w, h) {
@@ -878,8 +907,8 @@
     geo.setIndex(idx); geo.computeVertexNormals();
     return new THREE.Mesh(geo, wallMat);
   }
-  scene.add(buildVerticalWall(-TRACK_W / 2 - 9.4, 1.12, 26));
-  scene.add(buildVerticalWall( TRACK_W / 2 + 9.4, 1.12, 26));
+  trackGroup.add(buildVerticalWall(-TRACK_W / 2 - 9.4, 1.18, 52));
+  trackGroup.add(buildVerticalWall( TRACK_W / 2 + 9.4, 1.18, 52));
 
   // --- START / FINISH GANTRY + 5 3D START LIGHTS + STAGGERED GRID BOXES ---
   var sfPos = circuitCurve.getPointAt(0);
@@ -922,8 +951,13 @@
   });
   var sfLine = new THREE.Mesh(new THREE.PlaneGeometry(TRACK_W, 2.2), new THREE.MeshBasicMaterial({ map: chkTex, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 }));
   sfLine.rotation.x = -Math.PI / 2; sfLine.position.y = 0.06; sfGrp.add(sfLine);
-  [-3.6, -1.2, 1.2, 3.6].forEach(function (gx, gi) {
-    var gz = -3.4 - gi * 2.2;
+  [
+    { x: -4.2, z: -3.4 }, { x:  4.2, z: -3.4 },
+    { x: -2.0, z: -6.4 }, { x:  2.0, z: -6.4 },
+    { x: -4.2, z: -9.4 }, { x:  4.2, z: -9.4 },
+    { x: -2.0, z: -12.4 }, { x: 2.0, z: -12.4 }
+  ].forEach(function (gb) {
+    var gx = gb.x, gz = gb.z;
     var boxM = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.24), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 }));
     boxM.rotation.x = -Math.PI / 2; boxM.position.set(gx, 0.055, gz); sfGrp.add(boxM);
     var sideL = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 1.2), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 }));
@@ -934,7 +968,7 @@
 
   // --- LANDMARK 1: DEALER RESMI HONDA WING CENTER (Z = +73) ---
   (function buildHondaDealer() {
-    var g = new THREE.Group(); g.position.set(0, 0, 73);
+    var g = new THREE.Group(); g.position.set(0, 0, 134);
     var apron = new THREE.Mesh(new THREE.BoxGeometry(36, 0.14, 18), new THREE.MeshStandardMaterial({ color: 0x3b4252, roughness: 0.86 }));
     apron.position.set(0, 0.02, -3); g.add(apron);
     var body = new THREE.Mesh(new THREE.BoxGeometry(28, 7.8, 11), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.52 }));
@@ -977,7 +1011,7 @@
 
   // --- LANDMARK 2: RACE CONTROL & PRESS TOWER (Z = -74, Pure Motorsport Circuit!) ---
   (function buildRaceControl() {
-    var g = new THREE.Group(); g.position.set(0, 0, -74);
+    var g = new THREE.Group(); g.position.set(16, 0, -162);
     var apron = new THREE.Mesh(new THREE.BoxGeometry(34, 0.14, 18), new THREE.MeshStandardMaterial({ color: 0x3f4752, roughness: 0.88 }));
     apron.position.set(0, 0.02, 2); g.add(apron);
     var baseB = new THREE.Mesh(new THREE.BoxGeometry(26, 6.2, 10.5), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.48 }));
@@ -1007,23 +1041,23 @@
 
   // --- PIT LANE GARAGES (Z = +30) ---
   (function buildPitLane() {
-    var g = new THREE.Group(); g.position.set(0, 0, 30);
+    var g = new THREE.Group(); g.position.set(0, 0, 84);
     var roof = new THREE.Mesh(new THREE.BoxGeometry(36, 0.8, 9.2), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.45, metalness: 0.4 }));
     roof.position.set(0, 5.4, 0); g.add(roof);
     var back = new THREE.Mesh(new THREE.BoxGeometry(35, 5.2, 8.0), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 }));
     back.position.set(0, 2.6, 0); g.add(back);
-    var teamCols = [0x0A84FF, 0xFF453A, 0xFFD60A, 0x30D158];
-    var teamNames = ['BeAT', 'VARIO', 'PCX', 'STYLO'];
-    for (var i = 0; i < 4; i++) {
-      var bx = -12 + i * 8;
-      var bay = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 3.6), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
-      bay.position.set(bx, 1.8, 4.05); g.add(bay);
-      var bTex = makeSignTex(256, 64, function (ctx, w, h) {
+    var teamCols = [0xC8A27A, 0x38BDF8, 0xF5E6CA, 0x3B82F6, 0xD4E626, 0xF472B6, 0xE11D48, 0x10B981];
+    var teamNames = ['BeAT', 'GENIO', 'SCOOPY', 'V125', 'V160', 'STYLO', 'PCX', 'ADV'];
+    for (var i = 0; i < 8; i++) {
+      var bx = -15.4 + i * 4.4;
+      var bay = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.4), new THREE.MeshBasicMaterial({ color: 0x0f172a }));
+      bay.position.set(bx, 1.7, 4.05); g.add(bay);
+      var bTex = makeSignTex(192, 64, function (ctx, w, h) {
         ctx.fillStyle = '#' + teamCols[i].toString(16).padStart(6, '0'); ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = i === 2 ? '#111827' : '#ffffff'; ctx.font = 'bold 34px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('PIT ' + teamNames[i], w / 2, 44);
+        ctx.fillStyle = (i === 2 || i === 4) ? '#111827' : '#ffffff'; ctx.font = 'bold 28px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(teamNames[i], w / 2, 42);
       });
-      var hdr = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 1.15), new THREE.MeshBasicMaterial({ map: bTex }));
-      hdr.position.set(bx, 4.3, 4.06); g.add(hdr);
+      var hdr = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 1.05), new THREE.MeshBasicMaterial({ map: bTex }));
+      hdr.position.set(bx, 4.2, 4.06); g.add(hdr);
     }
     scene.add(g);
   })();
@@ -1037,17 +1071,17 @@
       ctx.fillStyle = '#ffffff'; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('HONDA MOTO CIRCUIT · BANDUNG', w / 2, 36);
       ctx.fillStyle = '#F5C451'; ctx.font = 'bold 28px sans-serif';
-      ctx.fillText('LIVE STANDINGS · 3 LAPS', w / 2, 118);
+      ctx.fillText('LIVE GP · 4 LAPS · 8 MOTOR', w / 2, 118);
       ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 22px sans-serif';
-      ctx.fillText('BeAT · VARIO · PCX · STYLO', w / 2, 168);
+      ctx.fillText('BeAT·GENIO·SCOOPY·V125·V160·STYLO·PCX·ADV', w / 2, 168);
       ctx.fillStyle = '#30D158'; ctx.font = 'bold 18px sans-serif';
       ctx.fillText('KOMEN TIPE = GAS · SERANG = MUNDUR', w / 2, 218);
     });
     var jMat = new THREE.MeshBasicMaterial({ map: jTex });
     var steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.45 });
     [
-      { p: new THREE.Vector3(-42, 0, -6), look: new THREE.Vector3(-82, 0, 12) },
-      { p: new THREE.Vector3( 44, 0, -8), look: new THREE.Vector3( 86, 0, 10) }
+      { p: new THREE.Vector3(-56, 0, 18), look: new THREE.Vector3(-120, 0, 20) },
+      { p: new THREE.Vector3( 52, 0, -56), look: new THREE.Vector3( 120, 0, -62) }
     ].forEach(function (jb) {
       var g = new THREE.Group(); g.position.copy(jb.p); g.lookAt(jb.look);
       [-5.2, 5.2].forEach(function (sx) {
@@ -1065,7 +1099,7 @@
     // White motorsport paddock hospitality canopies (Adelaide style!)
     var tentMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
     var tentCol = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.5 });
-    [[-26, 22], [26, 22], [-30, -24], [30, -24], [0, -26]].forEach(function (tp) {
+    [[-56, 66], [56, 66], [-48, -66], [48, -66], [70, 30], [-74, -30]].forEach(function (tp) {
       var tg = new THREE.Group(); tg.position.set(tp[0], 0, tp[1]);
       var roof = new THREE.Mesh(new THREE.BoxGeometry(11, 0.55, 6.2), tentMat);
       roof.position.y = 3.6; tg.add(roof);
@@ -1077,10 +1111,10 @@
 
   // --- GRANDSTANDS ---
   [
-    { p: new THREE.Vector3(-42, 0, 74), look: new THREE.Vector3(-42, 0, 52) },
-    { p: new THREE.Vector3( 42, 0, 74), look: new THREE.Vector3( 42, 0, 52) },
-    { p: new THREE.Vector3(-42, 0, -74), look: new THREE.Vector3(-42, 0, -52) },
-    { p: new THREE.Vector3( 42, 0, -74), look: new THREE.Vector3( 42, 0, -52) }
+    { p: new THREE.Vector3(-58, 0, 136), look: new THREE.Vector3(-58, 0, 110) },
+    { p: new THREE.Vector3( 58, 0, 136), look: new THREE.Vector3( 58, 0, 110) },
+    { p: new THREE.Vector3(-42, 0, -162), look: new THREE.Vector3(-42, 0, -134) },
+    { p: new THREE.Vector3( 72, 0, -166), look: new THREE.Vector3( 72, 0, -138) }
   ].forEach(function (gs) {
     var g = new THREE.Group(); g.position.copy(gs.p); g.lookAt(gs.look);
     for (var s = 0; s < 5; s++) {
@@ -1097,17 +1131,64 @@
   });
 
   // --- UPRIGHT FLOODLIGHT TOWERS (properly grounded & aligned!) ---
-  for (var fi = 0; fi < 48; fi += 6) {
-    var ft = fi / 48;
+  for (var fi = 0; fi < 72; fi += 6) {
+    var ft = fi / 72;
     if (ft < 0.04 || ft > 0.96) continue;
     var fp = circuitCurve.getPointAt(ft);
     var ftan = circuitCurve.getTangentAt(ft).normalize();
     var fr = new THREE.Vector3().crossVectors(ftan, upV).normalize();
     var lp = fp.clone().addScaledVector(fr, (fi % 12 === 0 ? 1 : -1) * (TRACK_W / 2 + 11.2));
     var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.28, 16.0, 8), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.65 }));
-    pole.position.set(lp.x, 8.0, lp.z); scene.add(pole);
+    pole.position.set(lp.x, 8.0, lp.z); floodGroup.add(pole);
     var head = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.78, 0.55), new THREE.MeshBasicMaterial({ color: 0xfef3c7 }));
-    head.position.set(lp.x, 16.1, lp.z); head.lookAt(fp.x, 0, fp.z); scene.add(head);
+    head.position.set(lp.x, 16.1, lp.z); head.lookAt(fp.x, 0, fp.z); floodGroup.add(head);
+  }
+
+  function clearGroupMeshes(grp) {
+    while (grp.children.length > 0) {
+      var ch = grp.children.pop();
+      if (ch.geometry) try { ch.geometry.dispose(); } catch (e) {}
+    }
+  }
+  function rebuildCircuit(idx) {
+    circuitIdx = ((idx % GP_CIRCUITS.length) + GP_CIRCUITS.length) % GP_CIRCUITS.length;
+    var cDef = GP_CIRCUITS[circuitIdx];
+    circuitCurve = makeCurveForCircuit(circuitIdx);
+    LAP_LEN = circuitCurve.getLength();
+    RACE_DIST = LAP_LEN * TOTAL_LAPS;
+    clearGroupMeshes(trackGroup);
+    trackGroup.add(buildRibbon(TRACK_W / 2 + 9.2, -0.03, gravelMat, 64, 0));
+    trackGroup.add(buildRibbon(TRACK_W / 2 + 2.4, -0.012, apronMat, 88, 0));
+    trackGroup.add(buildRibbon(TRACK_W / 2, 0.02, roadMat, 96, 0));
+    trackGroup.add(buildRibbon(0.75, 0.045, curbMat, 192, -TRACK_W / 2 - 0.75));
+    trackGroup.add(buildRibbon(0.75, 0.045, curbMat, 192,  TRACK_W / 2 + 0.75));
+    trackGroup.add(buildVerticalWall(-TRACK_W / 2 - 9.4, 1.18, 52));
+    trackGroup.add(buildVerticalWall( TRACK_W / 2 + 9.4, 1.18, 52));
+    var nSf = circuitCurve.getPointAt(0);
+    var nTan = circuitCurve.getTangentAt(0).normalize();
+    sfGrp.position.copy(nSf);
+    sfGrp.lookAt(nSf.x + nTan.x, nSf.y, nSf.z + nTan.z);
+    clearGroupMeshes(floodGroup);
+    for (var fi2 = 0; fi2 < 72; fi2 += 6) {
+      var ft2 = fi2 / 72;
+      if (ft2 < 0.04 || ft2 > 0.96) continue;
+      var fp2 = circuitCurve.getPointAt(ft2);
+      var ftan2 = circuitCurve.getTangentAt(ft2).normalize();
+      var fr2 = new THREE.Vector3().crossVectors(ftan2, upV).normalize();
+      var lp2 = fp2.clone().addScaledVector(fr2, (fi2 % 12 === 0 ? 1 : -1) * (TRACK_W / 2 + 11.2));
+      var pole2 = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.28, 16.0, 8), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.65 }));
+      pole2.position.set(lp2.x, 8.0, lp2.z); floodGroup.add(pole2);
+      var head2 = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.78, 0.55), new THREE.MeshBasicMaterial({ color: 0xfef3c7 }));
+      head2.position.set(lp2.x, 16.1, lp2.z); head2.lookAt(fp2.x, 0, fp2.z); floodGroup.add(head2);
+    }
+    wIdx = cDef.wIdx;
+    var wm = WEATHER_MODES[wIdx];
+    applySkyGradient(wm); scene.fog.color.setHex(wm.fog); scene.fog.density = wm.fogD;
+    hemi.intensity = wm.hemi; sun.intensity = wm.sun; sun.color.setHex(wm.sunCol); rainPts.visible = wm.rain;
+    var wEl = document.getElementById('weatherLbl'); if (wEl) wEl.textContent = wm.id;
+    var liEl = document.getElementById('lapInfoLbl'); if (liEl) liEl.textContent = TOTAL_LAPS + ' Lap · ' + (RACE_DIST / 1000).toFixed(1) + 'km';
+    updateMiniMapSvg();
+    refreshSampledTrack();
   }
 
   // --- REFINED ARCHITECTURAL STEPPED SKYLINE (Mullion Glass Grids + Podium Base + Crown Lighting!) ---
@@ -1138,11 +1219,11 @@
 
   for (var si2 = 0; si2 < 38; si2++) {
     var sa = (si2 / 38) * Math.PI * 2;
-    var radX = 162 + (si2 % 3) * 24;
-    var radZ = 142 + (si2 % 2) * 20;
+    var radX = 250 + (si2 % 3) * 28;
+    var radZ = 215 + (si2 % 2) * 26;
     var bx2 = Math.cos(sa) * radX, bz2 = Math.sin(sa) * radZ;
     if (distToTrack(bx2, bz2) < 23) continue;
-    if (Math.abs(bx2) < 60 && Math.abs(Math.abs(bz2) - 73) < 19) continue;
+    if (distToTrack(bx2, bz2) < 34) continue;
     var bw = 13 + (si2 % 4) * 3.5;
     var bd2 = 12 + ((si2 + 1) % 3) * 3.2;
     var bh = 16 + ((si2 * 7) % 28);
@@ -1166,11 +1247,11 @@
   var trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.95 });
   var leafMat1 = new THREE.MeshStandardMaterial({ color: 0x356e35, roughness: 0.88 });
   var leafMat2 = new THREE.MeshStandardMaterial({ color: 0x468941, roughness: 0.88 });
-  for (var ti = 0; ti < 56; ti++) {
-    var tang = (ti / 56) * Math.PI * 2;
-    var trad = 14 + (ti % 4) * 10;
-    var tx2 = Math.cos(tang) * trad * 1.4, tz2 = Math.sin(tang) * trad * 0.72 - 6;
-    if (distToTrack(tx2, tz2) < 20) continue;
+  for (var ti = 0; ti < 96; ti++) {
+    var tang = (ti / 96) * Math.PI * 2;
+    var trad = (ti % 2 === 0) ? (18 + (ti % 5) * 18) : (210 + (ti % 3) * 22);
+    var tx2 = Math.cos(tang) * trad * 1.05, tz2 = Math.sin(tang) * trad * 0.85 - 8;
+    if (distToTrack(tx2, tz2) < 28 || Math.hypot(tx2, tz2) < 42) continue;
     var tr = new THREE.Group(); tr.position.set(tx2, 0, tz2);
     var tk = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.38, 3.2, 8), trunkMat); tk.position.y = 1.6; tr.add(tk);
     var lf1 = new THREE.Mesh(new THREE.SphereGeometry(2.1, 10, 8), leafMat1); lf1.scale.set(1.1, 0.85, 1.1); lf1.position.y = 4.0; tr.add(lf1);
@@ -1180,7 +1261,9 @@
 
   // --- REAL 3D VICTORY PODIUM ---
   var podiumGrp = new THREE.Group();
-  podiumGrp.position.set(0, 0, 12.0); podiumGrp.visible = false;
+  podiumGrp.position.set(0, 0, 0.0); podiumGrp.visible = false;
+  var plazaFloor = new THREE.Mesh(new THREE.CylinderGeometry(20, 22, 0.14, 48), new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.82 }));
+  plazaFloor.position.y = 0.05; podiumGrp.add(plazaFloor);
   var stageBase = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 7.8, 0.45, 32), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.35, metalness: 0.5 }));
   stageBase.position.y = 0.22; podiumGrp.add(stageBase);
   var goldRim = new THREE.Mesh(new THREE.TorusGeometry(7.25, 0.14, 12, 48), new THREE.MeshBasicMaterial({ color: 0xF5C451 }));
@@ -1229,16 +1312,24 @@
   var labelLayer = document.getElementById('labelLayer');
   // Exact Real-Life Livery & Material Profiles adapted from the 4 uploaded Honda 360 GIFs!
   var LIVERY_CFG = {
-    beat:  { body: 0x4b433d, rough: 0.72, metal: 0.14, seat: 0x1a1b1e, rim: 0x1c1d21, shock: 0x52525b, jacket: 0x3f3731, pants: 0x181c24, helmet: 0x2a2623, visor: 0x090b10 },
-    vario: { body: 0xb4b8bc, rough: 0.28, metal: 0.28, seat: 0x17181b, rim: 0x1b1d22, shock: 0xd4e626, jacket: 0x2c3238, pants: 0x141820, helmet: 0xd4e626, visor: 0x090b10 },
-    pcx:   { body: 0x7c1826, rough: 0.24, metal: 0.36, seat: 0x1c1d21, rim: 0x4b515a, shock: 0x8a929e, jacket: 0x5c1420, pants: 0x14171f, helmet: 0x1c1c1e, visor: 0x090b10 },
-    stylo: { body: 0x8f1d2c, rough: 0.22, metal: 0.38, seat: 0x7c4a28, rim: 0xc8cdd4, shock: 0xcbd5e1, jacket: 0xd8c3a5, pants: 0x2c221b, helmet: 0xefe7da, visor: 0x1f1916 }
+    beat:     { body: 0x4b433d, rough: 0.72, metal: 0.14, seat: 0x1a1b1e, rim: 0x1c1d21, shock: 0x52525b, jacket: 0x3f3731, pants: 0x181c24, helmet: 0x2a2623, visor: 0x090b10 },
+    genio:    { body: 0x0284c7, rough: 0.30, metal: 0.25, seat: 0x4a2f1d, rim: 0x262626, shock: 0x38bdf8, jacket: 0x0c4a6e, pants: 0x181c24, helmet: 0x38bdf8, visor: 0x090b10 },
+    scoopy:   { body: 0xf1e7d0, rough: 0.24, metal: 0.18, seat: 0x6b3e26, rim: 0x9ca3af, shock: 0xd6d3d1, jacket: 0x78350f, pants: 0x292524, helmet: 0xfef3c7, visor: 0x1c1917 },
+    vario125: { body: 0x1d4ed8, rough: 0.30, metal: 0.34, seat: 0x17181b, rim: 0x1e293b, shock: 0x3b82f6, jacket: 0x1e3a8a, pants: 0x0f172a, helmet: 0x3b82f6, visor: 0x090b10 },
+    vario160: { body: 0xb4b8bc, rough: 0.28, metal: 0.28, seat: 0x17181b, rim: 0x1b1d22, shock: 0xd4e626, jacket: 0x2c3238, pants: 0x141820, helmet: 0xd4e626, visor: 0x090b10 },
+    stylo:    { body: 0x9d174d, rough: 0.22, metal: 0.38, seat: 0x7c4a28, rim: 0xc8cdd4, shock: 0xcbd5e1, jacket: 0xd8c3a5, pants: 0x2c221b, helmet: 0xfce7f3, visor: 0x1f1916 },
+    pcx:      { body: 0x7c1826, rough: 0.24, metal: 0.36, seat: 0x1c1d21, rim: 0x4b515a, shock: 0x8a929e, jacket: 0x5c1420, pants: 0x14171f, helmet: 0x1c1c1e, visor: 0x090b10 },
+    adv:      { body: 0x166534, rough: 0.54, metal: 0.22, seat: 0x1c1917, rim: 0x111827, shock: 0xeab308, jacket: 0x14532d, pants: 0x1c1917, helmet: 0x10b981, visor: 0x090b10 }
   };
   var bikes = [
-    { id: 'beat',  name: 'BeAT',  fullName: 'BeAT Deluxe Matte Brown', hex: '#C8A27A', model: 'assets/models/beat.glb',  laneOff: -3.6, baseSpeed: 20.4, dist: -3.4, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
-    { id: 'vario', name: 'Vario', fullName: 'Vario EVO 160 Grey Lime', hex: '#D4E626', model: 'assets/models/vario.glb', laneOff: -1.2, baseSpeed: 21.1, dist: -5.6, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
-    { id: 'pcx',   name: 'PCX',   fullName: 'PCX 160 Signature Burgundy', hex: '#E11D48', model: 'assets/models/pcx.glb',   laneOff:  1.2, baseSpeed: 20.8, dist: -7.8, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
-    { id: 'stylo', name: 'Stylo', fullName: 'Stylo 160 Special Burgundy', hex: '#F59E0B', model: 'assets/models/stylo.glb', laneOff:  3.6, baseSpeed: 20.6, dist: -10.0, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 }
+    { id: 'beat',     name: 'BeAT',      fullName: 'Honda New BeAT Deluxe',     hex: '#C8A27A', model: 'assets/models/beat.glb',  scaleMul: 1.00, laneOff: -5.4, baseSpeed: 18.4, dist: -3.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
+    { id: 'genio',    name: 'Genio',     fullName: 'Honda Genio CBS-ISS',       hex: '#38BDF8', model: 'assets/models/beat.glb',  scaleMul: 0.97, laneOff: -3.9, baseSpeed: 18.5, dist: -3.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
+    { id: 'scoopy',   name: 'Scoopy',    fullName: 'Honda Scoopy Prestige',     hex: '#F5E6CA', model: 'assets/models/stylo.glb', scaleMul: 0.95, laneOff: -2.4, baseSpeed: 18.6, dist: -6.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
+    { id: 'vario125', name: 'Vario 125', fullName: 'Honda Vario 125 CBS-ISS',   hex: '#3B82F6', model: 'assets/models/vario.glb', scaleMul: 0.96, laneOff: -0.9, baseSpeed: 18.8, dist: -6.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
+    { id: 'vario160', name: 'Vario 160', fullName: 'Honda Vario 160 EVO',       hex: '#D4E626', model: 'assets/models/vario.glb', scaleMul: 1.02, laneOff:  0.9, baseSpeed: 19.1, dist: -9.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
+    { id: 'stylo',    name: 'Stylo',     fullName: 'Honda Stylo 160 Retro',     hex: '#F472B6', model: 'assets/models/stylo.glb', scaleMul: 1.00, laneOff:  2.4, baseSpeed: 18.9, dist: -9.4,  boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
+    { id: 'pcx',      name: 'PCX 160',   fullName: 'Honda PCX 160 RoadSync',    hex: '#E11D48', model: 'assets/models/pcx.glb',   scaleMul: 1.00, laneOff:  3.9, baseSpeed: 19.0, dist: -12.4, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
+    { id: 'adv',      name: 'ADV 160',   fullName: 'Honda ADV 160 Explorer',    hex: '#10B981', model: 'assets/models/pcx.glb',   scaleMul: 1.06, laneOff:  5.4, baseSpeed: 19.1, dist: -12.4, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 }
   ];
 
   bikes.forEach(function (b) {
@@ -1320,7 +1411,7 @@
       }
       var box = new THREE.Box3().setFromObject(m);
       var sz = new THREE.Vector3(); box.getSize(sz);
-      var sc = 1.94 / Math.max(sz.z, sz.x, 0.1);
+      var sc = (1.94 * (b.scaleMul || 1.0)) / Math.max(sz.z, sz.x, 0.1);
       m.scale.setScalar(sc); m.rotation.y = Math.PI;
       var b2 = new THREE.Box3().setFromObject(m);
       var cen = new THREE.Vector3(); b2.getCenter(cen);
@@ -1346,7 +1437,41 @@
         });
         var hexRing = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.018, 6, 6), chrMat);
         hexRing.position.set(0, 1.07, 0.72); meshWrap.add(hexRing);
-      } else if (b.id === 'vario') {
+      } else if (b.id === 'adv') {
+        // Tall ADV 160 rally windscreen + adventure handguards + gold fork accents
+        var advWs = new THREE.Mesh(
+          new THREE.BoxGeometry(0.46, 0.54, 0.05),
+          new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.16, metalness: 0.35, transparent: true, opacity: 0.78 })
+        );
+        advWs.position.set(0, 1.32, 0.66); advWs.rotation.x = -0.26; meshWrap.add(advWs);
+        var goldMat = new THREE.MeshStandardMaterial({ color: 0xeab308, metalness: 0.75, roughness: 0.28 });
+        [-0.26, 0.26].forEach(function (gx) {
+          var guard = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 0.10), new THREE.MeshStandardMaterial({ color: 0x166534 }));
+          guard.position.set(gx * 1.35, 1.12, 0.58); meshWrap.add(guard);
+          var fork = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.42, 8), goldMat);
+          fork.position.set(gx * 0.55, 0.44, 0.62); fork.rotation.x = -0.35; meshWrap.add(fork);
+        });
+      } else if (b.id === 'scoopy') {
+        // Iconic Scoopy oval headlight bezel & round retro chrome mirrors
+        var scChr = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.15, metalness: 0.85 });
+        var ovalRing = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.022, 8, 20), scChr);
+        ovalRing.scale.set(1.18, 0.92, 1); ovalRing.position.set(0, 0.88, 0.78); meshWrap.add(ovalRing);
+        [-0.29, 0.29].forEach(function (sx) {
+          var mir = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.024, 12), scChr);
+          mir.rotation.x = Math.PI / 2; mir.position.set(sx * 1.08, 1.30, 0.52); meshWrap.add(mir);
+        });
+      } else if (b.id === 'genio') {
+        // Genio compact sky-teal LED ring headlight accent
+        var gRing = new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.018, 8, 18), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+        gRing.position.set(0, 0.90, 0.80); meshWrap.add(gRing);
+      } else if (b.id === 'vario125') {
+        // Vario 125 sporty cobalt-white DRL brows
+        var v125Mat = new THREE.MeshBasicMaterial({ color: 0x93c5fd });
+        [-0.21, 0.21].forEach(function (vx) {
+          var brow = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.032, 0.05), v125Mat);
+          brow.position.set(vx, 0.86, 0.80); brow.rotation.z = vx > 0 ? 0.30 : -0.30; meshWrap.add(brow);
+        });
+      } else if (b.id === 'vario160') {
         // Signature Nitro Lime-Yellow V-stripes & dual aggressive DRL brows
         var limeMat = new THREE.MeshBasicMaterial({ color: 0xd4e626 });
         [-0.22, 0.22].forEach(function (vx) {
@@ -1466,7 +1591,7 @@
   }
   function getRaceCtx() {
     var sr = bikes.slice().sort(function (a, b) { return b.dist - a.dist; });
-    var lead = sr[0], p2 = sr[1], last = sr[3];
+    var lead = sr[0], p2 = sr[1], last = sr[sr.length - 1];
     return {
       sorted: sr, lead: lead, p2: p2, last: last,
       gap12: Math.max(0, Math.round(lead.dist - p2.dist)),
@@ -1536,7 +1661,15 @@
       speakLiveEvent('share', ctx.lead.name + ' dapat nitro share dari ' + nm + '!', 9000, false);
     } else if (evType === 'chat') {
       var txt = String(ev.comment || ev.text || ev.message || '').toLowerCase();
-      var target = txt.indexOf('beat') >= 0 ? 'beat' : (txt.indexOf('vario') >= 0 ? 'vario' : (txt.indexOf('pcx') >= 0 ? 'pcx' : (txt.indexOf('stylo') >= 0 ? 'stylo' : null)));
+      var target =
+        /\badv\b|adv\s*160/.test(txt) ? 'adv'
+        : /genio/.test(txt) ? 'genio'
+        : /scoopy|scupy/.test(txt) ? 'scoopy'
+        : /stylo/.test(txt) ? 'stylo'
+        : /pcx/.test(txt) ? 'pcx'
+        : /vario\s*125|v125|vario125/.test(txt) ? 'vario125'
+        : /vario\s*160|vario160|v160|\bevo\b|vario/.test(txt) ? 'vario160'
+        : /beat/.test(txt) ? 'beat' : null;
       if (!target) return;
       var tb = bikes.find(function (x) { return x.id === target; });
       if (/serang|tabrak|jatuh|kepleset|mundur/.test(txt)) {
@@ -1614,7 +1747,7 @@
     if (demoOn) {
       demoTimer = setInterval(function () {
         if (racePhase !== 'racing') return;
-        var r = Math.random(), ids = ['beat', 'vario', 'pcx', 'stylo'], id = ids[Math.floor(Math.random() * ids.length)];
+        var r = Math.random(), ids = ['beat', 'genio', 'scoopy', 'vario125', 'vario160', 'stylo', 'pcx', 'adv'], id = ids[Math.floor(Math.random() * ids.length)];
         if (r < 0.42) handleLiveEvent({ type: 'chat', user: 'KangDedi', comment: id + ' gas' });
         else if (r < 0.60) handleLiveEvent({ type: 'like', user: 'TehSiti', likeCount: 3 });
         else if (r < 0.74) handleLiveEvent({ type: 'share', user: 'MangUjang' });
@@ -1639,7 +1772,8 @@
     countdownStart = performance.now(); lastCdStep = -1;
     camSeqIdx = 0; camActiveMode = 'front'; camHoldUntil = 0; eventCamUntil = 0;
     bikes.forEach(function (b, i) {
-      b.dist = -3.4 - i * 2.2; b.boost = 0; b.shield = 0; b.fallTimer = 0; b.lean = 0;
+      var row = Math.floor(i / 2);
+      b.dist = -3.4 - row * 3.0; b.boost = 0; b.shield = 0; b.fallTimer = 0; b.lean = 0;
       b.hasSm = false; b.meshWrap.rotation.set(0, 0, 0);
     });
     document.getElementById('startOverlay').classList.add('is-on');
@@ -1648,40 +1782,79 @@
     setGantryLights(1, false);
   }
   function restart() {
-    roundNum += 1;
-    wIdx = (wIdx + 1) % WEATHER_MODES.length;
-    var wm = WEATHER_MODES[wIdx];
-    applySkyGradient(wm); scene.fog.color.setHex(wm.fog); scene.fog.density = wm.fogD;
-    hemi.intensity = wm.hemi; sun.intensity = wm.sun; sun.color.setHex(wm.sunCol); rainPts.visible = wm.rain;
-    document.getElementById('weatherLbl').textContent = wm.id;
+    var nextIdx = (circuitIdx + 1) % GP_CIRCUITS.length;
+    if (nextIdx === 0) {
+      seasonNum += 1;
+      seasonPts = {};
+      seasonWins = {};
+      roundNum = 1;
+    } else {
+      roundNum += 1;
+    }
+    rebuildCircuit(nextIdx);
     resetToGrid();
-    speak('Ronde ' + roundNum + ' bersiap di grid start Sirkuit Honda Bandung!', true);
+    var cNow = GP_CIRCUITS[circuitIdx];
+    speak('Seri ' + (circuitIdx + 1) + ' dari 7! Selamat datang di ' + cNow.name + ' dengan cuaca ' + WEATHER_MODES[wIdx].id + '!', true);
   }
   document.getElementById('btnNextRoundNow').addEventListener('click', function () { unlockGameAudio(); restart(); });
 
+  function getChampionBoard() {
+    return bikes.slice().sort(function (a, b) {
+      var dw = (seasonWins[b.id] || 0) - (seasonWins[a.id] || 0);
+      if (dw !== 0) return dw;
+      return (seasonPts[b.id] || 0) - (seasonPts[a.id] || 0);
+    });
+  }
   function showFinish(sorted) {
     racePhase = 'podium'; finishAt = performance.now(); podiumGrp.visible = true;
+    // Award MotoGP championship points & win
+    sorted.forEach(function (b, i) {
+      seasonPts[b.id] = (seasonPts[b.id] || 0) + (GP_PTS_POINTS[i] || 5);
+    });
     var win = sorted[0], mvp = getTopSupporter();
-    document.getElementById('finishRound').textContent = '🏆 JUARA RONDE ' + roundNum + ' · SIRKUIT HONDA BANDUNG';
-    document.getElementById('finishModel').textContent = win.fullName;
-    document.getElementById('finishPodium').innerHTML = sorted.slice(0, 3).map(function (b, i) {
-      var m = i === 0 ? '🥇' : (i === 1 ? '🥈' : '🥉');
-      return '<div class="fp-row' + (i === 0 ? ' is-1' : '') + '"><span>' + m + ' #' + (i + 1) + '</span><span>' + b.name + '</span><span style="opacity:0.75">' + Math.round(b.dist) + 'm</span></div>';
-    }).join('');
-    document.getElementById('finishMvp').textContent = mvp ? ('👑 MVP: ' + mvp.user + ' (' + mvp.pts + ' pt)') : '👑 MVP: Jadilah supporter pertama!';
-    var left = 8, sub = document.getElementById('finishSub');
-    sub.textContent = 'Ronde ' + (roundNum + 1) + ' dimulai dalam ' + left + ' detik...';
+    seasonWins[win.id] = (seasonWins[win.id] || 0) + 1;
+    var champBoard = getChampionBoard();
+    var champLeader = champBoard[0];
+    var isGrandFinal = (circuitIdx === GP_CIRCUITS.length - 1);
+    var curMap = GP_CIRCUITS[circuitIdx];
+    var nextMap = GP_CIRCUITS[(circuitIdx + 1) % GP_CIRCUITS.length];
+
+    if (isGrandFinal) {
+      document.getElementById('finishRound').textContent = '👑 CHAMPION MUSIM ' + seasonNum + ' · GRAND FINAL SELESAI!';
+      document.getElementById('finishModel').textContent = 'JUARA UMUM: ' + champLeader.fullName;
+      document.getElementById('finishPodium').innerHTML = champBoard.slice(0, 3).map(function (b, i) {
+        var m = i === 0 ? '👑' : (i === 1 ? '🥈' : '🥉');
+        return '<div class="fp-row' + (i === 0 ? ' is-1' : '') + '"><span>' + m + ' #' + (i + 1) + '</span><span>' + b.name + '</span><span style="opacity:0.85">' + (seasonWins[b.id] || 0) + 'W · ' + (seasonPts[b.id] || 0) + 'pt</span></div>';
+      }).join('');
+      speak('Selamat! Juara Umum Musim ' + seasonNum + ' Moto GP Honda Bandung adalah ' + champLeader.fullName + ' dengan ' + (seasonWins[champLeader.id] || 0) + ' kemenangan dan ' + (seasonPts[champLeader.id] || 0) + ' poin!', true);
+    } else {
+      document.getElementById('finishRound').textContent = '🏆 SERI ' + (circuitIdx + 1) + '/7 · ' + curMap.name.toUpperCase();
+      document.getElementById('finishModel').textContent = win.fullName;
+      document.getElementById('finishPodium').innerHTML = sorted.slice(0, 3).map(function (b, i) {
+        var m = i === 0 ? '🥇' : (i === 1 ? '🥈' : '🥉');
+        return '<div class="fp-row' + (i === 0 ? ' is-1' : '') + '"><span>' + m + ' #' + (i + 1) + '</span><span>' + b.name + '</span><span style="opacity:0.85">+' + (GP_PTS_POINTS[i] || 5) + 'pt (' + (seasonPts[b.id] || 0) + ')</span></div>';
+      }).join('');
+    }
+    document.getElementById('finishMvp').textContent = '📊 Klasemen: #1 ' + champLeader.name + ' (' + (seasonWins[champLeader.id] || 0) + 'W · ' + (seasonPts[champLeader.id] || 0) + 'pt)' + (mvp ? ' · 👑 ' + mvp.user : '');
+    var left = isGrandFinal ? 12 : 8, sub = document.getElementById('finishSub');
+    var nextTxt = isGrandFinal ? ('Musim ' + (seasonNum + 1) + ' di ' + nextMap.short) : ('Seri ' + (circuitIdx + 2) + '/7: ' + nextMap.name + ' (' + WEATHER_MODES[nextMap.wIdx].id + ')');
+    sub.textContent = nextTxt + ' dalam ' + left + ' detik...';
     if (window.__finishCdIv) clearInterval(window.__finishCdIv);
     window.__finishCdIv = setInterval(function () {
-      left -= 1; sub.textContent = left > 0 ? ('Ronde ' + (roundNum + 1) + ' dimulai dalam ' + left + ' detik...') : ('Ronde ' + (roundNum + 1) + ' bersiap!');
+      left -= 1; sub.textContent = left > 0 ? (nextTxt + ' dalam ' + left + ' detik...') : ('Menuju ' + nextMap.short + '!');
       if (left <= 0) { clearInterval(window.__finishCdIv); window.__finishCdIv = null; }
     }, 1000);
     document.getElementById('finishBanner').classList.add('is-open');
     var pSpots = [{ x: 0.0, y: 2.00 }, { x: -2.8, y: 1.50 }, { x: 2.8, y: 1.17 }];
-    sorted.forEach(function (b, i) {
+    var podDisplay = isGrandFinal ? champBoard : sorted;
+    podDisplay.forEach(function (b, i) {
       b.meshWrap.rotation.set(0, 0, 0); b.leadRing.visible = (i === 0); b.flame.visible = false; b.shieldMesh.visible = false;
       if (i < 3) { b.group.position.set(podiumGrp.position.x + pSpots[i].x, pSpots[i].y, podiumGrp.position.z); b.group.rotation.set(0, 0, 0); }
-      else { b.group.position.set(podiumGrp.position.x + 5.2, 0.45, podiumGrp.position.z - 2.0); b.group.rotation.set(0, -0.4, 0); }
+      else {
+        var ang = ((i - 3) / 5) * Math.PI - Math.PI * 0.5;
+        b.group.position.set(podiumGrp.position.x + Math.sin(ang) * 9.5, 0.12, podiumGrp.position.z - 5.2 - Math.cos(ang) * 1.6);
+        b.group.rotation.set(0, -ang * 0.3, 0);
+      }
     });
   }
 
@@ -1694,7 +1867,7 @@
   resetToGrid();
 
   var lastT = performance.now(), tmpVec = new THREE.Vector3();
-  var camPosSm = new THREE.Vector3(16, 4.0, 52), camLookSm = new THREE.Vector3(-4, 1.4, 52);
+  var camPosSm = new THREE.Vector3(22, 5.2, 110), camLookSm = new THREE.Vector3(-8, 1.4, 110);
   var _lastRankT = 0;
 
   function animate(now) {
@@ -1723,8 +1896,9 @@
         }
       }
       // Hero FRONT grid camera looking straight down the starting grid!
-      var gPos = new THREE.Vector3(14.0 + Math.sin(elap * 0.8) * 1.4, 3.6, 52 + Math.cos(elap * 0.7) * 3.8);
-      var gLook = new THREE.Vector3(-4.5, 1.3, 52);
+      var sf0 = circuitCurve.getPointAt(0), st0 = circuitCurve.getTangentAt(0).normalize(), sr0 = new THREE.Vector3().crossVectors(st0, upV).normalize();
+      var gPos = sf0.clone().addScaledVector(st0, 18.0 + Math.sin(elap * 0.7) * 2.0).addScaledVector(sr0, Math.cos(elap * 0.6) * 5.0).add(new THREE.Vector3(0, 4.8, 0));
+      var gLook = sf0.clone().addScaledVector(st0, -7.0).add(new THREE.Vector3(0, 1.2, 0));
       camPosSm.lerp(gPos, Math.min(1, dt * 3.2));
       camLookSm.lerp(gLook, Math.min(1, dt * 4.0));
       camera.position.copy(camPosSm); camera.lookAt(camLookSm);
@@ -1742,7 +1916,7 @@
         if (b.fallTimer > 0) b.fallTimer = Math.max(0, b.fallTimer - dt);
         if (b.shield > 0) b.shield = Math.max(0, b.shield - dt);
         if (b.boost > 0) b.boost = Math.max(0, b.boost - dt * 1.15);
-        var rb = (leader.dist - b.dist > 65) ? Math.min(4.8, (leader.dist - b.dist - 65) * 0.04) : 0;
+        var rb = (leader.dist - b.dist > 95) ? Math.min(5.2, (leader.dist - b.dist - 95) * 0.032) : 0;
         var spd = (b.baseSpeed * (0.45 + 0.55 * launchFactor) + rb + b.boost * 18.5) * fell;
         b.spdNow = spd;
         b.dist = Math.min(RACE_DIST, b.dist + spd * dt);
@@ -1800,7 +1974,7 @@
       if (sfxGain) sfxGain.gain.setTargetAtTime(sfxEnabled ? (duck ? 0.38 : 1) : 0, audioCtx.currentTime, 0.08);
       if (ambGain) ambGain.gain.setTargetAtTime(sfxEnabled ? (duck ? 0.16 : 0.72) : 0, audioCtx.currentTime, 0.10);
       if (engOsc1) {
-        var spdNorm = Math.max(0, Math.min(1.8, (leader.spdNow || 0) / 21.0));
+        var spdNorm = Math.max(0, Math.min(1.8, (leader.spdNow || 0) / 19.0));
         var rpm = racePhase === 'countdown' ? (108 + Math.sin(now * 0.022) * 28) : (racePhase === 'podium' ? 68 : (115 + spdNorm * 95 + leader.boost * 48));
         engOsc1.frequency.setTargetAtTime(rpm, audioCtx.currentTime, 0.08);
         if (engOsc2) engOsc2.frequency.setTargetAtTime(rpm * 2.02, audioCtx.currentTime, 0.08);
@@ -1901,20 +2075,27 @@
     // --- ZERO-JITTER SMOOTH SUBPIXEL FLOATING TAGS ---
     var w = window.innerWidth, h = window.innerHeight;
     var tagLerp = Math.min(1, dt * 12.0);
-    bikes.forEach(function (b) {
-      var rankIdx = sorted.indexOf(b);
+    var placedTags = [];
+    sorted.forEach(function (b, rankIdx) {
       if (racePhase === 'podium') { b.tagEl.style.opacity = '0'; return; }
-      tmpVec.copy(b.group.position).add(new THREE.Vector3(0, 1.92, 0)).project(camera);
+      tmpVec.copy(b.group.position).add(new THREE.Vector3(0, 1.95, 0)).project(camera);
       if (tmpVec.z > 1) { b.tagEl.style.opacity = '0'; b.hasSm = false; return; }
-      var rawX = Math.max(66, Math.min(w - 66, (tmpVec.x * 0.5 + 0.5) * w));
-      var rawY = Math.max(150, Math.min(h - 246, (-tmpVec.y * 0.5 + 0.5) * h));
+      var rawX = Math.max(58, Math.min(w - 58, (tmpVec.x * 0.5 + 0.5) * w));
+      var rawY = Math.max(240, Math.min(h - 455, (-tmpVec.y * 0.5 + 0.5) * h));
+      for (var pi = 0; pi < placedTags.length; pi++) {
+        var pt = placedTags[pi];
+        if (Math.abs(rawX - pt.x) < 72 && Math.abs(rawY - pt.y) < 22) {
+          rawY = Math.max(240, pt.y - 22);
+        }
+      }
+      placedTags.push({ x: rawX, y: rawY });
       if (!b.hasSm) { b.sxSm = rawX; b.sySm = rawY; b.hasSm = true; }
       else { b.sxSm += (rawX - b.sxSm) * tagLerp; b.sySm += (rawY - b.sySm) * tagLerp; }
       b.tagEl.style.opacity = '1';
       b.tagEl.style.transform = 'translate3d(' + b.sxSm.toFixed(1) + 'px,' + b.sySm.toFixed(1) + 'px,0) translate(-50%,-100%)';
       var gM = Math.max(0, Math.round(leader.dist - b.dist));
-      var emo = b.fallTimer > 0 ? '😵 ' : (b.shield > 0 ? '🛡 ' : (rankIdx === 0 ? '👑 ' : (gM > 65 ? '😰 ' : '⚔️ ')));
-      b.rankEl.textContent = racePhase === 'countdown' ? ('#' + (rankIdx + 1)) : (rankIdx === 0 ? (emo + '#1') : (emo + '#' + (rankIdx + 1) + (gM > 12 ? ' -' + gM + 'm' : '')));
+      var emo = b.fallTimer > 0 ? '😵 ' : (b.shield > 0 ? '🛡 ' : (rankIdx === 0 ? '👑 ' : (gM > 80 ? '😰 ' : '')));
+      b.rankEl.textContent = racePhase === 'countdown' ? ('#' + (rankIdx + 1)) : (rankIdx === 0 ? (emo + '#1') : (emo + '#' + (rankIdx + 1) + (gM > 14 ? ' -' + gM + 'm' : '')));
       b.pillEl.classList.toggle('is-lead', rankIdx === 0);
     });
 
@@ -1924,7 +2105,7 @@
       var mm = String(Math.floor(sec / 60)).padStart(2, '0'), ss = (sec % 60).toFixed(1).padStart(4, '0');
       document.getElementById('timerVal').textContent = mm + ':' + ss;
       var lapNow = Math.min(TOTAL_LAPS, Math.max(1, Math.floor(Math.max(0, leader.dist) / LAP_LEN) + 1));
-      document.getElementById('lapBadge').innerHTML = (racePhase === 'countdown' ? 'GRID START' : (racePhase === 'podium' ? 'FINISH!' : ('LAP ' + lapNow + ' / ' + TOTAL_LAPS))) + '<span class="lap-sub">Ronde ' + roundNum + ' · Sirkuit Honda Bandung</span>';
+      document.getElementById('lapBadge').innerHTML = (racePhase === 'countdown' ? 'GRID START' : (racePhase === 'podium' ? 'FINISH!' : ('LAP ' + lapNow + ' / ' + TOTAL_LAPS))) + '<span class="lap-sub">Seri ' + (circuitIdx + 1) + '/7 · ' + GP_CIRCUITS[circuitIdx].name + '</span>';
       bikes.forEach(function (b) {
         var uMap = (((b.dist % LAP_LEN) + LAP_LEN) % LAP_LEN) / LAP_LEN;
         var mp = circuitCurve.getPointAt(uMap);
@@ -1934,13 +2115,13 @@
           mEl.setAttribute('cx', mp.x.toFixed(1));
           mEl.setAttribute('cy', mp.z.toFixed(1));
           var isLead = (b === sorted[0]);
-          mEl.setAttribute('r', isLead ? '6.2' : '4.4');
+          mEl.setAttribute('r', isLead ? '11.5' : '7.5');
           mEl.setAttribute('stroke', isLead ? '#F5C451' : '#111');
-          mEl.setAttribute('stroke-width', isLead ? '2' : '1.2');
+          mEl.setAttribute('stroke-width', isLead ? '3.4' : '2');
         }
       });
       document.getElementById('rankStrip').innerHTML = sorted.map(function (b, i) {
-        return '<div class="rk-card' + (i === 0 ? ' is-1' : '') + '"><div class="rk-top"><span class="rk-dot" style="background:' + b.hex + '"></span>' + (i === 0 ? '👑 ' : '') + '#' + (i + 1) + ' ' + b.name + '</div><div class="rk-bot"><span>' + Math.max(0, Math.round(b.dist)) + 'm</span><span>👥' + getTeamCount(b.id) + '</span></div></div>';
+        return '<div class="rk-card' + (i === 0 ? ' is-1' : '') + '"><div class="rk-top" style="font-size:8.6px;"><span class="rk-dot" style="background:' + b.hex + '"></span>' + (i === 0 ? '👑' : '') + '#' + (i + 1) + ' ' + b.name + '</div><div class="rk-bot" style="font-size:8px;margin-top:1px;"><span>' + Math.max(0, Math.round(b.dist)) + 'm</span><span>' + (seasonPts[b.id] || 0) + 'pt·👥' + getTeamCount(b.id) + '</span></div></div>';
       }).join('');
     }
 
@@ -1949,7 +2130,7 @@
       speak('Finish! Juara ronde ' + roundNum + ' di Sirkuit Honda Bandung adalah ' + leader.fullName + '!', true);
       showFinish(sorted);
       if (finishTimer) clearTimeout(finishTimer);
-      finishTimer = setTimeout(restart, 8000);
+      finishTimer = setTimeout(restart, (circuitIdx === GP_CIRCUITS.length - 1) ? 12000 : 8000);
     }
 
     renderer.render(scene, camera);
