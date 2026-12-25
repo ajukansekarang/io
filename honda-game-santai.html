@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v396 Pro-GLB Live Safezone)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v399 Bandung Storm & Pro-GLB)</title>
 <style>
   :root {
     --beat: #22a7f0;
@@ -97,12 +97,12 @@
   .bt-pop.is-gift { background: linear-gradient(135deg, #f59e0b, #d97706); color: #160e03; }
 
   #audioUnlockPill {
-    position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 178px); transform: translateX(-50%);
-    z-index: 40; display: none; padding: 5px 12px; border-radius: 999px;
-    border: 1px solid rgba(255,255,255,0.28);
-    background: rgba(14,15,18,0.88); color: #fff; font-weight: 800; font-size: 11px; white-space: nowrap;
+    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 228px); transform: translateX(-50%);
+    z-index: 40; display: none; padding: 6px 13px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.32);
+    background: rgba(14,15,18,0.92); color: #fff; font-weight: 800; font-size: 11px; white-space: nowrap;
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.52);
   }
   #webglError {
     position: fixed; inset: 0; z-index: 90; display: none; align-items: center; justify-content: center;
@@ -452,10 +452,10 @@
   var userTeam = {}, supporterScores = {};
 
   var WEATHER_LIST = [
-    { id: 'sejuk',  label: '🏔 Sejuk',  rain: 0.0, flood: 0.0, fog: 0.0042, fogCol: 0x99b3c7, speedMul: 1.00, wet: 0.08, lights: 0.18 },
-    { id: 'hujan',  label: '🌧 Hujan',  rain: 0.85, flood: 0.25, fog: 0.0085, fogCol: 0x4b627a, speedMul: 0.84, wet: 0.72, lights: 0.95 },
-    { id: 'banjir', label: '🌊 Banjir', rain: 0.95, flood: 0.62, fog: 0.0102, fogCol: 0x355061, speedMul: 0.60, wet: 0.95, lights: 1.00 },
-    { id: 'macet',  label: '🚗 Macet',  rain: 0.0, flood: 0.0, fog: 0.0062, fogCol: 0x7c6a5e, speedMul: 0.68, wet: 0.18, lights: 0.72 }
+    { id: 'sejuk',  label: '🏔 Sejuk',        rain: 0.0,  flood: 0.0,  fog: 0.0044, fogCol: 0x99b3c7, speedMul: 1.00, wet: 0.10, lights: 0.22 },
+    { id: 'hujan',  label: '🌧 Hujan Deras',  rain: 0.92, flood: 0.34, fog: 0.0092, fogCol: 0x3f5368, speedMul: 0.84, wet: 0.82, lights: 1.00 },
+    { id: 'banjir', label: '⛈ Badai/Banjir', rain: 1.00, flood: 0.78, fog: 0.0118, fogCol: 0x263846, speedMul: 0.66, wet: 1.00, lights: 1.00 },
+    { id: 'macet',  label: '🚗 Macet',        rain: 0.0,  flood: 0.0,  fog: 0.0064, fogCol: 0x7c6a5e, speedMul: 0.70, wet: 0.22, lights: 0.78 }
   ];
   var weatherIdx = 0, weatherMode = 'sejuk', weatherAutoAt = Date.now() + 42000;
   var redLightOn = false, redLightTimer = 0, nextRedLightAt = Date.now() + 26000;
@@ -814,9 +814,27 @@
   var walkL = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.22, 200), walkMat);
   walkL.position.set(-ROAD_W / 2 - 3.25, 0.04, -90);
   scene.add(walkL);
-  var walkR = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.22, 200), walkMat);
-  walkR.position.set(ROAD_W / 2 + 3.25, 0.04, -90);
+  var walkR = new THREE.Mesh(new THREE.BoxGeometry(9.5, 0.22, 220), walkMat);
+  walkR.position.set(ROAD_W / 2 + 4.75, 0.04, -95);
   scene.add(walkR);
+
+  // Extended urban ground plane on both sides so right side NEVER looks like a cliff!
+  var groundOuterMat = new THREE.MeshStandardMaterial({ color: 0x2c343d, roughness: 0.96, metalness: 0.02 });
+  var groundOuterL = new THREE.Mesh(new THREE.PlaneGeometry(75, 240), groundOuterMat);
+  groundOuterL.rotation.x = -Math.PI / 2; groundOuterL.position.set(-ROAD_W / 2 - 42, -0.02, -100);
+  scene.add(groundOuterL);
+  var groundOuterR = new THREE.Mesh(new THREE.PlaneGeometry(90, 240), groundOuterMat);
+  groundOuterR.rotation.x = -Math.PI / 2; groundOuterR.position.set(ROAD_W / 2 + 49, -0.02, -100);
+  scene.add(groundOuterR);
+
+  // Right-side concrete barrier/guardrail along Pasupati flyover edge
+  var railMat = new THREE.MeshStandardMaterial({ color: 0x9aa2ab, roughness: 0.85, metalness: 0.08 });
+  var railBase = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.92, 220), railMat);
+  railBase.position.set(ROAD_W / 2 + 9.2, 0.48, -95);
+  scene.add(railBase);
+  var railTop = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.14, 220), new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.65 }));
+  railTop.position.set(ROAD_W / 2 + 9.2, 0.98, -95);
+  scene.add(railTop);
 
   // Floodwater translucent ripple plane
   var waterTex = (function () {
@@ -834,17 +852,17 @@
   floodPlane.rotation.x = -Math.PI / 2; floodPlane.position.set(0, 0.035, -90);
   scene.add(floodPlane);
 
-  // --- Atmospheric Rain Streaks ---
-  var RAIN_COUNT = 260;
+  // --- Storm Rain Streaks (Heavy Bandung Hujan Badai) ---
+  var RAIN_COUNT = 520;
   var rainPos = new Float32Array(RAIN_COUNT * 6);
   for (var ri = 0; ri < RAIN_COUNT; ri++) {
-    var rx = (Math.random() - 0.5) * 18, ry = Math.random() * 14, rz = -Math.random() * 68 + 6;
+    var rx = (Math.random() - 0.5) * 26, ry = Math.random() * 16, rz = -Math.random() * 72 + 8;
     rainPos[ri * 6] = rx; rainPos[ri * 6 + 1] = ry; rainPos[ri * 6 + 2] = rz;
-    rainPos[ri * 6 + 3] = rx - 0.08; rainPos[ri * 6 + 4] = ry - 0.95; rainPos[ri * 6 + 5] = rz;
+    rainPos[ri * 6 + 3] = rx - 0.24; rainPos[ri * 6 + 4] = ry - 1.35; rainPos[ri * 6 + 5] = rz + 0.14;
   }
   var rainGeo = new THREE.BufferGeometry();
   rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
-  var rainMat = new THREE.LineBasicMaterial({ color: 0xdbeafe, transparent: true, opacity: 0 });
+  var rainMat = new THREE.LineBasicMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0 });
   var rainLines = new THREE.LineSegments(rainGeo, rainMat);
   rainLines.visible = false;
   scene.add(rainLines);
@@ -986,7 +1004,43 @@
     })(tri);
   }
 
-  // Modern Street Lamps (.glb) replacing old black cylinder sticks!
+  // Right Side Beyond Flyover: Distant Bandung Ruko & Angsana Trees (rich skyline, zero jurang!)
+  var rukoRightCols = [0x687b8c, 0x8b7665, 0x5c6e78, 0x998170, 0x6c7d72];
+  for (var rbi = 0; rbi < 8; rbi++) {
+    (function (idx) {
+      var anchor = new THREE.Group();
+      anchor.position.set(ROAD_W / 2 + 13.8, 0, -idx * 20.0 - 12);
+      anchor.rotation.y = Math.PI;
+      scene.add(anchor);
+      scrollProps.push({ obj: anchor, len: 160.0 });
+      gltfLoader.load('assets/models/shophouse_a.glb', function (gltf) {
+        var m = gltf.scene;
+        m.traverse(function (ch) {
+          if (ch.isMesh && ch.material && ch.material.name === 'Wall') {
+            ch.material = ch.material.clone();
+            ch.material.color.setHex(rukoRightCols[idx % rukoRightCols.length]);
+          }
+        });
+        anchor.add(m);
+      });
+    })(rbi);
+  }
+  for (var rti = 0; rti < 7; rti++) {
+    (function (idx) {
+      var anchor = new THREE.Group();
+      var sc = 0.85 + (idx % 3) * 0.12;
+      anchor.scale.setScalar(sc);
+      anchor.position.set(ROAD_W / 2 + 10.6, 0, -idx * 23.0 - 8);
+      scene.add(anchor);
+      scrollProps.push({ obj: anchor, len: 161.0 });
+      gltfLoader.load('assets/models/tree_bandung.glb', function (gltf) {
+        anchor.add(gltf.scene);
+      });
+    })(rti);
+  }
+
+  // Modern Street Lamps (.glb) with warm glowing halo & wet-road light pool
+  var lampWarmTex = makeRadialTex([[0, 'rgba(255,244,204,0.95)'], [0.35, 'rgba(253,224,132,0.45)'], [1, 'rgba(253,224,132,0)']]);
   for (var sli = 0; sli < 7; sli++) {
     (function (idx) {
       var anchor = new THREE.Group();
@@ -996,6 +1050,10 @@
       gltfLoader.load('assets/models/street_lamp.glb', function (gltf) {
         anchor.add(gltf.scene);
       });
+      var lg = new THREE.Sprite(new THREE.SpriteMaterial({ map: lampWarmTex, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false }));
+      lg.scale.set(2.4, 2.4, 1); lg.position.set(1.68, 6.95, 0); anchor.add(lg); lampGlows.push(lg);
+      var lp = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 5.8), new THREE.MeshBasicMaterial({ map: lampWarmTex, transparent: true, opacity: 0.08, blending: THREE.AdditiveBlending, depthWrite: false }));
+      lp.rotation.x = -Math.PI / 2; lp.position.set(2.35, 0.036, 0); anchor.add(lp); lampPools.push(lp);
     })(sli);
   }
 
@@ -1190,7 +1248,7 @@
     bikes.push({
       id: cfg.id, name: cfg.name, fullName: cfg.fullName, plate: cfg.plate, hex: cfg.hex, img: cfg.img,
       lane: cfg.lane, curX: cfg.lane, baseSpeed: cfg.baseSpeed,
-      dist: 0, boost: 0, shield: 0, lean: 0, fallTimer: 0, phase: idx * 1.65,
+      dist: 0, boost: 0, shield: 0, lean: 0, fallTimer: 0, skidTimer: 0, skidDir: 1, phase: idx * 1.65,
       group: group, spriteMesh: spriteMesh, beam: beam, tailGlow: tailGlow,
       flame: flameOuter, shieldMesh: shield, leadRing: leadRing,
       tagEl: tagEl, pillEl: tagEl.querySelector('.bt-pill'), rankEl: tagEl.querySelector('.bt-rank'),
@@ -1205,8 +1263,9 @@
     { img: 'assets/bandung/car_white.png', h: 2.00, aspect: 1.060 }
   ];
   var traffic = [];
-  for (var ti = 0; ti < 3; ti++) {
-    var spec = TRAFFIC_SPECS[ti % TRAFFIC_SPECS.length];
+  var CAR_PALETTE = [null, 0xc8262e, 0xeef1f5, 0x9aa5b1, 0x1e3a5f, null, 0x6b2128];
+  var CAR_LANES = [LANES[0], LANES[3], LANES[1], LANES[2], LANES[0], LANES[3], LANES[2]];
+  for (var ti = 0; ti < 7; ti++) {
     var cg = new THREE.Group();
     var cShadow = new THREE.Mesh(
       new THREE.PlaneGeometry(2.5, 3.8),
@@ -1221,16 +1280,17 @@
     cBeam.rotation.x = -Math.PI / 2; cBeam.position.set(0, 0.032, -4.4); cg.add(cBeam);
 
     (function (carGrp, idx) {
-      var glbFile = idx === 0 ? 'assets/models/angkot.glb' : 'assets/models/car_mpv.glb';
-      var bodyColors = [null, 0xc8262e, 0xeef1f5];
+      var isAngkot = (idx === 0 || idx === 5);
+      var glbFile = isAngkot ? 'assets/models/angkot.glb' : 'assets/models/car_mpv.glb';
+      var colHex = CAR_PALETTE[idx % CAR_PALETTE.length];
       gltfLoader.load(glbFile, function (gltf) {
         var m = gltf.scene;
         m.scale.setScalar(0.96);
-        if (bodyColors[idx]) {
+        if (colHex && !isAngkot) {
           m.traverse(function (ch) {
             if (ch.isMesh && ch.material && ch.material.name === 'Body') {
               ch.material = ch.material.clone();
-              ch.material.color.setHex(bodyColors[idx]);
+              ch.material.color.setHex(colHex);
             }
           });
         }
@@ -1239,13 +1299,55 @@
     })(cg, ti);
 
     var cBrakeL = new THREE.Sprite(new THREE.SpriteMaterial({ map: redGlowTex, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false }));
-    cBrakeL.scale.set(0.85, 0.55, 1); cBrakeL.position.set(-0.62, 0.80, 1.72); cg.add(cBrakeL);
+    cBrakeL.scale.set(0.85, 0.55, 1); cBrakeL.position.set(-0.62, 0.80, 1.98); cg.add(cBrakeL);
     var cBrakeR = cBrakeL.clone(); cBrakeR.position.x = 0.62; cg.add(cBrakeR);
 
-    var startLane = LANES[ti % LANES.length];
-    cg.position.set(startLane, 0, -34 - ti * 30);
+    var startLane = CAR_LANES[ti % CAR_LANES.length];
+    cg.position.set(startLane, 0, -24 - ti * 19.5);
     scene.add(cg);
-    traffic.push({ group: cg, lane: startLane, spd: 3.8 + (ti % 3) * 0.85, beam: cBeam, brakeL: cBrakeL, brakeR: cBrakeR });
+    traffic.push({ group: cg, lane: startLane, spd: 3.2 + (ti % 4) * 0.9, beam: cBeam, brakeL: cBrakeL, brakeR: cBrakeR, isNpcBike: false });
+  }
+
+  // NPC Commuter Motorcycles (authentic busy Bandung traffic!)
+  var npcBikes = [];
+  var NPC_JACKETS = [0x2b3e50, 0x1e6b45, 0x6b3a2e, 0x3b3c46];
+  var NPC_BODIES  = [0x1c2530, 0x8b1e24, 0xd8dce0, 0x264b73];
+  for (var ni = 0; ni < 4; ni++) {
+    var ng = new THREE.Group();
+    var nShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.95, 1.55),
+      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.78, depthWrite: false })
+    );
+    nShadow.rotation.x = -Math.PI / 2; nShadow.position.set(0, 0.02, 0.1); ng.add(nShadow);
+    var nBeam = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.4, 4.8),
+      new THREE.MeshBasicMaterial({ map: headBeamTex, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    nBeam.rotation.x = -Math.PI / 2; nBeam.position.set(0, 0.032, -2.6); ng.add(nBeam);
+    var nTail = new THREE.Sprite(new THREE.SpriteMaterial({ map: redGlowTex, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false }));
+    nTail.scale.set(0.62, 0.36, 1); nTail.position.set(0, 0.74, 0.72); ng.add(nTail);
+
+    (function (targetGrp, idx) {
+      gltfLoader.load('assets/models/npc_bike.glb', function (gltf) {
+        var m = gltf.scene;
+        m.scale.setScalar(1.06);
+        var wheels = [];
+        m.traverse(function (ch) {
+          if (ch.isMesh && ch.material) {
+            if (ch.material.name === 'Jacket') { ch.material = ch.material.clone(); ch.material.color.setHex(NPC_JACKETS[idx]); }
+            if (ch.material.name === 'Body')   { ch.material = ch.material.clone(); ch.material.color.setHex(NPC_BODIES[idx]); }
+          }
+          if (ch.name === 'wheel_front' || ch.name === 'wheel_rear') wheels.push(ch);
+        });
+        targetGrp.userData.wheels = wheels;
+        targetGrp.add(m);
+      });
+    })(ng, ni);
+
+    var nLane = [-3.65, -2.0, 1.0, 3.25][ni];
+    ng.position.set(nLane, 0, -30 - ni * 25);
+    scene.add(ng);
+    npcBikes.push({ group: ng, lane: nLane, spd: 5.5 + (ni % 3) * 1.1, beam: nBeam, tail: nTail });
   }
 
   // --- EMP Shockwave Ring & Rocket Projectile ---
@@ -1273,8 +1375,8 @@
     scene.fog.density = w.fog;
     roadMat.roughness = 0.82 - w.wet * 0.70;
     roadMat.metalness = 0.06 + w.wet * 0.56;
-    floodMat.opacity = w.flood * 0.42;
-    rainMat.opacity = w.rain * 0.52;
+    floodMat.opacity = w.flood * 0.62;
+    rainMat.opacity = w.rain * 0.68;
     rainLines.visible = w.rain > 0.05;
     lampGlows.forEach(function (g) { g.material.opacity = 0.16 + w.lights * 0.72; });
     lampPools.forEach(function (p) { p.material.opacity = 0.06 + w.lights * 0.34; });
@@ -1341,14 +1443,24 @@
     bumpCombo();
     if (isGift) sfxGift(!!bigGift); else sfxBoost();
   }
+  var camShake = 0, lightningTimer = 0, nextLightningAt = Date.now() + 9000;
   function attackBike(id, amt, label) {
     var b = bikes.find(function (x) { return x.id === id; }); if (!b || raceDone) return;
-    if (b.shield > 0) { showBikePop(id, '🛡 TERLINDUNG!', 'gift'); return; }
+    if (b.shield > 0) {
+      b.shield = Math.max(0, b.shield - 0.8);
+      spawnCrashSparks(b.curX, b.group.position.z);
+      camShake = Math.max(camShake, 0.16);
+      showBikePop(id, '🛡 PANTUL!', 'gift');
+      pulseFlash('rgba(52,211,153,0.20)');
+      sfxGift(false);
+      return;
+    }
     b.dist = Math.max(0, b.dist - amt);
-    b.boost = 0; b.fallTimer = 1.35;
+    b.boost = 0; b.fallTimer = 1.45; b.skidTimer = 1.15; b.skidDir = Math.random() > 0.5 ? 1 : -1;
+    camShake = Math.max(camShake, 0.42);
     spawnCrashSparks(b.curX, b.group.position.z);
-    showBikePop(id, '💥 JATUH! ' + label, 'atk');
-    pulseFlash('rgba(239,68,68,0.22)');
+    showBikePop(id, '💥 ' + label, 'atk');
+    pulseFlash('rgba(239,68,68,0.28)');
     sfxAttack();
   }
 
@@ -1390,13 +1502,13 @@
       if (coins >= 100) {
         bikes.forEach(function (b) { if (b.id !== tId) attackBike(b.id, 30, 'EMP -30m'); });
         boostBike(tId, 42, '👑 SULTAN +42m', true, true);
-        triggerEmpFx(); flashAb('abEmp'); pulseFlash('rgba(56,189,248,0.34)');
+        triggerEmpFx(); camShake = 0.65; flashAb('abEmp'); pulseFlash('rgba(56,189,248,0.42)');
         pushViewerEvent(u, '👑 EMP SULTAN!', 'gift', 120);
         speakLiveEvent('gift', 'Sultan ' + nm + ' turun tangan! EMP aktif semua lawan jatuh!', 4000, true);
       } else if (coins >= 20) {
         var opp = bikes.find(function (b) { return b.id !== tId; }) || leadG;
         attackBike(opp.id, 22, '🍩 Rudal -22m');
-        triggerRocketFx(opp.lane); flashAb('abRocket');
+        triggerRocketFx(opp.lane); camShake = 0.50; flashAb('abRocket');
         pushViewerEvent(u, '🍩 Rudal -22m', 'gift', 55);
         speakLiveEvent('gift', 'Hatur nuhun donatnya ' + nm + '! Rudal meluncur!', 5000, true);
       } else {
@@ -1481,7 +1593,7 @@
     document.getElementById('roundPill').textContent = 'R' + roundNum;
     raceDone = false; clearTimeout(finishTimer);
     document.getElementById('finishBanner').classList.remove('is-open');
-    bikes.forEach(function (b) { b.dist = 0; b.boost = 0; b.shield = 0; b.lean = 0; b.fallTimer = 0; });
+    bikes.forEach(function (b) { b.dist = 0; b.boost = 0; b.shield = 0; b.lean = 0; b.fallTimer = 0; b.skidTimer = 0; });
     raceStart = performance.now();
     speak('Ronde ' + roundNum + ' dimulai! Ketik Beat, Vario, PCX, atau Stylo buat masuk tim sekarang!', true);
   }
@@ -1522,24 +1634,25 @@
     if (Date.now() > comboResetAt && combo > 1) combo = 1;
     document.getElementById('comboVal').textContent = 'x' + combo;
 
-    // Red Light Cycle
+    // Red Light Cycle (moves strictly with roadSpd — NEVER slides on its own!)
     if (!redLightOn && Date.now() > nextRedLightAt && !raceDone) {
-      redLightOn = true; redLightTimer = 5.5; tlGroup.visible = true; tlGroup.position.z = -38;
+      redLightOn = true; redLightTimer = 5.2; tlGroup.visible = true; tlGroup.position.z = -44;
       document.getElementById('trafficBanner').style.display = 'block';
       playKlakson('car');
       speakLiveEvent('light', 'Lampu merah di depan! Hati-hati macet di Bandung!', 16000, false);
     }
     if (redLightOn) {
       redLightTimer -= dt;
-      tlRedMat.color.setHex(0xff3333); tlGrnMat.color.setHex(0x163822); tlHalo.material.opacity = 0.85;
-      tlGroup.position.z += dt * 5.2;
-      if (tlGroup.position.z > -17) tlGroup.position.z = -17;
+      tlRedMat.color.setHex(0xff3333); tlGrnMat.color.setHex(0x163822); tlHalo.material.opacity = 0.90;
+      tlGroup.position.z = Math.min(-17, tlGroup.position.z + roadSpdCur * dt);
       if (redLightTimer <= 0) {
-        redLightOn = false; nextRedLightAt = Date.now() + 30000;
+        redLightOn = false; nextRedLightAt = Date.now() + 32000;
         tlRedMat.color.setHex(0x3a1414); tlGrnMat.color.setHex(0x22c55e); tlHalo.material.opacity = 0;
         document.getElementById('trafficBanner').style.display = 'none';
-        setTimeout(function () { if (!redLightOn) tlGroup.visible = false; }, 1600);
       }
+    } else if (tlGroup.visible) {
+      tlGroup.position.z += roadSpdCur * dt;
+      if (tlGroup.position.z > 12) tlGroup.visible = false;
     }
 
     var wObj = WEATHER_LIST[weatherIdx];
@@ -1593,25 +1706,64 @@
       document.getElementById('lastLapBanner').style.display = 'none';
     }
 
-    // Smooth gentle Bandung road curve (live steering feel like 1000040379!)
-    var curveX = Math.sin(scrollDist * 0.018) * 1.15;
-    camera.position.x += (curveX * 0.55 - camera.position.x) * Math.min(1, dt * 3.0);
-    camera.lookAt(curveX * 1.8, 1.15, -28);
+    // Periodic Lightning Flash during Hujan Deras / Badai Banjir
+    if ((weatherMode === 'banjir' || weatherMode === 'hujan') && Date.now() > nextLightningAt) {
+      lightningTimer = 0.22;
+      nextLightningAt = Date.now() + (weatherMode === 'banjir' ? 5500 + Math.random() * 5500 : 12000 + Math.random() * 8000);
+      pulseFlash('rgba(224,242,254,0.48)');
+      if (sfxEnabled) { var _tc = ac(); if (_tc) tone(_tc, 92, 34, _tc.currentTime, 0.55, 0.09, 'sawtooth'); }
+    }
+    if (lightningTimer > 0) {
+      lightningTimer = Math.max(0, lightningTimer - dt);
+      hemi.intensity = 1.85;
+    } else {
+      hemi.intensity = wObj.id === 'sejuk' ? 0.64 : (wObj.id === 'macet' ? 0.54 : (wObj.id === 'banjir' ? 0.30 : 0.38));
+    }
 
-    // Update Traffic — cars drive ALL the way past the camera (NEVER pop/disappear early!)
-    var carSpdBase = redLightOn ? 0.0 : (weatherMode === 'macet' ? 3.2 : 8.5);
+    // Smooth Bandung road curve + impact camera shake
+    var curveX = Math.sin(scrollDist * 0.018) * 1.15;
+    var shakeX = 0, shakeY = 0;
+    if (camShake > 0.005) {
+      shakeX = (Math.random() - 0.5) * camShake * 0.65;
+      shakeY = (Math.random() - 0.5) * camShake * 0.42;
+      camShake = Math.max(0, camShake - dt * 1.8);
+    }
+    camera.position.x += (curveX * 0.55 - camera.position.x) * Math.min(1, dt * 3.0);
+    camera.position.y = 4.65 + shakeY;
+    camera.lookAt(curveX * 1.8 + shakeX, 1.15 + shakeY * 0.5, -28);
+
+    // Update Traffic Cars & Angkots
+    var carSpdBase = redLightOn ? 0.0 : (weatherMode === 'macet' ? 3.2 : 8.2);
     traffic.forEach(function (c) {
       if (!redLightOn) {
         c.group.position.z += (roadSpd - carSpdBase - (c.spd * 0.25)) * dt;
       }
       if (c.group.position.z > 14.0) {
-        c.group.position.z = -92 - Math.random() * 48;
+        c.group.position.z = -108 - Math.random() * 44;
         c.lane = LANES[Math.floor(Math.random() * LANES.length)];
         c.group.position.x = c.lane;
       }
       var brk = (redLightOn || weatherMode === 'macet') ? 0.95 : (0.35 + wObj.lights * 0.45);
       c.brakeL.material.opacity = brk; c.brakeR.material.opacity = brk;
       c.beam.material.opacity = 0.14 + wObj.lights * 0.38;
+    });
+
+    // Update NPC Commuter Motorcycles
+    npcBikes.forEach(function (nb) {
+      if (!redLightOn) {
+        nb.group.position.z += (roadSpd - nb.spd) * dt;
+        if (nb.group.userData && nb.group.userData.wheels) {
+          var _nw = nb.group.userData.wheels;
+          for (var nwi = 0; nwi < _nw.length; nwi++) _nw[nwi].rotation.x -= dt * Math.max(7, nb.spd * 1.1);
+        }
+      }
+      if (nb.group.position.z > 13.5) {
+        nb.group.position.z = -95 - Math.random() * 42;
+        nb.lane = [-3.65, -2.0, 1.0, 3.25][Math.floor(Math.random() * 4)];
+        nb.group.position.x = nb.lane;
+      }
+      nb.beam.material.opacity = 0.14 + wObj.lights * 0.36;
+      nb.tail.material.opacity = 0.36 + wObj.lights * 0.44 + (redLightOn ? 0.22 : 0);
     });
 
     // Update Bikes visuals, strict anti-overlap lanes, lights, fall tilt & de-overlapped HTML tags
@@ -1651,19 +1803,41 @@
         }
       }
 
-      var weave = Math.sin(b.phase * 0.85) * 0.16;
-      var targetX = Math.max(-4.1, Math.min(4.1, chosenLane + weave));
+      // Occasional hydroplane skid in heavy rain / floodwater (NOT constant wobbling!)
+      if (!redLightOn && (weatherMode === 'banjir' || weatherMode === 'hujan') && b.skidTimer <= 0 && b.fallTimer <= 0) {
+        var slipChance = weatherMode === 'banjir' ? 0.0085 : 0.003;
+        if (Math.random() < slipChance) {
+          b.skidTimer = 0.65;
+          b.skidDir = Math.random() > 0.5 ? 1 : -1;
+          spawnSpray(b.curX, b.group.position.z);
+          if (Math.random() < 0.35) showBikePop(b.id, '💧 LICIN!', '');
+        }
+      }
+      var skidOffset = 0;
+      if (b.skidTimer > 0) {
+        b.skidTimer = Math.max(0, b.skidTimer - dt);
+        skidOffset = Math.sin(b.skidTimer * 18) * 0.34 * (b.skidTimer / 0.65) * b.skidDir;
+        if (weatherMode === 'banjir' || weatherMode === 'hujan') spawnSpray(b.curX, b.group.position.z);
+      }
+
+      var targetX = Math.max(-4.1, Math.min(4.1, chosenLane + skidOffset));
       var prevX = b.curX;
-      b.curX += (targetX - b.curX) * Math.min(1, dt * 6.5);
+      b.curX += (targetX - b.curX) * Math.min(1, dt * 7.5);
       var latVel = (b.curX - prevX) / Math.max(0.01, dt);
       b.group.position.x = b.curX;
-      b.group.position.z += (targetZ - b.group.position.z) * Math.min(1, dt * 5.2);
-      b.group.position.y = Math.abs(Math.sin(b.phase * 3.8)) * 0.035;
+      b.group.position.z += (targetZ - b.group.position.z) * Math.min(1, dt * 5.6);
+      // Planted smooth asphalt contact (no goofy constant hopping!)
+      b.group.position.y = b.fallTimer > 0 ? Math.abs(Math.sin(b.phase * 12)) * 0.06 : 0;
 
-      // Dynamic banking on turns/dodges or dramatic 52° crash fall tilt!
-      var targetTilt = b.fallTimer > 0 ? (Math.sin(b.phase * 14) > 0 ? 0.90 : -0.90) : Math.max(-0.28, Math.min(0.28, -latVel * 0.085 - curveX * 0.04));
-      b.lean += (targetTilt - b.lean) * Math.min(1, dt * 10);
+      // Crisp steering lean on lane change / skid / dramatic hit tilt!
+      var targetTilt = b.fallTimer > 0
+        ? (Math.sin(b.phase * 16) > 0 ? 0.88 : -0.88)
+        : (b.skidTimer > 0
+            ? skidOffset * 1.15
+            : Math.max(-0.26, Math.min(0.26, -latVel * 0.075 - curveX * 0.03)));
+      b.lean += (targetTilt - b.lean) * Math.min(1, dt * 11);
       b.spriteMesh.rotation.z = b.lean;
+      if (b.boost > 0.6 && Math.random() < 0.25) spawnCrashSparks(b.curX, b.group.position.z + 0.65);
       if (b.spriteMesh.userData && b.spriteMesh.userData.wheels && !redLightOn) {
         var _ws = b.spriteMesh.userData.wheels;
         for (var wi = 0; wi < _ws.length; wi++) { _ws[wi].rotation.x -= dt * Math.max(8, roadSpd * 0.85); }
@@ -1677,7 +1851,7 @@
       b.beam.material.opacity = 0.14 + wObj.lights * 0.42;
       b.tailGlow.material.opacity = 0.36 + wObj.lights * 0.50 + (redLightOn ? 0.25 : 0);
 
-      if ((weatherMode === 'hujan' || weatherMode === 'banjir') && Math.random() < 0.25) {
+      if (!redLightOn && (weatherMode === 'hujan' || weatherMode === 'banjir') && Math.random() < (weatherMode === 'banjir' ? 0.58 : 0.30)) {
         spawnSpray(b.curX, b.group.position.z);
       }
 
@@ -1713,12 +1887,14 @@
     if (rainLines.visible) {
       var rp = rainGeo.attributes.position.array;
       for (var i = 0; i < RAIN_COUNT; i++) {
-        rp[i * 6 + 1] -= 22 * dt; rp[i * 6 + 4] -= 22 * dt;
-        rp[i * 6 + 2] += 10 * dt; rp[i * 6 + 5] += 10 * dt;
+        var _rSpd = weatherMode === 'banjir' ? 28 : 22;
+        rp[i * 6] -= (weatherMode === 'banjir' ? 4.8 : 2.2) * dt; rp[i * 6 + 3] -= (weatherMode === 'banjir' ? 4.8 : 2.2) * dt;
+        rp[i * 6 + 1] -= _rSpd * dt; rp[i * 6 + 4] -= _rSpd * dt;
+        rp[i * 6 + 2] += 11 * dt; rp[i * 6 + 5] += 11 * dt;
         if (rp[i * 6 + 1] < 0 || rp[i * 6 + 2] > 10) {
-          var nx = (Math.random() - 0.5) * 18, ny = 12 + Math.random() * 4, nz = -Math.random() * 68 + 6;
+          var nx = (Math.random() - 0.5) * 26, ny = 13 + Math.random() * 4, nz = -Math.random() * 72 + 8;
           rp[i * 6] = nx; rp[i * 6 + 1] = ny; rp[i * 6 + 2] = nz;
-          rp[i * 6 + 3] = nx - 0.08; rp[i * 6 + 4] = ny - 0.95; rp[i * 6 + 5] = nz;
+          rp[i * 6 + 3] = nx - 0.24; rp[i * 6 + 4] = ny - 1.35; rp[i * 6 + 5] = nz + 0.14;
         }
       }
       rainGeo.attributes.position.needsUpdate = true;
