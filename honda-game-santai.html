@@ -97,8 +97,8 @@
   .bt-pop.is-gift { background: linear-gradient(135deg, #f59e0b, #d97706); color: #160e03; }
 
   #audioUnlockPill {
-    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 242px); transform: translateX(-50%);
-    z-index: 40; display: none; padding: 7px 14px; border-radius: 999px;
+    position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 178px); transform: translateX(-50%);
+    z-index: 40; display: none; padding: 5px 12px; border-radius: 999px;
     border: 1px solid rgba(255,255,255,0.28);
     background: rgba(14,15,18,0.88); color: #fff; font-weight: 800; font-size: 11px; white-space: nowrap;
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
@@ -112,7 +112,7 @@
   /* HUD Layout (TikTok Live Safe Zones) */
   .hud-top {
     position: fixed; left: 0; right: 0; top: 0; z-index: 20;
-    padding: calc(env(safe-area-inset-top, 0px) + 46px) 56px 0 12px;
+    padding: calc(env(safe-area-inset-top, 0px) + 46px) 12px 0 12px;
     display: flex; flex-direction: column; gap: 6px; pointer-events: none;
   }
   .top-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; pointer-events: auto; }
@@ -194,7 +194,7 @@
 
   /* Right Gift Legend Board */
   .action-board {
-    position: fixed; right: 64px; top: calc(env(safe-area-inset-top, 0px) + 178px);
+    position: fixed; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 186px);
     z-index: 19; width: 108px; background: rgba(14,15,18,0.78);
     border: 1px solid rgba(255,255,255,0.16); border-radius: 14px;
     padding: 6px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
@@ -217,7 +217,7 @@
   /* Bottom Rank Strip + Promo Ticker */
   .hud-bottom {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-    padding: 0 64px calc(env(safe-area-inset-bottom, 0px) + 146px) 12px;
+    padding: 0 12px calc(env(safe-area-inset-bottom, 0px) + 146px) 12px;
     display: flex; flex-direction: column; gap: 6px; pointer-events: none;
   }
   .rank-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
@@ -1577,7 +1577,7 @@
     var rem = RACE_DIST - leader.dist;
     if (rem < 110) {
       finishGroup.visible = true;
-      finishGroup.position.z = -rem * 0.85 - 2.0;
+      finishGroup.position.z = -rem * 0.85 - 13.5;
     } else finishGroup.visible = false;
 
     if (!lastLapAnnounced && rem <= 380 && !raceDone) {
@@ -1609,29 +1609,45 @@
       c.beam.material.opacity = 0.14 + wObj.lights * 0.38;
     });
 
-    // Update Bikes visuals, strict anti-overlap lanes, lights, fall tilt & projected HTML tags
+    // Update Bikes visuals, strict anti-overlap lanes, lights, fall tilt & de-overlapped HTML tags
     var w = window.innerWidth, h = window.innerHeight;
+    var tagCoords = [];
     bikes.forEach(function (b) {
       var rankIdx = sorted.indexOf(b);
-      var diff = b.dist - leader.dist;
-      var targetZ = Math.max(-15.5, Math.min(-1.6, -diff * 0.26 - 3.8));
-      for (var k = 0; k < traffic.length; k++) {
-        var cAhead = traffic[k];
-        if (Math.abs(cAhead.group.position.x - b.curX) < 1.35 && cAhead.group.position.z < targetZ + 1.0 && cAhead.group.position.z > targetZ - 3.8) {
-          targetZ = Math.max(-1.6, cAhead.group.position.z + 4.4);
-          targetZ = Math.min(-1.4, targetZ);
+      var gap = Math.max(0, leader.dist - b.dist);
+      var targetZ = Math.min(-1.5, -13.5 + Math.min(12.0, gap * 0.38));
+
+      // Smart lane-switch avoidance so bikes never clip into wide angkot/cars
+      var chosenLane = b.lane;
+      var laneBlocked = function (ln, zRef) {
+        for (var ci = 0; ci < traffic.length; ci++) {
+          var tc = traffic[ci];
+          if (Math.abs(tc.group.position.x - ln) < 1.35 &&
+              tc.group.position.z < zRef + 3.2 &&
+              tc.group.position.z > zRef - 11.5) return true;
+        }
+        return false;
+      };
+      if (laneBlocked(chosenLane, targetZ)) {
+        var openLane = LANES.slice().sort(function (a, c2) {
+          return Math.abs(a - b.lane) - Math.abs(c2 - b.lane);
+        }).find(function (ln) { return !laneBlocked(ln, targetZ); });
+        if (openLane !== undefined) {
+          chosenLane = openLane;
+        } else {
+          for (var k = 0; k < traffic.length; k++) {
+            var cAhead = traffic[k];
+            if (Math.abs(cAhead.group.position.x - b.curX) < 1.45 &&
+                cAhead.group.position.z < targetZ + 1.5 &&
+                cAhead.group.position.z > targetZ - 6.0) {
+              targetZ = Math.min(1.8, Math.max(targetZ, cAhead.group.position.z + 4.8));
+            }
+          }
         }
       }
-      var dodge = 0;
-      for (var ci2 = 0; ci2 < traffic.length; ci2++) {
-        var tc = traffic[ci2];
-        if (Math.abs(tc.group.position.z - b.group.position.z) < 5.2 && Math.abs(tc.group.position.x - b.lane) < 0.95) {
-          dodge = b.lane <= 0 ? 0.62 : -0.62;
-          break;
-        }
-      }
-      var weave = Math.sin(b.phase * 0.85) * 0.22 + dodge;
-      var targetX = Math.max(-4.1, Math.min(4.1, b.lane + weave));
+
+      var weave = Math.sin(b.phase * 0.85) * 0.16;
+      var targetX = Math.max(-4.1, Math.min(4.1, chosenLane + weave));
       var prevX = b.curX;
       b.curX += (targetX - b.curX) * Math.min(1, dt * 6.5);
       var latVel = (b.curX - prevX) / Math.max(0.01, dt);
@@ -1657,17 +1673,29 @@
       }
 
       // Project label above helmet
-      tmpVec.set(b.curX, 2.06 + (rankIdx % 2) * 0.24, b.group.position.z).project(camera);
+      tmpVec.set(b.curX, 2.08 + (rankIdx % 2) * 0.22, b.group.position.z).project(camera);
       var sx = (tmpVec.x * 0.5 + 0.5) * w, sy = (-tmpVec.y * 0.5 + 0.5) * h;
-      b.tagEl.style.transform = 'translate(' + sx.toFixed(1) + 'px,' + sy.toFixed(1) + 'px) translate(-50%,-100%)';
-      b.rankEl.textContent = (rankIdx === 0 ? '👑 ' : '') + '#' + (rankIdx + 1);
-      b.pillEl.classList.toggle('is-lead', rankIdx === 0);
+      tagCoords.push({ b: b, sx: sx, sy: sy, rankIdx: rankIdx });
 
       if (b.popTimer > 0) {
         b.popTimer -= dt;
         if (b.popTimer <= 0) b.popEl.classList.remove('is-on');
       }
     });
+
+    // Screen-space de-overlap for floating bike name tags
+    tagCoords.sort(function (a, c2) { return c2.sy - a.sy; });
+    for (var ti = 0; ti < tagCoords.length; ti++) {
+      for (var tj = 0; tj < ti; tj++) {
+        if (Math.abs(tagCoords[ti].sx - tagCoords[tj].sx) < 82 && Math.abs(tagCoords[ti].sy - tagCoords[tj].sy) < 24) {
+          tagCoords[ti].sy = tagCoords[tj].sy - 26;
+        }
+      }
+      var tcItem = tagCoords[ti];
+      tcItem.b.tagEl.style.transform = 'translate(' + tcItem.sx.toFixed(1) + 'px,' + tcItem.sy.toFixed(1) + 'px) translate(-50%,-100%)';
+      tcItem.b.rankEl.textContent = (tcItem.rankIdx === 0 ? '👑 ' : '') + '#' + (tcItem.rankIdx + 1);
+      tcItem.b.pillEl.classList.toggle('is-lead', tcItem.rankIdx === 0);
+    }
 
     // Subtle parallax on panoramic Bandung horizon backdrop
     bgEl.style.backgroundPosition = 'center ' + (22 + Math.sin(now * 0.00025) * 1.2).toFixed(2) + '%';
@@ -1731,11 +1759,15 @@
       if (dot) dot.style.left = Math.min(100, (b.dist / RACE_DIST) * 100).toFixed(1) + '%';
     });
 
-    document.getElementById('rankStrip').innerHTML = sorted.map(function (b, i) {
+    var _rankSig = sorted.map(function (b, i) { return b.id + i + Math.round(b.dist) + (teamMembers[b.id] ? Object.keys(teamMembers[b.id]).length : 0); }).join('|');
+    if (_rankSig !== window.__lastRankSigV397) {
+      window.__lastRankSigV397 = _rankSig;
+      document.getElementById('rankStrip').innerHTML = sorted.map(function (b, i) {
       return '<div class="rk-card' + (i === 0 ? ' is-1' : '') + '">' +
         '<div class="rk-top"><span class="rk-dot" style="background:' + b.hex + '"></span>' + (i === 0 ? '👑 ' : '') + '#' + (i + 1) + ' ' + b.name + '</div>' +
         '<div class="rk-bot"><span>' + Math.round(b.dist) + 'm</span><span>👥' + getTeamCount(b.id) + '</span></div></div>';
     }).join('');
+    }
 
     // Check Finish
     if (!raceDone && leader.dist >= RACE_DIST) {
