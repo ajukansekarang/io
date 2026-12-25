@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
 <meta name="theme-color" content="#0b1018" />
-<title>Sirkuit Honda Bandung Live · TV Broadcast (v425)</title>
+<title>Balap Sirkuit TV · Honda Bandung (v426 Fixed Asphalt & Broadcast)</title>
 <style>
   :root {
     --beat: #0A84FF;
@@ -490,7 +490,7 @@
   scene.fog = new THREE.FogExp2(WEATHER_MODES[0].fog, WEATHER_MODES[0].fogD);
 
   var camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.5, 420);
-  var hemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, WEATHER_MODES[0].hemi);
+  var hemi = new THREE.HemisphereLight(0xe0f2fe, 0x334155, Math.max(0.75, WEATHER_MODES[0].hemi));
   scene.add(hemi);
   var sun = new THREE.DirectionalLight(WEATHER_MODES[0].sunCol, WEATHER_MODES[0].sun);
   sun.position.set(45, 75, 40);
@@ -519,7 +519,7 @@
   ];
   var circuitCurve = new THREE.CatmullRomCurve3(trackPts, true, 'catmullrom', 0.45);
   var SEGS = 280;
-  var TRACK_W = 11.4;
+  var TRACK_W = 12.6;
 
   // Build asphalt ribbon + red-white rumble curbs + checkered finish texture
   var roadTex = (function () {
@@ -555,7 +555,7 @@
       uvs.push(0, (i / SEGS) * repeatV, 1, (i / SEGS) * repeatV);
       if (i < SEGS) {
         var a = i * 2, b = a + 1, c = a + 2, d = a + 3;
-        idx.push(a, c, b, b, c, d);
+        idx.push(a, b, c, b, d, c);
       }
     }
     var geo = new THREE.BufferGeometry();
@@ -566,7 +566,11 @@
     return new THREE.Mesh(geo, mat);
   }
 
-  scene.add(buildRibbon(TRACK_W / 2, 0.0, new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.86, metalness: 0.08 }), 42, 0, 0));
+  roadTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4);
+  var gravelMat = new THREE.MeshStandardMaterial({ color: 0x8d8272, roughness: 0.98, metalness: 0.0, side: THREE.DoubleSide });
+  scene.add(buildRibbon(TRACK_W / 2 + 4.2, -0.05, gravelMat, 24, 0, 0));
+  var roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.78, metalness: 0.14, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+  scene.add(buildRibbon(TRACK_W / 2, 0.02, roadMat, 48, 0, 0));
 
   // Red & white rumble curbs on both edges
   var curbTex = (function () {
@@ -576,9 +580,10 @@
     g.fillStyle = '#f8fafc'; g.fillRect(0, 64, 32, 64);
     var tx = new THREE.CanvasTexture(c); tx.wrapS = THREE.RepeatWrapping; tx.wrapT = THREE.RepeatWrapping; return tx;
   })();
-  var curbMat = new THREE.MeshStandardMaterial({ map: curbTex, roughness: 0.72 });
-  scene.add(buildRibbon(0.55, 0.04, curbMat, 96, -TRACK_W / 2 - 0.55, -TRACK_W / 2 - 0.55));
-  scene.add(buildRibbon(0.55, 0.04, curbMat, 96, TRACK_W / 2 + 0.55, TRACK_W / 2 + 0.55));
+  curbTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4);
+  var curbMat = new THREE.MeshStandardMaterial({ map: curbTex, roughness: 0.68, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  scene.add(buildRibbon(0.68, 0.05, curbMat, 110, -TRACK_W / 2 - 0.68, -TRACK_W / 2 - 0.68));
+  scene.add(buildRibbon(0.68, 0.05, curbMat, 110, TRACK_W / 2 + 0.68, TRACK_W / 2 + 0.68));
 
   // Start / Finish Checkered Gantry Arch at t = 0
   var sfPos = circuitCurve.getPointAt(0);
@@ -608,8 +613,8 @@
     }
     return new THREE.CanvasTexture(c);
   })();
-  var sfLine = new THREE.Mesh(new THREE.PlaneGeometry(TRACK_W, 2.4), new THREE.MeshBasicMaterial({ map: chkTex }));
-  sfLine.rotation.x = -Math.PI / 2; sfLine.position.y = 0.06; sfGrp.add(sfLine);
+  var sfLine = new THREE.Mesh(new THREE.PlaneGeometry(TRACK_W, 2.6), new THREE.MeshBasicMaterial({ map: chkTex, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 }));
+  sfLine.rotation.x = -Math.PI / 2; sfLine.position.y = 0.07; sfGrp.add(sfLine);
   scene.add(sfGrp);
 
   // Trackside barriers, stadium floodlight towers, sponsor boards & grandstands
@@ -622,7 +627,7 @@
     var btan = circuitCurve.getTangentAt(bt).normalize();
     var br = new THREE.Vector3().crossVectors(btan, upV).normalize();
     [-1, 1].forEach(function (side) {
-      var off = bp.clone().addScaledVector(br, side * (TRACK_W / 2 + 2.4));
+      var off = bp.clone().addScaledVector(br, side * (TRACK_W / 2 + 3.6));
       var bd = new THREE.Mesh(
         new THREE.BoxGeometry(0.45, 1.15, 5.2),
         new THREE.MeshStandardMaterial({ color: boardCols[(bi + (side > 0 ? 1 : 0)) % boardCols.length], roughness: 0.65 })
@@ -724,9 +729,21 @@
       meshWrap.add(m);
     });
 
+    // Soft grounded contact shadow so each scooter feels planted on asphalt
+    var sCvs = document.createElement('canvas'); sCvs.width = 64; sCvs.height = 64;
+    var sCtx = sCvs.getContext('2d');
+    var sGrad = sCtx.createRadialGradient(32, 32, 4, 32, 32, 30);
+    sGrad.addColorStop(0, 'rgba(0,0,0,0.62)'); sGrad.addColorStop(1, 'rgba(0,0,0,0)');
+    sCtx.fillStyle = sGrad; sCtx.fillRect(0, 0, 64, 64);
+    var bikeSh = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.85, 3.1),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sCvs), transparent: true, depthWrite: false, side: THREE.DoubleSide })
+    );
+    bikeSh.rotation.x = -Math.PI / 2; bikeSh.position.y = 0.06; grp.add(bikeSh);
+
     // Leader ring & nitro glow & shield dome
     var ring = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.45, 24), new THREE.MeshBasicMaterial({ color: 0xf5c451, side: THREE.DoubleSide, transparent: true, opacity: 0.78 }));
-    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; ring.visible = false; grp.add(ring); b.leadRing = ring;
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.09; ring.visible = false; grp.add(ring); b.leadRing = ring;
 
     var shield = new THREE.Mesh(new THREE.SphereGeometry(1.75, 16, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.24, wireframe: true }));
     shield.position.y = 1.05; shield.visible = false; grp.add(shield); b.shieldMesh = shield;
