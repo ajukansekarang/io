@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
 <meta name="theme-color" content="#0d111a" />
-<title>Sirkuit Honda Bandung · GP 7-Seri Smooth 8 (v443)</title>
+<title>Sirkuit Honda Bandung · GP Clean Pro (v444)</title>
 <style>
   /* Apple iOS Human Interface Guidelines (Dark Mode Frosted Glass Tokens) */
   :root {
@@ -72,9 +72,9 @@
   .bt-pop.is-atk { background: var(--vario); }
   .bt-pop.is-gift { background: var(--pcx); color: #1c1917; }
   .bt-pill {
-    display: flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
-    background: rgba(20, 20, 24, 0.72); border: 0.5px solid rgba(255,255,255,0.20);
-    font-size: 10px; font-weight: 700; color: var(--label); white-space: nowrap;
+    display: flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 999px;
+    background: rgba(18, 20, 26, 0.62); border: 0.5px solid rgba(255,255,255,0.16);
+    font-size: 9px; font-weight: 700; color: var(--label); white-space: nowrap;
     backdrop-filter: blur(12px) saturate(140%); -webkit-backdrop-filter: blur(12px) saturate(140%);
     box-shadow: 0 3px 10px rgba(0,0,0,0.30);
     letter-spacing: -0.01em;
@@ -158,7 +158,7 @@
   /* Slim Collapsible Gift Legend (respects TikTok right edge!) */
   .action-board {
     position: fixed; right: 10px; top: calc(var(--safe-top) + 236px);
-    z-index: 20; width: 92px; background: var(--mat-regular); border: 0.5px solid var(--hairline);
+    z-index: 20; width: 84px; background: var(--mat-regular); border: 0.5px solid var(--hairline);
     border-radius: var(--r-md); padding: 5px; backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
   }
   .ab-head { display: flex; align-items: center; justify-content: space-between; font-size: 9px; font-weight: 700; color: var(--gold); padding: 1px 3px 3px; }
@@ -392,7 +392,7 @@
     </svg>
   </div>
   <div class="cam-live-pill"><span class="cam-live-dot"></span><span id="camLiveTxt">STARTING GRID · LIVE</span></div>
-  <div class="mvp-pill" id="mvpPill">👑 MVP: Menunggu supporter</div>
+  <div class="mvp-pill" id="mvpPill" style="display:none;">👑 MVP: Menunggu supporter</div>
   <div class="viewer-feed" id="viewerFeed"></div>
 </div>
 
@@ -1560,12 +1560,13 @@
     d.className = 'vf-item' + (kind === 'atk' ? ' is-atk' : (kind === 'gift' ? ' is-gift' : ''));
     d.textContent = u + ' ' + label;
     feed.insertBefore(d, feed.firstChild);
-    while (feed.children.length > 2) feed.removeChild(feed.lastChild);
+    while (feed.children.length > 1) feed.removeChild(feed.lastChild);
+    setTimeout(function () { if (d && d.parentNode) { d.style.transition = 'opacity 0.4s'; d.style.opacity = '0'; setTimeout(function () { if (d && d.parentNode) d.parentNode.removeChild(d); }, 420); } }, 3800);
   }
   function focusCamOnEvent(targetId, label, durationMs) {
-    eventCamTargetId = targetId;
-    eventCamLabel = label;
-    eventCamUntil = Date.now() + (durationMs || 2600);
+    // Kept intentionally gentle: never hijack/whip the camera away from the pack!
+    // (Prevents motion sickness when chat/likes/gifts fire rapidly.)
+    return;
   }
   function boostBike(id, amt, label, isGift, bigGift) {
     var b = bikes.find(function (x) { return x.id === id; }); if (!b || racePhase !== 'racing') return;
@@ -1728,8 +1729,8 @@
   });
 
   // --- Choreographed Auto TV Camera Order: FRONT -> CHASE (Back) -> HELI (Above) -> DUEL -> LEADER (when far!) ---
-  var camUserMode = 'auto', camActiveMode = 'front', camHoldUntil = 0, camSeqIdx = 0;
-  var autoSequence = ['front', 'chase', 'heli', 'duel'];
+  var camUserMode = 'auto', camActiveMode = 'chase', camHoldUntil = 0, camSeqIdx = 0;
+  var autoSequence = ['chase', 'heli', 'chase', 'duel'];
   var camOrder = ['auto', 'front', 'chase', 'heli', 'duel', 'leader'];
   var btnCamMode = document.getElementById('btnCamMode');
   btnCamMode.addEventListener('click', function () {
@@ -1777,7 +1778,7 @@
     document.body.classList.remove('is-podium');
     podiumGrp.visible = false; raceDone = false; racePhase = 'countdown';
     countdownStart = performance.now(); lastCdStep = -1;
-    camSeqIdx = 0; camActiveMode = 'front'; camHoldUntil = 0; eventCamUntil = 0;
+    camSeqIdx = 0; camActiveMode = 'chase'; camHoldUntil = 0; eventCamUntil = 0;
     bikes.forEach(function (b, i) {
       var row = Math.floor(i / 2);
       b.dist = -3.4 - row * 3.0; b.boost = 0; b.shield = 0; b.fallTimer = 0; b.lean = 0;
@@ -1899,7 +1900,7 @@
       else if (elap < 3.65) {
         if (lastCdStep !== 0) {
           lastCdStep = 0; setGantryLights(5, true); sgTxt.textContent = 'GAS!'; sgTxt.className = 'sg-txt is-go';
-          sfxBeep(true); racePhase = 'racing'; raceStart = now; camHoldUntil = now + 3800; camActiveMode = 'front';
+          sfxBeep(true); racePhase = 'racing'; raceStart = now; camHoldUntil = now + 11000; camActiveMode = 'chase';
           speak('Lampu hijau menyala! Balapan ronde ' + roundNum + ' dimulai!', true);
         }
       }
@@ -2038,7 +2039,7 @@
             desired = autoSequence[camSeqIdx];
             if (desired === 'duel' && minDG > 24) desired = 'chase';
           }
-          camHoldUntil = now + 4200;
+          camHoldUntil = now + 11000;
         } else if (camUserMode === 'auto') {
           desired = camActiveMode;
         }
@@ -2053,12 +2054,12 @@
           tLook.copy(leader.group.position).addScaledVector(ltLead, -3.0).add(new THREE.Vector3(0, 0.2, 0));
           camTxt.textContent = 'FRONT CAM · LIVE';
         } else if (camActiveMode === 'chase') {
-          tPos.copy(leader.group.position).addScaledVector(ltLead, -13.0).add(new THREE.Vector3(0, 5.2, 0));
-          tLook.copy(leader.group.position).addScaledVector(ltLead, 9.0).add(new THREE.Vector3(0, 0.2, 0));
+          tPos.copy(leader.group.position).addScaledVector(ltLead, -15.5).add(new THREE.Vector3(0, 6.2, 0));
+          tLook.copy(leader.group.position).addScaledVector(ltLead, 8.5).add(new THREE.Vector3(0, -0.4, 0));
           camTxt.textContent = 'CHASE CAM · LIVE';
         } else if (camActiveMode === 'heli') {
-          tPos.copy(leader.group.position).addScaledVector(ltLead, -18.5).addScaledVector(lRLead, -12.5).add(new THREE.Vector3(0, 14.5, 0));
-          tLook.copy(leader.group.position).addScaledVector(ltLead, 6.0).add(new THREE.Vector3(0, 0.6, 0));
+          tPos.copy(leader.group.position).addScaledVector(ltLead, -20.0).addScaledVector(lRLead, -9.5).add(new THREE.Vector3(0, 15.5, 0));
+          tLook.copy(leader.group.position).addScaledVector(ltLead, 6.0).add(new THREE.Vector3(0, 0.0, 0));
           camTxt.textContent = 'HELI CAM · BANDUNG';
         } else if (camActiveMode === 'duel') {
           var mid = duelA.group.position.clone().lerp(duelB.group.position, 0.5);
@@ -2074,11 +2075,11 @@
           camTxt.textContent = 'LEADER · #1 ' + leader.name.toUpperCase() + ' (+' + gap12 + 'm)';
         }
       }
-      var targetFov = 50 + Math.min(8, leader.boost * 3.0);
-      camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 4.5);
+      var targetFov = 48;
+      camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 2.0);
       camera.updateProjectionMatrix();
-      camPosSm.lerp(tPos, Math.min(1, dt * 2.8));
-      camLookSm.lerp(tLook, Math.min(1, dt * 4.4));
+      camPosSm.lerp(tPos, Math.min(1, dt * 1.45));
+      camLookSm.lerp(tLook, Math.min(1, dt * 2.15));
       camera.position.copy(camPosSm); camera.lookAt(camLookSm);
     }
 
@@ -2104,7 +2105,7 @@
       b.tagEl.style.opacity = '1';
       b.tagEl.style.transform = 'translate3d(' + b.sxSm.toFixed(1) + 'px,' + b.sySm.toFixed(1) + 'px,0) translate(-50%,-100%)';
       var gM = Math.max(0, Math.round(leader.dist - b.dist));
-      var emo = b.fallTimer > 0 ? '😵 ' : (b.shield > 0 ? '🛡 ' : (rankIdx === 0 ? '👑 ' : (gM > 80 ? '😰 ' : '')));
+      var emo = b.fallTimer > 0 ? '⚠ ' : (b.shield > 0 ? '🛡 ' : (rankIdx === 0 ? '👑 ' : ''));
       b.rankEl.textContent = racePhase === 'countdown' ? ('#' + (rankIdx + 1)) : (rankIdx === 0 ? (emo + '#1') : (emo + '#' + (rankIdx + 1) + (gM > 14 ? ' -' + gM + 'm' : '')));
       b.pillEl.classList.toggle('is-lead', rankIdx === 0);
     });
@@ -2131,7 +2132,7 @@
         }
       });
       document.getElementById('rankStrip').innerHTML = sorted.map(function (b, i) {
-        return '<div class="rk-card' + (i === 0 ? ' is-1' : '') + '"><div class="rk-top" style="font-size:8.6px;"><span class="rk-dot" style="background:' + b.hex + '"></span>' + (i === 0 ? '👑' : '') + '#' + (i + 1) + ' ' + b.name + '</div><div class="rk-bot" style="font-size:8px;margin-top:1px;"><span>' + Math.max(0, Math.round(b.dist)) + 'm</span><span>' + (seasonPts[b.id] || 0) + 'p · 👥' + getTeamCount(b.id) + '</span></div></div>';
+        return '<div class="rk-card' + (i === 0 ? ' is-1' : '') + '"><div class="rk-top" style="font-size:8.6px;"><span class="rk-dot" style="background:' + b.hex + '"></span>' + (i === 0 ? '👑' : '') + '#' + (i + 1) + ' ' + b.name + '</div><div class="rk-bot" style="font-size:8px;margin-top:1px;"><span>' + Math.max(0, Math.round(b.dist)) + 'm</span><span>' + (seasonPts[b.id] > 0 ? seasonPts[b.id] + 'pt' : '') + '</span></div></div>';
       }).join('');
     }
 
