@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v406 Real Sketchfab Cars & City Pack)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v407 Real Train, Night City & Cybercity)</title>
 <style>
   :root {
     --beat: #22a7f0;
@@ -44,6 +44,7 @@
   #bandungBg.w-banjir { filter: brightness(0.50) saturate(0.58) contrast(1.12) hue-rotate(-10deg); }
   #bandungBg.w-macet  { filter: brightness(0.84) saturate(1.12) sepia(0.14); }
   #bandungBg.w-malam  { filter: brightness(0.32) saturate(1.22) contrast(1.22) hue-rotate(-14deg); }
+  #bandungBg.w-neon   { filter: brightness(0.28) saturate(1.65) contrast(1.32) hue-rotate(-42deg); }
 
   /* Subtle vignette & rain overlay on top of sky */
   #weatherTint {
@@ -54,6 +55,7 @@
   #weatherTint.w-banjir { background: linear-gradient(180deg, rgba(8,22,34,0.44) 0%, rgba(14,44,58,0.22) 55%, rgba(10,36,48,0.36) 100%); }
   #weatherTint.w-macet  { background: linear-gradient(180deg, rgba(96,52,24,0.18) 0%, rgba(60,34,18,0.06) 55%, rgba(30,18,12,0.20) 100%); }
   #weatherTint.w-malam  { background: linear-gradient(180deg, rgba(6,12,28,0.62) 0%, rgba(10,18,38,0.34) 55%, rgba(16,12,26,0.48) 100%); }
+  #weatherTint.w-neon   { background: linear-gradient(180deg, rgba(16,6,34,0.62) 0%, rgba(6,24,48,0.32) 55%, rgba(36,8,44,0.46) 100%); }
 
   #glWrap { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; }
   #glWrap canvas { display: block; width: 100% !important; height: 100% !important; transform: translateZ(0); will-change: transform; }
@@ -472,6 +474,7 @@
   var WEATHER_LIST = [
     { id: 'sejuk',  label: '🏔 Sejuk',  rain: 0.0,  flood: 0.0,  fog: 0.0028, fogCol: 0x89b4d8, speedMul: 1.00, wet: 0.12, lights: 0.20 },
     { id: 'malam',  label: '🌙 Malam',  rain: 0.0,  flood: 0.0,  fog: 0.0048, fogCol: 0x0b1328, speedMul: 1.02, wet: 0.42, lights: 1.00 },
+    { id: 'neon',   label: '🌆 Neon',   rain: 0.0,  flood: 0.14, fog: 0.0052, fogCol: 0x160b2e, speedMul: 1.06, wet: 0.85, lights: 1.00 },
     { id: 'hujan',  label: '🌧 Hujan',  rain: 0.82, flood: 0.28, fog: 0.0056, fogCol: 0x3c5875, speedMul: 0.86, wet: 0.86, lights: 1.00 },
     { id: 'banjir', label: '⛈ Badai',  rain: 0.96, flood: 0.56, fog: 0.0068, fogCol: 0x284359, speedMul: 0.70, wet: 1.00, lights: 1.00 },
     { id: 'macet',  label: '🚗 Macet',  rain: 0.0,  flood: 0.0,  fog: 0.0042, fogCol: 0x8a705c, speedMul: 0.72, wet: 0.20, lights: 0.75 }
@@ -1210,12 +1213,73 @@
   var whooshGroup = new THREE.Group();
   whooshGroup.position.set(ROAD_W / 2 + 6.15, 7.30, -145);
   scene.add(whooshGroup);
-  gltfLoader.load('assets/models/whoosh_train.glb', function (gltf) {
-    var wm = gltf.scene;
-    upgradeGlbTextures(wm);
-    whooshGroup.add(wm);
+  gltfLoader.load('assets/models/tangara_train.glb', function (gltf) {
+    var tm = gltf.scene;
+    upgradeGlbTextures(tm);
+    tm.traverse(function (ch) { if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; } });
+    var holder = new THREE.Group();
+    holder.add(tm);
+    holder.updateMatrixWorld(true);
+    var bx = new THREE.Box3().setFromObject(holder);
+    var sz = new THREE.Vector3(); bx.getSize(sz);
+    var longDim = Math.max(sz.x, sz.z, 0.01);
+    if (sz.x > sz.z) holder.rotation.y = Math.PI / 2;
+    var sc = 34.0 / longDim;
+    holder.scale.setScalar(sc);
+    holder.updateMatrixWorld(true);
+    var bx2 = new THREE.Box3().setFromObject(holder);
+    var cen = new THREE.Vector3(); bx2.getCenter(cen);
+    holder.position.x -= cen.x;
+    holder.position.z -= cen.z;
+    holder.position.y -= bx2.min.y;
+    whooshGroup.add(holder);
+  }, undefined, function () {
+    gltfLoader.load('assets/models/whoosh_train.glb', function (gltf) {
+      upgradeGlbTextures(gltf.scene);
+      whooshGroup.add(gltf.scene);
+    });
   });
   var whooshCooldown = 2.0, whooshActive = false;
+
+  // Lazy-loaded real Sketchfab distant skylines for 🌙 Malam (`city_night.glb`) & 🌆 Neon (`cybercity.glb`)
+  var nightCityGrp = new THREE.Group(); nightCityGrp.visible = false; scene.add(nightCityGrp);
+  var cyberCityGrp = new THREE.Group(); cyberCityGrp.visible = false; scene.add(cyberCityGrp);
+  var _nightLoaded = false, _cyberLoaded = false;
+  function loadBackdropCity(kind) {
+    if (kind === 'malam' && !_nightLoaded) {
+      _nightLoaded = true;
+      gltfLoader.load('assets/models/city_night.glb', function (gltf) {
+        var m = gltf.scene;
+        upgradeGlbTextures(m);
+        var bx = new THREE.Box3().setFromObject(m);
+        var sz = new THREE.Vector3(); bx.getSize(sz);
+        var maxXZ = Math.max(sz.x, sz.z, 0.01);
+        var sc = 120.0 / maxXZ;
+        m.scale.setScalar(sc);
+        m.updateMatrixWorld(true);
+        var b2 = new THREE.Box3().setFromObject(m);
+        var cen = new THREE.Vector3(); b2.getCenter(cen);
+        m.position.set(-cen.x, -b2.min.y - 1.5, -135 - cen.z);
+        nightCityGrp.add(m);
+      });
+    } else if (kind === 'neon' && !_cyberLoaded) {
+      _cyberLoaded = true;
+      gltfLoader.load('assets/models/cybercity.glb', function (gltf) {
+        var m = gltf.scene;
+        upgradeGlbTextures(m);
+        var bx = new THREE.Box3().setFromObject(m);
+        var sz = new THREE.Vector3(); bx.getSize(sz);
+        var maxXZ = Math.max(sz.x, sz.z, 0.01);
+        var sc = 135.0 / maxXZ;
+        m.scale.setScalar(sc);
+        m.updateMatrixWorld(true);
+        var b2 = new THREE.Box3().setFromObject(m);
+        var cen = new THREE.Vector3(); b2.getCenter(cen);
+        m.position.set(-cen.x, -b2.min.y - 1.2, -138 - cen.z);
+        cyberCityGrp.add(m);
+      });
+    }
+  }
 
   // Modern Street Lamps (.glb) with warm glowing halo & wet-road light pool
   var lampWarmTex = makeRadialTex([[0, 'rgba(255,244,204,0.95)'], [0.35, 'rgba(253,224,132,0.45)'], [1, 'rgba(253,224,132,0)']]);
@@ -1606,11 +1670,15 @@
     floodMat.opacity = w.flood * 0.34;
     rainMat.opacity = w.rain * 0.68;
     rainLines.visible = w.rain > 0.05;
-    lampGlows.forEach(function (g) { g.material.opacity = w.id === 'malam' ? 1.0 : (0.16 + w.lights * 0.72); });
-    lampPools.forEach(function (p) { p.material.opacity = w.id === 'malam' ? 0.62 : (0.06 + w.lights * 0.34); });
-    hemi.intensity = w.id === 'sejuk' ? 0.64 : (w.id === 'malam' ? 0.24 : (w.id === 'macet' ? 0.54 : 0.38));
-    sun.intensity = w.id === 'malam' ? 0.22 : (w.id === 'banjir' ? 0.62 : 1.12);
-    sun.color.setHex(w.id === 'malam' ? 0x6ea8ff : (w.id === 'macet' ? 0xffd2a1 : 0xfff1dc));
+    lampGlows.forEach(function (g) { g.material.opacity = (w.id === 'malam' || w.id === 'neon') ? 1.0 : (0.16 + w.lights * 0.72); });
+    lampPools.forEach(function (p) { p.material.opacity = (w.id === 'malam' || w.id === 'neon') ? 0.65 : (0.06 + w.lights * 0.34); });
+    nightCityGrp.visible = (w.id === 'malam');
+    cyberCityGrp.visible = (w.id === 'neon');
+    if (w.id === 'malam') loadBackdropCity('malam');
+    if (w.id === 'neon') loadBackdropCity('neon');
+    hemi.intensity = w.id === 'sejuk' ? 0.64 : (w.id === 'malam' ? 0.24 : (w.id === 'neon' ? 0.32 : (w.id === 'macet' ? 0.54 : 0.38)));
+    sun.intensity = (w.id === 'malam' || w.id === 'neon') ? 0.26 : (w.id === 'banjir' ? 0.62 : 1.12);
+    sun.color.setHex(w.id === 'neon' ? 0x38bdf8 : (w.id === 'malam' ? 0x6ea8ff : (w.id === 'macet' ? 0xffd2a1 : 0xfff1dc)));
     if (announce) speakLiveEvent('weather', 'Info cuaca Bandung! Sekarang kondisi ' + w.id + ', hati-hati di jalan!', 9000, false);
   }
   document.getElementById('btnWeather').addEventListener('click', function () {
@@ -1957,7 +2025,7 @@
       lightningTimer = Math.max(0, lightningTimer - dt);
       hemi.intensity = 1.85;
     } else {
-      hemi.intensity = wObj.id === 'sejuk' ? 0.64 : (wObj.id === 'malam' ? 0.24 : (wObj.id === 'macet' ? 0.54 : (wObj.id === 'banjir' ? 0.30 : 0.38)));
+      hemi.intensity = wObj.id === 'sejuk' ? 0.64 : (wObj.id === 'malam' ? 0.24 : (wObj.id === 'neon' ? 0.32 : (wObj.id === 'macet' ? 0.54 : (wObj.id === 'banjir' ? 0.30 : 0.38))));
     }
 
     // Smooth Bandung road curve + impact camera shake
