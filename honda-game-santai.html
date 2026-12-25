@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v409 Final 60FPS Bandung Pro-GLB)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v410 Final 60FPS Bandung Pro-GLB)</title>
 <style>
   :root {
     --beat: #22a7f0;
@@ -1243,7 +1243,30 @@
   });
   var whooshCooldown = 2.0, whooshActive = false;
 
-  // Clean open horizon for Malam & Neon modes (removed road-blocking diorama piles for silky 60fps!)
+  // Lazy-loaded real Sketchfab cyberpunk skyline strictly for 🌆 Neon mode (positioned cleanly behind horizon!)
+  var cyberCityGrp = new THREE.Group(); cyberCityGrp.visible = false; scene.add(cyberCityGrp);
+  var _cyberLoaded = false;
+  function loadCyberCity() {
+    if (_cyberLoaded) return;
+    _cyberLoaded = true;
+    gltfLoader.load('assets/models/cybercity.glb', function (gltf) {
+      var m = gltf.scene;
+      upgradeGlbTextures(m);
+      m.traverse(function (ch) {
+        if (ch.isMesh) { ch.castShadow = false; ch.receiveShadow = false; }
+      });
+      var bx = new THREE.Box3().setFromObject(m);
+      var sz = new THREE.Vector3(); bx.getSize(sz);
+      var maxXZ = Math.max(sz.x, sz.z, 0.01);
+      var sc = 165.0 / maxXZ;
+      m.scale.setScalar(sc);
+      m.updateMatrixWorld(true);
+      var b2 = new THREE.Box3().setFromObject(m);
+      var cen = new THREE.Vector3(); b2.getCenter(cen);
+      m.position.set(-cen.x, -b2.min.y + 1.2, -176 - cen.z);
+      cyberCityGrp.add(m);
+    });
+  }
 
   // Modern Street Lamps (.glb) with warm glowing halo & wet-road light pool
   var lampWarmTex = makeRadialTex([[0, 'rgba(255,244,204,0.95)'], [0.35, 'rgba(253,224,132,0.45)'], [1, 'rgba(253,224,132,0)']]);
@@ -1511,16 +1534,51 @@
     traffic.push({ group: cg, lane: startLane, spd: 3.2 + (ti % 4) * 0.9, beam: cBeam, brakeL: cBrakeL, brakeR: cBrakeR, isNpcBike: false });
   }
 
-  // Load real artist-made cars from Sketchfab `car_pack.glb` (Sedan, SUV, Hatchback, Pickup, Minivan, Compact!)
+  // Load real artist-made cars from Sketchfab `car_pack.glb` with sanitized-name lookup + 4 closest wheels paired!
   var _REAL_CAR_NAMES = ['Sedan Body', 'SUV Body', 'Hatchback Body', 'minivan body', 'Pickup Body', 'Compact Body', 'Coupe Body', 'Wagon Body'];
+  function _findCarNode(root, targetName) {
+    var san = targetName.replace(/\s+/g, '_');
+    var exact = root.getObjectByName(targetName) || root.getObjectByName(san);
+    if (exact) return exact;
+    var low = targetName.toLowerCase().replace(/[^a-z0-9]/g, '');
+    var found = null;
+    root.traverse(function (o) {
+      if (found) return;
+      var nm = (o.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+      if (nm === low && o.children && o.children.length > 0) found = o;
+    });
+    return found;
+  }
+  function _loadFallbackCar(tr) {
+    gltfLoader.load('assets/models/car_mpv.glb', function (g) {
+      upgradeGlbTextures(g.scene);
+      g.scene.traverse(function (ch) { if (ch.isMesh) { ch.castShadow = false; ch.receiveShadow = true; } });
+      tr.group.add(g.scene);
+    });
+  }
   gltfLoader.load('assets/models/car_pack.glb', function (gltf) {
     gltf.scene.updateMatrixWorld(true);
+    // Index all wheel nodes once using world Box3 centers
+    var wheelEntries = [];
+    gltf.scene.traverse(function (o) {
+      if (/^Wheel_[A-Z]/i.test(o.name || '') && o.children && o.children.length > 0 && !/_0$/.test(o.name || '')) {
+        var wb = new THREE.Box3().setFromObject(o);
+        if (!wb.isEmpty()) {
+          var wc = new THREE.Vector3(); wb.getCenter(wc);
+          wheelEntries.push({ node: o, center: wc });
+        }
+      }
+    });
     var _packColors = [0xc8262e, 0xeef1f5, 0x2563eb, 0x64748b, 0x111827, 0x991b1b, 0xd97706];
     traffic.forEach(function (tr, slotIdx) {
       if (tr.group.userData.realCarIdx === undefined) return;
       var bodyName = _REAL_CAR_NAMES[slotIdx % _REAL_CAR_NAMES.length];
-      var srcBody = gltf.scene.getObjectByName(bodyName);
-      if (!srcBody) return;
+      var srcBody = _findCarNode(gltf.scene, bodyName);
+      if (!srcBody) { _loadFallbackCar(tr); return; }
+
+      var bb = new THREE.Box3().setFromObject(srcBody);
+      var bCen = new THREE.Vector3(); bb.getCenter(bCen);
+
       var holder = new THREE.Group();
       var bodyClone = srcBody.clone(true);
       upgradeGlbTextures(bodyClone);
@@ -1530,36 +1588,45 @@
           if (ch.material && /body/i.test(ch.material.name || '')) {
             ch.material = ch.material.clone();
             ch.material.color.setHex(_packColors[slotIdx % _packColors.length]);
-            ch.material.metalness = 0.62;
-            ch.material.roughness = 0.22;
+            ch.material.metalness = 0.58;
+            ch.material.roughness = 0.24;
           }
         }
       });
       holder.add(bodyClone);
+
+      // Attach the 4 closest wheels belonging to this car body
+      var nearestWheels = wheelEntries.slice().sort(function (a, b) {
+        var da = Math.hypot(a.center.x - bCen.x, a.center.z - bCen.z);
+        var db = Math.hypot(b.center.x - bCen.x, b.center.z - bCen.z);
+        return da - db;
+      }).slice(0, 4);
+      nearestWheels.forEach(function (we) {
+        var wClone = we.node.clone(true);
+        wClone.traverse(function (ch) { if (ch.isMesh) { ch.castShadow = false; ch.receiveShadow = true; } });
+        holder.add(wClone);
+      });
+
       holder.updateMatrixWorld(true);
       var bx = new THREE.Box3().setFromObject(holder);
       var sz = new THREE.Vector3(); bx.getSize(sz);
       var maxDim = Math.max(sz.x, sz.z, 0.01);
-      var targetLen = 4.25;
-      var sc = targetLen / maxDim;
+      var sc = 4.25 / maxDim;
       holder.scale.setScalar(sc);
-      holder.rotation.y = Math.PI;
+      if (sz.x > sz.z) holder.rotation.y = Math.PI / 2;
+      else holder.rotation.y = Math.PI;
       holder.updateMatrixWorld(true);
       var bx2 = new THREE.Box3().setFromObject(holder);
       var cen = new THREE.Vector3(); bx2.getCenter(cen);
       holder.position.x -= cen.x;
       holder.position.z -= cen.z;
-      holder.position.y -= bx2.min.y - 0.24;
+      holder.position.y -= bx2.min.y;
       tr.group.add(holder);
     });
   }, undefined, function () {
-    // Fallback to car_mpv.glb if car_pack.glb fails to load
     traffic.forEach(function (tr) {
       if (tr.group.userData.realCarIdx === undefined) return;
-      gltfLoader.load('assets/models/car_mpv.glb', function (g) {
-        upgradeGlbTextures(g.scene);
-        tr.group.add(g.scene);
-      });
+      _loadFallbackCar(tr);
     });
   });
 
@@ -1636,7 +1703,8 @@
     rainLines.visible = w.rain > 0.05;
     lampGlows.forEach(function (g) { g.material.opacity = (w.id === 'malam' || w.id === 'neon') ? 1.0 : (0.16 + w.lights * 0.72); });
     lampPools.forEach(function (p) { p.material.opacity = (w.id === 'malam' || w.id === 'neon') ? 0.65 : (0.06 + w.lights * 0.34); });
-    // Malam & Neon use lightweight GPU dynamic fog/lighting with zero road obstruction
+    cyberCityGrp.visible = (w.id === 'neon');
+    if (w.id === 'neon') loadCyberCity();
     hemi.intensity = w.id === 'sejuk' ? 0.64 : (w.id === 'malam' ? 0.24 : (w.id === 'neon' ? 0.32 : (w.id === 'macet' ? 0.54 : 0.38)));
     sun.intensity = (w.id === 'malam' || w.id === 'neon') ? 0.26 : (w.id === 'banjir' ? 0.62 : 1.12);
     sun.color.setHex(w.id === 'neon' ? 0x38bdf8 : (w.id === 'malam' ? 0x6ea8ff : (w.id === 'macet' ? 0xffd2a1 : 0xfff1dc)));
