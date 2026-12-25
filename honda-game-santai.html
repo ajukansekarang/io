@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
 <meta name="theme-color" content="#0b1018" />
-<title>Sirkuit Havana TV · Honda Bandung (v427 Asphalt Injection GLB)</title>
+<title>Sirkuit Havana TV · Honda Bandung (v428 Havana + 20 NPC Crowd)</title>
 <style>
   :root {
     --beat: #0A84FF;
@@ -756,6 +756,82 @@
     procEnvGrp.add(bldg);
   }
 
+
+  // --- 20 Unique Low-Poly NPC Spectators (Cheering Crowd along Havana Circuit!) ---
+  var crowdActors = [];
+  gltfLoader.load('assets/models/npc_crowd.glb', function (gltf) {
+    gltf.scene.updateMatrixWorld(true);
+    var templates = [];
+    gltf.scene.traverse(function (o) {
+      if (/^NPC[_\s]?\d{2}$/i.test(o.name || '') && o.children && o.children.length > 0) {
+        templates.push(o);
+      }
+    });
+    if (!templates.length) return;
+    var upC = new THREE.Vector3(0, 1, 0);
+    // Place 40 spectators densely around Start/Finish (t≈0) & sweeping corners
+    var spotTs = [];
+    for (var k = -8; k <= 10; k++) spotTs.push(((k * 0.008) + 1) % 1);
+    for (var c = 1; c < 12; c++) {
+      var baseT = c / 12;
+      spotTs.push(baseT, (baseT + 0.009) % 1);
+    }
+    var placed = 0;
+    spotTs.forEach(function (t, si) {
+      [-1, 1].forEach(function (side) {
+        if (placed >= 44) return;
+        var src = templates[placed % templates.length];
+        var clone = src.clone(true);
+        clone.traverse(function (ch) {
+          if (ch.isMesh) {
+            ch.castShadow = false;
+            ch.receiveShadow = false;
+            if (ch.material && ch.material.map && renderer.capabilities && renderer.capabilities.getMaxAnisotropy) {
+              ch.material.map.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+            }
+          }
+        });
+        // Center & normalize human height to ~1.72m
+        var pivot = new THREE.Group();
+        pivot.add(clone);
+        pivot.updateMatrixWorld(true);
+        var b0 = new THREE.Box3().setFromObject(pivot);
+        var sz0 = new THREE.Vector3(); b0.getSize(sz0);
+        var h0 = Math.max(sz0.y, 0.001);
+        var sc = (1.66 + (placed % 4) * 0.06) / h0;
+        clone.scale.multiplyScalar(sc);
+        clone.updateMatrixWorld(true);
+        var b1 = new THREE.Box3().setFromObject(clone);
+        var c1 = new THREE.Vector3(); b1.getCenter(c1);
+        clone.position.x -= c1.x;
+        clone.position.z -= c1.z;
+        clone.position.y -= b1.min.y;
+
+        var tp = circuitCurve.getPointAt(t);
+        var ttan = circuitCurve.getTangentAt(t).normalize();
+        var tright = new THREE.Vector3().crossVectors(ttan, upC).normalize();
+        var distOut = TRACK_W / 2 + 2.2 + (placed % 3) * 0.9;
+        var pos = tp.clone().addScaledVector(tright, side * distOut);
+
+        var actor = new THREE.Group();
+        actor.add(pivot);
+        actor.position.set(pos.x, tp.y + 0.04, pos.z);
+        actor.lookAt(tp.x, tp.y + 0.04, tp.z);
+        scene.add(actor);
+        crowdActors.push({
+          grp: actor,
+          baseY: tp.y + 0.04,
+          spd: 4.0 + (placed % 5) * 0.8,
+          ph: placed * 0.9,
+          hop: 0.14 + (placed % 3) * 0.06
+        });
+        placed++;
+      });
+    });
+  }, undefined, function (err) {
+    console.warn('NPC crowd failed to load:', err);
+  });
+
   // Rain particles (toggled by weather)
   var rainCnt = 600, rainGeo = new THREE.BufferGeometry(), rainArr = new Float32Array(rainCnt * 3);
   for (var ri = 0; ri < rainCnt; ri++) { rainArr[ri * 3] = (Math.random() - 0.5) * 180; rainArr[ri * 3 + 1] = Math.random() * 38; rainArr[ri * 3 + 2] = (Math.random() - 0.5) * 140; }
@@ -1286,6 +1362,14 @@
       finishTimer = setTimeout(restart, 6000);
     }
 
+    if (crowdActors.length) {
+      var _ct = performance.now() * 0.001;
+      var _hype = (leader && leader.boost > 0.25) ? 1.85 : 1.0;
+      for (var _ci = 0; _ci < crowdActors.length; _ci++) {
+        var _ca = crowdActors[_ci];
+        _ca.grp.position.y = _ca.baseY + Math.abs(Math.sin(_ct * _ca.spd + _ca.ph)) * _ca.hop * _hype;
+      }
+    }
     renderer.render(scene, camera);
   }
   requestAnimationFrame(animate);
