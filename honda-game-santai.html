@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
 <meta name="theme-color" content="#0d111a" />
-<title>Sirkuit Honda Bandung · Moto Circuit Pro (v437)</title>
+<title>Sirkuit Honda Bandung · Moto Circuit Pro (v438)</title>
 <style>
   /* Apple iOS Human Interface Guidelines (Dark Mode Frosted Glass Tokens) */
   :root {
@@ -85,8 +85,8 @@
   /* Unified Compact iOS Top Navigation + Broadcast Scoreboard */
   .hud-top {
     position: fixed; top: 0; left: 0; right: 0; z-index: 22;
-    padding: calc(var(--safe-top) + 10px) 12px 0 12px;
-    display: flex; flex-direction: column; gap: 7px; pointer-events: none;
+    padding: calc(var(--safe-top) + 14px) 12px 0 12px;
+    display: flex; flex-direction: column; gap: 6px; pointer-events: none;
   }
   .top-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; pointer-events: auto; }
   .top-right { display: flex; align-items: center; gap: 5px; }
@@ -122,9 +122,9 @@
 
   /* Clean Upper-Left Broadcast Chyron + Compact 2-line Viewer Feed */
   .hud-left {
-    position: fixed; left: 12px; top: calc(var(--safe-top) + 114px);
+    position: fixed; left: 12px; top: calc(var(--safe-top) + 98px);
     z-index: 20; display: flex; flex-direction: column; gap: 4px; pointer-events: none;
-    max-width: calc(100vw - 172px);
+    max-width: calc(100vw - 130px);
   }
   .cam-live-pill {
     display: inline-flex; align-items: center; gap: 5px; width: fit-content;
@@ -152,8 +152,8 @@
 
   /* Slim Collapsible Gift Legend (respects TikTok right edge!) */
   .action-board {
-    position: fixed; right: var(--tt-right); top: calc(var(--safe-top) + 116px);
-    z-index: 20; width: 88px; background: var(--mat-regular); border: 0.5px solid var(--hairline);
+    position: fixed; right: 12px; top: calc(var(--safe-top) + 98px);
+    z-index: 20; width: 92px; background: var(--mat-regular); border: 0.5px solid var(--hairline);
     border-radius: var(--r-md); padding: 5px; backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
   }
   .ab-head { display: flex; align-items: center; justify-content: space-between; font-size: 9px; font-weight: 700; color: var(--gold); padding: 1px 3px 3px; }
@@ -196,7 +196,7 @@
   .hud-bottom {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 21;
     padding: 0 12px calc(var(--safe-bot) + var(--tt-bot)) 12px;
-    display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+    display: flex; flex-direction: column; gap: 5px; pointer-events: none;
   }
   .rank-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .rk-card {
@@ -290,6 +290,32 @@
     display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px;
     font-size: 9px; font-weight: 800; color: #30D158; letter-spacing: 0.06em;
   }
+
+  /* Live 2D SVG Mini-Circuit Track Map */
+  .mini-map-card {
+    width: 112px; height: 74px; border-radius: 12px;
+    background: rgba(16, 20, 28, 0.72); border: 0.5px solid rgba(255,255,255,0.18);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    padding: 4px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.32);
+  }
+  .mini-map-svg { width: 100%; height: 100%; overflow: visible; }
+  /* Bold High-Contrast Viewer Command Strip inside TikTok Safezone */
+  .cta-banner {
+    background: rgba(18, 22, 30, 0.86); border: 1px solid rgba(245,196,81,0.58);
+    border-radius: 12px; padding: 6px 10px;
+    display: flex; flex-direction: column; gap: 3px;
+    backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.38);
+  }
+  .cta-main {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    font-size: 10.5px; font-weight: 800; color: #FFFFFF; letter-spacing: 0.01em;
+  }
+  .cta-sub {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    font-size: 9px; font-weight: 600; color: #FDE68A;
+  }
 </style>
 </head>
 <body>
@@ -336,18 +362,23 @@
       <button type="button" class="cam-pill" id="btnCamMode">AUTO ↻</button>
       <div class="ws-badge"><span class="ws-dot" id="wsDot"></span><span id="wsTxt">SIM</span></div>
     </div>
-    <div class="route-track">
-      <div class="route-fill" id="routeFill"></div>
-      <div class="route-dot" id="dotBeat" style="background:var(--beat)"></div>
-      <div class="route-dot" id="dotVario" style="background:var(--vario)"></div>
-      <div class="route-dot" id="dotPcx" style="background:var(--pcx)"></div>
-      <div class="route-dot" id="dotStylo" style="background:var(--stylo)"></div>
-    </div>
-    <div class="route-labels"><span>Start · Dealer</span><span id="weatherLbl">Siang · Cerah</span><span>Finish 3 Lap</span></div>
+    <div class="route-labels" style="margin-top:0;"><span>🏁 Grid Start · Paddock</span><span id="weatherLbl">Siang · Cerah</span><span>3 Lap · Circuit</span></div>
   </div>
 </div>
 
 <div class="hud-left">
+  <div class="mini-map-card">
+    <svg id="miniMapSvg" class="mini-map-svg" viewBox="-106 -68 212 136">
+      <path id="mmOuter" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+      <path id="mmTrack" fill="none" stroke="#2c333d" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+      <path id="mmLine" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="1" stroke-dasharray="4 4"/>
+      <line id="mmSF" stroke="#ef4444" stroke-width="3"/>
+      <circle id="mapBeat" r="4.5" fill="#C8A27A" stroke="#111" stroke-width="1.2"/>
+      <circle id="mapVario" r="4.5" fill="#D4E626" stroke="#111" stroke-width="1.2"/>
+      <circle id="mapPcx" r="4.5" fill="#E11D48" stroke="#111" stroke-width="1.2"/>
+      <circle id="mapStylo" r="4.5" fill="#F59E0B" stroke="#111" stroke-width="1.2"/>
+    </svg>
+  </div>
   <div class="cam-live-pill"><span class="cam-live-dot"></span><span id="camLiveTxt">STARTING GRID · LIVE</span></div>
   <div class="mvp-pill" id="mvpPill">👑 MVP: Menunggu supporter</div>
   <div class="viewer-feed" id="viewerFeed"><div class="vf-item">💬 Komen: BEAT · VARIO · PCX · STYLO</div></div>
@@ -367,8 +398,11 @@
 
 <div class="hud-bottom">
   <div class="rank-strip" id="rankStrip"></div>
-  <div class="dealer-bar">
-    <div class="db-row"><span>💬 BEAT / VARIO / PCX / STYLO = Gas</span><span style="color:#FF453A;">💥 SERANG = Mundur</span></div>
+  <div class="cta-banner">
+    <div class="cta-main"><span>💬 KETIK: BEAT / VARIO / PCX / STYLO</span><span style="color:#30D158;">+12m GAS</span></div>
+    <div class="cta-sub"><span>❤️ TAP = +8m · ↗️ SHARE = NITRO</span><span style="color:#FF6B6B;">🎁 GIFT = PERISAI/SERANG</span></div>
+  </div>
+  <div class="dealer-bar" style="padding:4px 9px;">
     <div class="db-row"><span class="db-cta" id="dealerCta">Promo New BeAT · DP 3jt · Gratis Ongkir Bandung</span><span class="db-wa">WA Bio: 0851-5507-0692</span></div>
   </div>
 </div>
@@ -505,16 +539,28 @@
     var c = ac(); if (!c) return; var t = c.currentTime;
     [523, 659, 784, 1046, 1318].forEach(function (f, i) { tone(c, f, f, t + i * 0.11, 0.36, 0.054, 'sine'); });
   }
+  var engOsc2 = null, engSub = null;
   function startAmbience() {
     if (ambGain) return;
     var c = ac(); if (!c) return;
     try {
-      ambGain = c.createGain(); ambGain.gain.setValueAtTime(sfxEnabled ? 0.8 : 0, c.currentTime);
+      ambGain = c.createGain(); ambGain.gain.setValueAtTime(sfxEnabled ? 0.92 : 0, c.currentTime);
       ambGain.connect(masterComp || c.destination);
-      engFilter = c.createBiquadFilter(); engFilter.type = 'lowpass'; engFilter.frequency.setValueAtTime(240, c.currentTime); engFilter.Q.setValueAtTime(0.8, c.currentTime);
-      engG = c.createGain(); engG.gain.setValueAtTime(0.036, c.currentTime);
+      engFilter = c.createBiquadFilter(); engFilter.type = 'lowpass';
+      engFilter.frequency.setValueAtTime(520, c.currentTime); engFilter.Q.setValueAtTime(2.4, c.currentTime);
+      engG = c.createGain(); engG.gain.setValueAtTime(0.14, c.currentTime);
       engFilter.connect(engG); engG.connect(ambGain);
-      engOsc1 = c.createOscillator(); engOsc1.type = 'sawtooth'; engOsc1.frequency.setValueAtTime(72, c.currentTime); engOsc1.connect(engFilter); engOsc1.start();
+      // Primary raspy racing exhaust
+      engOsc1 = c.createOscillator(); engOsc1.type = 'sawtooth'; engOsc1.frequency.setValueAtTime(118, c.currentTime);
+      engOsc1.connect(engFilter); engOsc1.start();
+      // 2x harmonic whine (gives authentic screaming Moto/matic rev tone on phone speakers!)
+      engOsc2 = c.createOscillator(); engOsc2.type = 'triangle'; engOsc2.frequency.setValueAtTime(236, c.currentTime);
+      var g2 = c.createGain(); g2.gain.setValueAtTime(0.55, c.currentTime);
+      engOsc2.connect(g2); g2.connect(engFilter); engOsc2.start();
+      // Low boxer rumble
+      engSub = c.createOscillator(); engSub.type = 'square'; engSub.frequency.setValueAtTime(59, c.currentTime);
+      var gs = c.createGain(); gs.gain.setValueAtTime(0.28, c.currentTime);
+      engSub.connect(gs); gs.connect(engFilter); engSub.start();
     } catch (e) {}
   }
   function unlockGameAudio() {
@@ -542,15 +588,29 @@
     lastSpeakAt = now; kangGasSpeaking = true;
     kangGasBusyUntil = now + Math.min(7200, Math.max(2600, msg.length * 72));
     if (window.parent && window.parent !== window) {
-      try { window.parent.postMessage({ type: 'honda-game-kanggas-tts', text: msg, force: !!force, voice: 'male', gender: 'male', style: 'caster' }, '*'); return; } catch (e) {}
+      try { window.parent.postMessage({ type: 'honda-game-kanggas-tts', text: msg, force: !!force, voice: 'id-ID-Standard-B', voice_name: 'Ardi', gender: 'male', speaker: 'male', pitch: 0.78, rate: 1.08, style: 'caster' }, '*'); return; } catch (e) {}
+    }
+    function fallbackWebSpeechMale() {
+      try {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        var ut = new SpeechSynthesisUtterance(msg);
+        ut.lang = 'id-ID'; ut.rate = 1.12; ut.pitch = 0.74;
+        var vs = window.speechSynthesis.getVoices() || [];
+        var pick = vs.find(function (v) { return /id/i.test(v.lang) && /(male|pria|ardi|andika|rizky|budi|cowok)/i.test(v.name); })
+                || vs.find(function (v) { return /id/i.test(v.lang); });
+        if (pick) ut.voice = pick;
+        ut.onend = function () { kangGasSpeaking = false; kangGasBusyUntil = Date.now() + 220; };
+        window.speechSynthesis.speak(ut);
+      } catch (e) { kangGasSpeaking = false; kangGasBusyUntil = 0; }
     }
     try {
-      var u = 'http://127.0.0.1:8081/tts?text=' + encodeURIComponent(msg) + '&src=kanggas&engine=gemini&voice=male&gender=male&style=caster';
+      var u = 'http://127.0.0.1:8081/tts?text=' + encodeURIComponent(msg) + '&src=kanggas&engine=gemini&voice=id-ID-Standard-B&voice_name=Ardi&gender=male&pitch=0.78&rate=1.08&style=caster';
       var a = new Audio(u); a.volume = 0.98;
       a.onended = function () { kangGasSpeaking = false; kangGasBusyUntil = Date.now() + 240; };
-      a.onerror = function () { kangGasSpeaking = false; kangGasBusyUntil = 0; };
-      a.play().catch(function () { kangGasSpeaking = false; kangGasBusyUntil = 0; });
-    } catch (e) {}
+      a.onerror = function () { fallbackWebSpeechMale(); };
+      a.play().catch(function () { fallbackWebSpeechMale(); });
+    } catch (e) { fallbackWebSpeechMale(); }
   }
   function speakLiveEvent(kind, txt, cdMs, force) {
     if (!voiceEnabled) return;
@@ -590,7 +650,7 @@
   });
 
   // =========================================================================
-  // THREE.JS — SIRKUIT HONDA BANDUNG (v437 iOS Broadcast Polish!)
+  // THREE.JS — SIRKUIT HONDA BANDUNG (v438 iOS Broadcast Polish!)
   // =========================================================================
   var wrap = document.getElementById('glWrap');
   var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -682,6 +742,26 @@
   LAP_LEN = circuitCurve.getLength();
   RACE_DIST = LAP_LEN * TOTAL_LAPS;
   var SEGS = 300;
+
+
+  // Build real 2D SVG Mini-Circuit Map from exact circuitCurve coordinates
+  (function initMiniMapSvg() {
+    var dStr = '';
+    for (var mi = 0; mi < 90; mi++) {
+      var mp = circuitCurve.getPointAt(mi / 90);
+      dStr += (mi === 0 ? 'M' : 'L') + mp.x.toFixed(1) + ',' + mp.z.toFixed(1);
+    }
+    dStr += 'Z';
+    ['mmOuter', 'mmTrack', 'mmLine'].forEach(function (id) {
+      var el = document.getElementById(id); if (el) el.setAttribute('d', dStr);
+    });
+    var p0 = circuitCurve.getPointAt(0), t0 = circuitCurve.getTangentAt(0).normalize();
+    var sf = document.getElementById('mmSF');
+    if (sf) {
+      sf.setAttribute('x1', (p0.x - t0.z * 9).toFixed(1)); sf.setAttribute('y1', (p0.z + t0.x * 9).toFixed(1));
+      sf.setAttribute('x2', (p0.x + t0.z * 9).toFixed(1)); sf.setAttribute('y2', (p0.z - t0.x * 9).toFixed(1));
+    }
+  })();
 
   var sampledTrack = [];
   for (var si = 0; si < 120; si++) sampledTrack.push(circuitCurve.getPointAt(si / 120));
@@ -895,46 +975,33 @@
     scene.add(g);
   })();
 
-  // --- LANDMARK 2: SPBU PERTAMINA (Z = -74) ---
-  (function buildSpbu() {
+  // --- LANDMARK 2: RACE CONTROL & PRESS TOWER (Z = -74, Pure Motorsport Circuit!) ---
+  (function buildRaceControl() {
     var g = new THREE.Group(); g.position.set(0, 0, -74);
-    var apron = new THREE.Mesh(new THREE.BoxGeometry(30, 0.14, 18), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.88 }));
+    var apron = new THREE.Mesh(new THREE.BoxGeometry(34, 0.14, 18), new THREE.MeshStandardMaterial({ color: 0x3f4752, roughness: 0.88 }));
     apron.position.set(0, 0.02, 2); g.add(apron);
-    var spbuTex = makeSignTex(512, 96, function (ctx, w, h) {
-      ctx.fillStyle = '#e11d48'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#fff'; ctx.fillRect(0, 62, w, 12); ctx.fillStyle = '#0284c7'; ctx.fillRect(0, 74, w, 22);
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 42px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('SPBU · PERTAMINA', w / 2, 47);
+    var baseB = new THREE.Mesh(new THREE.BoxGeometry(26, 6.2, 10.5), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.48 }));
+    baseB.position.set(0, 3.1, 1); g.add(baseB);
+    var glassBand = new THREE.Mesh(new THREE.BoxGeometry(26.4, 3.4, 10.9), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.18, metalness: 0.65 }));
+    glassBand.position.set(0, 7.6, 1); g.add(glassBand);
+    var deckRoof = new THREE.Mesh(new THREE.BoxGeometry(28.5, 0.8, 12.6), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.42 }));
+    deckRoof.position.set(0, 9.7, 1); g.add(deckRoof);
+    var rcTex = makeSignTex(512, 96, function (ctx, w, h) {
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#dc2626'; ctx.fillRect(0, 0, w, 14); ctx.fillRect(0, h - 14, w, 14);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 38px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('RACE CONTROL · BANDUNG', w / 2, 60);
     });
-    var roofTop = new THREE.Mesh(new THREE.BoxGeometry(24, 1.9, 11.5), [
-      new THREE.MeshStandardMaterial({ color: 0xe11d48 }), new THREE.MeshStandardMaterial({ color: 0xe11d48 }),
-      new THREE.MeshStandardMaterial({ color: 0xf1f5f9 }), new THREE.MeshStandardMaterial({ color: 0xfff7ed, emissive: 0x44403c, emissiveIntensity: 0.5 }),
-      new THREE.MeshBasicMaterial({ map: spbuTex }), new THREE.MeshBasicMaterial({ map: spbuTex })
-    ]);
-    roofTop.position.set(0, 6.2, 2); g.add(roofTop);
-    [[-8.5, -1.5], [-8.5, 5.5], [8.5, -1.5], [8.5, 5.5]].forEach(function (cp) {
-      var col = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 5.6, 8), new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.3 }));
-      col.position.set(cp[0], 2.8, cp[1]); g.add(col);
-    });
-    [-5.5, -1.8, 1.8, 5.5].forEach(function (px) {
-      var base = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.25, 2.8), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
-      base.position.set(px, 0.16, 2); g.add(base);
-      var pump = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.9, 1.1), new THREE.MeshStandardMaterial({ color: px < 0 ? 0xe11d48 : 0x0284c7, roughness: 0.45 }));
-      pump.position.set(px, 1.2, 2); g.add(pump);
-    });
-    var office = new THREE.Mesh(new THREE.BoxGeometry(14, 4.4, 5.5), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.7 }));
-    office.position.set(0, 2.2, -6.2); g.add(office);
-    var trim = new THREE.Mesh(new THREE.BoxGeometry(14.3, 0.75, 5.8), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
-    trim.position.set(0, 4.2, -6.2); g.add(trim);
-    var pTex = makeSignTex(128, 320, function (ctx, w, h) {
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#e11d48'; ctx.fillRect(0, 0, w, 74);
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('SPBU', w / 2, 48);
-      ['PERTALITE', 'PERTAMAX', 'DEXLITE'].forEach(function (n, i) { ctx.fillStyle = i === 1 ? '#38bdf8' : '#30D158'; ctx.font = 'bold 17px sans-serif'; ctx.fillText(n, w / 2, 128 + i * 62); });
-    });
-    var ptot = new THREE.Mesh(new THREE.BoxGeometry(2.2, 9.6, 0.7), [
-      new THREE.MeshStandardMaterial({ color: 0x1e293b }), new THREE.MeshStandardMaterial({ color: 0x1e293b }),
-      new THREE.MeshStandardMaterial({ color: 0xe11d48 }), new THREE.MeshStandardMaterial({ color: 0x0f172a }),
-      new THREE.MeshBasicMaterial({ map: pTex }), new THREE.MeshBasicMaterial({ map: pTex })
-    ]);
-    ptot.position.set(-14.5, 4.8, 7.2); g.add(ptot);
+    var rcSign = new THREE.Mesh(new THREE.PlaneGeometry(24, 3.6), new THREE.MeshBasicMaterial({ map: rcTex }));
+    rcSign.position.set(0, 11.8, 6.4); g.add(rcSign);
+    var rcSignB = new THREE.Mesh(new THREE.PlaneGeometry(24, 3.6), new THREE.MeshBasicMaterial({ map: rcTex }));
+    rcSignB.position.set(0, 11.8, -4.4); rcSignB.rotation.y = Math.PI; g.add(rcSignB);
+    var tower = new THREE.Mesh(new THREE.BoxGeometry(6.5, 16.5, 6.5), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.45 }));
+    tower.position.set(-14.5, 8.25, 2.0); g.add(tower);
+    var towerGlass = new THREE.Mesh(new THREE.BoxGeometry(7.0, 2.8, 7.0), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.15, metalness: 0.72 }));
+    towerGlass.position.set(-14.5, 14.5, 2.0); g.add(towerGlass);
+    var towerCap = new THREE.Mesh(new THREE.BoxGeometry(7.6, 0.7, 7.6), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
+    towerCap.position.set(-14.5, 16.4, 2.0); g.add(towerCap);
     scene.add(g);
   })();
 
@@ -1413,7 +1480,7 @@
     var c = getRaceCtx();
     speakLiveEvent('color', pickFresh('color', [
       c.lead.name + ' memimpin di lap ' + c.lap + '! Unggul ' + c.gap12 + ' meter dari ' + c.p2.name + '.',
-      'Duel ketat melewati Dealer Honda dan SPBU Bandung! ' + c.lead.name + ' terus menekan sementara ' + c.last.name + ' mengejar.',
+      'Duel ketat melewati Tikungan Utama dan Race Control Sirkuit Honda Bandung! ' + c.lead.name + ' terus menekan sementara ' + c.last.name + ' mengejar.',
       'Sisa ' + c.remM + ' meter menuju garis finish! Ayo ketik tipe motor favoritmu sekarang!'
     ]), 16000, false);
   }
@@ -1733,8 +1800,12 @@
       if (sfxGain) sfxGain.gain.setTargetAtTime(sfxEnabled ? (duck ? 0.38 : 1) : 0, audioCtx.currentTime, 0.08);
       if (ambGain) ambGain.gain.setTargetAtTime(sfxEnabled ? (duck ? 0.16 : 0.72) : 0, audioCtx.currentTime, 0.10);
       if (engOsc1) {
-        var rpm = racePhase === 'countdown' ? (68 + Math.sin(now * 0.015) * 10) : (racePhase === 'podium' ? 42 : (84 + leader.boost * 24));
-        engOsc1.frequency.setTargetAtTime(rpm, audioCtx.currentTime, 0.12);
+        var spdNorm = Math.max(0, Math.min(1.8, (leader.spdNow || 0) / 21.0));
+        var rpm = racePhase === 'countdown' ? (108 + Math.sin(now * 0.022) * 28) : (racePhase === 'podium' ? 68 : (115 + spdNorm * 95 + leader.boost * 48));
+        engOsc1.frequency.setTargetAtTime(rpm, audioCtx.currentTime, 0.08);
+        if (engOsc2) engOsc2.frequency.setTargetAtTime(rpm * 2.02, audioCtx.currentTime, 0.08);
+        if (engSub) engSub.frequency.setTargetAtTime(rpm * 0.5, audioCtx.currentTime, 0.08);
+        if (engFilter) engFilter.frequency.setTargetAtTime(racePhase === 'podium' ? 280 : (460 + spdNorm * 380 + leader.boost * 320), audioCtx.currentTime, 0.10);
       }
       if (!musicAudio.paused) {
         var tm = musicUserVol * (duck ? 0.22 : 1);
@@ -1854,11 +1925,19 @@
       document.getElementById('timerVal').textContent = mm + ':' + ss;
       var lapNow = Math.min(TOTAL_LAPS, Math.max(1, Math.floor(Math.max(0, leader.dist) / LAP_LEN) + 1));
       document.getElementById('lapBadge').innerHTML = (racePhase === 'countdown' ? 'GRID START' : (racePhase === 'podium' ? 'FINISH!' : ('LAP ' + lapNow + ' / ' + TOTAL_LAPS))) + '<span class="lap-sub">Ronde ' + roundNum + ' · Sirkuit Honda Bandung</span>';
-      var pct = Math.max(0, Math.min(100, (leader.dist / RACE_DIST) * 100));
-      document.getElementById('routeFill').style.width = pct.toFixed(1) + '%';
       bikes.forEach(function (b) {
-        var id = 'dot' + b.id.charAt(0).toUpperCase() + b.id.slice(1);
-        var dEl = document.getElementById(id); if (dEl) dEl.style.left = Math.max(0, Math.min(100, (b.dist / RACE_DIST) * 100)).toFixed(1) + '%';
+        var uMap = (((b.dist % LAP_LEN) + LAP_LEN) % LAP_LEN) / LAP_LEN;
+        var mp = circuitCurve.getPointAt(uMap);
+        var mId = 'map' + b.id.charAt(0).toUpperCase() + b.id.slice(1);
+        var mEl = document.getElementById(mId);
+        if (mEl) {
+          mEl.setAttribute('cx', mp.x.toFixed(1));
+          mEl.setAttribute('cy', mp.z.toFixed(1));
+          var isLead = (b === sorted[0]);
+          mEl.setAttribute('r', isLead ? '6.2' : '4.4');
+          mEl.setAttribute('stroke', isLead ? '#F5C451' : '#111');
+          mEl.setAttribute('stroke-width', isLead ? '2' : '1.2');
+        }
       });
       document.getElementById('rankStrip').innerHTML = sorted.map(function (b, i) {
         return '<div class="rk-card' + (i === 0 ? ' is-1' : '') + '"><div class="rk-top"><span class="rk-dot" style="background:' + b.hex + '"></span>' + (i === 0 ? '👑 ' : '') + '#' + (i + 1) + ' ' + b.name + '</div><div class="rk-bot"><span>' + Math.max(0, Math.round(b.dist)) + 'm</span><span>👥' + getTeamCount(b.id) + '</span></div></div>';
