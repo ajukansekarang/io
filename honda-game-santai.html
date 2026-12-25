@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
 <meta name="theme-color" content="#0b1018" />
-<title>Sirkuit Havana TV · Honda Bandung (v428 Havana + 20 NPC Crowd)</title>
+<title>Sirkuit Havana TV · Honda Bandung (v429 FIXED gltfLoader)</title>
 <style>
   :root {
     --beat: #0A84FF;
@@ -497,6 +497,7 @@
   scene.add(sun);
 
   // Procedural fallback group (hidden automatically once real Havana GLB finishes loading!)
+  var gltfLoader = new THREE.GLTFLoader();
   var procEnvGrp = new THREE.Group(); scene.add(procEnvGrp);
   var grassMat = new THREE.MeshStandardMaterial({ color: 0x1e2c26, roughness: 0.96 });
   var ground = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), grassMat);
@@ -511,8 +512,8 @@
       if (!ch.isMesh) return;
       ch.castShadow = false;
       ch.receiveShadow = false;
-      var mat = ch.material;
-      if (mat) {
+      var matsArr = Array.isArray(ch.material) ? ch.material : (ch.material ? [ch.material] : []);
+      matsArr.forEach(function (mat) {
         var mn = String(mat.name || '').toLowerCase();
         if (mn.indexOf('alpha') >= 0) {
           mat.alphaTest = 0.42;
@@ -527,7 +528,7 @@
         if (mat.map && renderer.capabilities && renderer.capabilities.getMaxAnisotropy) {
           mat.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
         }
-      }
+      });
     });
     scene.add(h);
     procEnvGrp.visible = false;
@@ -840,7 +841,7 @@
   rainPts.visible = false; scene.add(rainPts);
 
   // --- Load the 4 Real Pro-Sculpted Honda Scooters (.glb) ---
-  var gltfLoader = new THREE.GLTFLoader();
+  // gltfLoader initialized earlier above havana.glb
   var labelLayer = document.getElementById('labelLayer');
   var bikes = [
     { id: 'beat',  name: 'BeAT',  fullName: 'HONDA NEW BeAT',  hex: '#0A84FF', model: 'assets/models/beat.glb',  laneOff: -3.2, baseSpeed: 1.4, dist: 0, boost: 0, shield: 0, fallTimer: 0, slipSpin: 0, lean: 0 },
