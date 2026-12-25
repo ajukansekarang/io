@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Live" />
 <meta name="theme-color" content="#0E0F12" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v415)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v416)</title>
 <style>
   :root {
     --beat: #0A84FF;
@@ -495,13 +495,31 @@
   ];
   var weatherIdx = 0, weatherMode = 'sejuk', weatherAutoAt = Date.now() + 42000;
 
-  // --- Audio & Street Ambience ---
-  var audioCtx = null, sfxEnabled = true;
+  // --- Audio & Street Ambience (v416: Auto-Ducking Broadcast Mixer) ---
+  var audioCtx = null, masterComp = null, sfxGain = null, sfxEnabled = true;
+  var musicUserVol = 0.28, musicDuckCur = 0.28;
   var lastSfxAt = { boost: 0, hit: 0, gift: 0, fin: 0 };
+  function isVoiceActive() {
+    return (typeof kangGasSpeaking !== 'undefined' && kangGasSpeaking) ||
+           (typeof kangGasBusyUntil !== 'undefined' && Date.now() < kangGasBusyUntil);
+  }
   function ac() {
     if (!audioCtx) {
       var AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) try { audioCtx = new AC(); } catch (e) {}
+      if (AC) try {
+        audioCtx = new AC();
+        // Master limiter/compressor so SFX + exhaust never clip or clash
+        masterComp = audioCtx.createDynamicsCompressor();
+        masterComp.threshold.setValueAtTime(-16, audioCtx.currentTime);
+        masterComp.knee.setValueAtTime(18, audioCtx.currentTime);
+        masterComp.ratio.setValueAtTime(6, audioCtx.currentTime);
+        masterComp.attack.setValueAtTime(0.008, audioCtx.currentTime);
+        masterComp.release.setValueAtTime(0.18, audioCtx.currentTime);
+        masterComp.connect(audioCtx.destination);
+        sfxGain = audioCtx.createGain();
+        sfxGain.gain.setValueAtTime(sfxEnabled ? 1 : 0, audioCtx.currentTime);
+        sfxGain.connect(masterComp);
+      } catch (e) {}
     }
     if (audioCtx && audioCtx.state === 'suspended') try { audioCtx.resume(); } catch (e) {}
     return audioCtx;
@@ -512,81 +530,102 @@
       o.type = type || 'sine'; o.frequency.setValueAtTime(f0, st);
       if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), st + d);
       g.gain.setValueAtTime(0.0001, st);
-      g.gain.linearRampToValueAtTime(v, st + 0.015);
+      g.gain.linearRampToValueAtTime(v, st + 0.018);
       g.gain.exponentialRampToValueAtTime(0.0001, st + d);
-      o.connect(g); g.connect(c.destination); o.start(st); o.stop(st + d + 0.03);
+      o.connect(g); g.connect(sfxGain || c.destination); o.start(st); o.stop(st + d + 0.03);
     } catch (e) {}
   }
   function sfxBoost() {
-    if (!sfxEnabled || Date.now() - lastSfxAt.boost < 180) return;
+    if (!sfxEnabled || Date.now() - lastSfxAt.boost < 360) return;
     lastSfxAt.boost = Date.now();
     var c = ac(); if (!c) return; var t = c.currentTime;
-    tone(c, 250, 590, t, 0.14, 0.075, 'triangle');
-    tone(c, 540, 820, t + 0.03, 0.12, 0.04, 'sine');
+    var dv = isVoiceActive() ? 0.55 : 1.0;
+    tone(c, 290, 560, t, 0.13, 0.038 * dv, 'triangle');
+    tone(c, 580, 780, t + 0.03, 0.11, 0.022 * dv, 'sine');
   }
   function sfxAttack() {
-    if (!sfxEnabled || Date.now() - lastSfxAt.hit < 220) return;
+    if (!sfxEnabled || Date.now() - lastSfxAt.hit < 420) return;
     lastSfxAt.hit = Date.now();
     var c = ac(); if (!c) return; var t = c.currentTime;
-    tone(c, 240, 62, t, 0.24, 0.11, 'sawtooth');
-    tone(c, 130, 48, t + 0.04, 0.20, 0.07, 'triangle');
+    var dv = isVoiceActive() ? 0.50 : 1.0;
+    tone(c, 185, 58, t, 0.22, 0.055 * dv, 'triangle');
+    tone(c, 110, 46, t + 0.03, 0.18, 0.035 * dv, 'sine');
   }
   function sfxGift(big) {
-    if (!sfxEnabled || Date.now() - lastSfxAt.gift < 280) return;
+    if (!sfxEnabled || Date.now() - lastSfxAt.gift < 450) return;
     lastSfxAt.gift = Date.now();
     var c = ac(); if (!c) return; var t = c.currentTime;
+    var dv = isVoiceActive() ? 0.55 : 1.0;
     (big ? [523, 659, 784, 1046] : [523, 659, 784]).forEach(function (f, i) {
-      tone(c, f, f * 1.01, t + i * 0.065, 0.22, 0.07, 'sine');
+      tone(c, f, f * 1.005, t + i * 0.07, 0.20, 0.042 * dv, 'sine');
     });
   }
   function sfxFinish() {
-    if (!sfxEnabled || Date.now() - lastSfxAt.fin < 800) return;
+    if (!sfxEnabled || Date.now() - lastSfxAt.fin < 900) return;
     lastSfxAt.fin = Date.now();
     var c = ac(); if (!c) return; var t = c.currentTime;
-    [523, 659, 784, 1046].forEach(function (f, i) { tone(c, f, f, t + i * 0.11, 0.36, 0.08, 'triangle'); });
+    [523, 659, 784, 1046].forEach(function (f, i) { tone(c, f, f, t + i * 0.12, 0.34, 0.052, 'sine'); });
   }
 
-  var ambStarted = false, ambGain = null, engOsc1 = null, engOsc2 = null, engFilter = null, roadGain = null, lastHornAt = 0;
+  var ambStarted = false, ambGain = null, engG = null, engOsc1 = null, engOsc2 = null, engFilter = null, roadGain = null, lastHornAt = 0;
   function startStreetAmbience() {
     if (ambStarted) return;
     var c = ac(); if (!c) return; ambStarted = true;
     try {
-      ambGain = c.createGain(); ambGain.gain.setValueAtTime(sfxEnabled ? 1 : 0, c.currentTime); ambGain.connect(c.destination);
-      engFilter = c.createBiquadFilter(); engFilter.type = 'lowpass'; engFilter.frequency.setValueAtTime(480, c.currentTime); engFilter.Q.setValueAtTime(3.2, c.currentTime);
-      var engG = c.createGain(); engG.gain.setValueAtTime(0.22, c.currentTime); engFilter.connect(engG); engG.connect(ambGain);
-      engOsc1 = c.createOscillator(); engOsc1.type = 'triangle'; engOsc1.frequency.setValueAtTime(76, c.currentTime); engOsc1.connect(engFilter); engOsc1.start();
-      engOsc2 = c.createOscillator(); engOsc2.type = 'sawtooth'; engOsc2.frequency.setValueAtTime(152, c.currentTime);
-      var o2g = c.createGain(); o2g.gain.setValueAtTime(0.52, c.currentTime); engOsc2.connect(o2g); o2g.connect(engFilter); engOsc2.start();
+      ambGain = c.createGain(); ambGain.gain.setValueAtTime(sfxEnabled ? 1 : 0, c.currentTime);
+      ambGain.connect(masterComp || c.destination);
+      // Warm muffled scooter exhaust (stays BELOW vocal range so Google TTS stays crystal clear!)
+      engFilter = c.createBiquadFilter(); engFilter.type = 'lowpass';
+      engFilter.frequency.setValueAtTime(220, c.currentTime);
+      engFilter.Q.setValueAtTime(0.85, c.currentTime);
+      engG = c.createGain(); engG.gain.setValueAtTime(0.048, c.currentTime);
+      engFilter.connect(engG); engG.connect(ambGain);
+      engOsc1 = c.createOscillator(); engOsc1.type = 'triangle'; engOsc1.frequency.setValueAtTime(64, c.currentTime); engOsc1.connect(engFilter); engOsc1.start();
+      engOsc2 = c.createOscillator(); engOsc2.type = 'sawtooth'; engOsc2.frequency.setValueAtTime(128, c.currentTime);
+      var o2g = c.createGain(); o2g.gain.setValueAtTime(0.20, c.currentTime); engOsc2.connect(o2g); o2g.connect(engFilter); engOsc2.start();
+      // Subtle filtered road/rain bed (no loud white-noise hiss)
       var bufLen = c.sampleRate * 2, nBuf = c.createBuffer(1, bufLen, c.sampleRate), data = nBuf.getChannelData(0);
-      for (var i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * 0.5;
+      for (var i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * 0.4;
       var nSrc = c.createBufferSource(); nSrc.buffer = nBuf; nSrc.loop = true;
-      var bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(420, c.currentTime); bp.Q.setValueAtTime(0.8, c.currentTime);
-      roadGain = c.createGain(); roadGain.gain.setValueAtTime(0.11, c.currentTime);
+      var bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(340, c.currentTime); bp.Q.setValueAtTime(0.6, c.currentTime);
+      roadGain = c.createGain(); roadGain.gain.setValueAtTime(0.024, c.currentTime);
       nSrc.connect(bp); bp.connect(roadGain); roadGain.connect(ambGain); nSrc.start();
     } catch (e) {}
   }
   function updateEnginePitch(leadBoost, speedScale) {
-    if (!ambStarted || !engOsc1 || !engOsc2 || !engFilter || !audioCtx) return;
+    if (!audioCtx) return;
     var t = audioCtx.currentTime;
-    var targetFreq = (68 + 20 * speedScale) + Math.min(72, Math.max(0, leadBoost * 2.8));
-    engOsc1.frequency.setTargetAtTime(targetFreq, t, 0.14);
-    engOsc2.frequency.setTargetAtTime(targetFreq * 2.01, t, 0.14);
-    engFilter.frequency.setTargetAtTime(400 + Math.min(540, Math.max(0, leadBoost * 22)), t, 0.10);
-    if (ambGain) ambGain.gain.setTargetAtTime(sfxEnabled ? 1 : 0, t, 0.08);
-    if (roadGain) roadGain.gain.setTargetAtTime((weatherMode === 'hujan' || weatherMode === 'banjir') ? 0.24 : 0.10, t, 0.25);
+    var duck = isVoiceActive();
+    // Smooth automatic sidechain ducking for SFX + Ambience + Music
+    if (sfxGain) sfxGain.gain.setTargetAtTime(sfxEnabled ? (duck ? 0.38 : 1.0) : 0, t, 0.08);
+    if (ambStarted && engOsc1 && engOsc2 && engFilter) {
+      var targetFreq = (58 + 14 * speedScale) + Math.min(48, Math.max(0, leadBoost * 2.2));
+      engOsc1.frequency.setTargetAtTime(targetFreq, t, 0.16);
+      engOsc2.frequency.setTargetAtTime(targetFreq * 2.0, t, 0.16);
+      engFilter.frequency.setTargetAtTime(210 + Math.min(180, Math.max(0, leadBoost * 16)), t, 0.14);
+      if (engG) engG.gain.setTargetAtTime(0.042 + Math.min(0.048, Math.max(0, leadBoost * 0.009)), t, 0.16);
+      if (ambGain) ambGain.gain.setTargetAtTime(sfxEnabled ? (duck ? 0.16 : 0.85) : 0, t, 0.10);
+      if (roadGain) roadGain.gain.setTargetAtTime((weatherMode === 'hujan' || weatherMode === 'banjir') ? 0.062 : 0.024, t, 0.25);
+    }
+    // Smooth automatic ducking for background music whenever Google TTS speaks!
+    if (typeof musicAudio !== 'undefined' && musicAudio && !musicAudio.paused) {
+      var targetMus = musicUserVol * (duck ? 0.22 : 1.0);
+      musicDuckCur += (targetMus - musicDuckCur) * (duck ? 0.22 : 0.07);
+      try { musicAudio.volume = Math.max(0, Math.min(1, musicDuckCur)); } catch (e) {}
+    }
   }
   function playKlakson(kind) {
-    if (!sfxEnabled) return;
+    if (!sfxEnabled || isVoiceActive()) return;
     var now = Date.now();
-    if (now - lastHornAt < (kind === 'car' ? (weatherMode === 'macet' ? 1400 : 3200) : 1800)) return;
+    if (now - lastHornAt < (kind === 'car' ? (weatherMode === 'macet' ? 2400 : 4800) : 3200)) return;
     lastHornAt = now;
     var c = ac(); if (!c) return; var t = c.currentTime;
     if (kind === 'car') {
-      [330, 415].forEach(function (f) { tone(c, f, f, t, 0.24, 0.10, 'sawtooth'); });
+      [330, 415].forEach(function (f) { tone(c, f, f, t, 0.20, 0.040, 'triangle'); });
     } else {
       [520, 650].forEach(function (f) {
-        tone(c, f, f, t, 0.095, 0.10, 'triangle');
-        tone(c, f, f, t + 0.125, 0.105, 0.11, 'triangle');
+        tone(c, f, f, t, 0.085, 0.038, 'sine');
+        tone(c, f, f, t + 0.115, 0.095, 0.042, 'sine');
       });
     }
   }
@@ -594,7 +633,7 @@
     if (ambGain && audioCtx) try { ambGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05); } catch (e) {}
   }
 
-  // --- Kang Gas Google TTS Bridge (Termux Local v5.2) ---
+  // --- Voice / Host TTS ---
   var voiceEnabled = true, lastSpeakAt = 0, speakTimer = null, audioUnlocked = false;
   var kangGasSpeaking = false, kangGasBusyUntil = 0, lastGoogleOk = true;
   var lastEventSpeakAt = { join: 0, like: 0, share: 0, chat: 0, atk: 0, weather: 0, light: 0 };
@@ -701,7 +740,7 @@
 
   // --- Local Music Player ---
   var musicAudio = new Audio(), playlist = [], trackIdx = 0, musicPlaying = false;
-  musicAudio.volume = 0.35;
+  musicAudio.volume = musicUserVol;
   musicAudio.addEventListener('ended', function () { if (playlist.length) loadTrack((trackIdx + 1) % playlist.length, true); });
   function loadTrack(idx, auto) {
     if (!playlist.length) return;
@@ -729,7 +768,7 @@
   });
   document.getElementById('btnPrevTrack').addEventListener('click', function () { loadTrack(trackIdx - 1, musicPlaying); });
   document.getElementById('btnNextTrack').addEventListener('click', function () { loadTrack(trackIdx + 1, musicPlaying); });
-  document.getElementById('musicVol').addEventListener('input', function (e) { musicAudio.volume = parseFloat(e.target.value) || 0.35; });
+  document.getElementById('musicVol').addEventListener('input', function (e) { musicUserVol = Math.max(0, Math.min(1, parseFloat(e.target.value) || 0.28)); musicDuckCur = musicUserVol * (isVoiceActive() ? 0.22 : 1.0); musicAudio.volume = musicDuckCur; });
   document.getElementById('btnMusic').addEventListener('click', function () { document.getElementById('musicSheet').classList.add('is-open'); });
   document.getElementById('btnCloseMusic').addEventListener('click', function () { document.getElementById('musicSheet').classList.remove('is-open'); });
   document.getElementById('btnAbToggle').addEventListener('click', function () {
