@@ -1961,7 +1961,7 @@
         _gw = document.createElement('div');
         _gw.id = 'hmlGameOverlay';
         _gw.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0E0F12;display:flex;flex-direction:column;';
-        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=396" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
+        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=414" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
         document.body.appendChild(_gw);
         window.addEventListener('message', function (ev) {
           if (!ev || !ev.data) return;
@@ -2057,7 +2057,8 @@
       if (!ov || ov.style.display === 'none') return;
       var fr = ov.querySelector('iframe');
       if (fr && fr.contentWindow) {
-        fr.contentWindow.postMessage(Object.assign({ type: 'honda-game-live' }, payload || {}), '*');
+        var _ev = (payload && typeof payload === 'object' && payload.event) ? payload.event : payload;
+        if (_ev) fr.contentWindow.postMessage({ type: 'honda-game-live', event: _ev }, '*');
       }
     } catch (e) {}
   };

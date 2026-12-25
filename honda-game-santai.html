@@ -3,7 +3,12 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v413 iOS Edition)</title>
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Honda Live" />
+<meta name="theme-color" content="#0E0F12" />
+<title>Balap Santai Bandung · Daya Motor Cibiru (v414)</title>
 <style>
   :root {
     --beat: #0A84FF;
@@ -205,7 +210,6 @@
     color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,0.35); width: fit-content;
   }
   #lastLapBanner { background: linear-gradient(135deg, #ea580c, #dc2626); border: 1px solid rgba(254,215,170,0.45); }
-  #trafficBanner { background: rgba(153, 27, 27, 0.92); border: 1px solid rgba(252,165,165,0.45); }
   .mvp-pill {
     padding: 4px 9px; border-radius: 999px; width: fit-content;
     background: rgba(20, 17, 10, 0.78); border: 1px solid rgba(212,166,74,0.48);
@@ -332,6 +336,7 @@
   .fp-badge { width: 8px; height: 8px; border-radius: 50%; }
   .finish-mvp { font-size: 11px; font-weight: 800; color: #fde68a; }
   .finish-sub { font-size: 10.5px; color: var(--muted); }
+  html.is-ios body { height: 100dvh; }
 </style>
 </head>
 <body>
@@ -383,7 +388,6 @@
 <!-- Left Status & Feed -->
 <div class="hud-left">
   <div class="status-pill" id="lastLapBanner">🔥 LAST LAP! Dago di depan!</div>
-  <div class="status-pill" id="trafficBanner">🔴 LAMPU MERAH · Macet!</div>
   <div class="mvp-pill" id="mvpPill">👑 MVP: Menunggu supporter LIVE...</div>
   <div class="viewer-feed" id="viewerFeed"><div class="vf-item">💬 Komen: BEAT · VARIO · PCX · STYLO</div></div>
 </div>
@@ -489,7 +493,6 @@
     { id: 'macet',  label: '🚗 Macet',  rain: 0.0,  flood: 0.0,  fog: 0.0042, fogCol: 0x8a705c, speedMul: 0.72, wet: 0.20, lights: 0.75 }
   ];
   var weatherIdx = 0, weatherMode = 'sejuk', weatherAutoAt = Date.now() + 42000;
-  var redLightOn = false, redLightTimer = 0, nextRedLightAt = Date.now() + 26000;
 
   // --- Audio & Street Ambience ---
   var audioCtx = null, sfxEnabled = true;
@@ -574,7 +577,7 @@
   function playKlakson(kind) {
     if (!sfxEnabled) return;
     var now = Date.now();
-    if (now - lastHornAt < (kind === 'car' ? (weatherMode === 'macet' || redLightOn ? 1400 : 3200) : 1800)) return;
+    if (now - lastHornAt < (kind === 'car' ? (weatherMode === 'macet' ? 1400 : 3200) : 1800)) return;
     lastHornAt = now;
     var c = ac(); if (!c) return; var t = c.currentTime;
     if (kind === 'car') {
@@ -1339,22 +1342,6 @@
   });
 
   // Right-side Traffic Light (Lampu Merah Bandung — x: +5.2 so never blocks highway sign!)
-  var tlGroup = new THREE.Group();
-  var tlPole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, 5.8, 8), poleMat);
-  tlPole.position.set(0, 2.9, 0); tlGroup.add(tlPole);
-  var tlBox = new THREE.Mesh(new THREE.BoxGeometry(0.62, 1.68, 0.45), new THREE.MeshStandardMaterial({ color: 0x111317 }));
-  tlBox.position.set(-0.22, 5.25, 0.08); tlGroup.add(tlBox);
-  var tlRedMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
-  var tlYelMat = new THREE.MeshBasicMaterial({ color: 0x3b3416 });
-  var tlGrnMat = new THREE.MeshBasicMaterial({ color: 0x22c55e });
-  var tlRed = new THREE.Mesh(new THREE.CircleGeometry(0.21, 16), tlRedMat); tlRed.position.set(-0.22, 5.75, 0.32); tlGroup.add(tlRed);
-  var tlYel = new THREE.Mesh(new THREE.CircleGeometry(0.21, 16), tlYelMat); tlYel.position.set(-0.22, 5.25, 0.32); tlGroup.add(tlYel);
-  var tlGrn = new THREE.Mesh(new THREE.CircleGeometry(0.21, 16), tlGrnMat); tlGrn.position.set(-0.22, 4.75, 0.32); tlGroup.add(tlGrn);
-  var tlHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: redGlowTex, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending, depthWrite: false }));
-  tlHalo.scale.set(2.2, 2.2, 1); tlHalo.position.set(-0.22, 5.75, 0.42); tlGroup.add(tlHalo);
-  tlGroup.position.set(ROAD_W / 2 + 0.15, 0, -28);
-  tlGroup.visible = false;
-  scene.add(tlGroup);
 
   // Finish Gate (FINISH · DAGO)
   var finishGroup = new THREE.Group();
@@ -1801,8 +1788,8 @@
   function boostBike(id, amt, label, isGift, bigGift) {
     var b = bikes.find(function (x) { return x.id === id; }); if (!b || raceDone) return;
     b.dist = Math.min(RACE_DIST, b.dist + amt);
-    b.boost = Math.min(5.0, b.boost + (isGift ? 3.2 : 1.9));
-    b.surgeZ = Math.max(-6.2, b.surgeZ - (bigGift ? 4.8 : (isGift ? 3.2 : 2.2)));
+    b.boost = Math.min(6.5, b.boost + (bigGift ? 5.2 : (isGift ? 3.8 : 2.4)));
+    b.surgeZ = Math.max(-8.8, b.surgeZ - (bigGift ? 6.2 : (isGift ? 4.2 : 2.8)));
     spawnCrashSparks(b.curX, b.group.position.z + 0.82);
     spawnCrashSparks(b.curX, b.group.position.z + 0.82);
     window.__nitroFlashT = Math.max(window.__nitroFlashT || 0, bigGift ? 1.15 : (isGift ? 0.72 : 0.42));
@@ -1838,29 +1825,39 @@
   }
 
   function handleLiveEvent(ev) {
-    if (!ev || !ev.type) return;
-    var rawType = String(ev.type || '').toLowerCase();
-    var evType = (rawType === 'member' || rawType === 'welcome' || rawType === 'follow') ? 'join'
-      : (rawType === 'tap' || rawType === 'likes') ? 'like'
-      : (rawType === 'social' || rawType === 'repost') ? 'share'
+    if (!ev || typeof ev !== 'object') return;
+    // Unwrap nested event objects from Termux / postMessage bridge
+    if (ev.event && typeof ev.event === 'object') ev = ev.event;
+    if (ev.data && typeof ev.data === 'object' && !ev.eventType && !ev.comment) ev = ev.data;
+    // Termux tiktok-listener sends { type: 'live_event', eventType: 'like'|'share'|'gift'|'follow'|'join' }
+    var topType = String(ev.type || '').toLowerCase();
+    var subType = String(ev.eventType || ev.event || ev.action || ev.kind || ev.subType || '').toLowerCase();
+    var rawType = (topType === 'live_event' || topType === 'event' || !topType) ? subType : topType;
+    if (!rawType) return;
+    var evType = (rawType.indexOf('join') >= 0 || rawType.indexOf('member') >= 0 || rawType.indexOf('welcome') >= 0 || rawType.indexOf('follow') >= 0 || rawType.indexOf('sub') >= 0) ? 'join'
+      : (rawType.indexOf('like') >= 0 || rawType.indexOf('tap') >= 0 || rawType.indexOf('heart') >= 0) ? 'like'
+      : (rawType.indexOf('share') >= 0 || rawType.indexOf('social') >= 0 || rawType.indexOf('repost') >= 0) ? 'share'
+      : (rawType.indexOf('gift') >= 0 || rawType.indexOf('diamond') >= 0 || rawType.indexOf('coin') >= 0) ? 'gift'
+      : (rawType.indexOf('chat') >= 0 || rawType.indexOf('comment') >= 0 || rawType.indexOf('msg') >= 0) ? 'chat'
       : rawType;
-    var u = ev.user || ev.nickname || 'Penonton';
+    var u = ev.user || ev.nickname || ev.uniqueId || ev.username || 'Penonton';
     var nm = cleanNameForTts(u);
     if (evType === 'join') {
       pushViewerEvent(u, '👋 Gabung', 'join', 0);
       speakLiveEvent('join', 'Wilujeng sumping ' + nm + '! Ketik Beat, Vario, PCX, atau Stylo!', 9500, false);
     } else if (evType === 'like') {
       var pickB = bikes[Math.floor(Math.random() * bikes.length)];
-      boostBike(pickB.id, 10, '❤️ ' + nm + ' +10m', false, false);
-      flashAb('abLike'); pushViewerEvent(u, '❤️ Like +10m', 'like', 8);
+      var lkBoost = Math.min(24, Math.max(10, Number(ev.likeCount || ev.count || 1) * 3 + 7));
+      boostBike(pickB.id, lkBoost, '❤️ ' + nm + ' +' + lkBoost + 'm', false, false);
+      flashAb('abLike'); pushViewerEvent(u, '❤️ Like +' + lkBoost + 'm', 'like', 8);
       speakLiveEvent('like', 'Nuhun tap tap ' + nm + '! ' + pickB.name + ' tambah ngebut!', 13000, false);
     } else if (evType === 'share') {
       var lead = bikes.slice().sort(function (a, b) { return b.dist - a.dist; })[0];
-      boostBike(lead.id, 32, '↗️ ' + nm + ' +32m', false, false);
-      flashAb('abShare'); pushViewerEvent(u, '↗️ Share +32m', 'share', 24);
+      boostBike(lead.id, 38, '↗️ ' + nm + ' +38m', false, false);
+      flashAb('abShare'); pushViewerEvent(u, '↗️ Share +38m', 'share', 24);
       speakLiveEvent('share', 'Hatur nuhun ' + nm + ' sudah share live!', 9000, false);
     } else if (evType === 'chat') {
-      var txt = String(ev.comment || '').toLowerCase();
+      var txt = String(ev.comment || ev.text || ev.message || '').toLowerCase();
       var target = txt.indexOf('beat') >= 0 ? 'beat' : (txt.indexOf('vario') >= 0 ? 'vario' : (txt.indexOf('pcx') >= 0 ? 'pcx' : (txt.indexOf('stylo') >= 0 ? 'stylo' : null)));
       if (!target) return;
       if (txt.indexOf('serang') >= 0 || txt.indexOf('tabrak') >= 0 || txt.indexOf('jatuh') >= 0) {
@@ -1875,7 +1872,7 @@
         speakLiveEvent('chat', nm + ' ngegas ' + target + '!', 5200, false);
       }
     } else if (evType === 'gift') {
-      var coins = Number(ev.diamondCount || 1);
+      var coins = Number(ev.diamondCount || ev.coins || ev.diamond || ev.coin || ev.value || 1);
       var leadG = bikes.slice().sort(function (a, b) { return b.dist - a.dist; })[0];
       var tId = userTeam[u] || leadG.id;
       if (coins >= 100) {
@@ -1904,10 +1901,10 @@
   // --- postMessage Bridge (Parent Live Launcher) ---
   window.addEventListener('message', function (e) {
     if (!e || !e.data) return;
-    if (e.data.type === 'honda-game-live' && e.data.event) {
+    if (e.data.type === 'honda-game-live' || e.data.type === 'live_event') {
       document.getElementById('wsDot').classList.add('ok');
       document.getElementById('wsTxt').textContent = '3D · LIVE';
-      handleLiveEvent(e.data.event);
+      handleLiveEvent(e.data.event ? e.data.event : e.data);
     } else if (e.data.type === 'honda-game-kanggas-status') {
       if (e.data.via === 'done' || !e.data.ok) { kangGasSpeaking = false; kangGasBusyUntil = Date.now() + (e.data.via === 'done' ? 280 : 0); }
       var bv = document.getElementById('btnVoice');
@@ -2020,29 +2017,9 @@
     if (Date.now() > comboResetAt && combo > 1) combo = 1;
     if (combo !== _lastComboVal) { _lastComboVal = combo; _elCombo.textContent = 'x' + combo; }
 
-    // Red Light Cycle (moves strictly with roadSpd — NEVER slides on its own!)
-    if (!redLightOn && Date.now() > nextRedLightAt && !raceDone) {
-      redLightOn = true; redLightTimer = 5.2; tlGroup.visible = true; tlGroup.position.z = -44;
-      document.getElementById('trafficBanner').style.display = 'block';
-      playKlakson('car');
-      speakLiveEvent('light', 'Lampu merah di depan! Hati-hati macet di Bandung!', 16000, false);
-    }
-    if (redLightOn) {
-      redLightTimer -= dt;
-      tlRedMat.color.setHex(0xff3333); tlGrnMat.color.setHex(0x163822); tlHalo.material.opacity = 0.90;
-      tlGroup.position.z = Math.min(-17, tlGroup.position.z + roadSpdCur * dt);
-      if (redLightTimer <= 0) {
-        redLightOn = false; nextRedLightAt = Date.now() + 32000;
-        tlRedMat.color.setHex(0x3a1414); tlGrnMat.color.setHex(0x22c55e); tlHalo.material.opacity = 0;
-        document.getElementById('trafficBanner').style.display = 'none';
-      }
-    } else if (tlGroup.visible) {
-      tlGroup.position.z += roadSpdCur * dt;
-      if (tlGroup.position.z > 12) tlGroup.visible = false;
-    }
 
     var wObj = WEATHER_LIST[weatherIdx];
-    var speedMul = wObj.speedMul * (redLightOn ? 0.0 : 1.0);
+    var speedMul = wObj.speedMul;
     var sorted = bikes.slice().sort(function (a, b) { return b.dist - a.dist; });
     var leader = sorted[0];
 
@@ -2053,14 +2030,15 @@
         var fellMul = b.fallTimer > 0 ? 0.08 : 1.0;
         if (b.fallTimer > 0) b.fallTimer = Math.max(0, b.fallTimer - dt);
         if (b.shield > 0) b.shield = Math.max(0, b.shield - dt);
-        if (b.boost > 0) b.boost = Math.max(0, b.boost - dt * 1.15);
-        var spd = (b.baseSpeed * 0.55 + Math.sin(b.phase * 0.7) * 0.14 + b.boost * 8.2) * speedMul * fellMul;
+        if (b.boost > 0) b.boost = Math.max(0, b.boost - dt * 0.92);
+        // v414: Kontribusi penonton jadi mesin utama! Tanpa interaksi, motor hanya jalan santai pelan.
+        var spd = (b.baseSpeed * 0.14 + Math.sin(b.phase * 0.7) * 0.05 + b.boost * 12.5) * speedMul * fellMul;
         b.dist = Math.min(RACE_DIST, b.dist + spd * dt);
       });
     }
 
     // Road Scrolling synced to leader speed (true full stop at red light!)
-    var targetRoadSpd = raceDone ? 2.5 : (redLightOn ? 0.0 : (14.5 + leader.boost * 8.5) * wObj.speedMul);
+    var targetRoadSpd = raceDone ? 2.5 : (6.5 + leader.boost * 11.0) * wObj.speedMul;
     roadSpdCur = (typeof roadSpdCur === 'number') ? roadSpdCur + (targetRoadSpd - roadSpdCur) * Math.min(1, dt * 4.5) : targetRoadSpd;
     var roadSpd = roadSpdCur;
     scrollDist += roadSpd * dt;
@@ -2132,9 +2110,9 @@
     camera.lookAt(curveX * 1.2 + shakeX, 0.4 + shakeY * 0.35, -28);
 
     // Update Traffic Cars & Angkots
-    var carSpdBase = redLightOn ? 0.0 : (weatherMode === 'macet' ? 3.2 : 8.2);
+    var carSpdBase = (weatherMode === 'macet' ? 3.2 : 8.2);
     traffic.forEach(function (c) {
-      if (!redLightOn) {
+      if (true) {
         c.group.position.z += (roadSpd - carSpdBase - (c.spd * 0.25)) * dt;
       }
       if (c.group.position.z > 14.0) {
@@ -2150,7 +2128,7 @@
         c.lane = newLane;
         c.group.position.x = c.lane;
       }
-      var brk = (redLightOn || weatherMode === 'macet') ? 0.95 : (0.35 + wObj.lights * 0.45);
+      var brk = (weatherMode === 'macet') ? 0.95 : (0.35 + wObj.lights * 0.45);
       c.brakeL.material.opacity = brk; c.brakeR.material.opacity = brk;
       c.beam.material.opacity = 0.14 + wObj.lights * 0.38;
     });
@@ -2174,7 +2152,7 @@
 
     // Update NPC Commuter Motorcycles
     npcBikes.forEach(function (nb) {
-      if (!redLightOn) {
+      if (true) {
         nb.group.position.z += (roadSpd - nb.spd) * dt;
         if (nb.group.userData && nb.group.userData.wheels) {
           var _nw = nb.group.userData.wheels;
@@ -2195,7 +2173,7 @@
         nb.group.position.x = nb.lane;
       }
       nb.beam.material.opacity = 0.14 + wObj.lights * 0.36;
-      nb.tail.material.opacity = 0.36 + wObj.lights * 0.44 + (redLightOn ? 0.22 : 0);
+      nb.tail.material.opacity = 0.36 + wObj.lights * 0.44;
     });
 
     // Update Bikes visuals, strict anti-overlap lanes, lights, fall tilt & de-overlapped HTML tags
@@ -2210,9 +2188,9 @@
       // Clear 3D depth separation: #1 leader clearly UP FRONT (-15.8), trailing bikes clearly BEHIND!
       // Dramatic true-to-score 3D highway separation!
       // Tight neck-and-neck battles stay close; big leads stretch across the WHOLE highway (-34 to +6.5)!
-      var baseLeadZ = -28.0;
-      var rawZ = baseLeadZ + Math.min(34.5, gap * 0.042 + rankIdx * 2.8);
-      var targetZ = Math.max(-36.0, Math.min(6.5, rawZ + b.knockZ * 0.9 + b.surgeZ * 0.9));
+      var baseLeadZ = -30.5;
+      var rawZ = baseLeadZ + Math.min(38.0, gap * 0.18 + rankIdx * 3.4);
+      var targetZ = Math.max(-40.0, Math.min(7.5, rawZ + b.knockZ * 1.0 + b.surgeZ * 1.0));
 
       // Keep each bike in its OWN lane & NEVER stack onto another player bike!
       var chosenLane = b.lane;
@@ -2245,7 +2223,7 @@
       b._chosenLane = chosenLane;
 
       // Occasional hydroplane skid in heavy rain / floodwater (NOT constant wobbling!)
-      if (!redLightOn && (weatherMode === 'banjir' || weatherMode === 'hujan') && b.skidTimer <= 0 && b.fallTimer <= 0) {
+      if ((weatherMode === 'banjir' || weatherMode === 'hujan') && b.skidTimer <= 0 && b.fallTimer <= 0) {
         var slipChance = weatherMode === 'banjir' ? 0.0085 : 0.003;
         if (Math.random() < slipChance) {
           b.skidTimer = 0.65;
@@ -2286,7 +2264,7 @@
       var targetPitch = b.boost > 0.4 ? -Math.min(0.11, b.boost * 0.025) : (b.fallTimer > 0 ? 0.08 : 0);
       b.spriteMesh.rotation.x += (targetPitch - b.spriteMesh.rotation.x) * Math.min(1, dt * 8.0);
       if (b.boost > 0.5 && Math.random() < 0.50) spawnCrashSparks(b.curX, b.group.position.z + 0.75);
-      if (b.spriteMesh.userData && b.spriteMesh.userData.wheels && !redLightOn) {
+      if (b.spriteMesh.userData && b.spriteMesh.userData.wheels) {
         var _ws = b.spriteMesh.userData.wheels;
         for (var wi = 0; wi < _ws.length; wi++) { _ws[wi].rotation.x -= dt * Math.max(8, roadSpd * 0.85); }
       }
@@ -2297,9 +2275,9 @@
       if (b.shieldMesh.visible) b.shieldMesh.rotation.y += dt * 2.4;
       b.leadRing.visible = (rankIdx === 0);
       b.beam.material.opacity = 0.14 + wObj.lights * 0.42;
-      b.tailGlow.material.opacity = 0.36 + wObj.lights * 0.50 + (redLightOn ? 0.25 : 0);
+      b.tailGlow.material.opacity = 0.36 + wObj.lights * 0.50;
 
-      if (!redLightOn && (weatherMode === 'hujan' || weatherMode === 'banjir') && Math.random() < (weatherMode === 'banjir' ? 0.58 : 0.30)) {
+      if ((weatherMode === 'hujan' || weatherMode === 'banjir') && Math.random() < (weatherMode === 'banjir' ? 0.58 : 0.30)) {
         spawnSpray(b.curX, b.group.position.z);
       }
 
