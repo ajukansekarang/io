@@ -8,14 +8,14 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
 <meta name="theme-color" content="#0d111a" />
-<title>Sirkuit Honda Bandung · iOS Broadcast Pro (v434)</title>
+<title>Sirkuit Honda Bandung · iOS Broadcast Pro (v435)</title>
 <style>
   /* Apple iOS Human Interface Guidelines (Dark Mode Frosted Glass Tokens) */
   :root {
-    --beat: #0A84FF;
-    --vario: #FF453A;
-    --pcx: #FFD60A;
-    --stylo: #30D158;
+    --beat: #C8A27A;
+    --vario: #D4E626;
+    --pcx: #E11D48;
+    --stylo: #F59E0B;
     --gold: #F5C451;
     --mat-regular: rgba(28, 28, 30, 0.70);
     --mat-thick: rgba(20, 20, 24, 0.80);
@@ -559,7 +559,7 @@
   });
 
   // =========================================================================
-  // THREE.JS — SIRKUIT HONDA BANDUNG (v434 iOS Broadcast Polish!)
+  // THREE.JS — SIRKUIT HONDA BANDUNG (v435 iOS Broadcast Polish!)
   // =========================================================================
   var wrap = document.getElementById('glWrap');
   var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -1067,11 +1067,18 @@
 
   // --- LOAD & POLISH THE 4 REAL HONDA SCOOTERS (Glossy Paint + Headlight + Taillight!) ---
   var labelLayer = document.getElementById('labelLayer');
+  // Exact Real-Life Livery & Material Profiles adapted from the 4 uploaded Honda 360 GIFs!
+  var LIVERY_CFG = {
+    beat:  { body: 0x4b433d, rough: 0.72, metal: 0.14, seat: 0x1a1b1e, rim: 0x1c1d21, shock: 0x52525b, jacket: 0x3f3731, pants: 0x181c24, helmet: 0x2a2623, visor: 0x090b10 },
+    vario: { body: 0xb4b8bc, rough: 0.28, metal: 0.28, seat: 0x17181b, rim: 0x1b1d22, shock: 0xd4e626, jacket: 0x2c3238, pants: 0x141820, helmet: 0xd4e626, visor: 0x090b10 },
+    pcx:   { body: 0x7c1826, rough: 0.24, metal: 0.36, seat: 0x1c1d21, rim: 0x4b515a, shock: 0x8a929e, jacket: 0x5c1420, pants: 0x14171f, helmet: 0x1c1c1e, visor: 0x090b10 },
+    stylo: { body: 0x8f1d2c, rough: 0.22, metal: 0.38, seat: 0x7c4a28, rim: 0xc8cdd4, shock: 0xcbd5e1, jacket: 0xd8c3a5, pants: 0x2c221b, helmet: 0xefe7da, visor: 0x1f1916 }
+  };
   var bikes = [
-    { id: 'beat',  name: 'BeAT',  fullName: 'HONDA NEW BeAT',  hex: '#0A84FF', model: 'assets/models/beat.glb',  laneOff: -3.6, baseSpeed: 20.4, dist: -3.4, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false },
-    { id: 'vario', name: 'Vario', fullName: 'HONDA VARIO 160', hex: '#FF453A', model: 'assets/models/vario.glb', laneOff: -1.2, baseSpeed: 21.1, dist: -5.6, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false },
-    { id: 'pcx',   name: 'PCX',   fullName: 'HONDA PCX 160',   hex: '#FFD60A', model: 'assets/models/pcx.glb',   laneOff:  1.2, baseSpeed: 20.8, dist: -7.8, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false },
-    { id: 'stylo', name: 'Stylo', fullName: 'HONDA STYLO 160', hex: '#30D158', model: 'assets/models/stylo.glb', laneOff:  3.6, baseSpeed: 20.6, dist: -10.0, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false }
+    { id: 'beat',  name: 'BeAT',  fullName: 'BeAT Deluxe Matte Brown', hex: '#C8A27A', model: 'assets/models/beat.glb',  laneOff: -3.6, baseSpeed: 20.4, dist: -3.4, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
+    { id: 'vario', name: 'Vario', fullName: 'Vario EVO 160 Grey Lime', hex: '#D4E626', model: 'assets/models/vario.glb', laneOff: -1.2, baseSpeed: 21.1, dist: -5.6, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
+    { id: 'pcx',   name: 'PCX',   fullName: 'PCX 160 Signature Burgundy', hex: '#E11D48', model: 'assets/models/pcx.glb',   laneOff:  1.2, baseSpeed: 20.8, dist: -7.8, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 },
+    { id: 'stylo', name: 'Stylo', fullName: 'Stylo 160 Special Burgundy', hex: '#F59E0B', model: 'assets/models/stylo.glb', laneOff:  3.6, baseSpeed: 20.6, dist: -10.0, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false, wheels: [], spdNow: 0 }
   ];
 
   bikes.forEach(function (b) {
@@ -1086,22 +1093,83 @@
     gltfLoader.load(b.model, function (gltf) {
       meshWrap.remove(fb);
       var m = gltf.scene;
+      var cfg = LIVERY_CFG[b.id];
+      b.wheels = [];
       m.traverse(function (ch) {
+        var nn = String(ch.name || '').toLowerCase();
+        if (nn.indexOf('wheel_front') >= 0 || nn.indexOf('wheel_rear') >= 0) b.wheels.push(ch);
         if (!ch.isMesh) return;
         ch.castShadow = false; ch.receiveShadow = false;
-        if (ch.material && ch.material.isMeshStandardMaterial) {
-          ch.material.roughness = Math.min(0.46, ch.material.roughness || 0.42);
-          ch.material.metalness = Math.max(0.16, ch.material.metalness || 0.14);
-        }
+        var mats = Array.isArray(ch.material) ? ch.material : (ch.material ? [ch.material] : []);
+        mats.forEach(function (mat) {
+          if (!mat || !cfg) return;
+          var mn = String(mat.name || '').toLowerCase();
+          if (mn === 'body') {
+            mat.map = null; mat.color.setHex(cfg.body); mat.roughness = cfg.rough; mat.metalness = cfg.metal; mat.needsUpdate = true;
+          } else if (mn === 'seat') {
+            mat.color.setHex(cfg.seat); mat.roughness = 0.78; mat.metalness = 0.05;
+          } else if (mn === 'rim') {
+            mat.color.setHex(cfg.rim); mat.roughness = 0.34; mat.metalness = 0.55;
+          } else if (mn === 'shock') {
+            mat.color.setHex(cfg.shock); mat.roughness = 0.35; mat.metalness = 0.5;
+          } else if (mn === 'jacket') {
+            mat.map = null; mat.color.setHex(cfg.jacket); mat.roughness = 0.65; mat.metalness = 0.08; mat.needsUpdate = true;
+          } else if (mn === 'pants') {
+            mat.color.setHex(cfg.pants); mat.roughness = 0.72; mat.metalness = 0.04;
+          } else if (mn === 'helmet') {
+            mat.color.setHex(cfg.helmet); mat.roughness = 0.22; mat.metalness = 0.35;
+          } else if (mn === 'visor') {
+            mat.color.setHex(cfg.visor); mat.roughness = 0.08; mat.metalness = 0.85;
+          } else if (mn === 'chrome') {
+            mat.roughness = 0.14; mat.metalness = 0.92;
+          }
+        });
       });
       var box = new THREE.Box3().setFromObject(m);
       var sz = new THREE.Vector3(); box.getSize(sz);
-      var sc = 1.92 / Math.max(sz.z, sz.x, 0.1);
+      var sc = 1.94 / Math.max(sz.z, sz.x, 0.1);
       m.scale.setScalar(sc); m.rotation.y = Math.PI;
       var b2 = new THREE.Box3().setFromObject(m);
       var cen = new THREE.Vector3(); b2.getCenter(cen);
       m.position.set(-cen.x, -b2.min.y, -cen.z);
       meshWrap.add(m);
+
+      // Model-specific real 3D signature silhouette parts from the 4 uploaded GIFs!
+      if (b.id === 'pcx') {
+        // Tall smoked black PCX 160 RoadSync touring windshield
+        var ws = new THREE.Mesh(
+          new THREE.BoxGeometry(0.42, 0.40, 0.05),
+          new THREE.MeshStandardMaterial({ color: 0x111318, roughness: 0.12, metalness: 0.4, transparent: true, opacity: 0.82 })
+        );
+        ws.position.set(0, 1.18, 0.66); ws.rotation.x = -0.38; meshWrap.add(ws);
+      } else if (b.id === 'stylo') {
+        // Retro chrome round mirrors & tan leather handlebar grips
+        var chrMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.12, metalness: 0.92 });
+        [-0.30, 0.30].forEach(function (sx) {
+          var stalk = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.22, 6), chrMat);
+          stalk.position.set(sx * 0.85, 1.24, 0.56); stalk.rotation.z = sx > 0 ? -0.42 : 0.42; meshWrap.add(stalk);
+          var mir = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.025, 12), chrMat);
+          mir.rotation.x = Math.PI / 2; mir.position.set(sx * 1.12, 1.34, 0.56); meshWrap.add(mir);
+        });
+        var hexRing = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.018, 6, 6), chrMat);
+        hexRing.position.set(0, 1.07, 0.72); meshWrap.add(hexRing);
+      } else if (b.id === 'vario') {
+        // Signature Nitro Lime-Yellow V-stripes & dual aggressive DRL brows
+        var limeMat = new THREE.MeshBasicMaterial({ color: 0xd4e626 });
+        [-0.22, 0.22].forEach(function (vx) {
+          var brow = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.035, 0.05), limeMat);
+          brow.position.set(vx, 0.88, 0.82); brow.rotation.z = vx > 0 ? 0.32 : -0.32; meshWrap.add(brow);
+          var sideLine = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.06, 0.72), limeMat);
+          sideLine.position.set(vx * 1.28, 0.52, -0.05); meshWrap.add(sideLine);
+        });
+      } else if (b.id === 'beat') {
+        // Deluxe Matte Brown sport amber front turn-signal accents
+        var ambMat = new THREE.MeshBasicMaterial({ color: 0xffa726 });
+        [-0.18, 0.18].forEach(function (ax) {
+          var sig = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 0.04), ambMat);
+          sig.position.set(ax, 0.90, 0.80); meshWrap.add(sig);
+        });
+      }
     });
 
     // Subtle Headlight & Taillight Glow (makes front/rear read crisply in every camera!)
@@ -1483,6 +1551,7 @@
         if (b.boost > 0) b.boost = Math.max(0, b.boost - dt * 1.15);
         var rb = (leader.dist - b.dist > 65) ? Math.min(4.8, (leader.dist - b.dist - 65) * 0.04) : 0;
         var spd = (b.baseSpeed * (0.45 + 0.55 * launchFactor) + rb + b.boost * 18.5) * fell;
+        b.spdNow = spd;
         b.dist = Math.min(RACE_DIST, b.dist + spd * dt);
       });
     }
@@ -1506,6 +1575,10 @@
         b.meshWrap.rotation.y = 0;
         b.lean += (cornerLean - b.lean) * Math.min(1, dt * 8.0);
         b.meshWrap.rotation.z = b.lean;
+        if (racePhase === 'racing' && b.wheels && b.wheels.length) {
+          var wRot = b.spdNow * dt * 2.1;
+          for (var wi = 0; wi < b.wheels.length; wi++) b.wheels[wi].rotation.x += wRot;
+        }
 
         b.leadRing.visible = (rankIdx === 0 && racePhase === 'racing');
         b.shieldMesh.visible = b.shield > 0;
