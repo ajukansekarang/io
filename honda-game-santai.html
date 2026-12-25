@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v391 Full 3D GLB)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v392 All-GLB 3D)</title>
 <style>
   :root {
     --beat: #22a7f0;
@@ -923,131 +923,88 @@ window.THREE = THREE;
     var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   }
 
-  // Street lamps along both curbs
-  var poleMat = new THREE.MeshStandardMaterial({ color: 0x262b33, roughness: 0.5, metalness: 0.6 });
-  for (var li = 0; li < 7; li++) {
-    [-1, 1].forEach(function (side) {
-      var lg = new THREE.Group();
-      var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 7.2, 8), poleMat);
-      pole.position.y = 3.6; lg.add(pole);
-      var arm = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.09, 0.12), poleMat);
-      arm.position.set(-side * 0.85, 7.05, 0); lg.add(arm);
-      var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.20, 8, 8), new THREE.MeshBasicMaterial({ color: 0xffe4a0 }));
-      bulb.position.set(-side * 1.65, 6.95, 0); lg.add(bulb);
-      var glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: lampPoolTex, transparent: true, opacity: 0.25, blending: THREE.AdditiveBlending, depthWrite: false }));
-      glow.scale.set(2.4, 2.4, 1); glow.position.set(-side * 1.65, 6.95, 0); lg.add(glow);
-      lampGlows.push(glow);
-      var pool = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 5.2), new THREE.MeshBasicMaterial({ map: lampPoolTex, transparent: true, opacity: 0.16, depthWrite: false, blending: THREE.AdditiveBlending }));
-      pool.rotation.x = -Math.PI / 2; pool.position.set(-side * 2.2, 0.04, 0); lg.add(pool);
-      lampPools.push(pool);
-      lg.position.set(side * (ROAD_W / 2 + 0.55), 0, -li * 24 - 6);
-      scene.add(lg);
-      scrollProps.push({ obj: lg, len: 168 });
+  // (Old primitive lamps replaced by street_lamp.glb)
+
+  // FULL 3D .GLB BANDUNG ENVIRONMENT (v392 — 100% Unified PBR World!)
+  function spawnGlbClone(path, targetArr, count, placeFn) {
+    gltfLoader.load(path, function (gltf) {
+      for (var i = 0; i < count; i++) {
+        var obj = gltf.scene.clone(true);
+        obj.traverse(function (ch) { if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; } });
+        placeFn(obj, i);
+        scene.add(obj);
+        if (targetArr) targetArr.push(obj);
+      }
     });
   }
 
-  // Cozy Stylized 3D Bandung World (matching 1000040384 aesthetic!)
-  // Real motorcycles + real mountain view + warm stylized 3D buildings, flyover & trees
-  var winTexLight = (function () {
-    var c = document.createElement('canvas'); c.width = 128; c.height = 128;
-    var g = c.getContext('2d'); g.fillStyle = '#3d4554'; g.fillRect(0, 0, 128, 128);
-    for (var y = 14; y < 118; y += 34) {
-      for (var x = 14; x < 116; x += 34) {
-        g.fillStyle = (Math.random() > 0.35) ? '#f7d98b' : '#2a3342';
-        g.fillRect(x, y, 22, 22);
-      }
-    }
-    var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-  })();
-
-  // Left Side: Detailed Cozy 3D Bandung Shophouses (roof cornices, awnings, warm lit windows!)
-  var bColors = [0x916e59, 0x68798a, 0xa38368, 0x5a6d75, 0xb0947d];
-  var awningCols = [0x991b1b, 0x166534, 0x1e3a8a, 0x92400e, 0x374151];
-  for (var bi = 0; bi < 10; bi++) {
-    var bg = new THREE.Group();
-    var bh = 5.0 + (bi % 4) * 1.8;
-    var bd = 10.5 + (bi % 2) * 2.5;
-    var bBody = new THREE.Mesh(
-      new THREE.BoxGeometry(5.2, bh, bd),
-      new THREE.MeshStandardMaterial({ color: bColors[bi % bColors.length], roughness: 0.82 })
-    );
-    bBody.position.y = bh / 2; bg.add(bBody);
-    // Roof cornice overhang
-    var roof = new THREE.Mesh(
-      new THREE.BoxGeometry(5.65, 0.36, bd + 0.4),
-      new THREE.MeshStandardMaterial({ color: 0x3a322d, roughness: 0.75 })
-    );
-    roof.position.y = bh + 0.16; bg.add(roof);
-    // Ground-floor awning
-    var awn = new THREE.Mesh(
-      new THREE.BoxGeometry(1.15, 0.16, bd * 0.88),
-      new THREE.MeshStandardMaterial({ color: awningCols[bi % awningCols.length], roughness: 0.65 })
-    );
-    awn.rotation.z = -0.26; awn.position.set(2.85, 2.55, 0); bg.add(awn);
-    // Warm lit upper windows
-    var wPlane = new THREE.Mesh(
-      new THREE.PlaneGeometry(bd * 0.78, (bh - 2.6) * 0.82),
-      new THREE.MeshBasicMaterial({ map: winTexLight })
-    );
-    wPlane.rotation.y = Math.PI / 2; wPlane.position.set(2.62, 2.6 + (bh - 2.6) * 0.5, 0); bg.add(wPlane);
-    // Dark recessed ground storefront
-    var sf = new THREE.Mesh(
-      new THREE.PlaneGeometry(bd * 0.74, 2.0),
-      new THREE.MeshBasicMaterial({ color: 0x1e242e })
-    );
-    sf.rotation.y = Math.PI / 2; sf.position.set(2.62, 1.05, 0); bg.add(sf);
-    bg.position.set(-ROAD_W / 2 - 4.4, 0, -bi * 16 - 10);
-    scene.add(bg);
-    scrollProps.push({ obj: bg, len: 160 });
+  // Left Side: Shophouse Ruko + Daya Motor Cibiru Showroom (.glb)
+  var rukoColors = [0x9c7c66, 0x6f7f91, 0xa88a70, 0x5c6e78, 0xb2967f];
+  for (var bi = 0; bi < 9; bi++) {
+    (function (idx) {
+      var glbP = (idx === 2 || idx === 6) ? 'assets/models/shophouse_dealer.glb' : 'assets/models/shophouse_a.glb';
+      var anchor = new THREE.Group();
+      anchor.position.set(-ROAD_W / 2 - 4.35, 0, -idx * 17.5 - 10);
+      scene.add(anchor);
+      scrollProps.push({ obj: anchor, len: 157.5 });
+      gltfLoader.load(glbP, function (gltf) {
+        var m = gltf.scene;
+        m.traverse(function (ch) {
+          if (ch.isMesh && ch.material && ch.material.name === 'Wall') {
+            ch.material = ch.material.clone();
+            ch.material.color.setHex(rukoColors[idx % rukoColors.length]);
+          }
+          if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; }
+        });
+        anchor.add(m);
+      });
+    })(bi);
   }
 
-  // Right Side: Iconic Cozy 3D Concrete Pasupati Flyover Viaduct (just like 1000040384!)
-  var viaductDeck = new THREE.Mesh(
-    new THREE.BoxGeometry(4.8, 1.05, 190),
-    new THREE.MeshStandardMaterial({ color: 0xb8b2a8, roughness: 0.82 })
-  );
-  viaductDeck.position.set(ROAD_W / 2 + 3.6, 5.4, -85);
-  scene.add(viaductDeck);
-  var viaductRail = new THREE.Mesh(
-    new THREE.BoxGeometry(0.28, 0.75, 190),
-    new THREE.MeshStandardMaterial({ color: 0x938d84, roughness: 0.78 })
-  );
-  viaductRail.position.set(ROAD_W / 2 + 1.32, 6.22, -85);
-  scene.add(viaductRail);
-  for (var pi = 0; pi < 11; pi++) {
-    var pier = new THREE.Mesh(
-      new THREE.BoxGeometry(1.15, 5.4, 1.35),
-      new THREE.MeshStandardMaterial({ color: 0x9e988e, roughness: 0.86 })
-    );
-    pier.position.set(ROAD_W / 2 + 3.4, 2.7, -pi * 16 - 6);
-    scene.add(pier);
-    scrollProps.push({ obj: pier, len: 176 });
+  // Right Side: Iconic Concrete Pasupati Flyover Viaduct (.glb)
+  for (var fi = 0; fi < 11; fi++) {
+    (function (idx) {
+      var anchor = new THREE.Group();
+      anchor.position.set(ROAD_W / 2 + 3.55, 0, -idx * 16.0 - 6);
+      scene.add(anchor);
+      scrollProps.push({ obj: anchor, len: 176.0 });
+      gltfLoader.load('assets/models/flyover_bay.glb', function (gltf) {
+        var m = gltf.scene;
+        m.traverse(function (ch) { if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; } });
+        anchor.add(m);
+      });
+    })(fi);
   }
 
-  // Cozy Stylized 3D Bandung Trees along left sidewalk (clean rounded canopies!)
-  var trunkMat = new THREE.MeshStandardMaterial({ color: 0x4f3828, roughness: 0.92 });
-  var leafMatA = new THREE.MeshStandardMaterial({ color: 0x2f7d46, roughness: 0.76 });
-  var leafMatB = new THREE.MeshStandardMaterial({ color: 0x256838, roughness: 0.78 });
+  // Left Sidewalk: Sculpted Bandung Angsana Trees (.glb)
   for (var tri = 0; tri < 10; tri++) {
-    var tg = new THREE.Group();
-    var tr = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.20, 1.85, 8), trunkMat);
-    tr.position.y = 0.92; tg.add(tr);
-    var c1 = new THREE.Mesh(new THREE.SphereGeometry(1.05, 12, 10), leafMatA); c1.position.set(0, 2.35, 0); tg.add(c1);
-    var c2 = new THREE.Mesh(new THREE.SphereGeometry(0.76, 10, 8), leafMatB); c2.position.set(-0.55, 2.08, 0.35); tg.add(c2);
-    var c3 = new THREE.Mesh(new THREE.SphereGeometry(0.72, 10, 8), leafMatB); c3.position.set(0.58, 2.15, -0.25); tg.add(c3);
-    tg.position.set(-ROAD_W / 2 - 1.15, 0, -tri * 16 - 14);
-    scene.add(tg);
-    scrollProps.push({ obj: tg, len: 160 });
+    (function (idx) {
+      var anchor = new THREE.Group();
+      var sc = 0.88 + (idx % 3) * 0.14;
+      anchor.scale.setScalar(sc);
+      anchor.position.set(-ROAD_W / 2 - 1.25, 0, -idx * 16.0 - 15);
+      scene.add(anchor);
+      scrollProps.push({ obj: anchor, len: 160.0 });
+      gltfLoader.load('assets/models/tree_bandung.glb', function (gltf) {
+        var m = gltf.scene;
+        m.traverse(function (ch) { if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; } });
+        anchor.add(m);
+      });
+    })(tri);
   }
 
-  // Daya Motor Cibiru Signage on left building
-  var dmSign = new THREE.Mesh(
-    new THREE.PlaneGeometry(6.8, 1.15),
-    new THREE.MeshBasicMaterial({ map: makeBannerTex('DAYA MOTOR CIBIRU', '#b91c1c', '#ffffff', 'HONDA RESMI · 0851-5507-0692') })
-  );
-  dmSign.rotation.y = Math.PI / 2; dmSign.position.set(-ROAD_W / 2 - 1.72, 4.1, -38);
-  scene.add(dmSign);
-  scrollProps.push({ obj: dmSign, len: 160 });
+  // Modern Street Lamps (.glb) replacing old black cylinder sticks!
+  for (var sli = 0; sli < 7; sli++) {
+    (function (idx) {
+      var anchor = new THREE.Group();
+      anchor.position.set(-ROAD_W / 2 - 0.55, 0, -idx * 24.0 - 8);
+      scene.add(anchor);
+      scrollProps.push({ obj: anchor, len: 168.0 });
+      gltfLoader.load('assets/models/street_lamp.glb', function (gltf) {
+        anchor.add(gltf.scene);
+      });
+    })(sli);
+  }
 
   // Green overhead Bandung highway signs (high & sleek, fade cleanly before HUD)
   var signSpecs = [
