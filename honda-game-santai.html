@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
 <meta name="theme-color" content="#0d111a" />
-<title>Sirkuit Honda Bandung · iOS Broadcast Pro (v436)</title>
+<title>Sirkuit Honda Bandung · Moto Circuit Pro (v437)</title>
 <style>
   /* Apple iOS Human Interface Guidelines (Dark Mode Frosted Glass Tokens) */
   :root {
@@ -29,8 +29,9 @@
     --r-lg: 18px;
     --safe-top: env(safe-area-inset-top, 0px);
     --safe-bot: env(safe-area-inset-bottom, 0px);
-    --tt-right: 12px;
-    --tt-bot: 214px;
+    --tt-top: 10px;
+    --tt-right: 68px;
+    --tt-bot: 236px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -123,7 +124,7 @@
   .hud-left {
     position: fixed; left: 12px; top: calc(var(--safe-top) + 114px);
     z-index: 20; display: flex; flex-direction: column; gap: 4px; pointer-events: none;
-    max-width: calc(100vw - 120px);
+    max-width: calc(100vw - 172px);
   }
   .cam-live-pill {
     display: inline-flex; align-items: center; gap: 5px; width: fit-content;
@@ -151,8 +152,8 @@
 
   /* Slim Collapsible Gift Legend (respects TikTok right edge!) */
   .action-board {
-    position: fixed; right: var(--tt-right); top: calc(var(--safe-top) + 114px);
-    z-index: 20; width: 92px; background: var(--mat-regular); border: 0.5px solid var(--hairline);
+    position: fixed; right: var(--tt-right); top: calc(var(--safe-top) + 116px);
+    z-index: 20; width: 88px; background: var(--mat-regular); border: 0.5px solid var(--hairline);
     border-radius: var(--r-md); padding: 5px; backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
   }
   .ab-head { display: flex; align-items: center; justify-content: space-between; font-size: 9px; font-weight: 700; color: var(--gold); padding: 1px 3px 3px; }
@@ -266,9 +267,38 @@
   .music-btns { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 8px; }
   .music-btn { border: 0.5px solid var(--hairline); background: rgba(255,255,255,0.08); color: var(--label); padding: 10px; border-radius: 12px; font-weight: 600; font-size: 11.5px; cursor: pointer; }
   .music-btn.primary { background: var(--stylo); color: #052e16; font-weight: 700; }
+
+  /* Toggleable TikTok LIVE 9:16 Safezone Guide */
+  #ttSafeGuide {
+    position: fixed; inset: 0; z-index: 55; pointer-events: none; display: none;
+  }
+  #ttSafeGuide.is-on { display: block; }
+  .sz-zone {
+    position: fixed; display: flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 800; letter-spacing: 0.05em; text-align: center;
+    color: rgba(255,255,255,0.92); text-transform: uppercase;
+    background: rgba(239, 68, 68, 0.22); border: 1px dashed rgba(248, 113, 113, 0.85);
+    padding: 4px;
+  }
+  .sz-top { top: 0; left: 0; right: 0; height: calc(var(--safe-top) + 64px); }
+  .sz-bot { bottom: 0; left: 0; right: 0; height: calc(var(--safe-bot) + 232px); }
+  .sz-right { top: calc(var(--safe-top) + 180px); right: 0; width: 64px; bottom: calc(var(--safe-bot) + 234px); writing-mode: vertical-rl; }
+  .sz-safe {
+    position: fixed; top: calc(var(--safe-top) + 68px); left: 8px; right: 68px; bottom: calc(var(--safe-bot) + 236px);
+    border: 1.5px dashed rgba(48, 209, 88, 0.90); border-radius: 12px;
+    background: rgba(48, 209, 88, 0.05);
+    display: flex; align-items: flex-end; justify-content: center; padding-bottom: 6px;
+    font-size: 9px; font-weight: 800; color: #30D158; letter-spacing: 0.06em;
+  }
 </style>
 </head>
 <body>
+<div id="ttSafeGuide">
+  <div class="sz-zone sz-top">AREA HOST &amp; STATUS TIKTOK LIVE</div>
+  <div class="sz-zone sz-right">TOMBOL KANAN</div>
+  <div class="sz-zone sz-bot">AREA KOMEN &amp; GIFT TIKTOK (232px)</div>
+  <div class="sz-safe">ZONA AMAN BALAP 9:16</div>
+</div>
 <div id="glWrap"></div>
 <div id="labelLayer"></div>
 <div id="speedLines"></div>
@@ -295,6 +325,7 @@
       <button type="button" class="pill" id="btnMusic">♪ Musik</button>
       <button type="button" class="pill is-on" id="btnVoice">🎙 Caster</button>
       <button type="button" class="pill icon-only is-on" id="btnSfx">🔊</button>
+      <button type="button" class="pill" id="btnSafe">Safe</button>
       <button type="button" class="pill" id="btnDemo">Demo</button>
     </div>
   </div>
@@ -312,7 +343,7 @@
       <div class="route-dot" id="dotPcx" style="background:var(--pcx)"></div>
       <div class="route-dot" id="dotStylo" style="background:var(--stylo)"></div>
     </div>
-    <div class="route-labels"><span>Start · Dealer</span><span id="weatherLbl">Senja · Emas</span><span>Finish 3 Lap</span></div>
+    <div class="route-labels"><span>Start · Dealer</span><span id="weatherLbl">Siang · Cerah</span><span>Finish 3 Lap</span></div>
   </div>
 </div>
 
@@ -390,10 +421,10 @@
   var eventCamUntil = 0, eventCamTargetId = null, eventCamLabel = '';
 
   var WEATHER_MODES = [
-    { id: 'Senja · Emas',  skyTop: '#161b33', skyMid: '#3a2d4e', skyBot: '#c97b5d', fog: 0x3b2c42, fogD: 0.0022, hemi: 0.78, sun: 1.05, sunCol: 0xffc185, rain: false },
-    { id: 'Malam · Cerah', skyTop: '#070b18', skyMid: '#121d38', skyBot: '#243b61', fog: 0x111a2e, fogD: 0.0026, hemi: 0.62, sun: 0.75, sunCol: 0x93c5fd, rain: false },
-    { id: 'Siang · Cerah', skyTop: '#3b82c4', skyMid: '#7ab3e0', skyBot: '#dcebf7', fog: 0x9ec4e4, fogD: 0.0016, hemi: 0.96, sun: 1.18, sunCol: 0xfff5e0, rain: false },
-    { id: 'Malam · Hujan', skyTop: '#090e1a', skyMid: '#152236', skyBot: '#26384d', fog: 0x121d2d, fogD: 0.0038, hemi: 0.50, sun: 0.48, sunCol: 0x7dd3fc, rain: true }
+    { id: 'Siang · Cerah', skyTop: '#2b6cb0', skyMid: '#68a3d8', skyBot: '#e3eff9', fog: 0xb7d4ec, fogD: 0.0014, hemi: 0.88, sun: 1.15, sunCol: 0xfff6e3, rain: false },
+    { id: 'Senja · Emas',  skyTop: '#1e2948', skyMid: '#563c5e', skyBot: '#df9a6d', fog: 0x614453, fogD: 0.0018, hemi: 0.74, sun: 1.02, sunCol: 0xffc88a, rain: false },
+    { id: 'Malam · Cerah', skyTop: '#070b18', skyMid: '#121d38', skyBot: '#243b61', fog: 0x111a2e, fogD: 0.0024, hemi: 0.62, sun: 0.78, sunCol: 0x93c5fd, rain: false },
+    { id: 'Malam · Hujan', skyTop: '#090e1a', skyMid: '#152236', skyBot: '#26384d', fog: 0x121d2d, fogD: 0.0034, hemi: 0.52, sun: 0.50, sunCol: 0x7dd3fc, rain: true }
   ];
   var wIdx = 0;
 
@@ -559,7 +590,7 @@
   });
 
   // =========================================================================
-  // THREE.JS — SIRKUIT HONDA BANDUNG (v436 iOS Broadcast Polish!)
+  // THREE.JS — SIRKUIT HONDA BANDUNG (v437 iOS Broadcast Polish!)
   // =========================================================================
   var wrap = document.getElementById('glWrap');
   var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -612,17 +643,21 @@
   applySkyGradient(WEATHER_MODES[0]);
   scene.add(skyMesh);
 
-  // Subtle Ground Turf
+  // Manicured Motorsport Park Turf (Adelaide MotoGP style mowed stripes!)
   var groundTex = makeSignTex(256, 256, function (g, w, h) {
-    g.fillStyle = '#1b2e24'; g.fillRect(0, 0, w, h);
-    for (var i = 0; i < 650; i++) {
-      g.fillStyle = i % 2 === 0 ? 'rgba(34,68,48,0.34)' : 'rgba(15,32,24,0.34)';
-      g.fillRect(Math.random() * w, Math.random() * h, 5, 5);
+    g.fillStyle = '#4e773e'; g.fillRect(0, 0, w, h);
+    for (var x = 0; x < w; x += 64) {
+      g.fillStyle = 'rgba(102, 146, 74, 0.35)';
+      g.fillRect(x, 0, 32, h);
+    }
+    for (var i = 0; i < 800; i++) {
+      g.fillStyle = i % 2 === 0 ? 'rgba(120,160,86,0.28)' : 'rgba(52,84,40,0.26)';
+      g.fillRect(Math.random() * w, Math.random() * h, 4, 4);
     }
   });
   groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping;
-  groundTex.repeat.set(30, 30);
-  var ground = new THREE.Mesh(new THREE.PlaneGeometry(560, 560), new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.96 }));
+  groundTex.repeat.set(28, 28);
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(760, 760), new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.95 }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.06;
   scene.add(ground);
 
@@ -681,16 +716,24 @@
     return new THREE.Mesh(geo, mat);
   }
 
-  // Runoff Apron
-  var gravelTex = makeSignTex(128, 128, function (g, w, h) {
-    g.fillStyle = '#4f4a43'; g.fillRect(0, 0, w, h);
-    for (var i = 0; i < 400; i++) {
-      g.fillStyle = i % 2 === 0 ? '#635c53' : '#3d3933';
+  // Wide Limestone Gravel Runoff Beds (MotoGP Grade!)
+  var gravelTex = makeSignTex(256, 256, function (g, w, h) {
+    g.fillStyle = '#d1cbbd'; g.fillRect(0, 0, w, h);
+    for (var i = 0; i < 1200; i++) {
+      g.fillStyle = i % 3 === 0 ? '#e2dcd0' : (i % 3 === 1 ? '#b8b1a2' : '#c7c0b0');
       g.fillRect(Math.random() * w, Math.random() * h, 3, 3);
     }
   });
   gravelTex.wrapS = gravelTex.wrapT = THREE.RepeatWrapping;
-  scene.add(buildRibbon(TRACK_W / 2 + 3.4, -0.02, new THREE.MeshStandardMaterial({ map: gravelTex, roughness: 0.96, side: THREE.DoubleSide }), 38, 0));
+  scene.add(buildRibbon(TRACK_W / 2 + 9.2, -0.03, new THREE.MeshStandardMaterial({ map: gravelTex, roughness: 0.98, side: THREE.DoubleSide }), 32, 0));
+
+  // Painted Motorsport Track Runoff Shoulder Apron
+  var apronEdgeTex = makeSignTex(64, 64, function (g, w, h) {
+    g.fillStyle = '#2d333b'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#dc2626'; g.fillRect(0, 0, 12, h); g.fillRect(w - 12, 0, 12, h);
+  });
+  apronEdgeTex.wrapS = apronEdgeTex.wrapT = THREE.RepeatWrapping;
+  scene.add(buildRibbon(TRACK_W / 2 + 2.4, -0.012, new THREE.MeshStandardMaterial({ map: apronEdgeTex, roughness: 0.88, side: THREE.DoubleSide }), 44, 0));
 
   // Fine Asphalt Texture
   var roadTex = makeSignTex(256, 512, function (g, w, h) {
@@ -755,8 +798,8 @@
     geo.setIndex(idx); geo.computeVertexNormals();
     return new THREE.Mesh(geo, wallMat);
   }
-  scene.add(buildVerticalWall(-TRACK_W / 2 - 3.3, 1.08, 22));
-  scene.add(buildVerticalWall( TRACK_W / 2 + 3.3, 1.08, 22));
+  scene.add(buildVerticalWall(-TRACK_W / 2 - 9.4, 1.12, 26));
+  scene.add(buildVerticalWall( TRACK_W / 2 + 9.4, 1.12, 26));
 
   // --- START / FINISH GANTRY + 5 3D START LIGHTS + STAGGERED GRID BOXES ---
   var sfPos = circuitCurve.getPointAt(0);
@@ -918,6 +961,53 @@
     scene.add(g);
   })();
 
+
+  // --- GIANT INFIELD JUMBOTRON LED TIMING SCREENS & HOSPITALITY CANOPIES ---
+  (function buildJumbotronsAndTents() {
+    var jTex = makeSignTex(512, 256, function (ctx, w, h) {
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#dc2626'; ctx.fillRect(0, 0, w, 52);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 30px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('HONDA MOTO CIRCUIT · BANDUNG', w / 2, 36);
+      ctx.fillStyle = '#F5C451'; ctx.font = 'bold 28px sans-serif';
+      ctx.fillText('LIVE STANDINGS · 3 LAPS', w / 2, 118);
+      ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 22px sans-serif';
+      ctx.fillText('BeAT · VARIO · PCX · STYLO', w / 2, 168);
+      ctx.fillStyle = '#30D158'; ctx.font = 'bold 18px sans-serif';
+      ctx.fillText('KOMEN TIPE = GAS · SERANG = MUNDUR', w / 2, 218);
+    });
+    var jMat = new THREE.MeshBasicMaterial({ map: jTex });
+    var steelMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.6, roughness: 0.45 });
+    [
+      { p: new THREE.Vector3(-42, 0, -6), look: new THREE.Vector3(-82, 0, 12) },
+      { p: new THREE.Vector3( 44, 0, -8), look: new THREE.Vector3( 86, 0, 10) }
+    ].forEach(function (jb) {
+      var g = new THREE.Group(); g.position.copy(jb.p); g.lookAt(jb.look);
+      [-5.2, 5.2].forEach(function (sx) {
+        var leg = new THREE.Mesh(new THREE.BoxGeometry(0.6, 10.5, 0.6), steelMat);
+        leg.position.set(sx, 5.25, 0); g.add(leg);
+      });
+      var frame = new THREE.Mesh(new THREE.BoxGeometry(13.2, 6.8, 0.9), steelMat);
+      frame.position.set(0, 10.5, 0); g.add(frame);
+      var scr = new THREE.Mesh(new THREE.PlaneGeometry(12.2, 5.9), jMat);
+      scr.position.set(0, 10.5, 0.48); g.add(scr);
+      var scrB = new THREE.Mesh(new THREE.PlaneGeometry(12.2, 5.9), jMat);
+      scrB.position.set(0, 10.5, -0.48); scrB.rotation.y = Math.PI; g.add(scrB);
+      scene.add(g);
+    });
+    // White motorsport paddock hospitality canopies (Adelaide style!)
+    var tentMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 });
+    var tentCol = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.5 });
+    [[-26, 22], [26, 22], [-30, -24], [30, -24], [0, -26]].forEach(function (tp) {
+      var tg = new THREE.Group(); tg.position.set(tp[0], 0, tp[1]);
+      var roof = new THREE.Mesh(new THREE.BoxGeometry(11, 0.55, 6.2), tentMat);
+      roof.position.y = 3.6; tg.add(roof);
+      var base = new THREE.Mesh(new THREE.BoxGeometry(10.6, 3.2, 5.8), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.8 }));
+      base.position.y = 1.6; tg.add(base);
+      scene.add(tg);
+    });
+  })();
+
   // --- GRANDSTANDS ---
   [
     { p: new THREE.Vector3(-42, 0, 74), look: new THREE.Vector3(-42, 0, 52) },
@@ -932,8 +1022,10 @@
     }
     var backWall = new THREE.Mesh(new THREE.BoxGeometry(22.4, 7.6, 0.8), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 }));
     backWall.position.set(0, 3.8, -8.8); g.add(backWall);
-    var roof = new THREE.Mesh(new THREE.BoxGeometry(23.2, 0.5, 11.0), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.45, metalness: 0.5 }));
-    roof.position.set(0, 7.6, -3.5); g.add(roof);
+    var roof = new THREE.Mesh(new THREE.BoxGeometry(23.6, 0.5, 11.8), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.42, metalness: 0.25 }));
+    roof.position.set(0, 7.8, -3.2); roof.rotation.x = 0.08; g.add(roof);
+    var roofBand = new THREE.Mesh(new THREE.BoxGeometry(23.8, 0.65, 0.7), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.45 }));
+    roofBand.position.set(0, 7.45, 2.45); g.add(roofBand);
     scene.add(g);
   });
 
@@ -944,7 +1036,7 @@
     var fp = circuitCurve.getPointAt(ft);
     var ftan = circuitCurve.getTangentAt(ft).normalize();
     var fr = new THREE.Vector3().crossVectors(ftan, upV).normalize();
-    var lp = fp.clone().addScaledVector(fr, (fi % 12 === 0 ? 1 : -1) * (TRACK_W / 2 + 5.8));
+    var lp = fp.clone().addScaledVector(fr, (fi % 12 === 0 ? 1 : -1) * (TRACK_W / 2 + 11.2));
     var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.28, 16.0, 8), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.65 }));
     pole.position.set(lp.x, 8.0, lp.z); scene.add(pole);
     var head = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.78, 0.55), new THREE.MeshBasicMaterial({ color: 0xfef3c7 }));
@@ -953,9 +1045,9 @@
 
   // --- REFINED ARCHITECTURAL STEPPED SKYLINE (Mullion Glass Grids + Podium Base + Crown Lighting!) ---
   var bldgTexStyles = [
-    { wall: '#283142', win: '#fde68a', band: '#1a2230', rim: 0x0A84FF },
-    { wall: '#312c3d', win: '#bae6fd', band: '#211c2b', rim: 0xF5C451 },
-    { wall: '#273636', win: '#fed7aa', band: '#1a2626', rim: 0x30D158 }
+    { wall: '#6b7c93', win: '#cfe3f5', band: '#4a5a70', rim: 0x38bdf8 },
+    { wall: '#7c8594', win: '#e5ecf2', band: '#576070', rim: 0xF5C451 },
+    { wall: '#5e737e', win: '#d6e9f2', band: '#41535d', rim: 0x30D158 }
   ].map(function (st) {
     var tx = makeSignTex(256, 512, function (ctx, w, h) {
       ctx.fillStyle = st.wall; ctx.fillRect(0, 0, w, h);
@@ -979,14 +1071,14 @@
 
   for (var si2 = 0; si2 < 38; si2++) {
     var sa = (si2 / 38) * Math.PI * 2;
-    var radX = 118 + (si2 % 3) * 19;
-    var radZ = 98 + (si2 % 2) * 16;
+    var radX = 162 + (si2 % 3) * 24;
+    var radZ = 142 + (si2 % 2) * 20;
     var bx2 = Math.cos(sa) * radX, bz2 = Math.sin(sa) * radZ;
     if (distToTrack(bx2, bz2) < 23) continue;
     if (Math.abs(bx2) < 60 && Math.abs(Math.abs(bz2) - 73) < 19) continue;
     var bw = 13 + (si2 % 4) * 3.5;
     var bd2 = 12 + ((si2 + 1) % 3) * 3.2;
-    var bh = 22 + ((si2 * 9) % 38);
+    var bh = 16 + ((si2 * 7) % 28);
     var st2 = bldgTexStyles[si2 % bldgTexStyles.length];
     var grpB = new THREE.Group(); grpB.position.set(bx2, 0, bz2);
     // Wider podium base
@@ -1005,13 +1097,13 @@
 
   // Smooth Rounded Multi-Canopy Trees
   var trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.95 });
-  var leafMat1 = new THREE.MeshStandardMaterial({ color: 0x1e5c38, roughness: 0.88 });
-  var leafMat2 = new THREE.MeshStandardMaterial({ color: 0x267346, roughness: 0.88 });
-  for (var ti = 0; ti < 28; ti++) {
-    var tang = (ti / 28) * Math.PI * 2;
+  var leafMat1 = new THREE.MeshStandardMaterial({ color: 0x356e35, roughness: 0.88 });
+  var leafMat2 = new THREE.MeshStandardMaterial({ color: 0x468941, roughness: 0.88 });
+  for (var ti = 0; ti < 56; ti++) {
+    var tang = (ti / 56) * Math.PI * 2;
     var trad = 14 + (ti % 4) * 10;
     var tx2 = Math.cos(tang) * trad * 1.4, tz2 = Math.sin(tang) * trad * 0.72 - 6;
-    if (distToTrack(tx2, tz2) < 14) continue;
+    if (distToTrack(tx2, tz2) < 20) continue;
     var tr = new THREE.Group(); tr.position.set(tx2, 0, tz2);
     var tk = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.38, 3.2, 8), trunkMat); tk.position.y = 1.6; tr.add(tk);
     var lf1 = new THREE.Mesh(new THREE.SphereGeometry(2.1, 10, 8), leafMat1); lf1.scale.set(1.1, 0.85, 1.1); lf1.position.y = 4.0; tr.add(lf1);
