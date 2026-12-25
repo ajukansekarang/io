@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
 <meta name="theme-color" content="#0d111a" />
-<title>Sirkuit Honda Bandung · iOS Broadcast Pro (v435)</title>
+<title>Sirkuit Honda Bandung · iOS Broadcast Pro (v436)</title>
 <style>
   /* Apple iOS Human Interface Guidelines (Dark Mode Frosted Glass Tokens) */
   :root {
@@ -559,7 +559,7 @@
   });
 
   // =========================================================================
-  // THREE.JS — SIRKUIT HONDA BANDUNG (v435 iOS Broadcast Polish!)
+  // THREE.JS — SIRKUIT HONDA BANDUNG (v436 iOS Broadcast Polish!)
   // =========================================================================
   var wrap = document.getElementById('glWrap');
   var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -567,7 +567,7 @@
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.14;
+  renderer.toneMappingExposure = 1.02;
   wrap.appendChild(renderer.domElement);
 
   var scene = new THREE.Scene();
@@ -745,7 +745,8 @@
       var right = new THREE.Vector3().crossVectors(tan, upV).normalize();
       var wp = p.clone().addScaledVector(right, latOff);
       pos.push(wp.x, 0, wp.z, wp.x, hWall, wp.z);
-      uvs.push((i / SEGS) * repeatU, 0, (i / SEGS) * repeatU, 1);
+      var uWall = (latOff > 0) ? (repeatU - (i / SEGS) * repeatU) : ((i / SEGS) * repeatU);
+      uvs.push(uWall, 0, uWall, 1);
       if (i < SEGS) { var a = i * 2, b = a + 1, c = a + 2, d = a + 3; idx.push(a, c, b, b, c, d); }
     }
     var geo = new THREE.BufferGeometry();
@@ -1020,7 +1021,7 @@
 
   // --- REAL 3D VICTORY PODIUM ---
   var podiumGrp = new THREE.Group();
-  podiumGrp.position.set(0, 0, 44.5); podiumGrp.visible = false;
+  podiumGrp.position.set(0, 0, 12.0); podiumGrp.visible = false;
   var stageBase = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 7.8, 0.45, 32), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.35, metalness: 0.5 }));
   stageBase.position.y = 0.22; podiumGrp.add(stageBase);
   var goldRim = new THREE.Mesh(new THREE.TorusGeometry(7.25, 0.14, 12, 48), new THREE.MeshBasicMaterial({ color: 0xF5C451 }));
@@ -1095,6 +1096,7 @@
       var m = gltf.scene;
       var cfg = LIVERY_CFG[b.id];
       b.wheels = [];
+      var jacketMatRef = null;
       m.traverse(function (ch) {
         var nn = String(ch.name || '').toLowerCase();
         if (nn.indexOf('wheel_front') >= 0 || nn.indexOf('wheel_rear') >= 0) b.wheels.push(ch);
@@ -1105,26 +1107,58 @@
           if (!mat || !cfg) return;
           var mn = String(mat.name || '').toLowerCase();
           if (mn === 'body') {
-            mat.map = null; mat.color.setHex(cfg.body); mat.roughness = cfg.rough; mat.metalness = cfg.metal; mat.needsUpdate = true;
+            mat.map = null; mat.color.setHex(cfg.body).convertSRGBToLinear(); mat.roughness = cfg.rough; mat.metalness = cfg.metal; mat.needsUpdate = true;
           } else if (mn === 'seat') {
-            mat.color.setHex(cfg.seat); mat.roughness = 0.78; mat.metalness = 0.05;
+            mat.color.setHex(cfg.seat).convertSRGBToLinear(); mat.roughness = 0.78; mat.metalness = 0.05; mat.needsUpdate = true;
           } else if (mn === 'rim') {
-            mat.color.setHex(cfg.rim); mat.roughness = 0.34; mat.metalness = 0.55;
+            mat.color.setHex(cfg.rim).convertSRGBToLinear(); mat.roughness = 0.34; mat.metalness = 0.55; mat.needsUpdate = true;
           } else if (mn === 'shock') {
-            mat.color.setHex(cfg.shock); mat.roughness = 0.35; mat.metalness = 0.5;
+            mat.color.setHex(cfg.shock).convertSRGBToLinear(); mat.roughness = 0.35; mat.metalness = 0.5; mat.needsUpdate = true;
           } else if (mn === 'jacket') {
-            mat.map = null; mat.color.setHex(cfg.jacket); mat.roughness = 0.65; mat.metalness = 0.08; mat.needsUpdate = true;
+            mat.map = null; mat.color.setHex(cfg.jacket).convertSRGBToLinear(); mat.roughness = 0.65; mat.metalness = 0.08; mat.needsUpdate = true;
+            jacketMatRef = mat;
+            // Fix GLB bug: hide detached displaced torso primitive floating behind the rider (+Z > 0.20)
+            if (ch.geometry) {
+              ch.geometry.computeBoundingBox();
+              var jbb = ch.geometry.boundingBox;
+              if (jbb) {
+                var jcz = (jbb.min.z + jbb.max.z) * 0.5;
+                var jcy = (jbb.min.y + jbb.max.y) * 0.5;
+                if (jcz > 0.20 && jcy > 0.95 && jcy < 1.40) ch.visible = false;
+              }
+            }
           } else if (mn === 'pants') {
-            mat.color.setHex(cfg.pants); mat.roughness = 0.72; mat.metalness = 0.04;
+            mat.color.setHex(cfg.pants).convertSRGBToLinear(); mat.roughness = 0.72; mat.metalness = 0.04; mat.needsUpdate = true;
           } else if (mn === 'helmet') {
-            mat.color.setHex(cfg.helmet); mat.roughness = 0.22; mat.metalness = 0.35;
+            mat.color.setHex(cfg.helmet).convertSRGBToLinear(); mat.roughness = 0.22; mat.metalness = 0.35; mat.needsUpdate = true;
           } else if (mn === 'visor') {
-            mat.color.setHex(cfg.visor); mat.roughness = 0.08; mat.metalness = 0.85;
+            mat.color.setHex(cfg.visor).convertSRGBToLinear(); mat.roughness = 0.08; mat.metalness = 0.85; mat.needsUpdate = true;
           } else if (mn === 'chrome') {
-            mat.roughness = 0.14; mat.metalness = 0.92;
+            mat.roughness = 0.14; mat.metalness = 0.92; mat.needsUpdate = true;
           }
         });
       });
+      // Replace displaced GLB torso with a solid athletic rider torso connecting waist, shoulders & arms seamlessly
+      if (cfg) {
+        var torsoMat = jacketMatRef || new THREE.MeshStandardMaterial({
+          color: new THREE.Color(cfg.jacket).convertSRGBToLinear(), roughness: 0.65, metalness: 0.08
+        });
+        var torsoGrp = new THREE.Group();
+        var chest = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.155, 0.46, 12), torsoMat);
+        chest.scale.set(1.22, 1.0, 0.74);
+        chest.position.set(0, 1.15, 0.05);
+        chest.rotation.x = -0.14;
+        torsoGrp.add(chest);
+        var pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.155, 10, 8), torsoMat);
+        pelvis.scale.set(1.28, 0.72, 0.95);
+        pelvis.position.set(0, 0.94, 0.05);
+        torsoGrp.add(pelvis);
+        var upperBack = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), torsoMat);
+        upperBack.scale.set(1.25, 0.65, 0.78);
+        upperBack.position.set(0, 1.33, 0.05);
+        torsoGrp.add(upperBack);
+        m.add(torsoGrp);
+      }
       var box = new THREE.Box3().setFromObject(m);
       var sz = new THREE.Vector3(); box.getSize(sz);
       var sc = 1.94 / Math.max(sz.z, sz.x, 0.1);
