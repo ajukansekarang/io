@@ -457,7 +457,7 @@
   var LAP_LEN = 1215;
   var RACE_DIST = LAP_LEN * TOTAL_LAPS;
   var roundNum = 1, racePhase = 'countdown', raceStart = performance.now(), countdownStart = performance.now();
-  var raceDone = false, finishAt = 0;
+  var raceDone = false, finishAt = 0, finishOrder = [], finishTimes = {}, finishCrossingStart = 0;
   var combo = 1, comboResetAt = 0, finishTimer = null;
   var demoOn = false, demoTimer = null;
   var userTeam = {}, supporterScores = {};
@@ -1802,7 +1802,7 @@
     if (finishTimer) { clearTimeout(finishTimer); finishTimer = null; }
     document.getElementById('finishBanner').classList.remove('is-open');
     document.body.classList.remove('is-podium');
-    podiumGrp.visible = false; raceDone = false; racePhase = 'countdown';
+    podiumGrp.visible = false; raceDone = false; finishOrder = []; finishTimes = {}; finishCrossingStart = 0; racePhase = 'countdown';
     countdownStart = performance.now(); lastCdStep = -1;
     camSeqIdx = 0; camActiveMode = 'chase'; camHoldUntil = 0; eventCamUntil = 0;
     bikes.forEach(function (b, i) {
@@ -1982,7 +1982,34 @@
         }
         var spd = (b.baseSpeed * (0.45 + 0.55 * launchFactor) + rb + leadDrag + wave + duelBonus + b.boost * 5.2) * fell;
         b.spdNow = spd;
-        b.dist = Math.min(RACE_DIST, b.dist + spd * dt);
+        b.dist += spd * dt;
+      });
+    } else if (racePhase === 'finishing') {
+      // Let trailing bikes finish at full pace while finishers coast past the checkered line
+      bikes.forEach(function (b) {
+        if (b.fallTimer > 0) b.fallTimer = Math.max(0, b.fallTimer - dt);
+        if (b.shield > 0) b.shield = Math.max(0, b.shield - dt);
+        if (b.boost > 0) b.boost = Math.max(0, b.boost - dt * 1.4);
+        var crossed = b.dist >= RACE_DIST;
+        if (!crossed) {
+          var gapBehindF = Math.max(0, RACE_DIST - b.dist);
+          var fSpd = (b.baseSpeed + Math.min(2.2, gapBehindF * 0.03) + b.boost * 3.5) * (b.fallTimer > 0 ? 0.55 : 1.0);
+          b.spdNow = fSpd;
+          b.dist += fSpd * dt;
+          if (b.dist >= RACE_DIST && finishOrder.indexOf(b) === -1) {
+            finishOrder.push(b);
+            finishTimes[b.id] = (now - raceStart) / 1000;
+            sfxBeep(false);
+          }
+        } else {
+          var coastSpd = Math.max(9.5, b.baseSpeed * 0.62);
+          b.spdNow = coastSpd;
+          b.dist = Math.min(RACE_DIST + 140, b.dist + coastSpd * dt);
+          if (finishOrder.indexOf(b) === -1) {
+            finishOrder.push(b);
+            finishTimes[b.id] = (now - raceStart) / 1000;
+          }
+        }
       });
     }
 
@@ -2135,6 +2162,21 @@
       camPosSm.lerp(tPos, Math.min(1, dt * 1.45));
       camLookSm.lerp(tLook, Math.min(1, dt * 2.15));
       camera.position.copy(camPosSm); camera.lookAt(camLookSm);
+    } else if (racePhase === 'finishing') {
+      // Rear-angle MotoGP finish camera: positioned behind the checkered line looking straight ahead
+      // so viewers watch multiple bikes blast across the finish line before results are announced!
+      var fPt = circuitCurve.getPointAt(0);
+      var fTan = circuitCurve.getTangentAt(0).normalize();
+      var fRight = new THREE.Vector3().crossVectors(fTan, upV).normalize();
+      var fPos = fPt.clone().addScaledVector(fTan, -28.0).addScaledVector(fRight, 4.8).add(new THREE.Vector3(0, 7.2, 0));
+      var fLook = fPt.clone().addScaledVector(fTan, 14.0).add(new THREE.Vector3(0, 1.0, 0));
+      camera.fov += (48 - camera.fov) * Math.min(1, dt * 2.5);
+      camera.updateProjectionMatrix();
+      camPosSm.lerp(fPos, Math.min(1, dt * 2.2));
+      camLookSm.lerp(fLook, Math.min(1, dt * 2.8));
+      camera.position.copy(camPosSm); camera.lookAt(camLookSm);
+      var fcEl = document.getElementById('camLiveTxt');
+      if (fcEl) fcEl.textContent = '🏁 FINISH CAM · ' + finishOrder.length + '/' + bikes.length + ' MASUK';
     }
 
     // --- ZERO-JITTER SMOOTH SUBPIXEL FLOATING TAGS ---
@@ -2160,17 +2202,18 @@
       b.tagEl.style.transform = 'translate3d(' + b.sxSm.toFixed(1) + 'px,' + b.sySm.toFixed(1) + 'px,0) translate(-50%,-100%)';
       var gM = Math.max(0, Math.round(leader.dist - b.dist));
       var emo = b.fallTimer > 0 ? '⚠ ' : (b.shield > 0 ? '🛡 ' : (rankIdx === 0 ? '👑 ' : ''));
-      b.rankEl.textContent = racePhase === 'countdown' ? ('#' + (rankIdx + 1)) : (rankIdx === 0 ? (emo + '#1') : (emo + '#' + (rankIdx + 1) + (gM > 14 ? ' -' + gM + 'm' : '')));
+      var finPos = finishOrder.indexOf(b);
+      b.rankEl.textContent = racePhase === 'countdown' ? ('#' + (rankIdx + 1)) : (racePhase === 'finishing' ? (finPos >= 0 ? ('🏁 #' + (finPos + 1)) : ('#' + (rankIdx + 1) + ' -' + Math.max(1, Math.round(RACE_DIST - b.dist)) + 'm')) : (rankIdx === 0 ? (emo + '#1') : (emo + '#' + (rankIdx + 1) + (gM > 14 ? ' -' + gM + 'm' : ''))));
       b.pillEl.classList.toggle('is-lead', rankIdx === 0);
     });
 
     if (now - _lastRankT > 120) {
       _lastRankT = now;
-      var sec = racePhase === 'countdown' ? 0 : (racePhase === 'podium' ? (finishAt - raceStart) / 1000 : (now - raceStart) / 1000);
+      var sec = racePhase === 'countdown' ? 0 : (racePhase === 'finishing' ? (finishOrder[0] && finishTimes[finishOrder[0].id] ? finishTimes[finishOrder[0].id] : (finishCrossingStart - raceStart) / 1000) : (racePhase === 'podium' ? (finishOrder[0] && finishTimes[finishOrder[0].id] ? finishTimes[finishOrder[0].id] : (finishAt - raceStart) / 1000) : (now - raceStart) / 1000));
       var mm = String(Math.floor(sec / 60)).padStart(2, '0'), ss = (sec % 60).toFixed(1).padStart(4, '0');
       document.getElementById('timerVal').textContent = mm + ':' + ss;
       var lapNow = Math.min(TOTAL_LAPS, Math.max(1, Math.floor(Math.max(0, leader.dist) / LAP_LEN) + 1));
-      document.getElementById('lapBadge').innerHTML = (racePhase === 'countdown' ? 'GRID START' : (racePhase === 'podium' ? 'FINISH!' : (isFinalSprint() ? '🔥 FINAL SPRINT' : ('LAP ' + lapNow + ' / ' + TOTAL_LAPS)))) + '<span class="lap-sub">Seri ' + (circuitIdx + 1) + '/7 · ' + GP_CIRCUITS[circuitIdx].name + '</span>';
+      document.getElementById('lapBadge').innerHTML = (racePhase === 'countdown' ? 'GRID START' : (racePhase === 'finishing' ? ('🏁 FINIS · ' + finishOrder.length + '/' + bikes.length) : (racePhase === 'podium' ? 'FINISH!' : (isFinalSprint() ? '🔥 FINAL SPRINT' : ('LAP ' + lapNow + ' / ' + TOTAL_LAPS))))) + '<span class="lap-sub">Seri ' + (circuitIdx + 1) + '/7 · ' + GP_CIRCUITS[circuitIdx].name + '</span>';
       bikes.forEach(function (b) {
         var uMap = (((b.dist % LAP_LEN) + LAP_LEN) % LAP_LEN) / LAP_LEN;
         var mp = circuitCurve.getPointAt(uMap);
@@ -2186,16 +2229,41 @@
         }
       });
       document.getElementById('rankStrip').innerHTML = sorted.map(function (b, i) {
-        return '<div class="rk-card' + (i === 0 ? ' is-1' : '') + '"><div class="rk-top" style="font-size:8.6px;"><span class="rk-dot" style="background:' + b.hex + '"></span>' + (i === 0 ? '👑' : '') + '#' + (i + 1) + ' ' + b.name + '</div><div class="rk-bot" style="font-size:8px;margin-top:1px;"><span>' + (i === 0 ? 'LEAD' : ('-' + Math.max(0, Math.round(leader.dist - b.dist)) + 'm')) + '</span><span>' + (seasonPts[b.id] > 0 ? seasonPts[b.id] + 'pt' : '') + '</span></div></div>';
+        var fpI = finishOrder.indexOf(b); var gapTxt = racePhase === 'finishing' ? (fpI >= 0 ? ('FIN #' + (fpI + 1)) : ('-' + Math.max(1, Math.round(RACE_DIST - b.dist)) + 'm')) : (i === 0 ? 'LEAD' : ('-' + Math.max(0, Math.round(leader.dist - b.dist)) + 'm')); return '<div class="rk-card' + (i === 0 ? ' is-1' : '') + '"><div class="rk-top" style="font-size:8.6px;"><span class="rk-dot" style="background:' + b.hex + '"></span>' + (i === 0 ? '👑' : '') + '#' + (i + 1) + ' ' + b.name + '</div><div class="rk-bot" style="font-size:8px;margin-top:1px;"><span>' + gapTxt + '</span><span>' + (seasonPts[b.id] > 0 ? seasonPts[b.id] + 'pt' : '') + '</span></div></div>';
       }).join('');
     }
 
     if (racePhase === 'racing' && !raceDone && leader.dist >= RACE_DIST) {
-      raceDone = true; sfxFinish();
-      speak('Finish! Juara ronde ' + roundNum + ' di Sirkuit Honda Bandung adalah ' + leader.fullName + '!', true);
-      showFinish(sorted);
-      if (finishTimer) clearTimeout(finishTimer);
-      finishTimer = setTimeout(restart, (circuitIdx === GP_CIRCUITS.length - 1) ? 12000 : 8000);
+      racePhase = 'finishing';
+      finishCrossingStart = now;
+      finishOrder = [];
+      finishTimes = {};
+      sorted.forEach(function (b) {
+        if (b.dist >= RACE_DIST && finishOrder.indexOf(b) === -1) {
+          finishOrder.push(b);
+          finishTimes[b.id] = (now - raceStart) / 1000;
+        }
+      });
+      sfxFinish();
+      speak('Garis finis di ' + GP_CIRCUITS[circuitIdx].name + '! Motor pertama sudah masuk, kita lihat rombongan berikutnya melewati finis!', true);
+    } else if (racePhase === 'finishing' && !raceDone) {
+      var finElapsed = (now - finishCrossingStart) / 1000;
+      var enoughCrossed = (finishOrder.length >= Math.min(5, bikes.length) && finElapsed >= 4.2);
+      var allCrossed = (finishOrder.length >= bikes.length && finElapsed >= 2.8);
+      if (allCrossed || enoughCrossed || finElapsed >= 8.5) {
+        raceDone = true;
+        var finalOrder = finishOrder.slice();
+        bikes.slice().sort(function (a, b) { return b.dist - a.dist; }).forEach(function (b) {
+          if (finalOrder.indexOf(b) === -1) finalOrder.push(b);
+        });
+        var winB = finalOrder[0];
+        if (circuitIdx < GP_CIRCUITS.length - 1) {
+          speak('Hasil resmi seri ' + (circuitIdx + 1) + ' di ' + GP_CIRCUITS[circuitIdx].name + '! Pemenangnya adalah ' + winB.fullName + '!', true);
+        }
+        showFinish(finalOrder);
+        if (finishTimer) clearTimeout(finishTimer);
+        finishTimer = setTimeout(restart, (circuitIdx === GP_CIRCUITS.length - 1) ? 13000 : 9000);
+      }
     }
 
     renderer.render(scene, camera);
