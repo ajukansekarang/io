@@ -1728,13 +1728,17 @@
                 syn.cancel();
                 var u = new SpeechSynthesisUtterance(text);
                 u.lang = 'id-ID';
-                u.rate = 1.08;
-                u.pitch = 1.06;
+                u.rate = 1.12;
+                u.pitch = 0.84;
                 u.volume = 1.0;
                 var voices = (syn.getVoices && syn.getVoices()) || [];
                 var idV = null;
                 for (var vi = 0; vi < voices.length; vi++) {
-                  if (/id|indones/i.test((voices[vi].lang || '') + ' ' + (voices[vi].name || ''))) { idV = voices[vi]; break; }
+                  var _sig = (voices[vi].lang || '') + ' ' + (voices[vi].name || '');
+                  if (/id|indones/i.test(_sig)) {
+                    if (!idV) idV = voices[vi];
+                    if (/ardi|male|laki|pria|andika|budi|dimas|raka/i.test(_sig)) { idV = voices[vi]; break; }
+                  }
                 }
                 if (idV) u.voice = idV;
                 u.onstart = function () {
@@ -1820,11 +1824,11 @@
             }
             var encoded = '';
             try { encoded = encodeURIComponent(text); } catch (e) { encoded = encodeURIComponent(text.replace(/[^\x20-\x7E]/g, ' ')); }
-            var directTtsUrl = TTS_URL + '?text=' + encoded + '&src=kanggas&engine=google';
+            var directTtsUrl = TTS_URL + '?text=' + encoded + '&src=kanggas&engine=gemini&voice=male&gender=male&style=caster';
             if (window.__hmlDirectTtsOnly) {
               try {
                 var daFast = new Audio(directTtsUrl);
-                audioEl = daFast; daFast.preload = 'auto'; daFast.volume = 0.98; daFast.playbackRate = 1.08;
+                audioEl = daFast; daFast.preload = 'auto'; daFast.volume = 0.98; daFast.playbackRate = 1.0;
                 daFast.onended = function () { if (myToken === token) { isPlayingNow = false; postStatus(true, 'google-id', 'done', ''); } };
                 daFast.onerror = function () { speakBrowserFallback(text, myToken, 'direct_err'); };
                 var dpf = daFast.play();
@@ -1961,7 +1965,7 @@
         _gw = document.createElement('div');
         _gw.id = 'hmlGameOverlay';
         _gw.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0E0F12;display:flex;flex-direction:column;';
-        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=422" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
+        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=423" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
         document.body.appendChild(_gw);
         window.addEventListener('message', function (ev) {
           if (!ev || !ev.data) return;
@@ -1993,7 +1997,7 @@
             return;
           }
           if (ev.data.type === 'honda-game-kanggas-tts' && ev.data.text) {
-            try { window.__kangGasTts.speak(ev.data.text, !!ev.data.force); } catch (e) {}
+            try { window.__kangGasTts.speak(ev.data.text, !!ev.data.force, ev.data); } catch (e) {}
             return;
           }
           if (ev.data.type === 'honda-game-exit') {
