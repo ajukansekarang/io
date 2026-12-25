@@ -845,6 +845,7 @@
       'html.is-ios body.has-ps-deck #honda-ps-deck .psd-picker-row, html.is-ios body.has-ps-deck #honda-ps-deck .psd-tenor-row, html.is-ios body.has-ps-deck #honda-ps-deck .psd-slider-row { margin-bottom: 4px !important; }',
       'html.is-ios body.has-compact-mode.has-ps-deck #honda-ps-deck { padding-bottom: max(16px, env(safe-area-inset-bottom, 16px)) !important; }',
       'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary { padding: 7px 12px 6px !important; }',
+      'html.is-ios body.has-live-cam.has-ps-deck #hlcWaUnderCalc { padding: 5px 10px !important; margin-bottom: 4px !important; }',
       'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #iosDealerBar { padding: 5px 9px !important; }',
 
       'html body.has-compact-mode.has-ps-deck .main { padding-top: 0 !important; padding-bottom: 292px !important; }',
@@ -1609,6 +1610,8 @@
   function applyMode(mode, opts) {
     if (mode === 'game') {
       currentMode = 'game';
+      document.body.classList.add('has-game-mode');
+      document.body.classList.remove('has-live-cam', 'has-compact-mode');
       if (!window.__kangGasTts) {
         window.__kangGasTts = (function () {
           var TTS_URL = 'http://127.0.0.1:8081/tts';
@@ -1976,7 +1979,7 @@
         _gw = document.createElement('div');
         _gw.id = 'hmlGameOverlay';
         _gw.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0E0F12;display:flex;flex-direction:column;';
-        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=449" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
+        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=450" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
         document.body.appendChild(_gw);
         window.addEventListener('message', function (ev) {
           if (!ev || !ev.data) return;
@@ -2036,6 +2039,7 @@
     var prev = currentMode;
     currentMode = mode;
     try { localStorage.setItem(STORAGE_MODE, mode); } catch (e) {}
+    document.body.classList.remove('has-game-mode');
     document.body.classList.toggle('has-live-cam', mode === 'live_cam');
     document.body.classList.toggle('has-compact-mode', mode === 'compact');
     stopCamera();
