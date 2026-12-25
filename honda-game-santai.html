@@ -7,25 +7,37 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
-<meta name="theme-color" content="#0b1018" />
-<title>Sirkuit Honda Bandung Pro · TV Live (v433)</title>
+<meta name="theme-color" content="#0d111a" />
+<title>Sirkuit Honda Bandung · iOS Broadcast Pro (v434)</title>
 <style>
+  /* Apple iOS Human Interface Guidelines (Dark Mode Frosted Glass Tokens) */
   :root {
     --beat: #0A84FF;
     --vario: #FF453A;
     --pcx: #FFD60A;
     --stylo: #30D158;
-    --gold: #f5c451;
-    --glass: rgba(16, 20, 30, 0.72);
-    --line: rgba(255, 255, 255, 0.16);
-    --ink: #F5F7FA;
-    --muted: rgba(245, 247, 250, 0.72);
+    --gold: #F5C451;
+    --mat-regular: rgba(28, 28, 30, 0.70);
+    --mat-thick: rgba(20, 20, 24, 0.80);
+    --hairline: rgba(255, 255, 255, 0.14);
+    --label: #F5F5F7;
+    --label-2: rgba(235, 235, 245, 0.68);
+    --label-3: rgba(235, 235, 245, 0.45);
+    --blur: blur(20px) saturate(165%);
+    --r-sm: 10px;
+    --r-md: 14px;
+    --r-lg: 18px;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bot: env(safe-area-inset-bottom, 0px);
+    --tt-right: 12px;
+    --tt-bot: 214px;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
-    background: #0b1018; color: var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    background: #0d111a; color: var(--label);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
     user-select: none; -webkit-user-select: none;
   }
   html.is-ios body { height: 100dvh; }
@@ -34,219 +46,226 @@
   #labelLayer { position: fixed; inset: 0; z-index: 10; pointer-events: none; overflow: hidden; }
   #fxFlash { position: fixed; inset: 0; z-index: 12; pointer-events: none; opacity: 0; transition: opacity 0.18s ease; }
   #speedLines {
-    position: fixed; inset: 0; z-index: 9; pointer-events: none; opacity: 0; transition: opacity 0.18s ease;
-    background: radial-gradient(circle at 50% 50%, transparent 48%, rgba(56,189,248,0.28) 100%);
+    position: fixed; inset: 0; z-index: 9; pointer-events: none; opacity: 0; transition: opacity 0.22s ease;
+    background: radial-gradient(circle at 50% 50%, transparent 50%, rgba(10, 132, 255, 0.22) 100%);
   }
 
-  /* Starting Lights Countdown Overlay (non-blocking transparent glass!) */
-  #startOverlay {
-    position: fixed; inset: 0; z-index: 35; pointer-events: none;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
-    opacity: 0; transform: scale(0.95); transition: opacity 0.25s ease, transform 0.25s ease;
-  }
-  #startOverlay.is-on { opacity: 1; transform: scale(1); }
-  .sg-lights {
-    display: flex; gap: 10px; padding: 10px 16px; border-radius: 999px;
-    background: rgba(10, 12, 18, 0.84); border: 1px solid rgba(255,255,255,0.22);
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 12px 32px rgba(0,0,0,0.55);
-  }
-  .sg-dot {
-    width: 18px; height: 18px; border-radius: 50%; background: #27272a;
-    border: 2px solid rgba(255,255,255,0.16); transition: all 0.15s ease;
-  }
-  .sg-dot.is-red { background: #FF453A; box-shadow: 0 0 16px #FF453A; border-color: #ffd0cc; }
-  .sg-dot.is-green { background: #30D158; box-shadow: 0 0 20px #30D158; border-color: #d1fae5; }
-  .sg-txt {
-    font-size: 46px; font-weight: 900; letter-spacing: 0.06em; color: #fff;
-    text-shadow: 0 6px 24px rgba(0,0,0,0.75);
-  }
-  .sg-txt.is-go { color: #30D158; }
-  .sg-sub {
-    padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.04em;
-    background: rgba(12, 16, 24, 0.78); border: 1px solid rgba(245,196,81,0.55); color: #fef3c7;
-    backdrop-filter: blur(10px);
-  }
-
-  /* Bike floating name tag */
+  /* Smooth Anti-Jitter Floating Bike Name Tags */
   .bt-wrap {
     position: fixed; top: 0; left: 0; transform: translate3d(-999px,-999px,0);
-    display: flex; flex-direction: column; align-items: center; gap: 3px; will-change: transform;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    will-change: transform, opacity; pointer-events: none;
+    transition: opacity 0.18s ease;
   }
   .bt-pop {
-    opacity: 0; transform: translateY(4px) scale(0.92); transition: all 0.18s ease;
-    font-size: 9.5px; font-weight: 900; padding: 2px 7px; border-radius: 999px; white-space: nowrap;
-    background: linear-gradient(135deg, #0ea5e9, #0284c7); color: #fff;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.45);
+    opacity: 0; transform: translateY(4px) scale(0.94); transition: opacity 0.18s ease, transform 0.18s ease;
+    font-size: 9.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+    background: var(--beat); color: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.32);
   }
   .bt-pop.is-on { opacity: 1; transform: translateY(0) scale(1); }
-  .bt-pop.is-atk { background: linear-gradient(135deg, #ef4444, #b91c1c); }
-  .bt-pop.is-gift { background: linear-gradient(135deg, #f59e0b, #d97706); color: #160e03; }
+  .bt-pop.is-atk { background: var(--vario); }
+  .bt-pop.is-gift { background: var(--pcx); color: #1c1917; }
   .bt-pill {
-    display: flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px;
-    background: rgba(12, 15, 22, 0.80); border: 1px solid rgba(255,255,255,0.20);
-    font-size: 10px; font-weight: 900; color: #fff; white-space: nowrap;
-    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
-    box-shadow: 0 4px 12px rgba(0,0,0,0.42);
+    display: flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+    background: rgba(20, 20, 24, 0.72); border: 0.5px solid rgba(255,255,255,0.20);
+    font-size: 10px; font-weight: 700; color: var(--label); white-space: nowrap;
+    backdrop-filter: blur(12px) saturate(140%); -webkit-backdrop-filter: blur(12px) saturate(140%);
+    box-shadow: 0 3px 10px rgba(0,0,0,0.30);
+    letter-spacing: -0.01em;
   }
-  .bt-pill.is-lead { border-color: var(--gold); background: linear-gradient(135deg, rgba(64,46,12,0.90), rgba(16,18,26,0.88)); color: #fef3c7; }
-  .bt-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
-  .bt-name { opacity: 0.9; font-weight: 800; }
+  .bt-pill.is-lead {
+    border-color: rgba(245, 196, 81, 0.78);
+    background: rgba(44, 34, 14, 0.78);
+    color: #FEF3C7;
+  }
+  .bt-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .bt-name { opacity: 0.92; font-weight: 600; }
 
-  /* Top Broadcast Header */
+  /* Unified Compact iOS Top Navigation + Broadcast Scoreboard */
   .hud-top {
     position: fixed; top: 0; left: 0; right: 0; z-index: 22;
-    padding: calc(env(safe-area-inset-top, 0px) + 8px) 10px 0 10px;
-    display: flex; flex-direction: column; gap: 5px; pointer-events: none;
+    padding: calc(var(--safe-top) + 10px) 12px 0 12px;
+    display: flex; flex-direction: column; gap: 7px; pointer-events: none;
   }
   .top-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; pointer-events: auto; }
   .top-right { display: flex; align-items: center; gap: 5px; }
   .pill {
-    appearance: none; border: 1px solid var(--line); background: var(--glass); color: #fff;
-    padding: 5px 10px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
-    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); cursor: pointer; white-space: nowrap;
+    appearance: none; border: 0.5px solid var(--hairline); background: var(--mat-regular); color: var(--label);
+    padding: 5px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; letter-spacing: -0.01em;
+    backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); cursor: pointer; white-space: nowrap;
   }
-  .pill.is-on { background: rgba(48, 209, 88, 0.85); border-color: rgba(167,243,208,0.5); color: #052e16; }
-  .pill.icon-only { padding: 5px 8px; }
+  .pill.is-on { background: rgba(48, 209, 88, 0.88); border-color: rgba(255,255,255,0.22); color: #052e16; font-weight: 700; }
+  .pill.icon-only { padding: 5px 9px; }
 
-  .score-bar {
-    display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 8px;
-    padding: 5px 10px; border-radius: 14px; background: var(--glass); border: 1px solid var(--line);
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); pointer-events: auto;
+  /* Merged Score + Mini Progress Card (saves vertical screen height!) */
+  .score-card {
+    background: var(--mat-regular); border: 0.5px solid var(--hairline); border-radius: var(--r-md);
+    padding: 7px 11px 6px; backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+    display: flex; flex-direction: column; gap: 6px; pointer-events: auto;
   }
-  .timer-val { font-size: 14px; font-weight: 900; color: var(--gold); font-variant-numeric: tabular-nums; }
-  .lap-badge { text-align: center; font-size: 11px; font-weight: 900; color: #fff; letter-spacing: 0.04em; }
-  .lap-sub { font-size: 8.5px; color: var(--muted); font-weight: 700; display: block; }
+  .score-row { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 8px; }
+  .timer-val { font-size: 15px; font-weight: 700; color: var(--gold); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+  .lap-badge { text-align: center; font-size: 11px; font-weight: 700; color: var(--label); letter-spacing: 0.02em; line-height: 1.15; }
+  .lap-sub { font-size: 9px; color: var(--label-2); font-weight: 500; display: block; margin-top: 1px; }
   .cam-pill {
-    appearance: none; border: 1px solid rgba(245,196,81,0.55); background: rgba(34,26,10,0.84);
-    color: #fde68a; border-radius: 999px; padding: 3px 8px; font-size: 9.5px; font-weight: 900; cursor: pointer;
+    appearance: none; border: 0.5px solid rgba(245,196,81,0.52); background: rgba(245,196,81,0.16);
+    color: #FDE68A; border-radius: 999px; padding: 3px 9px; font-size: 9.5px; font-weight: 700; cursor: pointer;
   }
-  .ws-badge { display: flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 800; color: #e2e8f0; }
-  .ws-dot { width: 7px; height: 7px; border-radius: 50%; background: #f59e0b; }
-  .ws-dot.ok { background: #30D158; box-shadow: 0 0 8px #30D158; }
+  .ws-badge { display: flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 600; color: var(--label-2); }
+  .ws-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--pcx); }
+  .ws-dot.ok { background: var(--stylo); box-shadow: 0 0 6px var(--stylo); }
+  .route-track { position: relative; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.14); }
+  .route-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: 99px; background: linear-gradient(90deg, var(--beat), var(--gold)); }
+  .route-dot { position: absolute; top: 50%; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #141418; transform: translate(-50%,-50%); transition: left 0.14s linear; }
+  .route-labels { display: flex; justify-content: space-between; font-size: 8.5px; font-weight: 500; color: var(--label-3); margin-top: -2px; }
 
-  /* Mini Track Progress */
-  .route-card {
-    background: var(--glass); border: 1px solid var(--line); border-radius: 11px;
-    padding: 5px 10px 4px; backdrop-filter: blur(12px);
-  }
-  .route-track { position: relative; height: 7px; border-radius: 99px; background: rgba(255,255,255,0.14); }
-  .route-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; border-radius: 99px; background: linear-gradient(90deg, #0A84FF, #f5c451); }
-  .route-dot { position: absolute; top: 50%; width: 11px; height: 11px; border-radius: 50%; border: 2px solid #0b1018; transform: translate(-50%,-50%); transition: left 0.14s linear; }
-  .route-labels { display: flex; justify-content: space-between; font-size: 8.5px; font-weight: 800; color: var(--muted); margin-top: 3px; }
-
-  /* Upper-Left Broadcast Chyron + Live Feed */
+  /* Clean Upper-Left Broadcast Chyron + Compact 2-line Viewer Feed */
   .hud-left {
-    position: fixed; left: 10px; top: calc(env(safe-area-inset-top, 0px) + 124px);
+    position: fixed; left: 12px; top: calc(var(--safe-top) + 114px);
     z-index: 20; display: flex; flex-direction: column; gap: 4px; pointer-events: none;
-    max-width: calc(100vw - 118px);
+    max-width: calc(100vw - 120px);
   }
   .cam-live-pill {
     display: inline-flex; align-items: center; gap: 5px; width: fit-content;
-    padding: 3px 9px; border-radius: 999px; font-size: 9.5px; font-weight: 900; letter-spacing: 0.04em;
-    background: rgba(12, 16, 24, 0.82); border: 1px solid rgba(245,196,81,0.58); color: #fef3c7;
-    backdrop-filter: blur(10px);
+    padding: 3px 9px; border-radius: 999px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.02em;
+    background: var(--mat-thick); border: 0.5px solid var(--hairline); color: var(--label);
+    backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
   }
-  .cam-live-dot { width: 6px; height: 6px; border-radius: 50%; background: #FF453A; box-shadow: 0 0 6px #FF453A; animation: blink 1.1s infinite; }
+  .cam-live-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--vario); box-shadow: 0 0 6px var(--vario); animation: blink 1.1s infinite; }
   @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
   .mvp-pill {
-    padding: 3px 8px; border-radius: 999px; width: fit-content;
-    background: rgba(24, 19, 8, 0.82); border: 1px solid rgba(245,196,81,0.48);
-    color: #fde68a; font-size: 9.5px; font-weight: 800;
+    padding: 3px 9px; border-radius: 999px; width: fit-content;
+    background: rgba(36, 30, 14, 0.72); border: 0.5px solid rgba(245,196,81,0.38);
+    color: #FDE68A; font-size: 9.5px; font-weight: 600;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   }
   .viewer-feed { display: flex; flex-direction: column; gap: 3px; }
   .vf-item {
     width: fit-content; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-    padding: 3px 8px; border-radius: 999px; font-size: 9.5px; font-weight: 700;
-    background: rgba(12,16,24,0.78); border: 1px solid rgba(255,255,255,0.14); color: #f8fafc;
+    padding: 3px 9px; border-radius: 999px; font-size: 9.5px; font-weight: 600;
+    background: rgba(20, 20, 24, 0.68); border: 0.5px solid rgba(255,255,255,0.12); color: var(--label);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   }
-  .vf-item.is-atk { border-color: rgba(255,69,58,0.55); background: rgba(74,14,18,0.82); }
-  .vf-item.is-gift { border-color: rgba(245,158,11,0.62); background: rgba(58,38,8,0.86); color: #fef3c7; }
+  .vf-item.is-atk { border-color: rgba(255,69,58,0.52); background: rgba(74,20,18,0.78); }
+  .vf-item.is-gift { border-color: rgba(255,214,10,0.52); background: rgba(54,40,12,0.82); color: #FEF3C7; }
 
-  /* Right Gift Legend Drawer */
+  /* Slim Collapsible Gift Legend (respects TikTok right edge!) */
   .action-board {
-    position: fixed; right: 8px; top: calc(env(safe-area-inset-top, 0px) + 124px);
-    z-index: 20; width: 96px; background: var(--glass); border: 1px solid var(--line);
-    border-radius: 13px; padding: 5px; backdrop-filter: blur(12px);
+    position: fixed; right: var(--tt-right); top: calc(var(--safe-top) + 114px);
+    z-index: 20; width: 92px; background: var(--mat-regular); border: 0.5px solid var(--hairline);
+    border-radius: var(--r-md); padding: 5px; backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
   }
-  .ab-head { display: flex; align-items: center; justify-content: space-between; font-size: 9px; font-weight: 900; color: var(--gold); margin-bottom: 3px; }
-  .ab-toggle { appearance: none; background: transparent; border: 0; color: #fff; font-size: 11px; cursor: pointer; padding: 0 3px; }
-  .ab-list { display: flex; flex-direction: column; gap: 2.5px; }
+  .ab-head { display: flex; align-items: center; justify-content: space-between; font-size: 9px; font-weight: 700; color: var(--gold); padding: 1px 3px 3px; }
+  .ab-toggle { appearance: none; background: transparent; border: 0; color: var(--label); font-size: 11px; cursor: pointer; padding: 0 2px; }
+  .ab-list { display: flex; flex-direction: column; gap: 2px; }
   .action-board.is-collapsed .ab-list { display: none; }
-  .ab-item { display: flex; align-items: center; gap: 4px; padding: 2.5px 4px; border-radius: 7px; background: rgba(255,255,255,0.05); border: 1px solid transparent; transition: all 0.16s ease; }
-  .ab-item.is-flash { background: rgba(245,158,11,0.32); border-color: rgba(252,211,77,0.7); transform: scale(1.03); }
-  .ab-ico { font-size: 12px; flex-shrink: 0; }
+  .ab-item { display: flex; align-items: center; gap: 4px; padding: 2.5px 4px; border-radius: 7px; background: rgba(255,255,255,0.05); transition: all 0.16s ease; }
+  .ab-item.is-flash { background: rgba(245,196,81,0.28); transform: scale(1.03); }
+  .ab-ico { font-size: 11px; flex-shrink: 0; }
   .ab-txt { display: flex; flex-direction: column; line-height: 1.08; }
-  .ab-k { font-size: 8.5px; font-weight: 800; color: #fff; }
-  .ab-v { font-size: 8px; font-weight: 700; color: var(--gold); }
+  .ab-k { font-size: 8.5px; font-weight: 600; color: var(--label); }
+  .ab-v { font-size: 7.5px; font-weight: 600; color: var(--gold); }
 
-  /* Safezone Bottom Rank Strip + Promo */
+  /* Centered Non-Blocking Starting Grid Countdown (positioned ABOVE bikes!) */
+  #startOverlay {
+    position: fixed; top: calc(var(--safe-top) + 178px); left: 50%; transform: translateX(-50%) scale(0.96);
+    z-index: 35; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    opacity: 0; transition: opacity 0.24s ease, transform 0.24s ease;
+  }
+  #startOverlay.is-on { opacity: 1; transform: translateX(-50%) scale(1); }
+  .sg-lights {
+    display: flex; gap: 9px; padding: 8px 14px; border-radius: 999px;
+    background: var(--mat-thick); border: 0.5px solid rgba(255,255,255,0.20);
+    backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+    box-shadow: 0 10px 28px rgba(0,0,0,0.45);
+  }
+  .sg-dot { width: 15px; height: 15px; border-radius: 50%; background: #2c2c2e; border: 1.5px solid rgba(255,255,255,0.14); transition: all 0.14s ease; }
+  .sg-dot.is-red { background: var(--vario); box-shadow: 0 0 14px var(--vario); border-color: #ffd0cc; }
+  .sg-dot.is-green { background: var(--stylo); box-shadow: 0 0 16px var(--stylo); border-color: #d1fae5; }
+  .sg-txt { font-size: 40px; font-weight: 800; letter-spacing: 0.04em; color: #fff; text-shadow: 0 4px 18px rgba(0,0,0,0.65); line-height: 1; }
+  .sg-txt.is-go { color: var(--stylo); }
+  .sg-sub {
+    padding: 3px 10px; border-radius: 999px; font-size: 9.5px; font-weight: 700; letter-spacing: 0.03em;
+    background: var(--mat-regular); border: 0.5px solid rgba(245,196,81,0.48); color: #FEF3C7;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+
+  /* TikTok LIVE Safezone Bottom Rank Strip + Dealer Promo */
   .hud-bottom {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 21;
-    padding: 0 10px calc(env(safe-area-inset-bottom, 0px) + 194px) 10px;
-    display: flex; flex-direction: column; gap: 5px; pointer-events: none;
+    padding: 0 12px calc(var(--safe-bot) + var(--tt-bot)) 12px;
+    display: flex; flex-direction: column; gap: 6px; pointer-events: none;
   }
-  .rank-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-  .rk-card { background: rgba(12,15,22,0.82); border: 1px solid var(--line); border-radius: 11px; padding: 4px 5px; backdrop-filter: blur(12px); }
-  .rk-card.is-1 { border-color: rgba(245,196,81,0.86); background: linear-gradient(180deg, rgba(48,36,12,0.90), rgba(12,15,22,0.88)); }
-  .rk-top { display: flex; align-items: center; gap: 3px; font-size: 9.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rk-dot { width: 6.5px; height: 6.5px; border-radius: 50%; flex-shrink: 0; }
-  .rk-bot { display: flex; justify-content: space-between; font-size: 9px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+  .rank-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .rk-card {
+    background: var(--mat-regular); border: 0.5px solid var(--hairline); border-radius: var(--r-sm);
+    padding: 5px 6px; backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+  }
+  .rk-card.is-1 {
+    border-color: rgba(245,196,81,0.72);
+    background: rgba(44, 34, 14, 0.78);
+  }
+  .rk-top { display: flex; align-items: center; gap: 4px; font-size: 9.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rk-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .rk-bot { display: flex; justify-content: space-between; font-size: 9px; font-weight: 500; color: var(--label-2); margin-top: 2px; font-variant-numeric: tabular-nums; }
   .dealer-bar {
-    background: rgba(12,15,22,0.84); border: 1px solid var(--line); border-radius: 12px;
-    padding: 5px 9px; display: flex; flex-direction: column; gap: 2px; backdrop-filter: blur(12px);
+    background: var(--mat-regular); border: 0.5px solid var(--hairline); border-radius: var(--r-md);
+    padding: 6px 10px; display: flex; flex-direction: column; gap: 2px;
+    backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
   }
-  .db-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 9.5px; font-weight: 800; }
+  .db-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 9.5px; font-weight: 600; }
   .db-cta { color: var(--gold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .db-wa { color: #30D158; white-space: nowrap; flex-shrink: 0; }
+  .db-wa { color: var(--stylo); white-space: nowrap; flex-shrink: 0; font-weight: 700; }
 
   #audioUnlockPill {
-    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 306px); transform: translateX(-50%);
-    z-index: 40; display: none; padding: 6px 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.28);
-    background: rgba(14,18,28,0.90); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer;
+    position: fixed; left: 50%; bottom: calc(var(--safe-bot) + 322px); transform: translateX(-50%);
+    z-index: 40; display: none; padding: 7px 14px; border-radius: 999px; border: 0.5px solid rgba(255,255,255,0.28);
+    background: var(--mat-thick); color: var(--label); font-size: 11px; font-weight: 600; cursor: pointer;
+    backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
   }
 
-  /* Sleek Non-Blocking 3D Podium Overlay (shows the REAL 3D podium celebration clearly!) */
+  /* Non-Blocking 3D Victory Podium Overlay */
   #finishBanner {
     position: fixed; inset: 0; z-index: 45; display: none; flex-direction: column;
     justify-content: space-between; align-items: center; pointer-events: none;
-    padding: calc(env(safe-area-inset-top, 0px) + 128px) 14px calc(env(safe-area-inset-bottom, 0px) + 196px);
+    padding: calc(var(--safe-top) + 124px) 14px calc(var(--safe-bot) + var(--tt-bot));
   }
   #finishBanner.is-open { display: flex; }
   .fin-top-pill {
-    pointer-events: auto; text-align: center; padding: 10px 18px; border-radius: 18px;
-    background: rgba(14, 18, 28, 0.78); border: 1.5px solid var(--gold);
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 12px 30px rgba(0,0,0,0.48);
+    pointer-events: auto; text-align: center; padding: 10px 18px; border-radius: var(--r-lg);
+    background: var(--mat-thick); border: 1px solid rgba(245,196,81,0.68);
+    backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.45);
   }
-  .finish-round { font-size: 10px; font-weight: 900; letter-spacing: 0.08em; color: var(--gold); }
-  .finish-model { font-size: 20px; font-weight: 900; color: #fff; margin-top: 2px; }
+  .finish-round { font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em; color: var(--gold); }
+  .finish-model { font-size: 20px; font-weight: 800; color: var(--label); margin-top: 2px; letter-spacing: -0.02em; }
   .fin-bot-card {
-    pointer-events: auto; width: 100%; max-width: 340px; border-radius: 18px; padding: 10px 12px;
-    background: rgba(12, 16, 24, 0.80); border: 1px solid rgba(255,255,255,0.20);
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    display: flex; flex-direction: column; gap: 6px; text-align: center;
-    box-shadow: 0 14px 32px rgba(0,0,0,0.52);
+    pointer-events: auto; width: 100%; max-width: 344px; border-radius: var(--r-lg); padding: 10px 12px;
+    background: var(--mat-thick); border: 0.5px solid var(--hairline);
+    backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
+    display: flex; flex-direction: column; gap: 7px; text-align: center;
+    box-shadow: 0 14px 32px rgba(0,0,0,0.48);
   }
-  .finish-podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+  .finish-podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .fp-row {
-    display: flex; flex-direction: column; align-items: center; padding: 5px 6px; border-radius: 10px;
-    background: rgba(255,255,255,0.08); font-size: 10px; font-weight: 800; line-height: 1.25;
+    display: flex; flex-direction: column; align-items: center; padding: 6px; border-radius: var(--r-sm);
+    background: rgba(255,255,255,0.07); font-size: 10px; font-weight: 600; line-height: 1.28;
   }
-  .fp-row.is-1 { background: rgba(245,196,81,0.24); border: 1px solid rgba(245,196,81,0.65); color: #fef3c7; }
-  .finish-sub { font-size: 10.5px; color: var(--muted); }
+  .fp-row.is-1 { background: rgba(245,196,81,0.22); border: 0.5px solid rgba(245,196,81,0.65); color: #FEF3C7; font-weight: 700; }
+  .finish-sub { font-size: 10.5px; color: var(--label-2); }
   .btn-primary {
-    appearance: none; border: 0; border-radius: 12px; padding: 9px; font-size: 12px; font-weight: 900;
-    background: #30D158; color: #052e16; cursor: pointer;
+    appearance: none; border: 0; border-radius: var(--r-md); padding: 10px; font-size: 12.5px; font-weight: 700;
+    background: var(--stylo); color: #052e16; cursor: pointer;
   }
 
-  /* Music Bottom Sheet */
-  .sheet-backdrop { position: fixed; inset: 0; z-index: 60; display: none; align-items: flex-end; justify-content: center; background: rgba(0,0,0,0.55); }
+  /* Music Sheet */
+  .sheet-backdrop { position: fixed; inset: 0; z-index: 60; display: none; align-items: flex-end; justify-content: center; background: rgba(0,0,0,0.48); }
   .sheet-backdrop.is-open { display: flex; }
-  .sheet-card { width: 100%; max-width: 440px; background: #131720; border: 1px solid var(--line); border-radius: 20px 20px 0 0; padding: 14px 16px calc(env(safe-area-inset-bottom, 0px) + 18px); display: flex; flex-direction: column; gap: 10px; }
+  .sheet-card { width: 100%; max-width: 440px; background: #1c1c1e; border: 0.5px solid var(--hairline); border-radius: 22px 22px 0 0; padding: 16px 16px calc(var(--safe-bot) + 20px); display: flex; flex-direction: column; gap: 11px; }
   .music-btns { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 8px; }
-  .music-btn { border: 1px solid var(--line); background: rgba(255,255,255,0.08); color: #fff; padding: 9px; border-radius: 10px; font-weight: 800; font-size: 11px; cursor: pointer; }
-  .music-btn.primary { background: #30D158; color: #052e16; }
+  .music-btn { border: 0.5px solid var(--hairline); background: rgba(255,255,255,0.08); color: var(--label); padding: 10px; border-radius: 12px; font-weight: 600; font-size: 11.5px; cursor: pointer; }
+  .music-btn.primary { background: var(--stylo); color: #052e16; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -263,7 +282,7 @@
     <span class="sg-dot" id="sg4"></span>
     <span class="sg-dot" id="sg5"></span>
   </div>
-  <div class="sg-txt" id="sgTxt">SIAP!</div>
+  <div class="sg-txt" id="sgTxt">3</div>
   <div class="sg-sub" id="sgSub">STARTING GRID · SIRKUIT HONDA BANDUNG</div>
 </div>
 
@@ -279,13 +298,13 @@
       <button type="button" class="pill" id="btnDemo">Demo</button>
     </div>
   </div>
-  <div class="score-bar">
-    <div class="timer-val" id="timerVal">00:00.0</div>
-    <div class="lap-badge" id="lapBadge">GRID START<span class="lap-sub" id="locSub">Ronde 1 · Sirkuit Honda Bandung</span></div>
-    <button type="button" class="cam-pill" id="btnCamMode">AUTO ↻</button>
-    <div class="ws-badge"><span class="ws-dot" id="wsDot"></span><span id="wsTxt">TV · SIM</span></div>
-  </div>
-  <div class="route-card">
+  <div class="score-card">
+    <div class="score-row">
+      <div class="timer-val" id="timerVal">00:00.0</div>
+      <div class="lap-badge" id="lapBadge">GRID START<span class="lap-sub" id="locSub">Ronde 1 · Sirkuit Honda Bandung</span></div>
+      <button type="button" class="cam-pill" id="btnCamMode">AUTO ↻</button>
+      <div class="ws-badge"><span class="ws-dot" id="wsDot"></span><span id="wsTxt">SIM</span></div>
+    </div>
     <div class="route-track">
       <div class="route-fill" id="routeFill"></div>
       <div class="route-dot" id="dotBeat" style="background:var(--beat)"></div>
@@ -299,27 +318,26 @@
 
 <div class="hud-left">
   <div class="cam-live-pill"><span class="cam-live-dot"></span><span id="camLiveTxt">STARTING GRID · LIVE</span></div>
-  <div class="mvp-pill" id="mvpPill">👑 MVP: Menunggu supporter LIVE...</div>
-  <div class="vf-item" style="background:rgba(12,20,34,0.84);border-color:rgba(10,132,255,0.48);color:#e0f2fe;font-size:8.5px;">💬 Tipe = Gas · ❤️ Tap = Dorong · ↗️ Share = Nitro · 🎁 Gift = Rudal</div>
+  <div class="mvp-pill" id="mvpPill">👑 MVP: Menunggu supporter</div>
   <div class="viewer-feed" id="viewerFeed"><div class="vf-item">💬 Komen: BEAT · VARIO · PCX · STYLO</div></div>
 </div>
 
 <div class="action-board" id="actionBoard">
-  <div class="ab-head"><span>🎁 GIFT LIVE</span><button type="button" class="ab-toggle" id="btnAbToggle">⌃</button></div>
+  <div class="ab-head"><span>🎁 GIFT</span><button type="button" class="ab-toggle" id="btnAbToggle">⌃</button></div>
   <div class="ab-list">
-    <div class="ab-item" id="abChat"><span class="ab-ico">💬</span><div class="ab-txt"><span class="ab-k">Komen Tipe</span><span class="ab-v">+12m Gas!</span></div></div>
-    <div class="ab-item" id="abLike"><span class="ab-ico">❤️</span><div class="ab-txt"><span class="ab-k">Tap / Like</span><span class="ab-v">+4-10m Acak</span></div></div>
-    <div class="ab-item" id="abShare"><span class="ab-ico">↗️</span><div class="ab-txt"><span class="ab-k">Share LIVE</span><span class="ab-v">Nitro +18m</span></div></div>
-    <div class="ab-item" id="abShield"><span class="ab-ico">🌹</span><div class="ab-txt"><span class="ab-k">1-19 Koin</span><span class="ab-v">Perisai 6d</span></div></div>
-    <div class="ab-item" id="abRocket"><span class="ab-ico">🍩</span><div class="ab-txt"><span class="ab-k">20-99 Koin</span><span class="ab-v">Slow -24m</span></div></div>
-    <div class="ab-item" id="abEmp"><span class="ab-ico">👑</span><div class="ab-txt"><span class="ab-k">100+ Koin</span><span class="ab-v">EMP -36m!</span></div></div>
+    <div class="ab-item" id="abChat"><span class="ab-ico">💬</span><div class="ab-txt"><span class="ab-k">Komen</span><span class="ab-v">+12m Gas</span></div></div>
+    <div class="ab-item" id="abLike"><span class="ab-ico">❤️</span><div class="ab-txt"><span class="ab-k">Tap/Like</span><span class="ab-v">+4-10m</span></div></div>
+    <div class="ab-item" id="abShare"><span class="ab-ico">↗️</span><div class="ab-txt"><span class="ab-k">Share</span><span class="ab-v">Nitro +18m</span></div></div>
+    <div class="ab-item" id="abShield"><span class="ab-ico">🌹</span><div class="ab-txt"><span class="ab-k">1-19</span><span class="ab-v">Perisai 6d</span></div></div>
+    <div class="ab-item" id="abRocket"><span class="ab-ico">🍩</span><div class="ab-txt"><span class="ab-k">20-99</span><span class="ab-v">Slow -24m</span></div></div>
+    <div class="ab-item" id="abEmp"><span class="ab-ico">👑</span><div class="ab-txt"><span class="ab-k">100+</span><span class="ab-v">EMP -36m</span></div></div>
   </div>
 </div>
 
 <div class="hud-bottom">
   <div class="rank-strip" id="rankStrip"></div>
   <div class="dealer-bar">
-    <div class="db-row"><span>💬 Ketik BEAT/VARIO/PCX/STYLO = Gas</span><span style="color:#FF453A;">💥 SERANG [tipe] = Mundur!</span></div>
+    <div class="db-row"><span>💬 BEAT / VARIO / PCX / STYLO = Gas</span><span style="color:#FF453A;">💥 SERANG = Mundur</span></div>
     <div class="db-row"><span class="db-cta" id="dealerCta">Promo New BeAT · DP 3jt · Gratis Ongkir Bandung</span><span class="db-wa">WA Bio: 0851-5507-0692</span></div>
   </div>
 </div>
@@ -332,22 +350,22 @@
   <div class="fin-bot-card">
     <div class="finish-podium" id="finishPodium"></div>
     <div class="mvp-pill" id="finishMvp" style="margin:0 auto;">👑 MVP: Menunggu supporter</div>
-    <div class="finish-sub" id="finishSub">Ronde 2 dimulai dalam 7 detik...</div>
+    <div class="finish-sub" id="finishSub">Ronde 2 dimulai dalam 8 detik...</div>
     <button type="button" class="btn-primary" id="btnNextRoundNow">Gas Ronde Berikutnya →</button>
   </div>
 </div>
 
 <div class="sheet-backdrop" id="musicSheet">
   <div class="sheet-card">
-    <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:13px;"><span>♪ Musik Latar Lokal</span><button type="button" class="pill" id="btnCloseMusic">Tutup</button></div>
-    <div id="musicTrackName" style="font-size:11px;color:var(--muted);">Belum ada lagu dipilih</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:14px;"><span>♪ Musik Latar Lokal</span><button type="button" class="pill" id="btnCloseMusic">Tutup</button></div>
+    <div id="musicTrackName" style="font-size:11.5px;color:var(--label-2);">Belum ada lagu dipilih</div>
     <input type="file" id="musicFileInput" accept="audio/*" multiple style="display:none;" />
     <div class="music-btns">
       <button type="button" class="music-btn" id="btnPrevTrack">⏮ Prev</button>
       <button type="button" class="music-btn primary" id="btnPlayPause">▶ Putar / Pilih</button>
       <button type="button" class="music-btn" id="btnNextTrack">Next ⏭</button>
     </div>
-    <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted);"><span>Vol</span><input type="range" id="musicVol" min="0" max="1" step="0.05" value="0.28" style="flex:1;accent-color:#30D158;" /></div>
+    <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--label-2);"><span>Vol</span><input type="range" id="musicVol" min="0" max="1" step="0.05" value="0.28" style="flex:1;accent-color:#30D158;" /></div>
   </div>
 </div>
 
@@ -368,11 +386,14 @@
   var userTeam = {}, supporterScores = {};
   var lastCdStep = -1;
 
+  // Viewer-reactive camera focus override!
+  var eventCamUntil = 0, eventCamTargetId = null, eventCamLabel = '';
+
   var WEATHER_MODES = [
-    { id: 'Senja · Emas',  sky: 0x2a1f36, fog: 0x3b2a3e, fogD: 0.0028, hemi: 0.72, sun: 1.05, sunCol: 0xffb86c, rain: false },
-    { id: 'Malam · Cerah', sky: 0x0b1220, fog: 0x0f1a2e, fogD: 0.0032, hemi: 0.56, sun: 0.72, sunCol: 0x93c5fd, rain: false },
-    { id: 'Siang · Terik', sky: 0x6ba6d8, fog: 0x9cc3e4, fogD: 0.0021, hemi: 0.90, sun: 1.18, sunCol: 0xfff5e0, rain: false },
-    { id: 'Malam · Hujan', sky: 0x0a1019, fog: 0x101c2c, fogD: 0.0046, hemi: 0.44, sun: 0.45, sunCol: 0x7dd3fc, rain: true }
+    { id: 'Senja · Emas',  skyTop: '#161b33', skyMid: '#3a2d4e', skyBot: '#c97b5d', fog: 0x3b2c42, fogD: 0.0022, hemi: 0.78, sun: 1.05, sunCol: 0xffc185, rain: false },
+    { id: 'Malam · Cerah', skyTop: '#070b18', skyMid: '#121d38', skyBot: '#243b61', fog: 0x111a2e, fogD: 0.0026, hemi: 0.62, sun: 0.75, sunCol: 0x93c5fd, rain: false },
+    { id: 'Siang · Cerah', skyTop: '#3b82c4', skyMid: '#7ab3e0', skyBot: '#dcebf7', fog: 0x9ec4e4, fogD: 0.0016, hemi: 0.96, sun: 1.18, sunCol: 0xfff5e0, rain: false },
+    { id: 'Malam · Hujan', skyTop: '#090e1a', skyMid: '#152236', skyBot: '#26384d', fog: 0x121d2d, fogD: 0.0038, hemi: 0.50, sun: 0.48, sunCol: 0x7dd3fc, rain: true }
   ];
   var wIdx = 0;
 
@@ -406,8 +427,7 @@
         masterComp.threshold.setValueAtTime(-16, audioCtx.currentTime);
         masterComp.ratio.setValueAtTime(6, audioCtx.currentTime);
         masterComp.connect(audioCtx.destination);
-        sfxGain = audioCtx.createGain();
-        sfxGain.gain.setValueAtTime(1, audioCtx.currentTime);
+        sfxGain = audioCtx.createGain(); sfxGain.gain.setValueAtTime(1, audioCtx.currentTime);
         sfxGain.connect(masterComp);
       } catch (e) {}
     }
@@ -461,7 +481,7 @@
       ambGain = c.createGain(); ambGain.gain.setValueAtTime(sfxEnabled ? 0.8 : 0, c.currentTime);
       ambGain.connect(masterComp || c.destination);
       engFilter = c.createBiquadFilter(); engFilter.type = 'lowpass'; engFilter.frequency.setValueAtTime(240, c.currentTime); engFilter.Q.setValueAtTime(0.8, c.currentTime);
-      engG = c.createGain(); engG.gain.setValueAtTime(0.038, c.currentTime);
+      engG = c.createGain(); engG.gain.setValueAtTime(0.036, c.currentTime);
       engFilter.connect(engG); engG.connect(ambGain);
       engOsc1 = c.createOscillator(); engOsc1.type = 'sawtooth'; engOsc1.frequency.setValueAtTime(72, c.currentTime); engOsc1.connect(engFilter); engOsc1.start();
     } catch (e) {}
@@ -478,7 +498,7 @@
   setInterval(function () { if (unlockBtn) unlockBtn.style.display = (sfxEnabled && (!audioCtx || audioCtx.state !== 'running')) ? 'block' : 'none'; }, 1600);
   if (unlockBtn) unlockBtn.addEventListener('click', function () { unlockGameAudio(); sfxBoost(); });
 
-  // --- Male Racing Commentator Voice Bridge ---
+  // --- Commentator TTS Bridge ---
   function cleanNameForTts(raw) {
     var s = String(raw || 'Penonton').replace(/[@_\.]+/g, ' ').replace(/[^\w\s]/g, '').trim();
     return s ? s.split(/\s+/)[0].slice(0, 14) : 'teman';
@@ -539,9 +559,7 @@
   });
 
   // =========================================================================
-  // THREE.JS — SIRKUIT HONDA BANDUNG PRO (Ultra-Light 60FPS, 100% Solid 3D!)
-  // Includes: Dealer Resmi Honda, SPBU Pertamina, Pit Lane, Grandstand,
-  // Solid Sculpted City Skyline, 3-2-1-GO Grid Lights, & 3D Victory Podium!
+  // THREE.JS — SIRKUIT HONDA BANDUNG (v434 iOS Broadcast Polish!)
   // =========================================================================
   var wrap = document.getElementById('glWrap');
   var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -549,24 +567,22 @@
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.14;
   wrap.appendChild(renderer.domElement);
 
   var scene = new THREE.Scene();
-  scene.background = new THREE.Color(WEATHER_MODES[0].sky);
   scene.fog = new THREE.FogExp2(WEATHER_MODES[0].fog, WEATHER_MODES[0].fogD);
 
-  var camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.4, 650);
-  var hemi = new THREE.HemisphereLight(0xfff1dc, 0x334155, WEATHER_MODES[0].hemi);
+  var camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.4, 720);
+  var hemi = new THREE.HemisphereLight(0xfff4e6, 0x334155, WEATHER_MODES[0].hemi);
   scene.add(hemi);
   var sun = new THREE.DirectionalLight(WEATHER_MODES[0].sunCol, WEATHER_MODES[0].sun);
-  sun.position.set(60, 85, 50);
+  sun.position.set(70, 90, 50);
   scene.add(sun);
 
   var upV = new THREE.Vector3(0, 1, 0);
   var gltfLoader = new THREE.GLTFLoader();
 
-  // Helper: sharp procedural CanvasTexture
   function makeSignTex(w, h, drawFn) {
     var c = document.createElement('canvas'); c.width = w; c.height = h;
     var g = c.getContext('2d');
@@ -577,33 +593,49 @@
     return tx;
   }
 
-  // Lush Turf Ground
+  // Atmospheric Gradient Sky Dome (updates cleanly per weather mode!)
+  var skyMesh = new THREE.Mesh(
+    new THREE.SphereGeometry(380, 24, 16),
+    new THREE.MeshBasicMaterial({ side: THREE.BackSide, depthWrite: false, fog: false })
+  );
+  function applySkyGradient(wm) {
+    skyMesh.material.map = makeSignTex(128, 256, function (g, w, h) {
+      var gr = g.createLinearGradient(0, 0, 0, h);
+      gr.addColorStop(0.0, wm.skyTop);
+      gr.addColorStop(0.45, wm.skyMid);
+      gr.addColorStop(0.58, wm.skyBot);
+      gr.addColorStop(1.0, wm.skyTop);
+      g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    });
+    skyMesh.material.needsUpdate = true;
+  }
+  applySkyGradient(WEATHER_MODES[0]);
+  scene.add(skyMesh);
+
+  // Subtle Ground Turf
   var groundTex = makeSignTex(256, 256, function (g, w, h) {
-    g.fillStyle = '#1e3529'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#1b2e24'; g.fillRect(0, 0, w, h);
     for (var i = 0; i < 650; i++) {
-      g.fillStyle = i % 2 === 0 ? 'rgba(40,85,58,0.35)' : 'rgba(18,38,28,0.35)';
-      g.fillRect(Math.random() * w, Math.random() * h, 6, 6);
+      g.fillStyle = i % 2 === 0 ? 'rgba(34,68,48,0.34)' : 'rgba(15,32,24,0.34)';
+      g.fillRect(Math.random() * w, Math.random() * h, 5, 5);
     }
   });
   groundTex.wrapS = groundTex.wrapT = THREE.RepeatWrapping;
-  groundTex.repeat.set(28, 28);
-  var ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(520, 520),
-    new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.96, metalness: 0.0 })
-  );
+  groundTex.repeat.set(30, 30);
+  var ground = new THREE.Mesh(new THREE.PlaneGeometry(560, 560), new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.96 }));
   ground.rotation.x = -Math.PI / 2; ground.position.y = -0.06;
   scene.add(ground);
 
-  // Smooth Closed-Loop Stadium City Circuit (main straight at Z=+52 facing +X, back straight at Z=-52 facing -X!)
+  // Smooth Closed-Loop Stadium City Circuit
   var trackPts = [
-    new THREE.Vector3(  0, 0,  52), // t=0: Exact Start/Finish right in front of Dealer Honda!
+    new THREE.Vector3(  0, 0,  52),
     new THREE.Vector3( 36, 0,  52),
     new THREE.Vector3( 66, 0,  46),
     new THREE.Vector3( 86, 0,  22),
     new THREE.Vector3( 86, 0, -22),
     new THREE.Vector3( 66, 0, -46),
     new THREE.Vector3( 32, 0, -52),
-    new THREE.Vector3(  0, 0, -52), // Back straight right in front of SPBU Pertamina!
+    new THREE.Vector3(  0, 0, -52),
     new THREE.Vector3(-36, 0, -52),
     new THREE.Vector3(-68, 0, -44),
     new THREE.Vector3(-88, 0, -18),
@@ -614,9 +646,8 @@
   var circuitCurve = new THREE.CatmullRomCurve3(trackPts, true, 'catmullrom', 0.45);
   LAP_LEN = circuitCurve.getLength();
   RACE_DIST = LAP_LEN * TOTAL_LAPS;
-  var SEGS = 280;
+  var SEGS = 300;
 
-  // Pre-sample track points for guaranteed building/prop road-clearance checks
   var sampledTrack = [];
   for (var si = 0; si < 120; si++) sampledTrack.push(circuitCurve.getPointAt(si / 120));
   function distToTrack(x, z) {
@@ -629,7 +660,6 @@
     return Math.sqrt(best);
   }
 
-  // Build crisp road ribbon
   function buildRibbon(halfW, yOff, mat, repeatV, offLat) {
     var pos = [], uvs = [], idx = [];
     for (var i = 0; i <= SEGS; i++) {
@@ -642,10 +672,7 @@
       var r = p.clone().addScaledVector(right, cLat + halfW);
       pos.push(l.x, yOff, l.z, r.x, yOff, r.z);
       uvs.push(0, (i / SEGS) * repeatV, 1, (i / SEGS) * repeatV);
-      if (i < SEGS) {
-        var a = i * 2, b = a + 1, c = a + 2, d = a + 3;
-        idx.push(a, b, c, b, d, c);
-      }
+      if (i < SEGS) { var a = i * 2, b = a + 1, c = a + 2, d = a + 3; idx.push(a, b, c, b, d, c); }
     }
     var geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -654,86 +681,115 @@
     return new THREE.Mesh(geo, mat);
   }
 
-  // Gravel runoff apron
+  // Runoff Apron
   var gravelTex = makeSignTex(128, 128, function (g, w, h) {
-    g.fillStyle = '#5c554c'; g.fillRect(0, 0, w, h);
-    for (var i = 0; i < 450; i++) {
-      g.fillStyle = i % 2 === 0 ? '#736a5e' : '#4a443c';
+    g.fillStyle = '#4f4a43'; g.fillRect(0, 0, w, h);
+    for (var i = 0; i < 400; i++) {
+      g.fillStyle = i % 2 === 0 ? '#635c53' : '#3d3933';
       g.fillRect(Math.random() * w, Math.random() * h, 3, 3);
     }
   });
   gravelTex.wrapS = gravelTex.wrapT = THREE.RepeatWrapping;
-  scene.add(buildRibbon(TRACK_W / 2 + 3.4, -0.02, new THREE.MeshStandardMaterial({ map: gravelTex, roughness: 0.96, side: THREE.DoubleSide }), 36, 0));
+  scene.add(buildRibbon(TRACK_W / 2 + 3.4, -0.02, new THREE.MeshStandardMaterial({ map: gravelTex, roughness: 0.96, side: THREE.DoubleSide }), 38, 0));
 
-  // Crisp Asphalt Surface with 4 subtle racing lanes & edge lines
+  // Fine Asphalt Texture
   var roadTex = makeSignTex(256, 512, function (g, w, h) {
-    g.fillStyle = '#252a33'; g.fillRect(0, 0, w, h);
-    for (var i = 0; i < 1600; i++) {
-      var v = 32 + Math.floor(Math.random() * 20);
-      g.fillStyle = 'rgb(' + v + ',' + (v + 2) + ',' + (v + 6) + ')';
-      g.fillRect(Math.random() * w, Math.random() * h, 3, 3);
+    g.fillStyle = '#262b33'; g.fillRect(0, 0, w, h);
+    for (var i = 0; i < 2000; i++) {
+      var v = 30 + Math.floor(Math.random() * 20);
+      g.fillStyle = 'rgb(' + v + ',' + (v + 2) + ',' + (v + 5) + ')';
+      g.fillRect(Math.random() * w, Math.random() * h, 2, 2);
     }
-    // Rubber racing groove
-    g.fillStyle = 'rgba(12,14,18,0.22)'; g.fillRect(40, 0, 176, h);
-    // Crisp white edge lines
-    g.fillStyle = '#f8fafc'; g.fillRect(8, 0, 6, h); g.fillRect(242, 0, 6, h);
-    // Subtle lane dividers
-    g.fillStyle = 'rgba(255,255,255,0.45)';
-    for (var y = 0; y < h; y += 64) { g.fillRect(68, y, 3, 32); g.fillRect(185, y, 3, 32); }
-    // Yellow center double-dashed racing line
-    g.fillStyle = 'rgba(250,204,21,0.75)';
-    for (var y2 = 0; y2 < h; y2 += 64) { g.fillRect(126, y2, 4, 34); }
+    g.fillStyle = 'rgba(10,12,16,0.22)'; g.fillRect(46, 0, 164, h);
+    g.fillStyle = '#f1f5f9'; g.fillRect(7, 0, 5, h); g.fillRect(244, 0, 5, h);
+    g.fillStyle = 'rgba(255,255,255,0.34)';
+    for (var y = 0; y < h; y += 64) { g.fillRect(68, y, 3, 30); g.fillRect(185, y, 3, 30); }
+    g.fillStyle = 'rgba(245,196,81,0.70)';
+    for (var y2 = 0; y2 < h; y2 += 64) { g.fillRect(126, y2, 4, 32); }
   });
   roadTex.wrapS = roadTex.wrapT = THREE.RepeatWrapping;
-  scene.add(buildRibbon(TRACK_W / 2, 0.02, new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.78, metalness: 0.12, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 }), 44, 0));
+  scene.add(buildRibbon(TRACK_W / 2, 0.02, new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.74, metalness: 0.14, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 }), 46, 0));
 
-  // Red & White Rumble Curbs on both edges
+  // Crisp Red/White Rumble Curbs
   var curbTex = makeSignTex(32, 128, function (g, w, h) {
     g.fillStyle = '#dc2626'; g.fillRect(0, 0, w, 64);
     g.fillStyle = '#f8fafc'; g.fillRect(0, 64, w, 64);
   });
   curbTex.wrapS = curbTex.wrapT = THREE.RepeatWrapping;
-  var curbMat = new THREE.MeshStandardMaterial({ map: curbTex, roughness: 0.72, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
+  var curbMat = new THREE.MeshStandardMaterial({ map: curbTex, roughness: 0.70, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 });
   scene.add(buildRibbon(0.75, 0.045, curbMat, 96, -TRACK_W / 2 - 0.75));
   scene.add(buildRibbon(0.75, 0.045, curbMat, 96,  TRACK_W / 2 + 0.75));
 
-  // --- CLEAR START/FINISH LINE + 4 STAGGERED GRID BOXES + OVERHEAD 5-LIGHT GANTRY ---
+  // Continuous Low-Profile Concrete Safety Walls (replaces tilted boxes!)
+  var wallTex = makeSignTex(512, 64, function (g, w, h) {
+    g.fillStyle = '#1e293b'; g.fillRect(0, 0, w, h);
+    g.fillStyle = '#dc2626'; g.fillRect(0, 0, 128, h);
+    g.fillStyle = '#0A84FF'; g.fillRect(128, 0, 128, h);
+    g.fillStyle = '#111827'; g.fillRect(256, 0, 128, h);
+    g.fillStyle = '#F5C451'; g.fillRect(384, 0, 128, h);
+    g.fillStyle = '#ffffff'; g.font = 'bold 26px sans-serif'; g.textAlign = 'center';
+    g.fillText('HONDA', 64, 42);
+    g.fillText('BeAT', 192, 42);
+    g.fillText('VARIO', 320, 42);
+    g.fillStyle = '#111827';
+    g.fillText('PCX·STYLO', 448, 42);
+  });
+  wallTex.wrapS = wallTex.wrapT = THREE.RepeatWrapping;
+  var wallMat = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.62, metalness: 0.15, side: THREE.DoubleSide });
+  function buildVerticalWall(latOff, hWall, repeatU) {
+    var pos = [], uvs = [], idx = [];
+    for (var i = 0; i <= SEGS; i++) {
+      var t = (i % SEGS) / SEGS;
+      var p = circuitCurve.getPointAt(t);
+      var tan = circuitCurve.getTangentAt(t).normalize();
+      var right = new THREE.Vector3().crossVectors(tan, upV).normalize();
+      var wp = p.clone().addScaledVector(right, latOff);
+      pos.push(wp.x, 0, wp.z, wp.x, hWall, wp.z);
+      uvs.push((i / SEGS) * repeatU, 0, (i / SEGS) * repeatU, 1);
+      if (i < SEGS) { var a = i * 2, b = a + 1, c = a + 2, d = a + 3; idx.push(a, c, b, b, c, d); }
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.setIndex(idx); geo.computeVertexNormals();
+    return new THREE.Mesh(geo, wallMat);
+  }
+  scene.add(buildVerticalWall(-TRACK_W / 2 - 3.3, 1.08, 22));
+  scene.add(buildVerticalWall( TRACK_W / 2 + 3.3, 1.08, 22));
+
+  // --- START / FINISH GANTRY + 5 3D START LIGHTS + STAGGERED GRID BOXES ---
   var sfPos = circuitCurve.getPointAt(0);
   var sfTan = circuitCurve.getTangentAt(0).normalize();
-  var sfRight = new THREE.Vector3().crossVectors(sfTan, upV).normalize();
   var sfGrp = new THREE.Group();
   sfGrp.position.copy(sfPos);
-  sfGrp.lookAt(sfPos.clone().add(sfTan));
+  sfGrp.lookAt(sfPos.x + sfTan.x, sfPos.y, sfPos.z + sfTan.z);
 
-  var pillarMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.42, metalness: 0.6 });
-  [-TRACK_W / 2 - 1.3, TRACK_W / 2 + 1.3].forEach(function (px) {
-    var p = new THREE.Mesh(new THREE.BoxGeometry(0.95, 7.6, 0.95), pillarMat);
-    p.position.set(px, 3.8, 0); sfGrp.add(p);
+  var pillarMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.38, metalness: 0.65 });
+  [-TRACK_W / 2 - 1.4, TRACK_W / 2 + 1.4].forEach(function (px) {
+    var p = new THREE.Mesh(new THREE.BoxGeometry(0.9, 8.2, 0.9), pillarMat);
+    p.position.set(px, 4.1, 0); sfGrp.add(p);
   });
   var sfTex = makeSignTex(512, 96, function (g, w, h) {
     g.fillStyle = '#0f172a'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#dc2626'; g.fillRect(0, 0, w, 10); g.fillRect(0, h - 10, w, 10);
-    g.fillStyle = '#f5c451'; g.font = 'bold 31px sans-serif'; g.textAlign = 'center';
-    g.fillText('START / FINISH · HONDA BANDUNG', w / 2, 59);
+    g.fillStyle = '#dc2626'; g.fillRect(0, 0, w, 9); g.fillRect(0, h - 9, w, 9);
+    g.fillStyle = '#F5C451'; g.font = 'bold 28px sans-serif'; g.textAlign = 'center';
+    g.fillText('START / FINISH · HONDA BANDUNG', w / 2, 57);
   });
-  var sfBoard = new THREE.Mesh(new THREE.BoxGeometry(TRACK_W + 3.6, 1.9, 0.7), new THREE.MeshBasicMaterial({ map: sfTex }));
-  sfBoard.position.set(0, 6.8, 0); sfGrp.add(sfBoard);
+  var sfBoard = new THREE.Mesh(new THREE.BoxGeometry(TRACK_W + 3.8, 1.75, 0.65), new THREE.MeshBasicMaterial({ map: sfTex }));
+  sfBoard.position.set(0, 7.3, 0); sfGrp.add(sfBoard);
 
-  // 5 Real 3D Start Lights mounted under the gantry!
   var gantryLights = [];
   for (var li = 0; li < 5; li++) {
-    var pod = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.85, 0.45), new THREE.MeshStandardMaterial({ color: 0x111827 }));
-    pod.position.set((li - 2) * 1.45, 5.2, 0.25); sfGrp.add(pod);
+    var pod = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.75, 0.42), new THREE.MeshStandardMaterial({ color: 0x111827 }));
+    pod.position.set((li - 2) * 1.35, 5.75, 0.22); sfGrp.add(pod);
     var bulbMat = new THREE.MeshBasicMaterial({ color: 0x27272a });
-    var bulb = new THREE.Mesh(new THREE.CircleGeometry(0.28, 16), bulbMat);
-    bulb.position.set((li - 2) * 1.45, 5.2, 0.49); bulb.rotation.y = Math.PI;
-    var bulbF = new THREE.Mesh(new THREE.CircleGeometry(0.28, 16), bulbMat);
-    bulbF.position.set((li - 2) * 1.45, 5.2, 0.01);
-    sfGrp.add(bulb); sfGrp.add(bulbF);
+    var bBack = new THREE.Mesh(new THREE.CircleGeometry(0.24, 16), bulbMat);
+    bBack.position.set((li - 2) * 1.35, 5.75, 0.44); bBack.rotation.y = Math.PI;
+    var bFront = new THREE.Mesh(new THREE.CircleGeometry(0.24, 16), bulbMat);
+    bFront.position.set((li - 2) * 1.35, 5.75, 0.0);
+    sfGrp.add(bBack); sfGrp.add(bFront);
     gantryLights.push(bulbMat);
   }
-
-  // Crisp checkered finish line ON the road surface
   var chkTex = makeSignTex(256, 64, function (g, w, h) {
     for (var x = 0; x < 16; x++) for (var y = 0; y < 4; y++) {
       g.fillStyle = (x + y) % 2 === 0 ? '#ffffff' : '#0f172a';
@@ -742,70 +798,49 @@
   });
   var sfLine = new THREE.Mesh(new THREE.PlaneGeometry(TRACK_W, 2.2), new THREE.MeshBasicMaterial({ map: chkTex, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 }));
   sfLine.rotation.x = -Math.PI / 2; sfLine.position.y = 0.06; sfGrp.add(sfLine);
-
-  // 4 Painted White Staggered Starting Grid Boxes behind Start Line!
-  var gridOffsets = [-3.6, -1.2, 1.2, 3.6];
-  gridOffsets.forEach(function (gx, gi) {
+  [-3.6, -1.2, 1.2, 3.6].forEach(function (gx, gi) {
     var gz = -3.4 - gi * 2.2;
     var boxM = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.24), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 }));
     boxM.rotation.x = -Math.PI / 2; boxM.position.set(gx, 0.055, gz); sfGrp.add(boxM);
-    var sideL = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 1.2), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 }));
+    var sideL = new THREE.Mesh(new THREE.PlaneGeometry(0.18, 1.2), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3 }));
     sideL.rotation.x = -Math.PI / 2; sideL.position.set(gx - 0.85, 0.055, gz - 0.55); sfGrp.add(sideL);
     var sideR = sideL.clone(); sideR.position.x = gx + 0.85; sfGrp.add(sideR);
   });
   scene.add(sfGrp);
 
-  // --- LANDMARK 1: DEALER RESMI HONDA WING CENTER (at main straight Z = +73, facing track -Z!) ---
+  // --- LANDMARK 1: DEALER RESMI HONDA WING CENTER (Z = +73) ---
   (function buildHondaDealer() {
-    var g = new THREE.Group();
-    g.position.set(0, 0, 73);
-    // Clean concrete forecourt apron
+    var g = new THREE.Group(); g.position.set(0, 0, 73);
     var apron = new THREE.Mesh(new THREE.BoxGeometry(36, 0.14, 18), new THREE.MeshStandardMaterial({ color: 0x3b4252, roughness: 0.86 }));
     apron.position.set(0, 0.02, -3); g.add(apron);
-    // Main solid showroom body
-    var body = new THREE.Mesh(new THREE.BoxGeometry(28, 7.8, 11), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.55 }));
+    var body = new THREE.Mesh(new THREE.BoxGeometry(28, 7.8, 11), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.52 }));
     body.position.set(0, 3.9, 1); g.add(body);
-    // Red Honda signature roof fascia
     var fasciaTex = makeSignTex(512, 128, function (ctx, w, h) {
       ctx.fillStyle = '#dc2626'; ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 54px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('HONDA', w / 2, 62);
-      ctx.font = 'bold 22px sans-serif'; ctx.fillStyle = '#fef08a';
-      ctx.fillText('DEALER RESMI · BANDUNG', w / 2, 98);
+      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 54px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('HONDA', w / 2, 62);
+      ctx.font = 'bold 22px sans-serif'; ctx.fillStyle = '#fef08a'; ctx.fillText('DEALER RESMI · BANDUNG', w / 2, 98);
     });
-    var fasciaMat = new THREE.MeshStandardMaterial({ map: fasciaTex, emissive: 0x5c1111, emissiveIntensity: 0.35, roughness: 0.4 });
+    var fm = new THREE.MeshStandardMaterial({ map: fasciaTex, emissive: 0x5c1111, emissiveIntensity: 0.35, roughness: 0.4 });
     var fascia = new THREE.Mesh(new THREE.BoxGeometry(29.6, 2.5, 12.2), [
       new THREE.MeshStandardMaterial({ color: 0xdc2626 }), new THREE.MeshStandardMaterial({ color: 0xdc2626 }),
-      new THREE.MeshStandardMaterial({ color: 0x991b1b }), new THREE.MeshStandardMaterial({ color: 0x991b1b }),
-      fasciaMat, fasciaMat
+      new THREE.MeshStandardMaterial({ color: 0x991b1b }), new THREE.MeshStandardMaterial({ color: 0x991b1b }), fm, fm
     ]);
     fascia.position.set(0, 8.6, 0.8); g.add(fascia);
-    // Illuminated showroom glass windows facing the track (-Z)
     var glassTex = makeSignTex(512, 192, function (ctx, w, h) {
       var gr = ctx.createLinearGradient(0, 0, 0, h);
       gr.addColorStop(0, '#bae6fd'); gr.addColorStop(0.5, '#fffbeb'); gr.addColorStop(1, '#334155');
       ctx.fillStyle = gr; ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#1e293b';
-      for (var x = 0; x < w; x += 64) ctx.fillRect(x, 0, 6, h);
-      ctx.fillRect(0, 96, w, 6);
-      ctx.fillStyle = '#dc2626'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('BeAT · VARIO · PCX · STYLO', w / 2, 62);
+      ctx.fillStyle = '#1e293b'; for (var x = 0; x < w; x += 64) ctx.fillRect(x, 0, 6, h); ctx.fillRect(0, 96, w, 6);
+      ctx.fillStyle = '#dc2626'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('BeAT · VARIO · PCX · STYLO', w / 2, 62);
     });
     var glass = new THREE.Mesh(new THREE.PlaneGeometry(25.5, 5.8), new THREE.MeshBasicMaterial({ map: glassTex }));
     glass.position.set(0, 3.0, -4.55); glass.rotation.y = Math.PI; g.add(glass);
-    // Showroom entrance canopy
     var canopy = new THREE.Mesh(new THREE.BoxGeometry(10, 0.45, 4.2), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 }));
     canopy.position.set(0, 4.6, -6.2); g.add(canopy);
-    // Tall illuminated Honda Pylon Totem
     var totemTex = makeSignTex(128, 384, function (ctx, w, h) {
-      ctx.fillStyle = '#111827'; ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#dc2626'; ctx.fillRect(0, 0, w, 92);
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('HONDA', w / 2, 56);
-      ['BeAT', 'VARIO', 'PCX', 'STYLO'].forEach(function (m, i) {
-        ctx.fillStyle = '#f5c451'; ctx.font = 'bold 20px sans-serif';
-        ctx.fillText(m, w / 2, 148 + i * 56);
-      });
+      ctx.fillStyle = '#111827'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#dc2626'; ctx.fillRect(0, 0, w, 92);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 24px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('HONDA', w / 2, 56);
+      ['BeAT', 'VARIO', 'PCX', 'STYLO'].forEach(function (m, i) { ctx.fillStyle = '#F5C451'; ctx.font = 'bold 20px sans-serif'; ctx.fillText(m, w / 2, 148 + i * 56); });
     });
     var totem = new THREE.Mesh(new THREE.BoxGeometry(2.6, 12.0, 0.8), [
       new THREE.MeshStandardMaterial({ color: 0x1e293b }), new THREE.MeshStandardMaterial({ color: 0x1e293b }),
@@ -816,19 +851,14 @@
     scene.add(g);
   })();
 
-  // --- LANDMARK 2: POM BENSIN / SPBU PERTAMINA (at back straight Z = -74, facing track +Z!) ---
+  // --- LANDMARK 2: SPBU PERTAMINA (Z = -74) ---
   (function buildSpbu() {
-    var g = new THREE.Group();
-    g.position.set(0, 0, -74);
+    var g = new THREE.Group(); g.position.set(0, 0, -74);
     var apron = new THREE.Mesh(new THREE.BoxGeometry(30, 0.14, 18), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.88 }));
     apron.position.set(0, 0.02, 2); g.add(apron);
-    // SPBU Canopy roof (Red / White / Blue classic stripes)
     var spbuTex = makeSignTex(512, 96, function (ctx, w, h) {
-      ctx.fillStyle = '#e11d48'; ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 62, w, 12);
-      ctx.fillStyle = '#0284c7'; ctx.fillRect(0, 74, w, 22);
-      ctx.fillStyle = '#ffffff'; ctx.font = 'bold 42px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText('SPBU · PERTAMINA', w / 2, 47);
+      ctx.fillStyle = '#e11d48'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#fff'; ctx.fillRect(0, 62, w, 12); ctx.fillStyle = '#0284c7'; ctx.fillRect(0, 74, w, 22);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 42px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('SPBU · PERTAMINA', w / 2, 47);
     });
     var roofTop = new THREE.Mesh(new THREE.BoxGeometry(24, 1.9, 11.5), [
       new THREE.MeshStandardMaterial({ color: 0xe11d48 }), new THREE.MeshStandardMaterial({ color: 0xe11d48 }),
@@ -836,32 +866,24 @@
       new THREE.MeshBasicMaterial({ map: spbuTex }), new THREE.MeshBasicMaterial({ map: spbuTex })
     ]);
     roofTop.position.set(0, 6.2, 2); g.add(roofTop);
-    // 4 Support steel columns
     [[-8.5, -1.5], [-8.5, 5.5], [8.5, -1.5], [8.5, 5.5]].forEach(function (cp) {
       var col = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 5.6, 8), new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.3 }));
       col.position.set(cp[0], 2.8, cp[1]); g.add(col);
     });
-    // 4 Fuel pump islands
     [-5.5, -1.8, 1.8, 5.5].forEach(function (px) {
       var base = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.25, 2.8), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
       base.position.set(px, 0.16, 2); g.add(base);
       var pump = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.9, 1.1), new THREE.MeshStandardMaterial({ color: px < 0 ? 0xe11d48 : 0x0284c7, roughness: 0.45 }));
       pump.position.set(px, 1.2, 2); g.add(pump);
     });
-    // Small SPBU Office / Mini-Mart behind canopy
     var office = new THREE.Mesh(new THREE.BoxGeometry(14, 4.4, 5.5), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.7 }));
     office.position.set(0, 2.2, -6.2); g.add(office);
     var trim = new THREE.Mesh(new THREE.BoxGeometry(14.3, 0.75, 5.8), new THREE.MeshStandardMaterial({ color: 0x0284c7 }));
     trim.position.set(0, 4.2, -6.2); g.add(trim);
-    // SPBU Price Totem
     var pTex = makeSignTex(128, 320, function (ctx, w, h) {
-      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#e11d48'; ctx.fillRect(0, 0, w, 74);
+      ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, w, h); ctx.fillStyle = '#e11d48'; ctx.fillRect(0, 0, w, 74);
       ctx.fillStyle = '#fff'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('SPBU', w / 2, 48);
-      ['PERTALITE', 'PERTAMAX', 'DEXLITE'].forEach(function (n, i) {
-        ctx.fillStyle = i === 1 ? '#38bdf8' : '#30D158'; ctx.font = 'bold 17px sans-serif';
-        ctx.fillText(n, w / 2, 128 + i * 62);
-      });
+      ['PERTALITE', 'PERTAMAX', 'DEXLITE'].forEach(function (n, i) { ctx.fillStyle = i === 1 ? '#38bdf8' : '#30D158'; ctx.font = 'bold 17px sans-serif'; ctx.fillText(n, w / 2, 128 + i * 62); });
     });
     var ptot = new THREE.Mesh(new THREE.BoxGeometry(2.2, 9.6, 0.7), [
       new THREE.MeshStandardMaterial({ color: 0x1e293b }), new THREE.MeshStandardMaterial({ color: 0x1e293b }),
@@ -872,10 +894,9 @@
     scene.add(g);
   })();
 
-  // --- LANDMARK 3: PIT LANE GARAGES (inside main straight Z = +30) ---
+  // --- PIT LANE GARAGES (Z = +30) ---
   (function buildPitLane() {
-    var g = new THREE.Group();
-    g.position.set(0, 0, 30);
+    var g = new THREE.Group(); g.position.set(0, 0, 30);
     var roof = new THREE.Mesh(new THREE.BoxGeometry(36, 0.8, 9.2), new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.45, metalness: 0.4 }));
     roof.position.set(0, 5.4, 0); g.add(roof);
     var back = new THREE.Mesh(new THREE.BoxGeometry(35, 5.2, 8.0), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 }));
@@ -888,8 +909,7 @@
       bay.position.set(bx, 1.8, 4.05); g.add(bay);
       var bTex = makeSignTex(256, 64, function (ctx, w, h) {
         ctx.fillStyle = '#' + teamCols[i].toString(16).padStart(6, '0'); ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = i === 2 ? '#111827' : '#ffffff'; ctx.font = 'bold 34px sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('PIT ' + teamNames[i], w / 2, 44);
+        ctx.fillStyle = i === 2 ? '#111827' : '#ffffff'; ctx.font = 'bold 34px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('PIT ' + teamNames[i], w / 2, 44);
       });
       var hdr = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 1.15), new THREE.MeshBasicMaterial({ map: bTex }));
       hdr.position.set(bx, 4.3, 4.06); g.add(hdr);
@@ -897,7 +917,7 @@
     scene.add(g);
   })();
 
-  // --- GRANDSTANDS (clear of track along Start/Finish flanks) ---
+  // --- GRANDSTANDS ---
   [
     { p: new THREE.Vector3(-42, 0, 74), look: new THREE.Vector3(-42, 0, 52) },
     { p: new THREE.Vector3( 42, 0, 74), look: new THREE.Vector3( 42, 0, 52) },
@@ -916,116 +936,103 @@
     scene.add(g);
   });
 
-  // --- TRACKSIDE BARRIERS, SPONSOR BOARDS & TALL FLOODLIGHT TOWERS ---
-  var boardColors = [0xdc2626, 0x0A84FF, 0x1e293b, 0xf5c451];
-  var boardTexts = ['HONDA', 'NEW BeAT', 'VARIO 160', 'PCX · STYLO'];
-  var boardMats = boardTexts.map(function (txt, idx) {
-    var tx = makeSignTex(256, 64, function (ctx, w, h) {
-      ctx.fillStyle = '#' + boardColors[idx].toString(16).padStart(6, '0'); ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = idx === 3 ? '#111827' : '#ffffff'; ctx.font = 'bold 34px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(txt, w / 2, 44);
-    });
-    return new THREE.MeshStandardMaterial({ map: tx, roughness: 0.55 });
-  });
-  for (var bi = 0; bi < 48; bi++) {
-    var bt = bi / 48;
-    if (bt < 0.035 || bt > 0.965) continue;
-    var bp = circuitCurve.getPointAt(bt);
-    var btan = circuitCurve.getTangentAt(bt).normalize();
-    var br = new THREE.Vector3().crossVectors(btan, upV).normalize();
-    [-1, 1].forEach(function (side) {
-      var off = bp.clone().addScaledVector(br, side * (TRACK_W / 2 + 3.2));
-      var bd = new THREE.Mesh(new THREE.BoxGeometry(0.45, 1.05, 5.4), boardMats[(bi + (side > 0 ? 1 : 0)) % 4]);
-      bd.position.set(off.x, 0.52, off.z); bd.lookAt(off.clone().add(btan));
-      scene.add(bd);
-    });
-    if (bi % 6 === 0) {
-      var lp = bp.clone().addScaledVector(br, (bi % 12 === 0 ? 1 : -1) * (TRACK_W / 2 + 5.8));
-      var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.30, 15.5, 6), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.6 }));
-      pole.position.set(lp.x, 7.75, lp.z); scene.add(pole);
-      var head = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.85, 0.65), new THREE.MeshBasicMaterial({ color: 0xfef3c7 }));
-      head.position.set(lp.x, 15.6, lp.z); head.lookAt(bp.x, 0, bp.z); scene.add(head);
-    }
+  // --- UPRIGHT FLOODLIGHT TOWERS (properly grounded & aligned!) ---
+  for (var fi = 0; fi < 48; fi += 6) {
+    var ft = fi / 48;
+    if (ft < 0.04 || ft > 0.96) continue;
+    var fp = circuitCurve.getPointAt(ft);
+    var ftan = circuitCurve.getTangentAt(ft).normalize();
+    var fr = new THREE.Vector3().crossVectors(ftan, upV).normalize();
+    var lp = fp.clone().addScaledVector(fr, (fi % 12 === 0 ? 1 : -1) * (TRACK_W / 2 + 5.8));
+    var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.28, 16.0, 8), new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.65 }));
+    pole.position.set(lp.x, 8.0, lp.z); scene.add(pole);
+    var head = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.78, 0.55), new THREE.MeshBasicMaterial({ color: 0xfef3c7 }));
+    head.position.set(lp.x, 16.1, lp.z); head.lookAt(fp.x, 0, fp.z); scene.add(head);
   }
 
-  // --- 100% SOLID SCULPTED CITY SKYLINE (guaranteed zero hollow walls & road-safe!) ---
+  // --- REFINED ARCHITECTURAL STEPPED SKYLINE (Mullion Glass Grids + Podium Base + Crown Lighting!) ---
   var bldgTexStyles = [
-    { wall: '#2c3648', win: '#fde68a', band: '#1e293b' },
-    { wall: '#3b3344', win: '#bae6fd', band: '#272030' },
-    { wall: '#2e3e3c', win: '#fed7aa', band: '#1d2927' }
+    { wall: '#283142', win: '#fde68a', band: '#1a2230', rim: 0x0A84FF },
+    { wall: '#312c3d', win: '#bae6fd', band: '#211c2b', rim: 0xF5C451 },
+    { wall: '#273636', win: '#fed7aa', band: '#1a2626', rim: 0x30D158 }
   ].map(function (st) {
     var tx = makeSignTex(256, 512, function (ctx, w, h) {
       ctx.fillStyle = st.wall; ctx.fillRect(0, 0, w, h);
-      for (var y = 22; y < h - 48; y += 34) {
-        ctx.fillStyle = st.band; ctx.fillRect(0, y + 20, w, 6);
-        for (var x = 16; x < w - 20; x += 36) {
-          var lit = Math.random() > 0.34;
-          ctx.fillStyle = lit ? st.win : 'rgba(15,23,42,0.75)';
-          ctx.fillRect(x, y, 22, 18);
+      // Sleek vertical architectural mullions
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      for (var mx = 0; mx < w; mx += 16) ctx.fillRect(mx, 0, 2, h);
+      for (var y = 18; y < h - 52; y += 22) {
+        ctx.fillStyle = st.band; ctx.fillRect(0, y + 13, w, 4);
+        for (var x = 10; x < w - 12; x += 18) {
+          var lit = Math.random() > 0.42;
+          ctx.fillStyle = lit ? st.win : 'rgba(12,18,30,0.68)';
+          ctx.fillRect(x, y, 11, 10);
         }
       }
-      // Illuminated storefront band at ground floor
       ctx.fillStyle = '#0f172a'; ctx.fillRect(0, h - 42, w, 42);
-      ctx.fillStyle = st.win; ctx.fillRect(14, h - 32, w - 28, 18);
+      ctx.fillStyle = st.win; ctx.fillRect(10, h - 32, w - 20, 18);
     });
-    return new THREE.MeshStandardMaterial({ map: tx, roughness: 0.78, metalness: 0.08 });
+    return { mat: new THREE.MeshStandardMaterial({ map: tx, roughness: 0.62, metalness: 0.24 }), rim: st.rim };
   });
-  var roofDarkMat = new THREE.MeshStandardMaterial({ color: 0x1e2530, roughness: 0.9 });
-  var hvacMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.75 });
+  var roofDarkMat = new THREE.MeshStandardMaterial({ color: 0x1a202c, roughness: 0.85 });
 
-  for (var si2 = 0; si2 < 42; si2++) {
-    var sa = (si2 / 42) * Math.PI * 2;
-    var radX = 116 + (si2 % 3) * 18;
-    var radZ = 96 + (si2 % 2) * 16;
+  for (var si2 = 0; si2 < 38; si2++) {
+    var sa = (si2 / 38) * Math.PI * 2;
+    var radX = 118 + (si2 % 3) * 19;
+    var radZ = 98 + (si2 % 2) * 16;
     var bx2 = Math.cos(sa) * radX, bz2 = Math.sin(sa) * radZ;
-    if (distToTrack(bx2, bz2) < 22) continue;
-    if (Math.abs(bx2) < 58 && Math.abs(Math.abs(bz2) - 73) < 18) continue; // Keep Dealer & SPBU clear!
-    var bw = 12 + (si2 % 4) * 3.5;
-    var bd2 = 11 + ((si2 + 1) % 3) * 3.5;
-    var bh = 18 + ((si2 * 7) % 32);
-    var matWall = bldgTexStyles[si2 % bldgTexStyles.length];
-    var bldg = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd2), [matWall, matWall, roofDarkMat, roofDarkMat, matWall, matWall]);
-    bldg.position.set(bx2, bh / 2, bz2);
-    scene.add(bldg);
-    // Rooftop parapet / HVAC box for sculpted silhouette
-    var hvac = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.36, 1.8, bd2 * 0.36), hvacMat);
-    hvac.position.set(bx2, bh + 0.9, bz2); scene.add(hvac);
+    if (distToTrack(bx2, bz2) < 23) continue;
+    if (Math.abs(bx2) < 60 && Math.abs(Math.abs(bz2) - 73) < 19) continue;
+    var bw = 13 + (si2 % 4) * 3.5;
+    var bd2 = 12 + ((si2 + 1) % 3) * 3.2;
+    var bh = 22 + ((si2 * 9) % 38);
+    var st2 = bldgTexStyles[si2 % bldgTexStyles.length];
+    var grpB = new THREE.Group(); grpB.position.set(bx2, 0, bz2);
+    // Wider podium base
+    var podiumB = new THREE.Mesh(new THREE.BoxGeometry(bw * 1.18, 6.5, bd2 * 1.18), roofDarkMat);
+    podiumB.position.y = 3.25; grpB.add(podiumB);
+    // Main tower
+    var tower = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd2), [st2.mat, st2.mat, roofDarkMat, roofDarkMat, st2.mat, st2.mat]);
+    tower.position.y = bh / 2; grpB.add(tower);
+    // Stepped penthouse crown + subtle architectural accent band
+    var crown = new THREE.Mesh(new THREE.BoxGeometry(bw * 0.72, 4.2, bd2 * 0.72), roofDarkMat);
+    crown.position.y = bh + 2.1; grpB.add(crown);
+    var rimLight = new THREE.Mesh(new THREE.BoxGeometry(bw * 1.02, 0.35, bd2 * 1.02), new THREE.MeshBasicMaterial({ color: st2.rim }));
+    rimLight.position.y = bh + 0.1; grpB.add(rimLight);
+    scene.add(grpB);
   }
 
-  // Sculpted Infield Trees (guaranteed clear of track & pit lane!)
+  // Smooth Rounded Multi-Canopy Trees
   var trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.95 });
-  var leafMat1 = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.88 });
-  var leafMat2 = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.88 });
-  for (var ti = 0; ti < 32; ti++) {
-    var tang = (ti / 32) * Math.PI * 2;
+  var leafMat1 = new THREE.MeshStandardMaterial({ color: 0x1e5c38, roughness: 0.88 });
+  var leafMat2 = new THREE.MeshStandardMaterial({ color: 0x267346, roughness: 0.88 });
+  for (var ti = 0; ti < 28; ti++) {
+    var tang = (ti / 28) * Math.PI * 2;
     var trad = 14 + (ti % 4) * 10;
     var tx2 = Math.cos(tang) * trad * 1.4, tz2 = Math.sin(tang) * trad * 0.72 - 6;
     if (distToTrack(tx2, tz2) < 14) continue;
     var tr = new THREE.Group(); tr.position.set(tx2, 0, tz2);
-    var tk = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.42, 3.0, 6), trunkMat); tk.position.y = 1.5; tr.add(tk);
-    var lf1 = new THREE.Mesh(new THREE.DodecahedronGeometry(2.3, 0), ti % 2 === 0 ? leafMat1 : leafMat2); lf1.position.y = 3.9; tr.add(lf1);
-    var lf2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.6, 0), leafMat2); lf2.position.set(0.7, 5.2, 0.4); tr.add(lf2);
+    var tk = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.38, 3.2, 8), trunkMat); tk.position.y = 1.6; tr.add(tk);
+    var lf1 = new THREE.Mesh(new THREE.SphereGeometry(2.1, 10, 8), leafMat1); lf1.scale.set(1.1, 0.85, 1.1); lf1.position.y = 4.0; tr.add(lf1);
+    var lf2 = new THREE.Mesh(new THREE.SphereGeometry(1.45, 10, 8), leafMat2); lf2.position.set(0.65, 5.0, 0.35); tr.add(lf2);
     scene.add(tr);
   }
 
-  // --- REAL 3D VICTORY PODIUM (revealed on Finish!) ---
+  // --- REAL 3D VICTORY PODIUM ---
   var podiumGrp = new THREE.Group();
-  podiumGrp.position.set(0, 0, 44.5); // Right beside Start/Finish straight in front of Dealer Honda!
-  podiumGrp.visible = false;
+  podiumGrp.position.set(0, 0, 44.5); podiumGrp.visible = false;
   var stageBase = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 7.8, 0.45, 32), new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.35, metalness: 0.5 }));
   stageBase.position.y = 0.22; podiumGrp.add(stageBase);
-  var goldRim = new THREE.Mesh(new THREE.TorusGeometry(7.25, 0.14, 12, 48), new THREE.MeshBasicMaterial({ color: 0xf5c451 }));
+  var goldRim = new THREE.Mesh(new THREE.TorusGeometry(7.25, 0.14, 12, 48), new THREE.MeshBasicMaterial({ color: 0xF5C451 }));
   goldRim.rotation.x = Math.PI / 2; goldRim.position.y = 0.44; podiumGrp.add(goldRim);
-  var pBlocks = [
-    { x:  0.0, h: 1.55, col: 0xf5c451, label: '1' },
+  [
+    { x:  0.0, h: 1.55, col: 0xF5C451, label: '1' },
     { x: -2.8, h: 1.05, col: 0xcbd5e1, label: '2' },
     { x:  2.8, h: 0.72, col: 0xd97706, label: '3' }
-  ];
-  pBlocks.forEach(function (pb) {
+  ].forEach(function (pb) {
     var blTex = makeSignTex(128, 128, function (ctx, w, h) {
       ctx.fillStyle = '#' + pb.col.toString(16).padStart(6, '0'); ctx.fillRect(0, 0, w, h);
-      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 78px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(pb.label, w / 2, 92);
+      ctx.fillStyle = '#0f172a'; ctx.font = 'bold 78px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(pb.label, w / 2, 92);
     });
     var blk = new THREE.Mesh(new THREE.BoxGeometry(2.3, pb.h, 2.8), [
       new THREE.MeshStandardMaterial({ color: pb.col, roughness: 0.32, metalness: 0.5 }),
@@ -1035,14 +1042,12 @@
       new THREE.MeshBasicMaterial({ map: blTex }),
       new THREE.MeshStandardMaterial({ color: pb.col })
     ]);
-    blk.position.set(pb.x, 0.45 + pb.h / 2, 0);
-    podiumGrp.add(blk);
+    blk.position.set(pb.x, 0.45 + pb.h / 2, 0); podiumGrp.add(blk);
   });
-  var podLight = new THREE.PointLight(0xfde68a, 2.2, 22);
+  var podLight = new THREE.PointLight(0xfde68a, 2.4, 24);
   podLight.position.set(0, 7.5, 2.5); podiumGrp.add(podLight);
-  // 140 3D fluttering confetti particles
   var confettiGrp = new THREE.Group();
-  var confCols = [0xf5c451, 0xFF453A, 0x0A84FF, 0x30D158, 0xffffff, 0xff6b9d];
+  var confCols = [0xF5C451, 0xFF453A, 0x0A84FF, 0x30D158, 0xffffff, 0xff6b9d];
   var confItems = [];
   for (var ci = 0; ci < 120; ci++) {
     var cm = new THREE.Mesh(new THREE.PlaneGeometry(0.28, 0.16), new THREE.MeshBasicMaterial({ color: confCols[ci % confCols.length], side: THREE.DoubleSide }));
@@ -1057,16 +1062,16 @@
   var rainCnt = 500, rainGeo = new THREE.BufferGeometry(), rainArr = new Float32Array(rainCnt * 3);
   for (var ri = 0; ri < rainCnt; ri++) { rainArr[ri * 3] = (Math.random() - 0.5) * 200; rainArr[ri * 3 + 1] = Math.random() * 40; rainArr[ri * 3 + 2] = (Math.random() - 0.5) * 160; }
   rainGeo.setAttribute('position', new THREE.BufferAttribute(rainArr, 3));
-  var rainPts = new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: 0xbae6fd, size: 0.45, transparent: true, opacity: 0.55 }));
+  var rainPts = new THREE.Points(rainGeo, new THREE.PointsMaterial({ color: 0xbae6fd, size: 0.42, transparent: true, opacity: 0.52 }));
   rainPts.visible = false; scene.add(rainPts);
 
-  // --- Load the 4 Real Pro-Sculpted Honda Scooters (PROPORTIONAL 0.96m scale on 14m wide circuit!) ---
+  // --- LOAD & POLISH THE 4 REAL HONDA SCOOTERS (Glossy Paint + Headlight + Taillight!) ---
   var labelLayer = document.getElementById('labelLayer');
   var bikes = [
-    { id: 'beat',  name: 'BeAT',  fullName: 'HONDA NEW BeAT',  hex: '#0A84FF', model: 'assets/models/beat.glb',  laneOff: -3.6, baseSpeed: 20.4, dist: -3.4, boost: 0, shield: 0, fallTimer: 0, lean: 0 },
-    { id: 'vario', name: 'Vario', fullName: 'HONDA VARIO 160', hex: '#FF453A', model: 'assets/models/vario.glb', laneOff: -1.2, baseSpeed: 21.1, dist: -5.6, boost: 0, shield: 0, fallTimer: 0, lean: 0 },
-    { id: 'pcx',   name: 'PCX',   fullName: 'HONDA PCX 160',   hex: '#FFD60A', model: 'assets/models/pcx.glb',   laneOff:  1.2, baseSpeed: 20.8, dist: -7.8, boost: 0, shield: 0, fallTimer: 0, lean: 0 },
-    { id: 'stylo', name: 'Stylo', fullName: 'HONDA STYLO 160', hex: '#30D158', model: 'assets/models/stylo.glb', laneOff:  3.6, baseSpeed: 20.6, dist: -10.0, boost: 0, shield: 0, fallTimer: 0, lean: 0 }
+    { id: 'beat',  name: 'BeAT',  fullName: 'HONDA NEW BeAT',  hex: '#0A84FF', model: 'assets/models/beat.glb',  laneOff: -3.6, baseSpeed: 20.4, dist: -3.4, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false },
+    { id: 'vario', name: 'Vario', fullName: 'HONDA VARIO 160', hex: '#FF453A', model: 'assets/models/vario.glb', laneOff: -1.2, baseSpeed: 21.1, dist: -5.6, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false },
+    { id: 'pcx',   name: 'PCX',   fullName: 'HONDA PCX 160',   hex: '#FFD60A', model: 'assets/models/pcx.glb',   laneOff:  1.2, baseSpeed: 20.8, dist: -7.8, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false },
+    { id: 'stylo', name: 'Stylo', fullName: 'HONDA STYLO 160', hex: '#30D158', model: 'assets/models/stylo.glb', laneOff:  3.6, baseSpeed: 20.6, dist: -10.0, boost: 0, shield: 0, fallTimer: 0, lean: 0, sxSm: 0, sySm: 0, hasSm: false }
   ];
 
   bikes.forEach(function (b) {
@@ -1081,36 +1086,48 @@
     gltfLoader.load(b.model, function (gltf) {
       meshWrap.remove(fb);
       var m = gltf.scene;
-      m.traverse(function (ch) { if (ch.isMesh) { ch.castShadow = false; ch.receiveShadow = false; } });
+      m.traverse(function (ch) {
+        if (!ch.isMesh) return;
+        ch.castShadow = false; ch.receiveShadow = false;
+        if (ch.material && ch.material.isMeshStandardMaterial) {
+          ch.material.roughness = Math.min(0.46, ch.material.roughness || 0.42);
+          ch.material.metalness = Math.max(0.16, ch.material.metalness || 0.14);
+        }
+      });
       var box = new THREE.Box3().setFromObject(m);
       var sz = new THREE.Vector3(); box.getSize(sz);
-      var sc = 1.95 / Math.max(sz.z, sz.x, 0.1);
-      m.scale.setScalar(sc);
-      m.rotation.y = Math.PI;
+      var sc = 1.92 / Math.max(sz.z, sz.x, 0.1);
+      m.scale.setScalar(sc); m.rotation.y = Math.PI;
       var b2 = new THREE.Box3().setFromObject(m);
       var cen = new THREE.Vector3(); b2.getCenter(cen);
       m.position.set(-cen.x, -b2.min.y, -cen.z);
       meshWrap.add(m);
     });
 
-    // Crisp grounded contact shadow
+    // Subtle Headlight & Taillight Glow (makes front/rear read crisply in every camera!)
+    var hl = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfff8e1 }));
+    hl.position.set(0, 0.92, 0.88); meshWrap.add(hl);
+    var tl = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.09, 0.08), new THREE.MeshBasicMaterial({ color: 0xff2d2d }));
+    tl.position.set(0, 0.72, -0.92); meshWrap.add(tl);
+
+    // Crisp grounded soft contact shadow
     var sTex = makeSignTex(64, 64, function (ctx) {
       var sg = ctx.createRadialGradient(32, 32, 4, 32, 32, 30);
       sg.addColorStop(0, 'rgba(0,0,0,0.68)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = sg; ctx.fillRect(0, 0, 64, 64);
     });
-    var bikeSh = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 2.0), new THREE.MeshBasicMaterial({ map: sTex, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
+    var bikeSh = new THREE.Mesh(new THREE.PlaneGeometry(1.18, 2.05), new THREE.MeshBasicMaterial({ map: sTex, transparent: true, depthWrite: false, side: THREE.DoubleSide }));
     bikeSh.rotation.x = -Math.PI / 2; bikeSh.position.y = 0.05; grp.add(bikeSh);
 
-    // Leader gold ring, shield dome & nitro flame
-    var ring = new THREE.Mesh(new THREE.RingGeometry(0.75, 0.98, 28), new THREE.MeshBasicMaterial({ color: 0xf5c451, side: THREE.DoubleSide, transparent: true, opacity: 0.85 }));
+    // Subtle Golden Leader Halo
+    var ring = new THREE.Mesh(new THREE.RingGeometry(0.76, 0.94, 32), new THREE.MeshBasicMaterial({ color: 0xF5C451, side: THREE.DoubleSide, transparent: true, opacity: 0.65 }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; ring.visible = false; grp.add(ring); b.leadRing = ring;
 
-    var shield = new THREE.Mesh(new THREE.SphereGeometry(1.22, 16, 12), new THREE.MeshBasicMaterial({ color: 0x0A84FF, transparent: true, opacity: 0.24, wireframe: true }));
+    var shield = new THREE.Mesh(new THREE.SphereGeometry(1.18, 16, 12), new THREE.MeshBasicMaterial({ color: 0x0A84FF, transparent: true, opacity: 0.22, wireframe: true }));
     shield.position.y = 0.8; shield.visible = false; grp.add(shield); b.shieldMesh = shield;
 
-    var flame = new THREE.Mesh(new THREE.ConeGeometry(0.28, 1.35, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.88 }));
-    flame.rotation.x = -Math.PI / 2; flame.position.set(0, 0.42, -1.35); flame.visible = false; grp.add(flame); b.flame = flame;
+    var flame = new THREE.Mesh(new THREE.ConeGeometry(0.24, 1.25, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.88 }));
+    flame.rotation.x = -Math.PI / 2; flame.position.set(0, 0.42, -1.32); flame.visible = false; grp.add(flame); b.flame = flame;
 
     var el = document.createElement('div'); el.className = 'bt-wrap';
     el.innerHTML = '<div class="bt-pop"></div><div class="bt-pill"><span class="bt-dot" style="background:' + b.hex + '"></span><span class="bt-rk"></span><span class="bt-name">' + b.name + '</span></div>';
@@ -1151,7 +1168,12 @@
     d.className = 'vf-item' + (kind === 'atk' ? ' is-atk' : (kind === 'gift' ? ' is-gift' : ''));
     d.textContent = u + ' ' + label;
     feed.insertBefore(d, feed.firstChild);
-    while (feed.children.length > 3) feed.removeChild(feed.lastChild);
+    while (feed.children.length > 2) feed.removeChild(feed.lastChild);
+  }
+  function focusCamOnEvent(targetId, label, durationMs) {
+    eventCamTargetId = targetId;
+    eventCamLabel = label;
+    eventCamUntil = Date.now() + (durationMs || 2600);
   }
   function boostBike(id, amt, label, isGift, bigGift) {
     var b = bikes.find(function (x) { return x.id === id; }); if (!b || racePhase !== 'racing') return;
@@ -1171,10 +1193,10 @@
     b.dist = Math.max(0, b.dist - amt); b.boost = 0;
     b.fallTimer = amt >= 30 ? 1.9 : 1.4;
     showBikePop(id, '🌀 SLOW! ' + label, 'atk');
-    pulseFlash('rgba(255,69,58,0.26)'); sfxAttack();
+    pulseFlash('rgba(255,69,58,0.24)'); sfxAttack();
   }
 
-  // --- Male Racing Commentator Scripts ---
+  // --- Commentator ---
   var _lastPick = {}, _nextColorAt = Date.now() + 14000;
   function pickFresh(k, arr) {
     var prev = _lastPick[k], i = Math.floor(Math.random() * arr.length);
@@ -1197,8 +1219,8 @@
     var c = getRaceCtx();
     speakLiveEvent('color', pickFresh('color', [
       c.lead.name + ' memimpin di lap ' + c.lap + '! Unggul ' + c.gap12 + ' meter dari ' + c.p2.name + '.',
-      'Persaingan ketat melewati Dealer Honda dan SPBU Bandung! ' + c.lead.name + ' terus menekan sementara ' + c.last.name + ' mengejar.',
-      'Sisa ' + c.remM + ' meter menuju garis finish! Ayo ketik tipe motor favoritmu atau tap-tap layar sekarang!'
+      'Duel ketat melewati Dealer Honda dan SPBU Bandung! ' + c.lead.name + ' terus menekan sementara ' + c.last.name + ' mengejar.',
+      'Sisa ' + c.remM + ' meter menuju garis finish! Ayo ketik tipe motor favoritmu sekarang!'
     ]), 16000, false);
   }
 
@@ -1243,15 +1265,14 @@
       var pickB = bikes[Math.floor(Math.random() * bikes.length)];
       var lk = Math.min(10, Math.max(4, Number(ev.likeCount || ev.count || 1) * 2 + 2));
       boostBike(pickB.id, lk, '❤️ ' + nm + ' +' + lk + 'm', false, false);
+      focusCamOnEvent(pickB.id, 'LIVE · ' + nm + ' → ' + pickB.name.toUpperCase(), 2000);
       flashAb('abLike'); pushViewerEvent(u, '❤️ Like +' + lk + 'm', 'like', 8);
-      speakLiveEvent('like', pickFresh('like', [
-        pickB.name + ' dibantu tap tap oleh ' + nm + ', semakin melesat di lintasan!',
-        'Dorongan cepat dari ' + nm + '! ' + pickB.name + ' mengejar ' + ctx.lead.name + '!'
-      ]), 11000, false);
+      speakLiveEvent('like', pickB.name + ' dibantu tap tap oleh ' + nm + '!', 11000, false);
     } else if (evType === 'share') {
       boostBike(ctx.lead.id, 18, '↗️ ' + nm + ' +18m', false, false);
+      focusCamOnEvent(ctx.lead.id, 'NITRO SHARE · ' + nm, 2400);
       flashAb('abShare'); pushViewerEvent(u, '↗️ Share +18m', 'share', 18);
-      speakLiveEvent('share', ctx.lead.name + ' makin kencang! Terima kasih ' + nm + ' sudah membagikan live!', 9000, false);
+      speakLiveEvent('share', ctx.lead.name + ' dapat nitro share dari ' + nm + '!', 9000, false);
     } else if (evType === 'chat') {
       var txt = String(ev.comment || ev.text || ev.message || '').toLowerCase();
       var target = txt.indexOf('beat') >= 0 ? 'beat' : (txt.indexOf('vario') >= 0 ? 'vario' : (txt.indexOf('pcx') >= 0 ? 'pcx' : (txt.indexOf('stylo') >= 0 ? 'stylo' : null)));
@@ -1259,15 +1280,15 @@
       var tb = bikes.find(function (x) { return x.id === target; });
       if (/serang|tabrak|jatuh|kepleset|mundur/.test(txt)) {
         attackBike(target, 18, '-18m');
+        focusCamOnEvent(target, 'SERANGAN · ' + tb.name.toUpperCase(), 2500);
         pushViewerEvent(u, '🌀 Mundur ' + target.toUpperCase(), 'atk', 14);
-        speakLiveEvent('atk', tb.name + ' melambat dan mundur gara-gara serangan ' + nm + '!', 6500, false);
+        speakLiveEvent('atk', tb.name + ' melambat dan mundur karena serangan ' + nm + '!', 6500, false);
       } else {
         joinTeam(u, target);
         boostBike(target, 12, '💬 +12m ' + nm, false, false);
+        focusCamOnEvent(target, 'DUKUNGAN · ' + nm + ' → ' + tb.name.toUpperCase(), 2100);
         flashAb('abChat'); pushViewerEvent(u, '💬 ' + target.toUpperCase() + ' +12m', 'chat', 10);
-        speakLiveEvent('chat', tb.id === ctx.lead.id
-          ? tb.name + ' makin memimpin, ditambah dukungan ' + nm + '!'
-          : nm + ' mendorong ' + tb.name + ' mengejar ' + ctx.lead.name + '!', 5200, false);
+        speakLiveEvent('chat', nm + ' mendorong ' + tb.name + ' di lintasan!', 5200, false);
       }
     } else if (evType === 'gift') {
       var coins = Number(ev.diamondCount || ev.coins || ev.diamond || ev.coin || ev.value || 1);
@@ -1276,37 +1297,40 @@
       if (coins >= 100) {
         bikes.forEach(function (b) { if (b.id !== tId) attackBike(b.id, 36, 'EMP -36m'); });
         boostBike(tId, 32, '👑 SULTAN +32m', true, true);
+        focusCamOnEvent(tId, '👑 EMP SULTAN · ' + nm, 3200);
         flashAb('abEmp'); pushViewerEvent(u, '👑 EMP SULTAN!', 'gift', 120);
-        speakLiveEvent('gift', tg.name + ' dapat gift sultan dari ' + nm + '! Semua lawan langsung melambat!', 4000, true);
+        speakLiveEvent('gift', tg.name + ' dapat gift sultan dari ' + nm + '!', 4000, true);
       } else if (coins >= 20) {
         var opp = bikes.find(function (b) { return b.id !== tId; }) || ctx.lead;
         attackBike(opp.id, 24, '🍩 Rudal -24m');
+        focusCamOnEvent(opp.id, '🍩 RUDAL GIFT · ' + opp.name.toUpperCase(), 2700);
         flashAb('abRocket'); pushViewerEvent(u, '🍩 Slow -24m', 'gift', 65);
-        speakLiveEvent('gift', 'Kiriman donat ' + nm + ' tepat sasaran! ' + opp.name + ' melambat di tikungan!', 5000, true);
+        speakLiveEvent('gift', 'Kiriman donat ' + nm + ' tepat mengenai ' + opp.name + '!', 5000, true);
       } else {
         tg.shield = 6.0;
         boostBike(tId, 10, '🌹 Perisai 6d', true, false);
+        focusCamOnEvent(tId, '🌹 PERISAI · ' + tg.name.toUpperCase(), 2400);
         flashAb('abShield'); pushViewerEvent(u, '🌹 Perisai 6d', 'gift', 25);
-        speakLiveEvent('gift', tg.name + ' dapat perisai enam detik dari ' + nm + '!', 5500, false);
+        speakLiveEvent('gift', tg.name + ' dapat perisai dari ' + nm + '!', 5500, false);
       }
     }
   }
 
-  // --- Parent postMessage Bridge ---
   window.addEventListener('message', function (e) {
     if (!e || !e.data) return;
     if (e.data.type === 'honda-game-live' || e.data.type === 'live_event') {
       document.getElementById('wsDot').classList.add('ok');
-      document.getElementById('wsTxt').textContent = 'TV · LIVE';
+      document.getElementById('wsTxt').textContent = 'LIVE';
       handleLiveEvent(e.data.event ? e.data.event : e.data);
     } else if (e.data.type === 'honda-game-kanggas-status') {
       if (e.data.via === 'done' || !e.data.ok) { kangGasSpeaking = false; kangGasBusyUntil = Date.now() + 260; }
     }
   });
 
-  // --- UI Controls ---
-  var camUserMode = 'auto', camActiveMode = 'chase', camHoldUntil = 0;
-  var camOrder = ['auto', 'chase', 'duel', 'leader', 'trackside', 'heli'];
+  // --- Choreographed Auto TV Camera Order: FRONT -> CHASE (Back) -> HELI (Above) -> DUEL -> LEADER (when far!) ---
+  var camUserMode = 'auto', camActiveMode = 'front', camHoldUntil = 0, camSeqIdx = 0;
+  var autoSequence = ['front', 'chase', 'heli', 'duel'];
+  var camOrder = ['auto', 'front', 'chase', 'heli', 'duel', 'leader'];
   var btnCamMode = document.getElementById('btnCamMode');
   btnCamMode.addEventListener('click', function () {
     camUserMode = camOrder[(camOrder.indexOf(camUserMode) + 1) % camOrder.length];
@@ -1341,48 +1365,41 @@
 
   function setGantryLights(redCount, greenOn) {
     for (var i = 0; i < 5; i++) {
-      var col = greenOn ? 0x30D158 : (i < redCount ? 0xFF453A : 0x27272a);
-      gantryLights[i].color.setHex(col);
+      gantryLights[i].color.setHex(greenOn ? 0x30D158 : (i < redCount ? 0xFF453A : 0x27272a));
       var d = document.getElementById('sg' + (i + 1));
-      if (d) { d.className = 'sg-dot' + (greenOn ? ' is-green' : (i < redCount ? ' is-red' : '')); }
+      if (d) d.className = 'sg-dot' + (greenOn ? ' is-green' : (i < redCount ? ' is-red' : ''));
     }
   }
-
   function resetToGrid() {
     if (window.__finishCdIv) { clearInterval(window.__finishCdIv); window.__finishCdIv = null; }
     if (finishTimer) { clearTimeout(finishTimer); finishTimer = null; }
     document.getElementById('finishBanner').classList.remove('is-open');
-    podiumGrp.visible = false;
-    raceDone = false;
-    racePhase = 'countdown';
-    countdownStart = performance.now();
-    lastCdStep = -1;
+    podiumGrp.visible = false; raceDone = false; racePhase = 'countdown';
+    countdownStart = performance.now(); lastCdStep = -1;
+    camSeqIdx = 0; camActiveMode = 'front'; camHoldUntil = 0; eventCamUntil = 0;
     bikes.forEach(function (b, i) {
-      b.dist = -3.4 - i * 2.2;
-      b.boost = 0; b.shield = 0; b.fallTimer = 0; b.lean = 0;
-      b.meshWrap.rotation.set(0, 0, 0);
+      b.dist = -3.4 - i * 2.2; b.boost = 0; b.shield = 0; b.fallTimer = 0; b.lean = 0;
+      b.hasSm = false; b.meshWrap.rotation.set(0, 0, 0);
     });
     document.getElementById('startOverlay').classList.add('is-on');
     document.getElementById('sgTxt').textContent = '3';
     document.getElementById('sgTxt').className = 'sg-txt';
     setGantryLights(1, false);
   }
-
   function restart() {
     roundNum += 1;
     wIdx = (wIdx + 1) % WEATHER_MODES.length;
     var wm = WEATHER_MODES[wIdx];
-    scene.background.setHex(wm.sky); scene.fog.color.setHex(wm.fog); scene.fog.density = wm.fogD;
+    applySkyGradient(wm); scene.fog.color.setHex(wm.fog); scene.fog.density = wm.fogD;
     hemi.intensity = wm.hemi; sun.intensity = wm.sun; sun.color.setHex(wm.sunCol); rainPts.visible = wm.rain;
     document.getElementById('weatherLbl').textContent = wm.id;
     resetToGrid();
-    speak('Ronde ' + roundNum + ' di Sirkuit Honda Bandung bersiap di grid start!', true);
+    speak('Ronde ' + roundNum + ' bersiap di grid start Sirkuit Honda Bandung!', true);
   }
   document.getElementById('btnNextRoundNow').addEventListener('click', function () { unlockGameAudio(); restart(); });
 
   function showFinish(sorted) {
-    racePhase = 'podium'; finishAt = performance.now();
-    podiumGrp.visible = true;
+    racePhase = 'podium'; finishAt = performance.now(); podiumGrp.visible = true;
     var win = sorted[0], mvp = getTopSupporter();
     document.getElementById('finishRound').textContent = '🏆 JUARA RONDE ' + roundNum + ' · SIRKUIT HONDA BANDUNG';
     document.getElementById('finishModel').textContent = win.fullName;
@@ -1395,29 +1412,15 @@
     sub.textContent = 'Ronde ' + (roundNum + 1) + ' dimulai dalam ' + left + ' detik...';
     if (window.__finishCdIv) clearInterval(window.__finishCdIv);
     window.__finishCdIv = setInterval(function () {
-      left -= 1;
-      sub.textContent = left > 0 ? ('Ronde ' + (roundNum + 1) + ' dimulai dalam ' + left + ' detik...') : ('Ronde ' + (roundNum + 1) + ' bersiap!');
+      left -= 1; sub.textContent = left > 0 ? ('Ronde ' + (roundNum + 1) + ' dimulai dalam ' + left + ' detik...') : ('Ronde ' + (roundNum + 1) + ' bersiap!');
       if (left <= 0) { clearInterval(window.__finishCdIv); window.__finishCdIv = null; }
     }, 1000);
     document.getElementById('finishBanner').classList.add('is-open');
-    // Place top 3 bikes cleanly onto the 3D Victory Podium!
-    var pSpots = [
-      { x:  0.0, y: 2.00 },
-      { x: -2.8, y: 1.50 },
-      { x:  2.8, y: 1.17 }
-    ];
+    var pSpots = [{ x: 0.0, y: 2.00 }, { x: -2.8, y: 1.50 }, { x: 2.8, y: 1.17 }];
     sorted.forEach(function (b, i) {
-      b.meshWrap.rotation.set(0, 0, 0);
-      b.leadRing.visible = (i === 0);
-      b.flame.visible = false;
-      b.shieldMesh.visible = false;
-      if (i < 3) {
-        b.group.position.set(podiumGrp.position.x + pSpots[i].x, pSpots[i].y, podiumGrp.position.z);
-        b.group.rotation.set(0, 0, 0);
-      } else {
-        b.group.position.set(podiumGrp.position.x + 5.2, 0.45, podiumGrp.position.z - 2.0);
-        b.group.rotation.set(0, -0.4, 0);
-      }
+      b.meshWrap.rotation.set(0, 0, 0); b.leadRing.visible = (i === 0); b.flame.visible = false; b.shieldMesh.visible = false;
+      if (i < 3) { b.group.position.set(podiumGrp.position.x + pSpots[i].x, pSpots[i].y, podiumGrp.position.z); b.group.rotation.set(0, 0, 0); }
+      else { b.group.position.set(podiumGrp.position.x + 5.2, 0.45, podiumGrp.position.z - 2.0); b.group.rotation.set(0, -0.4, 0); }
     });
   }
 
@@ -1427,12 +1430,10 @@
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
-  // Start cleanly on the Grid!
   resetToGrid();
 
-  // --- Main Animation Loop ---
   var lastT = performance.now(), tmpVec = new THREE.Vector3();
-  var camPosSm = new THREE.Vector3(-19, 4.6, 52), camLookSm = new THREE.Vector3(6, 1.4, 52);
+  var camPosSm = new THREE.Vector3(16, 4.0, 52), camLookSm = new THREE.Vector3(-4, 1.4, 52);
   var _lastRankT = 0;
 
   function animate(now) {
@@ -1446,39 +1447,33 @@
     var sorted = bikes.slice().sort(function (a, b) { return b.dist - a.dist; });
     var leader = sorted[0];
 
-    // --- PHASE 1: 3-2-1-GO STARTING GRID COUNTDOWN ---
+    // --- PHASE 1: FRONT-FACING STARTING GRID COUNTDOWN ---
     if (racePhase === 'countdown') {
       var elap = (now - countdownStart) / 1000;
       var sgTxt = document.getElementById('sgTxt');
-      if (elap < 1.0) {
-        if (lastCdStep !== 3) { lastCdStep = 3; setGantryLights(2, false); sgTxt.textContent = '3'; sgTxt.className = 'sg-txt'; sfxBeep(false); }
-      } else if (elap < 2.0) {
-        if (lastCdStep !== 2) { lastCdStep = 2; setGantryLights(3, false); sgTxt.textContent = '2'; sfxBeep(false); }
-      } else if (elap < 3.0) {
-        if (lastCdStep !== 1) { lastCdStep = 1; setGantryLights(5, false); sgTxt.textContent = '1'; sfxBeep(false); }
-      } else if (elap < 3.65) {
+      if (elap < 1.0) { if (lastCdStep !== 3) { lastCdStep = 3; setGantryLights(2, false); sgTxt.textContent = '3'; sgTxt.className = 'sg-txt'; sfxBeep(false); } }
+      else if (elap < 2.0) { if (lastCdStep !== 2) { lastCdStep = 2; setGantryLights(3, false); sgTxt.textContent = '2'; sfxBeep(false); } }
+      else if (elap < 3.0) { if (lastCdStep !== 1) { lastCdStep = 1; setGantryLights(5, false); sgTxt.textContent = '1'; sfxBeep(false); } }
+      else if (elap < 3.65) {
         if (lastCdStep !== 0) {
           lastCdStep = 0; setGantryLights(5, true); sgTxt.textContent = 'GAS!'; sgTxt.className = 'sg-txt is-go';
-          sfxBeep(true); racePhase = 'racing'; raceStart = now;
-          speak('Lampu hijau menyala! Balapan ronde ' + roundNum + ' dimulai di Sirkuit Honda Bandung!', true);
+          sfxBeep(true); racePhase = 'racing'; raceStart = now; camHoldUntil = now + 3800; camActiveMode = 'front';
+          speak('Lampu hijau menyala! Balapan ronde ' + roundNum + ' dimulai!', true);
         }
       }
-      // Subtle grid camera sweep showing bikes, starting grid, gantry lights & Dealer Honda!
-      var sweep = Math.sin(elap * 0.9) * 3.2;
-      var gPos = new THREE.Vector3(-19.5, 4.2, 52 + sweep);
-      var gLook = new THREE.Vector3(6.0, 1.5, 52);
+      // Hero FRONT grid camera looking straight down the starting grid!
+      var gPos = new THREE.Vector3(14.0 + Math.sin(elap * 0.8) * 1.4, 3.6, 52 + Math.cos(elap * 0.7) * 3.8);
+      var gLook = new THREE.Vector3(-4.5, 1.3, 52);
       camPosSm.lerp(gPos, Math.min(1, dt * 3.2));
       camLookSm.lerp(gLook, Math.min(1, dt * 4.0));
       camera.position.copy(camPosSm); camera.lookAt(camLookSm);
-      camera.fov += (52 - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix();
+      camera.fov += (50 - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix();
     }
-
-    // Hide GO! banner smoothly after launch
     if (racePhase === 'racing' && (now - raceStart) > 650) {
       document.getElementById('startOverlay').classList.remove('is-on');
     }
 
-    // --- PHASE 2: ACTIVE RACING ---
+    // --- PHASE 2: RACING ---
     if (racePhase === 'racing') {
       var launchFactor = Math.min(1.0, (now - raceStart) / 1400);
       bikes.forEach(function (b) {
@@ -1492,7 +1487,6 @@
       });
     }
 
-    // Position bikes cleanly along the closed loop (except during 3D Podium phase!)
     if (racePhase !== 'podium') {
       bikes.forEach(function (b) {
         var rankIdx = sorted.indexOf(b);
@@ -1505,7 +1499,7 @@
         var right = new THREE.Vector3().crossVectors(tan, upV).normalize();
         p.addScaledVector(right, b.laneOff);
         b.group.position.copy(p);
-        b.group.lookAt(p.clone().add(tan));
+        b.group.lookAt(p.x + tan.x, p.y, p.z + tan.z);
 
         var crossY = tan.x * tanAhead.z - tan.z * tanAhead.x;
         var cornerLean = racePhase === 'racing' ? Math.max(-0.34, Math.min(0.34, crossY * 7.2)) : 0;
@@ -1521,25 +1515,20 @@
         if (b.popTimer > 0) { b.popTimer -= dt; if (b.popTimer <= 0) b.popEl.classList.remove('is-on'); }
       });
     } else {
-      // --- PHASE 3: 3D VICTORY PODIUM CELEBRATION ---
       var pt = (now - finishAt) / 1000;
       confItems.forEach(function (c) {
-        c.m.position.y -= c.vy * dt;
-        c.m.rotation.x += c.rx * dt;
-        c.m.rotation.z += c.rz * dt;
+        c.m.position.y -= c.vy * dt; c.m.rotation.x += c.rx * dt; c.m.rotation.z += c.rz * dt;
         if (c.m.position.y < 0.4) c.m.position.y = 8.5 + Math.random() * 2;
       });
       var orbAng = pt * 0.42;
       var pPos = new THREE.Vector3(podiumGrp.position.x + Math.sin(orbAng) * 11.5, 4.4, podiumGrp.position.z + Math.cos(orbAng) * 11.5);
       var pLook = new THREE.Vector3(podiumGrp.position.x, 1.9, podiumGrp.position.z);
-      camPosSm.lerp(pPos, Math.min(1, dt * 3.0));
-      camLookSm.lerp(pLook, Math.min(1, dt * 4.0));
+      camPosSm.lerp(pPos, Math.min(1, dt * 3.0)); camLookSm.lerp(pLook, Math.min(1, dt * 4.0));
       camera.position.copy(camPosSm); camera.lookAt(camLookSm);
       camera.fov += (50 - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix();
       document.getElementById('camLiveTxt').textContent = '🏆 PODIUM JUARA · LIVE';
     }
 
-    // Audio ducking & dynamic engine pitch
     if (audioCtx) {
       var duck = isVoiceActive();
       if (sfxGain) sfxGain.gain.setTargetAtTime(sfxEnabled ? (duck ? 0.38 : 1) : 0, audioCtx.currentTime, 0.08);
@@ -1555,20 +1544,18 @@
       }
     }
 
-    // Rain update
     if (rainPts.visible) {
       var rp = rainGeo.attributes.position.array;
       for (var k = 0; k < rainCnt; k++) { rp[k * 3 + 1] -= 36 * dt; if (rp[k * 3 + 1] < 0) rp[k * 3 + 1] = 40; }
       rainGeo.attributes.position.needsUpdate = true;
     }
 
-    // Nitro edge vignette & FOV speed kick!
     if (window.__nitroFlashT > 0) {
       window.__nitroFlashT = Math.max(0, window.__nitroFlashT - dt);
       document.getElementById('speedLines').style.opacity = Math.min(0.85, window.__nitroFlashT * 1.1).toFixed(2);
     }
 
-    // --- True Motorsport TV Broadcast Camera Director (during RACING phase) ---
+    // --- CHOREOGRAPHED VIEWER-REACTIVE BROADCAST DIRECTOR (FRONT -> CHASE -> HELI -> DUEL -> LEADER) ---
     if (racePhase === 'racing') {
       var gap12 = Math.max(0, Math.round(leader.dist - sorted[1].dist));
       var duelA = sorted[0], duelB = sorted[1], minDG = 9999;
@@ -1577,79 +1564,90 @@
         if (dg < minDG) { minDG = dg; duelA = sorted[di]; duelB = sorted[di + 1]; }
       }
       var desired = camUserMode;
-      if (camUserMode === 'auto' && now >= camHoldUntil) {
-        var rRoll = Math.sin(now * 0.00028);
-        if (minDG <= 16) desired = 'duel';
-        else if (rRoll > 0.55) desired = 'heli';
-        else if (rRoll > 0.15) desired = 'trackside';
-        else if (gap12 > 36) desired = 'leader';
-        else desired = 'chase';
-        camHoldUntil = now + 4200;
-      } else if (camUserMode === 'auto') {
-        desired = camActiveMode;
-      }
-      camActiveMode = desired;
-
-      var tPos = new THREE.Vector3(), tLook = new THREE.Vector3();
+      var eventBike = (Date.now() < eventCamUntil && eventCamTargetId) ? bikes.find(function (x) { return x.id === eventCamTargetId; }) : null;
       var camTxt = document.getElementById('camLiveTxt');
-      var ltT = (((leader.dist % LAP_LEN) + LAP_LEN) % LAP_LEN) / LAP_LEN;
-      var ltLead = circuitCurve.getTangentAt(ltT).normalize();
-      var lRLead = new THREE.Vector3().crossVectors(ltLead, upV).normalize();
+      var tPos = new THREE.Vector3(), tLook = new THREE.Vector3();
 
-      if (camActiveMode === 'duel') {
-        var mid = duelA.group.position.clone().lerp(duelB.group.position, 0.5);
-        var dT = (((duelA.dist % LAP_LEN) + LAP_LEN) % LAP_LEN) / LAP_LEN;
-        var dtTan = circuitCurve.getTangentAt(dT).normalize();
-        var dRight = new THREE.Vector3().crossVectors(dtTan, upV).normalize();
-        tPos.copy(mid).addScaledVector(dRight, 4.8).addScaledVector(dtTan, -9.2).add(new THREE.Vector3(0, 3.2, 0));
-        tLook.copy(mid).addScaledVector(dtTan, 5.5).add(new THREE.Vector3(0, 0.85, 0));
-        camTxt.textContent = 'DUEL CAM · ' + duelA.name + ' vs ' + duelB.name;
-      } else if (camActiveMode === 'leader') {
-        tPos.copy(leader.group.position).addScaledVector(ltLead, -8.5).addScaledVector(lRLead, 2.6).add(new THREE.Vector3(0, 2.9, 0));
-        tLook.copy(leader.group.position).addScaledVector(ltLead, 9.0).add(new THREE.Vector3(0, 0.85, 0));
-        camTxt.textContent = 'LEADER CAM · #1 ' + leader.name.toUpperCase() + ' (+' + gap12 + 'm)';
-      } else if (camActiveMode === 'trackside') {
-        var apexP = circuitCurve.getPointAt((ltT + 0.045) % 1);
-        var apexTan = circuitCurve.getTangentAt((ltT + 0.045) % 1).normalize();
-        var apexR = new THREE.Vector3().crossVectors(apexTan, upV).normalize();
-        tPos.copy(apexP).addScaledVector(apexR, 12.2).add(new THREE.Vector3(0, 3.8, 0));
-        tLook.copy(leader.group.position).add(new THREE.Vector3(0, 0.85, 0));
-        camTxt.textContent = 'TRACKSIDE TV · LIVE';
-      } else if (camActiveMode === 'heli') {
-        tPos.copy(leader.group.position).addScaledVector(ltLead, -20.5).addScaledVector(lRLead, -14.0).add(new THREE.Vector3(0, 14.5, 0));
-        tLook.copy(leader.group.position).addScaledVector(ltLead, 8.0).add(new THREE.Vector3(0, 0.5, 0));
-        camTxt.textContent = 'HELI CAM · BANDUNG CIRCUIT';
+      if (eventBike && camUserMode === 'auto') {
+        var eT = (((eventBike.dist % LAP_LEN) + LAP_LEN) % LAP_LEN) / LAP_LEN;
+        var eTan = circuitCurve.getTangentAt(eT).normalize();
+        var eR = new THREE.Vector3().crossVectors(eTan, upV).normalize();
+        tPos.copy(eventBike.group.position).addScaledVector(eTan, -7.8).addScaledVector(eR, 3.8).add(new THREE.Vector3(0, 3.2, 0));
+        tLook.copy(eventBike.group.position).addScaledVector(eTan, 4.5).add(new THREE.Vector3(0, 0.85, 0));
+        camTxt.textContent = eventCamLabel;
       } else {
-        tPos.copy(leader.group.position).addScaledVector(ltLead, -10.2).add(new THREE.Vector3(0, 3.6, 0));
-        tLook.copy(leader.group.position).addScaledVector(ltLead, 10.5).add(new THREE.Vector3(0, 0.85, 0));
-        camTxt.textContent = 'CHASE CAM · LIVE';
+        if (camUserMode === 'auto' && now >= camHoldUntil) {
+          if (gap12 >= 38) {
+            desired = 'leader';
+          } else {
+            camSeqIdx = (camSeqIdx + 1) % autoSequence.length;
+            desired = autoSequence[camSeqIdx];
+            if (desired === 'duel' && minDG > 24) desired = 'chase';
+          }
+          camHoldUntil = now + 4200;
+        } else if (camUserMode === 'auto') {
+          desired = camActiveMode;
+        }
+        camActiveMode = desired;
+
+        var ltT = (((leader.dist % LAP_LEN) + LAP_LEN) % LAP_LEN) / LAP_LEN;
+        var ltLead = circuitCurve.getTangentAt(ltT).normalize();
+        var lRLead = new THREE.Vector3().crossVectors(ltLead, upV).normalize();
+
+        if (camActiveMode === 'front') {
+          tPos.copy(leader.group.position).addScaledVector(ltLead, 13.5).addScaledVector(lRLead, 3.8).add(new THREE.Vector3(0, 3.2, 0));
+          tLook.copy(leader.group.position).addScaledVector(ltLead, -2.5).add(new THREE.Vector3(0, 0.9, 0));
+          camTxt.textContent = 'FRONT CAM · LIVE';
+        } else if (camActiveMode === 'chase') {
+          tPos.copy(leader.group.position).addScaledVector(ltLead, -10.5).add(new THREE.Vector3(0, 3.6, 0));
+          tLook.copy(leader.group.position).addScaledVector(ltLead, 10.5).add(new THREE.Vector3(0, 0.85, 0));
+          camTxt.textContent = 'CHASE CAM · LIVE';
+        } else if (camActiveMode === 'heli') {
+          tPos.copy(leader.group.position).addScaledVector(ltLead, -18.5).addScaledVector(lRLead, -12.5).add(new THREE.Vector3(0, 14.5, 0));
+          tLook.copy(leader.group.position).addScaledVector(ltLead, 6.0).add(new THREE.Vector3(0, 0.6, 0));
+          camTxt.textContent = 'HELI CAM · BANDUNG';
+        } else if (camActiveMode === 'duel') {
+          var mid = duelA.group.position.clone().lerp(duelB.group.position, 0.5);
+          var dT = (((duelA.dist % LAP_LEN) + LAP_LEN) % LAP_LEN) / LAP_LEN;
+          var dtTan = circuitCurve.getTangentAt(dT).normalize();
+          var dRight = new THREE.Vector3().crossVectors(dtTan, upV).normalize();
+          tPos.copy(mid).addScaledVector(dRight, 5.2).addScaledVector(dtTan, -9.2).add(new THREE.Vector3(0, 3.1, 0));
+          tLook.copy(mid).addScaledVector(dtTan, 5.0).add(new THREE.Vector3(0, 0.85, 0));
+          camTxt.textContent = 'DUEL · ' + duelA.name + ' vs ' + duelB.name;
+        } else {
+          tPos.copy(leader.group.position).addScaledVector(ltLead, -8.4).addScaledVector(lRLead, 2.5).add(new THREE.Vector3(0, 2.9, 0));
+          tLook.copy(leader.group.position).addScaledVector(ltLead, 9.5).add(new THREE.Vector3(0, 0.85, 0));
+          camTxt.textContent = 'LEADER · #1 ' + leader.name.toUpperCase() + ' (+' + gap12 + 'm)';
+        }
       }
-      var targetFov = 52 + Math.min(8, leader.boost * 3.2);
+      var targetFov = 50 + Math.min(8, leader.boost * 3.0);
       camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 4.5);
       camera.updateProjectionMatrix();
-      camPosSm.lerp(tPos, Math.min(1, dt * (camActiveMode === 'trackside' ? 1.8 : 3.2)));
-      camLookSm.lerp(tLook, Math.min(1, dt * 4.8));
+      camPosSm.lerp(tPos, Math.min(1, dt * 2.8));
+      camLookSm.lerp(tLook, Math.min(1, dt * 4.4));
       camera.position.copy(camPosSm); camera.lookAt(camLookSm);
     }
 
-    // Project floating tags cleanly inside screen safezone
+    // --- ZERO-JITTER SMOOTH SUBPIXEL FLOATING TAGS ---
     var w = window.innerWidth, h = window.innerHeight;
+    var tagLerp = Math.min(1, dt * 12.0);
     bikes.forEach(function (b) {
       var rankIdx = sorted.indexOf(b);
       if (racePhase === 'podium') { b.tagEl.style.opacity = '0'; return; }
-      tmpVec.copy(b.group.position).add(new THREE.Vector3(0, 1.9, 0)).project(camera);
-      if (tmpVec.z > 1) { b.tagEl.style.opacity = '0'; return; }
+      tmpVec.copy(b.group.position).add(new THREE.Vector3(0, 1.92, 0)).project(camera);
+      if (tmpVec.z > 1) { b.tagEl.style.opacity = '0'; b.hasSm = false; return; }
+      var rawX = Math.max(66, Math.min(w - 66, (tmpVec.x * 0.5 + 0.5) * w));
+      var rawY = Math.max(150, Math.min(h - 246, (-tmpVec.y * 0.5 + 0.5) * h));
+      if (!b.hasSm) { b.sxSm = rawX; b.sySm = rawY; b.hasSm = true; }
+      else { b.sxSm += (rawX - b.sxSm) * tagLerp; b.sySm += (rawY - b.sySm) * tagLerp; }
       b.tagEl.style.opacity = '1';
-      var sx = Math.max(66, Math.min(w - 66, (tmpVec.x * 0.5 + 0.5) * w));
-      var sy = Math.max(150, Math.min(h - 210, (-tmpVec.y * 0.5 + 0.5) * h));
-      b.tagEl.style.transform = 'translate3d(' + Math.round(sx) + 'px,' + Math.round(sy) + 'px,0) translate(-50%,-100%)';
+      b.tagEl.style.transform = 'translate3d(' + b.sxSm.toFixed(1) + 'px,' + b.sySm.toFixed(1) + 'px,0) translate(-50%,-100%)';
       var gM = Math.max(0, Math.round(leader.dist - b.dist));
-      var emo = b.fallTimer > 0 ? '😵 ' : (b.shield > 0 ? '🛡️ ' : (rankIdx === 0 ? '👑 ' : (gM > 65 ? '😰 ' : '⚔️ ')));
+      var emo = b.fallTimer > 0 ? '😵 ' : (b.shield > 0 ? '🛡 ' : (rankIdx === 0 ? '👑 ' : (gM > 65 ? '😰 ' : '⚔️ ')));
       b.rankEl.textContent = racePhase === 'countdown' ? ('#' + (rankIdx + 1)) : (rankIdx === 0 ? (emo + '#1') : (emo + '#' + (rankIdx + 1) + (gM > 12 ? ' -' + gM + 'm' : '')));
       b.pillEl.classList.toggle('is-lead', rankIdx === 0);
     });
 
-    // Update HUD every ~120ms
     if (now - _lastRankT > 120) {
       _lastRankT = now;
       var sec = racePhase === 'countdown' ? 0 : (racePhase === 'podium' ? (finishAt - raceStart) / 1000 : (now - raceStart) / 1000);
