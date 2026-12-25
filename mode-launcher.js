@@ -820,7 +820,7 @@
       'html body.has-compact-mode #openPicker #motorName, html body.has-compact-mode .hs-stage-head { margin-top: 26px !important; margin-bottom: -14px !important; position: relative !important; z-index: 16 !important; }',
       'html body.has-compact-mode .hs-watermark { top: 24px !important; opacity: 0.42 !important; }',
       '/* Slim WA Bio bar directly under cicilan card in Live Kamera */',
-      '#hlcWaUnderCalc { display: none; width: calc(100% - 20px); margin: 0 10px 6px; padding: 6px 11px; border-radius: 12px; background: rgba(16,19,26,0.92); border: 1px solid rgba(255,255,255,0.14); box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 12px rgba(0,0,0,0.32); align-items: center; justify-content: space-between; gap: 8px; box-sizing: border-box; position: relative; z-index: 18; }',
+      '#hlcWaUnderCalc { display: none; order: 3 !important; flex: 0 0 auto !important; width: calc(100% - 20px); margin: 0 10px 6px; padding: 6px 11px; border-radius: 12px; background: rgba(16,19,26,0.92); border: 1px solid rgba(255,255,255,0.16); box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 4px 12px rgba(0,0,0,0.38); align-items: center; justify-content: space-between; gap: 8px; box-sizing: border-box; position: relative; z-index: 18; }',
       'html body.has-live-cam.has-ps-deck #hlcWaUnderCalc { display: flex !important; }',
       '#hlcWaUnderCalc .hwc-l { min-width: 0; display: flex; flex-direction: column; gap: 1px; }',
       '#hlcWaUnderCalc .hwc-t { font-size: 10.5px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
@@ -851,7 +851,8 @@
       'html body.has-compact-mode.has-ps-deck .main { padding-top: 0 !important; padding-bottom: 292px !important; }',
       'html body.has-compact-mode.has-ps-deck.is-deck-collapsed .main { padding-bottom: 72px !important; }',
       'html body.has-compact-mode.has-ps-deck .main .stack { margin-top: 0 !important; padding-top: 0 !important; gap: 5px !important; }',
-      'html body.has-compact-mode.has-ps-deck .hs-bike-stage { height: clamp(96px, 12.2dvh, 124px) !important; }',
+      'html body.has-compact-mode.has-ps-deck .main .stack > #openPicker { justify-content: flex-end !important; gap: 4px !important; padding-top: 8px !important; padding-bottom: 10px !important; }',
+      'html body.has-compact-mode.has-ps-deck .hs-bike-stage { height: clamp(118px, 15.5dvh, 148px) !important; }',
       'html body.has-compact-mode.has-ps-deck #hmlCalcSummary { padding: 9px 12px 8px !important; margin: 0 10px 4px !important; }',
       'html body.has-compact-mode.has-ps-deck #hmlCalcSummary .hcs-cicil { font-size: 22px !important; }',
       'html body.has-compact-mode.has-ps-deck #hmlCalcSummary .hcs-daily { margin-bottom: 4px !important; font-size: 9.5px !important; }',
@@ -1979,7 +1980,7 @@
         _gw = document.createElement('div');
         _gw.id = 'hmlGameOverlay';
         _gw.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0E0F12;display:flex;flex-direction:column;';
-        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=450" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
+        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=451" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
         document.body.appendChild(_gw);
         window.addEventListener('message', function (ev) {
           if (!ev || !ev.data) return;
@@ -2041,6 +2042,7 @@
     try { localStorage.setItem(STORAGE_MODE, mode); } catch (e) {}
     document.body.classList.remove('has-game-mode');
     document.body.classList.toggle('has-live-cam', mode === 'live_cam');
+    if (mode === 'live_cam') { var _wb = document.getElementById('hlcWaUnderCalc'); var _cs = document.getElementById('hmlCalcSummary'); if (_wb && _cs && _cs.parentNode && _wb.parentNode !== _cs.parentNode) { _cs.parentNode.insertBefore(_wb, _cs.nextSibling); } }
     document.body.classList.toggle('has-compact-mode', mode === 'compact');
     stopCamera();
     closeCamSheet();

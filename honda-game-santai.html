@@ -1585,6 +1585,7 @@
     b.popTimer = 1.6;
   }
   function pushViewerEvent(user, label, kind, pts) {
+    if (window.__addGameLog) window.__addGameLog(String(kind || 'EVENT').toUpperCase(), (user ? user + ': ' : '') + label);
     var u = safeTxt(user || 'Penonton').slice(0, 14);
     if (pts) supporterScores[u] = (supporterScores[u] || 0) + pts;
     var mvp = getTopSupporter();

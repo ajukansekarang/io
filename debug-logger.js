@@ -431,8 +431,17 @@
     }).join('');
   }
 
-  function openPanel() {
+  function detectActiveMode() {
+    if (document.body && document.body.classList.contains('has-game-mode')) return 'game';
+    if (document.body && document.body.classList.contains('has-live-cam')) return 'kamera';
+    return 'live';
+  }
+  function openPanel(forceMode) {
+    var m = forceMode || detectActiveMode();
+    activeFilter = (m === 'game') ? 'mode_game' : ((m === 'kamera') ? 'mode_kamera' : 'mode_live');
     var modal = ensureModal();
+    var h = modal.querySelector('.hdbg-head strong, .hdbg-title');
+    if (h) h.textContent = (m === 'game') ? 'Log Mode Game' : ((m === 'kamera') ? 'Log Mode Live Kamera' : 'Log Mode Live');
     renderPanelContent();
     modal.classList.add('is-open');
     if (window.HondaSoundFX && window.HondaSoundFX.play) window.HondaSoundFX.play('peek');
