@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v399 Bandung Storm & Pro-GLB)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v400 GPU Max PBR & Bandung Storm)</title>
 <style>
   :root {
     --beat: #22a7f0;
@@ -54,7 +54,7 @@
   #weatherTint.w-macet  { background: linear-gradient(180deg, rgba(96,52,24,0.18) 0%, rgba(60,34,18,0.06) 55%, rgba(30,18,12,0.20) 100%); }
 
   #glWrap { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 2; }
-  #glWrap canvas { display: block; width: 100% !important; height: 100% !important; }
+  #glWrap canvas { display: block; width: 100% !important; height: 100% !important; transform: translateZ(0); will-change: transform; }
   #labelLayer { position: fixed; inset: 0; z-index: 6; pointer-events: none; overflow: hidden; }
   #fxFlash {
     position: fixed; inset: 0; z-index: 7; pointer-events: none;
@@ -685,31 +685,109 @@
   // HYBRID PHOTOREALISTIC THREE.JS ENGINE — BANDUNG EDITION v385
   // Real Bandung Panorama + Real Asphalt Texture + Photorealistic PNG Cutouts
   // =========================================================================
-  var renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  // Hardware GPU WebGLRenderer (high-performance discrete/mobile GPU preference)
+  var renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: true,
+    powerPreference: 'high-performance',
+    precision: 'highp',
+    stencil: false,
+    depth: true,
+    preserveDrawingBuffer: false
+  });
+  var MAX_PR = Math.min(window.devicePixelRatio || 1, 2.5);
+  var curPR = MAX_PR;
+  renderer.setPixelRatio(curPR);
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setClearColor(0x000000, 0);
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.92;
+  renderer.toneMappingExposure = 0.98;
+  renderer.physicallyCorrectLights = false;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   glWrap.appendChild(renderer.domElement);
 
+  // Detect active GPU renderer string (for diagnostics / verification)
+  var MAX_ANISO = Math.min(16, renderer.capabilities.getMaxAnisotropy() || 4);
+  try {
+    var _gl = renderer.getContext();
+    var _dbg = _gl.getExtension('WEBGL_debug_renderer_info');
+    var _gpuName = _dbg ? _gl.getParameter(_dbg.UNMASKED_RENDERER_WEBGL) : _gl.getParameter(_gl.RENDERER);
+    var _isSoft = /swiftshader|llvmpipe|software/i.test(String(_gpuName));
+    window.__GPU_INFO__ = { renderer: _gpuName, maxAniso: MAX_ANISO, software: _isSoft, pixelRatio: curPR };
+    console.info('[GPU]', _gpuName, '| aniso:', MAX_ANISO, '| DPR:', curPR, _isSoft ? '(SOFTWARE!)' : '(HARDWARE GPU)');
+    var _wsBadge = document.querySelector('.ws-badge');
+    if (_wsBadge) _wsBadge.title = 'GPU: ' + _gpuName + ' · Aniso ' + MAX_ANISO + 'x · DPR ' + curPR.toFixed(1);
+    if (_isSoft) { curPR = Math.min(curPR, 1.25); renderer.setPixelRatio(curPR); }
+  } catch (e) {}
+
+  // Protect long TikTok Live sessions against mobile GPU context loss
+  renderer.domElement.addEventListener('webglcontextlost', function (ev) {
+    ev.preventDefault();
+    console.warn('[GPU] WebGL context lost — waiting to restore...');
+  }, false);
+  renderer.domElement.addEventListener('webglcontextrestored', function () {
+    console.info('[GPU] WebGL context restored');
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  }, false);
+
   var scene = new THREE.Scene();
   scene.fog = new THREE.FogExp2(0x99b3c7, 0.0042);
+
+  // Procedural GPU PMREM Environment Map for crisp glossy PBR reflections on Honda fairings, chrome & cars!
+  try {
+    if (THREE.PMREMGenerator) {
+      var pmrem = new THREE.PMREMGenerator(renderer);
+      var envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0x5b7692);
+      var envSky = new THREE.Mesh(new THREE.SphereGeometry(20, 24, 14), new THREE.MeshBasicMaterial({ color: 0xbfd8f2, side: THREE.BackSide }));
+      envScene.add(envSky);
+      var envGround = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshBasicMaterial({ color: 0x2c323b }));
+      envGround.rotation.x = -Math.PI / 2; envGround.position.y = -4; envScene.add(envGround);
+      var envSun = new THREE.Mesh(new THREE.SphereGeometry(2.8, 12, 10), new THREE.MeshBasicMaterial({ color: 0xfff4d6 }));
+      envSun.position.set(10, 12, 8); envScene.add(envSun);
+      var envStrip = new THREE.Mesh(new THREE.BoxGeometry(28, 1.4, 2), new THREE.MeshBasicMaterial({ color: 0xe6f2ff }));
+      envStrip.position.set(0, 9, -12); envScene.add(envStrip);
+      var envRT = pmrem.fromScene(envScene, 0.04);
+      scene.environment = envRT.texture;
+      pmrem.dispose();
+    }
+  } catch (e) {}
 
   // Camera tuned for low dramatic chase-cam like TB Simatupang
   var camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.2, 260);
   camera.position.set(-0.25, 5.05, 12.2);
   camera.lookAt(-0.35, 1.15, -28);
 
-  var hemi = new THREE.HemisphereLight(0xffe8cc, 0x3b3440, 0.58);
+  var hemi = new THREE.HemisphereLight(0xffe8cc, 0x3b3440, 0.62);
   scene.add(hemi);
-  var sun = new THREE.DirectionalLight(0xffdfb0, 0.88);
+  var sun = new THREE.DirectionalLight(0xffdfb0, 0.96);
   sun.position.set(14, 24, 16);
   sun.castShadow = true;
+  // Crisp GPU-accelerated 2048px shadow map tightly framed around the active race zone
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.near = 2;
+  sun.shadow.camera.far = 95;
+  sun.shadow.camera.left = -20;
+  sun.shadow.camera.right = 20;
+  sun.shadow.camera.top = 24;
+  sun.shadow.camera.bottom = -28;
+  sun.shadow.bias = -0.0006;
   scene.add(sun);
+
+  // Helper to apply max GPU anisotropic filtering to every GLB model texture
+  function upgradeGlbTextures(root) {
+    root.traverse(function (ch) {
+      if (!ch.isMesh) return;
+      var mats = Array.isArray(ch.material) ? ch.material : [ch.material];
+      mats.forEach(function (m) {
+        if (!m) return;
+        if (m.map) { m.map.anisotropy = MAX_ANISO; m.map.needsUpdate = true; }
+        if (typeof m.envMapIntensity === 'number') m.envMapIntensity = 1.15;
+      });
+    });
+  }
 
   var texLoader = new THREE.TextureLoader();
   var gltfLoader = (THREE && THREE.GLTFLoader) ? new THREE.GLTFLoader() : null;
@@ -743,7 +821,7 @@
   var roadTex = new THREE.CanvasTexture(roadCanvas);
   roadTex.wrapS = THREE.RepeatWrapping; roadTex.wrapT = THREE.RepeatWrapping;
   roadTex.repeat.set(1, 16);
-  roadTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+  roadTex.anisotropy = MAX_ANISO;
   roadTex.encoding = THREE.sRGBEncoding;
 
   function drawRoadComposite(img) {
@@ -793,6 +871,7 @@
     map: roadTex, roughness: 0.78, metalness: 0.08
   });
   var roadMesh = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_W, 200), roadMat);
+  roadMesh.receiveShadow = true;
   roadMesh.rotation.x = -Math.PI / 2;
   roadMesh.position.set(0, 0, -90);
   scene.add(roadMesh);
@@ -808,13 +887,15 @@
         g.beginPath(); g.moveTo(x, y); g.lineTo(x, y + 32); g.stroke();
       }
     }
-    var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 24); t.encoding = THREE.sRGBEncoding; return t;
+    var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 24); t.anisotropy = MAX_ANISO; t.encoding = THREE.sRGBEncoding; return t;
   })();
   var walkMat = new THREE.MeshStandardMaterial({ map: walkTex, roughness: 0.88 });
   var walkL = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.22, 200), walkMat);
+  walkL.receiveShadow = true;
   walkL.position.set(-ROAD_W / 2 - 3.25, 0.04, -90);
   scene.add(walkL);
   var walkR = new THREE.Mesh(new THREE.BoxGeometry(9.5, 0.22, 220), walkMat);
+  walkR.receiveShadow = true;
   walkR.position.set(ROAD_W / 2 + 4.75, 0.04, -95);
   scene.add(walkR);
 
@@ -845,7 +926,7 @@
       var x = Math.random() * 256, y = Math.random() * 256;
       g.beginPath(); g.ellipse(x, y, 16 + Math.random() * 22, 3 + Math.random() * 4, 0, 0, Math.PI * 2); g.stroke();
     }
-    var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 8); t.encoding = THREE.sRGBEncoding; return t;
+    var t = new THREE.CanvasTexture(c); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 8); t.anisotropy = MAX_ANISO; t.encoding = THREE.sRGBEncoding; return t;
   })();
   var floodMat = new THREE.MeshStandardMaterial({ map: waterTex, color: 0x3b8ea5, transparent: true, opacity: 0.0, roughness: 0.08, metalness: 0.72 });
   var floodPlane = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_W + 0.6, 200), floodMat);
@@ -1192,6 +1273,7 @@
         var m = gltf.scene;
         m.scale.setScalar(1.12);
         var wheels = [];
+        upgradeGlbTextures(m);
         m.traverse(function (ch) {
           if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; }
           if (ch.name === 'wheel_front' || ch.name === 'wheel_rear') wheels.push(ch);
@@ -1294,6 +1376,8 @@
             }
           });
         }
+        upgradeGlbTextures(m);
+        m.traverse(function (ch) { if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; } });
         carGrp.add(m);
       });
     })(cg, ti);
@@ -1339,6 +1423,7 @@
           }
           if (ch.name === 'wheel_front' || ch.name === 'wheel_rear') wheels.push(ch);
         });
+        upgradeGlbTextures(m);
         targetGrp.userData.wheels = wheels;
         targetGrp.add(m);
       });
@@ -1963,6 +2048,20 @@
     }
 
     updateEnginePitch(leader.boost, speedMul);
+    // Gentle adaptive pixel-ratio guard for older mobile GPUs
+    if (typeof window.__gpuFrames === 'undefined') { window.__gpuFrames = 0; window.__gpuSlowT = now; }
+    window.__gpuFrames++;
+    if (now - window.__gpuSlowT > 2500) {
+      var _fps = (window.__gpuFrames * 1000) / (now - window.__gpuSlowT);
+      window.__gpuFrames = 0; window.__gpuSlowT = now;
+      if (_fps < 28 && curPR > 1.0) {
+        curPR = Math.max(1.0, curPR - 0.25);
+        renderer.setPixelRatio(curPR);
+      } else if (_fps > 52 && curPR < MAX_PR && !(window.__GPU_INFO__ && window.__GPU_INFO__.software)) {
+        curPR = Math.min(MAX_PR, curPR + 0.25);
+        renderer.setPixelRatio(curPR);
+      }
+    }
     renderer.render(scene, camera);
   }
   requestAnimationFrame(animate);
