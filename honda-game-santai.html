@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Live" />
 <meta name="theme-color" content="#0E0F12" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v423)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v424)</title>
 <style>
   :root {
     --beat: #0A84FF;
@@ -341,7 +341,7 @@
   /* v421: Top Broadcast Director Cam (PiP window via single WebGL scissor pass) */
   #pipCamFrame {
     position: fixed; left: 10px; right: 10px;
-    top: calc(env(safe-area-inset-top, 0px) + 148px);
+    top: calc(env(safe-area-inset-top, 0px) + 174px);
     height: 126px; z-index: 16; pointer-events: none;
     border-radius: 16px; border: 2px solid rgba(245, 196, 81, 0.88);
     box-shadow: 0 10px 28px rgba(0,0,0,0.48), 0 0 18px rgba(245,196,81,0.18), inset 0 0 0 1px rgba(255,255,255,0.16);
@@ -380,8 +380,8 @@
     text-shadow: 0 1px 4px rgba(0,0,0,0.92);
   }
   .pip-speed { color: #38bdf8; font-variant-numeric: tabular-nums; }
-  body.has-pip-cam .hud-left { top: calc(env(safe-area-inset-top, 0px) + 282px) !important; }
-  body.has-pip-cam .action-board { top: calc(env(safe-area-inset-top, 0px) + 282px) !important; }
+  body.has-pip-cam .hud-left { top: calc(env(safe-area-inset-top, 0px) + 308px) !important; }
+  body.has-pip-cam .action-board { top: calc(env(safe-area-inset-top, 0px) + 308px) !important; }
 </style>
 </head>
 <body>
@@ -2793,13 +2793,13 @@
     for (var ti = 0; ti < tagCoords.length; ti++) {
       for (var tj = 0; tj < ti; tj++) {
         var _minGapY = (tagCoords[tj].b.popTimer > 0 || tagCoords[ti].b.popTimer > 0) ? 44 : 30;
-        if (Math.abs(tagCoords[ti].sx - tagCoords[tj].sx) < 102 && Math.abs(tagCoords[ti].sy - tagCoords[tj].sy) < _minGapY) {
+        if (Math.abs(tagCoords[ti].sx - tagCoords[tj].sx) < 138 && Math.abs(tagCoords[ti].sy - tagCoords[tj].sy) < _minGapY) {
           tagCoords[ti].sy = tagCoords[tj].sy - _minGapY;
         }
       }
       var tcItem = tagCoords[ti];
       var _rx = Math.max(78, Math.min(w - 78, Math.round(tcItem.sx)));
-      var _ry = Math.max(120, Math.min(h - 180, Math.round(tcItem.sy)));
+      var _ry = Math.max(pipUserMode !== 'off' ? 328 : 120, Math.min(h - 196, Math.round(tcItem.sy)));
       tcItem.b.tagEl.style.transform = 'translate3d(' + _rx + 'px,' + _ry + 'px,0) translate(-50%,-100%)';
       var _gapM = Math.round(leader.dist - tcItem.b.dist);
       var _emo = tcItem.b.fallTimer > 0 ? '😵💫 '
