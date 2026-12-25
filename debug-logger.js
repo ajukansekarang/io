@@ -72,7 +72,8 @@
       id: d.getTime().toString(36) + '-' + Math.floor(Math.random() * 1000).toString(36),
       ts: d.toISOString(),
       t: formatTime(d),
-      type: String(type || 'log')
+      type: String(type || 'log'),
+      mode: (document.body && document.body.classList.contains('has-live-cam')) ? 'kamera' : ((document.body && document.body.classList.contains('has-game-mode')) ? 'game' : ((document.body && document.body.classList.contains('has-compact-mode')) ? 'kalkulator' : 'live'))
     }, data || {});
 
     entries.push(entry);
@@ -160,6 +161,9 @@
 
   function matchesFilter(e) {
     if (activeFilter === 'all') return true;
+    if (activeFilter === 'mode_live') return !e.mode || e.mode === 'live' || e.mode === 'kalkulator';
+    if (activeFilter === 'mode_kamera') return e.mode === 'kamera';
+    if (activeFilter === 'mode_game') return e.mode === 'game';
     if (activeFilter === 'no_change') return e.type === 'sim' && e.changed === false;
     return e.type === activeFilter;
   }
@@ -380,6 +384,9 @@
 
     var filters = [
       { id: 'all', label: 'Semua' },
+      { id: 'mode_live', label: 'Live' },
+      { id: 'mode_kamera', label: 'Kamera' },
+      { id: 'mode_game', label: 'Game' },
       { id: 'unrecognized', label: 'Tak Dipahami' },
       { id: 'no_change', label: 'Tdk Berubah' },
       { id: 'sim', label: 'Simulasi' },

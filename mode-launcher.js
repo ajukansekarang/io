@@ -613,7 +613,8 @@
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage { height: clamp(156px, 20dvh, 190px) !important; margin-bottom: 2px !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-img { max-height: 100% !important; transform: scale(1.06) !important; transform-origin: center bottom !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-watermark { left: 0 !important; right: 0 !important; width: 100% !important; text-align: center !important; top: 8px !important; bottom: auto !important; transform: translateY(0) !important; font-size: clamp(50px, 14.2vw, 68px) !important; line-height: 0.92 !important; color: rgba(255,255,255,0.16) !important; opacity: 0.95 !important; letter-spacing: 0.05em !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-logo { margin-top: 8px !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-logo { margin-top: 48px !important; }',
+      'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-logo { margin-top: 58px !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header #ctaBtn, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .cta, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-text { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-afk-banner { display: none !important; opacity: 0 !important; pointer-events: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-dynamic-island-host { display: none !important; opacity: 0 !important; pointer-events: none !important; }',
@@ -633,7 +634,8 @@
       'html body.has-ps-deck.afk-is-on .live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave i { animation-duration: 1.15s !important; }',
       'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon.is-host-speaking .hml-avatar-wave i { animation: none !important; transform: scaleY(var(--hw, 0.34)) !important; }',
       'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon.is-host-listening .hml-avatar-wave i { animation-name: hmlPillWave !important; animation-duration: 0.72s !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-logo { margin-top: 8px !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-logo { margin-top: 48px !important; }',
+      'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-logo { margin-top: 58px !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header #ctaBtn, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .cta, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-text { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-afk-banner { display: none !important; opacity: 0 !important; pointer-events: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-dynamic-island-host { display: none !important; opacity: 0 !important; pointer-events: none !important; }',
@@ -815,6 +817,15 @@
       'html body.has-compact-mode #psdQuickAfk,',
       'html body.has-compact-mode #psdOpenSettings { display: none !important; }',
       'html body.has-compact-mode.has-ps-deck .header { min-height: calc(max(44px, calc(env(safe-area-inset-top, 40px) + 4px)) + 28px) !important; height: calc(max(44px, calc(env(safe-area-inset-top, 40px) + 4px)) + 28px) !important; padding: 0 !important; background: #0E0F12 !important; box-shadow: none !important; border-bottom: 0 !important; }',
+      'html body.has-compact-mode #openPicker #motorName, html body.has-compact-mode .hs-stage-head { margin-top: 26px !important; margin-bottom: -14px !important; position: relative !important; z-index: 16 !important; }',
+      'html body.has-compact-mode .hs-watermark { top: 24px !important; opacity: 0.42 !important; }',
+      '/* Slim WA Bio bar directly under cicilan card in Live Kamera */',
+      '#hlcWaUnderCalc { display: none; width: calc(100% - 20px); margin: 0 10px 6px; padding: 6px 11px; border-radius: 12px; background: rgba(16,19,26,0.92); border: 1px solid rgba(255,255,255,0.14); box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 4px 12px rgba(0,0,0,0.32); align-items: center; justify-content: space-between; gap: 8px; box-sizing: border-box; position: relative; z-index: 18; }',
+      'html body.has-live-cam.has-ps-deck #hlcWaUnderCalc { display: flex !important; }',
+      '#hlcWaUnderCalc .hwc-l { min-width: 0; display: flex; flex-direction: column; gap: 1px; }',
+      '#hlcWaUnderCalc .hwc-t { font-size: 10.5px; font-weight: 800; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+      '#hlcWaUnderCalc .hwc-s { font-size: 9px; font-weight: 600; color: rgba(255,255,255,0.68); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+      '#hlcWaUnderCalc .hwc-b { flex-shrink: 0; padding: 5px 10px; border-radius: 999px; background: #16A34A; color: #fff; font-size: 10px; font-weight: 800; box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 2px 6px rgba(0,0,0,0.25); }',
       /* ---- v307: iPhone / iOS Safari Safe Zone & Viewport Fit (Android 100% Untouched) ---- */
       'html.is-ios { background-color: #0E0F12 !important; }',
       'html.is-ios body.has-ps-deck:not(.has-live-cam)::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: max(54px, env(safe-area-inset-top, 59px)); background: #0E0F12; z-index: 2147483630; pointer-events: none; }',
@@ -1965,7 +1976,7 @@
         _gw = document.createElement('div');
         _gw.id = 'hmlGameOverlay';
         _gw.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0E0F12;display:flex;flex-direction:column;';
-        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=448" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
+        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=449" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
         document.body.appendChild(_gw);
         window.addEventListener('message', function (ev) {
           if (!ev || !ev.data) return;
@@ -2324,28 +2335,33 @@
       '  <img class="hml-wing" src="logo-honda-wing.png?v=279" alt="Honda">',
       '  <div class="hml-brand">Daya Motor Cibiru · Bandung</div>',
       '  <h1 class="hml-title">Pilih Mode Aplikasi</h1>',
-      '  <div class="hml-status-pill"><span class="hml-status-dot" id="hmlStatusDot"></span><span id="hmlStatusTxt">TikTok WS · TTS</span></div>',
+      '  <div class="hml-status-pill" style="display:none;"><span class="hml-status-dot" id="hmlStatusDot"></span><span id="hmlStatusTxt">TikTok WS · TTS</span></div>',
       '</div>',
       '<div class="hml-body">',
       '  <div class="hml-cards">',
-      '    <button type="button" class="hml-card" data-mode="live">',
+      '    <button type="button" class="hml-card" id="hmlLiveGroupBtn" data-mode="live_group">',
       '      <span class="hml-ico is-live"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg></span>',
-      '      <span class="hml-meta"><span class="hml-name-row"><span class="hml-name">Mode Live</span><span class="hml-badge">LIVE</span></span><span class="hml-desc">Showroom Obsidian · 2 HP / Mic Aktif</span></span>',
+      '      <span class="hml-meta"><span class="hml-name-row"><span class="hml-name">Live</span><span class="hml-badge">LIVE</span></span><span class="hml-desc">Pilih: Live Biasa atau Live Kamera</span></span>',
       '      <svg class="hml-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
       '    </button>',
-      '    <button type="button" class="hml-card" data-mode="live_cam">',
-      '      <span class="hml-ico is-cam"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2" ry="2"/></svg></span>',
-      '      <span class="hml-meta"><span class="hml-name-row"><span class="hml-name">Live + Kamera</span></span><span class="hml-desc">1 HP Live · Camera Control &amp; Proc Amp</span></span>',
-      '      <svg class="hml-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
-      '    </button>',
+      '    <div id="hmlLiveSubOpts" style="display:none;grid-template-columns:1fr 1fr;gap:10px;margin:-4px 0 2px;">',
+      '      <button type="button" class="hml-card" data-mode="live" style="padding:12px 12px;border-radius:16px;gap:8px;justify-content:center;text-align:center;flex-direction:column;">',
+      '        <span class="hml-name" style="font-size:13.5px;font-weight:800;">Live Biasa</span>',
+      '        <span class="hml-desc" style="font-size:10.5px;">2 HP / Mic Aktif</span>',
+      '      </button>',
+      '      <button type="button" class="hml-card" data-mode="live_cam" style="padding:12px 12px;border-radius:16px;gap:8px;justify-content:center;text-align:center;flex-direction:column;">',
+      '        <span class="hml-name" style="font-size:13.5px;font-weight:800;">Live Kamera</span>',
+      '        <span class="hml-desc" style="font-size:10.5px;">1 HP · Camera Control</span>',
+      '      </button>',
+      '    </div>',
       '    <button type="button" class="hml-card" data-mode="compact">',
       '      <span class="hml-ico is-cmp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="8" x2="8" y1="10" y2="10"/><line x1="12" x2="12" y1="10" y2="10"/><line x1="16" x2="16" y1="10" y2="10"/><line x1="8" x2="8" y1="14" y2="14"/><line x1="12" x2="12" y1="14" y2="14"/><line x1="16" x2="16" y1="14" y2="14"/><line x1="8" x2="16" y1="18" y2="18"/></svg></span>',
-      '      <span class="hml-meta"><span class="hml-name-row"><span class="hml-name">Kalkulator Ringkas</span></span><span class="hml-desc">Rincian OTR, DP, Total &amp; Input Ketik DP</span></span>',
+      '      <span class="hml-meta"><span class="hml-name-row"><span class="hml-name">Kalkulator</span></span><span class="hml-desc">Rincian OTR, DP, Total &amp; Input Ketik DP</span></span>',
       '      <svg class="hml-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
       '    </button>',
       '    <button type="button" class="hml-card" data-mode="game">',
       '      <span class="hml-ico is-game" style="background:linear-gradient(135deg,#4A1120,#128C4A);color:#fff;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg></span>',
-      '      <span class="hml-meta"><span class="hml-name-row"><span class="hml-name">Game Santai</span><span class="hml-badge" style="background:#128C4A;color:#fff;">NEW</span></span><span class="hml-desc">Balap Night GP · SFX &amp; Event TikTok Live</span></span>',
+      '      <span class="hml-meta"><span class="hml-name-row"><span class="hml-name">Game</span><span class="hml-badge" style="background:#128C4A;color:#fff;">GP 7</span></span><span class="hml-desc">Balap GP 7 Seri · SFX &amp; Event TikTok Live</span></span>',
       '      <svg class="hml-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
       '    </button>',
       '  </div>',
@@ -2359,7 +2375,7 @@
       '</div>'
     ].join('');
     document.body.appendChild(wrap);
-    wrap.querySelectorAll('.hml-card').forEach(function (btn) { btn.addEventListener('click', function () { applyMode(btn.getAttribute('data-mode') || 'live'); }); });
+    wrap.querySelectorAll('.hml-card').forEach(function (btn) { btn.addEventListener('click', function () { var dm = btn.getAttribute('data-mode'); if (dm === 'live_group') { var sub = document.getElementById('hmlLiveSubOpts'); if (sub) sub.style.display = (sub.style.display === 'grid') ? 'none' : 'grid'; return; } applyMode(dm || 'live'); }); });
     var remBtn = document.getElementById('hmlRememberBtn');
     if (remBtn) remBtn.addEventListener('click', function () { rememberLast = !rememberLast; remBtn.classList.toggle('is-on', rememberLast); try { localStorage.setItem(STORAGE_REMEMBER, rememberLast ? '1' : '0'); } catch (e) {} });
     var fsBtn = document.getElementById('hmlFullscreenBtn');
@@ -2399,6 +2415,13 @@
     }
     if (!document.getElementById('hmlCompactTitle')) {
       var ct = document.createElement('div'); ct.id = 'hmlCompactTitle'; ct.textContent = 'Kalkulator Cicilan'; document.body.appendChild(ct);
+    if (!document.getElementById('hlcWaUnderCalc')) {
+      var wb = document.createElement('div'); wb.id = 'hlcWaUnderCalc';
+      wb.innerHTML = '<div class="hwc-l"><span class="hwc-t">Dion Prayoga · Daya Motor Cibiru</span><span class="hwc-s">Gratis Ongkir Bandung Raya · 0851-5507-0692</span></div><span class="hwc-b">WA di Bio</span>';
+      var cs = document.getElementById('hmlCalcSummary');
+      if (cs && cs.parentNode) cs.parentNode.insertBefore(wb, cs.nextSibling);
+      else document.body.appendChild(wb);
+    }
     }
   }
 

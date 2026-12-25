@@ -8,7 +8,7 @@
 (function () {
   'use strict';
 
-  var enabled = true;
+  var enabled = false;
   var actorEl = null;
   var svgEl = null;
   var bubbleEl = null;

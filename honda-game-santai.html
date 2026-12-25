@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
 <meta name="theme-color" content="#0d111a" />
-<title>Sirkuit GP Honda · Live Broadcast (v448)</title>
+<title>Sirkuit GP Honda · Live Broadcast (v449)</title>
 <style>
   /* Apple iOS Human Interface Guidelines (Dark Mode Frosted Glass Tokens) */
   :root {
@@ -312,6 +312,34 @@
   }
   .mini-map-svg { width: 100%; height: 100%; overflow: visible; }
   /* (cta-banner merged into compact .dealer-bar in v447) */
+  /* v449 Embossed High-Readability HUD Surfaces */
+  .score-card, .mini-map-card, .gift-board {
+    background: linear-gradient(180deg, rgba(30,39,54,0.92) 0%, rgba(15,20,29,0.95) 100%) !important;
+    border: 1px solid rgba(255,255,255,0.24) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.20), 0 6px 16px rgba(0,0,0,0.46) !important;
+  }
+  .pill, .cam-pill, .ws-badge {
+    background: linear-gradient(180deg, rgba(34,44,60,0.94) 0%, rgba(18,24,34,0.96) 100%) !important;
+    border: 1px solid rgba(255,255,255,0.24) !important;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.20), 0 3px 8px rgba(0,0,0,0.40) !important;
+  }
+  .pill.is-on {
+    background: linear-gradient(180deg, #22c55e 0%, #15803d 100%) !important;
+    border-color: rgba(255,255,255,0.34) !important;
+  }
+  .rk-card {
+    flex: 1 1 0; min-width: 0;
+    background: linear-gradient(180deg, rgba(32,41,56,0.94) 0%, rgba(15,20,29,0.96) 100%) !important;
+    border: 1px solid rgba(255,255,255,0.26) !important; border-radius: 999px;
+    padding: 4px 8px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 3px 8px rgba(0,0,0,0.42) !important;
+  }
+  .dealer-bar {
+    background: linear-gradient(180deg, rgba(28,36,50,0.94) 0%, rgba(14,19,27,0.96) 100%) !important;
+    border: 1px solid rgba(255,255,255,0.22) !important; border-radius: 12px;
+    padding: 5px 11px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 12px rgba(0,0,0,0.48) !important;
+  }
 </style>
 </head>
 <body>
@@ -345,10 +373,7 @@
     <button type="button" class="pill" id="btnExit">‹ Mode</button>
     <div class="top-right">
       <button type="button" class="pill" id="btnMusic">♪ Musik</button>
-      <button type="button" class="pill is-on" id="btnVoice">🎙 Caster</button>
-      <button type="button" class="pill icon-only is-on" id="btnSfx">🔊</button>
-      <button type="button" class="pill" id="btnSafe">Safe</button>
-      <button type="button" class="pill" id="btnDemo">Demo</button>
+      <button type="button" class="pill" id="btnGameSet" style="background:linear-gradient(180deg,#253041 0%,#151b26 100%);border:1px solid rgba(255,255,255,0.28);box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 3px 8px rgba(0,0,0,0.45);font-weight:800;">⚙ Atur</button>
     </div>
   </div>
   <div class="score-card">
@@ -2265,6 +2290,31 @@
     renderer.render(scene, camera);
   }
   requestAnimationFrame(animate);
+})();
+</script>
+<div id="gameSettingsModal" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.58);align-items:center;justify-content:center;padding:18px;">
+  <div style="width:100%;max-width:300px;background:linear-gradient(180deg,#1e2633 0%,#11161f 100%);border:1px solid rgba(255,255,255,0.22);border-radius:20px;padding:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.20),0 18px 40px rgba(0,0,0,0.65);color:#fff;font-family:system-ui,-apple-system,sans-serif;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <strong style="font-size:15px;letter-spacing:0.01em;">⚙ Pengaturan Game</strong>
+      <button type="button" id="btnCloseGameSet" style="width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:#263142;color:#fff;font-size:15px;font-weight:800;">×</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+      <button type="button" class="pill is-on" id="btnVoice" style="justify-content:center;height:38px;">🎙 Caster</button>
+      <button type="button" class="pill is-on" id="btnSfx" style="justify-content:center;height:38px;">🔊 SFX</button>
+      <button type="button" class="pill" id="btnSafe" style="justify-content:center;height:38px;">📐 Safe Zone</button>
+      <button type="button" class="pill" id="btnDemo" style="justify-content:center;height:38px;">🤖 Mode Demo</button>
+    </div>
+    <div style="font-size:11px;color:rgba(255,255,255,0.62);text-align:center;">Kamera &amp; Musik tetap bisa diatur langsung dari bar atas.</div>
+  </div>
+</div>
+<script>
+(function(){
+  var btnOpen = document.getElementById('btnGameSet');
+  var btnClose = document.getElementById('btnCloseGameSet');
+  var modal = document.getElementById('gameSettingsModal');
+  if (btnOpen && modal) btnOpen.addEventListener('click', function(){ modal.style.display = 'flex'; });
+  if (btnClose && modal) btnClose.addEventListener('click', function(){ modal.style.display = 'none'; });
+  if (modal) modal.addEventListener('click', function(e){ if (e.target === modal) modal.style.display = 'none'; });
 })();
 </script>
 </body>
