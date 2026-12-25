@@ -161,9 +161,10 @@
 
   function matchesFilter(e) {
     if (activeFilter === 'all') return true;
-    if (activeFilter === 'mode_live') return !e.mode || e.mode === 'live' || e.mode === 'kalkulator';
-    if (activeFilter === 'mode_kamera') return e.mode === 'kamera';
-    if (activeFilter === 'mode_game') return e.mode === 'game';
+    var isGameEntry = (e.mode === 'game') || /KANG_GAS/i.test(String(e.type || ''));
+    if (activeFilter === 'mode_live') return (!isGameEntry && (!e.mode || e.mode === 'live' || e.mode === 'kalkulator'));
+    if (activeFilter === 'mode_kamera') return !isGameEntry && e.mode === 'kamera';
+    if (activeFilter === 'mode_game') return isGameEntry;
     if (activeFilter === 'no_change') return e.type === 'sim' && e.changed === false;
     return e.type === activeFilter;
   }
@@ -383,10 +384,7 @@
     ].join('');
 
     var filters = [
-      { id: 'all', label: 'Semua' },
-      { id: 'mode_live', label: 'Live' },
-      { id: 'mode_kamera', label: 'Kamera' },
-      { id: 'mode_game', label: 'Game' },
+      { id: activeFilter.indexOf('mode_') === 0 ? activeFilter : 'all', label: (activeFilter === 'mode_game' ? 'Game' : (activeFilter === 'mode_kamera' ? 'Kamera' : 'Live')) },
       { id: 'unrecognized', label: 'Tak Dipahami' },
       { id: 'no_change', label: 'Tdk Berubah' },
       { id: 'sim', label: 'Simulasi' },

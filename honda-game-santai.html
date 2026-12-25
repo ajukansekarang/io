@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
 <meta name="theme-color" content="#0d111a" />
-<title>Sirkuit GP Honda · Live Broadcast (v449)</title>
+<title>Sirkuit GP Honda · Live Broadcast (v452)</title>
 <style>
   /* Apple iOS Human Interface Guidelines (Dark Mode Frosted Glass Tokens) */
   :root {
@@ -435,6 +435,23 @@
   </div>
 </div>
 
+<div id="gameSettingsModal" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.58);align-items:center;justify-content:center;padding:18px;">
+  <div style="width:100%;max-width:300px;background:linear-gradient(180deg,#1e2633 0%,#11161f 100%);border:1px solid rgba(255,255,255,0.22);border-radius:20px;padding:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.20),0 18px 40px rgba(0,0,0,0.65);color:#fff;font-family:system-ui,-apple-system,sans-serif;">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+      <strong style="font-size:15px;letter-spacing:0.01em;">⚙ Pengaturan Game</strong>
+      <button type="button" id="btnCloseGameSet" style="width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:#263142;color:#fff;font-size:15px;font-weight:800;">×</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+      <button type="button" class="pill is-on" id="btnVoice" style="justify-content:center;height:38px;">🎙 Caster</button>
+      <button type="button" class="pill is-on" id="btnSfx" style="justify-content:center;height:38px;">🔊 SFX</button>
+      <button type="button" class="pill" id="btnSafe" style="justify-content:center;height:38px;">📐 Safe Zone</button>
+      <button type="button" class="pill" id="btnDemo" style="justify-content:center;height:38px;">🤖 Mode Demo</button>
+    </div>
+    <button type="button" class="pill" id="btnToggleGameLog" style="width:100%;justify-content:center;height:38px;margin-bottom:8px;">📋 Log Game</button>
+    <div id="gameLogPanel" style="display:none;max-height:170px;overflow-y:auto;background:rgba(8,12,18,0.92);border:1px solid rgba(255,255,255,0.18);border-radius:12px;padding:8px;font-size:10.5px;line-height:1.45;color:#dbeafe;margin-bottom:8px;"></div>
+    <div style="font-size:11px;color:rgba(255,255,255,0.62);text-align:center;">Kamera &amp; Musik tetap bisa diatur langsung dari bar atas.</div>
+  </div>
+</div>
 <div id="finishBanner">
   <div class="fin-top-pill">
     <div class="finish-round" id="finishRound">🏆 JUARA RONDE 1 · SIRKUIT HONDA BANDUNG</div>
@@ -2293,26 +2310,35 @@
   requestAnimationFrame(animate);
 })();
 </script>
-<div id="gameSettingsModal" style="display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,0.58);align-items:center;justify-content:center;padding:18px;">
-  <div style="width:100%;max-width:300px;background:linear-gradient(180deg,#1e2633 0%,#11161f 100%);border:1px solid rgba(255,255,255,0.22);border-radius:20px;padding:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,0.20),0 18px 40px rgba(0,0,0,0.65);color:#fff;font-family:system-ui,-apple-system,sans-serif;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-      <strong style="font-size:15px;letter-spacing:0.01em;">⚙ Pengaturan Game</strong>
-      <button type="button" id="btnCloseGameSet" style="width:30px;height:30px;border-radius:999px;border:1px solid rgba(255,255,255,0.2);background:#263142;color:#fff;font-size:15px;font-weight:800;">×</button>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-      <button type="button" class="pill is-on" id="btnVoice" style="justify-content:center;height:38px;">🎙 Caster</button>
-      <button type="button" class="pill is-on" id="btnSfx" style="justify-content:center;height:38px;">🔊 SFX</button>
-      <button type="button" class="pill" id="btnSafe" style="justify-content:center;height:38px;">📐 Safe Zone</button>
-      <button type="button" class="pill" id="btnDemo" style="justify-content:center;height:38px;">🤖 Mode Demo</button>
-    </div>
-    <div style="font-size:11px;color:rgba(255,255,255,0.62);text-align:center;">Kamera &amp; Musik tetap bisa diatur langsung dari bar atas.</div>
-  </div>
-</div>
+
 <script>
 (function(){
   var btnOpen = document.getElementById('btnGameSet');
   var btnClose = document.getElementById('btnCloseGameSet');
   var modal = document.getElementById('gameSettingsModal');
+  var btnLog = document.getElementById('btnToggleGameLog');
+  var logPanel = document.getElementById('gameLogPanel');
+  window.__gameLogs = window.__gameLogs || [];
+  function renderGameLogs(){
+    if (!logPanel) return;
+    logPanel.innerHTML = window.__gameLogs.length
+      ? window.__gameLogs.map(function(x){ return '<div style="border-bottom:1px solid rgba(255,255,255,0.08);padding:3px 0;">' + x.replace(/</g,'&lt;') + '</div>'; }).join('')
+      : '<div style="opacity:0.65;">Belum ada log Game.</div>';
+  }
+  window.__addGameLog = function(tag, msg){
+    var d = new Date();
+    var t = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') + ':' + String(d.getSeconds()).padStart(2,'0');
+    window.__gameLogs.unshift('[' + t + '] ' + tag + ' · ' + msg);
+    if (window.__gameLogs.length > 80) window.__gameLogs.pop();
+    if (logPanel && logPanel.style.display !== 'none') renderGameLogs();
+    try { if (window.parent && window.parent !== window && window.parent.HondaDebugLog && window.parent.HondaDebugLog.record) window.parent.HondaDebugLog.record('info', { mode: 'game', topic: tag, text: msg }); } catch(e){}
+  };
+  window.__addGameLog('GAME', 'Sirkuit GP Honda v452 siap dimainkan');
+  if (btnLog && logPanel) btnLog.addEventListener('click', function(){
+    var show = logPanel.style.display === 'none';
+    logPanel.style.display = show ? 'block' : 'none';
+    if (show) renderGameLogs();
+  });
   if (btnOpen && modal) btnOpen.addEventListener('click', function(){ modal.style.display = 'flex'; });
   if (btnClose && modal) btnClose.addEventListener('click', function(){ modal.style.display = 'none'; });
   if (modal) modal.addEventListener('click', function(e){ if (e.target === modal) modal.style.display = 'none'; });
