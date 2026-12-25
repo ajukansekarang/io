@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v401 Safezone & Realistic Physics)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v402 Wide Cinema POV & Nitro Rush)</title>
 <style>
   :root {
     --beat: #22a7f0;
@@ -59,6 +59,13 @@
   #fxFlash {
     position: fixed; inset: 0; z-index: 7; pointer-events: none;
     opacity: 0; transition: opacity 0.16s ease;
+  }
+  #speedLines {
+    position: fixed; inset: 0; z-index: 5; pointer-events: none; opacity: 0;
+    background: repeating-conic-gradient(from 0deg at 50% 56%, rgba(255,255,255,0.0) 0deg 6deg, rgba(224,242,254,0.16) 6deg 7.2deg, rgba(255,255,255,0.0) 7.2deg 15deg);
+    -webkit-mask-image: radial-gradient(circle at 50% 56%, transparent 34%, black 76%);
+    mask-image: radial-gradient(circle at 50% 56%, transparent 34%, black 76%);
+    transition: opacity 0.18s ease;
   }
 
   /* Projected Bike Name + Rank + Crown Tags */
@@ -310,6 +317,7 @@
 <div id="weatherTint"></div>
 <div id="glWrap"></div>
 <div id="labelLayer"></div>
+<div id="speedLines"></div>
 <div id="fxFlash"></div>
 <button type="button" id="audioUnlockPill">🔊 Tap untuk Aktifkan Suara Mesin &amp; Knalpot</button>
 <div id="webglError">WebGL 3D membutuhkan koneksi awal untuk memuat Three.js CDN. Pastikan internet aktif lalu buka ulang.</div>
@@ -701,7 +709,7 @@
   renderer.setClearColor(0x000000, 0);
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.98;
+  renderer.toneMappingExposure = 0.90;
   renderer.physicallyCorrectLights = false;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -755,9 +763,9 @@
   } catch (e) {}
 
   // Camera tuned for low dramatic chase-cam like TB Simatupang
-  var camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.2, 260);
-  camera.position.set(-0.25, 5.05, 12.2);
-  camera.lookAt(-0.35, 1.15, -28);
+  var camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.2, 280);
+  camera.position.set(0, 5.35, 14.8);
+  camera.lookAt(0, 1.10, -32);
 
   var hemi = new THREE.HemisphereLight(0xffe8cc, 0x3b3440, 0.62);
   scene.add(hemi);
@@ -830,7 +838,7 @@
       roadCtx.fillStyle = 'rgba(20, 23, 28, 0.24)';
       roadCtx.fillRect(0, 0, w, h);
     } else {
-      var rg = roadCtx.createLinearGradient(0, 0, w, 0); rg.addColorStop(0,'#2c323b'); rg.addColorStop(0.5,'#38404b'); rg.addColorStop(1,'#2c323b'); roadCtx.fillStyle = rg; roadCtx.fillRect(0, 0, w, h);
+      var rg = roadCtx.createLinearGradient(0, 0, w, 0); rg.addColorStop(0,'#1b2028'); rg.addColorStop(0.5,'#272e39'); rg.addColorStop(1,'#1b2028'); roadCtx.fillStyle = rg; roadCtx.fillRect(0, 0, w, h);
     }
     // Subtle dark tire wear tracks in all 4 lanes
     [68, 194, 318, 444].forEach(function (cx) {
@@ -1295,7 +1303,7 @@
     var flameOuter = new THREE.Sprite(
       new THREE.SpriteMaterial({ map: flameTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })
     );
-    flameOuter.scale.set(0.52, 0.52, 1); flameOuter.position.set(0.22, 0.32, 0.82); flameOuter.visible = false;
+    flameOuter.scale.set(0.76, 0.84, 1); flameOuter.position.set(0.22, 0.32, 0.86); flameOuter.visible = false;
     group.add(flameOuter);
 
     // Emerald Perisai Shield Dome
@@ -1523,9 +1531,11 @@
     var b = bikes.find(function (x) { return x.id === id; }); if (!b || raceDone) return;
     b.dist = Math.min(RACE_DIST, b.dist + amt);
     b.boost = Math.min(5.0, b.boost + (isGift ? 3.2 : 1.9));
-    b.surgeZ = Math.max(-4.5, b.surgeZ - (bigGift ? 3.6 : (isGift ? 2.4 : 1.6)));
-    spawnCrashSparks(b.curX, b.group.position.z + 0.75);
-    showBikePop(id, label, isGift ? 'gift' : '');
+    b.surgeZ = Math.max(-6.2, b.surgeZ - (bigGift ? 4.8 : (isGift ? 3.2 : 2.2)));
+    spawnCrashSparks(b.curX, b.group.position.z + 0.82);
+    spawnCrashSparks(b.curX, b.group.position.z + 0.82);
+    window.__nitroFlashT = Math.max(window.__nitroFlashT || 0, bigGift ? 1.15 : (isGift ? 0.72 : 0.42));
+    showBikePop(id, '⚡ ' + label, isGift ? 'gift' : '');
     bumpCombo();
     if (isGift) sfxGift(!!bigGift); else sfxBoost();
   }
@@ -1820,9 +1830,22 @@
       shakeY = (Math.random() - 0.5) * camShake * 0.42;
       camShake = Math.max(0, camShake - dt * 1.8);
     }
-    camera.position.x += (curveX * 0.55 - camera.position.x) * Math.min(1, dt * 3.0);
-    camera.position.y = 4.65 + shakeY;
-    camera.lookAt(curveX * 1.8 + shakeX, 1.15 + shakeY * 0.5, -28);
+    // Dynamic cinematic FOV boost during Nitro / EMP rush!
+    var targetFov = 72 + Math.min(7, leader.boost * 1.6) + (window.__nitroFlashT > 0 ? 2.5 : 0);
+    camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 5.0);
+    camera.updateProjectionMatrix();
+    if (window.__nitroFlashT > 0) {
+      window.__nitroFlashT = Math.max(0, window.__nitroFlashT - dt);
+      var _sl = document.getElementById('speedLines');
+      if (_sl) _sl.style.opacity = Math.min(0.85, window.__nitroFlashT * 1.1).toFixed(2);
+    } else {
+      var _sl0 = document.getElementById('speedLines');
+      if (_sl0) _sl0.style.opacity = '0';
+    }
+    camera.position.x += (curveX * 0.50 - camera.position.x) * Math.min(1, dt * 3.2);
+    camera.position.y = 5.35 + shakeY;
+    camera.position.z = 14.8;
+    camera.lookAt(curveX * 1.8 + shakeX, 1.10 + shakeY * 0.5, -32);
 
     // Update Traffic Cars & Angkots
     var carSpdBase = redLightOn ? 0.0 : (weatherMode === 'macet' ? 3.2 : 8.2);
@@ -1868,16 +1891,20 @@
       b.knockZ *= Math.max(0, 1 - dt * 2.2);
       b.surgeZ *= Math.max(0, 1 - dt * 2.4);
       // Clear 3D depth separation: #1 leader clearly UP FRONT (-15.8), trailing bikes clearly BEHIND!
-      var targetZ = Math.max(-18.5, Math.min(1.5, -15.8 + Math.min(14.0, gap * 0.62) + b.knockZ + b.surgeZ));
+      // Clear unmistakable front-to-back highway battle separation!
+      // #1 sits clearly WAY up front (-20.5); each lower rank steps back proportionally!
+      var rankFloorZ = -20.5 + rankIdx * 2.1;
+      var gapOffset = Math.min(14.5, gap * 0.72);
+      var targetZ = Math.max(-23.0, Math.min(3.5, Math.max(rankFloorZ, -20.5 + gapOffset) + b.knockZ + b.surgeZ));
 
-      // Smart lane-switch avoidance so bikes never clip into wide angkot/cars
+      // Tighter lane-switch avoidance so bikes NEVER clip into angkot or MPV cars!
       var chosenLane = b.lane;
       var laneBlocked = function (ln, zRef) {
         for (var ci = 0; ci < traffic.length; ci++) {
           var tc = traffic[ci];
-          if (Math.abs(tc.group.position.x - ln) < 1.35 &&
-              tc.group.position.z < zRef + 3.2 &&
-              tc.group.position.z > zRef - 11.5) return true;
+          if (Math.abs(tc.group.position.x - ln) < 1.78 &&
+              tc.group.position.z < zRef + 3.8 &&
+              tc.group.position.z > zRef - 13.8) return true;
         }
         return false;
       };
@@ -1937,14 +1964,17 @@
       }
       b.lean += (targetTilt - b.lean) * Math.min(1, dt * 9.5);
       b.spriteMesh.rotation.z = b.lean;
-      if (b.boost > 0.6 && Math.random() < 0.25) spawnCrashSparks(b.curX, b.group.position.z + 0.65);
+      // Subtle wheelie / acceleration squat pitch when hitting GAS / Nitro!
+      var targetPitch = b.boost > 0.4 ? -Math.min(0.11, b.boost * 0.025) : (b.fallTimer > 0 ? 0.08 : 0);
+      b.spriteMesh.rotation.x += (targetPitch - b.spriteMesh.rotation.x) * Math.min(1, dt * 8.0);
+      if (b.boost > 0.5 && Math.random() < 0.50) spawnCrashSparks(b.curX, b.group.position.z + 0.75);
       if (b.spriteMesh.userData && b.spriteMesh.userData.wheels && !redLightOn) {
         var _ws = b.spriteMesh.userData.wheels;
         for (var wi = 0; wi < _ws.length; wi++) { _ws[wi].rotation.x -= dt * Math.max(8, roadSpd * 0.85); }
       }
 
       b.flame.visible = b.boost > 0.35;
-      if (b.flame.visible) { var fs = 0.45 + Math.random() * 0.42; b.flame.scale.set(fs, fs * 1.15, 1); }
+      if (b.flame.visible) { var fs = 0.62 + Math.random() * 0.55 + Math.min(0.35, b.boost * 0.08); b.flame.scale.set(fs, fs * 1.28, 1); }
       b.shieldMesh.visible = b.shield > 0;
       if (b.shieldMesh.visible) b.shieldMesh.rotation.y += dt * 2.4;
       b.leadRing.visible = (rankIdx === 0);
