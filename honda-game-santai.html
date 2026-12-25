@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
 <meta name="theme-color" content="#0b1018" />
-<title>Sirkuit Havana TV · Honda Bandung (v430 Pro Scale, Speed & Cam)</title>
+<title>Sirkuit Havana TV · Honda Bandung (v431 Lite 60FPS + Exact Road)</title>
 <style>
   :root {
     --beat: #0A84FF;
@@ -256,7 +256,7 @@
     <div class="ab-item" id="abLike"><span class="ab-ico">❤️</span><div class="ab-txt"><span class="ab-k">Tap / Like</span><span class="ab-v">+4-10m Acak</span></div></div>
     <div class="ab-item" id="abShare"><span class="ab-ico">↗️</span><div class="ab-txt"><span class="ab-k">Share LIVE</span><span class="ab-v">Nitro +18m</span></div></div>
     <div class="ab-item" id="abShield"><span class="ab-ico">🌹</span><div class="ab-txt"><span class="ab-k">1-19 Koin</span><span class="ab-v">Perisai 6d</span></div></div>
-    <div class="ab-item" id="abRocket"><span class="ab-ico">🍩</span><div class="ab-txt"><span class="ab-k">20-99 Koin</span><span class="ab-v">Kepleset -24m</span></div></div>
+    <div class="ab-item" id="abRocket"><span class="ab-ico">🍩</span><div class="ab-txt"><span class="ab-k">20-99 Koin</span><span class="ab-v">Slow -24m</span></div></div>
     <div class="ab-item" id="abEmp"><span class="ab-ico">👑</span><div class="ab-txt"><span class="ab-k">100+ Koin</span><span class="ab-v">EMP -36m!</span></div></div>
   </div>
 </div>
@@ -264,7 +264,7 @@
 <div class="hud-bottom">
   <div class="rank-strip" id="rankStrip"></div>
   <div class="dealer-bar">
-    <div class="db-row"><span>💬 Ketik BEAT/VARIO/PCX/STYLO = Gas</span><span style="color:#f87171;">💥 SERANG [tipe] = Kepleset!</span></div>
+    <div class="db-row"><span>💬 Ketik BEAT/VARIO/PCX/STYLO = Gas</span><span style="color:#f87171;">💥 SERANG [tipe] = Mundur!</span></div>
     <div class="db-row"><span class="db-cta" id="dealerCta">Promo New BeAT · DP 3jt · Gratis Ongkir Bandung</span><span class="db-wa">WA Bio: 0851-5507-0692</span></div>
   </div>
 </div>
@@ -537,55 +537,55 @@
   });
 
   // Smooth Closed-Loop Racing Circuit Curve (sweeping oval + chicane + hairpin!)
-  // Exact 47 closed-loop waypoints extracted from Asphalt Injection Havana GLB (765.7m lap)
+  // Exact 47 closed-loop waypoints snapped strictly onto Havana asphalt centerline (v2)
   var trackPts = [
-    new THREE.Vector3(-128.15, 0.22, -14.89),
-    new THREE.Vector3(-125.26, 0.11, -48.15),
-    new THREE.Vector3(-114.46, 0.24, -65.90),
-    new THREE.Vector3(-99.10, 0.74, -75.17),
-    new THREE.Vector3(-81.82, 1.01, -84.20),
-    new THREE.Vector3(-67.09, 0.78, -93.96),
-    new THREE.Vector3(-53.25, 0.54, -100.84),
-    new THREE.Vector3(-37.10, 0.56, -103.75),
-    new THREE.Vector3(-20.52, 0.57, -104.93),
-    new THREE.Vector3(-5.70, 0.52, -105.10),
-    new THREE.Vector3(7.98, 0.75, -104.70),
-    new THREE.Vector3(22.55, 1.05, -103.78),
-    new THREE.Vector3(37.57, 1.22, -102.32),
-    new THREE.Vector3(51.79, 1.19, -100.19),
-    new THREE.Vector3(65.74, 1.36, -98.19),
-    new THREE.Vector3(81.19, 1.67, -95.59),
-    new THREE.Vector3(97.14, 1.96, -92.58),
-    new THREE.Vector3(111.74, 1.97, -86.36),
-    new THREE.Vector3(120.62, 1.30, -71.08),
-    new THREE.Vector3(127.64, 0.68, -55.25),
-    new THREE.Vector3(133.25, 0.34, -42.56),
-    new THREE.Vector3(136.43, 0.26, -29.12),
-    new THREE.Vector3(138.16, 0.40, -10.63),
-    new THREE.Vector3(142.21, 0.79, 7.99),
-    new THREE.Vector3(147.01, 1.29, 27.13),
-    new THREE.Vector3(149.44, 1.69, 43.61),
-    new THREE.Vector3(143.88, 1.90, 55.28),
-    new THREE.Vector3(126.33, 2.06, 66.96),
-    new THREE.Vector3(106.81, 2.08, 75.61),
-    new THREE.Vector3(94.34, 2.04, 79.65),
-    new THREE.Vector3(79.29, 1.94, 82.47),
-    new THREE.Vector3(65.19, 1.85, 82.68),
-    new THREE.Vector3(51.66, 1.68, 82.66),
-    new THREE.Vector3(36.87, 1.45, 83.16),
-    new THREE.Vector3(22.62, 1.34, 82.63),
-    new THREE.Vector3(11.50, 1.40, 82.29),
-    new THREE.Vector3(-1.17, 1.60, 82.64),
-    new THREE.Vector3(-14.06, 1.85, 82.53),
-    new THREE.Vector3(-24.45, 1.97, 80.19),
-    new THREE.Vector3(-33.56, 1.95, 74.06),
-    new THREE.Vector3(-40.02, 1.82, 65.25),
-    new THREE.Vector3(-45.79, 1.59, 55.17),
-    new THREE.Vector3(-51.22, 1.31, 44.41),
-    new THREE.Vector3(-57.56, 1.01, 33.50),
-    new THREE.Vector3(-72.49, 0.65, 23.74),
-    new THREE.Vector3(-98.93, 0.30, 15.94),
-    new THREE.Vector3(-121.00, 0.21, 4.10)
+    new THREE.Vector3(-130.00, 0.30, -14.00),
+    new THREE.Vector3(-124.55, 0.23, -44.31),
+    new THREE.Vector3(-112.55, 0.60, -62.92),
+    new THREE.Vector3(-98.03, 1.22, -72.29),
+    new THREE.Vector3(-81.43, 1.14, -82.03),
+    new THREE.Vector3(-66.82, 0.81, -92.89),
+    new THREE.Vector3(-53.24, 0.32, -100.21),
+    new THREE.Vector3(-37.13, 0.14, -103.06),
+    new THREE.Vector3(-21.66, 0.19, -103.19),
+    new THREE.Vector3(-6.18, 0.31, -103.19),
+    new THREE.Vector3(8.57, 0.45, -103.28),
+    new THREE.Vector3(22.59, 0.57, -102.82),
+    new THREE.Vector3(37.16, 0.76, -101.45),
+    new THREE.Vector3(50.90, 1.04, -100.02),
+    new THREE.Vector3(64.38, 1.37, -98.39),
+    new THREE.Vector3(80.94, 1.72, -95.41),
+    new THREE.Vector3(95.82, 1.94, -90.30),
+    new THREE.Vector3(107.90, 1.83, -82.27),
+    new THREE.Vector3(118.40, 1.29, -69.36),
+    new THREE.Vector3(126.91, 0.76, -54.49),
+    new THREE.Vector3(132.52, 0.33, -42.32),
+    new THREE.Vector3(135.50, 0.25, -29.24),
+    new THREE.Vector3(137.00, 0.43, -9.88),
+    new THREE.Vector3(141.43, 0.78, 7.87),
+    new THREE.Vector3(145.99, 1.31, 26.91),
+    new THREE.Vector3(148.45, 1.72, 42.77),
+    new THREE.Vector3(142.94, 1.96, 54.26),
+    new THREE.Vector3(125.45, 2.09, 67.19),
+    new THREE.Vector3(105.20, 2.07, 75.98),
+    new THREE.Vector3(92.92, 2.04, 79.66),
+    new THREE.Vector3(78.61, 1.95, 81.72),
+    new THREE.Vector3(67.03, 1.86, 81.93),
+    new THREE.Vector3(52.92, 1.67, 82.59),
+    new THREE.Vector3(35.38, 1.45, 83.04),
+    new THREE.Vector3(21.79, 1.35, 81.68),
+    new THREE.Vector3(9.22, 1.44, 81.95),
+    new THREE.Vector3(-3.24, 1.63, 82.65),
+    new THREE.Vector3(-14.31, 1.86, 82.42),
+    new THREE.Vector3(-24.16, 1.98, 79.49),
+    new THREE.Vector3(-33.46, 1.97, 73.05),
+    new THREE.Vector3(-39.64, 1.85, 64.75),
+    new THREE.Vector3(-45.70, 1.61, 55.23),
+    new THREE.Vector3(-51.91, 1.29, 42.93),
+    new THREE.Vector3(-58.55, 1.00, 31.24),
+    new THREE.Vector3(-72.67, 0.66, 22.20),
+    new THREE.Vector3(-97.19, 0.29, 17.36),
+    new THREE.Vector3(-119.45, 0.20, 6.29)
   ];
   var circuitCurve = new THREE.CatmullRomCurve3(trackPts, true, 'catmullrom', 0.45);
   var SEGS = 280;
@@ -758,80 +758,7 @@
   }
 
 
-  // --- 20 Unique Low-Poly NPC Spectators (Cheering Crowd along Havana Circuit!) ---
-  var crowdActors = [];
-  gltfLoader.load('assets/models/npc_crowd.glb', function (gltf) {
-    gltf.scene.updateMatrixWorld(true);
-    var templates = [];
-    gltf.scene.traverse(function (o) {
-      if (/^NPC[_\s]?\d{2}$/i.test(o.name || '') && o.children && o.children.length > 0) {
-        templates.push(o);
-      }
-    });
-    if (!templates.length) return;
-    var upC = new THREE.Vector3(0, 1, 0);
-    // Place 40 spectators densely around Start/Finish (t≈0) & sweeping corners
-    var spotTs = [];
-    for (var k = -8; k <= 10; k++) spotTs.push(((k * 0.008) + 1) % 1);
-    for (var c = 1; c < 12; c++) {
-      var baseT = c / 12;
-      spotTs.push(baseT, (baseT + 0.009) % 1);
-    }
-    var placed = 0;
-    spotTs.forEach(function (t, si) {
-      [-1, 1].forEach(function (side) {
-        if (placed >= 44) return;
-        var src = templates[placed % templates.length];
-        var clone = src.clone(true);
-        clone.traverse(function (ch) {
-          if (ch.isMesh) {
-            ch.castShadow = false;
-            ch.receiveShadow = false;
-            if (ch.material && ch.material.map && renderer.capabilities && renderer.capabilities.getMaxAnisotropy) {
-              ch.material.map.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-            }
-          }
-        });
-        // Center & normalize human height to ~1.72m
-        var pivot = new THREE.Group();
-        pivot.add(clone);
-        pivot.updateMatrixWorld(true);
-        var b0 = new THREE.Box3().setFromObject(pivot);
-        var sz0 = new THREE.Vector3(); b0.getSize(sz0);
-        var h0 = Math.max(sz0.y, 0.001);
-        var sc = (0.88 + (placed % 4) * 0.04) / h0;
-        clone.scale.multiplyScalar(sc);
-        clone.updateMatrixWorld(true);
-        var b1 = new THREE.Box3().setFromObject(clone);
-        var c1 = new THREE.Vector3(); b1.getCenter(c1);
-        clone.position.x -= c1.x;
-        clone.position.z -= c1.z;
-        clone.position.y -= b1.min.y;
-
-        var tp = circuitCurve.getPointAt(t);
-        var ttan = circuitCurve.getTangentAt(t).normalize();
-        var tright = new THREE.Vector3().crossVectors(ttan, upC).normalize();
-        var distOut = 2.95 + (placed % 3) * 0.35;
-        var pos = tp.clone().addScaledVector(tright, side * distOut);
-
-        var actor = new THREE.Group();
-        actor.add(pivot);
-        actor.position.set(pos.x, tp.y + 0.04, pos.z);
-        actor.lookAt(tp.x, tp.y + 0.04, tp.z);
-        scene.add(actor);
-        crowdActors.push({
-          grp: actor,
-          baseY: tp.y + 0.04,
-          spd: 4.0 + (placed % 5) * 0.8,
-          ph: placed * 0.9,
-          hop: 0.08 + (placed % 3) * 0.03
-        });
-        placed++;
-      });
-    });
-  }, undefined, function (err) {
-    console.warn('NPC crowd failed to load:', err);
-  });
+  // Trackside NPC crowd removed in v431 for lightweight 60fps mobile racing
 
   // Rain particles (toggled by weather)
   var rainCnt = 600, rainGeo = new THREE.BufferGeometry(), rainArr = new Float32Array(rainCnt * 3);
@@ -844,10 +771,10 @@
   // gltfLoader initialized earlier above havana.glb
   var labelLayer = document.getElementById('labelLayer');
   var bikes = [
-    { id: 'beat',  name: 'BeAT',  fullName: 'HONDA NEW BeAT',  hex: '#0A84FF', model: 'assets/models/beat.glb',  laneOff: -1.55, baseSpeed: 11.4, dist: 0, boost: 0, shield: 0, fallTimer: 0, slipSpin: 0, lean: 0 },
-    { id: 'vario', name: 'Vario', fullName: 'HONDA VARIO 160', hex: '#FF453A', model: 'assets/models/vario.glb', laneOff: -0.52, baseSpeed: 11.8, dist: 0, boost: 0, shield: 0, fallTimer: 0, slipSpin: 0, lean: 0 },
-    { id: 'pcx',   name: 'PCX',   fullName: 'HONDA PCX 160',   hex: '#FFD60A', model: 'assets/models/pcx.glb',   laneOff:  0.52, baseSpeed: 11.6, dist: 0, boost: 0, shield: 0, fallTimer: 0, slipSpin: 0, lean: 0 },
-    { id: 'stylo', name: 'Stylo', fullName: 'HONDA STYLO 160', hex: '#30D158', model: 'assets/models/stylo.glb', laneOff:  1.55, baseSpeed: 11.5, dist: 0, boost: 0, shield: 0, fallTimer: 0, slipSpin: 0, lean: 0 }
+    { id: 'beat',  name: 'BeAT',  fullName: 'HONDA NEW BeAT',  hex: '#0A84FF', model: 'assets/models/beat.glb',  laneOff: -0.95, baseSpeed: 11.4, dist: 0, boost: 0, shield: 0, fallTimer: 0, slipSpin: 0, lean: 0 },
+    { id: 'vario', name: 'Vario', fullName: 'HONDA VARIO 160', hex: '#FF453A', model: 'assets/models/vario.glb', laneOff: -0.32, baseSpeed: 11.8, dist: 0, boost: 0, shield: 0, fallTimer: 0, slipSpin: 0, lean: 0 },
+    { id: 'pcx',   name: 'PCX',   fullName: 'HONDA PCX 160',   hex: '#FFD60A', model: 'assets/models/pcx.glb',   laneOff:  0.32, baseSpeed: 11.6, dist: 0, boost: 0, shield: 0, fallTimer: 0, slipSpin: 0, lean: 0 },
+    { id: 'stylo', name: 'Stylo', fullName: 'HONDA STYLO 160', hex: '#30D158', model: 'assets/models/stylo.glb', laneOff:  0.95, baseSpeed: 11.5, dist: 0, boost: 0, shield: 0, fallTimer: 0, slipSpin: 0, lean: 0 }
   ];
 
   bikes.forEach(function (b) {
@@ -957,7 +884,7 @@
     b.dist = Math.max(0, b.dist - amt); b.boost = 0;
     b.fallTimer = amt >= 30 ? 1.9 : 1.4; b.slipSpin = amt >= 30 ? 1.7 : 1.3;
     b.fallSide = Math.random() > 0.5 ? 1 : -1;
-    showBikePop(id, '🌀 KEPLESET! ' + label, 'atk');
+    showBikePop(id, '🌀 SLOW! ' + label, 'atk');
     pulseFlash('rgba(239,68,68,0.28)'); sfxAttack();
   }
 
@@ -1046,7 +973,7 @@
       var tb = bikes.find(function (x) { return x.id === target; });
       if (/serang|tabrak|jatuh|kepleset/.test(txt)) {
         attackBike(target, 18, '-18m');
-        pushViewerEvent(u, '🌀 Kepleset ' + target.toUpperCase(), 'atk', 14);
+        pushViewerEvent(u, '🌀 Mundur ' + target.toUpperCase(), 'atk', 14);
         speakLiveEvent('atk', 'Oh terjadi masalah! ' + tb.name + ' oleng kepleset gara-gara serangan ' + nm + '!', 6500, false);
       } else {
         joinTeam(u, target);
@@ -1068,7 +995,7 @@
       } else if (coins >= 20) {
         var opp = bikes.find(function (b) { return b.id !== tId; }) || ctx.lead;
         attackBike(opp.id, 24, '🍩 Rudal -24m');
-        flashAb('abRocket'); pushViewerEvent(u, '🍩 Kepleset -24m', 'gift', 65);
+        flashAb('abRocket'); pushViewerEvent(u, '🍩 Slow -24m', 'gift', 65);
         speakLiveEvent('gift', 'Kiriman donat ' + nm + ' tepat sasaran! ' + opp.name + ' oleng di tikungan!', 5000, true);
       } else {
         tg.shield = 6.0;
@@ -1190,7 +1117,7 @@
     var leader = sorted[0];
     if (!raceDone) {
       bikes.forEach(function (b) {
-        var fell = b.fallTimer > 0 ? 0.10 : 1.0;
+        var fell = b.fallTimer > 0 ? 0.36 : 1.0;
         if (b.fallTimer > 0) b.fallTimer = Math.max(0, b.fallTimer - dt);
         if (b.shield > 0) b.shield = Math.max(0, b.shield - dt);
         if (b.boost > 0) b.boost = Math.max(0, b.boost - dt * 1.12);
@@ -1213,17 +1140,12 @@
       b.group.position.copy(p);
       b.group.lookAt(p.clone().add(tan));
 
-      // Corner banking + KEPLESET spin-wobble
+      // Clean corner banking only (NO spin wobble or sideways fall glitches when attacked!)
       var crossY = tan.x * tanAhead.z - tan.z * tanAhead.x;
-      var cornerLean = Math.max(-0.42, Math.min(0.42, crossY * 7.5));
-      if (b.slipSpin > 0) {
-        b.slipSpin = Math.max(0, b.slipSpin - dt);
-        b.meshWrap.rotation.y = Math.sin(b.slipSpin * 16.0) * 0.55 * (b.slipSpin / 1.7);
-      } else {
-        b.meshWrap.rotation.y *= Math.max(0, 1 - dt * 10);
-      }
-      var targetLean = b.fallTimer > 0 ? b.fallSide * 0.58 * Math.min(1, b.fallTimer) : cornerLean;
-      b.lean += (targetLean - b.lean) * Math.min(1, dt * 7.5);
+      var cornerLean = Math.max(-0.32, Math.min(0.32, crossY * 6.5));
+      if (b.slipSpin > 0) b.slipSpin = Math.max(0, b.slipSpin - dt * 2.0);
+      b.meshWrap.rotation.y = 0;
+      b.lean += (cornerLean - b.lean) * Math.min(1, dt * 7.5);
       b.meshWrap.rotation.z = b.lean;
 
       b.leadRing.visible = (rankIdx === 0);
@@ -1270,7 +1192,7 @@
     }
     var desired = camUserMode;
     if (camUserMode === 'auto') {
-      if (fallen) { desired = 'kepleset'; camHoldUntil = now + 2100; }
+      if (fallen) { desired = 'duel'; camHoldUntil = now + 1800; }
       else if (now >= camHoldUntil) {
         if (minDG <= 26) desired = 'duel';
         else if (gap12 >= 80) desired = 'leader';
@@ -1290,7 +1212,7 @@
       var fR = new THREE.Vector3().crossVectors(ft, upV).normalize();
       tPos.copy(fallen.group.position).addScaledVector(ft, -5.2).addScaledVector(fR, 2.2).add(new THREE.Vector3(0, 2.8, 0));
       tLook.copy(fallen.group.position).add(new THREE.Vector3(0, 0.55, 0));
-      camTxt.textContent = 'KEPLESET REPLAY · ' + fallen.name.toUpperCase();
+      camTxt.textContent = 'SLOW-MO REPLAY · ' + fallen.name.toUpperCase();
     } else if (camActiveMode === 'duel') {
       var mid = duelA.group.position.clone().lerp(duelB.group.position, 0.5);
       var dtTan = circuitCurve.getTangentAt((duelA.dist % LAP_LEN) / LAP_LEN).normalize();
@@ -1359,14 +1281,6 @@
       finishTimer = setTimeout(restart, 6000);
     }
 
-    if (crowdActors.length) {
-      var _ct = performance.now() * 0.001;
-      var _hype = (leader && leader.boost > 0.25) ? 1.85 : 1.0;
-      for (var _ci = 0; _ci < crowdActors.length; _ci++) {
-        var _ca = crowdActors[_ci];
-        _ca.grp.position.y = _ca.baseY + Math.abs(Math.sin(_ct * _ca.spd + _ca.ph)) * _ca.hop * _hype;
-      }
-    }
     renderer.render(scene, camera);
   }
   requestAnimationFrame(animate);
