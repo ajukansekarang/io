@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Live" />
 <meta name="theme-color" content="#0E0F12" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v414)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v415)</title>
 <style>
   :root {
     --beat: #0A84FF;
@@ -217,7 +217,7 @@
   }
   .viewer-feed { display: flex; flex-direction: column; gap: 3px; }
   .vf-item {
-    width: fit-content; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    width: fit-content; max-width: calc(100vw - 126px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 700;
     background: rgba(14,15,18,0.72); border: 1px solid rgba(255,255,255,0.14);
     backdrop-filter: blur(8px); color: #f4f5f7;
@@ -227,8 +227,8 @@
 
   /* Right Gift Legend Board */
   .action-board {
-    position: fixed; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 186px);
-    z-index: 19; width: 108px; background: rgba(14,15,18,0.78);
+    position: fixed; right: 8px; top: calc(env(safe-area-inset-top, 0px) + 182px);
+    z-index: 19; width: 96px; background: rgba(14,15,18,0.78);
     border: 1px solid rgba(255,255,255,0.16); border-radius: 14px;
     padding: 6px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     box-shadow: 0 8px 24px rgba(0,0,0,0.34);
@@ -250,7 +250,7 @@
   /* Bottom Rank Strip + Promo Ticker */
   .hud-bottom {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-    padding: 0 12px calc(env(safe-area-inset-bottom, 0px) + 162px) 12px;
+    padding: 0 10px calc(env(safe-area-inset-bottom, 0px) + 182px) 10px;
     display: flex; flex-direction: column; gap: 6px; pointer-events: none;
   }
   .rank-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
@@ -460,6 +460,7 @@
     <div class="finish-podium" id="finishPodium"></div>
     <div class="finish-mvp" id="finishMvp">👑 MVP: Menunggu supporter</div>
     <div class="finish-sub" id="finishSub">Ronde berikutnya dimulai dalam 6 detik...</div>
+    <button class="music-btn primary" id="btnNextRoundNow" type="button" style="width:100%;padding:9px 12px;border-radius:12px;font-size:11.5px;">Gas Ronde Berikutnya →</button>
   </div>
 </div>
 
@@ -964,6 +965,13 @@
   var groundOuterR = new THREE.Mesh(new THREE.PlaneGeometry(90, 240), groundOuterMat);
   groundOuterR.rotation.x = -Math.PI / 2; groundOuterR.position.set(ROAD_W / 2 + 49, -0.02, -100);
   scene.add(groundOuterR);
+  var horizonFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(340, 260),
+    new THREE.MeshBasicMaterial({ color: 0x0f172a })
+  );
+  horizonFloor.rotation.x = -Math.PI / 2;
+  horizonFloor.position.set(0, -0.08, -260);
+  scene.add(horizonFloor);
 
   // Right-side concrete barrier/guardrail along Pasupati flyover edge
   var railMat = new THREE.MeshStandardMaterial({ color: 0x9aa2ab, roughness: 0.85, metalness: 0.08 });
@@ -1179,8 +1187,8 @@
 
   // Real Artist-Made High-Detail Urban Buildings from Sketchfab `city_buildings.glb`!
   var _citySlots = [
-    [-ROAD_W / 2 - 18.5, -36,  1], [-ROAD_W / 2 - 18.0, -108,  1],
-    [ROAD_W / 2 + 24.0,  -46, -1], [ROAD_W / 2 + 24.0, -118, -1]
+    [-ROAD_W / 2 - 20.5, -36,  1], [-ROAD_W / 2 - 20.0, -108,  1],
+    [ROAD_W / 2 + 26.0,  -46, -1], [ROAD_W / 2 + 26.0, -118, -1]
   ];
   var _cityAnchors = _citySlots.map(function (cs) {
     var g = new THREE.Group();
@@ -1245,9 +1253,81 @@
     });
   });
 
+  // v415: Elevated KCJB Whoosh Railway Track Bed (Ballast + Sleepers + Dual Steel Rails + Catenary Masts)
+  var railTrackTex = (function () {
+    var c = document.createElement('canvas'); c.width = 256; c.height = 512;
+    var g = c.getContext('2d');
+    // Dark crushed stone ballast base
+    g.fillStyle = '#3b3e42'; g.fillRect(0, 0, 256, 512);
+    for (var i = 0; i < 1600; i++) {
+      var gx = Math.random() * 256, gy = Math.random() * 512;
+      var v = 45 + Math.floor(Math.random() * 48);
+      g.fillStyle = 'rgb(' + v + ',' + v + ',' + (v + 3) + ')';
+      g.fillRect(gx, gy, 3, 3);
+    }
+    // Concrete sleepers (bantalan rel)
+    for (var y = 0; y < 512; y += 28) {
+      g.fillStyle = '#b4b9c0';
+      g.fillRect(28, y, 200, 10);
+      g.fillStyle = '#6c727a';
+      g.fillRect(28, y + 8, 200, 2);
+      // Fastener clips
+      g.fillStyle = '#2b2f35';
+      g.fillRect(62, y - 1, 14, 12);
+      g.fillRect(180, y - 1, 14, 12);
+    }
+    var tex = new THREE.CanvasTexture(c);
+    tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(1, 22);
+    return tex;
+  })();
+  var railBedX = ROAD_W / 2 + 6.15;
+  var railBedY = 7.08;
+  var railBed = new THREE.Mesh(
+    new THREE.BoxGeometry(3.2, 0.22, 230),
+    new THREE.MeshStandardMaterial({ map: railTrackTex, roughness: 0.92, metalness: 0.05 })
+  );
+  railBed.position.set(railBedX, railBedY, -95);
+  scene.add(railBed);
+  // Dual shiny metallic steel rails
+  var steelRailMat = new THREE.MeshStandardMaterial({ color: 0xd1d5db, metalness: 0.88, roughness: 0.25, emissive: 0x1e293b, emissiveIntensity: 0.35 });
+  [-0.72, 0.72].forEach(function (rxOff) {
+    var sRail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.16, 230), steelRailMat);
+    sRail.position.set(railBedX + rxOff, railBedY + 0.18, -95);
+    scene.add(sRail);
+  });
+  // Thin edge parapet stripe along viaduct track
+  var trackParapet = new THREE.Mesh(
+    new THREE.BoxGeometry(0.18, 0.42, 230),
+    new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.7, metalness: 0.1 })
+  );
+  trackParapet.position.set(railBedX - 1.56, railBedY + 0.26, -95);
+  scene.add(trackParapet);
+  // Overhead catenary poles (tiang listrik aliran atas kereta cepat)
+  var catPoleMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.7, roughness: 0.35 });
+  for (var cpi = 0; cpi < 9; cpi++) {
+    var cpGrp = new THREE.Group();
+    cpGrp.position.set(railBedX + 1.52, railBedY + 0.1, -cpi * 24 - 10);
+    var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 4.6, 6), catPoleMat);
+    pole.position.y = 2.3; cpGrp.add(pole);
+    var arm = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.09, 0.09), catPoleMat);
+    arm.position.set(-1.05, 4.15, 0); cpGrp.add(arm);
+    var ins = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.32, 6), new THREE.MeshBasicMaterial({ color: 0xe2e8f0 }));
+    ins.position.set(-1.52, 3.92, 0); cpGrp.add(ins);
+    scene.add(cpGrp);
+    scrollProps.push({ obj: cpGrp, len: 216.0 });
+  }
+  // Overhead contact wire
+  var catWire = new THREE.Mesh(
+    new THREE.BoxGeometry(0.035, 0.035, 230),
+    new THREE.MeshBasicMaterial({ color: 0xcbd5e1, transparent: true, opacity: 0.72 })
+  );
+  catWire.position.set(railBedX, railBedY + 3.95, -95);
+  scene.add(catWire);
+
   // Iconic KCJB WHOOSH High-Speed Bullet Train zipping along the top of the right Pasupati viaduct!
   var whooshGroup = new THREE.Group();
-  whooshGroup.position.set(ROAD_W / 2 + 6.15, 7.30, -145);
+  whooshGroup.position.set(ROAD_W / 2 + 6.15, 7.32, -145);
   scene.add(whooshGroup);
   gltfLoader.load('assets/models/tangara_train.glb', function (gltf) {
     var tm = gltf.scene;
@@ -1275,7 +1355,7 @@
       whooshGroup.add(gltf.scene);
     });
   });
-  var whooshCooldown = 2.0, whooshActive = false;
+  var whooshCooldown = 1.0, whooshActive = false;
 
   // Lazy-loaded real Sketchfab cyberpunk skyline strictly for 🌆 Neon mode (positioned cleanly behind horizon!)
   var cyberCityGrp = new THREE.Group(); cyberCityGrp.visible = false; scene.add(cyberCityGrp);
@@ -1292,12 +1372,13 @@
       var bx = new THREE.Box3().setFromObject(m);
       var sz = new THREE.Vector3(); bx.getSize(sz);
       var maxXZ = Math.max(sz.x, sz.z, 0.01);
-      var sc = 165.0 / maxXZ;
+      var sc = 148.0 / maxXZ;
       m.scale.setScalar(sc);
       m.updateMatrixWorld(true);
       var b2 = new THREE.Box3().setFromObject(m);
       var cen = new THREE.Vector3(); b2.getCenter(cen);
-      m.position.set(-cen.x, -b2.min.y + 1.2, -176 - cen.z);
+      // v415: Align FRONT edge of cybercity cleanly behind z = -172 so it NEVER clips through the highway or green signs!
+      m.position.set(-cen.x, -b2.min.y - 1.5, -172 - b2.max.z);
       cyberCityGrp.add(m);
     });
   }
@@ -1921,6 +2002,8 @@
     }
   });
 
+  var _btnNR = document.getElementById('btnNextRoundNow');
+  if (_btnNR) _btnNR.addEventListener('click', function () { unlockGameAudio(); restart(); });
   document.getElementById('btnExit').addEventListener('click', function () {
     try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'honda-game-kanggas-stop' }, '*'); } catch (e) {}
     try { window.speechSynthesis.cancel(); } catch (e) {} try { musicAudio.pause(); } catch (e) {} try { stopStreetAmbience(); } catch (e) {}
@@ -1963,6 +2046,8 @@
   }, 6500);
 
   function restart() {
+    if (window.__finishCdIv) { clearInterval(window.__finishCdIv); window.__finishCdIv = null; }
+    if (finishTimer) { clearTimeout(finishTimer); finishTimer = null; }
     roundNum++; lastLapAnnounced = false; finishRevealPending = false;
     teamMembers = { beat: {}, vario: {}, pcx: {}, stylo: {} }; userTeam = {}; supporterScores = {};
     document.getElementById('mvpPill').textContent = '👑 MVP R' + roundNum + ': Menunggu supporter...';
@@ -1988,7 +2073,20 @@
       return '<div class="fp-row' + (i === 0 ? ' is-1' : '') + '"><span class="fp-l"><span class="fp-badge" style="background:' + b.hex + '"></span>' + med + ' ' + b.name + '</span><span>' + Math.round(b.dist) + 'm · 👥' + getTeamCount(b.id) + '</span></div>';
     }).join('');
     document.getElementById('finishMvp').textContent = mvp ? ('👑 MVP: ' + mvp.user + ' (' + mvp.pts + ' pt)') : '👑 MVP: Jadilah supporter pertama!';
-    document.getElementById('finishSub').textContent = 'Ronde ' + (roundNum + 1) + ' dimulai dalam 6 detik...';
+    var _cdLeft = 6;
+    var _fSub = document.getElementById('finishSub');
+    if (_fSub) _fSub.textContent = 'Ronde ' + (roundNum + 1) + ' dimulai dalam ' + _cdLeft + ' detik...';
+    if (window.__finishCdIv) { clearInterval(window.__finishCdIv); window.__finishCdIv = null; }
+    window.__finishCdIv = setInterval(function () {
+      _cdLeft -= 1;
+      if (_cdLeft > 0) {
+        if (_fSub) _fSub.textContent = 'Ronde ' + (roundNum + 1) + ' dimulai dalam ' + _cdLeft + ' detik...';
+      } else {
+        clearInterval(window.__finishCdIv);
+        window.__finishCdIv = null;
+        if (_fSub) _fSub.textContent = 'Ronde ' + (roundNum + 1) + ' mulai!';
+      }
+    }, 1000);
     document.getElementById('finishBanner').classList.add('is-open');
   }
 
@@ -2044,6 +2142,7 @@
     scrollDist += roadSpd * dt;
     roadTex.offset.y = -(scrollDist * 0.08) % 1;
     waterTex.offset.y = -(scrollDist * 0.05) % 1;
+    if (typeof railTrackTex !== 'undefined') railTrackTex.offset.y = -(scrollDist * 0.22) % 1;
 
     // Roadside Props Scrolling
     scrollProps.forEach(function (sp) {
@@ -2142,11 +2241,11 @@
         whooshGroup.visible = true;
       }
     } else {
-      whooshGroup.position.z += 68.0 * dt;
+      whooshGroup.position.z += 46.0 * dt;
       if (whooshGroup.position.z > 42) {
         whooshActive = false;
         whooshGroup.visible = false;
-        whooshCooldown = 7.5 + Math.random() * 5.0;
+        whooshCooldown = 4.5 + Math.random() * 3.5;
       }
     }
 
@@ -2188,9 +2287,10 @@
       // Clear 3D depth separation: #1 leader clearly UP FRONT (-15.8), trailing bikes clearly BEHIND!
       // Dramatic true-to-score 3D highway separation!
       // Tight neck-and-neck battles stay close; big leads stretch across the WHOLE highway (-34 to +6.5)!
-      var baseLeadZ = -30.5;
-      var rawZ = baseLeadZ + Math.min(38.0, gap * 0.18 + rankIdx * 3.4);
-      var targetZ = Math.max(-40.0, Math.min(7.5, rawZ + b.knockZ * 1.0 + b.surgeZ * 1.0));
+      // v415: Dramatic visual spread (-36.5 to -4.2) while keeping ALL 4 bikes strictly inside the camera frame & ABOVE the TikTok Live safezone HUD!
+      var baseLeadZ = -34.5;
+      var rawZ = baseLeadZ + Math.min(28.0, gap * 0.14 + rankIdx * 2.8);
+      var targetZ = Math.max(-36.5, Math.min(-4.2, rawZ + b.knockZ * 0.55 + b.surgeZ * 0.55));
 
       // Keep each bike in its OWN lane & NEVER stack onto another player bike!
       var chosenLane = b.lane;
@@ -2417,7 +2517,8 @@
       raceDone = true; sfxFinish(); spawnConfettiBurst(-4);
       speak('Finish di Dago! Juara ronde ' + roundNum + ' adalah Tim ' + leader.name + '!', true);
       showFinishPodium(sorted);
-      finishTimer = setTimeout(restart, 6500);
+      if (finishTimer) clearTimeout(finishTimer);
+      finishTimer = setTimeout(restart, 6000);
     }
 
     updateEnginePitch(leader.boost, speedMul);
