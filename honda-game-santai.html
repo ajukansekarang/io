@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
 <meta name="theme-color" content="#0b1018" />
-<title>Sirkuit Havana TV · Honda Bandung (v429 FIXED gltfLoader)</title>
+<title>Sirkuit Havana TV · Honda Bandung (v430 Pro Scale, Speed & Cam)</title>
 <style>
   :root {
     --beat: #0A84FF;
@@ -799,7 +799,7 @@
         var b0 = new THREE.Box3().setFromObject(pivot);
         var sz0 = new THREE.Vector3(); b0.getSize(sz0);
         var h0 = Math.max(sz0.y, 0.001);
-        var sc = (1.66 + (placed % 4) * 0.06) / h0;
+        var sc = (0.88 + (placed % 4) * 0.04) / h0;
         clone.scale.multiplyScalar(sc);
         clone.updateMatrixWorld(true);
         var b1 = new THREE.Box3().setFromObject(clone);
@@ -811,7 +811,7 @@
         var tp = circuitCurve.getPointAt(t);
         var ttan = circuitCurve.getTangentAt(t).normalize();
         var tright = new THREE.Vector3().crossVectors(ttan, upC).normalize();
-        var distOut = TRACK_W / 2 + 2.2 + (placed % 3) * 0.9;
+        var distOut = 2.95 + (placed % 3) * 0.35;
         var pos = tp.clone().addScaledVector(tright, side * distOut);
 
         var actor = new THREE.Group();
@@ -824,7 +824,7 @@
           baseY: tp.y + 0.04,
           spd: 4.0 + (placed % 5) * 0.8,
           ph: placed * 0.9,
-          hop: 0.14 + (placed % 3) * 0.06
+          hop: 0.08 + (placed % 3) * 0.03
         });
         placed++;
       });
@@ -844,10 +844,10 @@
   // gltfLoader initialized earlier above havana.glb
   var labelLayer = document.getElementById('labelLayer');
   var bikes = [
-    { id: 'beat',  name: 'BeAT',  fullName: 'HONDA NEW BeAT',  hex: '#0A84FF', model: 'assets/models/beat.glb',  laneOff: -3.2, baseSpeed: 1.4, dist: 0, boost: 0, shield: 0, fallTimer: 0, slipSpin: 0, lean: 0 },
-    { id: 'vario', name: 'Vario', fullName: 'HONDA VARIO 160', hex: '#FF453A', model: 'assets/models/vario.glb', laneOff: -1.1, baseSpeed: 1.45, dist: 0, boost: 0, shield: 0, fallTimer: 0, slipSpin: 0, lean: 0 },
-    { id: 'pcx',   name: 'PCX',   fullName: 'HONDA PCX 160',   hex: '#FFD60A', model: 'assets/models/pcx.glb',   laneOff:  1.1, baseSpeed: 1.42, dist: 0, boost: 0, shield: 0, fallTimer: 0, slipSpin: 0, lean: 0 },
-    { id: 'stylo', name: 'Stylo', fullName: 'HONDA STYLO 160', hex: '#30D158', model: 'assets/models/stylo.glb', laneOff:  3.2, baseSpeed: 1.40, dist: 0, boost: 0, shield: 0, fallTimer: 0, slipSpin: 0, lean: 0 }
+    { id: 'beat',  name: 'BeAT',  fullName: 'HONDA NEW BeAT',  hex: '#0A84FF', model: 'assets/models/beat.glb',  laneOff: -1.55, baseSpeed: 11.4, dist: 0, boost: 0, shield: 0, fallTimer: 0, slipSpin: 0, lean: 0 },
+    { id: 'vario', name: 'Vario', fullName: 'HONDA VARIO 160', hex: '#FF453A', model: 'assets/models/vario.glb', laneOff: -0.52, baseSpeed: 11.8, dist: 0, boost: 0, shield: 0, fallTimer: 0, slipSpin: 0, lean: 0 },
+    { id: 'pcx',   name: 'PCX',   fullName: 'HONDA PCX 160',   hex: '#FFD60A', model: 'assets/models/pcx.glb',   laneOff:  0.52, baseSpeed: 11.6, dist: 0, boost: 0, shield: 0, fallTimer: 0, slipSpin: 0, lean: 0 },
+    { id: 'stylo', name: 'Stylo', fullName: 'HONDA STYLO 160', hex: '#30D158', model: 'assets/models/stylo.glb', laneOff:  1.55, baseSpeed: 11.5, dist: 0, boost: 0, shield: 0, fallTimer: 0, slipSpin: 0, lean: 0 }
   ];
 
   bikes.forEach(function (b) {
@@ -866,7 +866,7 @@
       m.traverse(function (ch) { if (ch.isMesh) { ch.castShadow = false; ch.receiveShadow = false; } });
       var box = new THREE.Box3().setFromObject(m);
       var sz = new THREE.Vector3(); box.getSize(sz);
-      var sc = 2.6 / Math.max(sz.z, sz.x, 0.1);
+      var sc = 1.32 / Math.max(sz.z, sz.x, 0.1);
       m.scale.setScalar(sc);
       m.rotation.y = Math.PI; // face forward along +Z lookAt
       var b2 = new THREE.Box3().setFromObject(m);
@@ -882,20 +882,20 @@
     sGrad.addColorStop(0, 'rgba(0,0,0,0.62)'); sGrad.addColorStop(1, 'rgba(0,0,0,0)');
     sCtx.fillStyle = sGrad; sCtx.fillRect(0, 0, 64, 64);
     var bikeSh = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.85, 3.1),
+      new THREE.PlaneGeometry(0.95, 1.55),
       new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(sCvs), transparent: true, depthWrite: false, side: THREE.DoubleSide })
     );
     bikeSh.rotation.x = -Math.PI / 2; bikeSh.position.y = 0.06; grp.add(bikeSh);
 
     // Leader ring & nitro glow & shield dome
-    var ring = new THREE.Mesh(new THREE.RingGeometry(1.1, 1.45, 24), new THREE.MeshBasicMaterial({ color: 0xf5c451, side: THREE.DoubleSide, transparent: true, opacity: 0.78 }));
+    var ring = new THREE.Mesh(new THREE.RingGeometry(0.58, 0.78, 24), new THREE.MeshBasicMaterial({ color: 0xf5c451, side: THREE.DoubleSide, transparent: true, opacity: 0.78 }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.09; ring.visible = false; grp.add(ring); b.leadRing = ring;
 
-    var shield = new THREE.Mesh(new THREE.SphereGeometry(1.75, 16, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.24, wireframe: true }));
-    shield.position.y = 1.05; shield.visible = false; grp.add(shield); b.shieldMesh = shield;
+    var shield = new THREE.Mesh(new THREE.SphereGeometry(0.95, 16, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.24, wireframe: true }));
+    shield.position.y = 0.56; shield.visible = false; grp.add(shield); b.shieldMesh = shield;
 
-    var flame = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.65, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 }));
-    flame.rotation.x = -Math.PI / 2; flame.position.set(0, 0.55, -1.85); flame.visible = false; grp.add(flame); b.flame = flame;
+    var flame = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.92, 8), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 }));
+    flame.rotation.x = -Math.PI / 2; flame.position.set(0, 0.30, -0.98); flame.visible = false; grp.add(flame); b.flame = flame;
 
     // Floating HTML tag
     var el = document.createElement('div'); el.className = 'bt-wrap';
@@ -1194,8 +1194,8 @@
         if (b.fallTimer > 0) b.fallTimer = Math.max(0, b.fallTimer - dt);
         if (b.shield > 0) b.shield = Math.max(0, b.shield - dt);
         if (b.boost > 0) b.boost = Math.max(0, b.boost - dt * 1.12);
-        var rb = (leader.dist - b.dist > 220) ? Math.min(1.6, (leader.dist - b.dist - 220) * 0.003) : 0;
-        var spd = (b.baseSpeed + rb + b.boost * 4.5) * fell;
+        var rb = (leader.dist - b.dist > 140) ? Math.min(3.2, (leader.dist - b.dist - 140) * 0.012) : 0;
+        var spd = (b.baseSpeed + rb + b.boost * 14.0) * fell;
         b.dist = Math.min(RACE_DIST, b.dist + spd * dt);
       });
     }
@@ -1283,37 +1283,33 @@
 
     var tPos = new THREE.Vector3(), tLook = new THREE.Vector3();
     var camTxt = document.getElementById('camLiveTxt');
+    var ltLead = circuitCurve.getTangentAt((leader.dist % LAP_LEN) / LAP_LEN).normalize();
+    var lRLead = new THREE.Vector3().crossVectors(ltLead, upV).normalize();
     if (camActiveMode === 'kepleset' && fallen) {
-      tPos.copy(fallen.group.position).add(new THREE.Vector3(7.5, 4.2, 8.5));
-      tLook.copy(fallen.group.position).add(new THREE.Vector3(0, 1.0, 0));
+      var ft = circuitCurve.getTangentAt((fallen.dist % LAP_LEN) / LAP_LEN).normalize();
+      var fR = new THREE.Vector3().crossVectors(ft, upV).normalize();
+      tPos.copy(fallen.group.position).addScaledVector(ft, -5.2).addScaledVector(fR, 2.2).add(new THREE.Vector3(0, 2.8, 0));
+      tLook.copy(fallen.group.position).add(new THREE.Vector3(0, 0.55, 0));
       camTxt.textContent = 'KEPLESET REPLAY · ' + fallen.name.toUpperCase();
     } else if (camActiveMode === 'duel') {
       var mid = duelA.group.position.clone().lerp(duelB.group.position, 0.5);
       var dtTan = circuitCurve.getTangentAt((duelA.dist % LAP_LEN) / LAP_LEN).normalize();
       var dRight = new THREE.Vector3().crossVectors(dtTan, upV).normalize();
-      tPos.copy(mid).addScaledVector(dRight, 13.5).addScaledVector(dtTan, -10.5).add(new THREE.Vector3(0, 6.2, 0));
-      tLook.copy(mid).add(new THREE.Vector3(0, 1.1, 0));
+      tPos.copy(mid).addScaledVector(dRight, 2.8).addScaledVector(dtTan, -7.8).add(new THREE.Vector3(0, 4.1, 0));
+      tLook.copy(mid).addScaledVector(dtTan, 4.5).add(new THREE.Vector3(0, 0.65, 0));
       camTxt.textContent = 'DUEL CAM · ' + duelA.name + ' vs ' + duelB.name;
     } else if (camActiveMode === 'leader') {
-      var lt = circuitCurve.getTangentAt((leader.dist % LAP_LEN) / LAP_LEN).normalize();
-      var lR = new THREE.Vector3().crossVectors(lt, upV).normalize();
-      tPos.copy(leader.group.position).addScaledVector(lt, -12.5).addScaledVector(lR, 4.2).add(new THREE.Vector3(0, 5.2, 0));
-      tLook.copy(leader.group.position).addScaledVector(lt, 6.0).add(new THREE.Vector3(0, 1.0, 0));
+      tPos.copy(leader.group.position).addScaledVector(ltLead, -7.2).addScaledVector(lRLead, 1.4).add(new THREE.Vector3(0, 3.2, 0));
+      tLook.copy(leader.group.position).addScaledVector(ltLead, 7.5).add(new THREE.Vector3(0, 0.65, 0));
       camTxt.textContent = 'LEADER CAM · #1 ' + leader.name.toUpperCase() + ' (+' + gap12 + 'm)';
     } else if (camActiveMode === 'pan') {
-      var bestSpot = panSpots[0], bd = 9999;
-      for (var psi = 0; psi < panSpots.length; psi++) {
-        var dd = panSpots[psi].distanceTo(leader.group.position);
-        if (dd < bd) { bd = dd; bestSpot = panSpots[psi]; }
-      }
-      tPos.copy(bestSpot);
-      tLook.copy(leader.group.position).add(new THREE.Vector3(0, 1.0, 0));
+      tPos.copy(leader.group.position).addScaledVector(ltLead, -9.8).addScaledVector(lRLead, -2.6).add(new THREE.Vector3(0, 5.4, 0));
+      tLook.copy(leader.group.position).addScaledVector(ltLead, 5.5).add(new THREE.Vector3(0, 0.6, 0));
       camTxt.textContent = 'TRACKSIDE PAN · LIVE';
     } else {
-      var angD = now * 0.00012;
-      tPos.set(Math.sin(angD) * 58, 72, 92 + Math.cos(angD) * 18);
-      tLook.set(0, 0, -4);
-      camTxt.textContent = 'DRONE VIEW · FULL CIRCUIT';
+      tPos.copy(leader.group.position).addScaledVector(ltLead, -11.5).add(new THREE.Vector3(0, 8.2, 0));
+      tLook.copy(leader.group.position).addScaledVector(ltLead, 6.5).add(new THREE.Vector3(0, 0.5, 0));
+      camTxt.textContent = 'DRONE VIEW · LIVE';
     }
     camPosSm.lerp(tPos, Math.min(1, dt * (camActiveMode === 'pan' ? 4.5 : 2.6)));
     camLookSm.lerp(tLook, Math.min(1, dt * 4.2));
@@ -1324,7 +1320,7 @@
     var w = window.innerWidth, h = window.innerHeight;
     bikes.forEach(function (b) {
       var rankIdx = sorted.indexOf(b);
-      tmpVec.copy(b.group.position).add(new THREE.Vector3(0, 2.5, 0)).project(camera);
+      tmpVec.copy(b.group.position).add(new THREE.Vector3(0, 1.45, 0)).project(camera);
       if (tmpVec.z > 1) { b.tagEl.style.opacity = '0'; return; }
       b.tagEl.style.opacity = '1';
       var sx = Math.max(66, Math.min(w - 66, (tmpVec.x * 0.5 + 0.5) * w));
