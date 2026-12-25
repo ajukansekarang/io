@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Live" />
 <meta name="theme-color" content="#0E0F12" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v419)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v420)</title>
 <style>
   :root {
     --beat: #0A84FF;
@@ -2381,7 +2381,8 @@
         if (b.shield > 0) b.shield = Math.max(0, b.shield - dt);
         if (b.boost > 0) b.boost = Math.max(0, b.boost - dt * 1.15);
         // v417: Kontes lebih lama & skala kecepatan lebih enak dilihat; interaksi penonton jadi penentu utama!
-        var spd = (b.baseSpeed * 0.08 + Math.sin(b.phase * 0.7) * 0.04 + b.boost * 4.8) * speedMul * fellMul;
+        var _rb = (leader.dist - b.dist > 220) ? Math.min(1.8, (leader.dist - b.dist - 220) * 0.004) : 0;
+        var spd = (b.baseSpeed * 0.08 + _rb + Math.sin(b.phase * 0.7) * 0.04 + b.boost * 4.8) * speedMul * fellMul;
         b.dist = Math.min(RACE_DIST, b.dist + spd * dt);
       });
     }
@@ -2400,7 +2401,8 @@
       sp.obj.position.z += roadSpd * dt;
       if (sp.obj.position.z > 10) sp.obj.position.z -= sp.len;
       if (sp.obj.userData && sp.obj.userData.isSign) {
-        var fade = sp.obj.position.z > -20 ? Math.max(0, (-8 - sp.obj.position.z) / 12) : 0.95;
+        var fade = sp.obj.position.z > -24 ? Math.max(0, (-12 - sp.obj.position.z) / 12) : 0.95;
+        sp.obj.visible = sp.obj.position.z < -6;
         sp.obj.children.forEach(function (ch) { if (ch.material && ch.material.transparent) ch.material.opacity = fade; });
       }
     });
@@ -2689,6 +2691,26 @@
       }
     }
 
+    // v420: Hard physical bike-to-car anti-clipping pass (bikes NEVER ride through/inside cars!)
+    for (var _bci = 0; _bci < bikes.length; _bci++) {
+      var _bk = bikes[_bci];
+      for (var _tci = 0; _tci < traffic.length; _tci++) {
+        var _tc = traffic[_tci];
+        var _dz = _bk.group.position.z - _tc.group.position.z;
+        if (_dz > -4.2 && _dz < 3.4) {
+          var _dx = _bk.curX - _tc.group.position.x;
+          var _minSepX = 1.92;
+          if (Math.abs(_dx) < _minSepX) {
+            var _dir = _dx === 0 ? (_bk.curX >= 0 ? -1 : 1) : (_dx > 0 ? 1 : -1);
+            var _safeX = _tc.group.position.x + _dir * _minSepX;
+            if (_safeX < -4.1 || _safeX > 4.1) _safeX = _tc.group.position.x - _dir * _minSepX;
+            _bk.curX = Math.max(-4.1, Math.min(4.1, _safeX));
+            _bk.group.position.x = _bk.curX;
+          }
+        }
+      }
+    }
+
     // Screen-space de-overlap for floating bike name tags
     tagCoords.sort(function (a, c2) { return c2.sy - a.sy; });
     for (var ti = 0; ti < tagCoords.length; ti++) {
@@ -2699,7 +2721,7 @@
         }
       }
       var tcItem = tagCoords[ti];
-      var _rx = Math.max(46, Math.min(w - 46, Math.round(tcItem.sx)));
+      var _rx = Math.max(78, Math.min(w - 78, Math.round(tcItem.sx)));
       var _ry = Math.max(120, Math.min(h - 180, Math.round(tcItem.sy)));
       tcItem.b.tagEl.style.transform = 'translate3d(' + _rx + 'px,' + _ry + 'px,0) translate(-50%,-100%)';
       var _gapM = Math.round(leader.dist - tcItem.b.dist);
