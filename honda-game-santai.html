@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Live" />
 <meta name="theme-color" content="#0E0F12" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v421)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v422)</title>
 <style>
   :root {
     --beat: #0A84FF;
@@ -742,10 +742,10 @@
     lastSpeakAt = now; kangGasSpeaking = true;
     kangGasBusyUntil = now + Math.min(7200, Math.max(2600, msg.length * 75));
     if (window.parent && window.parent !== window) {
-      try { window.parent.postMessage({ type: 'honda-game-kanggas-tts', text: msg, force: !!force }, '*'); return; } catch (e) {}
+      try { window.parent.postMessage({ type: 'honda-game-kanggas-tts', text: msg, force: !!force, voice: 'male', gender: 'male', style: 'caster' }, '*'); return; } catch (e) {}
     }
     try {
-      var u = 'http://127.0.0.1:8081/tts?text=' + encodeURIComponent(msg) + '&src=kanggas&engine=google';
+      var u = 'http://127.0.0.1:8081/tts?text=' + encodeURIComponent(msg) + '&src=kanggas&engine=gemini&voice=male&gender=male&style=caster';
       var a = new Audio(u); a.playbackRate = 1.08; a.volume = 0.96;
       a.onended = function () { kangGasSpeaking = false; kangGasBusyUntil = Date.now() + 250; };
       a.onerror = function () { kangGasSpeaking = false; kangGasBusyUntil = 0; };
@@ -755,11 +755,16 @@
           clearTimeout(speakTimer); window.speechSynthesis.cancel();
           speakTimer = setTimeout(function () {
             try {
-              var ut = new SpeechSynthesisUtterance(msg); ut.lang = 'id-ID'; ut.rate = 1.08; ut.pitch = 1.04; ut.volume = 0.96;
-              var vs = window.speechSynthesis.getVoices() || [];
+              var ut = new SpeechSynthesisUtterance(msg); ut.lang = 'id-ID'; ut.rate = 1.12; ut.pitch = 0.84; ut.volume = 0.98;
+              var vs = window.speechSynthesis.getVoices() || [], _fallbackId = null;
               for (var i = 0; i < vs.length; i++) {
-                if (/id[-_]?ID|indones/i.test((vs[i].lang || '') + ' ' + (vs[i].name || ''))) { ut.voice = vs[i]; break; }
+                var _sig = (vs[i].lang || '') + ' ' + (vs[i].name || '');
+                if (/id[-_]?ID|indones/i.test(_sig)) {
+                  if (!_fallbackId) _fallbackId = vs[i];
+                  if (/ardi|male|laki|pria|andika|budi|dimas|raka/i.test(_sig)) { ut.voice = vs[i]; break; }
+                }
               }
+              if (!ut.voice && _fallbackId) ut.voice = _fallbackId;
               window.speechSynthesis.speak(ut);
             } catch (e2) {}
           }, 75);
@@ -2109,35 +2114,31 @@
   function castJoin(nm) {
     var ctx = getRaceCtx();
     return pickFresh('join', [
-      'Wilujeng sumping ' + nm + '! ' + ctx.lead.name + ' lagi memimpin, dukung jagoanmu di kolom komentar!',
-      'Halo ' + nm + ', selamat gabung! Jarak ' + ctx.lead.name + ' dan ' + ctx.p2.name + ' cuma ' + ctx.gap12 + ' meter nih.',
-      'Mantap ' + nm + ' hadir! Tim ' + ctx.last.name + ' lagi butuh dorongan di belakang, ayo bantu komen!',
-      'Selamat datang ' + nm + '! Ketik Beat, Vario, PCX, atau Stylo buat ikut ngegas bareng!',
-      'Hadir lagi nih ' + nm + '! Bantu tap-tap layar atau komen biar balapan makin panas!'
+      'Selamat bergabung ' + nm + '! ' + ctx.lead.name + ' sekarang berada di depan memimpin balapan, ayo dukung jagoanmu!',
+      'Masuk arena, ' + nm + '! Di depan, ' + ctx.lead.name + ' dan ' + ctx.p2.name + ' cuma terpaut ' + ctx.gap12 + ' meter, panas sekali!',
+      'Hadir ' + nm + '! Sayang sekali ' + ctx.last.name + ' masih tertinggal di belakang, butuh dukungan komentarmu nih!',
+      'Halo pemirsa ' + nm + '! Ketik Beat, Vario, PCX, atau Stylo sekarang untuk ikut mendorong tim favoritmu!'
     ]);
   }
   function castLike(nm, bike) {
     var ctx = getRaceCtx();
     var isLead = ctx.lead.id === bike.id;
-    var lines = isLead ? [
-      'Nuhun tap-tapnya ' + nm + '! ' + bike.name + ' makin nyaman di posisi satu!',
-      'Asik ' + nm + ' bantu dorong ' + bike.name + ', makin jauh di depan euy!',
-      'Terima kasih ' + nm + '! Tap-tapmu bikin ' + bike.name + ' makin susah dikejar.'
+    return pickFresh('like', isLead ? [
+      bike.name + ' sekarang berada di depan, dibantu tap tap oleh ' + nm + ', semakin melesat jauh!',
+      'Luar biasa pemirsa! ' + nm + ' terus mengetuk layar, ' + bike.name + ' makin tak terbendung di posisi pertama!',
+      'Tekanan penuh! Berkat tap tap dari ' + nm + ', ' + bike.name + ' memperlebar jarak menjadi ' + ctx.gap12 + ' meter!'
     ] : [
-      'Nuhun tap-tapnya ' + nm + '! ' + bike.name + ' pelan-pelan merangkak naik!',
-      'Mantap ' + nm + ', layar diketuk terus bikin ' + bike.name + ' dapat tenaga tambahan!',
-      'Gas tipis dari ' + nm + ' buat ' + bike.name + '! Ayo kejar ' + ctx.lead.name + '!',
-      'Hatur nuhun ' + nm + '! ' + bike.name + ' ikut memanaskan perebutan posisi!'
-    ];
-    return pickFresh('like', lines);
+      'Dorongan cepat dari ' + nm + '! ' + bike.name + ' mendapat tenaga ekstra mengejar ' + ctx.lead.name + '!',
+      'Aksi pantang menyerah! Dibantu tap tap oleh ' + nm + ', ' + bike.name + ' mulai merangkak naik!',
+      'Tancap gas! ' + bike.name + ' terus menekan berkat bantuan layar dari ' + nm + '!'
+    ]);
   }
   function castShare(nm, bike) {
     var ctx = getRaceCtx();
     return pickFresh('share', [
-      'Hatur nuhun ' + nm + ' sudah bagikan live! Nitro masuk buat ' + bike.name + '!',
-      'Luar biasa ' + nm + ' share live kita! Sisa ' + ctx.remM + ' meter menuju Dago nih!',
-      'Terima kasih banyak ' + nm + ' sudah bantu share! ' + bike.name + ' langsung melaju lebih kencang!',
-      'Bantuan besar dari ' + nm + '! Share live membuat suasana balapan makin ramai!'
+      'Bantuan besar dari ' + nm + '! Live dibagikan, ' + bike.name + ' langsung mendapat nitro dan melesat!',
+      'Oh mantap sekali ' + nm + '! ' + bike.name + ' melaju kencang sisa ' + ctx.remM + ' meter menuju garis finish Dago!',
+      'Semakin panas pemirsa! Share dari ' + nm + ' langsung mengangkat kecepatan ' + bike.name + '!'
     ]);
   }
   function castChat(nm, targetBike) {
@@ -2146,71 +2147,69 @@
     var gap = Math.max(0, Math.round(ctx.lead.dist - targetBike.dist));
     if (rank === 1) {
       return pickFresh('chat_lead', [
-        nm + ' makin memantapkan ' + targetBike.name + ' di puncak!',
-        'Kuat pisan! ' + nm + ' dorong ' + targetBike.name + ' unggul ' + ctx.gap12 + ' meter dari ' + ctx.p2.name + '!',
-        'Tidak mau tersalip, ' + nm + ' langsung tancap gas untuk ' + targetBike.name + '!'
+        targetBike.name + ' sekarang berada di depan, ditambah dukungan ' + nm + ' semakin melesat!',
+        'Tidak memberi celah! ' + nm + ' mendorong ' + targetBike.name + ' unggul ' + ctx.gap12 + ' meter dari ' + ctx.p2.name + '!',
+        'Dominasi kuat! ' + targetBike.name + ' tancap gas penuh berkat komentar dari ' + nm + '!'
       ]);
     }
     if (gap <= 60) {
       return pickFresh('chat_close', [
-        'Sengit pisan! ' + nm + ' bawa ' + targetBike.name + ' menempel ketat ' + ctx.lead.name + '!',
-        'Hati-hati ' + ctx.lead.name + ', ' + nm + ' dorong ' + targetBike.name + ' siap menyalip nih!',
-        'Duel panas di Bandung! Dukungan ' + nm + ' bikin ' + targetBike.name + ' cuma tertinggal ' + gap + ' meter!'
+        'Oh terjadi duel panas! ' + targetBike.name + ' dan ' + ctx.lead.name + ' saling menyusul berkat dorongan ' + nm + '!',
+        'Berbahaya pemirsa! ' + nm + ' membawa ' + targetBike.name + ' menempel rapat tepat di belakang ' + ctx.lead.name + '!',
+        'Bahu membahu di lintasan! ' + targetBike.name + ' kini hanya berjarak ' + gap + ' meter dari posisi satu!'
       ]);
     }
     return pickFresh('chat_chase', [
-      'Semangat ' + nm + '! ' + targetBike.name + ' mulai ngejar dari posisi ' + rank + '!',
-      'Aksi comeback dari ' + nm + ', ' + targetBike.name + ' tancap gas pangkas jarak!',
-      'Mantap ' + nm + ' tidak menyerah, terus dukung ' + targetBike.name + ' biar bisa masuk tiga besar!',
-      'Dukungan masuk dari ' + nm + ' buat ' + targetBike.name + '! Ayo tambah komentarnya!'
+      'Sayang sekali ' + targetBike.name + ' sempat tertinggal, tapi ' + nm + ' langsung membantu mengejar dari posisi ' + rank + '!',
+      'Belum habis pemirsa! Komentar ' + nm + ' membuat ' + targetBike.name + ' langsung memotong jarak ke depan!',
+      'Aksi kebangkitan! ' + targetBike.name + ' terus berjuang merapatkan barisan berkat dukungan ' + nm + '!'
     ]);
   }
   function castAttack(nm, targetBike) {
     return pickFresh('atk', [
-      'Waduh ' + nm + ' bikin ' + targetBike.name + ' kepleset oleng di aspal!',
-      'Aduh bahaya! Serangan dari ' + nm + ' bikin ' + targetBike.name + ' kehilangan kendali!',
-      'Drama di lintasan! ' + targetBike.name + ' kena hantam kiriman ' + nm + ', mundur ke belakang!',
-      'Oleng parah nih ' + targetBike.name + ' gara-gara ' + nm + '! Ayo tim lain manfaatkan!'
+      'Oh terjadi masalah di lintasan! ' + targetBike.name + ' oleng kepleset gara-gara serangan dari ' + nm + '!',
+      'Drama balapan pemirsa! ' + targetBike.name + ' kehilangan keseimbangan dihantam kiriman ' + nm + '!',
+      'Waduh bahaya sekali! ' + nm + ' membuat ' + targetBike.name + ' mundur terpental ke belakang!'
     ]);
   }
   function castGift(nm, tier, targetBike) {
     if (tier === 'emp') {
       return pickFresh('gift_emp', [
-        'Sultan ' + nm + ' turun tangan! EMP aktif, semua lawan kepleset dan ' + targetBike.name + ' melesat!',
-        'Luar biasa ' + nm + '! Satu lintasan langsung goyang kena EMP, ' + targetBike.name + ' ambil alih!',
-        'Geger Bandung! Gift sultan dari ' + nm + ' langsung membalikkan keadaan!'
+        'Geger lintasan pemirsa! ' + targetBike.name + ' dapat bantuan gift sultan dari ' + nm + '! Semua lawan langsung kepleset!',
+        'Luar biasa ' + nm + '! Satu serangan EMP membalikkan jalannya balapan untuk ' + targetBike.name + '!',
+        'Puncak drama! Gift besar dari ' + nm + ' membawa ' + targetBike.name + ' terbang jauh meninggalkan rombongan!'
       ]);
     }
     if (tier === 'donut') {
       return pickFresh('gift_donut', [
-        'Hatur nuhun donatnya ' + nm + '! Rudal meluncur bikin ' + targetBike.name + ' kepleset!',
-        'Wah kiriman ' + nm + ' tepat sasaran! ' + targetBike.name + ' langsung oleng!',
-        'Mantap ' + nm + ', strategi mantap buat menjatuhkan ' + targetBike.name + '!'
+        'Rudal meluncur dari ' + nm + '! Oh terjadi masalah, ' + targetBike.name + ' langsung kepleset di aspal!',
+        'Tepat sasaran pemirsa! Kiriman donat ' + nm + ' membuat ' + targetBike.name + ' terlempar ke belakang!',
+        'Strategi jitu dari ' + nm + '! ' + targetBike.name + ' kehilangan momentum dan posisi!'
       ]);
     }
     return pickFresh('gift_rose', [
-      'Hatur nuhun mawarnya ' + nm + '! Perisai aktif melindungi ' + targetBike.name + '!',
-      'Terima kasih ' + nm + '! ' + targetBike.name + ' sekarang kebal serangan enam detik!',
-      'Aman terkendali berkat mawar ' + nm + ', perisai ' + targetBike.name + ' menyala!'
+      targetBike.name + ' dapat bantuan gift mawar dari ' + nm + '! Perisai pelindung langsung aktif enam detik!',
+      'Langkah aman! Gift dari ' + nm + ' membuat ' + targetBike.name + ' kebal dari serangan lawan!',
+      'Mantap pemirsa! ' + nm + ' mengamankan posisi ' + targetBike.name + ' dengan perisai pelindung!'
     ]);
   }
   function maybeColorCommentary() {
     if (!voiceEnabled || raceDone || isVoiceActive() || Date.now() < _lastColorCastAt) return;
-    _lastColorCastAt = Date.now() + 21000 + Math.random() * 9000;
+    _lastColorCastAt = Date.now() + 20000 + Math.random() * 8000;
     var ctx = getRaceCtx();
     var lines = [];
     if (typeof wasOnBridge !== 'undefined' && wasOnBridge) {
-      lines.push('Kita sedang melintasi jembatan tinggi! ' + ctx.lead.name + ' masih di depan dengan jarak ' + ctx.gap12 + ' meter.');
+      lines.push('Rombongan sekarang melintasi jembatan tinggi! ' + ctx.lead.name + ' memimpin di depan dengan keunggulan ' + ctx.gap12 + ' meter.');
     }
     if (ctx.remM <= 650 && ctx.remM > 120) {
-      lines.push('Tinggal ' + ctx.remM + ' meter lagi menuju garis finish Dago! Siapa yang bakal jadi juara ronde ' + roundNum + '?');
-    } else if (ctx.gap12 <= 50) {
-      lines.push('Wah ketat banget! ' + ctx.lead.name + ' dan ' + ctx.p2.name + ' bersaing tipis cuma ' + ctx.gap12 + ' meter.');
+      lines.push('Detik-detik krusial pemirsa! Tinggal ' + ctx.remM + ' meter menuju garis finish Dago, siapa yang bakal jadi juara ronde ' + roundNum + '?');
+    } else if (ctx.gap12 <= 55) {
+      lines.push('Oh terjadi persaingan ketat! ' + ctx.lead.name + ' dan ' + ctx.p2.name + ' saling menyusul hanya terpaut ' + ctx.gap12 + ' meter, sementara ' + ctx.last.name + ' masih tertinggal di belakang!');
     } else {
-      lines.push(ctx.lead.name + ' sementara memimpin sejauh ' + Math.round(ctx.lead.dist) + ' meter. ' + ctx.last.name + ' masih berpeluang comeback, yuk bantu di komentar!');
-      lines.push('Suasana Bandung lagi ' + (WEATHER_LIST[weatherIdx] ? WEATHER_LIST[weatherIdx].id : 'ramai') + '. Ketik tipe Honda favoritmu atau tap-tap layar buat dorong timmu!');
+      lines.push(ctx.lead.name + ' sekarang berada di depan sejauh ' + Math.round(ctx.lead.dist) + ' meter! Sayang sekali ' + ctx.last.name + ' tertinggal di posisi terakhir, ayo bantu lewat komentar dan tap tap layar!');
+      lines.push('Kondisi lintasan Bandung saat ini ' + (WEATHER_LIST[weatherIdx] ? WEATHER_LIST[weatherIdx].id : 'ramai') + '. Duel perebutan posisi masih terbuka lebar sampai garis finish Dago!');
     }
-    speakLiveEvent('color', pickFresh('color', lines), 18000, false);
+    speakLiveEvent('color', pickFresh('color', lines), 17000, false);
   }
 
   function handleLiveEvent(ev) {
