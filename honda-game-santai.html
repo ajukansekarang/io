@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Balap Santai Bandung · Daya Motor Cibiru (v395 Live-Ready 3D GLB)</title>
+<title>Balap Santai Bandung · Daya Motor Cibiru (v396 Pro-GLB Live Safezone)</title>
 <style>
   :root {
     --beat: #22a7f0;
@@ -97,7 +97,7 @@
   .bt-pop.is-gift { background: linear-gradient(135deg, #f59e0b, #d97706); color: #160e03; }
 
   #audioUnlockPill {
-    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 124px); transform: translateX(-50%);
+    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 242px); transform: translateX(-50%);
     z-index: 40; display: none; padding: 7px 14px; border-radius: 999px;
     border: 1px solid rgba(255,255,255,0.28);
     background: rgba(14,15,18,0.88); color: #fff; font-weight: 800; font-size: 11px; white-space: nowrap;
@@ -112,7 +112,7 @@
   /* HUD Layout (TikTok Live Safe Zones) */
   .hud-top {
     position: fixed; left: 0; right: 0; top: 0; z-index: 20;
-    padding: calc(env(safe-area-inset-top, 0px) + 38px) 14px 0;
+    padding: calc(env(safe-area-inset-top, 0px) + 46px) 56px 0 12px;
     display: flex; flex-direction: column; gap: 6px; pointer-events: none;
   }
   .top-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; pointer-events: auto; }
@@ -194,8 +194,8 @@
 
   /* Right Gift Legend Board */
   .action-board {
-    position: fixed; right: 44px; top: calc(env(safe-area-inset-top, 0px) + 178px);
-    z-index: 19; width: 122px; background: rgba(14,15,18,0.78);
+    position: fixed; right: 64px; top: calc(env(safe-area-inset-top, 0px) + 178px);
+    z-index: 19; width: 108px; background: rgba(14,15,18,0.78);
     border: 1px solid rgba(255,255,255,0.16); border-radius: 14px;
     padding: 6px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     box-shadow: 0 8px 24px rgba(0,0,0,0.34);
@@ -217,13 +217,13 @@
   /* Bottom Rank Strip + Promo Ticker */
   .hud-bottom {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
-    padding: 0 12px calc(env(safe-area-inset-bottom, 0px) + 34px);
+    padding: 0 64px calc(env(safe-area-inset-bottom, 0px) + 146px) 12px;
     display: flex; flex-direction: column; gap: 6px; pointer-events: none;
   }
   .rank-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
   .rk-card {
-    background: rgba(14,15,18,0.80); border: 1px solid rgba(255,255,255,0.16);
-    border-radius: 11px; padding: 5px 6px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    background: rgba(14,15,18,0.82); border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 10px; padding: 4px 5px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     box-shadow: 0 4px 14px rgba(0,0,0,0.32);
   }
   .rk-card.is-1 { border-color: rgba(212,166,74,0.82); background: linear-gradient(180deg, rgba(46,35,14,0.86), rgba(14,15,18,0.84)); }
@@ -701,8 +701,8 @@
 
   // Camera tuned for low dramatic chase-cam like TB Simatupang
   var camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.2, 260);
-  camera.position.set(0, 5.15, 12.6);
-  camera.lookAt(0, 1.15, -28);
+  camera.position.set(-0.25, 5.05, 12.2);
+  camera.lookAt(-0.35, 1.15, -28);
 
   var hemi = new THREE.HemisphereLight(0xffe8cc, 0x3b3440, 0.58);
   scene.add(hemi);
@@ -1013,8 +1013,8 @@
     var bar = new THREE.Mesh(new THREE.BoxGeometry(ROAD_W + 1.4, 0.15, 0.15), poleMat);
     bar.position.set(0, 8.45, 0); sg.add(bar);
     var boardMat = new THREE.MeshBasicMaterial({ map: makeSignTex(sp[0], sp[1]), transparent: true, opacity: 0.94 });
-    var board = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 1.45), boardMat);
-    board.position.set(0, 8.52, 0.18); sg.add(board);
+    var board = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 1.35), boardMat);
+    board.position.set(-0.9, 8.65, 0.18); sg.add(board);
     sg.position.z = sp[2]; sg.userData = { isSign: true };
     scene.add(sg);
     scrollProps.push({ obj: sg, len: 140 });
@@ -1097,7 +1097,7 @@
   }
 
   // --- Photorealistic Cutout Motorcycles (4 Strict Dedicated Lanes — Zero Overlap!) ---
-  var LANES = [-2.65, -0.88, 0.88, 2.65];
+  var LANES = [-2.75, -1.25, 0.25, 1.75];
   var BIKE_CONFIG = [
     { id: 'beat',  name: 'BeAT',  fullName: 'HONDA NEW BeAT',   plate: 'D 4821 BT', hex: '#22a7f0', lane: LANES[0], baseSpeed: 10.6, img: 'assets/bandung/beat.png',  h: 1.62, aspect: 0.448 },
     { id: 'vario', name: 'Vario', fullName: 'HONDA VARIO 160',  plate: 'D 5160 VR', hex: '#ef4444', lane: LANES[1], baseSpeed: 10.9, img: 'assets/bandung/vario.png', h: 1.66, aspect: 0.435 },
@@ -1132,7 +1132,7 @@
     (function (targetGrp, modelId) {
       gltfLoader.load('assets/models/' + modelId + '.glb', function (gltf) {
         var m = gltf.scene;
-        m.scale.setScalar(1.06);
+        m.scale.setScalar(1.12);
         m.traverse(function (ch) { if (ch.isMesh) { ch.castShadow = true; ch.receiveShadow = true; } });
         targetGrp.add(m);
       });
