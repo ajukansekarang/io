@@ -1646,11 +1646,12 @@
       });
   }
 
-  function speakBrowserTtsOrClip(replyObj, fallbackClipId, userName) {
+  function speakBrowserTtsOrClip(replyObj, fallbackClipId, userName, onFinish) {
     if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) return false;
     var canTts = (typeof window.speechSynthesis !== 'undefined' && typeof window.SpeechSynthesisUtterance !== 'undefined');
     if (!canTts) {
       respondToCommentNow(fallbackClipId || 'reply_sim', replyObj.banner, userName);
+      if (typeof onFinish === 'function') setTimeout(onFinish, 2600);
       return true;
     }
 
@@ -1661,12 +1662,16 @@
     }
 
     var started = false;
+    var finishCalled = false;
     var finishDynamic = function (statusMsg) {
+      if (finishCalled) return;
+      finishCalled = true;
       if (dynamicWatchdog) { clearTimeout(dynamicWatchdog); dynamicWatchdog = null; }
       activeIsReply = false;
       setSpeakingUI(false);
       emitStatus(statusMsg || 'Selesai · Respon komentar');
-      if (pref.enabled && pref.tts) scheduleNextInteraction(4500);
+      if (typeof onFinish === 'function') onFinish();
+      if (pref.enabled && pref.tts && !ttsReplyQueue.length) scheduleNextInteraction(4500);
     };
 
     dynamicSpeakTimer = setTimeout(function () {
@@ -1693,6 +1698,7 @@
         u.onerror = function () {
           if (!started) {
             respondToCommentNow(fallbackClipId || 'reply_sim', replyObj.banner, userName);
+            finishDynamic('Fallback · ' + replyObj.banner);
           } else {
             finishDynamic('Selesai · ' + replyObj.banner);
           }
@@ -1740,13 +1746,8 @@
   var ttsQueueBusy = false;
   var activeReplyUser = '';
 
-  var MIN_SCREEN_DWELL_MS = 4500;
-  var screenLockUntil = 0;
-
   window.__hondaIsTtsBusy = function () {
-    if (window.__hondaVoiceListening) return false;
-    if (screenLockUntil > Date.now()) return true;
-    if (!pref.enabled || !pref.tts) return false;
+    if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) return false;
     return !!(ttsQueueBusy || (ttsCurrentStartedAt > 0 && Date.now() - ttsCurrentStartedAt < 10000));
   };
   window.__hondaActiveReplyUser = '';
@@ -1761,29 +1762,19 @@
     ttsQueueBusy = true;
     activeReplyUser = String(item.userName || '').toLowerCase().replace(/^@/, '').trim();
     window.__hondaActiveReplyUser = activeReplyUser;
-    screenLockUntil = Date.now() + MIN_SCREEN_DWELL_MS;
     startDynamicReplyNow(item.replyObj, item.fallbackClipId, item.userName, function () {
-      var remainingDwell = Math.max(0, screenLockUntil - Date.now());
-      var finishUnlock = function () {
-        ttsQueueBusy = false;
-        ttsCurrentStartedAt = 0;
-        activeReplyUser = '';
-        window.__hondaActiveReplyUser = '';
-        screenLockUntil = 0;
-        if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) return;
-        // Prioritas 1: jalankan simulasi terbaru yg tertahan saat TTS bicara (layar tidak lompat-lompat!)
-        if (typeof window.__hondaFlushPendingSim === 'function' && window.__hondaFlushPendingSim()) {
-          return;
-        }
-        // Prioritas 2: bacakan Q&A terbaru yang tersimpan
-        if (ttsReplyQueue.length > 0) {
-          setTimeout(drainTtsReplyQueue, 120);
-        }
-      };
-      if (remainingDwell > 80) {
-        setTimeout(finishUnlock, remainingDwell);
-      } else {
-        finishUnlock();
+      ttsQueueBusy = false;
+      ttsCurrentStartedAt = 0;
+      activeReplyUser = '';
+      window.__hondaActiveReplyUser = '';
+      if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) return;
+      // Prioritas 1: jalankan simulasi terbaru yg tertahan saat TTS bicara (layar tidak lompat-lompat!)
+      if (typeof window.__hondaFlushPendingSim === 'function' && window.__hondaFlushPendingSim()) {
+        return;
+      }
+      // Prioritas 2: bacakan Q&A terbaru yang tersimpan
+      if (ttsReplyQueue.length > 0) {
+        setTimeout(drainTtsReplyQueue, 100);
       }
     });
   }
@@ -1820,7 +1811,7 @@
     var myToken = playToken;
     ttsCurrentStartedAt = Date.now();
     if (ttsPreemptTimer) { clearTimeout(ttsPreemptTimer); ttsPreemptTimer = null; }
-    var safetyTimer = setTimeout(releaseOnce, 10000);
+    var safetyTimer = setTimeout(releaseOnce, 14000);
     var onDone = function (statusMsg) {
       clearTimeout(safetyTimer);
       activeIsReply = false;
@@ -1835,8 +1826,9 @@
         releaseOnce();
         return;
       }
-      speakBrowserTtsOrClip(replyObj, fallbackClipId, userName);
-      setTimeout(releaseOnce, 2200);
+      // v453: Tunggu sampai suara fallback benar-benar selesai (bukan lepas paksa 2.2 detik)
+      var fallbackStarted = speakBrowserTtsOrClip(replyObj, fallbackClipId, userName, releaseOnce);
+      if (!fallbackStarted) releaseOnce();
     };
 
     tryLocalNeuralTts(replyObj.text, myToken, replyObj, onDone, onFail);

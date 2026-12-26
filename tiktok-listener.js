@@ -312,6 +312,9 @@
       !!a.isCash === !!b.isCash;
   }
 
+  var lastSpokenSimByUser = {};
+  var SAME_USER_RESULT_SUPPRESS_MS = 90000;
+
   function processSimQueue() {
     clearTimeout(queueTimer);
     queueTimer = null;
@@ -361,13 +364,22 @@
         });
       }, 550);
     })(item, beforeSim);
+    var uSpeakKey = String(item.user || '').toLowerCase().trim();
+    var simResultKey = [item.motorName || '', item.tenor || '', item.dp || '', item.cicilan || '', item.isCash ? 1 : 0].join('|');
+    var prevSpeakRec = uSpeakKey ? lastSpokenSimByUser[uSpeakKey] : null;
+    var suppressRepeatSpeak = !!(prevSpeakRec && prevSpeakRec.key === simResultKey && (Date.now() - prevSpeakRec.at) < SAME_USER_RESULT_SUPPRESS_MS);
+    if (suppressRepeatSpeak) {
+      dbgLog('dropped', { user: item.user, comment: item.comment, reason: 'same_user_same_result_90s' });
+    } else if (uSpeakKey) {
+      lastSpokenSimByUser[uSpeakKey] = { key: simResultKey, at: Date.now() };
+    }
     try {
       window.dispatchEvent(new CustomEvent('honda:live-chat', {
         detail: {
           user: item.user,
           comment: item.comment,
           motorName: item.motorName,
-          intent: { dp: item.dp, cicilan: item.cicilan, tenor: item.tenor, isCash: item.isCash, contextCarryover: !!item.contextCarryover, keepReplyToast: !!item.keepReplyToast, skipAutoSpeak: !!item.skipAutoSpeak }
+          intent: { dp: item.dp, cicilan: item.cicilan, tenor: item.tenor, isCash: item.isCash, contextCarryover: !!item.contextCarryover, keepReplyToast: !!item.keepReplyToast, skipAutoSpeak: !!(item.skipAutoSpeak || suppressRepeatSpeak) }
         }
       }));
     } catch (e) {}
@@ -790,7 +802,7 @@
 
   function isCompetitorBrandOnly(rawText) {
     var low = String(rawText || '').toLowerCase();
-    var hasCompetitor = /\b(nmax|nmx|xsr\s*\d*|yz\s*125|benelli|benneli|srv\s*250|patagonian|zx\s*25|r\s*15\s*v\s*4|r15|gsx|n\s*max|aerox|aerok|filano|fazzio|lexi|xmax|r25|mt\s*15|mt15|wr\s*155|wr\s*150|wr155|yamaha|klx|ninja|kawasaki|vespa|vesmet|piaggio|suzuki|nex|burgman|satria|hino|mx\s*king|mxking|rx\s*king|rxking|mio|freego|gear\s*125)\b/.test(low);
+    var hasCompetitor = /\b(nmax|xsr\s*\d*|yz\s*125|benelli|patagonian|zx\s*25|r\s*15\s*v\s*4|r15|gsx|n\s*max|aerox|filano|fazzio|fino|lexi|xmax|r15|r25|mt\s*15|mt15|wr\s*155|wr\s*150|wr155|yamaha|klx|ninja|kawasaki|vespa|piaggio|suzuki|nex|burgman|satria|gsx|hino|mx\s*king|mio|freego|gear\s*125)\b/.test(low);
     if (!hasCompetitor) return false;
     var hasHonda = /\b(honda|beat|biet|beet|scoopy|scopi|skupi|vario|genio|stylo|stilo|pcx|pck|adv|forza|revo|supra|sonic|gtr|cbr|cb\s*150|cb150|crf|verza|em1|cuv|icon|monkey|dax)\b/.test(low);
     return !hasHonda;
@@ -800,12 +812,6 @@
     var now = Date.now();
     var displayUser = String(user || 'penonton').trim() || 'penonton';
     var uKey = displayUser.toLowerCase();
-    var _lowTxt = String(text || '').toLowerCase();
-    if (/\bcb\s*125\b/.test(_lowTxt) && !/\bbeat\b/.test(_lowTxt)) {
-      emitInboxComment(displayUser, text, 'non_honda');
-      dbgLog('info', { user: displayUser, comment: String(text || '').trim(), reason: 'cb125_not_beat_ignored' });
-      return;
-    }
     if (isCompetitorBrandOnly(text)) {
       emitInboxComment(displayUser, text, 'non_honda');
       dbgLog('info', { user: displayUser, comment: String(text || '').trim(), reason: 'competitor_brand_ignored' });
@@ -863,26 +869,16 @@
   }
 
   function handleServerMessage(raw) {
-    try {
-      var _gp = (typeof raw === 'string') ? JSON.parse(raw) : raw;
-      if (_gp && typeof window.__hmlForwardToGame === 'function') {
-        window.__hmlForwardToGame({ event: _gp });
-      }
-    } catch (_ge) {}
     var msg = null;
     try { msg = typeof raw === 'string' ? JSON.parse(raw) : raw; } catch (e) { return; }
     if (!msg || typeof msg !== 'object') return;
     try {
       window.dispatchEvent(new CustomEvent('honda:game-event', { detail: msg }));
-      /* v369: single clean game bridge via window.__hmlForwardToGame */
+      var _gf = document.getElementById('hmlGameFrame');
+      if (_gf && _gf.contentWindow) {
+        _gf.contentWindow.postMessage({ type: 'honda-tiktok-msg', payload: msg }, '*');
+      }
     } catch (e) {}
-    var _gameOvOpen = (function () {
-      var _go = document.getElementById('hmlGameOverlay');
-      return !!(_go && _go.style.display && _go.style.display !== 'none');
-    })();
-    if (_gameOvOpen && msg.type !== 'status') {
-      return; /* v369: saat Game 3D terbuka, cegah Mode Live bicara/simulasi di belakang layar */
-    }
     if (msg.type === 'live_event' && typeof window.showHondaLiveEvent === 'function') {
       window.showHondaLiveEvent(msg);
       return;

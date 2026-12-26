@@ -828,8 +828,8 @@
       '#hlcWaUnderCalc .hwc-b { flex-shrink: 0; padding: 5px 10px; border-radius: 999px; background: #16A34A; color: #fff; font-size: 10px; font-weight: 800; box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), 0 2px 6px rgba(0,0,0,0.25); }',
       /* ---- v307: iPhone / iOS Safari Safe Zone & Viewport Fit (Android 100% Untouched) ---- */
       'html.is-ios { background-color: #0E0F12 !important; }',
-      'html.is-ios body.has-ps-deck:not(.has-live-cam)::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: max(54px, env(safe-area-inset-top, 59px)); background: #0E0F12; z-index: 2147483630; pointer-events: none; }',
-      'html.is-ios body.has-ps-deck #hmlModeBackBtn { top: max(62px, calc(env(safe-area-inset-top, 59px) + 12px)) !important; z-index: 2147483640 !important; }',
+      'html.is-ios body.has-ps-deck:not(.has-live-cam)::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: max(58px, calc(env(safe-area-inset-top, 59px) + 4px)); background: #0E0F12; z-index: 2147483630; pointer-events: none; }',
+      'html.is-ios body.has-ps-deck #hmlModeBackBtn { top: max(68px, calc(env(safe-area-inset-top, 59px) + 14px)) !important; z-index: 2147483645 !important; }',
       'html.is-ios body.has-compact-mode #hmlCompactTitle { top: max(66px, calc(env(safe-area-inset-top, 59px) + 8px)) !important; z-index: 2147483635 !important; }',
       'html.is-ios body.has-live-cam #hlcTopBar, html.is-ios body.has-live-cam #hmlCamTopBar { top: 0 !important; height: calc(max(66px, calc(env(safe-area-inset-top, 59px) + 8px)) + 36px) !important; padding-top: max(66px, calc(env(safe-area-inset-top, 59px) + 8px)) !important; z-index: 2147483638 !important; }',
       'html.is-ios body.has-live-cam .hlc-badge { top: calc(max(66px, calc(env(safe-area-inset-top, 59px) + 8px)) + 40px) !important; }',
