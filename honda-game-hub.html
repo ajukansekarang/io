@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Pilih Game Honda Live (v461)</title>
+<title>Pilih Game Honda Live (v462)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -13,24 +13,28 @@
   }
   .wrap {
     max-width: 440px; margin: 0 auto;
-    padding: max(46px, env(safe-area-inset-top, 22px)) 16px max(26px, env(safe-area-inset-bottom, 18px));
-    display: flex; flex-direction: column; gap: 14px;
+    padding: max(46px, env(safe-area-inset-top, 22px)) 16px max(34px, calc(env(safe-area-inset-bottom, 18px) + 12px));
+    display: flex; flex-direction: column; gap: 13px;
   }
-  .top { display: flex; align-items: center; justify-content: space-between; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .pill {
     display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 999px;
     border: 1px solid rgba(255,255,255,0.2);
     background: linear-gradient(180deg, #2b3444 0%, #161b24 100%);
-    color: #fff; font-size: 12px; font-weight: 700; text-decoration: none;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 3px 10px rgba(0,0,0,0.35);
+    color: #fff; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer;
   }
-  h1 { font-size: 22px; font-weight: 900; margin-top: 6px; }
-  p.lead { font-size: 13px; color: rgba(248,250,252,0.72); margin-top: -8px; }
+  .pill.is-on { border-color: rgba(52,211,153,0.55); color: #d1fae5; }
+  h1 { font-size: 22px; font-weight: 900; margin-top: 4px; letter-spacing: -0.01em; }
+  p.lead { font-size: 12.5px; color: rgba(248,250,252,0.72); margin-top: -6px; line-height: 1.4; }
   .card {
-    display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 20px; text-decoration: none; color: #fff;
+    display: flex; align-items: center; gap: 14px; padding: 15px; border-radius: 20px; text-decoration: none; color: #fff;
     background: linear-gradient(180deg, #222a38 0%, #141923 100%);
     border: 1px solid rgba(255,255,255,0.18);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 10px 24px rgba(0,0,0,0.4);
+    transition: transform 0.12s ease, border-color 0.12s ease;
   }
+  .card:active { transform: scale(0.985); border-color: rgba(253,230,138,0.5); }
   .ico {
     width: 52px; height: 52px; border-radius: 16px; flex-shrink: 0;
     display: flex; align-items: center; justify-content: center; font-size: 26px;
@@ -39,61 +43,99 @@
   }
   .ico.blue { background: linear-gradient(180deg, #2563eb 0%, #1e3a8a 100%); }
   .ico.amber { background: linear-gradient(180deg, #d97706 0%, #92400e 100%); }
-  .card strong { display: block; font-size: 16px; font-weight: 900; margin-bottom: 3px; }
-  .card span { font-size: 12px; color: rgba(248,250,252,0.75); line-height: 1.35; display: block; }
-  .tag { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 99px; font-size: 10px; font-weight: 800; background: rgba(255,255,255,0.12); color: #fde68a; }
-  html.is-ios .wrap { padding-top: max(68px, calc(env(safe-area-inset-top, 59px) + 12px)); padding-bottom: max(32px, calc(env(safe-area-inset-bottom, 34px) + 6px)); }
+  .card strong { display: block; font-size: 15.5px; font-weight: 900; margin-bottom: 3px; }
+  .card span { font-size: 12px; color: rgba(248,250,252,0.75); line-height: 1.38; display: block; }
+  .tag {
+    display: inline-block; margin-top: 7px; padding: 3px 9px; border-radius: 99px;
+    font-size: 10px; font-weight: 800; background: rgba(255,255,255,0.10); color: #fde68a;
+    border: 1px solid rgba(253,230,138,0.22);
+  }
+  .foot-note {
+    margin-top: 4px; text-align: center; font-size: 11px; color: rgba(248,250,252,0.52);
+  }
+  html.is-ios .wrap {
+    padding-top: max(68px, calc(env(safe-area-inset-top, 59px) + 12px));
+    padding-bottom: max(36px, calc(env(safe-area-inset-bottom, 34px) + 12px));
+  }
 </style>
 <script>(function(){if(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){document.documentElement.classList.add('is-ios');}})();</script>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <button type="button" class="pill" id="btnHubExit" style="cursor:pointer;">‹ Launcher Utama</button>
-    <span class="pill" style="color:#fde68a;">v461</span>
+    <button type="button" class="pill" id="btnHubExit">‹ Launcher</button>
+    <div style="display:flex;gap:6px;align-items:center;">
+      <button type="button" class="pill is-on" id="btnHubAudio">🔊 SFX</button>
+      <span class="pill" style="color:#fde68a;cursor:default;">v462</span>
+    </div>
   </div>
   <h1>🎮 Pilih Game Live</h1>
-  <p class="lead">Tiga mode game interaktif terhubung otomatis ke komentar TikTok Live (ws://127.0.0.1:8080).</p>
+  <p class="lead">Tiga mode interaktif siap pakai — semua dilengkapi musik &amp; efek suara otomatis serta terhubung ke komentar TikTok Live.</p>
 
-  <a class="card" href="honda-kuis-live.html">
+  <a class="card" href="honda-kuis-live.html?v=462" data-game="kuis">
     <div class="ico blue">🧠</div>
     <div>
       <strong>Kuis Honda 4-in-1</strong>
-      <span>Tebak-tebakan & adu spek, Susun Huruf, Mitos/Fakta (`B`/`S`), dan Bonus Mata Cepat — unlimited tanpa API.</span>
-      <span class="tag">BARU · AUTO-LANJUT & FREEZE 4s</span>
+      <span>Adu spek, tebak cepat, susun huruf, mitos/fakta (B / S), dan bonus mata cepat — soal otomatis tanpa batas.</span>
+      <span class="tag">MUSIK &amp; SFX · AUTO-SKOR · JSON</span>
     </div>
   </a>
 
-  <a class="card" href="honda-bengkel-live.html">
+  <a class="card" href="honda-bengkel-live.html?v=462" data-game="bengkel">
     <div class="ico amber">🔧</div>
     <div>
       <strong>Bengkel Honda Custom</strong>
-      <span>Mulai dari rangka polos, penonton bebas komen rakit part masuk akal maupun absurd (ban sepeda, knalpot bambu, cat pink, sayap).</span>
-      <span class="tag">BARU · ANTREAN 1 PER 1</span>
+      <span>Mulai dari rangka polos, penonton bebas rakit part unik seperti ban sepeda, knalpot bambu, cat pink, jok sofa, atau sayap.</span>
+      <span class="tag">SFX LAS &amp; CAT · WISHLIST · JSON</span>
     </div>
   </a>
 
-  <a class="card" href="honda-game-santai.html">
+  <a class="card" href="honda-game-santai.html?v=462" data-game="gp">
     <div class="ico">🏁</div>
     <div>
-      <strong>Sirkuit GP Honda (v456)</strong>
-      <span>Balap 3D dengan Procedural Asphalt, Shadow, Fresnel Rim, ban terpisah, 8 chip motor berwarna & anti-tumpuk label.</span>
-      <span class="tag">3D + VISUAL PRO</span>
+      <strong>Sirkuit GP Honda (3D)</strong>
+      <span>Balap 8 motor Honda 3D dengan pengendara asli, 8 tombol gas berwarna, label anti-tumpuk, dan komentar langsung.</span>
+      <span class="tag">3D + MUSIK BALAP · SFX TURBO</span>
     </div>
   </a>
+
+  <div class="foot-note">Honda Live Simulator · v462 · Daya Motor Cibiru</div>
 </div>
+<script src="honda-audio-engine.js?v=462"></script>
 <script>
 (function(){
-  var btn = document.getElementById('btnHubExit');
-  if (btn) btn.addEventListener('click', function(){
-    try {
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: 'honda-game-exit' }, '*');
-        return;
-      }
-    } catch (e) {}
-    window.location.href = 'index.html';
+  var btnExit = document.getElementById('btnHubExit');
+  var btnAudio = document.getElementById('btnHubAudio');
+  function syncAudioBtn() {
+    if (!btnAudio || !window.HondaAudio) return;
+    var p = window.HondaAudio.getPrefs();
+    var on = p.sfxOn;
+    btnAudio.classList.toggle('is-on', on);
+    btnAudio.textContent = on ? '🔊 SFX' : '🔇 SFX';
+  }
+  syncAudioBtn();
+  if (btnAudio) btnAudio.addEventListener('click', function () {
+    if (window.HondaAudio) window.HondaAudio.toggleSfx();
+    syncAudioBtn();
   });
+  if (btnExit) btnExit.addEventListener('click', function () {
+    if (window.HondaAudio) window.HondaAudio.sfx.click();
+    setTimeout(function () {
+      try {
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: 'honda-game-exit' }, '*');
+          return;
+        }
+      } catch (e) {}
+      window.location.href = 'index.html';
+    }, 60);
+  });
+  var cards = document.querySelectorAll('.card[data-game]');
+  for (var i = 0; i < cards.length; i++) {
+    cards[i].addEventListener('click', function () {
+      if (window.HondaAudio) window.HondaAudio.sfx.click();
+    });
+  }
 })();
 </script>
 </body>

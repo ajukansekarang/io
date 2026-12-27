@@ -3,35 +3,52 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Kuis Honda 4-in-1 · Live (v461)</title>
+<title>Kuis Honda 4-in-1 · Live (v462)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
     height: 100%; overflow: hidden;
-    background: radial-gradient(circle at 50% 10%, #2b1420 0%, #0d1016 62%, #07090d 100%);
+    background: radial-gradient(circle at 50% 8%, #2b1420 0%, #0d1016 62%, #07090d 100%);
     color: #f8fafc; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   }
   .wrap {
     display: flex; flex-direction: column; height: 100%;
-    padding: max(46px, env(safe-area-inset-top, 20px)) 14px max(168px, calc(env(safe-area-inset-bottom, 16px) + 150px));
-    gap: 10px;
+    padding: max(46px, env(safe-area-inset-top, 20px)) 14px max(172px, calc(env(safe-area-inset-bottom, 16px) + 154px));
+    gap: 8px;
   }
-  .top {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .pill {
-    display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px;
     border: 1px solid rgba(255,255,255,0.2);
     background: linear-gradient(180deg, #2b3444 0%, #161b24 100%);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 3px 10px rgba(0,0,0,0.4);
-    color: #fff; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer;
+    color: #fff; font-size: 11.5px; font-weight: 700; text-decoration: none; cursor: pointer;
+    white-space: nowrap;
   }
-  .ws-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,0.6); }
+  .pill.is-on { border-color: rgba(52,211,153,0.55); color: #d1fae5; }
+  .ws-dot { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,0.6); flex-shrink: 0; }
   .ws-dot.ok { background: #22c55e; box-shadow: 0 0 8px rgba(34,197,94,0.7); }
 
-  .board {
-    display: flex; gap: 6px; justify-content: center; flex-wrap: nowrap;
+  .audio-bar {
+    display: none; align-items: center; justify-content: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px; align-self: center;
+    background: linear-gradient(180deg, #92400e 0%, #78350f 100%);
+    border: 1px solid rgba(253,230,138,0.5);
+    color: #fef3c7; font-size: 11px; font-weight: 800; cursor: pointer;
   }
+  .audio-bar.is-show { display: inline-flex; }
+
+  .rules-strip {
+    display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: nowrap;
+    font-size: 10px; font-weight: 800; color: rgba(248,250,252,0.82);
+  }
+  .rules-strip span {
+    padding: 3px 8px; border-radius: 999px;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+    white-space: nowrap;
+  }
+
+  .board { display: flex; gap: 6px; justify-content: center; flex-wrap: nowrap; }
   .lb {
     flex: 1; min-width: 0; padding: 6px 8px; border-radius: 12px;
     background: linear-gradient(180deg, rgba(38,47,63,0.95) 0%, rgba(18,23,32,0.98) 100%);
@@ -44,23 +61,13 @@
   .lb span.pt { color: #fde68a; flex-shrink: 0; }
 
   .card {
-    flex: 0 1 auto; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; margin-top: 8px;
-    padding: 18px 16px; border-radius: 22px; text-align: center;
+    flex: 0 1 auto; display: flex; flex-direction: column; align-items: center;
+    padding: 16px 15px 14px; border-radius: 22px; text-align: center;
     background: linear-gradient(180deg, rgba(30,37,50,0.96) 0%, rgba(15,19,27,0.98) 100%);
     border: 1px solid rgba(255,255,255,0.18);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 16px 36px rgba(0,0,0,0.5);
     position: relative; overflow: hidden;
   }
-  .badge {
-    display: inline-flex; padding: 5px 12px; border-radius: 999px; margin-bottom: 10px;
-    background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%);
-    border: 1px solid rgba(255,255,255,0.22);
-    font-size: 11px; font-weight: 900; letter-spacing: 0.06em; color: #fff;
-  }
-  .badge.bonus { background: linear-gradient(180deg, #d97706 0%, #92400e 100%); }
-  .badge.tf { background: linear-gradient(180deg, #0284c7 0%, #075985 100%); }
-  .badge.scr { background: linear-gradient(180deg, #7c3aed 0%, #4c1d95 100%); }
-
   .timer-bar {
     position: absolute; top: 0; left: 0; height: 5px; width: 100%;
     background: rgba(255,255,255,0.08);
@@ -70,36 +77,63 @@
     background: linear-gradient(90deg, #22c55e, #facc15, #ef4444);
     transition: width 0.25s linear;
   }
-  .timer-num {
-    position: absolute; top: 12px; right: 14px;
-    font-size: 13px; font-weight: 900; color: #fde68a;
+  .card-head {
+    width: 100%; display: flex; align-items: center; justify-content: space-between;
+    margin: 4px 0 8px; gap: 8px;
   }
+  .badge {
+    display: inline-flex; padding: 4px 11px; border-radius: 999px;
+    background: linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%);
+    border: 1px solid rgba(255,255,255,0.22);
+    font-size: 10.5px; font-weight: 900; letter-spacing: 0.05em; color: #fff;
+  }
+  .badge.bonus { background: linear-gradient(180deg, #d97706 0%, #92400e 100%); }
+  .badge.tf { background: linear-gradient(180deg, #0284c7 0%, #075985 100%); }
+  .badge.scr { background: linear-gradient(180deg, #7c3aed 0%, #4c1d95 100%); }
+
+  .timer-num {
+    font-size: 13px; font-weight: 900; color: #fde68a;
+    padding: 3px 9px; border-radius: 999px;
+    background: rgba(253,230,138,0.12); border: 1px solid rgba(253,230,138,0.28);
+    min-width: 44px; text-align: center;
+  }
+  .timer-num.urgent { color: #fecaca; background: rgba(239,68,68,0.25); border-color: rgba(248,113,113,0.65); animation: pulseNum 0.55s ease infinite alternate; }
+  @keyframes pulseNum { from { transform: scale(1); } to { transform: scale(1.08); } }
 
   .q-text {
-    font-size: clamp(19px, 5vw, 25px); font-weight: 900; line-height: 1.28;
-    color: #ffffff; margin: 6px 0 10px; word-break: break-word;
+    font-size: clamp(18px, 4.8vw, 24px); font-weight: 900; line-height: 1.28;
+    color: #ffffff; margin: 2px 0 6px; word-break: break-word;
   }
-  .q-text.scramble {
-    letter-spacing: 0.06em; color: #fde68a; font-size: clamp(22px, 5.8vw, 28px);
-  }
-  .sub { font-size: 12.5px; color: rgba(248,250,252,0.78); margin-bottom: 12px; }
+  .q-text.scramble { letter-spacing: 0.06em; color: #fde68a; font-size: clamp(21px, 5.4vw, 27px); }
+  .sub { font-size: 12px; color: rgba(248,250,252,0.78); margin-bottom: 10px; }
 
-  .opts { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .opts { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 2px; }
   .opt {
-    padding: 10px 10px; border-radius: 13px; text-align: left;
+    padding: 9px 10px; border-radius: 13px; text-align: left;
     background: linear-gradient(180deg, #252f40 0%, #171d28 100%);
     border: 1px solid rgba(255,255,255,0.16);
-    font-size: 12.5px; font-weight: 800; color: #fff;
+    font-size: 12px; font-weight: 800; color: #fff;
     display: flex; align-items: center; gap: 7px;
+    transition: transform 0.15s ease, opacity 0.2s ease, border-color 0.2s ease, background 0.2s ease;
   }
+  .opt.is-right {
+    background: linear-gradient(180deg, rgba(22,163,74,0.45) 0%, rgba(20,83,45,0.7) 100%);
+    border-color: #4ade80; box-shadow: 0 0 14px rgba(74,222,128,0.35);
+    transform: scale(1.02);
+  }
+  .opt.is-dim { opacity: 0.42; }
   .opt .k {
     width: 22px; height: 22px; border-radius: 7px; flex-shrink: 0;
     display: inline-flex; align-items: center; justify-content: center;
-    background: #dc2626; font-size: 11px; font-weight: 900;
+    background: #dc2626; font-size: 11px; font-weight: 900; color: #fff;
   }
+  .opt .k.k-B { background: #2563eb; }
+  .opt .k.k-C { background: #d97706; }
+  .opt .k.k-D { background: #059669; }
+  .opt .k.k-S { background: #475569; }
 
   .mem-grid {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; max-width: 290px; margin: 8px auto;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; max-width: 280px; margin: 6px auto;
   }
   .mem-cell {
     aspect-ratio: 1; border-radius: 14px; display: flex; align-items: center; justify-content: center;
@@ -108,28 +142,30 @@
   }
 
   .reveal {
-    width: 100%; margin-top: 10px; padding: 12px; border-radius: 14px;
-    background: linear-gradient(180deg, rgba(22,163,74,0.25) 0%, rgba(20,83,45,0.45) 100%);
-    border: 1px solid rgba(74,222,128,0.45);
+    width: 100%; margin-top: 10px; padding: 10px 12px; border-radius: 14px;
+    background: linear-gradient(180deg, rgba(22,163,74,0.26) 0%, rgba(20,83,45,0.48) 100%);
+    border: 1px solid rgba(74,222,128,0.48);
     display: none;
   }
-  .reveal.is-show { display: block; }
+  .reveal.is-show { display: block; animation: fadeIn 0.2s ease; }
   .reveal.is-timeout {
     background: linear-gradient(180deg, rgba(245,158,11,0.22) 0%, rgba(120,53,15,0.45) 100%);
-    border-color: rgba(251,191,36,0.45);
+    border-color: rgba(251,191,36,0.48);
   }
-  .reveal .r-title { font-size: 14px; font-weight: 900; color: #fff; margin-bottom: 3px; }
-  .reveal .r-exp { font-size: 11.5px; color: rgba(255,255,255,0.88); }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .reveal .r-title { font-size: 13.5px; font-weight: 900; color: #fff; margin-bottom: 2px; }
+  .reveal .r-exp { font-size: 11px; color: rgba(255,255,255,0.9); line-height: 1.35; }
 
   .cta-foot {
-    padding: 10px 14px; border-radius: 14px; text-align: center;
+    margin-top: 10px; width: 100%;
+    padding: 9px 12px; border-radius: 13px; text-align: center;
     background: linear-gradient(180deg, #273041 0%, #151a23 100%);
-    border: 1px solid rgba(255,255,255,0.16);
-    font-size: 12.5px; font-weight: 800; color: #fde68a;
+    border: 1px solid rgba(253,230,138,0.24);
+    font-size: 12px; font-weight: 800; color: #fde68a;
   }
 
   .modal {
-    display: none; position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.65);
+    display: none; position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.68);
     align-items: center; justify-content: center; padding: 18px;
   }
   .modal.open { display: flex; }
@@ -147,17 +183,28 @@
   }
   .log-list { max-height: 280px; overflow-y: auto; font-size: 11px; display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
   .log-item { padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.06); }
-  html.is-ios .wrap { padding-top: max(68px, calc(env(safe-area-inset-top, 59px) + 12px)); padding-bottom: max(180px, calc(env(safe-area-inset-bottom, 34px) + 150px)); }
-  .cta-foot { margin-top: 10px; width: 100%; }
+  html.is-ios .wrap {
+    padding-top: max(68px, calc(env(safe-area-inset-top, 59px) + 12px));
+    padding-bottom: max(184px, calc(env(safe-area-inset-bottom, 34px) + 150px));
+  }
 </style>
 <script>(function(){if(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){document.documentElement.classList.add('is-ios');}})();</script>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <a class="pill" href="honda-game-hub.html">‹ Game</a>
-    <div class="pill"><span class="ws-dot" id="wsDot"></span><span id="wsTxt">WS Terputus</span></div>
+    <a class="pill" href="honda-game-hub.html?v=462" id="btnBackHub">‹ Game</a>
+    <div class="pill"><span class="ws-dot" id="wsDot"></span><span id="wsTxt">WS Off</span></div>
+    <button type="button" class="pill is-on" id="btnAudioQuick">🔊 Suara</button>
     <button type="button" class="pill" id="btnSet">⚙ Atur</button>
+  </div>
+
+  <button type="button" class="audio-bar" id="audioUnlockBar">🔊 Ketuk untuk Aktifkan Musik &amp; Efek Kuis</button>
+
+  <div class="rules-strip">
+    <span>1 Baca soal</span>
+    <span>2 Ketik jawaban</span>
+    <span>3 Tercepat +100</span>
   </div>
 
   <div class="board" id="board">
@@ -168,8 +215,10 @@
 
   <div class="card">
     <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
-    <div class="timer-num" id="timerNum">20s</div>
-    <div class="badge" id="qBadge">TEBAK CEPAT</div>
+    <div class="card-head">
+      <div class="badge" id="qBadge">TEBAK CEPAT</div>
+      <div class="timer-num" id="timerNum">20s</div>
+    </div>
     <div class="q-text" id="qText">Menyiapkan soal...</div>
     <div class="sub" id="qSub">Ketik jawaban benar pertama di komentar TikTok Live!</div>
     <div class="mem-grid" id="memGrid" style="display:none;"></div>
@@ -186,12 +235,14 @@
   <div class="sheet">
     <h3>⚙ Pengaturan Kuis <button type="button" class="pill" id="btnCloseSet">×</button></h3>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      <button type="button" class="pill is-on" id="btnBgm" style="justify-content:center;">♪ Musik ON</button>
+      <button type="button" class="pill is-on" id="btnSfx" style="justify-content:center;">🔊 SFX ON</button>
       <button type="button" class="pill" id="btnNextQ" style="justify-content:center;">⏭ Soal Baru</button>
       <button type="button" class="pill" id="btnResetScore" style="justify-content:center;">↺ Reset Skor</button>
-      <button type="button" class="pill" id="btnOpenLog" style="justify-content:center;">📋 Data & Log</button>
-      <a class="pill" href="honda-game-hub.html" style="justify-content:center;">🎮 Game Lain</a>
+      <button type="button" class="pill" id="btnOpenLog" style="justify-content:center;">📋 Data &amp; Log</button>
+      <a class="pill" href="honda-game-hub.html?v=462" style="justify-content:center;">🎮 Game Lain</a>
     </div>
-    <div style="font-size:11px;color:rgba(255,255,255,0.7);margin-top:8px;">Tes Jawaban (tanpa Live):</div>
+    <div style="font-size:11px;color:rgba(255,255,255,0.7);margin-top:6px;">Tes Jawaban (tanpa Live):</div>
     <div class="test-row">
       <input id="testAnsInput" placeholder="Ketik jawaban tes..." />
       <button type="button" class="pill" id="btnTestAns">Kirim</button>
@@ -201,13 +252,14 @@
 
 <div class="modal" id="logModal">
   <div class="sheet">
-    <h3>📋 Log & Data Kuis <span style="display:flex;gap:6px;"><button type="button" class="pill" id="btnExportKuis">⬇ JSON</button><button type="button" class="pill" id="btnCloseLog">×</button></span></h3>
+    <h3>📋 Log &amp; Data Kuis <span style="display:flex;gap:6px;"><button type="button" class="pill" id="btnExportKuis">⬇ JSON</button><button type="button" class="pill" id="btnCloseLog">×</button></span></h3>
     <div style="font-size:11px;color:#fde68a;" id="logStats">0 soal dimainkan</div>
     <div class="log-list" id="logList"></div>
   </div>
 </div>
 
-<script src="honda-kuis-engine.js?v=457"></script>
+<script src="honda-audio-engine.js?v=462"></script>
+<script src="honda-kuis-engine.js?v=462"></script>
 <script>
 (function () {
   'use strict';
@@ -218,9 +270,13 @@
   var timeLeft = ROUND_SEC;
   var tickTimer = null;
   var nextTimer = null;
-  var DB_KEY = 'honda_kuis_databank_v460';
+  var memoryTimer = null;
+  var DB_KEY = 'honda_kuis_databank_v462';
   var db = { rounds: 0, winners: 0, timeouts: 0, comments: 0, scores: {}, logs: [] };
-  try { var _saved = JSON.parse(localStorage.getItem(DB_KEY) || 'null'); if (_saved && typeof _saved === 'object') db = Object.assign(db, _saved); } catch (e) {}
+  try {
+    var _saved = JSON.parse(localStorage.getItem(DB_KEY) || localStorage.getItem('honda_kuis_databank_v460') || 'null');
+    if (_saved && typeof _saved === 'object') db = Object.assign(db, _saved);
+  } catch (e) {}
   var scores = db.scores || {};
   var quizLogs = db.logs || [];
   function saveDb() {
@@ -230,14 +286,33 @@
   }
   var lastUserAt = {};
 
+  function syncAudioUI() {
+    if (!window.HondaAudio) return;
+    var p = window.HondaAudio.getPrefs();
+    var anyOn = p.bgmOn || p.sfxOn;
+    var bq = document.getElementById('btnAudioQuick');
+    var bb = document.getElementById('btnBgm');
+    var bs = document.getElementById('btnSfx');
+    var bar = document.getElementById('audioUnlockBar');
+    if (bq) { bq.classList.toggle('is-on', anyOn); bq.textContent = anyOn ? '🔊 Suara' : '🔇 Bisu'; }
+    if (bb) { bb.classList.toggle('is-on', p.bgmOn); bb.textContent = p.bgmOn ? '♪ Musik ON' : '♪ Musik OFF'; }
+    if (bs) { bs.classList.toggle('is-on', p.sfxOn); bs.textContent = p.sfxOn ? '🔊 SFX ON' : '🔇 SFX OFF'; }
+    if (bar) bar.classList.toggle('is-show', anyOn && !window.HondaAudio.isReady());
+  }
+  if (window.HondaAudio) {
+    window.HondaAudio.onChange(syncAudioUI);
+    window.HondaAudio.startBgm('quiz');
+    setInterval(syncAudioUI, 1500);
+  }
+  syncAudioUI();
+
   function addLog(tag, msg) {
     var t = new Date().toTimeString().slice(0, 8);
     quizLogs.unshift({ t: t, tag: tag, msg: msg });
     if (quizLogs.length > 200) quizLogs.pop();
     saveDb();
-    var st = window.HondaKuisEngine ? window.HondaKuisEngine.getStats() : { totalGenerated: 0 };
     var elS = document.getElementById('logStats');
-    if (elS) elS.textContent = st.totalGenerated + ' soal · ' + quizLogs.length + ' log kuis';
+    if (elS) elS.textContent = (db.rounds || 0) + ' ronde · ' + (db.winners || 0) + ' menang · ' + quizLogs.length + ' log';
     renderLogs();
   }
   function renderLogs() {
@@ -246,22 +321,6 @@
     wrap.innerHTML = quizLogs.slice(0, 60).map(function (it) {
       return '<div class="log-item"><strong>[' + it.t + ' ' + it.tag + ']</strong> ' + String(it.msg).replace(/</g, '&lt;') + '</div>';
     }).join('');
-  }
-
-  function chime(ok) {
-    try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      var ctx = new AC();
-      var o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = ok ? 'triangle' : 'sine';
-      o.frequency.setValueAtTime(ok ? 587 : 330, ctx.currentTime);
-      if (ok) o.frequency.setValueAtTime(880, ctx.currentTime + 0.12);
-      g.gain.setValueAtTime(0.14, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(); o.stop(ctx.currentTime + 0.36);
-    } catch (e) {}
   }
 
   function renderBoard() {
@@ -276,11 +335,17 @@
     document.getElementById('board').innerHTML = html;
   }
 
+  function clearAllTimers() {
+    clearInterval(tickTimer); tickTimer = null;
+    clearTimeout(nextTimer); nextTimer = null;
+    clearTimeout(memoryTimer); memoryTimer = null;
+  }
+
   function startRound() {
-    clearInterval(tickTimer);
-    clearTimeout(nextTimer);
+    clearAllTimers();
     locked = false;
     currentQ = window.HondaKuisEngine.nextQuestion();
+    db.rounds = (db.rounds || 0) + 1;
     timeLeft = ROUND_SEC;
 
     var badge = document.getElementById('qBadge');
@@ -292,11 +357,15 @@
     var memGrid = document.getElementById('memGrid');
     var optsWrap = document.getElementById('optsWrap');
     var rev = document.getElementById('revealBox');
+    var tn = document.getElementById('timerNum');
     rev.className = 'reveal';
+    tn.className = 'timer-num';
+    tn.textContent = ROUND_SEC + 's';
+    document.getElementById('timerFill').style.width = '100%';
     document.getElementById('ctaFoot').textContent = '💬 ' + currentQ.cta;
 
     if (currentQ.mode === 'memory') {
-      locked = true; // Jangan terima jawaban saat grid masih hafalan
+      locked = true;
       qText.textContent = 'Hafalkan warna ikon ini!';
       qText.className = 'q-text';
       qSub.textContent = 'Pertanyaan muncul dalam 4,5 detik...';
@@ -305,8 +374,9 @@
       memGrid.innerHTML = currentQ.grid.map(function (c) {
         return '<div class="mem-cell" style="background:' + c.hex + '33;border-color:' + c.hex + ';">' + c.icon + '</div>';
       }).join('');
-      setTimeout(function () {
-        if (!currentQ || currentQ.mode !== 'memory') return;
+      var targetQ = currentQ;
+      memoryTimer = setTimeout(function () {
+        if (currentQ !== targetQ) return;
         memGrid.style.display = 'none';
         qText.textContent = currentQ.question;
         qSub.textContent = currentQ.subHint;
@@ -325,7 +395,7 @@
     if (currentQ.options && currentQ.options.length) {
       optsWrap.style.display = 'grid';
       optsWrap.innerHTML = currentQ.options.map(function (o) {
-        return '<div class="opt"><span class="k">' + o.key + '</span><span>' + o.label + '</span></div>';
+        return '<div class="opt" data-key="' + o.key + '"><span class="k k-' + o.key + '">' + o.key + '</span><span>' + o.label + '</span></div>';
       }).join('');
     } else {
       optsWrap.style.display = 'none';
@@ -336,37 +406,59 @@
 
   function beginTimer() {
     clearInterval(tickTimer);
-    document.getElementById('timerNum').textContent = timeLeft + 's';
+    var tn = document.getElementById('timerNum');
+    tn.textContent = timeLeft + 's';
+    tn.className = 'timer-num';
     document.getElementById('timerFill').style.width = '100%';
     tickTimer = setInterval(function () {
       if (locked) return;
       timeLeft--;
-      document.getElementById('timerNum').textContent = Math.max(0, timeLeft) + 's';
+      tn.textContent = Math.max(0, timeLeft) + 's';
       document.getElementById('timerFill').style.width = Math.max(0, (timeLeft / ROUND_SEC) * 100) + '%';
-      if (timeLeft <= 0) {
-        finishRound(null, true);
+      if (timeLeft <= 5 && timeLeft > 0) {
+        tn.className = 'timer-num urgent';
+        if (window.HondaAudio) window.HondaAudio.sfx.tick(timeLeft <= 3);
       }
+      if (timeLeft <= 0) finishRound(null, true);
     }, 1000);
+  }
+
+  function highlightCorrectOption() {
+    var els = document.querySelectorAll('#optsWrap .opt');
+    if (!els.length || !currentQ) return;
+    var ans = String(currentQ.answerLabel || '').trim().toUpperCase();
+    for (var i = 0; i < els.length; i++) {
+      var k = String(els[i].getAttribute('data-key') || '').toUpperCase();
+      var txt = String(els[i].textContent || '').toUpperCase();
+      var isRight = (k && (ans === k || ans.indexOf(k + ' ') === 0 || ans.indexOf('(' + k + ')') !== -1 || ans.indexOf(txt.slice(1).trim()) !== -1));
+      if (currentQ.options && currentQ.options[i] && currentQ.match(currentQ.options[i].key)) isRight = true;
+      els[i].classList.toggle('is-right', isRight);
+      els[i].classList.toggle('is-dim', !isRight);
+    }
   }
 
   function finishRound(winnerUser, isTimeout) {
     if (locked) return;
     locked = true;
-    clearInterval(tickTimer);
+    clearAllTimers();
+    highlightCorrectOption();
     var rev = document.getElementById('revealBox');
     var rt = document.getElementById('revTitle');
     var re = document.getElementById('revExp');
     if (isTimeout) {
       rev.className = 'reveal is-show is-timeout';
       rt.textContent = '⏰ Waktu habis! Jawaban: ' + currentQ.answerLabel;
-      chime(false);
-      db.timeouts = (db.timeouts || 0) + 1; addLog('TIMEOUT', 'Auto-reveal: ' + currentQ.answerLabel);
+      if (window.HondaAudio) window.HondaAudio.sfx.wrong();
+      db.timeouts = (db.timeouts || 0) + 1;
+      addLog('TIMEOUT', 'Auto-reveal: ' + currentQ.answerLabel);
     } else {
-      db.winners = (db.winners || 0) + 1; scores[winnerUser] = (scores[winnerUser] || 0) + 100; saveDb();
+      db.winners = (db.winners || 0) + 1;
+      scores[winnerUser] = (scores[winnerUser] || 0) + 100;
+      saveDb();
       renderBoard();
       rev.className = 'reveal is-show';
-      rt.textContent = '🏆 @' + winnerUser + ' BENAR (+100)! Jawaban: ' + currentQ.answerLabel;
-      chime(true);
+      rt.textContent = '🏆 @' + winnerUser + ' BENAR (+100)! ' + currentQ.answerLabel;
+      if (window.HondaAudio) window.HondaAudio.sfx.correct();
       addLog('MENANG', '@' + winnerUser + ' menjawab benar: ' + currentQ.answerLabel);
     }
     re.textContent = currentQ.explanation;
@@ -377,20 +469,19 @@
     if (!currentQ || locked) return;
     var u = String(user || 'penonton').replace(/^@/, '').trim() || 'penonton';
     var now = Date.now();
-    if (lastUserAt[u] && now - lastUserAt[u] < 1200) return; // anti-spam ringan
-    lastUserAt[u] = now; db.comments = (db.comments || 0) + 1;
-    if (currentQ.match(text)) {
-      finishRound(u, false);
-    }
+    if (lastUserAt[u] && now - lastUserAt[u] < 1000) return;
+    lastUserAt[u] = now;
+    db.comments = (db.comments || 0) + 1;
+    if (currentQ.match(text)) finishRound(u, false);
   }
 
-  // Connect to Termux TikTok Live WebSocket (same as simulator)
+  // Connect to Termux TikTok Live WebSocket
   var wsDot = document.getElementById('wsDot');
   var wsTxt = document.getElementById('wsTxt');
   function connectWs() {
     try {
       var ws = new WebSocket('ws://127.0.0.1:8080');
-      ws.onopen = function () { wsDot.classList.add('ok'); wsTxt.textContent = 'Live WS ON'; addLog('WS', 'Terhubung ke Termux 8080'); };
+      ws.onopen = function () { wsDot.classList.add('ok'); wsTxt.textContent = 'WS ON'; addLog('WS', 'Terhubung ke Termux 8080'); };
       ws.onmessage = function (ev) {
         try {
           var d = JSON.parse(ev.data);
@@ -399,25 +490,75 @@
           if (msg && (d.type === 'chat' || d.type === 'comment' || !d.type)) handleChat(usr, msg);
         } catch (e) {}
       };
-      ws.onclose = function () { wsDot.classList.remove('ok'); wsTxt.textContent = 'WS Terputus'; setTimeout(connectWs, 4000); };
+      ws.onclose = function () { wsDot.classList.remove('ok'); wsTxt.textContent = 'WS Off'; setTimeout(connectWs, 4000); };
       ws.onerror = function () { wsDot.classList.remove('ok'); };
     } catch (e) {}
   }
   connectWs();
 
-  // UI controls
-  document.getElementById('btnSet').onclick = function () { document.getElementById('setModal').classList.add('open'); };
-  document.getElementById('btnCloseSet').onclick = function () { document.getElementById('setModal').classList.remove('open'); };
-  document.getElementById('btnOpenLog').onclick = function () { document.getElementById('setModal').classList.remove('open'); document.getElementById('logModal').classList.add('open'); };
-  document.getElementById('btnCloseLog').onclick = function () { document.getElementById('logModal').classList.remove('open'); };
-  document.getElementById('btnNextQ').onclick = function () { document.getElementById('setModal').classList.remove('open'); startRound(); };
-  document.getElementById('btnResetScore').onclick = function () { scores = {}; renderBoard(); addLog('INFO', 'Skor direset'); };
+  // UI Controls
+  document.getElementById('audioUnlockBar').onclick = function () {
+    if (window.HondaAudio) { window.HondaAudio.unlock(); window.HondaAudio.sfx.click(); }
+    syncAudioUI();
+  };
+  document.getElementById('btnAudioQuick').onclick = function () {
+    if (window.HondaAudio) window.HondaAudio.toggleAll();
+    syncAudioUI();
+  };
+  document.getElementById('btnBgm').onclick = function () {
+    if (window.HondaAudio) window.HondaAudio.toggleBgm();
+    syncAudioUI();
+  };
+  document.getElementById('btnSfx').onclick = function () {
+    if (window.HondaAudio) window.HondaAudio.toggleSfx();
+    syncAudioUI();
+  };
+  document.getElementById('btnBackHub').onclick = function () {
+    if (window.HondaAudio) window.HondaAudio.sfx.click();
+  };
+  document.getElementById('btnSet').onclick = function () {
+    if (window.HondaAudio) window.HondaAudio.sfx.click();
+    document.getElementById('setModal').classList.add('open');
+  };
+  document.getElementById('btnCloseSet').onclick = function () {
+    if (window.HondaAudio) window.HondaAudio.sfx.click();
+    document.getElementById('setModal').classList.remove('open');
+  };
+  document.getElementById('btnOpenLog').onclick = function () {
+    if (window.HondaAudio) window.HondaAudio.sfx.click();
+    document.getElementById('setModal').classList.remove('open');
+    document.getElementById('logModal').classList.add('open');
+  };
+  document.getElementById('btnCloseLog').onclick = function () {
+    if (window.HondaAudio) window.HondaAudio.sfx.click();
+    document.getElementById('logModal').classList.remove('open');
+  };
+  document.getElementById('btnNextQ').onclick = function () {
+    if (window.HondaAudio) window.HondaAudio.sfx.click();
+    document.getElementById('setModal').classList.remove('open');
+    startRound();
+  };
+  document.getElementById('btnResetScore').onclick = function () {
+    if (window.HondaAudio) window.HondaAudio.sfx.reset();
+    scores = {};
+    db.rounds = 0; db.winners = 0; db.timeouts = 0;
+    renderBoard();
+    addLog('RESET', 'Skor & statistik kuis direset');
+    document.getElementById('setModal').classList.remove('open');
+  };
   document.getElementById('btnTestAns').onclick = function () {
     var inp = document.getElementById('testAnsInput');
-    if (inp.value.trim()) { handleChat('Host', inp.value.trim()); inp.value = ''; document.getElementById('setModal').classList.remove('open'); }
+    if (inp.value.trim()) {
+      handleChat('Host', inp.value.trim());
+      inp.value = '';
+      document.getElementById('setModal').classList.remove('open');
+    }
   };
+  document.getElementById('testAnsInput').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') document.getElementById('btnTestAns').click();
+  });
 
-  // Listen to parent Launcher postMessage (when opened inside #hmlGameFrame)
+  // Listen to parent Launcher postMessage
   window.addEventListener('message', function (ev) {
     try {
       var d = ev.data || {};
@@ -427,12 +568,17 @@
       }
     } catch (err) {}
   });
-  var btnExpK = document.getElementById('btnExportKuis');
-  if (btnExpK) btnExpK.onclick = function () {
+  document.getElementById('btnExportKuis').onclick = function () {
+    if (window.HondaAudio) window.HondaAudio.sfx.click();
     saveDb();
-    var blob = new Blob([JSON.stringify({ app: 'honda-kuis-4in1', version: 'v460', exportedAt: new Date().toISOString(), stats: { rounds: db.rounds, winners: db.winners, timeouts: db.timeouts, comments: db.comments }, scores: db.scores, logs: db.logs }, null, 2)], { type: 'application/json' });
-    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'honda-kuis-databank-v460.json'; a.click();
+    var blob = new Blob([JSON.stringify({
+      app: 'honda-kuis-4in1', version: 'v462', exportedAt: new Date().toISOString(),
+      stats: { rounds: db.rounds, winners: db.winners, timeouts: db.timeouts, comments: db.comments },
+      scores: db.scores, logs: db.logs
+    }, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'honda-kuis-databank-v462.json'; a.click();
   };
+
   renderBoard();
   renderLogs();
   startRound();

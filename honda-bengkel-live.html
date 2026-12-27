@@ -3,82 +3,105 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Bengkel Honda Custom · Live (v461)</title>
+<title>Bengkel Honda Custom · Live (v462)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
     height: 100%; overflow: hidden;
-    background: radial-gradient(circle at 50% 25%, #273041 0%, #0f131b 65%, #07090d 100%);
+    background: radial-gradient(circle at 50% 20%, #273041 0%, #0f131b 65%, #07090d 100%);
     color: #f8fafc; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   }
   .wrap {
     display: flex; flex-direction: column; height: 100%;
-    padding: max(46px, env(safe-area-inset-top, 20px)) 14px max(150px, calc(env(safe-area-inset-bottom, 16px) + 132px));
-    gap: 10px;
+    padding: max(46px, env(safe-area-inset-top, 20px)) 14px max(158px, calc(env(safe-area-inset-bottom, 16px) + 140px));
+    gap: 8px;
   }
-  .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .pill {
-    display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px;
     border: 1px solid rgba(255,255,255,0.2);
     background: linear-gradient(180deg, #2b3444 0%, #161b24 100%);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 3px 10px rgba(0,0,0,0.4);
-    color: #fff; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer;
+    color: #fff; font-size: 11.5px; font-weight: 700; text-decoration: none; cursor: pointer;
+    white-space: nowrap;
   }
-  .ws-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; }
+  .pill.is-on { border-color: rgba(52,211,153,0.55); color: #d1fae5; }
+  .ws-dot { width: 7px; height: 7px; border-radius: 50%; background: #ef4444; flex-shrink: 0; }
   .ws-dot.ok { background: #22c55e; box-shadow: 0 0 8px rgba(34,197,94,0.7); }
+
+  .audio-bar {
+    display: none; align-items: center; justify-content: center; gap: 6px;
+    padding: 6px 12px; border-radius: 999px; align-self: center;
+    background: linear-gradient(180deg, #92400e 0%, #78350f 100%);
+    border: 1px solid rgba(253,230,138,0.5);
+    color: #fef3c7; font-size: 11px; font-weight: 800; cursor: pointer;
+  }
+  .audio-bar.is-show { display: inline-flex; }
 
   .stage {
     flex: 1; min-height: 0; position: relative; border-radius: 22px;
-    background: radial-gradient(circle at 50% 60%, rgba(56,189,248,0.08) 0%, rgba(16,21,31,0.98) 68%, #0a0d14 100%), linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px); background-size: 100% 100%, 24px 24px, 24px 24px;
+    background:
+      radial-gradient(circle at 50% 56%, rgba(56,189,248,0.12) 0%, rgba(16,21,31,0.96) 66%, #0a0d14 100%),
+      linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
+    background-size: 100% 100%, 24px 24px, 24px 24px;
     border: 1px solid rgba(255,255,255,0.18);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 16px 36px rgba(0,0,0,0.5);
     display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px;
     overflow: hidden;
   }
   .status-bar {
-    position: absolute; top: 12px; left: 12px; right: 12px;
+    position: absolute; top: 10px; left: 10px; right: 10px;
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 8px 12px; border-radius: 12px;
-    background: rgba(15,20,29,0.85); border: 1px solid rgba(255,255,255,0.16);
-    font-size: 11.5px; font-weight: 800;
+    padding: 7px 11px; border-radius: 12px;
+    background: rgba(15,20,29,0.88); border: 1px solid rgba(255,255,255,0.16);
+    font-size: 11px; font-weight: 800;
+  }
+  .status-bar.is-working {
+    border-color: rgba(245,158,11,0.65);
+    box-shadow: 0 0 14px rgba(245,158,11,0.22);
   }
   .work-prog {
-    position: absolute; bottom: 14px; left: 16px; right: 16px; height: 6px;
+    position: absolute; bottom: 12px; left: 14px; right: 14px; height: 7px;
     border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; display: none;
   }
   .work-prog.active { display: block; }
-  .work-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #ef4444); transition: width 0.1s linear; }
+  .work-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #ef4444); transition: width 0.09s linear; }
 
   .spark {
     position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #fde047;
     box-shadow: 0 0 10px #f59e0b; pointer-events: none; opacity: 0;
   }
   @keyframes sparkPop {
-    0% { opacity: 1; transform: translate(0,0) scale(1.2); }
+    0% { opacity: 1; transform: translate(0,0) scale(1.25); }
     100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); }
   }
 
-  .spec-row {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
-  }
+  .spec-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
   .spec-chip {
     padding: 6px 8px; border-radius: 11px; text-align: center;
     background: linear-gradient(180deg, #242d3d 0%, #151a24 100%);
     border: 1px solid rgba(255,255,255,0.14);
-    font-size: 10px; font-weight: 800;
+    font-size: 10px; font-weight: 800; color: rgba(248,250,252,0.72);
+    transition: border-color 0.2s ease, background 0.2s ease;
   }
-  .spec-chip small { display: block; font-size: 8.5px; color: rgba(255,255,255,0.58); font-weight: 700; }
+  .spec-chip.is-filled {
+    border-color: rgba(251,191,36,0.52);
+    color: #fef3c7;
+    background: linear-gradient(180deg, rgba(146,64,14,0.34) 0%, rgba(21,26,36,0.96) 100%);
+  }
+  .spec-chip small { display: block; font-size: 8.5px; color: rgba(255,255,255,0.55); font-weight: 700; margin-bottom: 1px; }
 
   .cta-box {
-    padding: 10px 12px; border-radius: 14px; text-align: center;
+    padding: 9px 12px; border-radius: 14px; text-align: center;
     background: linear-gradient(180deg, #273041 0%, #151a23 100%);
-    border: 1px solid rgba(255,255,255,0.16);
+    border: 1px solid rgba(253,230,138,0.22);
     font-size: 11.5px; font-weight: 800; color: #fde68a; line-height: 1.35;
   }
-  .cta-box span { display: block; font-size: 10px; color: rgba(255,255,255,0.8); font-weight: 600; margin-top: 2px; }
+  .cta-box span { display: block; font-size: 10px; color: rgba(255,255,255,0.82); font-weight: 600; margin-top: 2px; }
 
   .modal {
-    display: none; position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.65);
+    display: none; position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.68);
     align-items: center; justify-content: center; padding: 18px;
   }
   .modal.open { display: flex; }
@@ -97,33 +120,34 @@
   .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
   .log-list { max-height: 260px; overflow-y: auto; font-size: 11px; display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
   .log-item { padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.06); }
-  html.is-ios .wrap { padding-top: max(68px, calc(env(safe-area-inset-top, 59px) + 12px)); padding-bottom: max(168px, calc(env(safe-area-inset-bottom, 34px) + 136px)); }
+  html.is-ios .wrap {
+    padding-top: max(68px, calc(env(safe-area-inset-top, 59px) + 12px));
+    padding-bottom: max(172px, calc(env(safe-area-inset-bottom, 34px) + 140px));
+  }
 </style>
 <script>(function(){if(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){document.documentElement.classList.add('is-ios');}})();</script>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <a class="pill" href="honda-game-hub.html">‹ Game</a>
-    <div class="pill"><span class="ws-dot" id="wsDot"></span><span id="wsTxt">WS Terputus</span></div>
+    <a class="pill" href="honda-game-hub.html?v=462" id="btnBackHub">‹ Game</a>
+    <div class="pill"><span class="ws-dot" id="wsDot"></span><span id="wsTxt">WS Off</span></div>
+    <button type="button" class="pill is-on" id="btnAudioQuick">🔊 Suara</button>
     <button type="button" class="pill" id="btnSet">⚙ Atur</button>
   </div>
 
+  <button type="button" class="audio-bar" id="audioUnlockBar">🔊 Ketuk untuk Aktifkan Musik &amp; Efek Bengkel</button>
+
   <div class="stage" id="stage">
-    <div class="status-bar">
+    <div class="status-bar" id="statusBar">
       <span id="workStatus">🛠 Siap terima perintah rakit!</span>
-      <span id="queueBadge" style="color:#fde68a;">Antri: 0</span>
+      <span id="queueBadge" style="color:#fde68a;flex-shrink:0;">Antri: 0</span>
     </div>
 
-    <!-- Modular SVG Motor dari Rangka (tajam, ringan, tanpa gambar eksternal) -->
     <svg id="bikeSvg" viewBox="0 0 360 220" width="100%" style="max-width:340px;margin-top:20px;">
-      <!-- Floor Shadow -->
-      <ellipse cx="180" cy="188" rx="135" ry="12" fill="rgba(0,0,0,0.45)" />
-      <!-- Aksesoris (Belakang / Atas) -->
+      <ellipse cx="180" cy="188" rx="135" ry="12" fill="rgba(0,0,0,0.48)" />
       <g id="layerAcc"></g>
-      <!-- Knalpot -->
       <g id="layerExhaust"></g>
-      <!-- Rangka Dasar (Selalu Ada) -->
       <g id="layerFrame" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none">
         <path d="M92 145 L145 145 L215 108 L262 145" />
         <path d="M145 145 L155 102 L222 102 L215 108" />
@@ -131,13 +155,9 @@
         <path d="M92 145 L155 102" />
         <rect x="150" y="130" width="46" height="22" rx="6" fill="#334155" stroke="#64748b" stroke-width="3" />
       </g>
-      <!-- Bodi / Cat -->
       <g id="layerBody"></g>
-      <!-- Jok -->
       <g id="layerSeat"></g>
-      <!-- Stang -->
       <g id="layerHandle"></g>
-      <!-- Ban Belakang & Depan -->
       <g id="layerWheels"></g>
     </svg>
 
@@ -145,12 +165,12 @@
   </div>
 
   <div class="spec-row">
-    <div class="spec-chip"><small>BAN</small><span id="spBan">Standar</span></div>
-    <div class="spec-chip"><small>CAT / BODI</small><span id="spCat">Rangka</span></div>
-    <div class="spec-chip"><small>KNALPOT</small><span id="spKnalpot">Belum Ada</span></div>
-    <div class="spec-chip"><small>JOK</small><span id="spJok">Belum Ada</span></div>
-    <div class="spec-chip"><small>STANG</small><span id="spStang">Standar</span></div>
-    <div class="spec-chip"><small>AKSESORIS</small><span id="spAcc">Polos</span></div>
+    <div class="spec-chip" id="chipBan"><small>BAN</small><span id="spBan">Standar</span></div>
+    <div class="spec-chip" id="chipCat"><small>CAT / BODI</small><span id="spCat">Rangka</span></div>
+    <div class="spec-chip" id="chipKnalpot"><small>KNALPOT</small><span id="spKnalpot">Belum Ada</span></div>
+    <div class="spec-chip" id="chipJok"><small>JOK</small><span id="spJok">Belum Ada</span></div>
+    <div class="spec-chip" id="chipStang"><small>STANG</small><span id="spStang">Standar</span></div>
+    <div class="spec-chip" id="chipAcc"><small>AKSESORIS</small><span id="spAcc">Polos</span></div>
   </div>
 
   <div class="cta-box">
@@ -163,13 +183,15 @@
   <div class="sheet">
     <h3>⚙ Pengaturan Bengkel <button type="button" class="pill" id="btnCloseSet">×</button></h3>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      <button type="button" class="pill is-on" id="btnBgm" style="justify-content:center;">♪ Musik ON</button>
+      <button type="button" class="pill is-on" id="btnSfx" style="justify-content:center;">🔊 SFX ON</button>
       <button type="button" class="pill" id="btnResetBike" style="justify-content:center;">↺ Ke Rangka</button>
-      <button type="button" class="pill" id="btnOpenLog" style="justify-content:center;">📋 Log Bengkel</button>
-      <a class="pill" href="honda-game-hub.html" style="justify-content:center;grid-column:span 2;">🎮 Kembali ke Pilih Game</a>
+      <button type="button" class="pill" id="btnOpenLog" style="justify-content:center;">📋 Data &amp; Log</button>
+      <a class="pill" href="honda-game-hub.html?v=462" style="justify-content:center;grid-column:span 2;">🎮 Kembali ke Pilih Game</a>
     </div>
     <div style="font-size:11px;color:rgba(255,255,255,0.72);margin-top:6px;">Tes Perintah Komen:</div>
     <div class="test-row">
-      <input id="testCmd" placeholder="mis. ganti ban sepeda" />
+      <input id="testCmd" placeholder="mis. ban traktor cat pink" />
       <button type="button" class="pill" id="btnSendCmd">Rakit</button>
     </div>
     <div class="quick-grid">
@@ -185,35 +207,58 @@
 
 <div class="modal" id="logModal">
   <div class="sheet">
-    <h3>📋 Log & Wishlist <span style="display:flex;gap:6px;"><button type="button" class="pill" id="btnExportBkl">⬇ JSON</button><button type="button" class="pill" id="btnCloseLog">×</button></span></h3>
+    <h3>📋 Log &amp; Wishlist <span style="display:flex;gap:6px;"><button type="button" class="pill" id="btnExportBkl">⬇ JSON</button><button type="button" class="pill" id="btnCloseLog">×</button></span></h3>
+    <div style="font-size:11px;color:#fde68a;" id="logStats">0 rakit selesai · 0 wishlist</div>
     <div class="log-list" id="logList"></div>
   </div>
 </div>
 
+<script src="honda-audio-engine.js?v=462"></script>
 <script>
 (function () {
   'use strict';
-  var WORK_MS = 3200;
+  var WORK_MS = 2800;
   var state = {
-    ban: 'standar',
-    cat: null,
-    catName: 'Rangka',
-    knalpot: null,
-    jok: null,
-    stang: 'standar',
-    acc: null
+    ban: 'standar', cat: null, catName: 'Rangka',
+    knalpot: null, jok: null, stang: 'standar', acc: null
   };
   var isWorking = false;
-  var latestPendingCmd = null; // Single-slot LIFO (Finish-First)
-  var DB_KEY_B = 'honda_bengkel_databank_v460';
+  var workIv = null;
+  var nextWorkTimer = null;
+  var queue = []; // max 3 queued commands (clean & responsive)
+  var DB_KEY_B = 'honda_bengkel_databank_v462';
   var dbB = { builds: 0, wishlist: [], logs: [], topParts: {} };
-  try { var _sb = JSON.parse(localStorage.getItem(DB_KEY_B) || 'null'); if (_sb && typeof _sb === 'object') dbB = Object.assign(dbB, _sb); } catch (e) {}
+  try {
+    var _sb = JSON.parse(localStorage.getItem(DB_KEY_B) || localStorage.getItem('honda_bengkel_databank_v460') || 'null');
+    if (_sb && typeof _sb === 'object') dbB = Object.assign(dbB, _sb);
+  } catch (e) {}
   var logs = dbB.logs || [];
+
   function saveDbB() {
     dbB.logs = logs.slice(0, 200);
     dbB.wishlist = (dbB.wishlist || []).slice(0, 300);
     try { localStorage.setItem(DB_KEY_B, JSON.stringify(dbB)); } catch (e) {}
   }
+
+  function syncAudioUI() {
+    if (!window.HondaAudio) return;
+    var p = window.HondaAudio.getPrefs();
+    var anyOn = p.bgmOn || p.sfxOn;
+    var bq = document.getElementById('btnAudioQuick');
+    var bb = document.getElementById('btnBgm');
+    var bs = document.getElementById('btnSfx');
+    var bar = document.getElementById('audioUnlockBar');
+    if (bq) { bq.classList.toggle('is-on', anyOn); bq.textContent = anyOn ? '🔊 Suara' : '🔇 Bisu'; }
+    if (bb) { bb.classList.toggle('is-on', p.bgmOn); bb.textContent = p.bgmOn ? '♪ Musik ON' : '♪ Musik OFF'; }
+    if (bs) { bs.classList.toggle('is-on', p.sfxOn); bs.textContent = p.sfxOn ? '🔊 SFX ON' : '🔇 SFX OFF'; }
+    if (bar) bar.classList.toggle('is-show', anyOn && !window.HondaAudio.isReady());
+  }
+  if (window.HondaAudio) {
+    window.HondaAudio.onChange(syncAudioUI);
+    window.HondaAudio.startBgm('garage');
+    setInterval(syncAudioUI, 1500);
+  }
+  syncAudioUI();
 
   var COLOR_MAP = {
     merah: '#ef4444', red: '#ef4444', burgundy: '#881337', marun: '#881337',
@@ -225,11 +270,17 @@
     silver: '#cbd5e1', abu: '#64748b', oranye: '#f97316', oren: '#f97316', cokelat: '#92400e', coklat: '#92400e'
   };
 
+  function updateQueueBadge() {
+    document.getElementById('queueBadge').textContent = 'Antri: ' + queue.length;
+  }
+
   function addLog(tag, msg) {
     var t = new Date().toTimeString().slice(0, 8);
     logs.unshift({ t: t, tag: tag, msg: msg });
     if (logs.length > 200) logs.pop();
     saveDbB();
+    var st = document.getElementById('logStats');
+    if (st) st.textContent = (dbB.builds || 0) + ' rakit selesai · ' + (dbB.wishlist ? dbB.wishlist.length : 0) + ' wishlist';
     var el = document.getElementById('logList');
     if (el) el.innerHTML = logs.slice(0, 60).map(function (i) {
       return '<div class="log-item"><strong>[' + i.t + ' ' + i.tag + ']</strong> ' + String(i.msg).replace(/</g, '&lt;') + '</div>';
@@ -237,7 +288,6 @@
   }
 
   function renderMotor() {
-    // 1. Wheels
     var wEl = document.getElementById('layerWheels');
     var drawWheel = function (cx, cy, kind) {
       if (kind === 'sepeda') {
@@ -259,16 +309,12 @@
     };
     wEl.innerHTML = drawWheel(92, 148, state.ban) + drawWheel(262, 148, state.ban);
 
-    // 2. Body / Paint
     var bEl = document.getElementById('layerBody');
     if (state.cat) {
-      bEl.innerHTML = '<path d="M72 102 L145 96 L215 96 L256 64 L276 92 L242 132 L140 138 L82 126 Z" fill="' + state.cat + '" fill-opacity="0.92" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>' +
+      bEl.innerHTML = '<path d="M72 102 L145 96 L215 96 L256 64 L276 92 L242 132 L140 138 L82 126 Z" fill="' + state.cat + '" fill-opacity="0.92" stroke="rgba(255,255,255,0.48)" stroke-width="2"/>' +
                       '<circle cx="268" cy="76" r="10" fill="#fef08a" stroke="#fff" stroke-width="2"/>';
-    } else {
-      bEl.innerHTML = '';
-    }
+    } else { bEl.innerHTML = ''; }
 
-    // 3. Exhaust
     var eEl = document.getElementById('layerExhaust');
     if (state.knalpot === 'bambu') {
       eEl.innerHTML = '<rect x="38" y="130" width="96" height="16" rx="4" fill="#a3e635" stroke="#4d7c0f" stroke-width="2"/>' +
@@ -283,7 +329,6 @@
       eEl.innerHTML = '<path d="M135 144 L52 124 L48 136 L132 152 Z" fill="#1e293b" stroke="#e2e8f0" stroke-width="2"/>';
     } else { eEl.innerHTML = ''; }
 
-    // 4. Seat
     var sEl = document.getElementById('layerSeat');
     if (state.jok === 'sofa') {
       sEl.innerHTML = '<rect x="108" y="68" width="96" height="32" rx="14" fill="#b91c1c" stroke="#fca5a5" stroke-width="2"/>' +
@@ -294,7 +339,6 @@
       sEl.innerHTML = '<path d="M112 96 Q156 80 206 94 L198 104 L112 104 Z" fill="#1e293b" stroke="#64748b" stroke-width="2"/>';
     } else { sEl.innerHTML = ''; }
 
-    // 5. Handlebar
     var hEl = document.getElementById('layerHandle');
     if (state.stang === 'chopper') {
       hEl.innerHTML = '<path d="M235 66 L220 26 L202 26 M235 66 L248 26 L264 26" stroke="#e2e8f0" stroke-width="5" fill="none" stroke-linecap="round"/>';
@@ -302,7 +346,6 @@
       hEl.innerHTML = '<path d="M235 66 L216 58 M235 66 L252 60" stroke="#e2e8f0" stroke-width="5" fill="none" stroke-linecap="round"/>';
     }
 
-    // 6. Accessories
     var aEl = document.getElementById('layerAcc');
     if (state.acc === 'sayap') {
       aEl.innerHTML = '<path d="M150 98 L82 44 L132 76 L190 92 Z" fill="#38bdf8" fill-opacity="0.88" stroke="#e0f2fe" stroke-width="2"/>';
@@ -315,41 +358,46 @@
       aEl.innerHTML = '<path d="M236 62 Q220 28 198 34 M246 62 Q264 28 286 34" stroke="#fde047" stroke-width="6" fill="none" stroke-linecap="round"/>';
     } else { aEl.innerHTML = ''; }
 
-    // Labels
+    // Labels & filled highlights
     document.getElementById('spBan').textContent = state.ban.toUpperCase();
     document.getElementById('spCat').textContent = state.catName;
     document.getElementById('spKnalpot').textContent = state.knalpot ? state.knalpot.toUpperCase() : 'Belum Ada';
     document.getElementById('spJok').textContent = state.jok ? state.jok.toUpperCase() : 'Belum Ada';
     document.getElementById('spStang').textContent = state.stang.toUpperCase();
     document.getElementById('spAcc').textContent = state.acc ? state.acc.toUpperCase() : 'Polos';
+    document.getElementById('chipBan').classList.toggle('is-filled', state.ban !== 'standar');
+    document.getElementById('chipCat').classList.toggle('is-filled', !!state.cat);
+    document.getElementById('chipKnalpot').classList.toggle('is-filled', !!state.knalpot);
+    document.getElementById('chipJok').classList.toggle('is-filled', !!state.jok);
+    document.getElementById('chipStang').classList.toggle('is-filled', state.stang !== 'standar');
+    document.getElementById('chipAcc').classList.toggle('is-filled', !!state.acc);
   }
 
-  function parseCommand(raw) {
+  function parseCommands(raw) {
     var s = String(raw || '').toLowerCase();
     var ops = [];
-    // Wheels
     if (/(sepeda|ontel|tipis)/.test(s)) ops.push({ slot: 'ban', val: 'sepeda', label: 'Ban Sepeda' });
     else if (/(traktor|gede|besar|tank|offroad)/.test(s)) ops.push({ slot: 'ban', val: 'traktor', label: 'Ban Traktor' });
     else if (/(donat|kue|roti)/.test(s)) ops.push({ slot: 'ban', val: 'donat', label: 'Ban Donat' });
     else if (/(ban standar|ban ori|ban biasa)/.test(s)) ops.push({ slot: 'ban', val: 'standar', label: 'Ban Standar' });
-    // Exhaust
+
     if (/(bambu|pring)/.test(s)) ops.push({ slot: 'knalpot', val: 'bambu', label: 'Knalpot Bambu' });
     else if (/(kaleng|kerupuk)/.test(s)) ops.push({ slot: 'knalpot', val: 'kaleng', label: 'Knalpot Kaleng' });
     else if (/(jet|roket|turbo|api)/.test(s)) ops.push({ slot: 'knalpot', val: 'jet', label: 'Knalpot Jet' });
     else if (/(knalpot|racing|bobok)/.test(s)) ops.push({ slot: 'knalpot', val: 'racing', label: 'Knalpot Racing' });
-    // Seat
+
     if (/(sofa|kasur|empuk|bantal)/.test(s)) ops.push({ slot: 'jok', val: 'sofa', label: 'Jok Sofa' });
     else if (/(kayu|papan|bangku)/.test(s)) ops.push({ slot: 'jok', val: 'kayu', label: 'Jok Kayu' });
     else if (/\bjok\b/.test(s)) ops.push({ slot: 'jok', val: 'standar', label: 'Jok Standar' });
-    // Handlebar
+
     if (/(chopper|tinggi|ape|harley)/.test(s)) ops.push({ slot: 'stang', val: 'chopper', label: 'Stang Chopper' });
     else if (/(stang standar|stang biasa)/.test(s)) ops.push({ slot: 'stang', val: 'standar', label: 'Stang Standar' });
-    // Accessories
+
     if (/(sayap|pesawat|terbang)/.test(s)) ops.push({ slot: 'acc', val: 'sayap', label: 'Sayap Pesawat' });
     else if (/(payung|tenda|hujan)/.test(s)) ops.push({ slot: 'acc', val: 'payung', label: 'Payung' });
     else if (/(keranjang|pasar|sayur)/.test(s)) ops.push({ slot: 'acc', val: 'keranjang', label: 'Keranjang Pasar' });
     else if (/(tanduk|banteng|setan)/.test(s)) ops.push({ slot: 'acc', val: 'tanduk', label: 'Tanduk' });
-    // Colors
+
     var colKeys = Object.keys(COLOR_MAP);
     for (var i = 0; i < colKeys.length; i++) {
       var ck = colKeys[i];
@@ -358,7 +406,7 @@
         break;
       }
     }
-    return ops.length ? ops[0] : null;
+    return ops;
   }
 
   function spawnSparks() {
@@ -368,8 +416,8 @@
       sp.className = 'spark';
       sp.style.left = (35 + Math.random() * 30) + '%';
       sp.style.top = (42 + Math.random() * 25) + '%';
-      sp.style.setProperty('--dx', ((Math.random() - 0.5) * 90) + 'px');
-      sp.style.setProperty('--dy', ((Math.random() - 0.7) * 80) + 'px');
+      sp.style.setProperty('--dx', ((Math.random() - 0.5) * 95) + 'px');
+      sp.style.setProperty('--dy', ((Math.random() - 0.7) * 85) + 'px');
       sp.style.animation = 'sparkPop 0.65s ease-out forwards';
       st.appendChild(sp);
       setTimeout((function (el) { return function () { if (el.parentNode) el.parentNode.removeChild(el); }; })(sp), 700);
@@ -378,62 +426,80 @@
 
   function executeWork(user, op, rawTxt) {
     isWorking = true;
+    document.getElementById('statusBar').classList.add('is-working');
     document.getElementById('workStatus').textContent = '🔧 @' + user + ' · Pasang ' + op.label + '...';
-    document.getElementById('queueBadge').textContent = 'Antri: ' + (latestPendingCmd ? 1 : 0);
+    updateQueueBadge();
     var prog = document.getElementById('workProg');
     var fill = document.getElementById('workFill');
     prog.classList.add('active');
     fill.style.width = '0%';
     spawnSparks();
+    if (window.HondaAudio) {
+      if (op.slot === 'cat') window.HondaAudio.sfx.spray();
+      else window.HondaAudio.sfx.weld();
+    }
     var start = Date.now();
-    var iv = setInterval(function () {
-      var pct = Math.min(100, ((Date.now() - start) / WORK_MS) * 100);
+    var lastSoundAt = start;
+    clearInterval(workIv);
+    workIv = setInterval(function () {
+      var now = Date.now();
+      var pct = Math.min(100, ((now - start) / WORK_MS) * 100);
       fill.style.width = pct + '%';
       if (Math.random() < 0.28) spawnSparks();
-      if (pct >= 100) {
-        clearInterval(iv);
-        state[op.slot] = op.val;
-        if (op.catName) state.catName = op.catName;
-        renderMotor();
-        prog.classList.remove('active');
-        document.getElementById('workStatus').textContent = '✅ Selesai! ' + op.label + ' (@' + user + ')';
-        addLog('RAKIT', '@' + user + ' -> ' + op.label + ' ("' + rawTxt + '")');
-        isWorking = false;
-        if (latestPendingCmd) {
-          var next = latestPendingCmd;
-          latestPendingCmd = null;
-          document.getElementById('queueBadge').textContent = 'Antri: 0';
-          setTimeout(function () { executeWork(next.user, next.op, next.raw); }, 450);
+      if (now - lastSoundAt > 780 && pct < 92) {
+        lastSoundAt = now;
+        if (window.HondaAudio) {
+          if (op.slot === 'cat') window.HondaAudio.sfx.spray();
+          else window.HondaAudio.sfx.weld();
         }
       }
-    }, 100);
+      if (pct >= 100) {
+        clearInterval(workIv); workIv = null;
+        state[op.slot] = op.val;
+        if (op.catName) state.catName = op.catName;
+        dbB.builds = (dbB.builds || 0) + 1;
+        dbB.topParts[op.label] = (dbB.topParts[op.label] || 0) + 1;
+        saveDbB();
+        renderMotor();
+        prog.classList.remove('active');
+        document.getElementById('statusBar').classList.remove('is-working');
+        document.getElementById('workStatus').textContent = '✅ Selesai! ' + op.label + ' (@' + user + ')';
+        if (window.HondaAudio) window.HondaAudio.sfx.done();
+        addLog('RAKIT', '@' + user + ' -> ' + op.label + ' ("' + rawTxt + '")');
+        isWorking = false;
+        if (queue.length > 0) {
+          var next = queue.shift();
+          updateQueueBadge();
+          nextWorkTimer = setTimeout(function () { executeWork(next.user, next.op, next.raw); }, 380);
+        }
+      }
+    }, 90);
   }
 
   function submitComment(user, text) {
-    var op = parseCommand(text);
+    var ops = parseCommands(text);
     var uClean = String(user || 'penonton').replace(/^@/, '').trim() || 'penonton';
-    if (!op) {
+    if (!ops.length) {
       var cleanTxt = String(text || '').trim();
       if (cleanTxt.length >= 3 && cleanTxt.length <= 60) {
         dbB.wishlist = dbB.wishlist || [];
         dbB.wishlist.unshift({ t: new Date().toTimeString().slice(0, 8), user: uClean, text: cleanTxt });
         addLog('WISHLIST', '@' + uClean + ': "' + cleanTxt + '"');
-        if (!isWorking) document.getElementById('workStatus').textContent = '📝 Wishlist @' + uClean + ': "' + cleanTxt.slice(0, 24) + '"';
+        if (!isWorking) document.getElementById('workStatus').textContent = '📝 Wishlist @' + uClean + ': "' + cleanTxt.slice(0, 22) + '"';
       }
       return;
     }
-    dbB.builds = (dbB.builds || 0) + 1;
-    dbB.topParts[op.label] = (dbB.topParts[op.label] || 0) + 1;
-    saveDbB();
-    var u = String(user || 'penonton').replace(/^@/, '').trim() || 'penonton';
-    if (isWorking) {
-      // Strict Finish-First: simpan 1 perintah terbaru saja tanpa memutus pengerjaan aktif
-      latestPendingCmd = { user: u, op: op, raw: text };
-      document.getElementById('queueBadge').textContent = 'Antri: 1';
-      addLog('ANTRI', '@' + u + ' ditahan sampai selesai: ' + op.label);
-      return;
+    for (var i = 0; i < ops.length; i++) {
+      var op = ops[i];
+      if (!isWorking && i === 0) {
+        executeWork(uClean, op, text);
+      } else {
+        if (queue.length >= 3) queue.shift();
+        queue.push({ user: uClean, op: op, raw: text });
+        updateQueueBadge();
+        addLog('ANTRI', '@' + uClean + ' masuk antrian: ' + op.label);
+      }
     }
-    executeWork(u, op, text);
   }
 
   var wsDot = document.getElementById('wsDot');
@@ -441,7 +507,7 @@
   function connectWs() {
     try {
       var ws = new WebSocket('ws://127.0.0.1:8080');
-      ws.onopen = function () { wsDot.classList.add('ok'); wsTxt.textContent = 'Live WS ON'; addLog('WS', 'Terhubung ke Termux 8080'); };
+      ws.onopen = function () { wsDot.classList.add('ok'); wsTxt.textContent = 'WS ON'; addLog('WS', 'Terhubung ke Termux 8080'); };
       ws.onmessage = function (ev) {
         try {
           var d = JSON.parse(ev.data);
@@ -450,27 +516,74 @@
           if (msg && (d.type === 'chat' || d.type === 'comment' || !d.type)) submitComment(usr, msg);
         } catch (e) {}
       };
-      ws.onclose = function () { wsDot.classList.remove('ok'); wsTxt.textContent = 'WS Terputus'; setTimeout(connectWs, 4000); };
+      ws.onclose = function () { wsDot.classList.remove('ok'); wsTxt.textContent = 'WS Off'; setTimeout(connectWs, 4000); };
       ws.onerror = function () { wsDot.classList.remove('ok'); };
     } catch (e) {}
   }
   connectWs();
 
-  document.getElementById('btnSet').onclick = function () { document.getElementById('setModal').classList.add('open'); };
-  document.getElementById('btnCloseSet').onclick = function () { document.getElementById('setModal').classList.remove('open'); };
-  document.getElementById('btnOpenLog').onclick = function () { document.getElementById('setModal').classList.remove('open'); document.getElementById('logModal').classList.add('open'); };
-  document.getElementById('btnCloseLog').onclick = function () { document.getElementById('logModal').classList.remove('open'); };
-  document.getElementById('btnResetBike').onclick = function () {
-    state = { ban: 'standar', cat: null, catName: 'Rangka', knalpot: null, jok: null, stang: 'standar', acc: null };
-    latestPendingCmd = null;
-    renderMotor();
+  document.getElementById('audioUnlockBar').onclick = function () {
+    if (window.HondaAudio) { window.HondaAudio.unlock(); window.HondaAudio.sfx.click(); }
+    syncAudioUI();
+  };
+  document.getElementById('btnAudioQuick').onclick = function () {
+    if (window.HondaAudio) window.HondaAudio.toggleAll();
+    syncAudioUI();
+  };
+  document.getElementById('btnBgm').onclick = function () {
+    if (window.HondaAudio) window.HondaAudio.toggleBgm();
+    syncAudioUI();
+  };
+  document.getElementById('btnSfx').onclick = function () {
+    if (window.HondaAudio) window.HondaAudio.toggleSfx();
+    syncAudioUI();
+  };
+  document.getElementById('btnBackHub').onclick = function () {
+    if (window.HondaAudio) window.HondaAudio.sfx.click();
+  };
+  document.getElementById('btnSet').onclick = function () {
+    if (window.HondaAudio) window.HondaAudio.sfx.click();
+    document.getElementById('setModal').classList.add('open');
+  };
+  document.getElementById('btnCloseSet').onclick = function () {
+    if (window.HondaAudio) window.HondaAudio.sfx.click();
     document.getElementById('setModal').classList.remove('open');
-    addLog('RESET', 'Motor dikembalikan ke kondisi rangka');
+  };
+  document.getElementById('btnOpenLog').onclick = function () {
+    if (window.HondaAudio) window.HondaAudio.sfx.click();
+    document.getElementById('setModal').classList.remove('open');
+    document.getElementById('logModal').classList.add('open');
+  };
+  document.getElementById('btnCloseLog').onclick = function () {
+    if (window.HondaAudio) window.HondaAudio.sfx.click();
+    document.getElementById('logModal').classList.remove('open');
+  };
+  document.getElementById('btnResetBike').onclick = function () {
+    clearInterval(workIv); workIv = null;
+    clearTimeout(nextWorkTimer); nextWorkTimer = null;
+    isWorking = false;
+    queue = [];
+    updateQueueBadge();
+    document.getElementById('workProg').classList.remove('active');
+    document.getElementById('statusBar').classList.remove('is-working');
+    document.getElementById('workStatus').textContent = '↺ Motor direset ke rangka polos!';
+    state = { ban: 'standar', cat: null, catName: 'Rangka', knalpot: null, jok: null, stang: 'standar', acc: null };
+    renderMotor();
+    if (window.HondaAudio) window.HondaAudio.sfx.reset();
+    document.getElementById('setModal').classList.remove('open');
+    addLog('RESET', 'Motor dikembalikan ke rangka polos');
   };
   document.getElementById('btnSendCmd').onclick = function () {
     var inp = document.getElementById('testCmd');
-    if (inp.value.trim()) { submitComment('Host', inp.value.trim()); inp.value = ''; document.getElementById('setModal').classList.remove('open'); }
+    if (inp.value.trim()) {
+      submitComment('Host', inp.value.trim());
+      inp.value = '';
+      document.getElementById('setModal').classList.remove('open');
+    }
   };
+  document.getElementById('testCmd').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') document.getElementById('btnSendCmd').click();
+  });
   var qBtns = document.querySelectorAll('[data-q]');
   for (var qi = 0; qi < qBtns.length; qi++) {
     qBtns[qi].onclick = function () {
@@ -488,14 +601,18 @@
       }
     } catch (err) {}
   });
-  var btnExpB = document.getElementById('btnExportBkl');
-  if (btnExpB) btnExpB.onclick = function () {
+  document.getElementById('btnExportBkl').onclick = function () {
+    if (window.HondaAudio) window.HondaAudio.sfx.click();
     saveDbB();
-    var blob = new Blob([JSON.stringify({ app: 'honda-bengkel-custom', version: 'v460', exportedAt: new Date().toISOString(), builds: dbB.builds, topParts: dbB.topParts, wishlist: dbB.wishlist, logs: dbB.logs }, null, 2)], { type: 'application/json' });
-    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'honda-bengkel-databank-v460.json'; a.click();
+    var blob = new Blob([JSON.stringify({
+      app: 'honda-bengkel-custom', version: 'v462', exportedAt: new Date().toISOString(),
+      builds: dbB.builds, topParts: dbB.topParts, wishlist: dbB.wishlist, logs: dbB.logs
+    }, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'honda-bengkel-databank-v462.json'; a.click();
   };
+
   renderMotor();
-  addLog('GAME', 'Bengkel Honda Custom v460 siap menerima perintah');
+  addLog('GAME', 'Bengkel Honda Custom v462 siap (BGM + SFX aktif)');
 })();
 </script>
 </body>

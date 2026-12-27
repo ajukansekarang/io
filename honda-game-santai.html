@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
 <meta name="theme-color" content="#0d111a" />
-<title>Sirkuit GP Honda · Live Broadcast (v461)</title>
+<title>Sirkuit GP Honda · 3D Live (v462)</title>
 <style>
   /* Apple iOS Human Interface Guidelines (Dark Mode Frosted Glass Tokens) */
   :root {
@@ -360,7 +360,8 @@
   .v456-chip .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(255,255,255,0.35); }
   .dealer-bar { padding: 7px 10px 6px !important; border-radius: 14px !important; }
   .bt-pill { max-width: 112px; }
-  #audioHint, .audio-hint, .sound-unlock { top: 215px !important; bottom: auto !important; font-size: 10px !important; padding: 5px 10px !important; }
+  #audioUnlockPill, #audioHint, .audio-hint, .sound-unlock { top: 215px !important; bottom: auto !important; font-size: 10.5px !important; padding: 6px 12px !important; background: linear-gradient(180deg, #92400e 0%, #78350f 100%) !important; border: 1px solid rgba(253,230,138,0.55) !important; color: #fef3c7 !important; }
+  html.is-ios #audioUnlockPill { top: 245px !important; }
   html.is-ios .hud-top { padding-top: max(64px, calc(env(safe-area-inset-top, 59px) + 8px)) !important; }
   html.is-ios .hud-bottom { bottom: max(172px, calc(env(safe-area-inset-bottom, 34px) + 138px)) !important; }
 </style>
@@ -394,7 +395,7 @@
 
 <div class="hud-top">
   <div class="top-row">
-    <button type="button" class="pill" id="btnExit">‹ Mode</button>
+    <button type="button" class="pill" id="btnExit">‹ Game</button>
     <div class="top-right">
       <button type="button" class="pill" id="btnMusic">♪ Musik</button>
       <button type="button" class="pill" id="btnGameSet" style="background:linear-gradient(180deg,#253041 0%,#151b26 100%);border:1px solid rgba(255,255,255,0.28);box-shadow:inset 0 1px 0 rgba(255,255,255,0.22),0 3px 8px rgba(0,0,0,0.45);font-weight:800;">⚙ Atur</button>
@@ -449,8 +450,8 @@
   <div class="rank-strip" id="rankStrip"></div>
   <div class="dealer-bar">
     <div class="v456-cta-head">
-      <span id="rotCueMain" class="v456-cta-title">🏁 BALAP HONDA · KETIK MOTOR = GAS!</span>
-      <span id="rotCueSub" class="v456-cta-rule">Gift = TURBO ⚡</span>
+      <span id="rotCueMain" class="v456-cta-title">🏁 KETIK NAMA MOTOR = GAS!</span>
+      <span id="rotCueSub" class="v456-cta-rule">BeAT · Genio · Scoopy · Vario · Stylo · PCX · ADV</span>
     </div>
     <div class="v456-chip-row" id="v456ChipRow">
       <button type="button" class="v456-chip" data-motor="beat"><span class="dot" style="background:#C8A27A"></span>BeAT</button>
@@ -478,12 +479,13 @@
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
       <button type="button" class="pill is-on" id="btnVoice" style="justify-content:center;height:38px;">🎙 Caster</button>
       <button type="button" class="pill is-on" id="btnSfx" style="justify-content:center;height:38px;">🔊 SFX</button>
+      <button type="button" class="pill is-on" id="btnSynthBgm" style="justify-content:center;height:38px;grid-column:span 2;">♪ Musik Balap Bawaan: ON</button>
       <button type="button" class="pill" id="btnSafe" style="justify-content:center;height:38px;">📐 Safe Zone</button>
       <button type="button" class="pill" id="btnDemo" style="justify-content:center;height:38px;">🤖 Mode Demo</button>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;"><button type="button" class="pill" id="btnToggleGameLog" style="justify-content:center;height:38px;">📋 Log Game</button><a class="pill" href="honda-game-hub.html" style="justify-content:center;height:38px;text-decoration:none;">🎮 Game Lain</a></div>
     <div id="gameLogPanel" style="display:none;max-height:170px;overflow-y:auto;background:rgba(8,12,18,0.92);border:1px solid rgba(255,255,255,0.18);border-radius:12px;padding:8px;font-size:10.5px;line-height:1.45;color:#dbeafe;margin-bottom:8px;"></div>
-    <div style="font-size:11px;color:rgba(255,255,255,0.62);text-align:center;">Kamera &amp; Musik tetap bisa diatur langsung dari bar atas.</div>
+    <div style="font-size:11px;color:rgba(255,255,255,0.62);text-align:center;">Musik Bawaan, MP3 Lokal, dan SFX aktif otomatis setelah ketuk layar.</div>
   </div>
 </div>
 <div id="finishBanner">
@@ -515,6 +517,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="honda-audio-engine.js?v=462"></script>
 <script>
 (function () {
   'use strict';
@@ -561,23 +564,7 @@
     'Stylo 160 Retro · Bonus Helm, Jaket & Toolkit',
     'Potong Tenor 29→28 & 23→22 · Daya Motor Cibiru'
   ];
-    var CUE_SLIDES = [
-    ['💬 KETIK MOTOR = GAS!', 'BeAT · Genio · Scoopy · Vario · Stylo · PCX · ADV'],
-    ['🏁 KETIK NAMA MOTOR = GAS!', 'Motor pilihanmu langsung ngebut!'],
-    ['🏁 KETIK NAMA MOTOR = GAS!', 'Motor pilihanmu langsung ngebut!']
-  ];
-  var cueIdx = 0;
-  setInterval(function () {
-    var mEl = document.getElementById('rotCueMain'), sEl = document.getElementById('rotCueSub');
-    if (!mEl || !sEl) return;
-    mEl.style.opacity = '0'; sEl.style.opacity = '0';
-    setTimeout(function () {
-      cueIdx = (cueIdx + 1) % CUE_SLIDES.length;
-      mEl.textContent = CUE_SLIDES[cueIdx][0];
-      sEl.textContent = CUE_SLIDES[cueIdx][1];
-      mEl.style.opacity = '1'; sEl.style.opacity = '1';
-    }, 240);
-  }, 4500);
+  // Static crisp viewer rule (no confusing rotation/flicker)
   var pIdx = 0;
   setInterval(function () {
     pIdx = (pIdx + 1) % PROMOS.length;
@@ -621,33 +608,38 @@
   }
   function sfxBeep(go) {
     if (!sfxEnabled) return;
+    if (window.HondaAudio) { window.HondaAudio.sfx.countdown(!!go); return; }
     var c = ac(); if (!c) return; var t = c.currentTime;
-    if (go) tone(c, 880, 1046, t, 0.32, 0.06, 'triangle');
-    else tone(c, 440, 440, t, 0.14, 0.048, 'sine');
+    if (go) tone(c, 880, 1046, t, 0.32, 0.26, 'sawtooth');
+    else tone(c, 523, 523, t, 0.14, 0.22, 'triangle');
   }
   function sfxBoost() {
-    if (!sfxEnabled || Date.now() - lastSfxAt.boost < 360) return;
+    if (!sfxEnabled || Date.now() - lastSfxAt.boost < 320) return;
     lastSfxAt.boost = Date.now();
-    var c = ac(); if (!c) return; var t = c.currentTime, dv = isVoiceActive() ? 0.5 : 1;
-    tone(c, 320, 620, t, 0.12, 0.036 * dv, 'triangle');
+    if (window.HondaAudio) { window.HondaAudio.sfx.boost(); return; }
+    var c = ac(); if (!c) return; var t = c.currentTime, dv = isVoiceActive() ? 0.55 : 1;
+    tone(c, 280, 740, t, 0.15, 0.22 * dv, 'sawtooth');
   }
   function sfxAttack() {
-    if (!sfxEnabled || Date.now() - lastSfxAt.hit < 420) return;
+    if (!sfxEnabled || Date.now() - lastSfxAt.hit < 380) return;
     lastSfxAt.hit = Date.now();
-    var c = ac(); if (!c) return; var t = c.currentTime, dv = isVoiceActive() ? 0.45 : 1;
-    tone(c, 190, 58, t, 0.22, 0.052 * dv, 'triangle');
+    if (window.HondaAudio) { window.HondaAudio.sfx.attack(); return; }
+    var c = ac(); if (!c) return; var t = c.currentTime, dv = isVoiceActive() ? 0.55 : 1;
+    tone(c, 210, 58, t, 0.22, 0.28 * dv, 'sawtooth');
   }
   function sfxGift(big) {
-    if (!sfxEnabled || Date.now() - lastSfxAt.gift < 450) return;
+    if (!sfxEnabled || Date.now() - lastSfxAt.gift < 420) return;
     lastSfxAt.gift = Date.now();
-    var c = ac(); if (!c) return; var t = c.currentTime, dv = isVoiceActive() ? 0.5 : 1;
-    (big ? [523, 659, 784, 1046] : [523, 659, 784]).forEach(function (f, i) { tone(c, f, f, t + i * 0.065, 0.18, 0.042 * dv, 'sine'); });
+    if (window.HondaAudio) { window.HondaAudio.sfx.gift(!!big); return; }
+    var c = ac(); if (!c) return; var t = c.currentTime, dv = isVoiceActive() ? 0.55 : 1;
+    (big ? [523, 659, 784, 1046] : [523, 659, 784]).forEach(function (f, i) { tone(c, f, f, t + i * 0.065, 0.18, 0.22 * dv, 'triangle'); });
   }
   function sfxFinish() {
     if (!sfxEnabled || Date.now() - lastSfxAt.fin < 900) return;
     lastSfxAt.fin = Date.now();
+    if (window.HondaAudio) { window.HondaAudio.sfx.finish(); return; }
     var c = ac(); if (!c) return; var t = c.currentTime;
-    [523, 659, 784, 1046, 1318].forEach(function (f, i) { tone(c, f, f, t + i * 0.11, 0.36, 0.054, 'sine'); });
+    [523, 659, 784, 1046, 1318].forEach(function (f, i) { tone(c, f, f, t + i * 0.11, 0.36, 0.26, 'triangle'); });
   }
   var engOsc2 = null, engSub = null;
   function startAmbience() {
@@ -673,16 +665,24 @@
       engSub.connect(gs); gs.connect(engFilter); engSub.start();
     } catch (e) {}
   }
+  if (window.HondaAudio) { window.HondaAudio.startBgm('race'); }
   function unlockGameAudio() {
-    if (audioUnlocked && audioCtx && audioCtx.state === 'running') return;
     audioUnlocked = true;
+    try { if (window.HondaAudio) { window.HondaAudio.unlock(); } } catch (e) {}
     try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'honda-game-kanggas-unlock' }, '*'); } catch (e) {}
     try { ac(); startAmbience(); } catch (e) {}
+    var ub = document.getElementById('audioUnlockPill');
+    if (ub && ((window.HondaAudio && window.HondaAudio.isReady()) || (audioCtx && audioCtx.state === 'running'))) ub.style.display = 'none';
   }
   window.addEventListener('pointerdown', unlockGameAudio, { passive: true });
   window.addEventListener('touchstart', unlockGameAudio, { passive: true });
+  window.addEventListener('click', unlockGameAudio, { passive: true });
+  window.addEventListener('keydown', unlockGameAudio, { passive: true });
   var unlockBtn = document.getElementById('audioUnlockPill');
-  setInterval(function () { if (unlockBtn) unlockBtn.style.display = (sfxEnabled && (!audioCtx || audioCtx.state !== 'running')) ? 'block' : 'none'; }, 1600);
+  setInterval(function () {
+    var ready = (window.HondaAudio && window.HondaAudio.isReady()) || (audioCtx && audioCtx.state === 'running');
+    if (unlockBtn) unlockBtn.style.display = (sfxEnabled && !ready) ? 'block' : 'none';
+  }, 1200);
   if (unlockBtn) unlockBtn.addEventListener('click', function () { unlockGameAudio(); sfxBoost(); });
 
   // --- Commentator TTS Bridge ---
@@ -740,14 +740,14 @@
     if (musicAudio.src && musicAudio.src.indexOf('blob:') === 0) try { URL.revokeObjectURL(musicAudio.src); } catch (e) {}
     musicAudio.src = URL.createObjectURL(f);
     document.getElementById('musicTrackName').textContent = (trackIdx + 1) + '/' + playlist.length + ' · ' + f.name;
-    if (auto) musicAudio.play().then(function () { musicPlaying = true; document.getElementById('btnPlayPause').textContent = '⏸ Jeda'; }).catch(function () {});
+    if (auto) musicAudio.play().then(function () { musicPlaying = true; if (window.HondaAudio) window.HondaAudio.setExternalBgmActive(true); document.getElementById('btnPlayPause').textContent = '⏸ Jeda'; }).catch(function () {});
   }
   musicAudio.addEventListener('ended', function () { loadTrack(trackIdx + 1, true); });
   document.getElementById('musicFileInput').addEventListener('change', function (e) { playlist = Array.prototype.slice.call(e.target.files || []); if (playlist.length) loadTrack(0, true); });
   document.getElementById('btnPlayPause').addEventListener('click', function () {
     if (!playlist.length) { document.getElementById('musicFileInput').click(); return; }
-    if (musicAudio.paused) musicAudio.play().then(function () { musicPlaying = true; document.getElementById('btnPlayPause').textContent = '⏸ Jeda'; });
-    else { musicAudio.pause(); musicPlaying = false; document.getElementById('btnPlayPause').textContent = '▶ Putar'; }
+    if (musicAudio.paused) musicAudio.play().then(function () { musicPlaying = true; if (window.HondaAudio) window.HondaAudio.setExternalBgmActive(true); document.getElementById('btnPlayPause').textContent = '⏸ Jeda'; }).catch(function () {});
+    else { musicAudio.pause(); musicPlaying = false; if (window.HondaAudio) window.HondaAudio.setExternalBgmActive(false); document.getElementById('btnPlayPause').textContent = '▶ Putar'; }
   });
   document.getElementById('btnPrevTrack').addEventListener('click', function () { loadTrack(trackIdx - 1, musicPlaying); });
   document.getElementById('btnNextTrack').addEventListener('click', function () { loadTrack(trackIdx + 1, musicPlaying); });
@@ -1947,8 +1947,24 @@
     if (!voiceEnabled) { kangGasSpeaking = false; try { window.parent.postMessage({ type: 'honda-game-kanggas-stop' }, '*'); } catch (e) {} }
   });
   document.getElementById('btnSfx').addEventListener('click', function () {
-    sfxEnabled = !sfxEnabled; this.classList.toggle('is-on', sfxEnabled); this.textContent = sfxEnabled ? '🔊' : '🔇';
+    sfxEnabled = !sfxEnabled;
+    if (window.HondaAudio) {
+      var p = window.HondaAudio.getPrefs();
+      if (p.sfxOn !== sfxEnabled) window.HondaAudio.toggleSfx();
+    }
+    this.classList.toggle('is-on', sfxEnabled);
+    this.textContent = sfxEnabled ? '🔊 SFX' : '🔇 SFX';
+    if (sfxEnabled) sfxBoost();
   });
+  var _btnSynth = document.getElementById('btnSynthBgm');
+  if (_btnSynth) {
+    _btnSynth.addEventListener('click', function () {
+      if (!window.HondaAudio) return;
+      var on = window.HondaAudio.toggleBgm();
+      this.classList.toggle('is-on', on);
+      this.textContent = on ? '♪ Musik Balap Bawaan: ON' : '♪ Musik Balap Bawaan: OFF';
+    });
+  }
   document.getElementById('btnDemo').addEventListener('click', function () {
     unlockGameAudio(); demoOn = !demoOn; this.classList.toggle('is-on', demoOn);
     if (demoOn) {
@@ -2237,7 +2253,8 @@
 
     if (audioCtx) {
       var duck = isVoiceActive();
-      if (sfxGain) sfxGain.gain.setTargetAtTime(sfxEnabled ? (duck ? 0.38 : 1) : 0, audioCtx.currentTime, 0.08);
+      if (window.HondaAudio) window.HondaAudio.setDucked(duck);
+      if (sfxGain) sfxGain.gain.setTargetAtTime(sfxEnabled ? (duck ? 0.45 : 1) : 0, audioCtx.currentTime, 0.08);
       if (ambGain) ambGain.gain.setTargetAtTime(sfxEnabled ? (duck ? 0.16 : 0.72) : 0, audioCtx.currentTime, 0.10);
       if (engOsc1) {
         var spdNorm = Math.max(0, Math.min(1.8, (leader.spdNow || 0) / 19.0));
@@ -2478,7 +2495,7 @@
     if (logPanel && logPanel.style.display !== 'none') renderGameLogs();
     try { if (window.parent && window.parent !== window && window.parent.HondaDebugLog && window.parent.HondaDebugLog.record) window.parent.HondaDebugLog.record('info', { mode: 'game', topic: tag, text: msg }); } catch(e){}
   };
-  window.__addGameLog('GAME', 'Sirkuit GP Honda v461 (iOS Safe Zone + Audio Pill Fix + Original GLB) siap dimainkan');
+  window.__addGameLog('GAME', 'Sirkuit GP Honda v462 (Musik Balap Bawaan + SFX Kuat + Safe Zone iOS + Original GLB) siap dimainkan');
   (function wireV456Chips() {
     var row = document.getElementById('v456ChipRow');
     if (!row) return;
