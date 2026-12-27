@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
 <meta name="theme-color" content="#0d111a" />
-<title>Sirkuit GP Honda · Live Broadcast (v454)</title>
+<title>Sirkuit GP Honda · Live Broadcast (v455)</title>
 <style>
   /* Apple iOS Human Interface Guidelines (Dark Mode Frosted Glass Tokens) */
   :root {
@@ -1539,6 +1539,8 @@
             mat.color.setHex(cfg.pants).convertSRGBToLinear(); mat.roughness = 0.72; mat.metalness = 0.04; mat.needsUpdate = true;
           } else if (mn === 'helmet') {
             mat.color.setHex(cfg.helmet).convertSRGBToLinear(); mat.roughness = 0.22; mat.metalness = 0.35; applyFresnelRim(mat, 0xffffff, 0.26); mat.needsUpdate = true;
+          } else if (mn.indexOf('_mat') >= 0 || mn.indexOf('honda_') >= 0) {
+            applyFresnelRim(mat, 0xe8f4ff, 0.28);
           } else if (mn === 'visor') {
             mat.color.setHex(cfg.visor).convertSRGBToLinear(); mat.roughness = 0.08; mat.metalness = 0.85; mat.needsUpdate = true;
           } else if (mn === 'chrome') {
@@ -2438,7 +2440,7 @@
     if (logPanel && logPanel.style.display !== 'none') renderGameLogs();
     try { if (window.parent && window.parent !== window && window.parent.HondaDebugLog && window.parent.HondaDebugLog.record) window.parent.HondaDebugLog.record('info', { mode: 'game', topic: tag, text: msg }); } catch(e){}
   };
-  window.__addGameLog('GAME', 'Sirkuit GP Honda v454 (Visual Pro) siap dimainkan');
+  window.__addGameLog('GAME', 'Sirkuit GP Honda v455 (Wheel Split + Visual Pro) siap dimainkan');
   if (btnLog && logPanel) btnLog.addEventListener('click', function(){
     var show = logPanel.style.display === 'none';
     logPanel.style.display = show ? 'block' : 'none';
