@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Pilih Game Honda Live (v457)</title>
+<title>Pilih Game Honda Live (v461)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -42,13 +42,15 @@
   .card strong { display: block; font-size: 16px; font-weight: 900; margin-bottom: 3px; }
   .card span { font-size: 12px; color: rgba(248,250,252,0.75); line-height: 1.35; display: block; }
   .tag { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 99px; font-size: 10px; font-weight: 800; background: rgba(255,255,255,0.12); color: #fde68a; }
+  html.is-ios .wrap { padding-top: max(68px, calc(env(safe-area-inset-top, 59px) + 12px)); padding-bottom: max(32px, calc(env(safe-area-inset-bottom, 34px) + 6px)); }
 </style>
+<script>(function(){if(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){document.documentElement.classList.add('is-ios');}})();</script>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <a class="pill" href="index.html">‹ Launcher Utama</a>
-    <span class="pill" style="color:#fde68a;">v457</span>
+    <button type="button" class="pill" id="btnHubExit" style="cursor:pointer;">‹ Launcher Utama</button>
+    <span class="pill" style="color:#fde68a;">v461</span>
   </div>
   <h1>🎮 Pilih Game Live</h1>
   <p class="lead">Tiga mode game interaktif terhubung otomatis ke komentar TikTok Live (ws://127.0.0.1:8080).</p>
@@ -80,5 +82,19 @@
     </div>
   </a>
 </div>
+<script>
+(function(){
+  var btn = document.getElementById('btnHubExit');
+  if (btn) btn.addEventListener('click', function(){
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'honda-game-exit' }, '*');
+        return;
+      }
+    } catch (e) {}
+    window.location.href = 'index.html';
+  });
+})();
+</script>
 </body>
 </html>

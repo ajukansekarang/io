@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Kuis Honda 4-in-1 · Live (v457)</title>
+<title>Kuis Honda 4-in-1 · Live (v461)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -13,7 +13,7 @@
   }
   .wrap {
     display: flex; flex-direction: column; height: 100%;
-    padding: max(42px, env(safe-area-inset-top, 18px)) 14px max(22px, env(safe-area-inset-bottom, 16px));
+    padding: max(46px, env(safe-area-inset-top, 20px)) 14px max(168px, calc(env(safe-area-inset-bottom, 16px) + 150px));
     gap: 10px;
   }
   .top {
@@ -44,7 +44,7 @@
   .lb span.pt { color: #fde68a; flex-shrink: 0; }
 
   .card {
-    flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: center;
+    flex: 0 1 auto; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; margin-top: 8px;
     padding: 18px 16px; border-radius: 22px; text-align: center;
     background: linear-gradient(180deg, rgba(30,37,50,0.96) 0%, rgba(15,19,27,0.98) 100%);
     border: 1px solid rgba(255,255,255,0.18);
@@ -147,12 +147,15 @@
   }
   .log-list { max-height: 280px; overflow-y: auto; font-size: 11px; display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
   .log-item { padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.06); }
+  html.is-ios .wrap { padding-top: max(68px, calc(env(safe-area-inset-top, 59px) + 12px)); padding-bottom: max(180px, calc(env(safe-area-inset-bottom, 34px) + 150px)); }
+  .cta-foot { margin-top: 10px; width: 100%; }
 </style>
+<script>(function(){if(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){document.documentElement.classList.add('is-ios');}})();</script>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <a class="pill" href="index.html">‹ Mode</a>
+    <a class="pill" href="honda-game-hub.html">‹ Game</a>
     <div class="pill"><span class="ws-dot" id="wsDot"></span><span id="wsTxt">WS Terputus</span></div>
     <button type="button" class="pill" id="btnSet">⚙ Atur</button>
   </div>
@@ -175,9 +178,8 @@
       <div class="r-title" id="revTitle">-</div>
       <div class="r-exp" id="revExp">-</div>
     </div>
+    <div class="cta-foot" id="ctaFoot">💬 Ketik jawaban di komentar · Benar tercepat +100 poin!</div>
   </div>
-
-  <div class="cta-foot" id="ctaFoot">💬 Ketik jawaban di komentar · Benar tercepat +100 poin!</div>
 </div>
 
 <div class="modal" id="setModal">
@@ -186,7 +188,7 @@
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
       <button type="button" class="pill" id="btnNextQ" style="justify-content:center;">⏭ Soal Baru</button>
       <button type="button" class="pill" id="btnResetScore" style="justify-content:center;">↺ Reset Skor</button>
-      <button type="button" class="pill" id="btnOpenLog" style="justify-content:center;">📋 Log Kuis</button>
+      <button type="button" class="pill" id="btnOpenLog" style="justify-content:center;">📋 Data & Log</button>
       <a class="pill" href="honda-game-hub.html" style="justify-content:center;">🎮 Game Lain</a>
     </div>
     <div style="font-size:11px;color:rgba(255,255,255,0.7);margin-top:8px;">Tes Jawaban (tanpa Live):</div>
@@ -199,7 +201,7 @@
 
 <div class="modal" id="logModal">
   <div class="sheet">
-    <h3>📋 Log Kuis <button type="button" class="pill" id="btnCloseLog">×</button></h3>
+    <h3>📋 Log & Data Kuis <span style="display:flex;gap:6px;"><button type="button" class="pill" id="btnExportKuis">⬇ JSON</button><button type="button" class="pill" id="btnCloseLog">×</button></span></h3>
     <div style="font-size:11px;color:#fde68a;" id="logStats">0 soal dimainkan</div>
     <div class="log-list" id="logList"></div>
   </div>
@@ -216,14 +218,23 @@
   var timeLeft = ROUND_SEC;
   var tickTimer = null;
   var nextTimer = null;
-  var scores = {};
-  var quizLogs = [];
+  var DB_KEY = 'honda_kuis_databank_v460';
+  var db = { rounds: 0, winners: 0, timeouts: 0, comments: 0, scores: {}, logs: [] };
+  try { var _saved = JSON.parse(localStorage.getItem(DB_KEY) || 'null'); if (_saved && typeof _saved === 'object') db = Object.assign(db, _saved); } catch (e) {}
+  var scores = db.scores || {};
+  var quizLogs = db.logs || [];
+  function saveDb() {
+    db.scores = scores;
+    db.logs = quizLogs.slice(0, 200);
+    try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (e) {}
+  }
   var lastUserAt = {};
 
   function addLog(tag, msg) {
     var t = new Date().toTimeString().slice(0, 8);
     quizLogs.unshift({ t: t, tag: tag, msg: msg });
     if (quizLogs.length > 200) quizLogs.pop();
+    saveDb();
     var st = window.HondaKuisEngine ? window.HondaKuisEngine.getStats() : { totalGenerated: 0 };
     var elS = document.getElementById('logStats');
     if (elS) elS.textContent = st.totalGenerated + ' soal · ' + quizLogs.length + ' log kuis';
@@ -349,9 +360,9 @@
       rev.className = 'reveal is-show is-timeout';
       rt.textContent = '⏰ Waktu habis! Jawaban: ' + currentQ.answerLabel;
       chime(false);
-      addLog('TIMEOUT', 'Auto-reveal: ' + currentQ.answerLabel);
+      db.timeouts = (db.timeouts || 0) + 1; addLog('TIMEOUT', 'Auto-reveal: ' + currentQ.answerLabel);
     } else {
-      scores[winnerUser] = (scores[winnerUser] || 0) + 100;
+      db.winners = (db.winners || 0) + 1; scores[winnerUser] = (scores[winnerUser] || 0) + 100; saveDb();
       renderBoard();
       rev.className = 'reveal is-show';
       rt.textContent = '🏆 @' + winnerUser + ' BENAR (+100)! Jawaban: ' + currentQ.answerLabel;
@@ -367,7 +378,7 @@
     var u = String(user || 'penonton').replace(/^@/, '').trim() || 'penonton';
     var now = Date.now();
     if (lastUserAt[u] && now - lastUserAt[u] < 1200) return; // anti-spam ringan
-    lastUserAt[u] = now;
+    lastUserAt[u] = now; db.comments = (db.comments || 0) + 1;
     if (currentQ.match(text)) {
       finishRound(u, false);
     }
@@ -406,6 +417,24 @@
     if (inp.value.trim()) { handleChat('Host', inp.value.trim()); inp.value = ''; document.getElementById('setModal').classList.remove('open'); }
   };
 
+  // Listen to parent Launcher postMessage (when opened inside #hmlGameFrame)
+  window.addEventListener('message', function (ev) {
+    try {
+      var d = ev.data || {};
+      if (d.type === 'honda-game-live' && d.event) {
+        var e = d.event;
+        if (e.comment || e.text) handleChat(e.user || e.nickname || 'penonton', e.comment || e.text);
+      }
+    } catch (err) {}
+  });
+  var btnExpK = document.getElementById('btnExportKuis');
+  if (btnExpK) btnExpK.onclick = function () {
+    saveDb();
+    var blob = new Blob([JSON.stringify({ app: 'honda-kuis-4in1', version: 'v460', exportedAt: new Date().toISOString(), stats: { rounds: db.rounds, winners: db.winners, timeouts: db.timeouts, comments: db.comments }, scores: db.scores, logs: db.logs }, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'honda-kuis-databank-v460.json'; a.click();
+  };
+  renderBoard();
+  renderLogs();
   startRound();
 })();
 </script>

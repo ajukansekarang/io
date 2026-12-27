@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Bengkel Honda Custom · Live (v457)</title>
+<title>Bengkel Honda Custom · Live (v461)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -13,7 +13,7 @@
   }
   .wrap {
     display: flex; flex-direction: column; height: 100%;
-    padding: max(42px, env(safe-area-inset-top, 18px)) 14px max(20px, env(safe-area-inset-bottom, 16px));
+    padding: max(46px, env(safe-area-inset-top, 20px)) 14px max(150px, calc(env(safe-area-inset-bottom, 16px) + 132px));
     gap: 10px;
   }
   .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -29,7 +29,7 @@
 
   .stage {
     flex: 1; min-height: 0; position: relative; border-radius: 22px;
-    background: linear-gradient(180deg, #1b2230 0%, #10151f 75%, #0a0d14 100%);
+    background: radial-gradient(circle at 50% 60%, rgba(56,189,248,0.08) 0%, rgba(16,21,31,0.98) 68%, #0a0d14 100%), linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px); background-size: 100% 100%, 24px 24px, 24px 24px;
     border: 1px solid rgba(255,255,255,0.18);
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 16px 36px rgba(0,0,0,0.5);
     display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px;
@@ -97,12 +97,14 @@
   .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
   .log-list { max-height: 260px; overflow-y: auto; font-size: 11px; display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
   .log-item { padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.06); }
+  html.is-ios .wrap { padding-top: max(68px, calc(env(safe-area-inset-top, 59px) + 12px)); padding-bottom: max(168px, calc(env(safe-area-inset-bottom, 34px) + 136px)); }
 </style>
+<script>(function(){if(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){document.documentElement.classList.add('is-ios');}})();</script>
 </head>
 <body>
 <div class="wrap">
   <div class="top">
-    <a class="pill" href="index.html">‹ Mode</a>
+    <a class="pill" href="honda-game-hub.html">‹ Game</a>
     <div class="pill"><span class="ws-dot" id="wsDot"></span><span id="wsTxt">WS Terputus</span></div>
     <button type="button" class="pill" id="btnSet">⚙ Atur</button>
   </div>
@@ -183,7 +185,7 @@
 
 <div class="modal" id="logModal">
   <div class="sheet">
-    <h3>📋 Log Bengkel <button type="button" class="pill" id="btnCloseLog">×</button></h3>
+    <h3>📋 Log & Wishlist <span style="display:flex;gap:6px;"><button type="button" class="pill" id="btnExportBkl">⬇ JSON</button><button type="button" class="pill" id="btnCloseLog">×</button></span></h3>
     <div class="log-list" id="logList"></div>
   </div>
 </div>
@@ -203,7 +205,15 @@
   };
   var isWorking = false;
   var latestPendingCmd = null; // Single-slot LIFO (Finish-First)
-  var logs = [];
+  var DB_KEY_B = 'honda_bengkel_databank_v460';
+  var dbB = { builds: 0, wishlist: [], logs: [], topParts: {} };
+  try { var _sb = JSON.parse(localStorage.getItem(DB_KEY_B) || 'null'); if (_sb && typeof _sb === 'object') dbB = Object.assign(dbB, _sb); } catch (e) {}
+  var logs = dbB.logs || [];
+  function saveDbB() {
+    dbB.logs = logs.slice(0, 200);
+    dbB.wishlist = (dbB.wishlist || []).slice(0, 300);
+    try { localStorage.setItem(DB_KEY_B, JSON.stringify(dbB)); } catch (e) {}
+  }
 
   var COLOR_MAP = {
     merah: '#ef4444', red: '#ef4444', burgundy: '#881337', marun: '#881337',
@@ -219,6 +229,7 @@
     var t = new Date().toTimeString().slice(0, 8);
     logs.unshift({ t: t, tag: tag, msg: msg });
     if (logs.length > 200) logs.pop();
+    saveDbB();
     var el = document.getElementById('logList');
     if (el) el.innerHTML = logs.slice(0, 60).map(function (i) {
       return '<div class="log-item"><strong>[' + i.t + ' ' + i.tag + ']</strong> ' + String(i.msg).replace(/</g, '&lt;') + '</div>';
@@ -400,7 +411,20 @@
 
   function submitComment(user, text) {
     var op = parseCommand(text);
-    if (!op) return;
+    var uClean = String(user || 'penonton').replace(/^@/, '').trim() || 'penonton';
+    if (!op) {
+      var cleanTxt = String(text || '').trim();
+      if (cleanTxt.length >= 3 && cleanTxt.length <= 60) {
+        dbB.wishlist = dbB.wishlist || [];
+        dbB.wishlist.unshift({ t: new Date().toTimeString().slice(0, 8), user: uClean, text: cleanTxt });
+        addLog('WISHLIST', '@' + uClean + ': "' + cleanTxt + '"');
+        if (!isWorking) document.getElementById('workStatus').textContent = '📝 Wishlist @' + uClean + ': "' + cleanTxt.slice(0, 24) + '"';
+      }
+      return;
+    }
+    dbB.builds = (dbB.builds || 0) + 1;
+    dbB.topParts[op.label] = (dbB.topParts[op.label] || 0) + 1;
+    saveDbB();
     var u = String(user || 'penonton').replace(/^@/, '').trim() || 'penonton';
     if (isWorking) {
       // Strict Finish-First: simpan 1 perintah terbaru saja tanpa memutus pengerjaan aktif
@@ -455,8 +479,23 @@
     };
   }
 
+  window.addEventListener('message', function (ev) {
+    try {
+      var d = ev.data || {};
+      if (d.type === 'honda-game-live' && d.event) {
+        var e = d.event;
+        if (e.comment || e.text) submitComment(e.user || e.nickname || 'penonton', e.comment || e.text);
+      }
+    } catch (err) {}
+  });
+  var btnExpB = document.getElementById('btnExportBkl');
+  if (btnExpB) btnExpB.onclick = function () {
+    saveDbB();
+    var blob = new Blob([JSON.stringify({ app: 'honda-bengkel-custom', version: 'v460', exportedAt: new Date().toISOString(), builds: dbB.builds, topParts: dbB.topParts, wishlist: dbB.wishlist, logs: dbB.logs }, null, 2)], { type: 'application/json' });
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'honda-bengkel-databank-v460.json'; a.click();
+  };
   renderMotor();
-  addLog('GAME', 'Bengkel Honda Custom v457 siap menerima perintah');
+  addLog('GAME', 'Bengkel Honda Custom v460 siap menerima perintah');
 })();
 </script>
 </body>

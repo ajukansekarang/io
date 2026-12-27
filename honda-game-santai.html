@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
 <meta name="theme-color" content="#0d111a" />
-<title>Sirkuit GP Honda · Live Broadcast (v456)</title>
+<title>Sirkuit GP Honda · Live Broadcast (v461)</title>
 <style>
   /* Apple iOS Human Interface Guidelines (Dark Mode Frosted Glass Tokens) */
   :root {
@@ -360,7 +360,11 @@
   .v456-chip .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(255,255,255,0.35); }
   .dealer-bar { padding: 7px 10px 6px !important; border-radius: 14px !important; }
   .bt-pill { max-width: 112px; }
+  #audioHint, .audio-hint, .sound-unlock { top: 215px !important; bottom: auto !important; font-size: 10px !important; padding: 5px 10px !important; }
+  html.is-ios .hud-top { padding-top: max(64px, calc(env(safe-area-inset-top, 59px) + 8px)) !important; }
+  html.is-ios .hud-bottom { bottom: max(172px, calc(env(safe-area-inset-bottom, 34px) + 138px)) !important; }
 </style>
+<script>(function(){if(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){document.documentElement.classList.add('is-ios');}})();</script>
 </head>
 <body>
 <div id="ttSafeGuide">
@@ -477,7 +481,7 @@
       <button type="button" class="pill" id="btnSafe" style="justify-content:center;height:38px;">📐 Safe Zone</button>
       <button type="button" class="pill" id="btnDemo" style="justify-content:center;height:38px;">🤖 Mode Demo</button>
     </div>
-    <button type="button" class="pill" id="btnToggleGameLog" style="width:100%;justify-content:center;height:38px;margin-bottom:8px;">📋 Log Game</button>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;"><button type="button" class="pill" id="btnToggleGameLog" style="justify-content:center;height:38px;">📋 Log Game</button><a class="pill" href="honda-game-hub.html" style="justify-content:center;height:38px;text-decoration:none;">🎮 Game Lain</a></div>
     <div id="gameLogPanel" style="display:none;max-height:170px;overflow-y:auto;background:rgba(8,12,18,0.92);border:1px solid rgba(255,255,255,0.18);border-radius:12px;padding:8px;font-size:10.5px;line-height:1.45;color:#dbeafe;margin-bottom:8px;"></div>
     <div style="font-size:11px;color:rgba(255,255,255,0.62);text-align:center;">Kamera &amp; Musik tetap bisa diatur langsung dari bar atas.</div>
   </div>
@@ -559,8 +563,8 @@
   ];
     var CUE_SLIDES = [
     ['💬 KETIK MOTOR = GAS!', 'BeAT · Genio · Scoopy · Vario · Stylo · PCX · ADV'],
-    ['❤️ TAP & ↗️ SHARE = GAS!', 'Bantu jagoanmu jangan disalip!'],
-    ['🎁 GIFT = PERISAI / SERANG', 'Final Lap efek dukungan 1.5×!']
+    ['🏁 KETIK NAMA MOTOR = GAS!', 'Motor pilihanmu langsung ngebut!'],
+    ['🏁 KETIK NAMA MOTOR = GAS!', 'Motor pilihanmu langsung ngebut!']
   ];
   var cueIdx = 0;
   setInterval(function () {
@@ -2474,7 +2478,7 @@
     if (logPanel && logPanel.style.display !== 'none') renderGameLogs();
     try { if (window.parent && window.parent !== window && window.parent.HondaDebugLog && window.parent.HondaDebugLog.record) window.parent.HondaDebugLog.record('info', { mode: 'game', topic: tag, text: msg }); } catch(e){}
   };
-  window.__addGameLog('GAME', 'Sirkuit GP Honda v456 (UX Clear + Anti-Overlap + Visual Pro) siap dimainkan');
+  window.__addGameLog('GAME', 'Sirkuit GP Honda v461 (iOS Safe Zone + Audio Pill Fix + Original GLB) siap dimainkan');
   (function wireV456Chips() {
     var row = document.getElementById('v456ChipRow');
     if (!row) return;
