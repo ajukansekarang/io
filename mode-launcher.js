@@ -1980,7 +1980,7 @@
         _gw = document.createElement('div');
         _gw.id = 'hmlGameOverlay';
         _gw.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0E0F12;display:flex;flex-direction:column;';
-        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-santai.html?embedded=1&v=452" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
+        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-hub.html?embedded=1&v=458" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
         document.body.appendChild(_gw);
         window.addEventListener('message', function (ev) {
           if (!ev || !ev.data) return;
@@ -2367,7 +2367,7 @@
       '    </button>',
       '    <button type="button" class="hml-card" data-mode="game">',
       '      <span class="hml-ico is-game" style="background:linear-gradient(135deg,#4A1120,#128C4A);color:#fff;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg></span>',
-      '      <span class="hml-meta"><span class="hml-name-row"><span class="hml-name">Game</span><span class="hml-badge" style="background:#128C4A;color:#fff;">GP 7</span></span><span class="hml-desc">Balap GP 7 Seri · SFX &amp; Event TikTok Live</span></span>',
+      '      <span class="hml-meta"><span class="hml-name-row"><span class="hml-name">Game</span><span class="hml-badge" style="background:#128C4A;color:#fff;">3 GAME</span></span><span class="hml-desc">Kuis 4-in-1 · Bengkel Custom · Balap GP</span></span>',
       '      <svg class="hml-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
       '    </button>',
       '  </div>',
@@ -2376,7 +2376,7 @@
       '      <button type="button" class="hml-rem-pill' + (rememberLast ? ' is-on' : '') + '" id="hmlRememberBtn"><span>Ingat pilihan terakhir</span><span class="hml-sw" aria-hidden="true"></span></button>',
       '      <button type="button" class="hml-rem-pill" id="hmlFullscreenBtn" style="height:36px;padding:0 13px;"><span>Layar Penuh</span></button>',
       '    </div>',
-      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v293</div>',
+      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v458</div>',
       '  </div>',
       '</div>'
     ].join('');
