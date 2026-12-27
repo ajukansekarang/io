@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
 <meta name="theme-color" content="#0d111a" />
-<title>Sirkuit GP Honda · Live Broadcast (v452)</title>
+<title>Sirkuit GP Honda · Live Broadcast (v454)</title>
 <style>
   /* Apple iOS Human Interface Guidelines (Dark Mode Frosted Glass Tokens) */
   :root {
@@ -735,6 +735,8 @@
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.02;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   wrap.appendChild(renderer.domElement);
 
   var scene = new THREE.Scene();
@@ -744,8 +746,62 @@
   var hemi = new THREE.HemisphereLight(0xfff4e6, 0x334155, WEATHER_MODES[0].hemi);
   scene.add(hemi);
   var sun = new THREE.DirectionalLight(WEATHER_MODES[0].sunCol, WEATHER_MODES[0].sun);
-  sun.position.set(70, 90, 50);
+  sun.position.set(32, 48, 24);
+  sun.castShadow = true;
+  sun.shadow.mapSize.width = 1024;
+  sun.shadow.mapSize.height = 1024;
+  sun.shadow.camera.near = 6;
+  sun.shadow.camera.far = 125;
+  sun.shadow.camera.left = -28;
+  sun.shadow.camera.right = 28;
+  sun.shadow.camera.top = 28;
+  sun.shadow.camera.bottom = -28;
+  sun.shadow.bias = -0.0006;
   scene.add(sun);
+  scene.add(sun.target);
+
+  // v454: Procedural Value Noise / FBM (01) + Fresnel Rim Helper (08)
+  function _hash2D(ix, iy, p) {
+    var x = ((ix % p) + p) % p, y = ((iy % p) + p) % p;
+    var n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453123;
+    return n - Math.floor(n);
+  }
+  function _smoothNoise2D(x, y, p) {
+    var ix = Math.floor(x), iy = Math.floor(y);
+    var fx = x - ix, fy = y - iy;
+    var ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+    var a = _hash2D(ix, iy, p), b = _hash2D(ix + 1, iy, p);
+    var c = _hash2D(ix, iy + 1, p), d = _hash2D(ix + 1, iy + 1, p);
+    return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+  }
+  function fbmTile2D(u, v, baseFreq) {
+    var val = 0, amp = 0.5, freq = baseFreq;
+    for (var o = 0; o < 3; o++) {
+      val += amp * _smoothNoise2D(u * freq, v * freq, freq);
+      freq *= 2; amp *= 0.5;
+    }
+    return val;
+  }
+  function applyFresnelRim(mat, rimHex, strength) {
+    if (!mat || mat.userData.__fresnelPatched) return;
+    mat.userData.__fresnelPatched = true;
+    var rimCol = new THREE.Color(rimHex || 0xe2f0ff);
+    var rimStr = (typeof strength === 'number') ? strength : 0.28;
+    mat.onBeforeCompile = function (shader) {
+      shader.uniforms.uRimColor = { value: rimCol };
+      shader.uniforms.uRimStrength = { value: rimStr };
+      shader.fragmentShader =
+        'uniform vec3 uRimColor;\nuniform float uRimStrength;\n' +
+        shader.fragmentShader.replace(
+          '#include <dithering_fragment>',
+          'float _fres = pow(1.0 - max(dot(normalize(vNormal), normalize(vViewPosition)), 0.0), 3.0);\n' +
+          'gl_FragColor.rgb += uRimColor * (_fres * uRimStrength);\n' +
+          '#include <dithering_fragment>'
+        );
+    };
+    mat.customProgramCacheKey = function () { return 'honda_fresnel_rim_' + rimHex + '_' + rimStr; };
+    mat.needsUpdate = true;
+  }
 
   var upV = new THREE.Vector3(0, 1, 0);
   var gltfLoader = new THREE.GLTFLoader();
@@ -915,8 +971,53 @@
     for (var y2 = 0; y2 < h; y2 += 64) { g.fillRect(126, y2, 4, 32); }
   });
   roadTex.wrapS = roadTex.wrapT = THREE.RepeatWrapping;
-  var roadMat = new THREE.MeshStandardMaterial({ map: roadTex, roughness: 0.86, metalness: 0.04, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1 });
-  trackGroup.add(buildRibbon(TRACK_W / 2, 0.02, roadMat, 96, 0));
+  // v454: Seamless Procedural Bump Map (02) & Roughness Map (03) via 3-octave FBM Noise (01)
+  var roadBumpTex = makeSignTex(128, 128, function (g, w, h) {
+    var img = g.createImageData(w, h), d = img.data;
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        var n = fbmTile2D(x / w, y / h, 8);
+        var fine = _hash2D(x, y, 128) * 0.18;
+        var val = Math.max(0, Math.min(255, Math.floor((n * 0.82 + fine) * 255)));
+        var idx = (y * w + x) * 4;
+        d[idx] = val; d[idx + 1] = val; d[idx + 2] = val; d[idx + 3] = 255;
+      }
+    }
+    g.putImageData(img, 0, 0);
+  });
+  roadBumpTex.wrapS = roadBumpTex.wrapT = THREE.RepeatWrapping;
+
+  var roadRoughTex = makeSignTex(128, 128, function (g, w, h) {
+    var img = g.createImageData(w, h), d = img.data;
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        var u = x / w, v = y / h;
+        var n = fbmTile2D(u, v, 6);
+        var groove = Math.exp(-Math.pow((u - 0.34) / 0.14, 2)) + Math.exp(-Math.pow((u - 0.66) / 0.14, 2));
+        var rVal = Math.max(0.56, Math.min(0.95, 0.82 + (n - 0.5) * 0.24 - groove * 0.18));
+        var cVal = Math.floor(rVal * 255);
+        var idx = (y * w + x) * 4;
+        d[idx] = cVal; d[idx + 1] = cVal; d[idx + 2] = cVal; d[idx + 3] = 255;
+      }
+    }
+    g.putImageData(img, 0, 0);
+  });
+  roadRoughTex.wrapS = roadRoughTex.wrapT = THREE.RepeatWrapping;
+
+  var roadMat = new THREE.MeshStandardMaterial({
+    map: roadTex,
+    bumpMap: roadBumpTex,
+    bumpScale: 0.045,
+    roughnessMap: roadRoughTex,
+    roughness: 1.0,
+    metalness: 0.06,
+    side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: -1
+  });
+  var _mainRoadMesh = buildRibbon(TRACK_W / 2, 0.02, roadMat, 96, 0);
+  _mainRoadMesh.receiveShadow = true;
+  trackGroup.add(_mainRoadMesh);
 
   // Crisp Red/White Rumble Curbs
   var curbTex = makeSignTex(32, 128, function (g, w, h) {
@@ -1215,7 +1316,7 @@
     clearGroupMeshes(trackGroup);
     trackGroup.add(buildRibbon(TRACK_W / 2 + 9.2, -0.03, gravelMat, 64, 0));
     trackGroup.add(buildRibbon(TRACK_W / 2 + 2.4, -0.012, apronMat, 88, 0));
-    trackGroup.add(buildRibbon(TRACK_W / 2, 0.02, roadMat, 96, 0));
+    var _rebuiltRoadMesh = buildRibbon(TRACK_W / 2, 0.02, roadMat, 96, 0); _rebuiltRoadMesh.receiveShadow = true; trackGroup.add(_rebuiltRoadMesh);
     trackGroup.add(buildRibbon(0.75, 0.045, curbMat, 192, -TRACK_W / 2 - 0.75));
     trackGroup.add(buildRibbon(0.75, 0.045, curbMat, 192,  TRACK_W / 2 + 0.75));
     trackGroup.add(buildVerticalWall(-TRACK_W / 2 - 9.4, 1.18, 52));
@@ -1408,13 +1509,13 @@
         var nn = String(ch.name || '').toLowerCase();
         if (nn.indexOf('wheel_front') >= 0 || nn.indexOf('wheel_rear') >= 0) b.wheels.push(ch);
         if (!ch.isMesh) return;
-        ch.castShadow = false; ch.receiveShadow = false;
+        ch.castShadow = true; ch.receiveShadow = false;
         var mats = Array.isArray(ch.material) ? ch.material : (ch.material ? [ch.material] : []);
         mats.forEach(function (mat) {
           if (!mat || !cfg) return;
           var mn = String(mat.name || '').toLowerCase();
           if (mn === 'body') {
-            mat.map = null; mat.color.setHex(cfg.body).convertSRGBToLinear(); mat.roughness = cfg.rough; mat.metalness = cfg.metal; mat.needsUpdate = true;
+            mat.map = null; mat.color.setHex(cfg.body).convertSRGBToLinear(); mat.roughness = cfg.rough; mat.metalness = cfg.metal; applyFresnelRim(mat, 0xe8f4ff, 0.30); mat.needsUpdate = true;
           } else if (mn === 'seat') {
             mat.color.setHex(cfg.seat).convertSRGBToLinear(); mat.roughness = 0.78; mat.metalness = 0.05; mat.needsUpdate = true;
           } else if (mn === 'rim') {
@@ -1437,7 +1538,7 @@
           } else if (mn === 'pants') {
             mat.color.setHex(cfg.pants).convertSRGBToLinear(); mat.roughness = 0.72; mat.metalness = 0.04; mat.needsUpdate = true;
           } else if (mn === 'helmet') {
-            mat.color.setHex(cfg.helmet).convertSRGBToLinear(); mat.roughness = 0.22; mat.metalness = 0.35; mat.needsUpdate = true;
+            mat.color.setHex(cfg.helmet).convertSRGBToLinear(); mat.roughness = 0.22; mat.metalness = 0.35; applyFresnelRim(mat, 0xffffff, 0.26); mat.needsUpdate = true;
           } else if (mn === 'visor') {
             mat.color.setHex(cfg.visor).convertSRGBToLinear(); mat.roughness = 0.08; mat.metalness = 0.85; mat.needsUpdate = true;
           } else if (mn === 'chrome') {
@@ -2305,6 +2406,10 @@
       }
     }
 
+    if (sun && sun.target && camera) {
+      sun.target.position.set(camera.position.x, 0, camera.position.z);
+      sun.position.set(camera.position.x + 28, 44, camera.position.z + 20);
+    }
     renderer.render(scene, camera);
   }
   requestAnimationFrame(animate);
@@ -2333,7 +2438,7 @@
     if (logPanel && logPanel.style.display !== 'none') renderGameLogs();
     try { if (window.parent && window.parent !== window && window.parent.HondaDebugLog && window.parent.HondaDebugLog.record) window.parent.HondaDebugLog.record('info', { mode: 'game', topic: tag, text: msg }); } catch(e){}
   };
-  window.__addGameLog('GAME', 'Sirkuit GP Honda v452 siap dimainkan');
+  window.__addGameLog('GAME', 'Sirkuit GP Honda v454 (Visual Pro) siap dimainkan');
   if (btnLog && logPanel) btnLog.addEventListener('click', function(){
     var show = logPanel.style.display === 'none';
     logPanel.style.display = show ? 'block' : 'none';
