@@ -1194,7 +1194,7 @@
     if (/\b(pengajuan\s*(ke\s*mana|kemana|lewat\s*mana|gimana)|ajukan\s*(ke\s*mana|kemana)|cara\s*(pengajuan|ajukan|daftar)|izin\s*wa)\b/.test(comment)) {
       return {
         text: 'Langsung klik link di bio atau WA aja ya ' + who + 'lebih cepet dan praktis!',
-        waText: '📲 WA / klik link di bio · Dion 0851-5507-0692',
+        waText: '📲 Tanya santai via WA · Dion Prayoga 0851-5507-0692',
         banner: 'WA / BIO',
         shortBubble: 'WA / link bio!'
       };
@@ -1384,7 +1384,7 @@
     if ((detail && detail.topic === 'tukar_tambah') || /\b(tukar\s*tambah|tt\b|trade\s*in|bekas|second)\b/.test(comment)) {
       return {
         text: pickFrom([
-          'Bisa banget tukar tambah ' + who + 'tinggal kirim foto motor lama, info STNK, BPKB, sama kilometer ke WA di bio ya. Nanti dibantu taksir harga terbaik!',
+          'Bisa banget tukar tambah ' + who + 'cukup kirim foto motor sama tahunnya dulu ke WA Dion ya. Nanti dibantu taksir dan jelasin rinciannya di sana!',
           'Terima tukar tambah kok ' + who + 'motor lama kamu bisa langsung jadi tambahan DP biar cicilan makin tipis. Kirim fotonya lewat WA di bio aja!'
         ], idx),
         banner: 'Terima Tukar Tambah',

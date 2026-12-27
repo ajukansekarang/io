@@ -623,7 +623,12 @@
       '@keyframes hmlPillWaveIdle { 0%, 100% { transform: scaleY(0.32); } 50% { transform: scaleY(0.76); } }',
       '#hmlAfkInline, .hml-afk-inline, .hml-afk-inline.is-on { display: none !important; }',
       'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon, html body.has-ps-deck.afk-is-on .live-ios-dealer-strip .ios-dealer-badge-icon, html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon.is-host-speaking, html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon.is-host-listening { position: relative !important; width: 38px !important; min-width: 38px !important; max-width: 38px !important; height: 22px !important; border-radius: 999px !important; border: 1px solid rgba(255,255,255,0.12) !important; background: linear-gradient(180deg, #1E2128 0%, #0E1014 100%) !important; box-shadow: 0 2px 6px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.14) !important; overflow: hidden !important; padding: 0 !important; flex-shrink: 0 !important; transform: none !important; }',
-      'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon > img, html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon > svg { display: none !important; opacity: 0 !important; }',
+      'html body.has-ps-deck .live-ios-dealer-strip { border-left: 3.5px solid #6E1126 !important; box-shadow: 0 6px 18px rgba(15,23,42,0.10), inset 0 1px 0 rgba(255,255,255,0.85) !important; background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%) !important; }',
+      'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon { width: 38px !important; min-width: 38px !important; max-width: 38px !important; height: 38px !important; border-radius: 999px !important; background: linear-gradient(145deg, #7A142C 0%, #3E0815 100%) !important; border: 1.5px solid rgba(253,230,138,0.68) !important; color: #FFF8E7 !important; font-weight: 900 !important; font-size: 13px !important; letter-spacing: 0.04em !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; box-shadow: 0 3px 10px rgba(110,17,38,0.28) !important; }',
+      'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon > img, html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon > svg { display: block !important; opacity: 1 !important; width: 100% !important; height: 100% !important; object-fit: cover !important; border-radius: 999px !important; }',
+      'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon.has-dp-mono .hml-avatar-wave { display: none !important; opacity: 0 !important; }',
+      'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon.is-host-speaking { box-shadow: 0 0 0 3px rgba(34,197,94,0.38), 0 3px 10px rgba(110,17,38,0.32) !important; }',
+      'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon.is-host-listening { box-shadow: 0 0 0 3px rgba(250,204,21,0.40), 0 3px 10px rgba(110,17,38,0.30) !important; }',
       'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave { position: absolute !important; inset: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 2.5px !important; background: transparent !important; opacity: 1 !important; pointer-events: none !important; border-radius: 999px !important; }',
       'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave i { display: block !important; width: 2.2px !important; height: 12px !important; border-radius: 99px !important; background: #FFFFFF !important; opacity: 0.96 !important; transform-origin: center center !important; animation: hmlPillWaveIdle 1.6s ease-in-out infinite !important; transition: transform 0.09s ease-out !important; will-change: transform !important; }',
       'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave i:nth-child(1) { animation-delay: 0.00s !important; }',
@@ -1106,10 +1111,10 @@
     document.body.appendChild(pt);
 
     var faqs = [
-      'DP minimal sesuai tabel · Tanya di komen',
-      'Syarat kredit cukup KTP + KK',
-      'Terima tukar tambah motor lama',
-      'Free ongkir Bandung Raya · Daya Motor Cibiru'
+      'Sales Resmi Honda · Daya Motor Cibiru',
+      'Bantu proses ACC · Free ongkir Bandung Raya',
+      'Tukar tambah? Kirim foto & tahun motor di WA',
+      'Rincian DP & promo lengkap dijelaskan di WA'
     ];
     var faqIdx = 0;
     var ft = document.createElement('div');
@@ -1980,7 +1985,7 @@
         _gw = document.createElement('div');
         _gw.id = 'hmlGameOverlay';
         _gw.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0E0F12;display:flex;flex-direction:column;';
-        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-hub.html?embedded=1&v=462" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
+        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-hub.html?embedded=1&v=463" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
         document.body.appendChild(_gw);
         window.addEventListener('message', function (ev) {
           if (!ev || !ev.data) return;
@@ -2376,7 +2381,7 @@
       '      <button type="button" class="hml-rem-pill' + (rememberLast ? ' is-on' : '') + '" id="hmlRememberBtn"><span>Ingat pilihan terakhir</span><span class="hml-sw" aria-hidden="true"></span></button>',
       '      <button type="button" class="hml-rem-pill" id="hmlFullscreenBtn" style="height:36px;padding:0 13px;"><span>Layar Penuh</span></button>',
       '    </div>',
-      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v462</div>',
+      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v463</div>',
       '  </div>',
       '</div>'
     ].join('');
@@ -2423,7 +2428,7 @@
       var ct = document.createElement('div'); ct.id = 'hmlCompactTitle'; ct.textContent = 'Kalkulator Cicilan'; document.body.appendChild(ct);
     if (!document.getElementById('hlcWaUnderCalc')) {
       var wb = document.createElement('div'); wb.id = 'hlcWaUnderCalc';
-      wb.innerHTML = '<div class="hwc-l"><span class="hwc-t">Dion Prayoga · Daya Motor Cibiru</span><span class="hwc-s">Gratis Ongkir Bandung Raya · 0851-5507-0692</span></div><span class="hwc-b">WA di Bio</span>';
+      wb.innerHTML = '<div class="hwc-l"><span class="hwc-t">Dion Prayoga · Daya Motor Cibiru</span><span class="hwc-s">Gratis Ongkir Bandung Raya · 0851-5507-0692</span></div><span class="hwc-b">Tanya Santai</span>';
       var cs = document.getElementById('hmlCalcSummary');
       if (cs && cs.parentNode) cs.parentNode.insertBefore(wb, cs.nextSibling);
       else document.body.appendChild(wb);
@@ -2580,7 +2585,7 @@
         return { tag: 'SYARAT', ans: '📄 KTP + KK aja ' + who + ' · Proses 1–2 hari kerja, dibantu sampai ACC' };
       }
       if (t === 'tukar_tambah' || /\b(tukar\s*tambah|tt\b|trade\s*in|bekas)\b/.test(c)) {
-        return { tag: 'TUKAR TAMBAH', ans: '🔄 Bisa tukar tambah ' + who + '! Kirim foto unit, STNK, BPKB & KM ke WA ya' };
+        return { tag: 'TUKAR TAMBAH', ans: '🔄 Bisa tukar tambah ' + who + '! Cukup kirim foto & tahun motor ke WA dulu ya' };
       }
       if (t === 'ongkir' || t === 'area' || /\b(ongkir|kirim|antar|bandung|kbb|cimahi)\b/.test(c)) {
         return { tag: 'ONGKIR', ans: '🚚 Bandung Kota, Kab. Bandung & KBB free ongkir ya ' + who + '!' };
@@ -2598,7 +2603,7 @@
         return { tag: 'PROMO', ans: 'Saat ini promo resmi yang udah masuk sistem itu 4 varian New BeAT ya ' + who + ' (kredit subsidi DP + cash hemat 900rb). Tipe lain tanya WA di atas aja!' };
       }
       if (/\b(halo+|hai+|hi+|assalam|sampurasun|punten|wilujeng|pagi|siang|sore|malem|malam)\b/.test(c)) {
-        return { tag: 'HALO', ans: '👋 Halo ' + who + ', wilujeng sumping! Mau cek cicilan atau tanya santai? Komen aja ya' };
+        return { tag: 'HALO', ans: '👋 Halo ' + who + '! Komen tipe motor buat cek estimasi, atau WA Dion buat rincian santai ya' };
       }
       return null;
     }
@@ -2656,6 +2661,30 @@
           wv.setAttribute('aria-hidden', 'true');
           wv.innerHTML = '<i></i><i></i><i></i><i></i><i></i>';
           av.appendChild(wv);
+        }
+        if (!av.classList.contains('has-dp-mono') && !av.querySelector('img')) {
+          av.classList.add('has-dp-mono');
+          var mono = document.getElementById('hmlDpMono');
+          if (!mono) {
+            mono = document.createElement('span');
+            mono.id = 'hmlDpMono';
+            mono.textContent = 'DP';
+            mono.style.cssText = 'position:relative;z-index:2;line-height:1;font-weight:900;font-size:13px;color:#FFF8E7;letter-spacing:0.04em;';
+            av.insertBefore(mono, av.firstChild);
+          }
+        }
+        var dTitle = document.querySelector('.live-ios-dealer-strip .ios-dealer-title, #iosDealerBar .ios-dealer-title');
+        if (dTitle && !dTitle.dataset.v463Named) {
+          dTitle.dataset.v463Named = '1';
+          var txtNode = dTitle.firstChild;
+          if (txtNode && txtNode.nodeType === 3 && /Dion/.test(txtNode.nodeValue || '')) {
+            txtNode.nodeValue = 'Dion Prayoga · Daya Motor Cibiru ';
+          }
+        }
+        var waPill = document.querySelector('.live-ios-dealer-strip a[href*="wa.me"], #iosDealerBar a[href*="wa.me"], .live-ios-dealer-strip .ios-dealer-wa, #iosDealerBar .ios-dealer-wa');
+        if (waPill && !waPill.dataset.v463Cta) {
+          waPill.dataset.v463Cta = '1';
+          waPill.innerHTML = '<span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.08;gap:1px;"><span style="font-size:10.5px;font-weight:800;letter-spacing:0.01em;">Tanya Santai</span><span style="font-size:8.8px;opacity:0.92;font-weight:700;">0851-5507-0692</span></span>';
         }
         var speaking = document.body.classList.contains('afk-is-speaking')
           || !!(di && di.classList.contains('afk-di-speaking'))
