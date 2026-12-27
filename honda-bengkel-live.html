@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Bengkel Honda Custom · Live (v457)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    height: 100%; overflow: hidden;
+    background: radial-gradient(circle at 50% 25%, #273041 0%, #0f131b 65%, #07090d 100%);
+    color: #f8fafc; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  .wrap {
+    display: flex; flex-direction: column; height: 100%;
+    padding: max(42px, env(safe-area-inset-top, 18px)) 14px max(20px, env(safe-area-inset-bottom, 16px));
+    gap: 10px;
+  }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: linear-gradient(180deg, #2b3444 0%, #161b24 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 3px 10px rgba(0,0,0,0.4);
+    color: #fff; font-size: 12px; font-weight: 700; text-decoration: none; cursor: pointer;
+  }
+  .ws-dot { width: 8px; height: 8px; border-radius: 50%; background: #ef4444; }
+  .ws-dot.ok { background: #22c55e; box-shadow: 0 0 8px rgba(34,197,94,0.7); }
+
+  .stage {
+    flex: 1; min-height: 0; position: relative; border-radius: 22px;
+    background: linear-gradient(180deg, #1b2230 0%, #10151f 75%, #0a0d14 100%);
+    border: 1px solid rgba(255,255,255,0.18);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 16px 36px rgba(0,0,0,0.5);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px;
+    overflow: hidden;
+  }
+  .status-bar {
+    position: absolute; top: 12px; left: 12px; right: 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 12px; border-radius: 12px;
+    background: rgba(15,20,29,0.85); border: 1px solid rgba(255,255,255,0.16);
+    font-size: 11.5px; font-weight: 800;
+  }
+  .work-prog {
+    position: absolute; bottom: 14px; left: 16px; right: 16px; height: 6px;
+    border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; display: none;
+  }
+  .work-prog.active { display: block; }
+  .work-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #f59e0b, #ef4444); transition: width 0.1s linear; }
+
+  .spark {
+    position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #fde047;
+    box-shadow: 0 0 10px #f59e0b; pointer-events: none; opacity: 0;
+  }
+  @keyframes sparkPop {
+    0% { opacity: 1; transform: translate(0,0) scale(1.2); }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.2); }
+  }
+
+  .spec-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  }
+  .spec-chip {
+    padding: 6px 8px; border-radius: 11px; text-align: center;
+    background: linear-gradient(180deg, #242d3d 0%, #151a24 100%);
+    border: 1px solid rgba(255,255,255,0.14);
+    font-size: 10px; font-weight: 800;
+  }
+  .spec-chip small { display: block; font-size: 8.5px; color: rgba(255,255,255,0.58); font-weight: 700; }
+
+  .cta-box {
+    padding: 10px 12px; border-radius: 14px; text-align: center;
+    background: linear-gradient(180deg, #273041 0%, #151a23 100%);
+    border: 1px solid rgba(255,255,255,0.16);
+    font-size: 11.5px; font-weight: 800; color: #fde68a; line-height: 1.35;
+  }
+  .cta-box span { display: block; font-size: 10px; color: rgba(255,255,255,0.8); font-weight: 600; margin-top: 2px; }
+
+  .modal {
+    display: none; position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.65);
+    align-items: center; justify-content: center; padding: 18px;
+  }
+  .modal.open { display: flex; }
+  .sheet {
+    width: 100%; max-width: 340px; max-height: 82vh; overflow-y: auto;
+    padding: 16px; border-radius: 18px;
+    background: linear-gradient(180deg, #1f2735 0%, #11161f 100%);
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .sheet h3 { font-size: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+  .test-row { display: flex; gap: 6px; margin-top: 8px; }
+  .test-row input {
+    flex: 1; min-width: 0; padding: 9px 10px; border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.2); background: #0d1118; color: #fff; font-size: 12.5px;
+  }
+  .quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+  .log-list { max-height: 260px; overflow-y: auto; font-size: 11px; display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+  .log-item { padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.06); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="pill" href="index.html">‹ Mode</a>
+    <div class="pill"><span class="ws-dot" id="wsDot"></span><span id="wsTxt">WS Terputus</span></div>
+    <button type="button" class="pill" id="btnSet">⚙ Atur</button>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="status-bar">
+      <span id="workStatus">🛠 Siap terima perintah rakit!</span>
+      <span id="queueBadge" style="color:#fde68a;">Antri: 0</span>
+    </div>
+
+    <!-- Modular SVG Motor dari Rangka (tajam, ringan, tanpa gambar eksternal) -->
+    <svg id="bikeSvg" viewBox="0 0 360 220" width="100%" style="max-width:340px;margin-top:20px;">
+      <!-- Floor Shadow -->
+      <ellipse cx="180" cy="188" rx="135" ry="12" fill="rgba(0,0,0,0.45)" />
+      <!-- Aksesoris (Belakang / Atas) -->
+      <g id="layerAcc"></g>
+      <!-- Knalpot -->
+      <g id="layerExhaust"></g>
+      <!-- Rangka Dasar (Selalu Ada) -->
+      <g id="layerFrame" stroke="#94a3b8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+        <path d="M92 145 L145 145 L215 108 L262 145" />
+        <path d="M145 145 L155 102 L222 102 L215 108" />
+        <path d="M262 145 L235 66" />
+        <path d="M92 145 L155 102" />
+        <rect x="150" y="130" width="46" height="22" rx="6" fill="#334155" stroke="#64748b" stroke-width="3" />
+      </g>
+      <!-- Bodi / Cat -->
+      <g id="layerBody"></g>
+      <!-- Jok -->
+      <g id="layerSeat"></g>
+      <!-- Stang -->
+      <g id="layerHandle"></g>
+      <!-- Ban Belakang & Depan -->
+      <g id="layerWheels"></g>
+    </svg>
+
+    <div class="work-prog" id="workProg"><div class="work-fill" id="workFill"></div></div>
+  </div>
+
+  <div class="spec-row">
+    <div class="spec-chip"><small>BAN</small><span id="spBan">Standar</span></div>
+    <div class="spec-chip"><small>CAT / BODI</small><span id="spCat">Rangka</span></div>
+    <div class="spec-chip"><small>KNALPOT</small><span id="spKnalpot">Belum Ada</span></div>
+    <div class="spec-chip"><small>JOK</small><span id="spJok">Belum Ada</span></div>
+    <div class="spec-chip"><small>STANG</small><span id="spStang">Standar</span></div>
+    <div class="spec-chip"><small>AKSESORIS</small><span id="spAcc">Polos</span></div>
+  </div>
+
+  <div class="cta-box">
+    🔧 BENGKEL HONDA · KETIK MODIF APA AJA!
+    <span>Contoh: "ban sepeda" · "cat pink" · "knalpot bambu" · "jok sofa" · "sayap"</span>
+  </div>
+</div>
+
+<div class="modal" id="setModal">
+  <div class="sheet">
+    <h3>⚙ Pengaturan Bengkel <button type="button" class="pill" id="btnCloseSet">×</button></h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      <button type="button" class="pill" id="btnResetBike" style="justify-content:center;">↺ Ke Rangka</button>
+      <button type="button" class="pill" id="btnOpenLog" style="justify-content:center;">📋 Log Bengkel</button>
+      <a class="pill" href="honda-game-hub.html" style="justify-content:center;grid-column:span 2;">🎮 Kembali ke Pilih Game</a>
+    </div>
+    <div style="font-size:11px;color:rgba(255,255,255,0.72);margin-top:6px;">Tes Perintah Komen:</div>
+    <div class="test-row">
+      <input id="testCmd" placeholder="mis. ganti ban sepeda" />
+      <button type="button" class="pill" id="btnSendCmd">Rakit</button>
+    </div>
+    <div class="quick-grid">
+      <button type="button" class="pill" data-q="ban sepeda" style="justify-content:center;">Ban Sepeda</button>
+      <button type="button" class="pill" data-q="ban traktor" style="justify-content:center;">Ban Traktor</button>
+      <button type="button" class="pill" data-q="knalpot bambu" style="justify-content:center;">Knalpot Bambu</button>
+      <button type="button" class="pill" data-q="cat pink" style="justify-content:center;">Cat Pink</button>
+      <button type="button" class="pill" data-q="jok sofa" style="justify-content:center;">Jok Sofa</button>
+      <button type="button" class="pill" data-q="tambah sayap" style="justify-content:center;">Sayap Pesawat</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="logModal">
+  <div class="sheet">
+    <h3>📋 Log Bengkel <button type="button" class="pill" id="btnCloseLog">×</button></h3>
+    <div class="log-list" id="logList"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var WORK_MS = 3200;
+  var state = {
+    ban: 'standar',
+    cat: null,
+    catName: 'Rangka',
+    knalpot: null,
+    jok: null,
+    stang: 'standar',
+    acc: null
+  };
+  var isWorking = false;
+  var latestPendingCmd = null; // Single-slot LIFO (Finish-First)
+  var logs = [];
+
+  var COLOR_MAP = {
+    merah: '#ef4444', red: '#ef4444', burgundy: '#881337', marun: '#881337',
+    biru: '#3b82f6', blue: '#3b82f6', dongker: '#1e3a8a',
+    hijau: '#10b981', green: '#10b981', lime: '#a3e635',
+    kuning: '#facc15', yellow: '#facc15', emas: '#eab308', gold: '#eab308',
+    pink: '#f472b6', ungu: '#a855f7', purple: '#a855f7',
+    putih: '#f8fafc', white: '#f8fafc', hitam: '#1e293b', black: '#1e293b',
+    silver: '#cbd5e1', abu: '#64748b', oranye: '#f97316', oren: '#f97316', cokelat: '#92400e', coklat: '#92400e'
+  };
+
+  function addLog(tag, msg) {
+    var t = new Date().toTimeString().slice(0, 8);
+    logs.unshift({ t: t, tag: tag, msg: msg });
+    if (logs.length > 200) logs.pop();
+    var el = document.getElementById('logList');
+    if (el) el.innerHTML = logs.slice(0, 60).map(function (i) {
+      return '<div class="log-item"><strong>[' + i.t + ' ' + i.tag + ']</strong> ' + String(i.msg).replace(/</g, '&lt;') + '</div>';
+    }).join('');
+  }
+
+  function renderMotor() {
+    // 1. Wheels
+    var wEl = document.getElementById('layerWheels');
+    var drawWheel = function (cx, cy, kind) {
+      if (kind === 'sepeda') {
+        return '<circle cx="' + cx + '" cy="' + cy + '" r="34" fill="none" stroke="#111827" stroke-width="4"/>' +
+               '<circle cx="' + cx + '" cy="' + cy + '" r="28" fill="none" stroke="#e2e8f0" stroke-width="2"/>' +
+               '<path d="M' + (cx-28) + ' ' + cy + ' H' + (cx+28) + ' M' + cx + ' ' + (cy-28) + ' V' + (cy+28) + ' M' + (cx-20) + ' ' + (cy-20) + ' L' + (cx+20) + ' ' + (cy+20) + ' M' + (cx+20) + ' ' + (cy-20) + ' L' + (cx-20) + ' ' + (cy+20) + '" stroke="#cbd5e1" stroke-width="1.2"/>';
+      }
+      if (kind === 'traktor') {
+        return '<circle cx="' + cx + '" cy="' + cy + '" r="42" fill="#111827" stroke="#374151" stroke-width="9" stroke-dasharray="10 6"/>' +
+               '<circle cx="' + cx + '" cy="' + cy + '" r="20" fill="#eab308" stroke="#1f2937" stroke-width="3"/>';
+      }
+      if (kind === 'donat') {
+        return '<circle cx="' + cx + '" cy="' + cy + '" r="36" fill="#d97706" stroke="#f472b6" stroke-width="10"/>' +
+               '<circle cx="' + cx + '" cy="' + cy + '" r="14" fill="#0f131b"/>';
+      }
+      return '<circle cx="' + cx + '" cy="' + cy + '" r="33" fill="#0f172a" stroke="#1e293b" stroke-width="8"/>' +
+             '<circle cx="' + cx + '" cy="' + cy + '" r="16" fill="none" stroke="#cbd5e1" stroke-width="3"/>' +
+             '<circle cx="' + cx + '" cy="' + cy + '" r="6" fill="#cbd5e1"/>';
+    };
+    wEl.innerHTML = drawWheel(92, 148, state.ban) + drawWheel(262, 148, state.ban);
+
+    // 2. Body / Paint
+    var bEl = document.getElementById('layerBody');
+    if (state.cat) {
+      bEl.innerHTML = '<path d="M72 102 L145 96 L215 96 L256 64 L276 92 L242 132 L140 138 L82 126 Z" fill="' + state.cat + '" fill-opacity="0.92" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>' +
+                      '<circle cx="268" cy="76" r="10" fill="#fef08a" stroke="#fff" stroke-width="2"/>';
+    } else {
+      bEl.innerHTML = '';
+    }
+
+    // 3. Exhaust
+    var eEl = document.getElementById('layerExhaust');
+    if (state.knalpot === 'bambu') {
+      eEl.innerHTML = '<rect x="38" y="130" width="96" height="16" rx="4" fill="#a3e635" stroke="#4d7c0f" stroke-width="2"/>' +
+                      '<line x1="70" y1="130" x2="70" y2="146" stroke="#3f6212" stroke-width="3"/><line x1="102" y1="130" x2="102" y2="146" stroke="#3f6212" stroke-width="3"/>';
+    } else if (state.knalpot === 'kaleng') {
+      eEl.innerHTML = '<rect x="44" y="128" width="84" height="22" rx="3" fill="#94a3b8" stroke="#f8fafc" stroke-width="2"/>' +
+                      '<line x1="56" y1="128" x2="56" y2="150" stroke="#475569" stroke-width="2"/>';
+    } else if (state.knalpot === 'jet') {
+      eEl.innerHTML = '<polygon points="130,132 52,126 38,140 52,154 130,148" fill="#334155" stroke="#38bdf8" stroke-width="2"/>' +
+                      '<polygon points="38,140 12,132 22,140 12,148" fill="#f97316"/>';
+    } else if (state.knalpot === 'racing') {
+      eEl.innerHTML = '<path d="M135 144 L52 124 L48 136 L132 152 Z" fill="#1e293b" stroke="#e2e8f0" stroke-width="2"/>';
+    } else { eEl.innerHTML = ''; }
+
+    // 4. Seat
+    var sEl = document.getElementById('layerSeat');
+    if (state.jok === 'sofa') {
+      sEl.innerHTML = '<rect x="108" y="68" width="96" height="32" rx="14" fill="#b91c1c" stroke="#fca5a5" stroke-width="2"/>' +
+                      '<rect x="98" y="54" width="22" height="38" rx="8" fill="#991b1b" stroke="#fca5a5" stroke-width="2"/>';
+    } else if (state.jok === 'kayu') {
+      sEl.innerHTML = '<rect x="116" y="88" width="86" height="14" rx="2" fill="#92400e" stroke="#f59e0b" stroke-width="2"/>';
+    } else if (state.jok === 'standar') {
+      sEl.innerHTML = '<path d="M112 96 Q156 80 206 94 L198 104 L112 104 Z" fill="#1e293b" stroke="#64748b" stroke-width="2"/>';
+    } else { sEl.innerHTML = ''; }
+
+    // 5. Handlebar
+    var hEl = document.getElementById('layerHandle');
+    if (state.stang === 'chopper') {
+      hEl.innerHTML = '<path d="M235 66 L220 26 L202 26 M235 66 L248 26 L264 26" stroke="#e2e8f0" stroke-width="5" fill="none" stroke-linecap="round"/>';
+    } else {
+      hEl.innerHTML = '<path d="M235 66 L216 58 M235 66 L252 60" stroke="#e2e8f0" stroke-width="5" fill="none" stroke-linecap="round"/>';
+    }
+
+    // 6. Accessories
+    var aEl = document.getElementById('layerAcc');
+    if (state.acc === 'sayap') {
+      aEl.innerHTML = '<path d="M150 98 L82 44 L132 76 L190 92 Z" fill="#38bdf8" fill-opacity="0.88" stroke="#e0f2fe" stroke-width="2"/>';
+    } else if (state.acc === 'payung') {
+      aEl.innerHTML = '<line x1="175" y1="100" x2="175" y2="28" stroke="#cbd5e1" stroke-width="3"/>' +
+                      '<path d="M108 42 Q175 -10 242 42 Z" fill="#ef4444" stroke="#fef08a" stroke-width="2"/>';
+    } else if (state.acc === 'keranjang') {
+      aEl.innerHTML = '<polygon points="256,74 294,74 288,104 260,104" fill="#d97706" stroke="#fef3c7" stroke-width="2"/>';
+    } else if (state.acc === 'tanduk') {
+      aEl.innerHTML = '<path d="M236 62 Q220 28 198 34 M246 62 Q264 28 286 34" stroke="#fde047" stroke-width="6" fill="none" stroke-linecap="round"/>';
+    } else { aEl.innerHTML = ''; }
+
+    // Labels
+    document.getElementById('spBan').textContent = state.ban.toUpperCase();
+    document.getElementById('spCat').textContent = state.catName;
+    document.getElementById('spKnalpot').textContent = state.knalpot ? state.knalpot.toUpperCase() : 'Belum Ada';
+    document.getElementById('spJok').textContent = state.jok ? state.jok.toUpperCase() : 'Belum Ada';
+    document.getElementById('spStang').textContent = state.stang.toUpperCase();
+    document.getElementById('spAcc').textContent = state.acc ? state.acc.toUpperCase() : 'Polos';
+  }
+
+  function parseCommand(raw) {
+    var s = String(raw || '').toLowerCase();
+    var ops = [];
+    // Wheels
+    if (/(sepeda|ontel|tipis)/.test(s)) ops.push({ slot: 'ban', val: 'sepeda', label: 'Ban Sepeda' });
+    else if (/(traktor|gede|besar|tank|offroad)/.test(s)) ops.push({ slot: 'ban', val: 'traktor', label: 'Ban Traktor' });
+    else if (/(donat|kue|roti)/.test(s)) ops.push({ slot: 'ban', val: 'donat', label: 'Ban Donat' });
+    else if (/(ban standar|ban ori|ban biasa)/.test(s)) ops.push({ slot: 'ban', val: 'standar', label: 'Ban Standar' });
+    // Exhaust
+    if (/(bambu|pring)/.test(s)) ops.push({ slot: 'knalpot', val: 'bambu', label: 'Knalpot Bambu' });
+    else if (/(kaleng|kerupuk)/.test(s)) ops.push({ slot: 'knalpot', val: 'kaleng', label: 'Knalpot Kaleng' });
+    else if (/(jet|roket|turbo|api)/.test(s)) ops.push({ slot: 'knalpot', val: 'jet', label: 'Knalpot Jet' });
+    else if (/(knalpot|racing|bobok)/.test(s)) ops.push({ slot: 'knalpot', val: 'racing', label: 'Knalpot Racing' });
+    // Seat
+    if (/(sofa|kasur|empuk|bantal)/.test(s)) ops.push({ slot: 'jok', val: 'sofa', label: 'Jok Sofa' });
+    else if (/(kayu|papan|bangku)/.test(s)) ops.push({ slot: 'jok', val: 'kayu', label: 'Jok Kayu' });
+    else if (/\bjok\b/.test(s)) ops.push({ slot: 'jok', val: 'standar', label: 'Jok Standar' });
+    // Handlebar
+    if (/(chopper|tinggi|ape|harley)/.test(s)) ops.push({ slot: 'stang', val: 'chopper', label: 'Stang Chopper' });
+    else if (/(stang standar|stang biasa)/.test(s)) ops.push({ slot: 'stang', val: 'standar', label: 'Stang Standar' });
+    // Accessories
+    if (/(sayap|pesawat|terbang)/.test(s)) ops.push({ slot: 'acc', val: 'sayap', label: 'Sayap Pesawat' });
+    else if (/(payung|tenda|hujan)/.test(s)) ops.push({ slot: 'acc', val: 'payung', label: 'Payung' });
+    else if (/(keranjang|pasar|sayur)/.test(s)) ops.push({ slot: 'acc', val: 'keranjang', label: 'Keranjang Pasar' });
+    else if (/(tanduk|banteng|setan)/.test(s)) ops.push({ slot: 'acc', val: 'tanduk', label: 'Tanduk' });
+    // Colors
+    var colKeys = Object.keys(COLOR_MAP);
+    for (var i = 0; i < colKeys.length; i++) {
+      var ck = colKeys[i];
+      if (new RegExp('\\b' + ck + '\\b').test(s)) {
+        ops.push({ slot: 'cat', val: COLOR_MAP[ck], catName: ck.toUpperCase(), label: 'Cat ' + ck.toUpperCase() });
+        break;
+      }
+    }
+    return ops.length ? ops[0] : null;
+  }
+
+  function spawnSparks() {
+    var st = document.getElementById('stage');
+    for (var i = 0; i < 10; i++) {
+      var sp = document.createElement('div');
+      sp.className = 'spark';
+      sp.style.left = (35 + Math.random() * 30) + '%';
+      sp.style.top = (42 + Math.random() * 25) + '%';
+      sp.style.setProperty('--dx', ((Math.random() - 0.5) * 90) + 'px');
+      sp.style.setProperty('--dy', ((Math.random() - 0.7) * 80) + 'px');
+      sp.style.animation = 'sparkPop 0.65s ease-out forwards';
+      st.appendChild(sp);
+      setTimeout((function (el) { return function () { if (el.parentNode) el.parentNode.removeChild(el); }; })(sp), 700);
+    }
+  }
+
+  function executeWork(user, op, rawTxt) {
+    isWorking = true;
+    document.getElementById('workStatus').textContent = '🔧 @' + user + ' · Pasang ' + op.label + '...';
+    document.getElementById('queueBadge').textContent = 'Antri: ' + (latestPendingCmd ? 1 : 0);
+    var prog = document.getElementById('workProg');
+    var fill = document.getElementById('workFill');
+    prog.classList.add('active');
+    fill.style.width = '0%';
+    spawnSparks();
+    var start = Date.now();
+    var iv = setInterval(function () {
+      var pct = Math.min(100, ((Date.now() - start) / WORK_MS) * 100);
+      fill.style.width = pct + '%';
+      if (Math.random() < 0.28) spawnSparks();
+      if (pct >= 100) {
+        clearInterval(iv);
+        state[op.slot] = op.val;
+        if (op.catName) state.catName = op.catName;
+        renderMotor();
+        prog.classList.remove('active');
+        document.getElementById('workStatus').textContent = '✅ Selesai! ' + op.label + ' (@' + user + ')';
+        addLog('RAKIT', '@' + user + ' -> ' + op.label + ' ("' + rawTxt + '")');
+        isWorking = false;
+        if (latestPendingCmd) {
+          var next = latestPendingCmd;
+          latestPendingCmd = null;
+          document.getElementById('queueBadge').textContent = 'Antri: 0';
+          setTimeout(function () { executeWork(next.user, next.op, next.raw); }, 450);
+        }
+      }
+    }, 100);
+  }
+
+  function submitComment(user, text) {
+    var op = parseCommand(text);
+    if (!op) return;
+    var u = String(user || 'penonton').replace(/^@/, '').trim() || 'penonton';
+    if (isWorking) {
+      // Strict Finish-First: simpan 1 perintah terbaru saja tanpa memutus pengerjaan aktif
+      latestPendingCmd = { user: u, op: op, raw: text };
+      document.getElementById('queueBadge').textContent = 'Antri: 1';
+      addLog('ANTRI', '@' + u + ' ditahan sampai selesai: ' + op.label);
+      return;
+    }
+    executeWork(u, op, text);
+  }
+
+  var wsDot = document.getElementById('wsDot');
+  var wsTxt = document.getElementById('wsTxt');
+  function connectWs() {
+    try {
+      var ws = new WebSocket('ws://127.0.0.1:8080');
+      ws.onopen = function () { wsDot.classList.add('ok'); wsTxt.textContent = 'Live WS ON'; addLog('WS', 'Terhubung ke Termux 8080'); };
+      ws.onmessage = function (ev) {
+        try {
+          var d = JSON.parse(ev.data);
+          var msg = d.comment || d.text || d.message || (d.data && (d.data.comment || d.data.text));
+          var usr = d.user || d.nickname || d.uniqueId || (d.data && (d.data.nickname || d.data.uniqueId)) || 'penonton';
+          if (msg && (d.type === 'chat' || d.type === 'comment' || !d.type)) submitComment(usr, msg);
+        } catch (e) {}
+      };
+      ws.onclose = function () { wsDot.classList.remove('ok'); wsTxt.textContent = 'WS Terputus'; setTimeout(connectWs, 4000); };
+      ws.onerror = function () { wsDot.classList.remove('ok'); };
+    } catch (e) {}
+  }
+  connectWs();
+
+  document.getElementById('btnSet').onclick = function () { document.getElementById('setModal').classList.add('open'); };
+  document.getElementById('btnCloseSet').onclick = function () { document.getElementById('setModal').classList.remove('open'); };
+  document.getElementById('btnOpenLog').onclick = function () { document.getElementById('setModal').classList.remove('open'); document.getElementById('logModal').classList.add('open'); };
+  document.getElementById('btnCloseLog').onclick = function () { document.getElementById('logModal').classList.remove('open'); };
+  document.getElementById('btnResetBike').onclick = function () {
+    state = { ban: 'standar', cat: null, catName: 'Rangka', knalpot: null, jok: null, stang: 'standar', acc: null };
+    latestPendingCmd = null;
+    renderMotor();
+    document.getElementById('setModal').classList.remove('open');
+    addLog('RESET', 'Motor dikembalikan ke kondisi rangka');
+  };
+  document.getElementById('btnSendCmd').onclick = function () {
+    var inp = document.getElementById('testCmd');
+    if (inp.value.trim()) { submitComment('Host', inp.value.trim()); inp.value = ''; document.getElementById('setModal').classList.remove('open'); }
+  };
+  var qBtns = document.querySelectorAll('[data-q]');
+  for (var qi = 0; qi < qBtns.length; qi++) {
+    qBtns[qi].onclick = function () {
+      submitComment('Host', this.getAttribute('data-q'));
+      document.getElementById('setModal').classList.remove('open');
+    };
+  }
+
+  renderMotor();
+  addLog('GAME', 'Bengkel Honda Custom v457 siap menerima perintah');
+})();
+</script>
+</body>
+</html>

@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Honda Circuit Live" />
 <meta name="theme-color" content="#0d111a" />
-<title>Sirkuit GP Honda · Live Broadcast (v455)</title>
+<title>Sirkuit GP Honda · Live Broadcast (v456)</title>
 <style>
   /* Apple iOS Human Interface Guidelines (Dark Mode Frosted Glass Tokens) */
   :root {
@@ -340,6 +340,26 @@
     padding: 5px 11px;
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 4px 12px rgba(0,0,0,0.48) !important;
   }
+
+  /* v456 Clear TikTok Live Viewer Onboarding CTA & Color-Coded Motor Chips */
+  .v456-cta-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-bottom: 3px; }
+  .v456-cta-title { font-size: 11px; font-weight: 900; color: #FFFFFF; letter-spacing: 0.01em; text-shadow: 0 1px 2px rgba(0,0,0,0.45); }
+  .v456-cta-rule { font-size: 8.6px; font-weight: 700; color: #FDE68A; white-space: nowrap; }
+  .v456-chip-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 4px 0 3px; }
+  .v456-chip {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    padding: 4px 4px; border-radius: 9px;
+    border: 1px solid rgba(255,255,255,0.20);
+    background: linear-gradient(180deg, rgba(44,54,72,0.95) 0%, rgba(22,28,39,0.98) 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 2px 5px rgba(0,0,0,0.35);
+    color: #F8FAFC; font-size: 8.9px; font-weight: 800; line-height: 1;
+    cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+    transition: transform 0.1s ease, filter 0.1s ease;
+  }
+  .v456-chip:active { transform: scale(0.94); filter: brightness(1.18); }
+  .v456-chip .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 0 1px rgba(255,255,255,0.35); }
+  .dealer-bar { padding: 7px 10px 6px !important; border-radius: 14px !important; }
+  .bt-pill { max-width: 112px; }
 </style>
 </head>
 <body>
@@ -424,13 +444,23 @@
 <div class="hud-bottom">
   <div class="rank-strip" id="rankStrip"></div>
   <div class="dealer-bar">
-    <div style="display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-      <span id="rotCueMain" style="font-size:9.6px;font-weight:800;color:#FFFFFF;transition:opacity 0.25s ease;">💬 KETIK MOTOR = GAS!</span>
-      <span id="rotCueSub" style="font-size:8.4px;font-weight:600;color:#FDE68A;transition:opacity 0.25s ease;">BeAT · Genio · Scoopy · Vario · Stylo · PCX · ADV</span>
+    <div class="v456-cta-head">
+      <span id="rotCueMain" class="v456-cta-title">🏁 BALAP HONDA · KETIK MOTOR = GAS!</span>
+      <span id="rotCueSub" class="v456-cta-rule">Gift = TURBO ⚡</span>
     </div>
-    <div class="db-row" style="font-size:8.2px;border-top:0.5px solid rgba(255,255,255,0.12);padding-top:2px;">
-      <span class="db-cta" id="dealerCta">Promo New BeAT · DP 3jt · Gratis Ongkir Bandung</span>
-      <span class="db-wa">WA Bio: 0851-5507-0692</span>
+    <div class="v456-chip-row" id="v456ChipRow">
+      <button type="button" class="v456-chip" data-motor="beat"><span class="dot" style="background:#C8A27A"></span>BeAT</button>
+      <button type="button" class="v456-chip" data-motor="genio"><span class="dot" style="background:#38BDF8"></span>Genio</button>
+      <button type="button" class="v456-chip" data-motor="scoopy"><span class="dot" style="background:#F5E6CA"></span>Scoopy</button>
+      <button type="button" class="v456-chip" data-motor="vario125"><span class="dot" style="background:#3B82F6"></span>Vario 125</button>
+      <button type="button" class="v456-chip" data-motor="vario160"><span class="dot" style="background:#D4E626"></span>Vario 160</button>
+      <button type="button" class="v456-chip" data-motor="stylo"><span class="dot" style="background:#F472B6"></span>Stylo</button>
+      <button type="button" class="v456-chip" data-motor="pcx"><span class="dot" style="background:#E11D48"></span>PCX 160</button>
+      <button type="button" class="v456-chip" data-motor="adv"><span class="dot" style="background:#10B981"></span>ADV 160</button>
+    </div>
+    <div class="db-row" style="font-size:7.9px;border-top:0.5px solid rgba(255,255,255,0.12);padding-top:2px;opacity:0.9;">
+      <span class="db-cta" id="dealerCta">Pilih jagoanmu di komentar biar menang!</span>
+      <span class="db-wa">WA: 0851-5507-0692</span>
     </div>
   </div>
 </div>
@@ -2329,10 +2359,14 @@
       if (tmpVec.z > 1) { b.tagEl.style.opacity = '0'; b.hasSm = false; return; }
       var rawX = Math.max(58, Math.min(w - 58, (tmpVec.x * 0.5 + 0.5) * w));
       var rawY = Math.max(255, Math.min(h - 472, (-tmpVec.y * 0.5 + 0.5) * h));
-      for (var pi = 0; pi < placedTags.length; pi++) {
-        var pt = placedTags[pi];
-        if (Math.abs(rawX - pt.x) < 72 && Math.abs(rawY - pt.y) < 22) {
-          rawY = Math.max(255, pt.y - 22);
+      // v456: Multi-pass anti-overlap repulsion so floating bike pills never stack
+      for (var pass = 0; pass < 3; pass++) {
+        for (var pi = 0; pi < placedTags.length; pi++) {
+          var pt = placedTags[pi];
+          if (Math.abs(rawX - pt.x) < 108 && Math.abs(rawY - pt.y) < 24) {
+            var pushUp = Math.max(255, pt.y - 25);
+            rawY = (pushUp < 258 && pt.y + 25 < h - 472) ? (pt.y + 25) : pushUp;
+          }
         }
       }
       placedTags.push({ x: rawX, y: rawY });
@@ -2440,7 +2474,25 @@
     if (logPanel && logPanel.style.display !== 'none') renderGameLogs();
     try { if (window.parent && window.parent !== window && window.parent.HondaDebugLog && window.parent.HondaDebugLog.record) window.parent.HondaDebugLog.record('info', { mode: 'game', topic: tag, text: msg }); } catch(e){}
   };
-  window.__addGameLog('GAME', 'Sirkuit GP Honda v455 (Wheel Split + Visual Pro) siap dimainkan');
+  window.__addGameLog('GAME', 'Sirkuit GP Honda v456 (UX Clear + Anti-Overlap + Visual Pro) siap dimainkan');
+  (function wireV456Chips() {
+    var row = document.getElementById('v456ChipRow');
+    if (!row) return;
+    row.addEventListener('click', function (ev) {
+      var btn = ev.target && ev.target.closest ? ev.target.closest('.v456-chip') : null;
+      if (!btn) return;
+      var id = btn.getAttribute('data-motor');
+      if (!id) return;
+      if (typeof window.__hondaBoostBike === 'function') {
+        window.__hondaBoostBike(id, 1, 'Dukungan Langsung');
+      } else if (typeof applyViewerCommand === 'function') {
+        applyViewerCommand('Host', id);
+      } else if (typeof window.dispatchEvent === 'function') {
+        try { window.dispatchEvent(new CustomEvent('honda:game-comment', { detail: { user: 'Host', text: id } })); } catch (e) {}
+      }
+      if (typeof window.__addGameLog === 'function') window.__addGameLog('GAME', 'Tap chip motor: ' + id);
+    });
+  })();
   if (btnLog && logPanel) btnLog.addEventListener('click', function(){
     var show = logPanel.style.display === 'none';
     logPanel.style.display = show ? 'block' : 'none';
