@@ -673,10 +673,15 @@
       '#hcsOtr { white-space: nowrap !important; }',
       '.hcs-otr-strike { font-size: 10px !important; font-weight: 600 !important; color: rgba(255,255,255,0.48) !important; text-decoration: line-through !important; margin-right: 5px !important; font-variant-numeric: tabular-nums !important; }',
       '.hcs-otr-save { display: inline-block; font-size: 8.5px !important; font-weight: 800 !important; color: #4ADE80 !important; background: rgba(74,222,128,0.14) !important; border: 0.5px solid rgba(74,222,128,0.34) !important; padding: 1px 5px !important; border-radius: 99px !important; margin-left: 4px !important; vertical-align: middle !important; }',
-      '.hcs-mid-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }',
+      '.hcs-mid-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }',
       '.hcs-mid-left { min-width: 0; flex: 1 1 auto; }',
-      '.hcs-specs-right { flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; padding-top: 3px; }',
-      '.hcs-specs-right .hcs-specs { display: inline-flex !important; flex-wrap: wrap !important; justify-content: flex-end !important; gap: 4px !important; max-width: 120px; }',
+      '.hcs-mid-left .hcs-hero { display: flex; align-items: baseline; flex-wrap: nowrap; gap: 4px; white-space: nowrap; }',
+      '.hcs-mid-left .hcs-cicil { font-size: clamp(19px, 5.7vw, 23.5px) !important; white-space: nowrap !important; letter-spacing: -0.025em !important; }',
+      '.hcs-mid-left .hcs-per { white-space: nowrap !important; font-size: 11px !important; }',
+      '.hcs-mid-left .hcs-tenor-pill { white-space: nowrap !important; flex-shrink: 0 !important; padding: 2px 7px !important; font-size: 10px !important; }',
+      '.hcs-specs-right { flex: 0 0 auto; display: flex; align-items: flex-start; justify-content: flex-end; padding-top: 4px; }',
+      '.hcs-specs-right .hcs-specs { display: inline-flex !important; flex-wrap: wrap !important; justify-content: flex-end !important; gap: 3px !important; max-width: 102px; }',
+      '.hcs-specs-right .hcs-specs > span { padding: 1.5px 5.5px !important; font-size: 8.5px !important; line-height: 1.2 !important; white-space: nowrap !important; }',
       '.hcs-grid > div { display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; }',
       '.hcs-grid .hcs-cell-lbl { display: inline-flex; align-items: center; gap: 5px; min-height: 18px; line-height: 1; margin-bottom: 3px !important; }',
       '.hcs-grid .hcs-cell-val { display: flex; align-items: baseline; flex-wrap: nowrap; gap: 5px; min-height: 20px; line-height: 1.15; }',
@@ -2469,8 +2474,10 @@
     var fsRow = document.createElement('div'); fsRow.className = 'pss-row'; fsRow.id = 'hmlSettingsFsRow';
     var _isFsInit = !!(document.fullscreenElement || document.webkitFullscreenElement);
     fsRow.innerHTML = '<div class="pss-info"><div class="pss-name">Layar Penuh</div><div class="pss-desc">Sembunyikan bar browser saat live</div></div><button type="button" class="pss-action-btn" id="hmlSettingsFsBtn">' + (_isFsInit ? 'Keluar Full' : 'Full Screen') + '</button>';
-    if (stats && stats.nextSibling) { list.insertBefore(mirRow, stats.nextSibling); list.insertBefore(fsRow, mirRow); list.insertBefore(modeRow, fsRow); }
-    else { list.insertBefore(mirRow, list.firstChild); list.insertBefore(fsRow, mirRow); list.insertBefore(modeRow, fsRow); }
+    var demoRow = document.createElement('div'); demoRow.className = 'pss-row'; demoRow.id = 'hmlSettingsDemoRow';
+    demoRow.innerHTML = '<div class="pss-info"><div class="pss-name">Demo Notif &amp; Gabung</div><div class="pss-desc">Tes tampilan notif penonton masuk untuk cek posisi/SS</div></div><button type="button" class="pss-action-btn" id="hmlDemoNotifBtn">Tes Demo</button>';
+    if (stats && stats.nextSibling) { list.insertBefore(mirRow, stats.nextSibling); list.insertBefore(demoRow, mirRow); list.insertBefore(fsRow, demoRow); list.insertBefore(modeRow, fsRow); }
+    else { list.insertBefore(mirRow, list.firstChild); list.insertBefore(demoRow, mirRow); list.insertBefore(fsRow, demoRow); list.insertBefore(modeRow, fsRow); }
     document.getElementById('hmlOpenLauncherBtn').addEventListener('click', function () { var c = document.getElementById('pssCloseBtn'); if (c) c.click(); openLauncher(); });
     var _sFsBtn = document.getElementById('hmlSettingsFsBtn');
     if (_sFsBtn) {
@@ -2488,6 +2495,27 @@
       });
       document.addEventListener('fullscreenchange', _syncSetFs);
       document.addEventListener('webkitfullscreenchange', _syncSetFs);
+    }
+    var _demoBtn = document.getElementById('hmlDemoNotifBtn');
+    if (_demoBtn) {
+      _demoBtn.addEventListener('click', function () {
+        var c = document.getElementById('pssCloseBtn'); if (c) c.click();
+        var bdg = document.getElementById('hqaBadge');
+        var qEl = document.getElementById('hqaQuestion');
+        var aEl = document.getElementById('hqaAnswer');
+        var strip = document.getElementById('honda-qa-strip');
+        if (bdg) { bdg.textContent = 'GABUNG'; bdg.className = 'hqa-badge'; }
+        if (qEl) qEl.textContent = 'Kak @rina_bandung baru bergabung';
+        if (aEl) aEl.textContent = 'Halo Kak Rina! Komen tipe motor & DP ya, langsung aku hitungin santai';
+        if (strip) { strip.classList.remove('is-flash'); void strip.offsetWidth; strip.classList.add('is-flash'); }
+        clearTimeout(window.__hmlDemoTimer);
+        window.__hmlDemoTimer = setTimeout(function () {
+          if (bdg) bdg.textContent = 'KOMEN';
+          if (qEl) qEl.textContent = 'Kak @budi_cibiru: PCX 160 ABS DP 5jt tenor 35 berapa?';
+          if (aEl) aEl.textContent = 'Udah tampil di layar ya Kak! Promo aktif langsung potong DP & cicilan.';
+          if (strip) { strip.classList.remove('is-flash'); void strip.offsetWidth; strip.classList.add('is-flash'); }
+        }, 4200);
+      });
     }
     document.getElementById('swHmlMirror').addEventListener('click', function () { camCfg.mirror = !camCfg.mirror; saveCamCfg(); applyCamVisualVars(); });
   }
@@ -2692,7 +2720,7 @@
         badge.classList.toggle('is-on', isOn);
       }
 
-      // v475: Self-contained Apple iOS HIG Sales Card (real portrait + clean single Chat WA pill)
+      // v476: Self-contained Apple iOS HIG Sales Card (real portrait + clean single Chat WA pill)
       var dCard = document.getElementById('dionSalesCard');
       if (!dCard && document.body.classList.contains('has-ps-deck') && !document.body.classList.contains('has-live-cam') && !document.body.classList.contains('has-compact-mode')) {
         var qaStrip = document.getElementById('honda-qa-strip');
@@ -2702,7 +2730,7 @@
           dCard = document.createElement('div');
           dCard.id = 'dionSalesCard';
           dCard.innerHTML =
-            '<div class="dsc-av" id="dionCardAv"><img src="dion-profil.jpg?v=475" alt="Dion Prayoga" /></div>' +
+            '<div class="dsc-av" id="dionCardAv"><img src="dion-profil.jpg?v=476" alt="Dion Prayoga" /></div>' +
             '<div class="dsc-info">' +
               '<span class="dsc-name">Dion Prayoga<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="flex-shrink:0;display:block;"><circle cx="12" cy="12" r="11" fill="#007AFF"/><path d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
               '<span class="dsc-sub">Daya Motor · 0851-5507-0692</span>' +
@@ -2803,7 +2831,7 @@
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
-  // v475: Android-style left/right edge swipe gesture to return to Mode Launcher
+  // v476: Android-style left/right edge swipe gesture to return to Mode Launcher
   (function initEdgeSwipeBack() {
     if (window.__hmlEdgeSwipeInit) return;
     window.__hmlEdgeSwipeInit = true;
