@@ -677,9 +677,13 @@
       '.hcs-mid-left { min-width: 0; flex: 1 1 auto; }',
       '.hcs-specs-right { flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-end; padding-top: 3px; }',
       '.hcs-specs-right .hcs-specs { display: inline-flex !important; flex-wrap: wrap !important; justify-content: flex-end !important; gap: 4px !important; max-width: 120px; }',
-      '.hcs-dp-lbl-row { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 1px; }',
+      '.hcs-grid > div { display: flex; flex-direction: column; justify-content: flex-start; min-width: 0; }',
+      '.hcs-grid .hcs-cell-lbl { display: inline-flex; align-items: center; gap: 5px; min-height: 18px; line-height: 1; margin-bottom: 3px !important; }',
+      '.hcs-grid .hcs-cell-val { display: flex; align-items: baseline; flex-wrap: nowrap; gap: 5px; min-height: 20px; line-height: 1.15; }',
+      '.hcs-dp-lbl-row { display: inline-flex; align-items: center; gap: 5px; min-height: 18px; margin-bottom: 3px; }',
       '.hcs-dp-lbl-row .hcs-cell-lbl { margin-bottom: 0 !important; }',
-      '.hcs-dp-lbl-row #hmlPromoAnimPill { padding: 1.5px 6px !important; font-size: 8px !important; gap: 3px !important; vertical-align: middle; }',
+      '.hcs-dp-lbl-row #hmlPromoAnimPill { height: 15px !important; padding: 0 6px !important; font-size: 8px !important; line-height: 1 !important; gap: 3px !important; display: none; align-items: center; }',
+      '.hcs-dp-lbl-row #hmlPromoAnimPill.is-active { display: inline-flex !important; }',
       '.hcs-dp-lbl-row #hmlPromoAnimPill .hpa-dot { width: 4px !important; height: 4px !important; }',
       '#hmlPromoAnimPill { display: none; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: linear-gradient(110deg, #5C1327 0%, #8E1B3B 35%, #C83254 50%, #8E1B3B 65%, #4A1120 100%); background-size: 260% 100%; color: #FFFFFF; font-size: 9px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; border: 1px solid rgba(255,214,222,0.45); pointer-events: none; animation: hmlPromoShimmer 2.4s linear infinite, hmlPromoPulse 1.8s ease-in-out infinite; }',
       '#hmlPromoAnimPill.is-active { display: inline-flex !important; }',
@@ -2688,7 +2692,7 @@
         badge.classList.toggle('is-on', isOn);
       }
 
-      // v474: Self-contained Apple iOS HIG Sales Card (real portrait + clean single Chat WA pill)
+      // v475: Self-contained Apple iOS HIG Sales Card (real portrait + clean single Chat WA pill)
       var dCard = document.getElementById('dionSalesCard');
       if (!dCard && document.body.classList.contains('has-ps-deck') && !document.body.classList.contains('has-live-cam') && !document.body.classList.contains('has-compact-mode')) {
         var qaStrip = document.getElementById('honda-qa-strip');
@@ -2698,7 +2702,7 @@
           dCard = document.createElement('div');
           dCard.id = 'dionSalesCard';
           dCard.innerHTML =
-            '<div class="dsc-av" id="dionCardAv"><img src="dion-profil.jpg?v=474" alt="Dion Prayoga" /></div>' +
+            '<div class="dsc-av" id="dionCardAv"><img src="dion-profil.jpg?v=475" alt="Dion Prayoga" /></div>' +
             '<div class="dsc-info">' +
               '<span class="dsc-name">Dion Prayoga<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="flex-shrink:0;display:block;"><circle cx="12" cy="12" r="11" fill="#007AFF"/><path d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
               '<span class="dsc-sub">Daya Motor · 0851-5507-0692</span>' +
@@ -2799,7 +2803,7 @@
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
-  // v474: Android-style left/right edge swipe gesture to return to Mode Launcher
+  // v475: Android-style left/right edge swipe gesture to return to Mode Launcher
   (function initEdgeSwipeBack() {
     if (window.__hmlEdgeSwipeInit) return;
     window.__hmlEdgeSwipeInit = true;
