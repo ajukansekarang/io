@@ -429,6 +429,7 @@
       '}',
       '#hmlQuickHomeBtn:active { transform: scale(0.94); }',
       'html body.has-live-cam #hmlQuickHomeBtn { display: none !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlQuickHomeBtn { display: none !important; opacity: 0 !important; pointer-events: none !important; }',
       'html body.has-compact-mode #hmlQuickHomeBtn { height: 26px; font-size: 10.5px; }',
       '#hmlCompactTitle {',
       '  display: none; position: fixed; top: max(46px, calc(env(safe-area-inset-top, 42px) + 4px)); left: 50%; transform: translateX(-50%);',
@@ -611,10 +612,10 @@
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack { gap: 4px !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack > #openPicker { height: clamp(198px, 24dvh, 226px) !important; min-height: clamp(198px, 24dvh, 226px) !important; flex: 0 0 auto !important; justify-content: flex-end !important; margin-bottom: 0 !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage { position: relative !important; height: clamp(156px, 20dvh, 190px) !important; margin-bottom: 2px !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage::before { content: ""; position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); width: 108%; height: 112%; border-radius: 50%; background: radial-gradient(ellipse 68% 58% at 50% 54%, rgba(255,255,255,0.22) 0%, rgba(145,42,68,0.13) 40%, rgba(13,15,19,0) 76%); pointer-events: none; z-index: 0; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage::before { content: ""; position: absolute; left: 50%; top: 52%; transform: translate(-50%, -50%); width: 108%; height: 112%; border-radius: 50%; background: radial-gradient(ellipse 66% 52% at 50% 58%, rgba(248,250,252,0.22) 0%, rgba(148,163,184,0.10) 42%, rgba(15,19,26,0) 74%); pointer-events: none; z-index: 0; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-img { position: relative !important; z-index: 2 !important; max-height: 100% !important; transform: scale(1.06) !important; transform-origin: center bottom !important; filter: drop-shadow(0 12px 18px rgba(0,0,0,0.48)) !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-watermark { left: 0 !important; right: 0 !important; width: 100% !important; text-align: center !important; top: 8px !important; bottom: auto !important; transform: translateY(0) !important; font-size: clamp(50px, 14.2vw, 68px) !important; line-height: 0.92 !important; color: rgba(255,255,255,0.16) !important; opacity: 0.95 !important; letter-spacing: 0.05em !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-logo { margin-top: 48px !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-logo { margin-top: 22px !important; }',
       'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-logo { margin-top: 58px !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header #ctaBtn, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .cta, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-text { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-afk-banner { display: none !important; opacity: 0 !important; pointer-events: none !important; }',
@@ -682,7 +683,7 @@
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hsStatusBadge, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-status-badge { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #iosDealerBar, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .live-ios-dealer-strip { flex: 0 0 auto !important; position: relative !important; left: 0 !important; right: 0 !important; transform: none !important; width: calc(100% - 24px) !important; max-width: calc(100% - 24px) !important; margin: 4px auto 0 !important; padding: 8px 11px 7px !important; min-height: 46px !important; border: 0 !important; border-bottom: 1px solid rgba(15,20,30,0.08) !important; border-radius: 16px 16px 0 0 !important; background: #E4E6EB !important; box-shadow: 0 -2px 8px rgba(255,255,255,0.70), 4px 0 10px rgba(15,20,30,0.08), -3px 0 8px rgba(255,255,255,0.65) !important; box-sizing: border-box !important; z-index: 17 !important; overflow: visible !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { flex: 1 0 auto !important; display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 7px !important; position: relative !important; width: calc(100% - 24px) !important; max-width: none !important; margin: 0 auto 8px !important; padding: 9px 12px 11px !important; min-height: 82px !important; box-sizing: border-box !important; border-radius: 0 0 22px 22px !important; background: linear-gradient(180deg, #FAFBFD 0%, #FFFFFF 100%) !important; border: 0 !important; order: 4 !important; box-shadow: 0 8px 22px rgba(15,23,42,0.07) !important; z-index: 16 !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) { background: linear-gradient(180deg, #0D0F13 0%, #15171C 34%, #ECEEF2 42%, #ECEEF2 100%) !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) { background: url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 420 260%27 preserveAspectRatio=%27xMidYMax slice%27%3E%3Cdefs%3E%3ClinearGradient id=%27sky%27 x1=%270%27 y1=%270%27 x2=%270%27 y2=%271%27%3E%3Cstop offset=%270%25%27 stop-color=%27%231E2532%27/%3E%3Cstop offset=%2766%25%27 stop-color=%27%23161B24%27/%3E%3Cstop offset=%27100%25%27 stop-color=%27%230F131A%27/%3E%3C/linearGradient%3E%3ClinearGradient id=%27flr%27 x1=%270%27 y1=%270%27 x2=%270%27 y2=%271%27%3E%3Cstop offset=%270%25%27 stop-color=%27%23232A36%27 stop-opacity=%270.78%27/%3E%3Cstop offset=%27100%25%27 stop-color=%27%230E1117%27 stop-opacity=%270.96%27/%3E%3C/linearGradient%3E%3ClinearGradient id=%27beam%27 x1=%270.5%27 y1=%270%27 x2=%270.5%27 y2=%271%27%3E%3Cstop offset=%270%25%27 stop-color=%27%23FFFFFF%27 stop-opacity=%270.14%27/%3E%3Cstop offset=%27100%25%27 stop-color=%27%23FFFFFF%27 stop-opacity=%270%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width=%27420%27 height=%27260%27 fill=%27url(%23sky)%27/%3E%3C!-- Architectural glass facade & showroom fascia --%3E%3Cpolygon points=%270,52 420,52 420,70 0,70%27 fill=%27%23262F3E%27 opacity=%270.58%27/%3E%3Cline x1=%270%27 y1=%2770%27 x2=%27420%27 y2=%2770%27 stroke=%27%23E2E8F0%27 stroke-opacity=%270.16%27 stroke-width=%271%27/%3E%3Cline x1=%270%27 y1=%27116%27 x2=%27420%27 y2=%27116%27 stroke=%27%23CBD5E1%27 stroke-opacity=%270.06%27 stroke-width=%271%27/%3E%3C!-- Showroom structural pillars --%3E%3Crect x=%2722%27 y=%2770%27 width=%2710%27 height=%27128%27 fill=%27%230C1016%27 opacity=%270.48%27/%3E%3Crect x=%27118%27 y=%2770%27 width=%276%27 height=%27128%27 fill=%27%230C1016%27 opacity=%270.34%27/%3E%3Crect x=%27296%27 y=%2770%27 width=%276%27 height=%27128%27 fill=%27%230C1016%27 opacity=%270.34%27/%3E%3Crect x=%27388%27 y=%2770%27 width=%2710%27 height=%27128%27 fill=%27%230C1016%27 opacity=%270.48%27/%3E%3C!-- Ceiling gallery light coves --%3E%3Crect x=%27145%27 y=%2764%27 width=%27130%27 height=%273%27 rx=%271.5%27 fill=%27%23F8FAFC%27 opacity=%270.55%27/%3E%3Cpolygon points=%27145,67 275,67 345,204 75,204%27 fill=%27url(%23beam)%27/%3E%3C!-- Subtle polished showroom floor horizon & reflection lines --%3E%3Crect x=%270%27 y=%27198%27 width=%27420%27 height=%2762%27 fill=%27url(%23flr)%27/%3E%3Cline x1=%270%27 y1=%27198%27 x2=%27420%27 y2=%27198%27 stroke=%27%23FFFFFF%27 stroke-opacity=%270.14%27 stroke-width=%271%27/%3E%3Cellipse cx=%27210%27 cy=%27218%27 rx=%27138%27 ry=%2714%27 fill=%27%23E2E8F0%27 opacity=%270.08%27/%3E%3C/svg%3E") center top / 100% 38dvh no-repeat, linear-gradient(180deg, #1E2532 0%, #141922 35%, #ECEEF2 41%, #ECEEF2 100%) !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck { height: auto !important; max-height: 49dvh !important; border-radius: 26px 26px 0 0 !important; border-top: 0 !important; background: #ECEEF2 !important; box-shadow: 0 -6px 24px rgba(15,23,42,0.06), inset 0 1px 0 rgba(255,255,255,0.92) !important; padding-bottom: max(12px, env(safe-area-inset-bottom, 12px)) !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck .psd-grab-row { padding: 2px 0 1px !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck .psd-slides-vp { min-height: 248px !important; }',
@@ -2453,9 +2454,29 @@
     var mirRow = document.createElement('div'); mirRow.className = 'pss-row'; mirRow.id = 'hmlMirrorRow'; mirRow.style.display = (currentMode === 'live_cam') ? 'flex' : 'none';
     mirRow.innerHTML = '<div class="pss-info"><div class="pss-name">Mirror Kamera</div><div class="pss-desc">Balik horizontal feed kamera depan</div></div><button type="button" class="ios-sw' + (camCfg.mirror ? ' is-on' : '') + '" id="swHmlMirror" aria-label="Toggle Mirror Kamera"></button>';
     var stats = list.querySelector('.pss-stats');
-    if (stats && stats.nextSibling) { list.insertBefore(mirRow, stats.nextSibling); list.insertBefore(modeRow, mirRow); }
-    else { list.insertBefore(mirRow, list.firstChild); list.insertBefore(modeRow, mirRow); }
+    var fsRow = document.createElement('div'); fsRow.className = 'pss-row'; fsRow.id = 'hmlSettingsFsRow';
+    var _isFsInit = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    fsRow.innerHTML = '<div class="pss-info"><div class="pss-name">Layar Penuh</div><div class="pss-desc">Sembunyikan bar browser saat live</div></div><button type="button" class="pss-action-btn" id="hmlSettingsFsBtn">' + (_isFsInit ? 'Keluar Full' : 'Full Screen') + '</button>';
+    if (stats && stats.nextSibling) { list.insertBefore(mirRow, stats.nextSibling); list.insertBefore(fsRow, mirRow); list.insertBefore(modeRow, fsRow); }
+    else { list.insertBefore(mirRow, list.firstChild); list.insertBefore(fsRow, mirRow); list.insertBefore(modeRow, fsRow); }
     document.getElementById('hmlOpenLauncherBtn').addEventListener('click', function () { var c = document.getElementById('pssCloseBtn'); if (c) c.click(); openLauncher(); });
+    var _sFsBtn = document.getElementById('hmlSettingsFsBtn');
+    if (_sFsBtn) {
+      var _syncSetFs = function () { _sFsBtn.textContent = (document.fullscreenElement || document.webkitFullscreenElement) ? 'Keluar Full' : 'Full Screen'; };
+      _sFsBtn.addEventListener('click', function () {
+        var el = document.documentElement;
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+          var ex = document.exitFullscreen || document.webkitExitFullscreen;
+          if (ex) ex.call(document);
+        } else {
+          if (el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).catch(function () {});
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        }
+        setTimeout(_syncSetFs, 180);
+      });
+      document.addEventListener('fullscreenchange', _syncSetFs);
+      document.addEventListener('webkitfullscreenchange', _syncSetFs);
+    }
     document.getElementById('swHmlMirror').addEventListener('click', function () { camCfg.mirror = !camCfg.mirror; saveCamCfg(); applyCamVisualVars(); });
   }
 
@@ -2659,7 +2680,7 @@
         badge.classList.toggle('is-on', isOn);
       }
 
-      // v470: Self-contained Apple iOS HIG Sales Card (real portrait + clean single Chat WA pill)
+      // v471: Self-contained Apple iOS HIG Sales Card (real portrait + clean single Chat WA pill)
       var dCard = document.getElementById('dionSalesCard');
       if (!dCard && document.body.classList.contains('has-ps-deck') && !document.body.classList.contains('has-live-cam') && !document.body.classList.contains('has-compact-mode')) {
         var qaStrip = document.getElementById('honda-qa-strip');
@@ -2669,7 +2690,7 @@
           dCard = document.createElement('div');
           dCard.id = 'dionSalesCard';
           dCard.innerHTML =
-            '<div class="dsc-av" id="dionCardAv"><img src="dion-profil.jpg?v=470" alt="Dion Prayoga" /></div>' +
+            '<div class="dsc-av" id="dionCardAv"><img src="dion-profil.jpg?v=471" alt="Dion Prayoga" /></div>' +
             '<div class="dsc-info">' +
               '<span class="dsc-name">Dion Prayoga<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="flex-shrink:0;display:block;"><circle cx="12" cy="12" r="11" fill="#007AFF"/><path d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
               '<span class="dsc-sub">Daya Motor · 0851-5507-0692</span>' +
@@ -2769,4 +2790,37 @@
     startCamera: startCamera, stopCamera: stopCamera, openCameraSettings: openCamSheet
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+
+  // v471: Android-style left/right edge swipe gesture to return to Mode Launcher
+  (function initEdgeSwipeBack() {
+    if (window.__hmlEdgeSwipeInit) return;
+    window.__hmlEdgeSwipeInit = true;
+    var sx = 0, sy = 0, tracking = false, edge = '';
+    document.addEventListener('touchstart', function (e) {
+      if (!e.touches || e.touches.length !== 1) return;
+      if (document.body.classList.contains('hml-is-open')) return;
+      if (document.body.classList.contains('has-live-cam')) return;
+      var shOpen = document.querySelector('#psSettingsSheet.is-open, .modal.open, #sheet.open, #pickerSheet.is-open');
+      if (shOpen) return;
+      var tg = e.target;
+      if (tg && tg.closest && tg.closest('input, textarea, select, [role="slider"], .psd-range, .hlc-sh-range')) return;
+      var t = e.touches[0];
+      var w = window.innerWidth || document.documentElement.clientWidth || 390;
+      if (t.clientX <= 26) { edge = 'left'; tracking = true; sx = t.clientX; sy = t.clientY; }
+      else if (t.clientX >= w - 26) { edge = 'right'; tracking = true; sx = t.clientX; sy = t.clientY; }
+      else { tracking = false; edge = ''; }
+    }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      if (!tracking || !e.changedTouches || !e.changedTouches.length) return;
+      var t = e.changedTouches[0];
+      var dx = t.clientX - sx;
+      var dy = Math.abs(t.clientY - sy);
+      tracking = false;
+      if (dy > 52) return;
+      if ((edge === 'left' && dx > 68) || (edge === 'right' && dx < -68)) {
+        openLauncher();
+      }
+    }, { passive: true });
+  })();
+
 })();
