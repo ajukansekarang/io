@@ -623,12 +623,19 @@
       '@keyframes hmlPillWaveIdle { 0%, 100% { transform: scaleY(0.32); } 50% { transform: scaleY(0.76); } }',
       '#hmlAfkInline, .hml-afk-inline, .hml-afk-inline.is-on { display: none !important; }',
       'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon, html body.has-ps-deck.afk-is-on .live-ios-dealer-strip .ios-dealer-badge-icon, html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon.is-host-speaking, html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon.is-host-listening { position: relative !important; width: 38px !important; min-width: 38px !important; max-width: 38px !important; height: 22px !important; border-radius: 999px !important; border: 1px solid rgba(255,255,255,0.12) !important; background: linear-gradient(180deg, #1E2128 0%, #0E1014 100%) !important; box-shadow: 0 2px 6px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.14) !important; overflow: hidden !important; padding: 0 !important; flex-shrink: 0 !important; transform: none !important; }',
-      'html body.has-ps-deck .live-ios-dealer-strip { border-left: 3.5px solid #6E1126 !important; box-shadow: 0 6px 18px rgba(15,23,42,0.10), inset 0 1px 0 rgba(255,255,255,0.85) !important; background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 100%) !important; }',
-      'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon { width: 38px !important; min-width: 38px !important; max-width: 38px !important; height: 38px !important; border-radius: 999px !important; background: linear-gradient(145deg, #7A142C 0%, #3E0815 100%) !important; border: 1.5px solid rgba(253,230,138,0.68) !important; color: #FFF8E7 !important; font-weight: 900 !important; font-size: 13px !important; letter-spacing: 0.04em !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; box-shadow: 0 3px 10px rgba(110,17,38,0.28) !important; }',
-      'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon > img, html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon > svg { display: block !important; opacity: 1 !important; width: 100% !important; height: 100% !important; object-fit: cover !important; border-radius: 999px !important; }',
-      'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon.has-dp-mono .hml-avatar-wave { display: none !important; opacity: 0 !important; }',
-      'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon.is-host-speaking { box-shadow: 0 0 0 3px rgba(34,197,94,0.38), 0 3px 10px rgba(110,17,38,0.32) !important; }',
-      'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon.is-host-listening { box-shadow: 0 0 0 3px rgba(250,204,21,0.40), 0 3px 10px rgba(110,17,38,0.30) !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #iosDealerBar, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .live-ios-dealer-strip { display: none !important; }',
+      'html body.has-live-cam #dionSalesCard, html body.has-compact-mode #dionSalesCard, html body.hml-is-open #dionSalesCard { display: none !important; }',
+      '#dionSalesCard { display: flex; align-items: center; gap: 10px; width: calc(100% - 24px); max-width: 440px; margin: 8px auto 0; padding: 8px 10px; border-radius: 16px; background: rgba(255,255,255,0.96); border: 0.5px solid rgba(15,23,42,0.08); box-shadow: 0 4px 14px rgba(15,23,42,0.07), inset 0 1px 0 rgba(255,255,255,0.95); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; box-sizing: border-box; flex: 0 0 auto; position: relative; z-index: 12; }',
+      '#dionSalesCard .dsc-av { width: 42px; height: 42px; border-radius: 999px; flex-shrink: 0; overflow: hidden; background: #4A1120; border: 1.5px solid #FFFFFF; box-shadow: 0 0 0 1.5px rgba(74,17,32,0.28), 0 2px 8px rgba(74,17,32,0.18); transition: box-shadow 0.25s ease; }',
+      '#dionSalesCard .dsc-av.is-speaking { box-shadow: 0 0 0 2.5px rgba(52,199,89,0.75), 0 2px 10px rgba(52,199,89,0.32); }',
+      '#dionSalesCard .dsc-av.is-listening { box-shadow: 0 0 0 2.5px rgba(255,159,10,0.75), 0 2px 10px rgba(255,159,10,0.28); }',
+      '#dionSalesCard .dsc-av img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; display: block; }',
+      '#dionSalesCard .dsc-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }',
+      '#dionSalesCard .dsc-name { display: inline-flex; align-items: center; gap: 4px; font-size: 13.5px; font-weight: 700; color: #0F172A; letter-spacing: -0.015em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+      '#dionSalesCard .dsc-sub { font-size: 10.5px; font-weight: 500; color: #64748B; letter-spacing: -0.005em; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
+      '#dionSalesCard .dsc-wa { height: 34px; padding: 0 13px; border-radius: 999px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: none; cursor: pointer; background: linear-gradient(180deg, #34C759 0%, #24A148 100%); box-shadow: 0 2px 8px rgba(52,199,89,0.30), inset 0 1px 0 rgba(255,255,255,0.34); color: #FFFFFF; font-size: 12px; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: transform 0.12s ease, filter 0.12s ease; }',
+      '#dionSalesCard .dsc-wa:active { transform: scale(0.95); filter: brightness(0.96); }',
+      '#dionSalesCard .dsc-wa svg { width: 14px; height: 14px; flex-shrink: 0; display: block; }',
       'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave { position: absolute !important; inset: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 2.5px !important; background: transparent !important; opacity: 1 !important; pointer-events: none !important; border-radius: 999px !important; }',
       'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave i { display: block !important; width: 2.2px !important; height: 12px !important; border-radius: 99px !important; background: #FFFFFF !important; opacity: 0.96 !important; transform-origin: center center !important; animation: hmlPillWaveIdle 1.6s ease-in-out infinite !important; transition: transform 0.09s ease-out !important; will-change: transform !important; }',
       'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave i:nth-child(1) { animation-delay: 0.00s !important; }',
@@ -1111,10 +1118,10 @@
     document.body.appendChild(pt);
 
     var faqs = [
-      'Sales Resmi Honda · Daya Motor Cibiru',
-      'Bantu proses ACC · Free ongkir Bandung Raya',
-      'Tukar tambah? Kirim foto & tahun motor di WA',
-      'Rincian DP & promo lengkap dijelaskan di WA'
+      'Daya Motor Cibiru · Free ongkir BDG',
+      'Bantu proses ACC · Info lengkap di WA',
+      'Tukar tambah? WA foto & tahun motor',
+      'Rincian DP & promo dijelaskan di WA'
     ];
     var faqIdx = 0;
     var ft = document.createElement('div');
@@ -1985,7 +1992,7 @@
         _gw = document.createElement('div');
         _gw.id = 'hmlGameOverlay';
         _gw.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0E0F12;display:flex;flex-direction:column;';
-        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-hub.html?embedded=1&v=463" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
+        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-hub.html?embedded=1&v=465" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
         document.body.appendChild(_gw);
         window.addEventListener('message', function (ev) {
           if (!ev || !ev.data) return;
@@ -2381,7 +2388,7 @@
       '      <button type="button" class="hml-rem-pill' + (rememberLast ? ' is-on' : '') + '" id="hmlRememberBtn"><span>Ingat pilihan terakhir</span><span class="hml-sw" aria-hidden="true"></span></button>',
       '      <button type="button" class="hml-rem-pill" id="hmlFullscreenBtn" style="height:36px;padding:0 13px;"><span>Layar Penuh</span></button>',
       '    </div>',
-      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v463</div>',
+      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v465</div>',
       '  </div>',
       '</div>'
     ].join('');
@@ -2650,6 +2657,40 @@
         badge.classList.toggle('is-on', isOn);
       }
 
+      // v465: Self-contained Apple iOS HIG Sales Card (real portrait + clean single Chat WA pill)
+      var dCard = document.getElementById('dionSalesCard');
+      if (!dCard && document.body.classList.contains('has-ps-deck') && !document.body.classList.contains('has-live-cam') && !document.body.classList.contains('has-compact-mode')) {
+        var oldStrip = document.querySelector('#iosDealerBar, .live-ios-dealer-strip');
+        if (oldStrip && oldStrip.parentNode) {
+          dCard = document.createElement('div');
+          dCard.id = 'dionSalesCard';
+          dCard.innerHTML =
+            '<div class="dsc-av" id="dionCardAv"><img src="dion-profil.jpg?v=465" alt="Dion Prayoga" /></div>' +
+            '<div class="dsc-info">' +
+              '<span class="dsc-name">Dion Prayoga<svg viewBox="0 0 20 20" width="13" height="13" fill="#007AFF" aria-hidden="true"><path d="M10 1.5l2.1 1.6 2.6-.3.9 2.5 2.4 1.1-.4 2.6 1.5 2.1-1.5 2.1.4 2.6-2.4 1.1-.9 2.5-2.6-.3L10 18.5l-2.1-1.6-2.6.3-.9-2.5-2.4-1.1.4-2.6L.9 10.9l1.5-2.1-.4-2.6 2.4-1.1.9-2.5 2.6.3L10 1.5zm-1.1 11.4l4.7-4.7-1.1-1.1-3.6 3.6-1.6-1.6-1.1 1.1 2.7 2.7z"/></svg></span>' +
+              '<span class="dsc-sub">Daya Motor · 0851-5507-0692</span>' +
+            '</div>' +
+            '<button type="button" class="dsc-wa" id="dionCardWa" aria-label="Chat WhatsApp Dion Prayoga">' +
+              '<svg viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.79 14.08c-.24.68-1.4 1.3-1.93 1.38-.5.07-1.12.1-1.8-.12-.41-.13-.95-.31-1.64-.61-2.88-1.24-4.76-4.14-4.9-4.33-.14-.19-1.17-1.56-1.17-2.97s.74-2.11 1-2.4c.26-.29.57-.36.76-.36h.55c.18 0 .41-.07.64.49.24.57.81 1.97.88 2.12.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.45.12.62-.07.17-.19.71-.83.9-1.12.19-.29.38-.24.64-.14.26.1 1.67.79 1.95.93.29.14.48.21.55.33.07.12.07.69-.17 1.37z"/></svg>' +
+              '<span>Chat WA</span>' +
+            '</button>';
+          oldStrip.parentNode.insertBefore(dCard, oldStrip.nextSibling);
+          var cWa = document.getElementById('dionCardWa');
+          if (cWa) cWa.addEventListener('click', function () {
+            var orig = document.getElementById('waBtn') || document.getElementById('ctaBtn');
+            if (orig) orig.click();
+            else window.open('https://wa.me/6285155070692?text=' + encodeURIComponent('Halo Dion, saya mau tanya santai simulasi kredit Honda ya'), '_blank');
+          });
+        }
+      }
+      var dAv = document.getElementById('dionCardAv');
+      if (dAv) {
+        var _di = document.getElementById('honda-dynamic-island-host');
+        var _spk = document.body.classList.contains('afk-is-speaking') || !!(_di && _di.classList.contains('afk-di-speaking')) || !!(typeof window.__hondaIsTtsBusy === 'function' ? window.__hondaIsTtsBusy() : window.__hondaIsTtsBusy);
+        var _lst = !_spk && !!(_di && _di.classList.contains('is-listening'));
+        dAv.classList.toggle('is-speaking', _spk);
+        dAv.classList.toggle('is-listening', _lst);
+      }
       // v342: Mirror Host Live equalizer into Dion avatar (.ios-dealer-badge-icon)
       var di = document.getElementById('honda-dynamic-island-host');
       var av = document.querySelector('.live-ios-dealer-strip .ios-dealer-badge-icon, #iosDealerBar .ios-dealer-badge-icon');
@@ -2662,30 +2703,7 @@
           wv.innerHTML = '<i></i><i></i><i></i><i></i><i></i>';
           av.appendChild(wv);
         }
-        if (!av.classList.contains('has-dp-mono') && !av.querySelector('img')) {
-          av.classList.add('has-dp-mono');
-          var mono = document.getElementById('hmlDpMono');
-          if (!mono) {
-            mono = document.createElement('span');
-            mono.id = 'hmlDpMono';
-            mono.textContent = 'DP';
-            mono.style.cssText = 'position:relative;z-index:2;line-height:1;font-weight:900;font-size:13px;color:#FFF8E7;letter-spacing:0.04em;';
-            av.insertBefore(mono, av.firstChild);
-          }
-        }
-        var dTitle = document.querySelector('.live-ios-dealer-strip .ios-dealer-title, #iosDealerBar .ios-dealer-title');
-        if (dTitle && !dTitle.dataset.v463Named) {
-          dTitle.dataset.v463Named = '1';
-          var txtNode = dTitle.firstChild;
-          if (txtNode && txtNode.nodeType === 3 && /Dion/.test(txtNode.nodeValue || '')) {
-            txtNode.nodeValue = 'Dion Prayoga · Daya Motor Cibiru ';
-          }
-        }
-        var waPill = document.querySelector('.live-ios-dealer-strip a[href*="wa.me"], #iosDealerBar a[href*="wa.me"], .live-ios-dealer-strip .ios-dealer-wa, #iosDealerBar .ios-dealer-wa');
-        if (waPill && !waPill.dataset.v463Cta) {
-          waPill.dataset.v463Cta = '1';
-          waPill.innerHTML = '<span style="display:inline-flex;flex-direction:column;align-items:center;line-height:1.08;gap:1px;"><span style="font-size:10.5px;font-weight:800;letter-spacing:0.01em;">Tanya Santai</span><span style="font-size:8.8px;opacity:0.92;font-weight:700;">0851-5507-0692</span></span>';
-        }
+
         var speaking = document.body.classList.contains('afk-is-speaking')
           || !!(di && di.classList.contains('afk-di-speaking'))
           || !!(typeof window.__hondaIsTtsBusy === 'function' ? window.__hondaIsTtsBusy() : window.__hondaIsTtsBusy);
