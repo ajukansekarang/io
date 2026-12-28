@@ -1649,6 +1649,7 @@
   }
 
   function applyMode(mode, opts) {
+    if (typeof pushModeHistoryGuard === 'function') pushModeHistoryGuard(mode);
     if (mode === 'game') {
       currentMode = 'game';
       document.body.classList.add('has-game-mode');
@@ -2471,6 +2472,49 @@
     }
   }
 
+
+  // v481: Native Android Back gesture / Back button -> closes open sheets OR returns to Mode Launcher (never exits app abruptly!)
+  var __hmlNavStateActive = false;
+  function pushModeHistoryGuard(mode) {
+    try {
+      if (!window.history || !window.history.pushState) return;
+      if (!__hmlNavStateActive) {
+        window.history.pushState({ hondaApp: true, screen: 'mode', mode: mode || '' }, '');
+        __hmlNavStateActive = true;
+      } else {
+        window.history.replaceState({ hondaApp: true, screen: 'mode', mode: mode || '' }, '');
+      }
+    } catch (eH) {}
+  }
+  window.addEventListener('popstate', function () {
+    try {
+      var psSheet = document.getElementById('psSettingsSheet');
+      if (psSheet && (psSheet.classList.contains('is-open') || psSheet.classList.contains('open'))) {
+        var cBtn = document.getElementById('pssCloseBtn');
+        if (cBtn) cBtn.click(); else psSheet.classList.remove('is-open', 'open');
+        pushModeHistoryGuard(currentMode);
+        return;
+      }
+      var anyModal = document.querySelector('#pickerSheet.is-open, .modal.open, #sheet.open, #hlcCamSheet.is-open');
+      if (anyModal) {
+        anyModal.classList.remove('is-open', 'open');
+        pushModeHistoryGuard(currentMode);
+        return;
+      }
+      var launcher = document.getElementById('hondaModeLauncher');
+      if (launcher && !launcher.classList.contains('is-open')) {
+        __hmlNavStateActive = false;
+        openLauncher();
+        return;
+      }
+    } catch (eP) {}
+  });
+  // Ensure settings rows are ALWAYS injected whenever user taps Atur/Settings or sheet mounts
+  document.addEventListener('click', function () {
+    setTimeout(function () { if (typeof injectSettingsRows === 'function') injectSettingsRows(); }, 60);
+    setTimeout(function () { if (typeof injectSettingsRows === 'function') injectSettingsRows(); }, 260);
+  }, true);
+
   function injectSettingsRows() {
     var list = document.querySelector('#psSettingsSheet .pss-list');
     if (!list || document.getElementById('hmlSettingsRow')) return;
@@ -2484,8 +2528,7 @@
     fsRow.innerHTML = '<div class="pss-info"><div class="pss-name">Layar Penuh</div><div class="pss-desc">Sembunyikan bar browser saat live</div></div><button type="button" class="pss-action-btn" id="hmlSettingsFsBtn">' + (_isFsInit ? 'Keluar Full' : 'Full Screen') + '</button>';
     var demoRow = document.createElement('div'); demoRow.className = 'pss-row'; demoRow.id = 'hmlSettingsDemoRow';
     demoRow.innerHTML = '<div class="pss-info"><div class="pss-name">Demo Notif &amp; Gabung</div><div class="pss-desc">Tes tampilan notif penonton masuk untuk cek posisi/SS</div></div><button type="button" class="pss-action-btn" id="hmlDemoNotifBtn">Tes Demo</button>';
-    if (stats && stats.nextSibling) { list.insertBefore(mirRow, stats.nextSibling); list.insertBefore(demoRow, mirRow); list.insertBefore(fsRow, demoRow); list.insertBefore(modeRow, fsRow); }
-    else { list.insertBefore(mirRow, list.firstChild); list.insertBefore(demoRow, mirRow); list.insertBefore(fsRow, demoRow); list.insertBefore(modeRow, fsRow); }
+    list.insertBefore(mirRow, list.firstChild); list.insertBefore(demoRow, mirRow); list.insertBefore(fsRow, demoRow); list.insertBefore(modeRow, fsRow);
     document.getElementById('hmlOpenLauncherBtn').addEventListener('click', function () { var c = document.getElementById('pssCloseBtn'); if (c) c.click(); openLauncher(); });
     var _sFsBtn = document.getElementById('hmlSettingsFsBtn');
     if (_sFsBtn) {
@@ -2728,7 +2771,7 @@
         badge.classList.toggle('is-on', isOn);
       }
 
-      // v480: Self-contained Apple iOS HIG Sales Card (real portrait + clean single Chat WA pill)
+      // v481: Self-contained Apple iOS HIG Sales Card (real portrait + clean single Chat WA pill)
       var dCard = document.getElementById('dionSalesCard');
       if (!dCard && document.body.classList.contains('has-ps-deck') && !document.body.classList.contains('has-live-cam') && !document.body.classList.contains('has-compact-mode')) {
         var qaStrip = document.getElementById('honda-qa-strip');
@@ -2738,7 +2781,7 @@
           dCard = document.createElement('div');
           dCard.id = 'dionSalesCard';
           dCard.innerHTML =
-            '<div class="dsc-av" id="dionCardAv"><img src="dion-profil.jpg?v=480" alt="Dion Prayoga" /></div>' +
+            '<div class="dsc-av" id="dionCardAv"><img src="dion-profil.jpg?v=481" alt="Dion Prayoga" /></div>' +
             '<div class="dsc-info">' +
               '<span class="dsc-name">Dion Prayoga<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="flex-shrink:0;display:block;"><circle cx="12" cy="12" r="11" fill="#007AFF"/><path d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
               '<span class="dsc-sub">Daya Motor · 0851-5507-0692</span>' +
@@ -2839,7 +2882,7 @@
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
-  // v480: Android-style left/right edge swipe gesture to return to Mode Launcher
+  // v481: Android-style left/right edge swipe gesture to return to Mode Launcher
   (function initEdgeSwipeBack() {
     if (window.__hmlEdgeSwipeInit) return;
     window.__hmlEdgeSwipeInit = true;
@@ -2872,7 +2915,7 @@
   })();
 
 
-  // v480: Ultra-refined Apple iOS Modern (Graphite #1D1D1F sliders/tabs/tenors, sleek crimson promo pill, #007AFF strictly on verified check & ticks)
+  // v481: Ultra-refined Apple iOS Modern (Graphite #1D1D1F sliders/tabs/tenors, sleek crimson promo pill, #007AFF strictly on verified check & ticks)
   (function injectAppleModernLock() {
     function applyLock() {
       var id = 'hmlAppleModernLock';
@@ -2956,6 +2999,11 @@
           '  box-shadow: 0 1px 2px rgba(0,0,0,0.04) !important; color: #1D1D1F !important;',
           '}',
           '/* Neutral #1D1D1F slider readouts & labels (keep #007AFF strictly on verified check & chat accents!) */',
+          'html body.has-ps-deck .pss-lg-val { color: #1D1D1F !important; font-weight: 600 !important; font-variant-numeric: tabular-nums !important; }',
+          'html body.has-ps-deck .pss-lg-range { accent-color: #1D1D1F !important; }',
+          'html body.has-ps-deck .pss-lg-range::-webkit-slider-thumb { background: #1D1D1F !important; border: 2px solid #FFFFFF !important; box-shadow: 0 2px 6px rgba(0,0,0,0.22) !important; }',
+          'html body.has-ps-deck .pss-lg-range::-moz-range-thumb { background: #1D1D1F !important; border: 2px solid #FFFFFF !important; box-shadow: 0 2px 6px rgba(0,0,0,0.22) !important; }',
+          'html body.has-ps-deck .pss-action-btn { background: #F2F2F7 !important; color: #1D1D1F !important; border: 0.5px solid rgba(0,0,0,0.08) !important; font-weight: 600 !important; }',
           'html body.has-ps-deck #honda-ps-deck .psd-sval { color: #1D1D1F !important; font-weight: 600 !important; font-variant-numeric: tabular-nums !important; }',
           'html body.has-ps-deck #honda-ps-deck .psd-lbl { color: #86868B !important; font-weight: 500 !important; }',
           'html body.has-ps-deck #honda-ps-deck .psd-val { color: #1D1D1F !important; font-weight: 600 !important; font-variant-numeric: tabular-nums !important; }',
