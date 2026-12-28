@@ -2509,13 +2509,80 @@
       }
     } catch (eP) {}
   });
-  // Ensure settings rows are ALWAYS injected whenever user taps Atur/Settings or sheet mounts
+  function toggleAppFullscreen() {
+    var el = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      var ex = document.exitFullscreen || document.webkitExitFullscreen;
+      if (ex) ex.call(document);
+    } else {
+      if (el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).catch(function () {});
+      else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+    }
+  }
+  function isAppFullscreen() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement);
+  }
+  function syncAllFsButtons() {
+    var on = isAppFullscreen();
+    var hBtn = document.getElementById('hmlHeaderFsBtn');
+    if (hBtn) {
+      hBtn.textContent = on ? 'Keluar Full' : 'Full Screen';
+      hBtn.classList.toggle('is-fs-active', on);
+    }
+    var sBtn = document.getElementById('hmlSettingsFsBtn');
+    if (sBtn) sBtn.textContent = on ? 'Keluar Full' : 'Full Screen';
+  }
+  document.addEventListener('fullscreenchange', syncAllFsButtons);
+  document.addEventListener('webkitfullscreenchange', syncAllFsButtons);
+
+  function injectSettingsHeaderFs() {
+    var closeBtn = document.getElementById('pssCloseBtn');
+    if (!closeBtn || !closeBtn.parentNode) return;
+    if (document.getElementById('hmlHeaderFsBtn')) { syncAllFsButtons(); return; }
+    var hdr = closeBtn.parentNode;
+    var wrap = document.createElement('div');
+    wrap.id = 'hmlHeaderActions';
+    wrap.style.cssText = 'display:inline-flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0;';
+    var fsBtn = document.createElement('button');
+    fsBtn.type = 'button';
+    fsBtn.id = 'hmlHeaderFsBtn';
+    fsBtn.className = 'pss-action-btn hml-hdr-fs-btn';
+    fsBtn.setAttribute('aria-label', 'Toggle Layar Penuh');
+    fsBtn.textContent = isAppFullscreen() ? 'Keluar Full' : 'Full Screen';
+    fsBtn.style.cssText = 'height:32px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid rgba(29,29,31,0.14);background:#1D1D1F;color:#FFFFFF;white-space:nowrap;cursor:pointer;line-height:1;display:inline-flex;align-items:center;justify-content:center;';
+    fsBtn.addEventListener('click', function (ev) {
+      ev.stopPropagation();
+      toggleAppFullscreen();
+      setTimeout(syncAllFsButtons, 180);
+    });
+    hdr.insertBefore(wrap, closeBtn);
+    wrap.appendChild(fsBtn);
+    wrap.appendChild(closeBtn);
+    syncAllFsButtons();
+  }
+
+  // Ensure settings header button + rows are ALWAYS injected whenever user taps Atur/Settings or sheet mounts
   document.addEventListener('click', function () {
-    setTimeout(function () { if (typeof injectSettingsRows === 'function') injectSettingsRows(); }, 60);
-    setTimeout(function () { if (typeof injectSettingsRows === 'function') injectSettingsRows(); }, 260);
+    setTimeout(function () { injectSettingsHeaderFs(); if (typeof injectSettingsRows === 'function') injectSettingsRows(); }, 60);
+    setTimeout(function () { injectSettingsHeaderFs(); if (typeof injectSettingsRows === 'function') injectSettingsRows(); }, 260);
   }, true);
+  try {
+    var __hmlFsObs = new MutationObserver(function () {
+      if (document.getElementById('pssCloseBtn') && !document.getElementById('hmlHeaderFsBtn')) {
+        injectSettingsHeaderFs();
+      }
+      if (document.querySelector('#psSettingsSheet .pss-list') && !document.getElementById('hmlSettingsRow')) {
+        injectSettingsRows();
+      }
+    });
+    if (document.body) __hmlFsObs.observe(document.body, { childList: true, subtree: true });
+    else document.addEventListener('DOMContentLoaded', function () {
+      __hmlFsObs.observe(document.body, { childList: true, subtree: true });
+    });
+  } catch (eObs) {}
 
   function injectSettingsRows() {
+    injectSettingsHeaderFs();
     var list = document.querySelector('#psSettingsSheet .pss-list');
     if (!list || document.getElementById('hmlSettingsRow')) return;
     var modeRow = document.createElement('div'); modeRow.className = 'pss-row'; modeRow.id = 'hmlSettingsRow';
@@ -2781,7 +2848,7 @@
           dCard = document.createElement('div');
           dCard.id = 'dionSalesCard';
           dCard.innerHTML =
-            '<div class="dsc-av" id="dionCardAv"><img src="dion-profil.jpg?v=481" alt="Dion Prayoga" /></div>' +
+            '<div class="dsc-av" id="dionCardAv"><img src="dion-profil.jpg?v=482" alt="Dion Prayoga" /></div>' +
             '<div class="dsc-info">' +
               '<span class="dsc-name">Dion Prayoga<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="flex-shrink:0;display:block;"><circle cx="12" cy="12" r="11" fill="#007AFF"/><path d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
               '<span class="dsc-sub">Daya Motor · 0851-5507-0692</span>' +
