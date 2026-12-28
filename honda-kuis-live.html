@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Kuis Honda 4-in-1 · Live (v462)</title>
+<title>Kuis Honda 4-in-1 · Live (v467)</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html, body {
@@ -13,8 +13,25 @@
   }
   .wrap {
     display: flex; flex-direction: column; height: 100%;
-    padding: max(46px, env(safe-area-inset-top, 20px)) 14px max(172px, calc(env(safe-area-inset-bottom, 16px) + 154px));
+    padding: max(54px, calc(env(safe-area-inset-top, 20px) + 12px)) 14px max(248px, calc(env(safe-area-inset-bottom, 16px) + 230px));
     gap: 8px;
+  }
+  .quiz-stage {
+    flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center;
+    align-items: stretch; gap: 10px; min-height: 0;
+  }
+  .dealer-chip {
+    align-self: center; display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 999px;
+    background: rgba(15,23,42,0.72); border: 1px solid rgba(255,255,255,0.14);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.35);
+    font-size: 10.5px; font-weight: 700; color: rgba(248,250,252,0.88);
+    letter-spacing: 0.01em; white-space: nowrap;
+  }
+  .dealer-chip .dc-dot { width: 6px; height: 6px; border-radius: 50%; background: #34C759; box-shadow: 0 0 6px rgba(52,199,89,0.8); flex-shrink: 0; }
+  .dealer-chip b { color: #FFFFFF; font-weight: 800; }
+  @supports (-webkit-touch-callout: none) {
+    .wrap { padding-bottom: max(268px, calc(env(safe-area-inset-bottom, 34px) + 234px)); }
   }
   .top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .pill {
@@ -193,7 +210,7 @@
 <body>
 <div class="wrap">
   <div class="top">
-    <a class="pill" href="honda-game-hub.html?v=462" id="btnBackHub">‹ Game</a>
+    <a class="pill" href="honda-game-hub.html?v=467" id="btnBackHub">‹ Game</a>
     <div class="pill"><span class="ws-dot" id="wsDot"></span><span id="wsTxt">WS Off</span></div>
     <button type="button" class="pill is-on" id="btnAudioQuick">🔊 Suara</button>
     <button type="button" class="pill" id="btnSet">⚙ Atur</button>
@@ -213,6 +230,7 @@
     <div class="lb"><span class="nm">🥉 -</span><span class="pt">0</span></div>
   </div>
 
+  <div class="quiz-stage">
   <div class="card">
     <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
     <div class="card-head">
@@ -229,6 +247,8 @@
     </div>
     <div class="cta-foot" id="ctaFoot">💬 Ketik jawaban di komentar · Benar tercepat +100 poin!</div>
   </div>
+  <div class="dealer-chip"><span class="dc-dot"></span><b>Dion Prayoga</b> · Daya Motor Cibiru · WA 0851-5507-0692</div>
+  </div>
 </div>
 
 <div class="modal" id="setModal">
@@ -240,7 +260,7 @@
       <button type="button" class="pill" id="btnNextQ" style="justify-content:center;">⏭ Soal Baru</button>
       <button type="button" class="pill" id="btnResetScore" style="justify-content:center;">↺ Reset Skor</button>
       <button type="button" class="pill" id="btnOpenLog" style="justify-content:center;">📋 Data &amp; Log</button>
-      <a class="pill" href="honda-game-hub.html?v=462" style="justify-content:center;">🎮 Game Lain</a>
+      <a class="pill" href="honda-game-hub.html?v=467" style="justify-content:center;">🎮 Game Lain</a>
     </div>
     <div style="font-size:11px;color:rgba(255,255,255,0.7);margin-top:6px;">Tes Jawaban (tanpa Live):</div>
     <div class="test-row">
@@ -258,8 +278,8 @@
   </div>
 </div>
 
-<script src="honda-audio-engine.js?v=462"></script>
-<script src="honda-kuis-engine.js?v=462"></script>
+<script src="honda-audio-engine.js?v=467"></script>
+<script src="honda-kuis-engine.js?v=467"></script>
 <script>
 (function () {
   'use strict';

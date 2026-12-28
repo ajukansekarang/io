@@ -625,7 +625,7 @@
       'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon, html body.has-ps-deck.afk-is-on .live-ios-dealer-strip .ios-dealer-badge-icon, html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon.is-host-speaking, html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon.is-host-listening { position: relative !important; width: 38px !important; min-width: 38px !important; max-width: 38px !important; height: 22px !important; border-radius: 999px !important; border: 1px solid rgba(255,255,255,0.12) !important; background: linear-gradient(180deg, #1E2128 0%, #0E1014 100%) !important; box-shadow: 0 2px 6px rgba(0,0,0,0.28), inset 0 1px 0 rgba(255,255,255,0.14) !important; overflow: hidden !important; padding: 0 !important; flex-shrink: 0 !important; transform: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #iosDealerBar, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .live-ios-dealer-strip { display: none !important; }',
       'html body.has-live-cam #dionSalesCard, html body.has-compact-mode #dionSalesCard, html body.hml-is-open #dionSalesCard { display: none !important; }',
-      '#dionSalesCard { display: flex; align-items: center; gap: 10px; width: calc(100% - 24px); max-width: 440px; margin: 8px auto 0; padding: 8px 10px; border-radius: 16px; background: rgba(255,255,255,0.96); border: 0.5px solid rgba(15,23,42,0.08); box-shadow: 0 4px 14px rgba(15,23,42,0.07), inset 0 1px 0 rgba(255,255,255,0.95); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; box-sizing: border-box; flex: 0 0 auto; position: relative; z-index: 12; }',
+      '#dionSalesCard { display: flex; align-items: center; gap: 10px; width: calc(100% - 24px); max-width: 440px; margin: 6px auto 6px; padding: 8px 10px; border-radius: 16px; background: rgba(255,255,255,0.96); border: 0.5px solid rgba(15,23,42,0.08); box-shadow: 0 4px 14px rgba(15,23,42,0.07), inset 0 1px 0 rgba(255,255,255,0.95); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; box-sizing: border-box; flex: 0 0 auto; position: relative; z-index: 12; order: 3 !important; }',
       '#dionSalesCard .dsc-av { width: 42px; height: 42px; border-radius: 999px; flex-shrink: 0; overflow: hidden; background: #4A1120; border: 1.5px solid #FFFFFF; box-shadow: 0 0 0 1.5px rgba(74,17,32,0.28), 0 2px 8px rgba(74,17,32,0.18); transition: box-shadow 0.25s ease; }',
       '#dionSalesCard .dsc-av.is-speaking { box-shadow: 0 0 0 2.5px rgba(52,199,89,0.75), 0 2px 10px rgba(52,199,89,0.32); }',
       '#dionSalesCard .dsc-av.is-listening { box-shadow: 0 0 0 2.5px rgba(255,159,10,0.75), 0 2px 10px rgba(255,159,10,0.28); }',
@@ -680,7 +680,7 @@
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #iosDealerBar .ios-dealer-title { display: inline-flex !important; align-items: center !important; flex-wrap: nowrap !important; white-space: nowrap !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hsStatusBadge, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-status-badge { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #iosDealerBar, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .live-ios-dealer-strip { flex: 0 0 auto !important; position: relative !important; left: 0 !important; right: 0 !important; transform: none !important; width: calc(100% - 24px) !important; max-width: calc(100% - 24px) !important; margin: 4px auto 0 !important; padding: 8px 11px 7px !important; min-height: 46px !important; border: 0 !important; border-bottom: 1px solid rgba(15,20,30,0.08) !important; border-radius: 16px 16px 0 0 !important; background: #E4E6EB !important; box-shadow: 0 -2px 8px rgba(255,255,255,0.70), 4px 0 10px rgba(15,20,30,0.08), -3px 0 8px rgba(255,255,255,0.65) !important; box-sizing: border-box !important; z-index: 17 !important; overflow: visible !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { flex: 1 0 auto !important; display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 7px !important; position: relative !important; width: calc(100% - 24px) !important; max-width: calc(100% - 24px) !important; margin: 0 auto 4px !important; padding: 10px 11px 11px !important; min-height: 82px !important; box-sizing: border-box !important; border-radius: 0 0 16px 16px !important; background: linear-gradient(180deg, #DDE2EA 0%, #E2E6ED 100%) !important; border: 0 !important; box-shadow: 4px 5px 11px rgba(15,20,30,0.13), -3px 4px 9px rgba(255,255,255,0.68), inset 0 2px 4px rgba(15,20,30,0.04) !important; z-index: 16 !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { flex: 1 0 auto !important; display: flex !important; flex-direction: column !important; justify-content: center !important; gap: 7px !important; position: relative !important; width: calc(100% - 24px) !important; max-width: calc(100% - 24px) !important; margin: 0 auto 4px !important; padding: 10px 11px 11px !important; min-height: 82px !important; box-sizing: border-box !important; border-radius: 0 0 16px 16px !important; background: linear-gradient(180deg, #DDE2EA 0%, #E2E6ED 100%) !important; border: 0 !important; order: 4 !important; box-shadow: 4px 5px 11px rgba(15,20,30,0.13), -3px 4px 9px rgba(255,255,255,0.68), inset 0 2px 4px rgba(15,20,30,0.04) !important; z-index: 16 !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck { height: auto !important; max-height: 49dvh !important; border-radius: 22px 22px 0 0 !important; border-top: 0 !important; background: #DFE3EA !important; box-shadow: 0 -8px 22px rgba(15,20,30,0.14), inset 0 1.5px 2px rgba(255,255,255,0.86) !important; padding-bottom: max(12px, env(safe-area-inset-bottom, 12px)) !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck .psd-grab-row { padding: 2px 0 1px !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck .psd-slides-vp { min-height: 248px !important; }',
@@ -705,7 +705,7 @@
       '#honda-qa-strip .hqa-ticks { flex: 0 0 auto; font-size: 9.5px; font-weight: 900; color: #128C4A; line-height: 1; letter-spacing: -1.5px; margin-bottom: 1px; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #resultCard { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-specs-row, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-stage-head, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker #motorName { display: none !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary { flex: 0 0 auto !important; overflow: visible !important; display: block !important; width: calc(100% - 24px) !important; box-sizing: border-box !important; margin: 0 12px 2px !important; padding: 9px 13px 10px !important; border-radius: 18px !important; position: relative !important; z-index: 14 !important; border: 0 !important; background: linear-gradient(145deg, #1B1E24, #101216) !important; box-shadow: 6px 8px 18px rgba(0,0,0,0.28), -2px -2px 6px rgba(255,255,255,0.05), inset 0 1px 0 rgba(255,255,255,0.09) !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary { flex: 0 0 auto !important; overflow: visible !important; display: block !important; width: calc(100% - 24px) !important; box-sizing: border-box !important; margin: 0 12px 2px !important; padding: 9px 13px 10px !important; border-radius: 18px !important; position: relative !important; z-index: 14 !important; border: 0 !important; order: 2 !important; background: linear-gradient(145deg, #1B1E24, #101216) !important; box-shadow: 6px 8px 18px rgba(0,0,0,0.28), -2px -2px 6px rgba(255,255,255,0.05), inset 0 1px 0 rgba(255,255,255,0.09) !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-top { align-items: center !important; margin-bottom: 4px !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-motor-wrap { display: flex !important; align-items: center !important; flex-wrap: nowrap !important; gap: 5px !important; min-width: 0 !important; overflow: hidden !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-motor { font-size: 13.5px !important; font-weight: 800 !important; letter-spacing: -0.01em !important; }',
@@ -877,7 +877,7 @@
       'html body.has-compact-mode.has-ps-deck .psd-sliders { gap: 8px !important; }',
       'html body.has-compact-mode.has-ps-deck .psd-sbox { padding: 9px 12px !important; }',
 
-      '#hmlCalcSummary { display: none; order: 2; margin: 0 12px 6px; padding: 14px 14px 12px; border-radius: 20px; background: linear-gradient(155deg, #16181E 0%, #0E0F12 100%); color: #FFFFFF; box-shadow: 0 10px 26px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.10); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }',
+      '#hmlCalcSummary { display: none; order: 2 !important; margin: 0 12px 6px; padding: 14px 14px 12px; border-radius: 20px; background: linear-gradient(155deg, #16181E 0%, #0E0F12 100%); color: #FFFFFF; box-shadow: 0 10px 26px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.10); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }',
       'html body.has-compact-mode #hmlCalcSummary { display: block; }',
       '.hcs-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }',
       '.hcs-motor-wrap { display: flex; align-items: center; gap: 6px; min-width: 0; }',
@@ -1992,7 +1992,7 @@
         _gw = document.createElement('div');
         _gw.id = 'hmlGameOverlay';
         _gw.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:#0E0F12;display:flex;flex-direction:column;';
-        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-hub.html?embedded=1&v=465" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
+        _gw.innerHTML = '<iframe id="hmlGameFrame" src="honda-game-hub.html?embedded=1&v=466" style="width:100%;height:100%;border:0;background:#0E0F12;" allow="autoplay"></iframe>';
         document.body.appendChild(_gw);
         window.addEventListener('message', function (ev) {
           if (!ev || !ev.data) return;
@@ -2388,7 +2388,7 @@
       '      <button type="button" class="hml-rem-pill' + (rememberLast ? ' is-on' : '') + '" id="hmlRememberBtn"><span>Ingat pilihan terakhir</span><span class="hml-sw" aria-hidden="true"></span></button>',
       '      <button type="button" class="hml-rem-pill" id="hmlFullscreenBtn" style="height:36px;padding:0 13px;"><span>Layar Penuh</span></button>',
       '    </div>',
-      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v465</div>',
+      '    <div class="hml-credit">Dion Prayoga · 0851-5507-0692 · v466</div>',
       '  </div>',
       '</div>'
     ].join('');
@@ -2657,24 +2657,26 @@
         badge.classList.toggle('is-on', isOn);
       }
 
-      // v465: Self-contained Apple iOS HIG Sales Card (real portrait + clean single Chat WA pill)
+      // v467: Self-contained Apple iOS HIG Sales Card (real portrait + clean single Chat WA pill)
       var dCard = document.getElementById('dionSalesCard');
       if (!dCard && document.body.classList.contains('has-ps-deck') && !document.body.classList.contains('has-live-cam') && !document.body.classList.contains('has-compact-mode')) {
-        var oldStrip = document.querySelector('#iosDealerBar, .live-ios-dealer-strip');
-        if (oldStrip && oldStrip.parentNode) {
+        var qaStrip = document.getElementById('honda-qa-strip');
+        var calcCard = document.getElementById('hmlCalcSummary');
+        var targetParent = (qaStrip && qaStrip.parentNode) || (calcCard && calcCard.parentNode);
+        if (targetParent) {
           dCard = document.createElement('div');
           dCard.id = 'dionSalesCard';
           dCard.innerHTML =
-            '<div class="dsc-av" id="dionCardAv"><img src="dion-profil.jpg?v=465" alt="Dion Prayoga" /></div>' +
+            '<div class="dsc-av" id="dionCardAv"><img src="dion-profil.jpg?v=467" alt="Dion Prayoga" /></div>' +
             '<div class="dsc-info">' +
-              '<span class="dsc-name">Dion Prayoga<svg viewBox="0 0 20 20" width="13" height="13" fill="#007AFF" aria-hidden="true"><path d="M10 1.5l2.1 1.6 2.6-.3.9 2.5 2.4 1.1-.4 2.6 1.5 2.1-1.5 2.1.4 2.6-2.4 1.1-.9 2.5-2.6-.3L10 18.5l-2.1-1.6-2.6.3-.9-2.5-2.4-1.1.4-2.6L.9 10.9l1.5-2.1-.4-2.6 2.4-1.1.9-2.5 2.6.3L10 1.5zm-1.1 11.4l4.7-4.7-1.1-1.1-3.6 3.6-1.6-1.6-1.1 1.1 2.7 2.7z"/></svg></span>' +
+              '<span class="dsc-name">Dion Prayoga<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="flex-shrink:0;display:block;"><circle cx="12" cy="12" r="11" fill="#007AFF"/><path d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
               '<span class="dsc-sub">Daya Motor · 0851-5507-0692</span>' +
             '</div>' +
             '<button type="button" class="dsc-wa" id="dionCardWa" aria-label="Chat WhatsApp Dion Prayoga">' +
               '<svg viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.79 14.08c-.24.68-1.4 1.3-1.93 1.38-.5.07-1.12.1-1.8-.12-.41-.13-.95-.31-1.64-.61-2.88-1.24-4.76-4.14-4.9-4.33-.14-.19-1.17-1.56-1.17-2.97s.74-2.11 1-2.4c.26-.29.57-.36.76-.36h.55c.18 0 .41-.07.64.49.24.57.81 1.97.88 2.12.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.45.12.62-.07.17-.19.71-.83.9-1.12.19-.29.38-.24.64-.14.26.1 1.67.79 1.95.93.29.14.48.21.55.33.07.12.07.69-.17 1.37z"/></svg>' +
               '<span>Chat WA</span>' +
             '</button>';
-          oldStrip.parentNode.insertBefore(dCard, oldStrip.nextSibling);
+          if (qaStrip && qaStrip.parentNode === targetParent) targetParent.insertBefore(dCard, qaStrip); else if (calcCard && calcCard.parentNode === targetParent) targetParent.insertBefore(dCard, calcCard.nextSibling);
           var cWa = document.getElementById('dionCardWa');
           if (cWa) cWa.addEventListener('click', function () {
             var orig = document.getElementById('waBtn') || document.getElementById('ctaBtn');
