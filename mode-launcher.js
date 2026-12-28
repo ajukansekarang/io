@@ -2659,7 +2659,7 @@
         badge.classList.toggle('is-on', isOn);
       }
 
-      // v469: Self-contained Apple iOS HIG Sales Card (real portrait + clean single Chat WA pill)
+      // v470: Self-contained Apple iOS HIG Sales Card (real portrait + clean single Chat WA pill)
       var dCard = document.getElementById('dionSalesCard');
       if (!dCard && document.body.classList.contains('has-ps-deck') && !document.body.classList.contains('has-live-cam') && !document.body.classList.contains('has-compact-mode')) {
         var qaStrip = document.getElementById('honda-qa-strip');
@@ -2669,7 +2669,7 @@
           dCard = document.createElement('div');
           dCard.id = 'dionSalesCard';
           dCard.innerHTML =
-            '<div class="dsc-av" id="dionCardAv"><img src="dion-profil.jpg?v=469" alt="Dion Prayoga" /></div>' +
+            '<div class="dsc-av" id="dionCardAv"><img src="dion-profil.jpg?v=470" alt="Dion Prayoga" /></div>' +
             '<div class="dsc-info">' +
               '<span class="dsc-name">Dion Prayoga<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="flex-shrink:0;display:block;"><circle cx="12" cy="12" r="11" fill="#007AFF"/><path d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
               '<span class="dsc-sub">Daya Motor · 0851-5507-0692</span>' +
