@@ -614,6 +614,7 @@
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack > #openPicker { height: clamp(198px, 24dvh, 226px) !important; min-height: clamp(198px, 24dvh, 226px) !important; flex: 0 0 auto !important; justify-content: flex-end !important; margin-bottom: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack > #openPicker::before, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack > #openPicker::after { display: none !important; content: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage { position: relative !important; height: clamp(156px, 20dvh, 190px) !important; margin-bottom: 2px !important; background: transparent !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-ghost { display: none !important; opacity: 0 !important; pointer-events: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-img { position: relative !important; z-index: 2 !important; max-height: 100% !important; transform: scale(1.06) !important; transform-origin: center bottom !important; filter: drop-shadow(0 14px 20px rgba(0,0,0,0.52)) contrast(1.04) !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-watermark { left: 0 !important; right: 0 !important; width: 100% !important; text-align: center !important; top: 8px !important; bottom: auto !important; transform: translateY(0) !important; font-size: clamp(50px, 14.2vw, 68px) !important; line-height: 0.92 !important; color: rgba(255,255,255,0.16) !important; opacity: 0.95 !important; letter-spacing: 0.05em !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-logo { margin-top: 22px !important; }',
@@ -636,9 +637,9 @@
       '#dionSalesCard .dsc-info { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }',
       '#dionSalesCard .dsc-name { display: inline-flex; align-items: center; gap: 4px; font-size: 13.5px; font-weight: 700; color: #0F172A; letter-spacing: -0.015em; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
       '#dionSalesCard .dsc-sub { font-size: 10.5px; font-weight: 500; color: #64748B; letter-spacing: -0.005em; line-height: 1.15; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }',
-      '#dionSalesCard .dsc-wa { height: 34px; padding: 0 13px; border-radius: 999px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: none; cursor: pointer; background: linear-gradient(180deg, #34C759 0%, #24A148 100%); box-shadow: 0 2px 8px rgba(52,199,89,0.30), inset 0 1px 0 rgba(255,255,255,0.34); color: #FFFFFF; font-size: 12px; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: transform 0.12s ease, filter 0.12s ease; }',
+      '#dionSalesCard .dsc-wa { height: 29px; padding: 0 11px; border-radius: 999px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 4.5px; border: 0.5px solid rgba(255,255,255,0.14); cursor: pointer; background: linear-gradient(180deg, #1E232D 0%, #11141A 100%); box-shadow: 0 3px 8px rgba(15,23,42,0.18), inset 0 1px 0 rgba(255,255,255,0.12); color: #FFFFFF; font-size: 11px; font-weight: 600; letter-spacing: -0.01em; text-decoration: none; -webkit-tap-highlight-color: transparent; transition: transform 0.12s ease, filter 0.12s ease; }',
       '#dionSalesCard .dsc-wa:active { transform: scale(0.95); filter: brightness(0.96); }',
-      '#dionSalesCard .dsc-wa svg { width: 14px; height: 14px; flex-shrink: 0; display: block; }',
+      '#dionSalesCard .dsc-wa svg { width: 12.5px; height: 12.5px; flex-shrink: 0; display: block; }',
       'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave { position: absolute !important; inset: 0 !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 2.5px !important; background: transparent !important; opacity: 1 !important; pointer-events: none !important; border-radius: 999px !important; }',
       'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave i { display: block !important; width: 2.2px !important; height: 12px !important; border-radius: 99px !important; background: #FFFFFF !important; opacity: 0.96 !important; transform-origin: center center !important; animation: hmlPillWaveIdle 1.6s ease-in-out infinite !important; transition: transform 0.09s ease-out !important; will-change: transform !important; }',
       'html body.has-ps-deck .live-ios-dealer-strip .ios-dealer-badge-icon .hml-avatar-wave i:nth-child(1) { animation-delay: 0.00s !important; }',
@@ -716,14 +717,14 @@
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck .psd-range { height: 18px !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck .psd-act { height: 34px !important; }',
       '#honda-qa-strip { display: none; }',
-      '#honda-qa-strip.is-flash .hqa-a { box-shadow: 0 2px 8px rgba(18,140,74,0.22), inset 0 0 0 1px rgba(18,140,74,0.34) !important; transform: scale(1.01); transition: transform 0.18s ease, box-shadow 0.22s ease; }',
+      '#honda-qa-strip.is-flash .hqa-a { box-shadow: 0 2px 10px rgba(74,17,32,0.18), inset 0 0 0 1px rgba(74,17,32,0.28) !important; transform: scale(1.01); transition: transform 0.18s ease, box-shadow 0.22s ease; }',
       '#honda-qa-strip .hqa-top { display: inline-flex; align-items: flex-start; gap: 6px; align-self: flex-start; max-width: 94%; background: #FFFFFF; padding: 6px 10px; border-radius: 4px 13px 13px 13px; box-shadow: 0 1.5px 4px rgba(15,20,30,0.10); min-width: 0; }',
       '#honda-qa-strip .hqa-badge { flex: 0 0 auto; padding: 1px 5px; border-radius: 999px; background: rgba(74,17,32,0.10); color: #62162A; font-size: 7.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; line-height: 1.3; }',
       '#honda-qa-strip .hqa-badge.is-non-honda { background: rgba(75,85,99,0.14); color: #374151; }',
       '#honda-qa-strip .hqa-q { flex: 1 1 auto; min-width: 0; font-size: 9.5px; font-weight: 600; color: #374151; line-height: 1.24; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }',
-      '#honda-qa-strip .hqa-a { align-self: flex-end; max-width: 97%; display: flex; align-items: flex-end; gap: 6px; background: #E2F5E9; border: 0.75px solid rgba(18,140,74,0.22); padding: 7px 11px 7px 12px; border-radius: 13px 4px 13px 13px; box-shadow: 0 1.5px 5px rgba(15,20,30,0.09); transition: transform 0.18s ease, box-shadow 0.22s ease; }',
+      '#honda-qa-strip .hqa-a { align-self: flex-end; max-width: 97%; display: flex; align-items: flex-end; gap: 6px; background: #F1F3F6; border: 0.75px solid rgba(74,17,32,0.12); padding: 6px 10px 6px 11px; border-radius: 13px 4px 13px 13px; box-shadow: 0 1px 4px rgba(15,23,42,0.06); transition: transform 0.18s ease, box-shadow 0.22s ease; }',
       '#honda-qa-strip .hqa-a-txt { font-size: 10.8px; font-weight: 700; color: #111827; line-height: 1.32; min-height: 2.6em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }',
-      '#honda-qa-strip .hqa-ticks { flex: 0 0 auto; font-size: 9.5px; font-weight: 900; color: #128C4A; line-height: 1; letter-spacing: -1.5px; margin-bottom: 1px; }',
+      '#honda-qa-strip .hqa-ticks { flex: 0 0 auto; font-size: 9.5px; font-weight: 900; color: #6B1A2E; line-height: 1; letter-spacing: -1.5px; margin-bottom: 1px; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #resultCard { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-specs-row, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-stage-head, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker #motorName { display: none !important; }',
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary { flex: 0 0 auto !important; overflow: visible !important; display: block !important; width: calc(100% - 24px) !important; box-sizing: border-box !important; margin: -8px auto 8px !important; padding: 10px 14px 10px !important; border-radius: 22px !important; position: relative !important; z-index: 14 !important; border: 0 !important; order: 2 !important; background: linear-gradient(155deg, #1B1E24 0%, #0E1014 100%) !important; box-shadow: 0 10px 26px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.10) !important; }',
@@ -2720,7 +2721,7 @@
         badge.classList.toggle('is-on', isOn);
       }
 
-      // v476: Self-contained Apple iOS HIG Sales Card (real portrait + clean single Chat WA pill)
+      // v477: Self-contained Apple iOS HIG Sales Card (real portrait + clean single Chat WA pill)
       var dCard = document.getElementById('dionSalesCard');
       if (!dCard && document.body.classList.contains('has-ps-deck') && !document.body.classList.contains('has-live-cam') && !document.body.classList.contains('has-compact-mode')) {
         var qaStrip = document.getElementById('honda-qa-strip');
@@ -2730,13 +2731,13 @@
           dCard = document.createElement('div');
           dCard.id = 'dionSalesCard';
           dCard.innerHTML =
-            '<div class="dsc-av" id="dionCardAv"><img src="dion-profil.jpg?v=476" alt="Dion Prayoga" /></div>' +
+            '<div class="dsc-av" id="dionCardAv"><img src="dion-profil.jpg?v=477" alt="Dion Prayoga" /></div>' +
             '<div class="dsc-info">' +
               '<span class="dsc-name">Dion Prayoga<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="flex-shrink:0;display:block;"><circle cx="12" cy="12" r="11" fill="#007AFF"/><path d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
               '<span class="dsc-sub">Daya Motor · 0851-5507-0692</span>' +
             '</div>' +
             '<button type="button" class="dsc-wa" id="dionCardWa" aria-label="Chat WhatsApp Dion Prayoga">' +
-              '<svg viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.79 14.08c-.24.68-1.4 1.3-1.93 1.38-.5.07-1.12.1-1.8-.12-.41-.13-.95-.31-1.64-.61-2.88-1.24-4.76-4.14-4.9-4.33-.14-.19-1.17-1.56-1.17-2.97s.74-2.11 1-2.4c.26-.29.57-.36.76-.36h.55c.18 0 .41-.07.64.49.24.57.81 1.97.88 2.12.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.45.12.62-.07.17-.19.71-.83.9-1.12.19-.29.38-.24.64-.14.26.1 1.67.79 1.95.93.29.14.48.21.55.33.07.12.07.69-.17 1.37z"/></svg>' +
+              '<svg viewBox="0 0 24 24" fill="#25D366" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91C21.96 6.45 17.5 2 12.04 2zm5.79 14.08c-.24.68-1.4 1.3-1.93 1.38-.5.07-1.12.1-1.8-.12-.41-.13-.95-.31-1.64-.61-2.88-1.24-4.76-4.14-4.9-4.33-.14-.19-1.17-1.56-1.17-2.97s.74-2.11 1-2.4c.26-.29.57-.36.76-.36h.55c.18 0 .41-.07.64.49.24.57.81 1.97.88 2.12.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.12.59.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.41.29.14.45.12.62-.07.17-.19.71-.83.9-1.12.19-.29.38-.24.64-.14.26.1 1.67.79 1.95.93.29.14.48.21.55.33.07.12.07.69-.17 1.37z"/></svg>' +
               '<span>Chat WA</span>' +
             '</button>';
           if (qaStrip && qaStrip.parentNode === targetParent) targetParent.insertBefore(dCard, qaStrip); else if (calcCard && calcCard.parentNode === targetParent) targetParent.insertBefore(dCard, calcCard.nextSibling);
@@ -2831,7 +2832,7 @@
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
-  // v476: Android-style left/right edge swipe gesture to return to Mode Launcher
+  // v477: Android-style left/right edge swipe gesture to return to Mode Launcher
   (function initEdgeSwipeBack() {
     if (window.__hmlEdgeSwipeInit) return;
     window.__hmlEdgeSwipeInit = true;
