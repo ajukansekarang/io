@@ -688,7 +688,7 @@
       '.hcs-grid .hcs-cell-val { display: flex; align-items: baseline; flex-wrap: nowrap; gap: 5px; min-height: 20px; line-height: 1.15; }',
       '.hcs-dp-lbl-row { display: inline-flex; align-items: center; gap: 5px; min-height: 18px; margin-bottom: 3px; }',
       '.hcs-dp-lbl-row .hcs-cell-lbl { margin-bottom: 0 !important; }',
-      '.hcs-dp-lbl-row #hmlPromoAnimPill { height: 15px !important; padding: 0 6px !important; font-size: 8px !important; line-height: 1 !important; gap: 3px !important; display: none; align-items: center; }',
+      '.hcs-dp-lbl-row #hmlPromoAnimPill { display: none; align-items: center; gap: 4px; height: 15px; padding: 0 6px; border-radius: 999px; background: rgba(255,59,48,0.16); border: 0.5px solid rgba(255,69,58,0.42); color: #FF6961; font-size: 8px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; pointer-events: none; animation: none;}',
       '.hcs-dp-lbl-row #hmlPromoAnimPill.is-active { display: inline-flex !important; }',
       '.hcs-dp-lbl-row #hmlPromoAnimPill .hpa-dot { width: 4px !important; height: 4px !important; }',
       '#hmlPromoAnimPill { display: none; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; background: linear-gradient(110deg, #5C1327 0%, #8E1B3B 35%, #C83254 50%, #8E1B3B 65%, #007AFF 100%); background-size: 260% 100%; color: #FFFFFF; font-size: 9px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; border: 1px solid rgba(255,214,222,0.45); pointer-events: none; animation: hmlPromoShimmer 2.4s linear infinite, hmlPromoPulse 1.8s ease-in-out infinite; }',
@@ -2728,7 +2728,7 @@
         badge.classList.toggle('is-on', isOn);
       }
 
-      // v479: Self-contained Apple iOS HIG Sales Card (real portrait + clean single Chat WA pill)
+      // v480: Self-contained Apple iOS HIG Sales Card (real portrait + clean single Chat WA pill)
       var dCard = document.getElementById('dionSalesCard');
       if (!dCard && document.body.classList.contains('has-ps-deck') && !document.body.classList.contains('has-live-cam') && !document.body.classList.contains('has-compact-mode')) {
         var qaStrip = document.getElementById('honda-qa-strip');
@@ -2738,7 +2738,7 @@
           dCard = document.createElement('div');
           dCard.id = 'dionSalesCard';
           dCard.innerHTML =
-            '<div class="dsc-av" id="dionCardAv"><img src="dion-profil.jpg?v=479" alt="Dion Prayoga" /></div>' +
+            '<div class="dsc-av" id="dionCardAv"><img src="dion-profil.jpg?v=480" alt="Dion Prayoga" /></div>' +
             '<div class="dsc-info">' +
               '<span class="dsc-name">Dion Prayoga<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="flex-shrink:0;display:block;"><circle cx="12" cy="12" r="11" fill="#007AFF"/><path d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
               '<span class="dsc-sub">Daya Motor · 0851-5507-0692</span>' +
@@ -2839,7 +2839,7 @@
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 
-  // v479: Android-style left/right edge swipe gesture to return to Mode Launcher
+  // v480: Android-style left/right edge swipe gesture to return to Mode Launcher
   (function initEdgeSwipeBack() {
     if (window.__hmlEdgeSwipeInit) return;
     window.__hmlEdgeSwipeInit = true;
@@ -2872,7 +2872,7 @@
   })();
 
 
-  // v479: Final True Apple Modern iOS Palette Lock (eliminates 100% of residual burgundy from portrait-deck.js)
+  // v480: Ultra-refined Apple iOS Modern (Graphite #1D1D1F sliders/tabs/tenors, sleek crimson promo pill, #007AFF strictly on verified check & ticks)
   (function injectAppleModernLock() {
     function applyLock() {
       var id = 'hmlAppleModernLock';
@@ -2881,9 +2881,15 @@
         st = document.createElement('style');
         st.id = id;
         st.textContent = [
-          '/* === TRUE APPLE MODERN (#F5F5F7 / #1D1D1F / #8E8E93 / #007AFF) === */',
+          '/* === APPLE MODERN REFINED (#F5F5F7 / #1D1D1F / #86868B / subtle #007AFF) === */',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, sans-serif !important; -webkit-font-smoothing: antialiased !important; }',
-          '/* Kill ALL residual burgundy on active tabs, tenor pills, promo flame, badges & actions */',
+          '/* Kill ALL residual blue-red gradient on #hmlPromoAnimPill -> clean Apple tinted pill matching Ready Stok */',
+          'html body.has-ps-deck #hmlCalcSummary #hmlPromoAnimPill {',
+          '  background: rgba(255,59,48,0.16) !important; border: 0.5px solid rgba(255,69,58,0.44) !important;',
+          '  color: #FF6961 !important; animation: none !important; box-shadow: none !important;',
+          '}',
+          'html body.has-ps-deck #hmlCalcSummary #hmlPromoAnimPill .hpa-dot { background: #FF453A !important; box-shadow: none !important; }',
+          '/* Clean graphite active states (calm, cohesive with #1D1D1F price card & Chat WA pill) */',
           'html body.has-ps-deck #honda-ps-deck .psd-ptab.is-on,',
           'html body.has-ps-deck #honda-ps-deck .psd-itab.is-on,',
           'html body.has-ps-deck #honda-ps-deck .psd-qmode-btn.is-on,',
@@ -2895,43 +2901,49 @@
           'html body.has-ps-deck #honda-ps-deck .psd-actions-3 > button.is-promo-active,',
           'html body.has-ps-deck .pss-seg-btn.is-on,',
           'html body.has-ps-deck #psdRestorePill {',
-          '  background: linear-gradient(180deg, #1A88FF 0%, #007AFF 100%) !important;',
-          '  border: 0 !important; outline: none !important; color: #FFFFFF !important;',
-          '  box-shadow: 0 2px 8px rgba(0,122,255,0.28), inset 0 1px 0 rgba(255,255,255,0.25) !important;',
-          '  font-weight: 600 !important; letter-spacing: -0.01em !important;',
+          '  background: #1D1D1F !important; border: 0 !important; outline: none !important; color: #FFFFFF !important;',
+          '  box-shadow: 0 2px 6px rgba(0,0,0,0.14) !important; font-weight: 600 !important; letter-spacing: -0.01em !important;',
           '}',
-          '/* Promo flame ready dot -> Apple Blue instead of burgundy */',
-          'html body.has-ps-deck #psdFlamePromoBtn.is-ready .psd-fp-dot { background: #007AFF !important; box-shadow: 0 0 6px rgba(0,122,255,0.60) !important; }',
-          'html body.has-ps-deck #psdFlamePromoBtn.is-active .psd-fp-dot { background: #FFD60A !important; box-shadow: 0 0 6px rgba(255,214,10,0.80) !important; }',
-          '/* Clean iOS 18 sliders (ZERO burgundy track!) */',
+          '/* Tenor pill inside black price card -> crisp frosted graphite-blue subtle badge */',
+          'html body.has-ps-deck #hmlCalcSummary .hcs-tenor-pill {',
+          '  background: rgba(255,255,255,0.14) !important; border: 0.5px solid rgba(255,255,255,0.18) !important;',
+          '  color: #FFFFFF !important; font-weight: 600 !important;',
+          '}',
+          '/* Promo flame dot -> clean subtle amber/red dot */',
+          'html body.has-ps-deck #psdFlamePromoBtn.is-ready .psd-fp-dot { background: #FF453A !important; box-shadow: none !important; }',
+          'html body.has-ps-deck #psdFlamePromoBtn.is-active .psd-fp-dot { background: #FFD60A !important; box-shadow: none !important; }',
+          '/* True slim iOS sliders: 4px #1D1D1F track + pure white 20px thumb (NO loud blue bar, NO thick ring!) */',
           'html[data-ui-style="emboss"]:not([data-theme="dark"]) body.has-ps-deck .psd-range,',
           'html[data-ui-style="emboss"][data-theme="dark"] body.has-ps-deck .psd-range,',
           'html body.has-ps-deck .psd-range,',
           'html body.has-ps-landscape .psd-range {',
           '  -webkit-appearance: none !important; appearance: none !important;',
-          '  height: 6px !important; border-radius: 999px !important; border: 0 !important; outline: none !important;',
-          '  background: linear-gradient(90deg, #007AFF 0%, #007AFF var(--pct, 0%), #E5E5EA var(--pct, 0%), #E5E5EA 100%) !important;',
-          '  box-shadow: inset 0 1px 2px rgba(0,0,0,0.08) !important;',
-          '  accent-color: #007AFF !important;',
+          '  height: 4px !important; min-height: 4px !important; max-height: 4px !important;',
+          '  border-radius: 999px !important; border: 0 !important; outline: none !important; padding: 0 !important;',
+          '  background: linear-gradient(90deg, #1D1D1F 0%, #1D1D1F var(--pct, 0%), #E5E5EA var(--pct, 0%), #E5E5EA 100%) !important;',
+          '  box-shadow: none !important; accent-color: #1D1D1F !important;',
           '}',
           'html body.has-ps-deck .psd-range::-webkit-slider-thumb,',
           'html body.has-ps-landscape .psd-range::-webkit-slider-thumb {',
           '  -webkit-appearance: none !important; appearance: none !important;',
-          '  width: 22px !important; height: 22px !important; border-radius: 50% !important;',
-          '  background: #FFFFFF !important; border: 0.5px solid rgba(0,0,0,0.08) !important;',
-          '  box-shadow: 0 2px 7px rgba(0,0,0,0.18), 0 0.5px 1.5px rgba(0,0,0,0.12) !important;',
+          '  width: 20px !important; height: 20px !important; border-radius: 50% !important;',
+          '  background: #FFFFFF !important; border: 0.5px solid rgba(0,0,0,0.10) !important;',
+          '  box-shadow: 0 2px 6px rgba(0,0,0,0.18), 0 0.5px 1px rgba(0,0,0,0.12) !important;',
           '}',
           'html body.has-ps-deck .psd-range::-moz-range-thumb,',
           'html body.has-ps-landscape .psd-range::-moz-range-thumb {',
-          '  width: 22px !important; height: 22px !important; border-radius: 50% !important;',
-          '  background: #FFFFFF !important; border: 0.5px solid rgba(0,0,0,0.08) !important;',
-          '  box-shadow: 0 2px 7px rgba(0,0,0,0.18), 0 0.5px 1.5px rgba(0,0,0,0.12) !important;',
+          '  width: 20px !important; height: 20px !important; border-radius: 50% !important;',
+          '  background: #FFFFFF !important; border: 0.5px solid rgba(0,0,0,0.10) !important;',
+          '  box-shadow: 0 2px 6px rgba(0,0,0,0.18), 0 0.5px 1px rgba(0,0,0,0.12) !important;',
           '}',
-          '/* Soft clean Apple controls (replace heavy emboss shadows with whisper-light iOS surfaces) */',
+          '/* Remove double nested gray shadow boxes around sliders & tighten control deck spacing */',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck {',
-          '  background: #F5F5F7 !important;',
-          '  border-radius: 26px 26px 0 0 !important;',
-          '  box-shadow: 0 -4px 20px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.95) !important;',
+          '  background: #F5F5F7 !important; border-radius: 26px 26px 0 0 !important;',
+          '  box-shadow: 0 -4px 18px rgba(0,0,0,0.05), inset 0 1px 0 rgba(255,255,255,0.95) !important;',
+          '}',
+          'html body.has-ps-deck #honda-ps-deck .psd-slider-row,',
+          'html body.has-ps-deck #honda-ps-deck .psd-picker-row {',
+          '  background: transparent !important; box-shadow: none !important; border: 0 !important;',
           '}',
           'html body.has-ps-deck #honda-ps-deck .psd-motor-mid,',
           'html body.has-ps-deck #honda-ps-deck .psd-motor-nav,',
@@ -2940,35 +2952,21 @@
           'html body.has-ps-deck #honda-ps-deck .psd-tenor:not(.is-on):not(.is-active),',
           'html body.has-ps-deck #honda-ps-deck .psd-ptab:not(.is-on),',
           'html body.has-ps-deck #honda-ps-deck #psdFlamePromoBtn:not(.is-active) {',
-          '  background: #FFFFFF !important;',
-          '  border: 0.5px solid rgba(0,0,0,0.06) !important;',
-          '  box-shadow: 0 1px 2.5px rgba(0,0,0,0.04) !important;',
-          '  color: #1D1D1F !important;',
+          '  background: #FFFFFF !important; border: 0.5px solid rgba(0,0,0,0.06) !important;',
+          '  box-shadow: 0 1px 2px rgba(0,0,0,0.04) !important; color: #1D1D1F !important;',
           '}',
-          'html body.has-ps-deck #honda-ps-deck .psd-sval,',
-          'html body.has-ps-deck #honda-ps-deck .psd-inbox-txt strong,',
-          'html body.has-ps-deck #honda-ps-deck .psd-iread-all,',
-          'html body.has-ps-deck #honda-ps-deck .psd-icard-top strong,',
-          'html body.has-ps-deck #honda-ps-deck .psd-icard-res,',
-          'html body.has-ps-deck #honda-ps-deck .psd-icard-chk,',
-          'html body.has-ps-deck .pss-lg-val { color: #007AFF !important; }',
-          'html body.has-ps-deck #honda-ps-deck .psd-inbox-dot,',
-          'html body.has-ps-deck #honda-ps-deck .psd-inbox-cnt,',
-          'html body.has-ps-deck #honda-ps-deck .psd-ptab-badge,',
-          'html body.has-ps-deck #honda-ps-deck .psd-icard-badge.is-sim,',
-          'html body.has-ps-deck #honda-ps-deck .psd-icard.is-read .psd-icard-chk,',
-          'html body.has-ps-deck .pss-lg-range::-webkit-slider-thumb { background: #007AFF !important; }',
-          'html body.has-ps-deck #honda-ps-deck .psd-icard { border-left-color: #007AFF !important; }',
-          '/* Refined Apple typography weights & tabular numerals */',
+          '/* Neutral #1D1D1F slider readouts & labels (keep #007AFF strictly on verified check & chat accents!) */',
+          'html body.has-ps-deck #honda-ps-deck .psd-sval { color: #1D1D1F !important; font-weight: 600 !important; font-variant-numeric: tabular-nums !important; }',
+          'html body.has-ps-deck #honda-ps-deck .psd-lbl { color: #86868B !important; font-weight: 500 !important; }',
+          'html body.has-ps-deck #honda-ps-deck .psd-val { color: #1D1D1F !important; font-weight: 600 !important; font-variant-numeric: tabular-nums !important; }',
+          '/* Refined Apple typography weights */',
           'html body.has-ps-deck #hmlCalcSummary .hcs-motor { font-weight: 600 !important; letter-spacing: -0.015em !important; }',
           'html body.has-ps-deck #hmlCalcSummary .hcs-cicil { font-weight: 700 !important; font-variant-numeric: tabular-nums !important; letter-spacing: -0.03em !important; }',
           'html body.has-ps-deck #hmlCalcSummary .hcs-daily { color: #AAAAAA !important; font-weight: 500 !important; font-variant-numeric: tabular-nums !important; }',
           'html body.has-ps-deck #hmlCalcSummary .hcs-cell-lbl { color: #AAAAAA !important; font-weight: 600 !important; letter-spacing: 0.03em !important; }',
           'html body.has-ps-deck #hmlCalcSummary .hcs-cell-val { font-weight: 600 !important; font-variant-numeric: tabular-nums !important; }',
           'html body.has-ps-deck #dionSalesCard .dsc-name { color: #1D1D1F !important; font-weight: 600 !important; }',
-          'html body.has-ps-deck #dionSalesCard .dsc-sub { color: #86868B !important; font-weight: 400 !important; }',
-          'html body.has-ps-deck #honda-ps-deck .psd-lbl { color: #86868B !important; font-weight: 500 !important; }',
-          'html body.has-ps-deck #honda-ps-deck .psd-val { color: #1D1D1F !important; font-weight: 600 !important; font-variant-numeric: tabular-nums !important; }'
+          'html body.has-ps-deck #dionSalesCard .dsc-sub { color: #86868B !important; font-weight: 400 !important; }'
         ].join('\n');
         (document.body || document.documentElement).appendChild(st);
       } else if (st.parentNode && st !== document.body.lastElementChild && document.body) {
