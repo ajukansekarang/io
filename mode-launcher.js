@@ -2647,10 +2647,28 @@
             _zDesc.style.color = '#16A34A';
           }
         })
-        .catch(function () {
+        .catch(function (err1) {
           clearTimeout(tm);
-          _zDesc.textContent = 'Termux Offline · Server TTS tidak merespons';
-          _zDesc.style.color = '#DC2626';
+          fetch('http://localhost:8081/health', { cache: 'no-store' })
+            .then(function (r) { if (!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : 0)); return r.json(); })
+            .then(function (j) {
+              var cdSec = Math.ceil(Number(j && j.cooldownMsLeft || 0) / 1000);
+              var st = (j && j.stats) || {};
+              var keys = Number(j && j.keysConfigured || 0);
+              var cFiles = Number(j && j.cacheFiles || 0);
+              if (cdSec > 0) {
+                _zDesc.textContent = 'LIMIT/JEDA ' + cdSec + ' dtk · OK ' + (st.zephyrOk || 0) + ' · Cache ' + cFiles + ' · Key ' + keys;
+                _zDesc.style.color = '#D97706';
+              } else {
+                _zDesc.textContent = 'Aktif (' + (j.voice || 'Zephyr') + ') via localhost · OK ' + (st.zephyrOk || 0) + ' · Cache ' + cFiles + ' · Key ' + keys;
+                _zDesc.style.color = '#16A34A';
+              }
+            })
+            .catch(function (err2) {
+              var msg = (err1 && err1.message) || (err2 && err2.message) || 'network blocked';
+              _zDesc.textContent = 'Gagal konek: ' + msg;
+              _zDesc.style.color = '#DC2626';
+            });
         });
     };
     if (_zCheckBtn) _zCheckBtn.addEventListener('click', _refreshZephyrStatus);
@@ -3063,6 +3081,15 @@
           }
         }
       }
+      var sheet = document.getElementById('psSettingsSheet');
+      if (sheet) {
+        var names = sheet.querySelectorAll('.pss-name');
+        for (var j = 0; j < names.length; j++) {
+          if (names[j].textContent && /Suara AFK/i.test(names[j].textContent)) {
+            names[j].textContent = names[j].textContent.replace(/Suara AFK/gi, 'Suara Auto');
+          }
+        }
+      }
     }
 
     function unifyMicButtonWithAtur() {
@@ -3070,17 +3097,32 @@
       var micBtn = null, aturBtn = null;
       for (var i = 0; i < btns.length; i++) {
         var t = (btns[i].textContent || '').replace(/\s+/g, ' ').trim();
-        if (t === 'Mic') micBtn = btns[i];
-        else if (t === 'Atur') aturBtn = btns[i];
+        var aria = (btns[i].getAttribute('aria-label') || '').toLowerCase();
+        if (!micBtn && (/^mic$/i.test(t) || (aria.indexOf('mic') !== -1 && t.length <= 12))) micBtn = btns[i];
+        else if (!aturBtn && /^atur$/i.test(t)) aturBtn = btns[i];
       }
       if (micBtn && aturBtn && window.getComputedStyle) {
-        var cs = window.getComputedStyle(aturBtn);
-        // Jangan timpa warna saat Mic sedang aktif mendengarkan
-        if (!window.__hondaVoiceListening) {
-          micBtn.style.setProperty('background', cs.backgroundColor, 'important');
+        var isListening = !!(window.__hondaVoiceListening ||
+          micBtn.classList.contains('is-listening') ||
+          micBtn.classList.contains('listening') ||
+          micBtn.classList.contains('is-active') ||
+          micBtn.getAttribute('aria-pressed') === 'true');
+        if (!isListening) {
+          var cs = window.getComputedStyle(aturBtn);
+          var bg = (cs.backgroundColor && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.backgroundColor !== 'transparent')
+            ? cs.backgroundColor : 'rgba(29, 29, 31, 0.06)';
+          micBtn.style.setProperty('background-color', bg, 'important');
+          micBtn.style.setProperty('background-image', cs.backgroundImage || 'none', 'important');
           micBtn.style.setProperty('border', cs.border, 'important');
+          micBtn.style.setProperty('border-color', cs.borderColor, 'important');
           micBtn.style.setProperty('box-shadow', cs.boxShadow, 'important');
           micBtn.style.setProperty('color', cs.color, 'important');
+          if (cs.backdropFilter) micBtn.style.setProperty('backdrop-filter', cs.backdropFilter, 'important');
+          if (cs.webkitBackdropFilter) micBtn.style.setProperty('-webkit-backdrop-filter', cs.webkitBackdropFilter, 'important');
+          var svgs = micBtn.querySelectorAll('svg');
+          for (var s = 0; s < svgs.length; s++) {
+            svgs[s].style.setProperty('color', cs.color, 'important');
+          }
         }
       }
     }
@@ -3211,7 +3253,18 @@
         })
         .catch(function () {
           clearTimeout(tm);
-          setDot('hmbZepDot', 'is-err');
+          fetch('http://localhost:8081/health', { cache: 'no-store' })
+            .then(function (r) { if (!r || !r.ok) throw new Error('bad'); return r.json(); })
+            .then(function (j) {
+              var cd = Number(j && j.cooldownMsLeft || 0);
+              var keys = Number(j && j.keysConfigured || 0);
+              if (keys === 0) setDot('hmbZepDot', 'is-err');
+              else if (cd > 0) setDot('hmbZepDot', 'is-warn');
+              else setDot('hmbZepDot', 'is-ok');
+            })
+            .catch(function () {
+              setDot('hmbZepDot', 'is-err');
+            });
         });
     }
 
