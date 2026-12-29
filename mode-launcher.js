@@ -2571,7 +2571,7 @@
       if (document.getElementById('pssCloseBtn') && !document.getElementById('hmlHeaderFsBtn')) {
         injectSettingsHeaderFs();
       }
-      if (document.querySelector('#psSettingsSheet .pss-list') && !document.getElementById('hmlSettingsRow')) {
+      if (findSettingsListEl() && !document.getElementById('hmlSettingsRow')) {
         injectSettingsRows();
       }
     });
@@ -2581,9 +2581,21 @@
     });
   } catch (eObs) {}
 
+  function findSettingsListEl() {
+    var sheet = document.getElementById('psSettingsSheet');
+    if (!sheet) return null;
+    var el = sheet.querySelector('.pss-list, .pss-body, .pss-content, .pss-scroll');
+    if (el) return el;
+    var stats = sheet.querySelector('.pss-stats');
+    if (stats && stats.parentNode) return stats.parentNode;
+    var anyRow = sheet.querySelector('.pss-row');
+    if (anyRow && anyRow.parentNode) return anyRow.parentNode;
+    return null;
+  }
+
   function injectSettingsRows() {
     injectSettingsHeaderFs();
-    var list = document.querySelector('#psSettingsSheet .pss-list');
+    var list = findSettingsListEl();
     if (!list || document.getElementById('hmlSettingsRow')) return;
     var modeRow = document.createElement('div'); modeRow.className = 'pss-row'; modeRow.id = 'hmlSettingsRow';
     modeRow.innerHTML = '<div class="pss-info"><div class="pss-name">Mode Aplikasi</div><div class="pss-desc" id="hmlCurModeLbl">Aktif: Mode Live</div></div><button type="button" class="pss-action-btn" id="hmlOpenLauncherBtn">Ganti Mode</button>';
@@ -2958,6 +2970,99 @@
     setInterval(__hmlTickWave, 90);
     window.addEventListener('resize', syncAfkInline);
   }
+
+
+  // v487: Indikator ringkas 2 titik di pojok kanan atas (LIVE & ZEP) + override warna .pss-stats (hapus sisa burgundy)
+  (function initMiniLiveZepBadge() {
+    var styleId = 'hmlMiniBadgeStyleV487';
+    if (!document.getElementById(styleId)) {
+      var st = document.createElement('style');
+      st.id = styleId;
+      st.textContent = [
+        '#psSettingsSheet .pss-stats { color: #1D1D1F !important; }',
+        '#hmlLiveMiniBadge {',
+        '  position: fixed; top: max(12px, env(safe-area-inset-top, 12px)); right: 12px; z-index: 9990;',
+        '  display: inline-flex; align-items: center; gap: 8px;',
+        '  padding: 5px 10px; border-radius: 999px;',
+        '  background: rgba(29,29,31,0.68); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);',
+        '  border: 1px solid rgba(255,255,255,0.14);',
+        '  color: #F5F5F7; font: 600 10.5px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;',
+        '  letter-spacing: 0.02em; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;',
+        '}',
+        '#hmlLiveMiniBadge .hmb-item { display: inline-flex; align-items: center; gap: 4px; }',
+        '#hmlLiveMiniBadge .hmb-dot { width: 7px; height: 7px; border-radius: 50%; background: #8E8E93; box-shadow: 0 0 0 1px rgba(255,255,255,0.18); transition: background .2s; }',
+        '#hmlLiveMiniBadge .hmb-dot.is-ok { background: #34C759; box-shadow: 0 0 6px rgba(52,199,89,0.75); }',
+        '#hmlLiveMiniBadge .hmb-dot.is-warn { background: #FF9F0A; box-shadow: 0 0 6px rgba(255,159,10,0.75); }',
+        '#hmlLiveMiniBadge .hmb-dot.is-err { background: #FF3B30; box-shadow: 0 0 6px rgba(255,59,48,0.65); }'
+      ].join('\n');
+      (document.head || document.documentElement).appendChild(st);
+    }
+
+    function ensureBadge() {
+      if (document.getElementById('hmlLiveMiniBadge')) return;
+      if (!document.body) return;
+      var el = document.createElement('button');
+      el.type = 'button';
+      el.id = 'hmlLiveMiniBadge';
+      el.setAttribute('aria-label', 'Status Live dan Suara Zephyr');
+      el.innerHTML = '<span class="hmb-item"><span class="hmb-dot" id="hmbLiveDot"></span><span>LIVE</span></span>' +
+                     '<span class="hmb-item"><span class="hmb-dot" id="hmbZepDot"></span><span>ZEP</span></span>';
+      el.addEventListener('click', function () {
+        var btn = document.querySelector('[aria-controls="psSettingsSheet"], #psSettingsBtn, .ps-gear-btn, #afkGearBtn');
+        if (btn) btn.click();
+      });
+      document.body.appendChild(el);
+    }
+
+    function setDot(id, state) {
+      var d = document.getElementById(id);
+      if (!d) return;
+      d.classList.remove('is-ok', 'is-warn', 'is-err');
+      if (state) d.classList.add(state);
+    }
+
+    var lastWsOpen = false;
+    window.addEventListener('honda:ws-sfx', function (ev) {
+      var s = ev && ev.detail && ev.detail.state;
+      if (s === 'connected') lastWsOpen = true;
+      else if (s === 'closed') lastWsOpen = false;
+      setDot('hmbLiveDot', lastWsOpen ? 'is-ok' : 'is-err');
+    });
+    window.addEventListener('honda:ws-state', function (ev) {
+      var d = (ev && ev.detail) || {};
+      lastWsOpen = !!(d.connected && d.tiktokConnected);
+      setDot('hmbLiveDot', lastWsOpen ? 'is-ok' : (d.connected ? 'is-warn' : 'is-err'));
+    });
+
+    function pollZephyrBadge() {
+      ensureBadge();
+      if (window.__hondaWsWasOpen) lastWsOpen = true;
+      setDot('hmbLiveDot', lastWsOpen ? 'is-ok' : '');
+      var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+      var tm = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 2200);
+      fetch('http://127.0.0.1:8081/health', ctrl ? { signal: ctrl.signal } : undefined)
+        .then(function (r) { clearTimeout(tm); if (!r || !r.ok) throw new Error('bad'); return r.json(); })
+        .then(function (j) {
+          var cd = Number(j && j.cooldownMsLeft || 0);
+          var keys = Number(j && j.keysConfigured || 0);
+          if (keys === 0) setDot('hmbZepDot', 'is-err');
+          else if (cd > 0) setDot('hmbZepDot', 'is-warn');
+          else setDot('hmbZepDot', 'is-ok');
+        })
+        .catch(function () {
+          clearTimeout(tm);
+          setDot('hmbZepDot', 'is-err');
+        });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', function () { ensureBadge(); setTimeout(pollZephyrBadge, 700); });
+    } else {
+      ensureBadge();
+      setTimeout(pollZephyrBadge, 700);
+    }
+    setInterval(pollZephyrBadge, 12000);
+  })();
 
   function boot() {
     var ua = String(navigator.userAgent || '');
