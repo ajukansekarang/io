@@ -3004,14 +3004,38 @@
     }
 
     function findKomenTabAnchor() {
-      var btns = document.querySelectorAll('button, [role="tab"]');
-      for (var i = 0; i < btns.length; i++) {
-        var t = (btns[i].textContent || '').trim();
-        if (t === 'Komen' && btns[i].parentNode) {
-          return btns[i];
+      var els = document.querySelectorAll('button, [role="tab"], div, span, a');
+      var best = null;
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        var t = (el.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        if (t === 'komen' || (t.indexOf('komen') === 0 && t.length <= 10)) {
+          var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+          if (r && r.width >= 36 && r.width <= 130 && r.height >= 20 && r.height <= 48 && r.top > window.innerHeight * 0.45) {
+            best = el;
+            if (el.tagName === 'BUTTON' || el.getAttribute('role') === 'tab') return el;
+          }
         }
       }
-      return null;
+      return best;
+    }
+
+    function hideDuplicateCornerDots(refRect) {
+      if (!refRect) return;
+      var els = document.querySelectorAll('div, span, button');
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        if (el.id === 'hmlLiveMiniBadge' || el.closest('#hmlLiveMiniBadge')) continue;
+        if (el.closest('[id*="promo"], [class*="promo"]')) continue;
+        var t = (el.textContent || '').trim();
+        if (t !== '') continue;
+        var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+        if (!r || r.width < 18 || r.width > 64 || r.height < 8 || r.height > 36) continue;
+        // Cocokkan 2 titik duplikat paling kanan pada baris header Kontrol/Komen
+        if (r.left > window.innerWidth * 0.84 && Math.abs((r.top + r.height / 2) - (refRect.top + refRect.height / 2)) < 22) {
+          el.style.setProperty('display', 'none', 'important');
+        }
+      }
     }
 
     function renameAfkButtonToAuto() {
@@ -3040,6 +3064,7 @@
           el.style.right = 'auto';
           el.style.bottom = 'auto';
           el.style.transform = 'none';
+          hideDuplicateCornerDots(kr);
           return true;
         }
       }
@@ -3066,9 +3091,9 @@
       if (!positionBadgeOnTabRow(el) && !el.parentNode) {
         el.classList.add('is-fallback-dock');
         el.style.top = 'auto';
-        el.style.bottom = '14px';
-        el.style.right = '14px';
-        el.style.left = 'auto';
+        el.style.bottom = '310px';
+        el.style.left = '146px';
+        el.style.right = 'auto';
         document.body.appendChild(el);
       }
     }
