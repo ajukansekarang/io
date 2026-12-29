@@ -1454,7 +1454,7 @@
   function probeLocalTtsHealth() {
     if (typeof fetch !== 'function') return;
     var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
-    var t = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 1500);
+    var t = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 3000);
     fetch(LOCAL_TTS_HEALTH_URL, ctrl ? { signal: ctrl.signal } : undefined)
       .then(function (r) {
         clearTimeout(t);
@@ -1490,7 +1490,7 @@
     var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
     var abortTimer = setTimeout(function () {
       if (ctrl) { try { ctrl.abort(); } catch (e) {} }
-    }, 4500);
+    }, 14000);
 
     var safeText = String(text || '');
     var cleaned = '';
@@ -1639,9 +1639,13 @@
       })
       .catch(function (err) {
         clearTimeout(abortTimer);
-        logTtsDiag('fetch_err', { err: String(err && err.message || err) });
-        localTtsDownUntil = Date.now() + 8000;
-        emitTtsState(false, 'offline', 'offline');
+        var errMsg = String(err && err.message || err);
+        logTtsDiag('fetch_err', { err: errMsg });
+        var isAbort = /abort/i.test(errMsg) || (err && err.name === 'AbortError');
+        if (!isAbort) {
+          localTtsDownUntil = Date.now() + 3000;
+          emitTtsState(false, 'offline', 'offline');
+        }
         if (token === playToken) onFail();
       });
   }

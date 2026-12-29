@@ -1896,7 +1896,7 @@
               } catch (eFast) {}
             }
             var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
-            var timer = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 6500);
+            var timer = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 14000);
             fetch(directTtsUrl, ctrl ? { signal: ctrl.signal } : undefined)
               .then(function (resp) {
                 clearTimeout(timer);
@@ -1969,9 +1969,9 @@
                 clearTimeout(timer);
                 var msg = String((err && err.message) || err || 'fetch_err');
                 logDiag('fetch_err', { err: msg });
-                window.__hmlDirectTtsOnly = true;
+                /* v484: do not permanently latch direct-only mode; retry fetch on next turn */
                 try {
-                  var directUrl = TTS_URL + '?text=' + encoded + '&src=kanggas&engine=google';
+                  var directUrl = TTS_URL + '?text=' + encoded + '&src=kanggas&engine=google&voice=male&gender=male';
                   var da = new Audio(directUrl);
                   audioEl = da;
                   da.preload = 'auto';
@@ -2848,7 +2848,7 @@
           dCard = document.createElement('div');
           dCard.id = 'dionSalesCard';
           dCard.innerHTML =
-            '<div class="dsc-av" id="dionCardAv"><img src="dion-profil.jpg?v=482" alt="Dion Prayoga" /></div>' +
+            '<div class="dsc-av" id="dionCardAv"><img src="dion-profil.jpg?v=484" alt="Dion Prayoga" /></div>' +
             '<div class="dsc-info">' +
               '<span class="dsc-name">Dion Prayoga<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" style="flex-shrink:0;display:block;"><circle cx="12" cy="12" r="11" fill="#007AFF"/><path d="M7.5 12.4l3 3 6-6.4" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
               '<span class="dsc-sub">Daya Motor · 0851-5507-0692</span>' +
