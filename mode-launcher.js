@@ -2989,7 +2989,7 @@
         '  white-space: nowrap;',
         '}',
         '#hmlLiveMiniBadge.is-fallback-dock {',
-        '  position: fixed; bottom: 266px; left: 50%; transform: translateX(-50%); z-index: 9990;',
+        '  position: fixed; bottom: 280px; left: 50%; transform: translateX(-50%); z-index: 9990;',
         '  background: rgba(245,245,247,0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);',
         '  box-shadow: 0 2px 8px rgba(0,0,0,0.08);',
         '}',
@@ -3048,26 +3048,33 @@
       if (state) d.classList.add(state);
     }
 
-    var lastWsOpen = false;
+    var lastWsConnected = false;
+    var lastTiktokConnected = false;
+    function applyLiveDot() {
+      if (lastWsConnected && lastTiktokConnected) setDot('hmbLiveDot', 'is-ok');
+      else if (lastWsConnected) setDot('hmbLiveDot', 'is-warn');
+      else setDot('hmbLiveDot', 'is-err');
+    }
     window.addEventListener('honda:ws-sfx', function (ev) {
       var s = ev && ev.detail && ev.detail.state;
-      if (s === 'connected') lastWsOpen = true;
-      else if (s === 'closed') lastWsOpen = false;
-      setDot('hmbLiveDot', lastWsOpen ? 'is-ok' : 'is-err');
+      if (s === 'connected') lastWsConnected = true;
+      else if (s === 'closed') { lastWsConnected = false; lastTiktokConnected = false; }
+      applyLiveDot();
     });
     window.addEventListener('honda:ws-state', function (ev) {
       var d = (ev && ev.detail) || {};
-      lastWsOpen = !!(d.connected && d.tiktokConnected);
-      setDot('hmbLiveDot', lastWsOpen ? 'is-ok' : (d.connected ? 'is-warn' : 'is-err'));
+      lastWsConnected = !!d.connected;
+      lastTiktokConnected = !!d.tiktokConnected;
+      applyLiveDot();
     });
 
     function pollZephyrBadge() {
       ensureBadge();
-      if (window.__hondaWsWasOpen) lastWsOpen = true;
-      setDot('hmbLiveDot', lastWsOpen ? 'is-ok' : '');
+      if (window.__hondaWsWasOpen && !lastWsConnected) lastWsConnected = true;
+      applyLiveDot();
       var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
-      var tm = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 2200);
-      fetch('http://127.0.0.1:8081/health', ctrl ? { signal: ctrl.signal } : undefined)
+      var tm = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 4000);
+      fetch('http://127.0.0.1:8081/health', ctrl ? { signal: ctrl.signal, cache: 'no-store' } : { cache: 'no-store' })
         .then(function (r) { clearTimeout(tm); if (!r || !r.ok) throw new Error('bad'); return r.json(); })
         .then(function (j) {
           var cd = Number(j && j.cooldownMsLeft || 0);
