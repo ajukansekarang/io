@@ -2989,8 +2989,9 @@
         '  white-space: nowrap;',
         '}',
         '#hmlLiveMiniBadge.is-fallback-dock {',
-        '  position: fixed; bottom: 14px; right: 14px; z-index: 9990;',
-        '  background: rgba(245,245,247,0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);',
+        '  position: fixed; bottom: 266px; left: 50%; transform: translateX(-50%); z-index: 9990;',
+        '  background: rgba(245,245,247,0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);',
+        '  box-shadow: 0 2px 8px rgba(0,0,0,0.08);',
         '}',
         '#hmlLiveMiniBadge .hmb-item { display: inline-flex; align-items: center; gap: 4px; }',
         '#hmlLiveMiniBadge .hmb-dot { width: 7px; height: 7px; border-radius: 50%; background: #8E8E93; box-shadow: 0 0 0 1px rgba(255,255,255,0.18); transition: background .2s; }',
@@ -3001,16 +3002,12 @@
       (document.head || document.documentElement).appendChild(st);
     }
 
-    function findPanelHeaderRight() {
-      // Cari tombol tab "Komen" pada panel kontrol bawah, lalu ambil baris header-nya
+    function findKomenTabAnchor() {
       var btns = document.querySelectorAll('button, [role="tab"]');
       for (var i = 0; i < btns.length; i++) {
         var t = (btns[i].textContent || '').trim();
-        if (t === 'Komen' && btns[i].parentNode && btns[i].parentNode.parentNode) {
-          var row = btns[i].parentNode.parentNode;
-          if (row.getBoundingClientRect && row.getBoundingClientRect().height < 80) {
-            return row;
-          }
+        if (t === 'Komen' && btns[i].parentNode) {
+          return btns[i];
         }
       }
       return null;
@@ -3027,15 +3024,16 @@
         el.innerHTML = '<span class="hmb-item"><span class="hmb-dot" id="hmbLiveDot"></span><span>LIVE</span></span>' +
                        '<span class="hmb-item"><span class="hmb-dot" id="hmbZepDot"></span><span>ZEP</span></span>';
         el.addEventListener('click', function () {
+          pollZephyrBadge();
           var btn = document.querySelector('[aria-controls="psSettingsSheet"], #psSettingsBtn, .ps-gear-btn, #afkGearBtn');
           if (btn) btn.click();
         });
       }
-      var panelRow = findPanelHeaderRight();
-      if (panelRow) {
-        if (el.parentNode !== panelRow) {
+      var komenBtn = findKomenTabAnchor();
+      if (komenBtn && komenBtn.parentNode) {
+        if (el.previousSibling !== komenBtn) {
           el.classList.remove('is-fallback-dock');
-          panelRow.appendChild(el);
+          komenBtn.parentNode.insertBefore(el, komenBtn.nextSibling);
         }
       } else if (!el.parentNode) {
         el.classList.add('is-fallback-dock');
@@ -3090,7 +3088,10 @@
       ensureBadge();
       setTimeout(pollZephyrBadge, 700);
     }
-    setInterval(pollZephyrBadge, 12000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) setTimeout(pollZephyrBadge, 250);
+    });
+    setInterval(pollZephyrBadge, 8000);
   })();
 
   function boot() {
