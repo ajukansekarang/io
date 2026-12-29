@@ -7,9 +7,9 @@
   var WS_URL = 'ws://127.0.0.1:8080';
   var RECONNECT_MS = 4000;
   var CONTEXT_TTL_MS = 180000;
-  var EXEC_COOLDOWN_MS = 1800;
+  var EXEC_COOLDOWN_MS = 4500;
   var SPLIT_CHAT_PARTIAL_MS = 750;
-  var SPLIT_CHAT_COMPLETE_MS = 200;
+  var SPLIT_CHAT_COMPLETE_MS = 450;
   var USER_DUP_COOLDOWN_MS = 22000;
   var USER_RATE_WINDOW_MS = 12000;
   var USER_RATE_MAX_MSGS = 2;
@@ -324,6 +324,11 @@
     }
     if (!simQueue.length) return;
 
+    if (typeof window.__hondaIsTtsBusy === 'function' && window.__hondaIsTtsBusy()) {
+      if (simQueue.length > 1) simQueue = [simQueue[simQueue.length - 1]];
+      queueTimer = setTimeout(processSimQueue, 500);
+      return;
+    }
     var now = Date.now();
     var elapsed = now - lastExecAt;
     if (elapsed < EXEC_COOLDOWN_MS) {
@@ -428,6 +433,103 @@
     return getActiveMotorFallback();
   }
 
+  function dedupeAndCapComment(rawText) {
+    var s = String(rawText || '').replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    // Tolak angka acak/kode pesanan murni >= 7 digit
+    if (/^\d{7,}$/.test(s.replace(/\s+/g, ''))) return '';
+    // Lipat pengulangan frasa 2–6 kata dalam satu komentar (mis. spam copy-paste "vario gen 2 2022 vario gen 2 2022 ...")
+    var words = s.split(' ');
+    for (var n = 6; n >= 2; n--) {
+      if (words.length >= n * 2) {
+        var out = [];
+        var i = 0;
+        while (i < words.length) {
+          var chunk = words.slice(i, i + n).join(' ').toLowerCase();
+          out.push(words.slice(i, i + n).join(' '));
+          var nextIdx = i + n;
+          while (nextIdx + n <= words.length && words.slice(nextIdx, nextIdx + n).join(' ').toLowerCase() === chunk) {
+            nextIdx += n;
+          }
+          i = nextIdx;
+        }
+        words = out.join(' ').split(' ');
+      }
+    }
+    // Lipat pengulangan kata berurutan >= 2x (mis. "vario vario vario")
+    var dedupWords = [];
+    for (var wi = 0; wi < words.length; wi++) {
+      var wl = words[wi].toLowerCase();
+      if (dedupWords.length && dedupWords[dedupWords.length - 1].toLowerCase() === wl && wl.length > 1) {
+        continue;
+      }
+      dedupWords.push(words[wi]);
+    }
+    s = dedupWords.join(' ').replace(/\s+/g, ' ').trim();
+    // Batasi maksimal 120 karakter agar komentar panjang tidak mengacaukan parser & tampilan
+    if (s.length > 120) {
+      s = s.slice(0, 120);
+      var lastSp = s.lastIndexOf(' ');
+      if (lastSp > 60) s = s.slice(0, lastSp);
+      s = s.trim();
+    }
+    return s;
+  }
+  window.__hondaCleanComment = dedupeAndCapComment;
+
+  function sanitizeNegations(rawText) {
+    var s = String(rawText || '');
+    // Hapus klausa negatif ("bukan crf", "gak mau beat", "jangan vario", "tidak crf") sebelum pencocokan motor
+    s = s.replace(/\b(bukan|gak\s*mau|ga\s*mau|nggak\s*mau|engga\s*mau|tidak\s*mau|jangan|slain|selain)\s+(?:motor\s+)?(?:honda\s+)?(?:all\s+new\s+|new\s+)?(beat|biet|beet|scoopy|scopi|skupi|vario|genio|stylo|stilo|pcx|pck|adv|forza|revo|supra|sonic|gtr|cbr|cb\s*150|cb150|crf|verza|em1|cuv|icon|monkey|dax)(?:\s*(?:110|125|150|160|250|cbs|abs|iss|evo|street|deluxe|roadsync))?\b/gi, ' ');
+    return s.replace(/\s+/g, ' ').trim();
+  }
+
+  function detectNonCatalogBike(rawText) {
+    var low = String(rawText || '').toLowerCase();
+    var m = low.match(/\b(crf\s*450|crf\s*1100|africa\s*twin|cb\s*1000\s*r?|cb\s*650\s*r?|cb\s*500\s*[xf]?|cbr\s*600\s*r+|cbr\s*1000\s*r+|gold\s*wing|rebel\s*500|rebel\s*1100|kaisar|rubby?\s*250)\b/);
+    if (!m) return null;
+    return m[0].replace(/\s+/g, ' ').toUpperCase();
+  }
+
+  function parseIdAmountToken(numStr, unitStr) {
+    var n = parseFloat(String(numStr || '').replace(',', '.'));
+    if (isNaN(n) || n <= 0) return null;
+    var u = String(unitStr || '').toLowerCase();
+    if (/^(jt|juta)$/.test(u)) return Math.round(n * 1000000);
+    if (/^(rb|ribu|k)$/.test(u)) return Math.round(n * 1000);
+    // Tanpa satuan: angka 0.5–15 pada konteks cicilan diasumsikan juta (mis. "cicilan 1.5")
+    if (n < 20) return Math.round(n * 1000000);
+    if (n >= 100 && n < 10000) return Math.round(n * 1000);
+    return Math.round(n);
+  }
+
+  function fixLiveParsedIntent(rawText, parsed) {
+    if (!parsed || typeof parsed !== 'object') return parsed;
+    var s = String(rawText || '').toLowerCase();
+    var out = Object.assign({}, parsed);
+
+    // Fix 1: "cicilan 1.5 DP berapa ya" -> 1.5 adalah target cicilan, BUKAN DP!
+    var mCic = s.match(/\b(cicilan|angsuran|angs)\s*(?:nya|na|di|sekitar|kurang\s*lebih|max|maks)?\s*(\d+(?:[.,]\d+)?)\s*(jt|juta|rb|ribu|k)?\b/);
+    if (mCic) {
+      var cicAmt = parseIdAmountToken(mCic[2], mCic[3]);
+      var asksDp = /\bdp\s*(nya|na)?\s*(berapa|brp|sabaraha|sbrh|piro|\?)/.test(s) || /\b(berapa|brp|sabaraha)\s+dp\b/.test(s);
+      if (cicAmt && cicAmt >= 300000 && cicAmt <= 15000000) {
+        if (asksDp || out.dp === cicAmt || (out.cicilan === null && out.dp !== null)) {
+          out.cicilan = cicAmt;
+          if (asksDp || out.dp === cicAmt) out.dp = null;
+          out.hasIntent = true;
+        }
+      }
+    }
+
+    // Fix 2: "ada yg 7 bulan lunas ga" -> jangan dianggap cash!
+    if (/\b\d+\s*(bln|bulan)\s*lunas\b/.test(s) && !/\b(cash|tunai|kontan)\b/.test(s)) {
+      out.isCash = false;
+    }
+
+    return out;
+  }
+
   function detectInfoTopic(text) {
     var low = String(text || '').toLowerCase()
       .replace(/[.,?!:;()\[\]"'\/\\-]+/g, ' ')
@@ -507,6 +609,9 @@
     if (hasWa) {
       return { topic: 'wa', icon: '💬', text: 'WA Dion: 0851-5507-0692 · Klik link di bio untuk chat langsung' };
     }
+    if (/\bnik\s*(tahun\s*kemaren|tahun\s*kemarin|lama|2023|2024|2025)\b/.test(low)) {
+      return { topic: 'nik_lama', icon: '📅', text: 'Di dealer kami unit baru NIK 2026 · Untuk cek ketersediaan unit lain silakan WA di bio' };
+    }
     if (hasPromo) {
       return { topic: 'promo', icon: '🎁', text: 'Bonus: helm, jas hujan, toolkit, cairan ban & cover plat' };
     }
@@ -526,15 +631,26 @@
     if (!pending) return;
     clearTimeout(pending.timer);
     var fragmentsCount = pending.fragments.length;
-    var combinedText = pending.fragments.join(' ').replace(/\s+/g, ' ').trim();
+    var combinedText = dedupeAndCapComment(pending.fragments.join(' '));
     var displayUser = pending.user;
     delete userPendingMap[uKey];
 
     if (!autoSimEnabled || !combinedText) return;
+    var nonCat = detectNonCatalogBike(combinedText);
+    if (nonCat) {
+      dbgLog('info', { user: displayUser, comment: combinedText, topic: 'non_catalog', bike: nonCat });
+      try {
+        window.dispatchEvent(new CustomEvent('honda:live-info', {
+          detail: { topic: 'non_catalog', icon: 'ℹ️', text: nonCat + ' belum tersedia di dealer reguler kami (fokus unit matic & CRF150L/CBR250RR)', user: displayUser, comment: combinedText, motorName: getActiveMotorFallback() || '' }
+        }));
+      } catch (eNc) {}
+      return;
+    }
     var now = Date.now();
     var fallbackMotor = getContextMotorForUser(uKey, now);
+    var parseText = sanitizeNegations(combinedText);
     var parsed = (window.VOICE_RULES && window.VOICE_RULES.parseCommand)
-      ? window.VOICE_RULES.parseCommand(combinedText, fallbackMotor)
+      ? fixLiveParsedIntent(parseText, window.VOICE_RULES.parseCommand(parseText, fallbackMotor))
       : null;
 
     var infoTopic = detectInfoTopic(combinedText);
@@ -592,7 +708,7 @@
       : null;
     var prevGlobalCtx = (now - globalContext.updatedAt <= CONTEXT_TTL_MS) ? globalContext : null;
 
-    var motorName = fixLiveMotorMatch(combinedText, parsed.motorName);
+    var motorName = fixLiveMotorMatch(parseText, parsed.motorName);
     var tenor = parsed.tenor;
     var dp = parsed.dp;
     var cicilan = parsed.cicilan;
@@ -768,17 +884,21 @@
       if (/\bcbs\b/.test(s) && window.DATA_MOTOR['New Stylo 160 CBS']) return 'New Stylo 160 CBS';
       if (!matchedName && window.DATA_MOTOR['New Stylo 160 CBS']) return 'New Stylo 160 CBS';
     }
-    if (/\b(pcx|pck)\b/.test(s) && /(burgundy|burgundi|burgendy|bergundy|burgu|roaad|road\s*sync|road\s*sycn|rod\s*sync|sycn|syicyng|rodsing|roadsing|roatsing|rodsinc|roasinc|\brs\b)/.test(s) && window.DATA_MOTOR['PCX 160 ABS ROADSYNC']) {
+    var isTopTrim = /(type|tipe|varian)\s*tertinggi|\btertinggi\b|\btermahal\b|\bpaling\s*(tinggi|lengkap|mahal)\b/.test(s);
+    if (/\b(pcx|pck)\b/.test(s) && (isTopTrim || /(burgundy|burgundi|burgendy|bergundy|burgu|roaad|road\s*sync|road\s*sycn|roadsi+nc|roadsyinc|roadsingc|rod\s*sync|sycn|syicyng|rodsing|roadsing|roatsing|roatsinc|rodsinc|roasinc|\brs\b)/.test(s)) && window.DATA_MOTOR['PCX 160 ABS ROADSYNC']) {
       return 'PCX 160 ABS ROADSYNC';
     }
-    if (/\badv\b/.test(s) && /(road\s*sync|road\s*sycn|rod\s*sync|sycn|\broads\b|rodsing|roadsing|roatsing|rodsinc|roasinc)/.test(s) && window.DATA_MOTOR['ADV 160 ABS ROADSYNC']) {
+    if (/\badv\b/.test(s) && (isTopTrim || /(road\s*sync|road\s*sycn|roadsi+nc|roadsyinc|roadsingc|rod\s*sync|sycn|\broads\b|rodsing|roadsing|roatsing|roatsinc|rodsinc|roasinc)/.test(s)) && window.DATA_MOTOR['ADV 160 ABS ROADSYNC']) {
       return 'ADV 160 ABS ROADSYNC';
+    }
+    if (/\b(stlyo|staylo|sylo|stylio|stilo|styloo|stylo)\b/.test(s) && isTopTrim && window.DATA_MOTOR['New Stylo 160 ABS SE']) {
+      return 'New Stylo 160 ABS SE';
     }
     if (/\b(beat|biet|beet)\b/.test(s)) {
       if (/\bstr[eai]+t\b/.test(s) && window.DATA_MOTOR['New BeAT Street']) {
         return 'New BeAT Street';
       }
-      if (/(keyl?e?ss?|smart\s*key|remot[e]?)/.test(s) && window.DATA_MOTOR['New BeAT CBS ISS DELUXE SMARTKEY']) {
+      if ((isTopTrim || /(keyl?e?ss?|smart\s*key|remot[e]?)/.test(s)) && window.DATA_MOTOR['New BeAT CBS ISS DELUXE SMARTKEY']) {
         return 'New BeAT CBS ISS DELUXE SMARTKEY';
       }
       if (/(de?u?l[aeu]x[e]?|dlx)/.test(s) && window.DATA_MOTOR['New BeAT CBS ISS DELUXE']) {
@@ -791,7 +911,12 @@
     if (/\bvario\b/.test(s) && /(nitro|netro)/.test(s) && window.DATA_MOTOR['VARIO EVO 160 CBS NITRO']) {
       return 'VARIO EVO 160 CBS NITRO';
     }
-    if (/\bvario\b/.test(s) && /\bevo\b/.test(s) && /\babs\b/.test(s) && window.DATA_MOTOR['VARIO EVO 160 ABS']) {
+    if (/\bvario\b/.test(s) && /\b(abs|abz)\b/.test(s)) {
+      if (/\bevo\b/.test(s) && window.DATA_MOTOR['VARIO EVO 160 ABS']) return 'VARIO EVO 160 ABS';
+      if (/\b160\b/.test(s) && window.DATA_MOTOR['VARIO EVO 160 ABS']) return 'VARIO EVO 160 ABS';
+      if (/\b160\b/.test(s) && window.DATA_MOTOR['All New Vario 160 ABS']) return 'All New Vario 160 ABS';
+    }
+    if (/\bvario\b/.test(s) && /\bevo\b/.test(s) && /\b(abs|abz)\b/.test(s) && window.DATA_MOTOR['VARIO EVO 160 ABS']) {
       return 'VARIO EVO 160 ABS';
     }
     if (/\bvario\b/.test(s) && /\biss\b/.test(s) && !/160|evo|street/.test(s) && window.DATA_MOTOR['All New Vario 125 CBS ISS']) {
@@ -839,9 +964,13 @@
     clearTimeout(pending.timer);
     pending.user = displayUser;
     pending.updatedAt = now;
-    pending.fragments.push(String(text).trim());
-    if (pending.fragments.length > 4) {
-      pending.fragments = pending.fragments.slice(-4);
+    var cleanFrag = dedupeAndCapComment(text);
+    if (!cleanFrag) return;
+    if (!pending.fragments.length || pending.fragments[pending.fragments.length - 1].toLowerCase() !== cleanFrag.toLowerCase()) {
+      pending.fragments.push(cleanFrag);
+    }
+    if (pending.fragments.length > 3) {
+      pending.fragments = pending.fragments.slice(-3);
     }
 
     var combinedPreview = pending.fragments.join(' ');
@@ -926,13 +1055,27 @@
       return;
     }
     if (msg.type === 'chat' && msg.comment) {
-      var c = String(msg.comment).trim();
-      if (!c) return;
+      var c = dedupeAndCapComment(msg.comment);
+      if (!c) {
+        dbgLog('dropped', { user: String(msg.user || 'penonton'), comment: String(msg.comment).slice(0, 60), reason: 'spam_or_numeric' });
+        return;
+      }
       var uRaw = msg.user || 'penonton';
       var uKeyQuick = String(uRaw).toLowerCase().trim() || 'penonton';
+      var nonCatQ = detectNonCatalogBike(c);
+      if (nonCatQ) {
+        dbgLog('info', { user: uRaw, comment: c, topic: 'non_catalog', bike: nonCatQ });
+        try {
+          window.dispatchEvent(new CustomEvent('honda:live-info', {
+            detail: { topic: 'non_catalog', icon: 'ℹ️', text: nonCatQ + ' belum tersedia di dealer reguler kami (fokus unit matic & CRF150L/CBR250RR)', user: uRaw, comment: c, motorName: getActiveMotorFallback() || '' }
+          }));
+        } catch (eNcQ) {}
+        return;
+      }
       var hasCtxQuick = !!getContextMotorForUser(uKeyQuick, Date.now());
+      var cParse = sanitizeNegations(c);
       var parsedQuick = (window.VOICE_RULES && window.VOICE_RULES.parseCommand)
-        ? window.VOICE_RULES.parseCommand(c, hasCtxQuick ? getContextMotorForUser(uKeyQuick, Date.now()) : '')
+        ? fixLiveParsedIntent(cParse, window.VOICE_RULES.parseCommand(cParse, hasCtxQuick ? getContextMotorForUser(uKeyQuick, Date.now()) : ''))
         : null;
       var isSimCandidate = !!(
         (parsedQuick && (parsedQuick.motorName || parsedQuick.dp !== null || parsedQuick.tenor !== null || parsedQuick.cicilan !== null || parsedQuick.isCash || parsedQuick.wantsCredit)) ||
@@ -1007,10 +1150,11 @@
   window.addEventListener('load', function () { applyLayoutOnce(true); positionFloatingControls(); });
   window.HondaLiveSimulateManual = function (text, user) {
     var fallbackMotor = getActiveMotorFallback();
+    var cleanManual = sanitizeNegations(dedupeAndCapComment(text || ''));
     var parsed = (window.VOICE_RULES && window.VOICE_RULES.parseCommand)
-      ? window.VOICE_RULES.parseCommand(String(text || ''), fallbackMotor)
+      ? fixLiveParsedIntent(cleanManual, window.VOICE_RULES.parseCommand(cleanManual, fallbackMotor))
       : { motorName: fallbackMotor, tenor: null, dp: null, cicilan: null, isCash: false };
-    var mName = fixLiveMotorMatch(text, parsed.motorName || fallbackMotor);
+    var mName = fixLiveMotorMatch(cleanManual, parsed.motorName || fallbackMotor);
     if (!mName) return;
     var t = (!parsed.isCash && (parsed.tenor === null || parsed.tenor === undefined)) ? 35 : parsed.tenor;
     if (typeof window.setLiveSimulation === 'function') {

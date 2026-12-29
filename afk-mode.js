@@ -1001,15 +1001,11 @@
       var cashSpoken = cashVal > 0 ? humanizeRpShort(cashVal) : 'di layar';
       var discSpoken = cashDiscNum > 0 ? humanizeRpShort(cashDiscNum) : '900 ribu';
       var voiceCash = isPromoActive
-        ? (busy
-            ? (who + ', ' + motorSpoken + ' cash promo ' + cashSpoken + '.')
-            : ('Oke ' + who + ', ' + motorSpoken + ' cash promo ' + cashSpoken + ', hemat ' + discSpoken + '.'))
-        : (busy
-            ? (who + ', ' + motorSpoken + ' cash ' + cashSpoken + '.')
-            : ('Siap ' + who + ', ' + motorSpoken + ' cash ' + cashSpoken + '.'));
+        ? ('Oke ' + who + ', ' + motorSpoken + ' cash promo ' + cashSpoken + ', hemat ' + discSpoken + '.')
+        : ('Siap ' + who + ', ' + motorSpoken + ' harga cash ' + cashSpoken + '.');
       var waCash = isPromoActive
-        ? ('🔥 ' + motorShort + ' · Cash ' + (cashVal > 0 ? formatRpFull(cashVal) : 'cek layar') + ' (hemat ' + formatRpCompact(cashDiscNum || 900000) + ')')
-        : ('🏍️ ' + motorShort + ' · Cash ' + (cashVal > 0 ? formatRpFull(cashVal) : 'cek layar'));
+        ? ('🔥 ' + motorShort + ' · Cash Promo ' + (cashVal > 0 ? formatRpFull(cashVal) : 'cek layar') + ' · Hemat ' + formatRpFull(cashDiscNum || 900000))
+        : ('🏍️ ' + motorShort + ' · Cash OTR ' + (cashVal > 0 ? formatRpFull(cashVal) : 'cek layar'));
       return {
         text: voiceCash,
         waText: waCash,
@@ -1026,23 +1022,21 @@
 
     var partsVoice = [];
     if (dpSpoken) partsVoice.push('DP ' + dpSpoken);
-    if (cicSpoken) partsVoice.push('cicilan ' + cicSpoken);
-    if (tenorSpoken) partsVoice.push(tenorSpoken);
+    if (cicSpoken) partsVoice.push('cicilan ' + cicSpoken + ' per bulan');
+    if (tenorSpoken) partsVoice.push('tenor ' + tenorSpoken);
 
     var voiceText;
-    if (busy) {
-      voiceText = who + ', ' + motorSpoken + (partsVoice.length ? ', ' + partsVoice.join(', ') : '') + '.';
-    } else if (isPromoActive) {
-      voiceText = 'Oke ' + who + ', ' + motorSpoken + ' promo, ' + partsVoice.join(', ') + (potTenorNum > 0 ? ', potongan 1 bulan.' : '.');
+    if (isPromoActive) {
+      voiceText = 'Oke ' + who + ', ' + motorSpoken + ' lagi promo, ' + partsVoice.join(', ') + (potTenorNum > 0 ? ', sudah potong 1 kali angsuran.' : '.');
     } else {
       voiceText = 'Siap ' + who + ', ' + motorSpoken + ', ' + partsVoice.join(', ') + '.';
     }
 
-    // Format praktis & ANGKA untuk layout chat WA (bukan kalimat panjang)
+    // Format lengkap & jelas untuk layout chat WA (angka penuh, tidak disingkat)
     var waParts = [];
-    if (effDpNum > 0) waParts.push('DP ' + formatRpCompact(effDpNum));
-    if (effCicNum > 0) waParts.push(formatRpCompact(effCicNum) + '/bln');
-    if (effTenorNum > 0) waParts.push(effTenorNum + ' bln' + (potTenorNum > 0 ? ' (pot. 1x)' : ''));
+    if (effDpNum > 0) waParts.push('DP ' + formatRpFull(effDpNum));
+    if (effCicNum > 0) waParts.push('Cicilan ' + formatRpFull(effCicNum) + '/bulan');
+    if (effTenorNum > 0) waParts.push('Tenor ' + effTenorNum + ' bulan' + (potTenorNum > 0 ? ' (potongan 1x angsuran)' : ''));
     var waText = (isPromoActive ? '🔥 ' : '🏍️ ') + motorShort + (isPromoActive ? ' · PROMO' : '') + (waParts.length ? ' · ' + waParts.join(' · ') : '');
 
     var banner = isPromoActive ? 'SIMULASI PROMO' : 'SIMULASI';
@@ -1051,7 +1045,7 @@
       text: voiceText,
       waText: waText,
       banner: banner,
-      shortBubble: bubble.slice(0, 22),
+      shortBubble: bubble.length > 38 ? bubble.slice(0, 38).trim() : bubble,
       priority: 3
     };
   }
@@ -1443,8 +1437,23 @@
   var LOCAL_TTS_URL = 'http://127.0.0.1:8081/tts';
   var LOCAL_TTS_HEALTH_URL = 'http://127.0.0.1:8081/health';
   var localTtsDownUntil = 0;
-  var GOOGLE_TTS_SPEED = 1.18; // lebih gesit & natural seperti host live
+  var localTtsEverOnline = false;
+  var localTtsFailStreak = 0;
+  var pendingSimSpeakLockUntil = 0;
+  var GOOGLE_TTS_SPEED = 1.24; // lebih gesit & konsisten seperti host live
   var ttsState = { online: false, engine: 'offline', mode: 'offline' };
+
+  function trimSpokenDuration(txt, maxLen) {
+    var s = String(txt || '').replace(/\s+/g, ' ').trim();
+    var limit = maxLen || 145;
+    if (s.length <= limit) return s;
+    var cut = s.slice(0, limit);
+    var pIdx = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+    if (pIdx >= 55) return cut.slice(0, pIdx + 1).trim();
+    var cIdx = cut.lastIndexOf(', ');
+    if (cIdx >= 70) return cut.slice(0, cIdx).trim() + '.';
+    return cut.trim() + '.';
+  }
 
   function emitTtsState(online, engine, mode) {
     ttsState = { online: !!online, engine: engine || (online ? 'google-id' : 'offline'), mode: mode || engine || 'offline' };
@@ -1463,6 +1472,8 @@
       })
       .then(function (j) {
         localTtsDownUntil = 0;
+        localTtsEverOnline = true;
+        localTtsFailStreak = 0;
         var m = (j && j.mode) ? String(j.mode) : 'google-id';
         var eng = isSpeaking ? ttsState.engine : ('ready:' + m);
         emitTtsState(true, eng, m);
@@ -1512,11 +1523,13 @@
     }
     var encoded = '';
     try { encoded = encodeURIComponent(cleaned); } catch (eEnc) { encoded = encodeURIComponent(cleaned.replace(/[^\x20-\x7E]/g, ' ')); }
-    var url = LOCAL_TTS_URL + '?text=' + encoded;
+    var url = LOCAL_TTS_URL + '?text=' + encoded + '&voice=Zephyr&consistent=1';
     fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
       .then(function (resp) {
         clearTimeout(abortTimer);
         if (!resp || !resp.ok) throw new Error('HTTP ' + (resp ? resp.status : 0));
+        localTtsEverOnline = true;
+        localTtsFailStreak = 0;
         var engHdr = '';
         var ctype = '';
         try { engHdr = (resp.headers && resp.headers.get && resp.headers.get('X-TTS-Engine')) || ''; } catch (e) {}
@@ -1642,7 +1655,8 @@
         var errMsg = String(err && err.message || err);
         logTtsDiag('fetch_err', { err: errMsg });
         var isAbort = /abort/i.test(errMsg) || (err && err.name === 'AbortError');
-        if (!isAbort) {
+        localTtsFailStreak++;
+        if (!isAbort && localTtsFailStreak >= 3) {
           localTtsDownUntil = Date.now() + 3000;
           emitTtsState(false, 'offline', 'offline');
         }
@@ -1752,7 +1766,8 @@
 
   window.__hondaIsTtsBusy = function () {
     if (!pref.enabled || !pref.tts || window.__hondaVoiceListening) return false;
-    return !!(ttsQueueBusy || (ttsCurrentStartedAt > 0 && Date.now() - ttsCurrentStartedAt < 10000));
+    var now = Date.now();
+    return !!(ttsQueueBusy || (activeIsReply && isSpeaking) || (ttsCurrentStartedAt > 0 && now - ttsCurrentStartedAt < 14000) || now < pendingSimSpeakLockUntil);
   };
   window.__hondaActiveReplyUser = '';
 
@@ -1830,7 +1845,21 @@
         releaseOnce();
         return;
       }
-      // v453: Tunggu sampai suara fallback benar-benar selesai (bukan lepas paksa 2.2 detik)
+      // v485: Jika server TTS lokal sedang hidup dan hanya glitch sesaat (<3 gagal beruntun),
+      // ulang 1x fetch ke server lokal supaya tidak ganti suara ke robot default HP (suara ke-3).
+      if (localTtsEverOnline && localTtsFailStreak < 3 && !replyObj.__retriedLocal) {
+        replyObj.__retriedLocal = true;
+        setTimeout(function () {
+          if (myToken !== playToken || !pref.enabled || !pref.tts || window.__hondaVoiceListening) {
+            releaseOnce();
+            return;
+          }
+          var spokenText = (replyObj && replyObj.priority === 3) ? replyObj.text : trimSpokenDuration(replyObj && replyObj.text, 145);
+    tryLocalNeuralTts(spokenText, myToken, replyObj, onDone, onFail);
+        }, 350);
+        return;
+      }
+      // Hanya pakai fallback browser/clip jika server lokal benar-benar offline
       var fallbackStarted = speakBrowserTtsOrClip(replyObj, fallbackClipId, userName, releaseOnce);
       if (!fallbackStarted) releaseOnce();
     };
@@ -1952,8 +1981,9 @@
     if (lastUserReplyAt[uKey] && now - lastUserReplyAt[uKey] < 1500) return;
     lastUserReplyAt[uKey] = now;
 
-    // Kunci sebentar agar MutationObserver tidak menyelipkan klip campur saat menunggu DOM 580ms
-    replyLockUntil = Date.now() + 2500;
+    // Kunci sebentar agar layar & MutationObserver tidak menyelip saat menunggu DOM snapshot
+    replyLockUntil = Date.now() + 3000;
+    pendingSimSpeakLockUntil = Date.now() + 900;
     pendingScreenClip = null;
     var fallbackId = 'reply_sim';
     setTimeout(function () {
