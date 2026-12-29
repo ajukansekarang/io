@@ -2593,9 +2593,47 @@
     var fsRow = document.createElement('div'); fsRow.className = 'pss-row'; fsRow.id = 'hmlSettingsFsRow';
     var _isFsInit = !!(document.fullscreenElement || document.webkitFullscreenElement);
     fsRow.innerHTML = '<div class="pss-info"><div class="pss-name">Layar Penuh</div><div class="pss-desc">Sembunyikan bar browser saat live</div></div><button type="button" class="pss-action-btn" id="hmlSettingsFsBtn">' + (_isFsInit ? 'Keluar Full' : 'Full Screen') + '</button>';
+    var zephyrRow = document.createElement('div'); zephyrRow.className = 'pss-row'; zephyrRow.id = 'hmlZephyrStatusRow';
+    zephyrRow.innerHTML = '<div class="pss-info"><div class="pss-name">Status Suara Zephyr &amp; Kuota</div><div class="pss-desc" id="hmlZephyrStatusDesc">Ketuk Cek untuk lihat sisa cooldown / status token</div></div><button type="button" class="pss-action-btn" id="hmlZephyrCheckBtn">Cek</button>';
     var demoRow = document.createElement('div'); demoRow.className = 'pss-row'; demoRow.id = 'hmlSettingsDemoRow';
-    demoRow.innerHTML = '<div class="pss-info"><div class="pss-name">Demo Notif &amp; Gabung</div><div class="pss-desc">Tes tampilan notif penonton masuk untuk cek posisi/SS</div></div><button type="button" class="pss-action-btn" id="hmlDemoNotifBtn">Tes Demo</button>';
-    list.insertBefore(mirRow, list.firstChild); list.insertBefore(demoRow, mirRow); list.insertBefore(fsRow, demoRow); list.insertBefore(modeRow, fsRow);
+    demoRow.innerHTML = '<div class="pss-info"><div class="pss-name">Mode Demo &amp; Tes Notif</div><div class="pss-desc">Tes notif gabung &amp; simulasi komentar untuk cek posisi</div></div><button type="button" class="pss-action-btn" id="hmlDemoNotifBtn">Tes Demo</button>';
+    list.insertBefore(mirRow, list.firstChild); list.insertBefore(demoRow, mirRow); list.insertBefore(zephyrRow, demoRow); list.insertBefore(fsRow, zephyrRow); list.insertBefore(modeRow, fsRow);
+    var _zCheckBtn = document.getElementById('hmlZephyrCheckBtn');
+    var _zDesc = document.getElementById('hmlZephyrStatusDesc');
+    var _refreshZephyrStatus = function () {
+      if (!_zDesc) return;
+      _zDesc.textContent = 'Mengecek server Termux...';
+      _zDesc.style.color = '';
+      var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+      var tm = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 2500);
+      fetch('http://127.0.0.1:8081/health', ctrl ? { signal: ctrl.signal } : undefined)
+        .then(function (r) { clearTimeout(tm); if (!r || !r.ok) throw new Error('HTTP ' + (r ? r.status : 0)); return r.json(); })
+        .then(function (j) {
+          var cdSec = Math.ceil(Number(j && j.cooldownMsLeft || 0) / 1000);
+          var st = (j && j.stats) || {};
+          var keys = Number(j && j.keysConfigured || 0);
+          var cFiles = Number(j && j.cacheFiles || 0);
+          if (cdSec > 0) {
+            _zDesc.textContent = 'LIMIT/JEDA ' + cdSec + ' dtk · OK ' + (st.zephyrOk || 0) + ' · Cache ' + cFiles + ' · Key ' + keys;
+            _zDesc.style.color = '#D97706';
+          } else if (keys === 0) {
+            _zDesc.textContent = 'API Key belum di-set di Termux';
+            _zDesc.style.color = '#DC2626';
+          } else {
+            _zDesc.textContent = 'Aktif (' + (j.voice || 'Zephyr') + ') · OK ' + (st.zephyrOk || 0) + ' · Cache ' + cFiles + ' · Key ' + keys;
+            _zDesc.style.color = '#16A34A';
+          }
+        })
+        .catch(function () {
+          clearTimeout(tm);
+          _zDesc.textContent = 'Termux Offline · Server TTS tidak merespons';
+          _zDesc.style.color = '#DC2626';
+        });
+    };
+    if (_zCheckBtn) _zCheckBtn.addEventListener('click', _refreshZephyrStatus);
+    var _psBtn = document.querySelector('[aria-controls="psSettingsSheet"], #psSettingsBtn, .ps-gear-btn');
+    if (_psBtn) _psBtn.addEventListener('click', function () { setTimeout(_refreshZephyrStatus, 220); });
+    setTimeout(_refreshZephyrStatus, 600);
     document.getElementById('hmlOpenLauncherBtn').addEventListener('click', function () { var c = document.getElementById('pssCloseBtn'); if (c) c.click(); openLauncher(); });
     var _sFsBtn = document.getElementById('hmlSettingsFsBtn');
     if (_sFsBtn) {
