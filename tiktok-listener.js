@@ -527,6 +527,17 @@
       out.isCash = false;
     }
 
+    // Fix 3: "tenor 11th", "angs 17 ka", "23x", "29 kali", "35thn" -> baca sebagai tenor bulan
+    if (!out.isCash && (out.tenor === null || out.tenor === undefined || out.tenor === 35)) {
+      var mTenorCtx = s.match(/\b(?:tenor|angs(?:uran)?|cicil(?:an)?|kredit)\s*(?:yg|yang)?\s*(11|12|17|18|23|24|29|30|35|36)\s*(?:th|thn|tahun|bln|bulan|x|kali|ka)?\b/);
+      var mTenorSuf = s.match(/\b(11|12|17|18|23|24|29|30|35|36)\s*(?:th|thn|bln|bulan|x|kali)\b/);
+      var hitTenor = mTenorCtx ? Number(mTenorCtx[1]) : (mTenorSuf ? Number(mTenorSuf[1]) : null);
+      if (hitTenor !== null && isFinite(hitTenor)) {
+        out.tenor = hitTenor;
+        out.hasIntent = true;
+      }
+    }
+
     return out;
   }
 
@@ -786,7 +797,7 @@
     text = String(text || '').replace(/(\d)'(\d)/g, '$1.$2').replace(/\bnetro\b/gi, 'nitro').replace(/\bbiet\b/gi, 'beat');
     var fallbackMotor = getActiveMotorFallback();
     var parsed = (window.VOICE_RULES && window.VOICE_RULES.parseCommand)
-      ? window.VOICE_RULES.parseCommand(String(text || ''), fallbackMotor)
+      ? fixLiveParsedIntent(String(text || ''), window.VOICE_RULES.parseCommand(String(text || ''), fallbackMotor))
       : { motorName: fallbackMotor, tenor: null, dp: null, cicilan: null, isCash: false };
     var mName = fixLiveMotorMatch(text, parsed && parsed.motorName ? parsed.motorName : null);
     if (!mName || !window.DATA_MOTOR || !window.DATA_MOTOR[mName]) {

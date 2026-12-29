@@ -1501,7 +1501,7 @@
     var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
     var abortTimer = setTimeout(function () {
       if (ctrl) { try { ctrl.abort(); } catch (e) {} }
-    }, 14000);
+    }, 25000);
 
     var safeText = String(text || '');
     var cleaned = '';
@@ -1523,11 +1523,26 @@
     }
     var encoded = '';
     try { encoded = encodeURIComponent(cleaned); } catch (eEnc) { encoded = encodeURIComponent(cleaned.replace(/[^\x20-\x7E]/g, ' ')); }
+    if (Date.now() < localTtsDownUntil) {
+      clearTimeout(abortTimer);
+      logTtsDiag('cooldown_skip', { waitMs: localTtsDownUntil - Date.now() });
+      onFail();
+      return;
+    }
     var url = LOCAL_TTS_URL + '?text=' + encoded + '&voice=Zephyr&consistent=1';
     fetch(url, ctrl ? { signal: ctrl.signal } : undefined)
       .then(function (resp) {
         clearTimeout(abortTimer);
-        if (!resp || !resp.ok) throw new Error('HTTP ' + (resp ? resp.status : 0));
+        if (!resp || !resp.ok) {
+          var stCode = resp ? resp.status : 0;
+          if (stCode === 503 && resp.headers && resp.headers.get) {
+            var ra = parseInt(resp.headers.get('Retry-After') || '0', 10);
+            if (isFinite(ra) && ra > 0) {
+              localTtsDownUntil = Date.now() + Math.min(ra * 1000, 60000);
+            }
+          }
+          throw new Error('HTTP ' + stCode);
+        }
         localTtsEverOnline = true;
         localTtsFailStreak = 0;
         var engHdr = '';
