@@ -2549,7 +2549,18 @@
     fsBtn.className = 'pss-action-btn hml-hdr-fs-btn';
     fsBtn.setAttribute('aria-label', 'Toggle Layar Penuh');
     fsBtn.textContent = isAppFullscreen() ? 'Keluar Full' : 'Full Screen';
-    fsBtn.style.cssText = 'height:32px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid rgba(29,29,31,0.14);background:#1D1D1F;color:#FFFFFF;white-space:nowrap;cursor:pointer;line-height:1;display:inline-flex;align-items:center;justify-content:center;';
+    var cs = window.getComputedStyle ? window.getComputedStyle(closeBtn) : null;
+    var cr = closeBtn.getBoundingClientRect ? closeBtn.getBoundingClientRect() : null;
+    var hPx = (cr && cr.height >= 22 && cr.height <= 40) ? Math.round(cr.height) + 'px' : '28px';
+    var fSz = (cs && cs.fontSize) ? cs.fontSize : '12px';
+    var fWt = (cs && cs.fontWeight) ? cs.fontWeight : '600';
+    var pLr = (cs && cs.paddingLeft) ? cs.paddingLeft : '12px';
+    var bRd = (cs && cs.borderRadius) ? cs.borderRadius : '999px';
+    var bgC = (cs && cs.backgroundColor) ? cs.backgroundColor : '#FFFFFF';
+    var fgC = (cs && cs.color) ? cs.color : '#1D1D1F';
+    var bdr = (cs && cs.border) ? cs.border : '1px solid rgba(29,29,31,0.10)';
+    var shd = (cs && cs.boxShadow) ? cs.boxShadow : '0 1px 2px rgba(0,0,0,0.06)';
+    fsBtn.style.cssText = 'height:' + hPx + ';padding:0 ' + pLr + ';border-radius:' + bRd + ';font-size:' + fSz + ';font-weight:' + fWt + ';border:' + bdr + ';background:' + bgC + ';color:' + fgC + ';box-shadow:' + shd + ';white-space:nowrap;cursor:pointer;line-height:1;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;';
     fsBtn.addEventListener('click', function (ev) {
       ev.stopPropagation();
       toggleAppFullscreen();
@@ -2982,12 +2993,13 @@
         '#psSettingsSheet .pss-stats { color: #1D1D1F !important; }',
         '#honda-ws-dots-pill { display: none !important; visibility: hidden !important; pointer-events: none !important; }',
         '#hmlLiveMiniBadge {',
-        '  position: static; display: inline-flex; align-items: center; gap: 6px;',
-        '  height: 28px; padding: 0 9px; margin-left: 6px; border-radius: 999px; flex-shrink: 0;',
-        '  background: rgba(29,29,31,0.06); border: 1px solid rgba(29,29,31,0.10);',
-        '  color: #1D1D1F; font: 600 10px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;',
-        '  letter-spacing: 0.02em; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;',
-        '  white-space: nowrap;',
+        '  position: static; display: inline-flex; align-items: center; gap: 7px;',
+        '  height: 28px; padding: 0 10px; margin-left: 0; border-radius: 999px; flex-shrink: 0;',
+        '  background: #FFFFFF; border: 1px solid rgba(29,29,31,0.06);',
+        '  box-shadow: 0 1px 3px rgba(0,0,0,0.07);',
+        '  color: #1D1D1F; font: 600 11px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;',
+        '  letter-spacing: 0.01em; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;',
+        '  white-space: nowrap; box-sizing: border-box;',
         '}',
         '#hmlLiveMiniBadge.is-fallback-dock {',
         '  position: fixed; z-index: 9990; margin-left: 0;',
@@ -3012,8 +3024,9 @@
         if (t === 'komen' || (t.indexOf('komen') === 0 && t.length <= 10)) {
           var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
           if (r && r.width >= 36 && r.width <= 130 && r.height >= 20 && r.height <= 48 && r.top > window.innerHeight * 0.45) {
-            best = el;
-            if (el.tagName === 'BUTTON' || el.getAttribute('role') === 'tab') return el;
+            var outer = el.closest ? (el.closest('button, [role="tab"]') || el) : el;
+            best = outer;
+            if (outer.tagName === 'BUTTON' || outer.getAttribute('role') === 'tab') return outer;
           }
         }
       }
@@ -3022,17 +3035,17 @@
 
     function hideDuplicateCornerDots(refRect) {
       if (!refRect) return;
-      var els = document.querySelectorAll('div, span, button');
+      var midY = refRect.top + refRect.height / 2;
+      var els = document.querySelectorAll('div, span, button, a');
       for (var i = 0; i < els.length; i++) {
         var el = els[i];
         if (el.id === 'hmlLiveMiniBadge' || el.closest('#hmlLiveMiniBadge')) continue;
-        if (el.closest('[id*="promo"], [class*="promo"]')) continue;
-        var t = (el.textContent || '').trim();
-        if (t !== '') continue;
+        if ((el.textContent || '').trim() !== '') continue;
         var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
-        if (!r || r.width < 18 || r.width > 64 || r.height < 8 || r.height > 36) continue;
-        // Cocokkan 2 titik duplikat paling kanan pada baris header Kontrol/Komen
-        if (r.left > window.innerWidth * 0.84 && Math.abs((r.top + r.height / 2) - (refRect.top + refRect.height / 2)) < 22) {
+        if (!r || r.left < window.innerWidth * 0.86) continue;
+        if (Math.abs((r.top + r.height / 2) - midY) > 22) continue;
+        // Sembunyikan wadah 2 titik atau titik tunggal kecil tanpa ikon di pojok kanan baris header
+        if (r.width <= 46 && r.height <= 26 && !el.querySelector('svg, img')) {
           el.style.setProperty('display', 'none', 'important');
         }
       }
@@ -3059,8 +3072,10 @@
         if (kr.width > 0 && kr.height > 0) {
           el.classList.add('is-fallback-dock');
           if (el.parentNode !== document.body) document.body.appendChild(el);
-          el.style.top = Math.round(kr.top + (kr.height - 28) / 2) + 'px';
-          el.style.left = Math.round(kr.right + 10) + 'px';
+          var hPill = Math.round(kr.height) || 28;
+          el.style.height = hPill + 'px';
+          el.style.top = Math.round(kr.top) + 'px';
+          el.style.left = Math.round(kr.right + 12) + 'px';
           el.style.right = 'auto';
           el.style.bottom = 'auto';
           el.style.transform = 'none';
