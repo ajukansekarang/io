@@ -2980,6 +2980,7 @@
       st.id = styleId;
       st.textContent = [
         '#psSettingsSheet .pss-stats { color: #1D1D1F !important; }',
+        '#honda-ws-dots-pill { display: none !important; visibility: hidden !important; pointer-events: none !important; }',
         '#hmlLiveMiniBadge {',
         '  position: static; display: inline-flex; align-items: center; gap: 6px;',
         '  height: 28px; padding: 0 9px; margin-left: 6px; border-radius: 999px; flex-shrink: 0;',
@@ -2989,9 +2990,9 @@
         '  white-space: nowrap;',
         '}',
         '#hmlLiveMiniBadge.is-fallback-dock {',
-        '  position: fixed; bottom: 280px; left: 50%; transform: translateX(-50%); z-index: 9990;',
-        '  background: rgba(245,245,247,0.94); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);',
-        '  box-shadow: 0 2px 8px rgba(0,0,0,0.08);',
+        '  position: fixed; z-index: 9990; margin-left: 0;',
+        '  background: rgba(245,245,247,0.96); border: 1px solid rgba(29,29,31,0.10);',
+        '  box-shadow: 0 1px 4px rgba(0,0,0,0.06);',
         '}',
         '#hmlLiveMiniBadge .hmb-item { display: inline-flex; align-items: center; gap: 4px; }',
         '#hmlLiveMiniBadge .hmb-dot { width: 7px; height: 7px; border-radius: 50%; background: #8E8E93; box-shadow: 0 0 0 1px rgba(255,255,255,0.18); transition: background .2s; }',
@@ -3013,8 +3014,41 @@
       return null;
     }
 
+    function renameAfkButtonToAuto() {
+      var btns = document.querySelectorAll('button');
+      for (var i = 0; i < btns.length; i++) {
+        var b = btns[i];
+        var walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT, null, false);
+        var tn;
+        while ((tn = walker.nextNode())) {
+          if (tn.nodeValue && tn.nodeValue.trim() === 'AFK') {
+            tn.nodeValue = tn.nodeValue.replace('AFK', 'Auto');
+          }
+        }
+      }
+    }
+
+    function positionBadgeOnTabRow(el) {
+      var komenBtn = findKomenTabAnchor();
+      if (komenBtn && komenBtn.getBoundingClientRect) {
+        var kr = komenBtn.getBoundingClientRect();
+        if (kr.width > 0 && kr.height > 0) {
+          el.classList.add('is-fallback-dock');
+          if (el.parentNode !== document.body) document.body.appendChild(el);
+          el.style.top = Math.round(kr.top + (kr.height - 28) / 2) + 'px';
+          el.style.left = Math.round(kr.right + 10) + 'px';
+          el.style.right = 'auto';
+          el.style.bottom = 'auto';
+          el.style.transform = 'none';
+          return true;
+        }
+      }
+      return false;
+    }
+
     function ensureBadge() {
       if (!document.body) return;
+      renameAfkButtonToAuto();
       var el = document.getElementById('hmlLiveMiniBadge');
       if (!el) {
         el = document.createElement('button');
@@ -3029,17 +3063,19 @@
           if (btn) btn.click();
         });
       }
-      var komenBtn = findKomenTabAnchor();
-      if (komenBtn && komenBtn.parentNode) {
-        if (el.previousSibling !== komenBtn) {
-          el.classList.remove('is-fallback-dock');
-          komenBtn.parentNode.insertBefore(el, komenBtn.nextSibling);
-        }
-      } else if (!el.parentNode) {
+      if (!positionBadgeOnTabRow(el) && !el.parentNode) {
         el.classList.add('is-fallback-dock');
+        el.style.top = 'auto';
+        el.style.bottom = '14px';
+        el.style.right = '14px';
+        el.style.left = 'auto';
         document.body.appendChild(el);
       }
     }
+    window.addEventListener('resize', function () {
+      var el = document.getElementById('hmlLiveMiniBadge');
+      if (el) positionBadgeOnTabRow(el);
+    });
 
     function setDot(id, state) {
       var d = document.getElementById(id);
