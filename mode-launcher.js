@@ -2981,13 +2981,16 @@
       st.textContent = [
         '#psSettingsSheet .pss-stats { color: #1D1D1F !important; }',
         '#hmlLiveMiniBadge {',
-        '  position: fixed; top: max(12px, env(safe-area-inset-top, 12px)); right: 12px; z-index: 9990;',
-        '  display: inline-flex; align-items: center; gap: 8px;',
-        '  padding: 5px 10px; border-radius: 999px;',
-        '  background: rgba(29,29,31,0.68); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);',
-        '  border: 1px solid rgba(255,255,255,0.14);',
-        '  color: #F5F5F7; font: 600 10.5px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;',
+        '  position: static; display: inline-flex; align-items: center; gap: 6px;',
+        '  height: 28px; padding: 0 9px; margin-left: 6px; border-radius: 999px; flex-shrink: 0;',
+        '  background: rgba(29,29,31,0.06); border: 1px solid rgba(29,29,31,0.10);',
+        '  color: #1D1D1F; font: 600 10px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;',
         '  letter-spacing: 0.02em; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;',
+        '  white-space: nowrap;',
+        '}',
+        '#hmlLiveMiniBadge.is-fallback-dock {',
+        '  position: fixed; bottom: 14px; right: 14px; z-index: 9990;',
+        '  background: rgba(245,245,247,0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);',
         '}',
         '#hmlLiveMiniBadge .hmb-item { display: inline-flex; align-items: center; gap: 4px; }',
         '#hmlLiveMiniBadge .hmb-dot { width: 7px; height: 7px; border-radius: 50%; background: #8E8E93; box-shadow: 0 0 0 1px rgba(255,255,255,0.18); transition: background .2s; }',
@@ -2998,20 +3001,46 @@
       (document.head || document.documentElement).appendChild(st);
     }
 
+    function findPanelHeaderRight() {
+      // Cari tombol tab "Komen" pada panel kontrol bawah, lalu ambil baris header-nya
+      var btns = document.querySelectorAll('button, [role="tab"]');
+      for (var i = 0; i < btns.length; i++) {
+        var t = (btns[i].textContent || '').trim();
+        if (t === 'Komen' && btns[i].parentNode && btns[i].parentNode.parentNode) {
+          var row = btns[i].parentNode.parentNode;
+          if (row.getBoundingClientRect && row.getBoundingClientRect().height < 80) {
+            return row;
+          }
+        }
+      }
+      return null;
+    }
+
     function ensureBadge() {
-      if (document.getElementById('hmlLiveMiniBadge')) return;
       if (!document.body) return;
-      var el = document.createElement('button');
-      el.type = 'button';
-      el.id = 'hmlLiveMiniBadge';
-      el.setAttribute('aria-label', 'Status Live dan Suara Zephyr');
-      el.innerHTML = '<span class="hmb-item"><span class="hmb-dot" id="hmbLiveDot"></span><span>LIVE</span></span>' +
-                     '<span class="hmb-item"><span class="hmb-dot" id="hmbZepDot"></span><span>ZEP</span></span>';
-      el.addEventListener('click', function () {
-        var btn = document.querySelector('[aria-controls="psSettingsSheet"], #psSettingsBtn, .ps-gear-btn, #afkGearBtn');
-        if (btn) btn.click();
-      });
-      document.body.appendChild(el);
+      var el = document.getElementById('hmlLiveMiniBadge');
+      if (!el) {
+        el = document.createElement('button');
+        el.type = 'button';
+        el.id = 'hmlLiveMiniBadge';
+        el.setAttribute('aria-label', 'Status Live dan Suara Zephyr');
+        el.innerHTML = '<span class="hmb-item"><span class="hmb-dot" id="hmbLiveDot"></span><span>LIVE</span></span>' +
+                       '<span class="hmb-item"><span class="hmb-dot" id="hmbZepDot"></span><span>ZEP</span></span>';
+        el.addEventListener('click', function () {
+          var btn = document.querySelector('[aria-controls="psSettingsSheet"], #psSettingsBtn, .ps-gear-btn, #afkGearBtn');
+          if (btn) btn.click();
+        });
+      }
+      var panelRow = findPanelHeaderRight();
+      if (panelRow) {
+        if (el.parentNode !== panelRow) {
+          el.classList.remove('is-fallback-dock');
+          panelRow.appendChild(el);
+        }
+      } else if (!el.parentNode) {
+        el.classList.add('is-fallback-dock');
+        document.body.appendChild(el);
+      }
     }
 
     function setDot(id, state) {
