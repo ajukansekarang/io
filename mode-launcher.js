@@ -2993,12 +2993,12 @@
         '#psSettingsSheet .pss-stats { color: #1D1D1F !important; }',
         '#honda-ws-dots-pill { display: none !important; visibility: hidden !important; pointer-events: none !important; }',
         '#hmlLiveMiniBadge {',
-        '  position: static; display: inline-flex; align-items: center; gap: 7px;',
+        '  position: static; display: inline-flex; align-items: center; gap: 8px;',
         '  height: 28px; padding: 0 10px; margin-left: 0; border-radius: 999px; flex-shrink: 0;',
-        '  background: #FFFFFF; border: 1px solid rgba(29,29,31,0.06);',
-        '  box-shadow: 0 1px 3px rgba(0,0,0,0.07);',
-        '  color: #1D1D1F; font: 600 11px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;',
-        '  letter-spacing: 0.01em; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;',
+        '  background: rgba(29,29,31,0.045); border: 1px solid rgba(29,29,31,0.07);',
+        '  box-shadow: none;',
+        '  color: rgba(29,29,31,0.78); font: 600 10px/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;',
+        '  letter-spacing: 0.03em; cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;',
         '  white-space: nowrap; box-sizing: border-box;',
         '}',
         '#hmlLiveMiniBadge.is-fallback-dock {',
@@ -3065,21 +3065,71 @@
       }
     }
 
+    function unifyMicButtonWithAtur() {
+      var btns = document.querySelectorAll('button');
+      var micBtn = null, aturBtn = null;
+      for (var i = 0; i < btns.length; i++) {
+        var t = (btns[i].textContent || '').replace(/\s+/g, ' ').trim();
+        if (t === 'Mic') micBtn = btns[i];
+        else if (t === 'Atur') aturBtn = btns[i];
+      }
+      if (micBtn && aturBtn && window.getComputedStyle) {
+        var cs = window.getComputedStyle(aturBtn);
+        // Jangan timpa warna saat Mic sedang aktif mendengarkan
+        if (!window.__hondaVoiceListening) {
+          micBtn.style.setProperty('background', cs.backgroundColor, 'important');
+          micBtn.style.setProperty('border', cs.border, 'important');
+          micBtn.style.setProperty('box-shadow', cs.boxShadow, 'important');
+          micBtn.style.setProperty('color', cs.color, 'important');
+        }
+      }
+    }
+
+    function findPromoBtnOnRow(refRect) {
+      if (!refRect) return null;
+      var midY = refRect.top + refRect.height / 2;
+      var els = document.querySelectorAll('button, [role="button"]');
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i];
+        if (el.id === 'hmlLiveMiniBadge') continue;
+        var r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+        if (!r || r.left < window.innerWidth * 0.65 || r.width < 22 || r.width > 64) continue;
+        if (Math.abs((r.top + r.height / 2) - midY) < 22) {
+          return el;
+        }
+      }
+      return null;
+    }
+
     function positionBadgeOnTabRow(el) {
+      unifyMicButtonWithAtur();
       var komenBtn = findKomenTabAnchor();
       if (komenBtn && komenBtn.getBoundingClientRect) {
         var kr = komenBtn.getBoundingClientRect();
         if (kr.width > 0 && kr.height > 0) {
           el.classList.add('is-fallback-dock');
           if (el.parentNode !== document.body) document.body.appendChild(el);
+          hideDuplicateCornerDots(kr);
+          // Rapikan tombol Promo tepat ke kanan baris header (margin-left: auto, tanpa celah bekas 2 titik)
+          var promoBtn = findPromoBtnOnRow(kr);
+          var pr = promoBtn ? promoBtn.getBoundingClientRect() : null;
+          if (promoBtn && promoBtn.style) {
+            promoBtn.style.setProperty('margin-left', 'auto', 'important');
+            promoBtn.style.setProperty('margin-right', '0', 'important');
+          }
           var hPill = Math.round(kr.height) || 28;
           el.style.height = hPill + 'px';
           el.style.top = Math.round(kr.top) + 'px';
-          el.style.left = Math.round(kr.right + 12) + 'px';
-          el.style.right = 'auto';
+          var edgeRight = Math.max(18, Math.round(window.innerWidth - (pr ? pr.left : window.innerWidth - 18) + 8));
+          if (pr && pr.width > 0) {
+            el.style.right = Math.round(window.innerWidth - pr.left + 8) + 'px';
+            el.style.left = 'auto';
+          } else {
+            el.style.right = '18px';
+            el.style.left = 'auto';
+          }
           el.style.bottom = 'auto';
           el.style.transform = 'none';
-          hideDuplicateCornerDots(kr);
           return true;
         }
       }
