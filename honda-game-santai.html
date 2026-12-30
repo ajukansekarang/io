@@ -165,7 +165,7 @@
   .ab-toggle { appearance: none; background: transparent; border: 0; color: var(--label); font-size: 11px; cursor: pointer; padding: 0 2px; }
   .ab-list { display: flex; flex-direction: column; gap: 2px; }
   .action-board.is-collapsed .ab-list { display: none; }
-  .ab-item { display: flex; align-items: center; gap: 4px; padding: 2.5px 4px; border-radius: 7px; background: rgba(255,255,255,0.05); transition: all 0.16s ease; }
+  .ab-item { display: flex; align-items: center; gap: 4px; padding: 2.5px 4px; border-radius: 7px; background: rgba(255,255,255,0.05); transition: background-color 0.16s ease, transform 0.16s ease; }
   .ab-item.is-flash { background: rgba(245,196,81,0.28); transform: scale(1.03); }
   .ab-ico { font-size: 11px; flex-shrink: 0; }
   .ab-txt { display: flex; flex-direction: column; line-height: 1.08; }
@@ -186,7 +186,7 @@
     backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur);
     box-shadow: 0 10px 28px rgba(0,0,0,0.45);
   }
-  .sg-dot { width: 15px; height: 15px; border-radius: 50%; background: #2c2c2e; border: 1.5px solid rgba(255,255,255,0.14); transition: all 0.14s ease; }
+  .sg-dot { width: 15px; height: 15px; border-radius: 50%; background: #2c2c2e; border: 1.5px solid rgba(255,255,255,0.14); transition: background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease; }
   .sg-dot.is-red { background: var(--vario); box-shadow: 0 0 14px var(--vario); border-color: #ffd0cc; }
   .sg-dot.is-green { background: var(--green); box-shadow: 0 0 16px var(--green); border-color: #d1fae5; }
   .sg-txt { font-size: 40px; font-weight: 800; letter-spacing: 0.04em; color: #fff; text-shadow: 0 4px 18px rgba(0,0,0,0.65); line-height: 1; }

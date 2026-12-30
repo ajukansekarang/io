@@ -7,7 +7,7 @@
 
   var STORAGE_KEY = 'honda-live-debug-log-v1';
   var MAX_ENTRIES = 2000;
-  var APP_VERSION = 'v506';
+  var APP_VERSION = 'v507';
 
   var entries = [];
   var activeFilter = 'all';
@@ -173,7 +173,7 @@
     if (e.type === 'unrecognized') return { label: 'TAK DIPAHAMI', bg: '#FF9500', color: '#fff' };
     if (e.type === 'sim' && e.changed === false) return { label: 'TIDAK BERUBAH', bg: '#FF3B30', color: '#fff' };
     if (e.type === 'sim') return { label: e.contextCarryover ? 'LANJUT KONTEKS' : 'BERUBAH', bg: '#34C759', color: '#fff' };
-    if (e.type === 'info') return { label: 'INFO: ' + String(e.topic || '').toUpperCase(), bg: '#4A1120', color: '#fff' };
+    if (e.type === 'info') return { label: 'INFO: ' + String(e.topic || '').toUpperCase(), bg: '#1D1D1F', color: '#fff' };
     if (e.type === 'dropped') return { label: 'SPAM/DUP', bg: '#8E8E93', color: '#fff' };
     if (e.type === 'error') return { label: 'ERROR', bg: '#D70015', color: '#fff' };
     if (e.type === 'ws') return { label: 'WS', bg: '#5856D6', color: '#fff' };
@@ -255,7 +255,7 @@
       '  <div class="hdbg-filters" id="hdbgFilters"></div>',
       '  <div class="hdbg-list" id="hdbgList"></div>',
       '  <div class="hdbg-foot">',
-      '    <button type="button" class="hdbg-btn" id="hdbgInsight" style="background:#4A1120;color:#fff">Insight</button>',
+      '    <button type="button" class="hdbg-btn" id="hdbgInsight" style="background:#1D1D1F;color:#fff">Insight</button>',
       '    <button type="button" class="hdbg-btn hdbg-btn-dl" id="hdbgDownload">Download JSON</button>',
       '    <button type="button" class="hdbg-btn hdbg-btn-clear" id="hdbgClear">Reset</button>',
       '  </div>',

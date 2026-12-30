@@ -57,7 +57,7 @@
       '  --sm-accent: #222224;',
       '  --sm-gold: #FFCC00;',
       '  --sm-green: #34C759;',
-      '  --sm-blue: #4A1120;',
+      '  --sm-blue: #1D1D1F;',
       '  --sm-bubble-bg: rgba(24, 24, 27, 0.92);',
       '  --sm-bubble-fg: #FFFFFF;',
       '}',
@@ -67,7 +67,7 @@
       '  --sm-accent: #3A3A3E;',
       '  --sm-gold: #FFD60A;',
       '  --sm-green: #30D158;',
-      '  --sm-blue: #6E1F34;',
+      '  --sm-blue: #1D1D1F;',
       '  --sm-bubble-bg: rgba(255, 255, 255, 0.94);',
       '  --sm-bubble-fg: #111113;',
       '}',
@@ -244,7 +244,7 @@
 
   function spawnConfetti(count) {
     if (!confettiWrapEl) return;
-    var colors = ['#FFFFFF', '#A1A1AA', '#4A1120', '#6E1F34', '#E60012'];
+    var colors = ['#FFFFFF', '#A1A1AA', '#1D1D1F', '#52525B', '#FF3B30'];
     var total = count || 10;
     for (var i = 0; i < total; i++) {
       var dot = document.createElement('span');
@@ -293,7 +293,7 @@
           var bolt = document.createElement('span');
           bolt.className = 'sm-shot-bolt';
           bolt.textContent = symbols[idx % symbols.length];
-          bolt.style.color = idx === 0 ? '#FFCC00' : (idx === 1 ? '#6E1F34' : '#FF3B30');
+          bolt.style.color = idx === 0 ? '#FFCC00' : (idx === 1 ? '#1D1D1F' : '#FF3B30');
           bolt.style.left = Math.round(startX) + 'px';
           bolt.style.top = Math.round(startY + (idx - 1) * 4) + 'px';
           var dist = 90 + Math.random() * 110;
