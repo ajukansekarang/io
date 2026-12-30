@@ -3698,7 +3698,7 @@
           '#psSettingsSheet .pss-head { background: #F2F2F7 !important; border-bottom: 1px solid rgba(15,23,42,0.08) !important; }',
           '#psSettingsSheet .pss-list { background: #F2F2F7 !important; }',
           '#psSettingsSheet .pss-row { background: #FFFFFF !important; border-bottom: 1px solid rgba(15,23,42,0.06) !important; padding: 12px 14px !important; }',
-          /* ==== v518: Seamless Studio Stage + Soft Balanced Shadow + Zero Notch Deck + Smart Wordmark ==== */
+          /* ==== v520: Seamless Studio Stage + Soft Balanced Shadow + Zero Notch Deck + Smart Wordmark ==== */
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header { display: none !important; height: 0 !important; padding: 0 !important; margin: 0 !important; }',
           /* Pure #FFFFFF lower canvas behind rounded deck corners -> ZERO gray triangles/notches! */
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode), html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack { background: #FFFFFF !important; }',
@@ -3752,28 +3752,29 @@
           '#hmlInfoCard .hic-cta { border: 0; border-radius: 999px; background: #1D1D1F; color: #FFFFFF; font-size: 11px; font-weight: 600; padding: 6px 12px; cursor: pointer; white-space: nowrap; }',
           '#honda-afk-banner, #honda-ios-chat-toast, #honda-ios-reply-toast, .live-toast, #liveInfoCard, .info-card, .dealer-card, .syarat-card { background: rgba(255,255,255,0.97) !important; color: #1D1D1F !important; border: 0.75px solid rgba(15,23,42,0.09) !important; box-shadow: 0 8px 24px rgba(15,23,42,0.10) !important; border-radius: 16px !important; }',
           '#honda-afk-banner *, #honda-ios-chat-toast *, #honda-ios-reply-toast * { color: #1D1D1F !important; }',
+          'html body.has-picker-open #backdrop { background: rgba(15,23,42,0.12) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }',
           /* 2. HIDE floating LIVE·ZEP / robot / info card whenever Pilih Motor (#sheet) or Pengaturan (#psSettingsSheet) is open! */
           'html body.has-picker-open #honda-live-dots, html body.has-picker-open .psd-status-pill, html body.has-picker-open #hsEdgePeek, html body.has-picker-open #hmlInfoCard, html body.has-picker-open #honda-ps-deck { opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }',
           /* 3. FULLSCREEN Pilih Motor (#sheet) — beats html[data-ui-style="emboss"] specificity! */
-          'html[data-ui-style="emboss"] body #sheet, html body #sheet { position: fixed !important; inset: 0 !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100dvh !important; max-height: 100dvh !important; display: flex !important; flex-direction: column !important; overflow: hidden !important; border-radius: 0 !important; border: 0 !important; box-shadow: none !important; background: #F2F2F7 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; color: #1D1D1F !important; padding-top: max(14px, env(safe-area-inset-top, 14px)) !important; z-index: 10010 !important; }',
+          'html[data-ui-style="emboss"] body #sheet, html body #sheet { position: fixed !important; inset: auto 0 0 0 !important; top: auto !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; max-width: 100vw !important; height: 344px !important; max-height: 46dvh !important; display: flex !important; flex-direction: column !important; overflow: hidden !important; border-radius: 22px 22px 0 0 !important; border: 0 !important; box-shadow: none !important; background: #F2F2F7 !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; color: #1D1D1F !important; padding-top: 8px !important; border-top: 1px solid rgba(15,23,42,0.09) !important; box-shadow: 0 -6px 24px rgba(15,23,42,0.08) !important; z-index: 2147483646 !important; }',
           'html body #sheet .sheet-handle { display: none !important; }',
           'html[data-ui-style="emboss"] body #sheet .sheet-head, html body #sheet .sheet-head { background: #F2F2F7 !important; padding: 8px 16px 10px !important; border-bottom: 0 !important; box-shadow: none !important; }',
           'html body #sheet .sheet-title { color: #1D1D1F !important; font-size: 20px !important; font-weight: 700 !important; letter-spacing: -0.025em !important; }',
           'html[data-ui-style="emboss"] body #sheet .sheet-close, html body #sheet .sheet-close { background: #FFFFFF !important; color: #1D1D1F !important; border: 0.5px solid rgba(15,23,42,0.10) !important; box-shadow: none !important; width: 32px !important; height: 32px !important; border-radius: 50% !important; }',
           'html[data-ui-style="emboss"] body #sheet .sheet-search, html body #sheet .sheet-search { background: #FFFFFF !important; border: 0.5px solid rgba(15,23,42,0.08) !important; box-shadow: none !important; border-radius: 12px !important; color: #1D1D1F !important; margin: 0 16px 10px !important; padding: 10px 14px !important; }',
-          'html[data-ui-style="emboss"] body #sheet .sheet-list, html body #sheet .sheet-list, html body #sheet #motorList { flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch !important; touch-action: pan-y !important; background: #F2F2F7 !important; padding: 4px 16px max(28px, env(safe-area-inset-bottom, 24px)) !important; box-shadow: none !important; }',
+          'html[data-ui-style="emboss"] body #sheet .sheet-list, html body #sheet .motor-list, html body #sheet .sheet-list, html body #sheet #motorList { flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch !important; touch-action: pan-y !important; background: #F2F2F7 !important; padding: 4px 16px max(28px, env(safe-area-inset-bottom, 24px)) !important; box-shadow: none !important; }',
           'html[data-ui-style="emboss"] body #sheet .series-header, html body #sheet .series-header, html body #sheet .series-title, html body #sheet [class*="series-head"], html body #sheet [class*="group-title"], html body #sheet h3, html body #sheet h4 { color: #6E6E73 !important; font-size: 11px !important; font-weight: 700 !important; letter-spacing: 0.06em !important; text-transform: uppercase !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }',
           'html[data-ui-style="emboss"] body #sheet .motor-item, html[data-ui-style="emboss"] body #sheet .series-row .motor-item, html body #sheet .motor-item, html body #sheet .series-row .motor-item { background: #FFFFFF !important; background-color: #FFFFFF !important; opacity: 1 !important; border: 0.5px solid rgba(15,23,42,0.08) !important; box-shadow: none !important; border-radius: 16px !important; color: #1D1D1F !important; }',
           'html[data-ui-style="emboss"] body #sheet .motor-item.is-selected, html[data-ui-style="emboss"] body #sheet .series-row .motor-item.is-selected, html body #sheet .motor-item.is-selected, html body #sheet .series-row .motor-item.is-selected { background: #FFFFFF !important; border: 1.5px solid #1D1D1F !important; box-shadow: none !important; }',
           'html[data-ui-style="emboss"] body #sheet .motor-item-emoji, html body #sheet .motor-item-emoji, html body #sheet .series-row .motor-item-emoji { background: transparent !important; border: 0 !important; box-shadow: none !important; }',
           'html body #sheet .motor-item-emoji img, html body #sheet .series-row .motor-item-emoji img { mix-blend-mode: multiply !important; filter: brightness(1.03) contrast(0.98) !important; }',
-          'html body #sheet .motor-item-name, html body #sheet .series-row .motor-item-name, html body #sheet .motor-item.is-selected .motor-item-name { color: #1D1D1F !important; font-weight: 600 !important; }',
+          'html body #sheet .motor-item-name, html body #sheet .series-row .motor-item-name, html body #sheet .motor-item.is-selected .motor-item-name { color: #1D1D1F !important; font-weight: 600 !important; display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; overflow: hidden !important; white-space: normal !important; line-height: 1.25 !important; }',
           'html body #sheet .motor-item-price, html body #sheet .series-row .motor-item-price { color: #1D1D1F !important; font-weight: 700 !important; font-variant-numeric: tabular-nums !important; }',
           'html body #sheet .motor-item-check, html body #sheet .series-row .motor-item-check { color: #1D1D1F !important; }',
           'html[data-ui-style="emboss"] body #sheet [class*="cat"], html[data-ui-style="emboss"] body #sheet [class*="chip"], html[data-ui-style="emboss"] body #sheet [class*="filter"] button, html body #sheet [class*="cat"], html body #sheet [class*="chip"], html body #sheet [class*="filter"] button { background: #FFFFFF !important; border: 0.5px solid rgba(15,23,42,0.10) !important; box-shadow: none !important; color: #3A3A3C !important; }',
           'html[data-ui-style="emboss"] body #sheet [class*="cat"].is-active, html[data-ui-style="emboss"] body #sheet [class*="chip"].is-active, html[data-ui-style="emboss"] body #sheet button.is-active, html body #sheet [class*="cat"].is-active, html body #sheet [class*="cat"].active, html body #sheet [class*="chip"].is-active, html body #sheet [class*="chip"].active, html body #sheet button.is-active, html body #sheet button.active { background: #1D1D1F !important; border-color: #1D1D1F !important; color: #FFFFFF !important; box-shadow: none !important; }',
           /* 4. FULLSCREEN Pengaturan Fitur (#psSettingsSheet) — beats html[data-ui-style="emboss"] & removes ALL gray emboss! */
-          'html[data-ui-style="emboss"] body #psSettingsSheet, html[data-ui-style="emboss"] body #psSettingsSheet.is-open, html body #psSettingsSheet, html body #psSettingsSheet.is-open, html body #psSettingsSheet.open { position: fixed !important; inset: 0 !important; top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; height: 100dvh !important; max-height: 100dvh !important; display: flex !important; flex-direction: column !important; overflow: hidden !important; transform: none !important; border-radius: 0 !important; border: 0 !important; box-shadow: none !important; background: #F2F2F7 !important; backdrop-filter: none !important; color: #1D1D1F !important; padding-top: max(14px, env(safe-area-inset-top, 14px)) !important; z-index: 10020 !important; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", sans-serif !important; }',
+          'html[data-ui-style="emboss"] body #psSettingsSheet, html[data-ui-style="emboss"] body #psSettingsSheet.is-open, html body #psSettingsSheet, html body #psSettingsSheet.is-open, html body #psSettingsSheet.open { position: fixed !important; inset: auto 0 0 0 !important; top: auto !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; max-width: 100vw !important; height: 344px !important; max-height: 46dvh !important; display: flex !important; flex-direction: column !important; overflow: hidden !important; transform: none !important; border-radius: 22px 22px 0 0 !important; border: 0 !important; box-shadow: none !important; background: #F2F2F7 !important; backdrop-filter: none !important; color: #1D1D1F !important; padding-top: 8px !important; border-top: 1px solid rgba(15,23,42,0.09) !important; box-shadow: 0 -6px 24px rgba(15,23,42,0.08) !important; z-index: 2147483647 !important; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", sans-serif !important; }',
           'html[data-ui-style="emboss"] body #psSettingsSheet .pss-scroll, html[data-ui-style="emboss"] body #psSettingsSheet .pss-body, html[data-ui-style="emboss"] body #psSettingsSheet .pss-list, html body #psSettingsSheet .pss-scroll, html body #psSettingsSheet .pss-body, html body #psSettingsSheet .pss-list { flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch !important; touch-action: pan-y !important; background: #F2F2F7 !important; color: #1D1D1F !important; box-shadow: none !important; border: 0 !important; }',
           'html[data-ui-style="emboss"] body #psSettingsSheet .pss-head, html body #psSettingsSheet .pss-head, html body #psSettingsSheet .pss-header { background: #F2F2F7 !important; border-bottom: 0.5px solid rgba(15,23,42,0.08) !important; color: #1D1D1F !important; box-shadow: none !important; }',
           'html body #psSettingsSheet .pss-title { color: #1D1D1F !important; font-size: 20px !important; font-weight: 700 !important; letter-spacing: -0.025em !important; }',
@@ -3794,7 +3795,8 @@
           'html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-tenor.is-on, html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-tenor.is-active { background: #FFFFFF !important; border: 1.5px solid #1D1D1F !important; color: #1D1D1F !important; box-shadow: none !important; }',
           'html[data-ui-style="emboss"] body.has-ps-deck #dionSalesCard .dsc-wa, html body.has-ps-deck #dionSalesCard .dsc-wa, html body.has-ps-deck #dionWaBtn { background: #1D1D1F !important; border: 0 !important; box-shadow: none !important; }',
           /* 6. Komentar Tab di Panel Kontrol — Flat iOS 27 Monochrome */
-          'html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-inbox-head, html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-inbox-bar, html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-inbox-top, html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-inbox-toolbar, html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-qbar, html body.has-ps-deck #honda-ps-deck .psd-inbox-head, html body.has-ps-deck #honda-ps-deck .psd-inbox-bar, html body.has-ps-deck #honda-ps-deck .psd-inbox-top, html body.has-ps-deck #honda-ps-deck .psd-inbox-toolbar, html body.has-ps-deck #honda-ps-deck .psd-qhead, html body.has-ps-deck #honda-ps-deck .psd-qbar, html body.has-ps-deck #honda-ps-deck .psd-slide-inbox-inner > :first-child { background: #FFFFFF !important; background-image: none !important; border: 0 !important; border-bottom: 1px solid #ECECEE !important; box-shadow: none !important; border-radius: 13px 13px 0 0 !important; padding: 7px 8px !important; }',
+          'html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-inbox-head, html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-inbox-bar, html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-inbox-top, html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-inbox-toolbar, html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-qbar, html body.has-ps-deck #honda-ps-deck .psd-inbox-head, html body.has-ps-deck #honda-ps-deck .psd-inbox-bar, html body.has-ps-deck #honda-ps-deck .psd-inbox-top, html body.has-ps-deck #honda-ps-deck .psd-inbox-toolbar, html body.has-ps-deck #honda-ps-deck .psd-qhead, html body.has-ps-deck #honda-ps-deck .psd-qbar, html body.has-ps-deck #honda-ps-deck .psd-slide-inbox-head, html body.has-ps-deck #honda-ps-deck .psd-inbox-header, html body.has-ps-deck #honda-ps-deck .psd-inbox-controls, html body.has-ps-deck #honda-ps-deck .psd-filter-bar, html body.has-ps-deck #honda-ps-deck .psd-comm-head, html body.has-ps-deck #honda-ps-deck .psd-slide-inbox-inner > :first-child, html body.has-ps-deck #honda-ps-deck .psd-slide-inbox-inner > :first-child > * { background: #FFFFFF !important; background-image: none !important; border: 0 !important; border-bottom: 1px solid #ECECEE !important; box-shadow: none !important; border-radius: 13px 13px 0 0 !important; padding: 7px 8px !important; }',
+          'html body.has-ps-deck #honda-ps-deck .psd-slide-inbox-inner > :first-child > div, html body.has-ps-deck #honda-ps-deck .psd-slide-inbox-inner > :first-child > span { border-bottom: 0 !important; background: transparent !important; padding: 0 !important; }',
           'html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-slide-inbox-inner button:not(.is-on):not(.is-queue):not(.is-active), html body.has-ps-deck #honda-ps-deck .psd-slide-inbox-inner button:not(.is-on):not(.is-queue):not(.is-active) { background: #F2F2F7 !important; border: 0.5px solid rgba(15,23,42,0.08) !important; color: #1D1D1F !important; box-shadow: none !important; }',
           'html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-slide-inbox-inner button.is-on, html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-slide-inbox-inner button.is-active, html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-slide-inbox-inner button.is-queue, html body.has-ps-deck #honda-ps-deck .psd-slide-inbox-inner button.is-on, html body.has-ps-deck #honda-ps-deck .psd-slide-inbox-inner button.is-active, html body.has-ps-deck #honda-ps-deck .psd-slide-inbox-inner button.is-queue { background: #1D1D1F !important; border: 0 !important; color: #FFFFFF !important; box-shadow: none !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-qmode-btn { background: #FFFFFF !important; border: 0.5px solid rgba(15,23,42,0.10) !important; color: #3A3A3C !important; box-shadow: none !important; font-weight: 500 !important; }',
@@ -3814,6 +3816,8 @@
       sanitizeBikeStageShadows();
       ensureStageWordmark();
       syncDeckClearance();
+      syncSheetHeightToDeck();
+      cleanKomenToolbar();
     }
 
     function sanitizeBikeStageShadows() {
@@ -3892,6 +3896,61 @@
       }
     }
 
+    function syncSheetHeightToDeck() {
+      var deck = document.getElementById('honda-ps-deck');
+      var h = deck ? Math.ceil(deck.getBoundingClientRect().height || 0) : 0;
+      if (h < 220) h = 344;
+      if (h > Math.floor(window.innerHeight * 0.48)) h = Math.floor(window.innerHeight * 0.48);
+      ['sheet', 'psSettingsSheet'].forEach(function (sid) {
+        var el = document.getElementById(sid);
+        if (!el) return;
+        el.style.setProperty('top', 'auto', 'important');
+        el.style.setProperty('bottom', '0', 'important');
+        el.style.setProperty('height', h + 'px', 'important');
+        el.style.setProperty('max-height', h + 'px', 'important');
+        el.style.setProperty('border-radius', '22px 22px 0 0', 'important');
+      });
+    }
+
+    function cleanKomenToolbar() {
+      var deck = document.getElementById('honda-ps-deck');
+      if (!deck) return;
+      var targets = ['simulasi', 'chat wa', 'semua', 'auto', 'bersihkan'];
+      var btns = deck.querySelectorAll('button');
+      for (var i = 0; i < btns.length; i++) {
+        var txt = (btns[i].textContent || '').trim().toLowerCase();
+        if (targets.indexOf(txt) === -1) continue;
+        var p = btns[i].parentElement;
+        var depth = 0;
+        while (p && p !== deck && depth < 3) {
+          var cls = (p.className || '').toString().toLowerCase();
+          if (p.querySelectorAll('button').length >= 2) {
+            p.style.setProperty('background', '#FFFFFF', 'important');
+            p.style.setProperty('background-image', 'none', 'important');
+            p.style.setProperty('box-shadow', 'none', 'important');
+            if (depth === 1 || /head|bar|top|tool|filter|ctrl/.test(cls)) {
+              p.style.setProperty('border-bottom', '1px solid #ECECEE', 'important');
+              p.style.setProperty('border-top', '0', 'important');
+            }
+          }
+          p = p.parentElement;
+          depth++;
+        }
+        var isOn = btns[i].classList.contains('is-on') || btns[i].classList.contains('is-active') || btns[i].classList.contains('is-queue');
+        if (!isOn) {
+          btns[i].style.setProperty('background', '#F2F2F7', 'important');
+          btns[i].style.setProperty('color', '#1D1D1F', 'important');
+          btns[i].style.setProperty('border', '0.5px solid rgba(15,23,42,0.08)', 'important');
+          btns[i].style.setProperty('box-shadow', 'none', 'important');
+        } else {
+          btns[i].style.setProperty('background', '#1D1D1F', 'important');
+          btns[i].style.setProperty('color', '#FFFFFF', 'important');
+          btns[i].style.setProperty('border', '0', 'important');
+          btns[i].style.setProperty('box-shadow', 'none', 'important');
+        }
+      }
+    }
+
     var _deckRO = null;
     function syncDeckClearance() {
       var body = document.body;
@@ -3916,7 +3975,8 @@
     if (document.body) applyLock();
     document.addEventListener('DOMContentLoaded', applyLock);
     window.addEventListener('load', applyLock);
-    window.addEventListener('resize', syncDeckClearance);
+    window.addEventListener('resize', function () { syncDeckClearance(); syncSheetHeightToDeck(); });
+    document.addEventListener('click', function () { setTimeout(function () { cleanKomenToolbar(); syncSheetHeightToDeck(); }, 60); setTimeout(cleanKomenToolbar, 240); }, true);
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(syncDeckClearance);
     }
