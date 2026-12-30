@@ -1520,14 +1520,16 @@
     if (rc && rc.parentNode === stack) stack.insertBefore(box, rc.nextSibling);
     else stack.appendChild(box);
     try {
-      var hdr = document.querySelector('.header');
-      if (hdr && !document.getElementById('hmlStageStatusPill')) {
+      var op = document.getElementById('openPicker');
+      if (op && !document.getElementById('hmlStageStatusPill')) {
         var stTopEl = document.createElement('span');
         stTopEl.id = 'hmlStageStatusPill';
         stTopEl.textContent = 'Ready Stok';
-        hdr.appendChild(stTopEl);
+        op.appendChild(stTopEl);
+      } else if (op) {
+        var existingSt = document.getElementById('hmlStageStatusPill');
+        if (existingSt && existingSt.parentNode !== op) op.appendChild(existingSt);
       }
-      var op = document.getElementById('openPicker');
       var uBadges = document.getElementById('hmlStageLeftBadges');
       if (op && uBadges && uBadges.parentNode !== op) {
         op.appendChild(uBadges);
@@ -3611,7 +3613,44 @@
           '#psSettingsSheet .pss-action-btn, #psSettingsSheet .pss-head button, #psSettingsSheet .pss-row button:not(.pss-toggle):not([role="switch"]) { background: #FFFFFF !important; border: 1px solid #E5E5EA !important; box-shadow: none !important; color: #1D1D1F !important; border-radius: 999px !important; font-size: 11.5px !important; font-weight: 600 !important; padding: 0 12px !important; min-height: 30px !important; }',
           '#psSettingsSheet .pss-done, #psSettingsSheet .pss-close, #psSettingsSheet #pssDoneBtn, #psSettingsSheet #psSettingsClose { background: #1D1D1F !important; border-color: #1D1D1F !important; color: #FFFFFF !important; }',
           '#psSettingsSheet .pss-lg-range, #psSettingsSheet input[type="range"] { height: 3px !important; border-radius: 999px !important; accent-color: #1D1D1F !important; box-shadow: none !important; }',
-          '#psSettingsSheet input[type="range"]::-webkit-slider-thumb { width: 18px !important; height: 18px !important; background: #FFFFFF !important; border: 1.5px solid #1D1D1F !important; box-shadow: 0 1px 4px rgba(0,0,0,0.14) !important; }'
+          '#psSettingsSheet input[type="range"]::-webkit-slider-thumb { width: 18px !important; height: 18px !important; background: #FFFFFF !important; border: 1.5px solid #1D1D1F !important; box-shadow: 0 1px 4px rgba(0,0,0,0.14) !important; }',
+          /* ==== v504: TikTok Live Safe Zone + Apple iOS 27 Typography Hierarchy + Pilih Motor Flat Monochrome ==== */
+          /* Clear top TikTok chrome: move Ready Stok pill to bottom-left of photo stage (mirroring UNIT 2026 bottom-right) */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlStageStatusPill { position: absolute !important; left: 14px !important; right: auto !important; bottom: 10px !important; top: auto !important; margin: 0 !important; z-index: 20 !important; height: 22px !important; padding: 0 9px !important; font-size: 9.5px !important; font-weight: 600 !important; letter-spacing: 0 !important; background: rgba(255,255,255,0.90) !important; border: 0.5px solid rgba(15,23,42,0.08) !important; box-shadow: 0 1px 4px rgba(15,23,42,0.06) !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlUnitYearBadge { height: 22px !important; padding: 0 9px !important; font-size: 9px !important; font-weight: 600 !important; letter-spacing: 0.05em !important; color: #3A3A3C !important; background: rgba(255,255,255,0.90) !important; border: 0.5px solid rgba(15,23,42,0.08) !important; box-shadow: 0 1px 4px rgba(15,23,42,0.06) !important; }',
+          /* Tuck HONDA wing cleanly in top-left with extra TikTok clearance & move robot buddy safely below Peringkat bar */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header { padding: max(50px, calc(env(safe-area-inset-top, 42px) + 8px)) 16px 2px !important; }',
+          'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header { padding-top: max(58px, calc(env(safe-area-inset-top, 48px) + 10px)) !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-logo { height: 24px !important; padding: 3px 9px !important; opacity: 0.92 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-logo img { height: 15px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hsEdgePeek { top: calc(max(50px, calc(env(safe-area-inset-top, 42px) + 8px)) + 84px) !important; }',
+          'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hsEdgePeek { top: calc(max(58px, calc(env(safe-area-inset-top, 48px) + 10px)) + 84px) !important; }',
+          /* Disciplined Apple iOS 27 Typography Hierarchy (clear contrast between Bold Focal, Semibold, Regular, & Quiet Caption) */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsMotor { font-size: 16px !important; font-weight: 600 !important; letter-spacing: -0.02em !important; color: #1D1D1F !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsCicil { font-size: 20px !important; font-weight: 700 !important; letter-spacing: -0.03em !important; color: #1D1D1F !important; font-variant-numeric: tabular-nums !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDaily { font-size: 11.5px !important; font-weight: 400 !important; color: #6E6E73 !important; letter-spacing: -0.005em !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsTenor { font-size: 11.5px !important; font-weight: 500 !important; color: #6E6E73 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsSpecs, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsSpecs .hcs-spec-pill { font-size: 11px !important; font-weight: 400 !important; color: #8E8E93 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-cell-lbl { font-size: 9.5px !important; font-weight: 500 !important; letter-spacing: 0.05em !important; color: #8E8E93 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-cell-val { font-size: 14.5px !important; font-weight: 600 !important; letter-spacing: -0.02em !important; color: #1D1D1F !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionSalesCard .dsc-name { font-size: 13.5px !important; font-weight: 600 !important; color: #1D1D1F !important; letter-spacing: -0.015em !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionSalesCard .dsc-sub { font-size: 11px !important; font-weight: 400 !important; color: #8E8E93 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-q { font-size: 10.5px !important; font-weight: 400 !important; color: #6E6E73 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-a-txt { font-size: 11.5px !important; font-weight: 500 !important; color: #1D1D1F !important; line-height: 1.38 !important; }',
+          /* Pilih Motor (#sheet) — Flat Apple iOS 27 Monochrome (ZERO burgundy/emboss!) */
+          '#sheet { background: #FFFFFF !important; border-radius: 22px 22px 0 0 !important; border-top: 1px solid #ECECEE !important; box-shadow: 0 -8px 28px rgba(15,23,42,0.10) !important; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", sans-serif !important; }',
+          '#sheet .sheet-handle { background: #D1D1D6 !important; }',
+          '#sheet .sheet-title { font-size: 17px !important; font-weight: 700 !important; letter-spacing: -0.025em !important; color: #1D1D1F !important; }',
+          '#sheet .sheet-close { background: #F2F2F7 !important; border: 0 !important; box-shadow: none !important; color: #1D1D1F !important; }',
+          '#sheet .sheet-search { background: #F2F2F7 !important; border: 0 !important; box-shadow: none !important; border-radius: 11px !important; font-size: 13.5px !important; font-weight: 400 !important; color: #1D1D1F !important; }',
+          '#sheet .sheet-search::placeholder { color: #8E8E93 !important; }',
+          '#sheet [class*="cat"], #sheet [class*="chip"], #sheet [class*="filter"] button { background: #FFFFFF !important; border: 1px solid #E5E5EA !important; box-shadow: none !important; color: #3A3A3C !important; font-weight: 500 !important; }',
+          '#sheet [class*="cat"].is-active, #sheet [class*="cat"].active, #sheet [class*="chip"].is-active, #sheet [class*="chip"].active, #sheet button.is-active, #sheet button.active { background: #1D1D1F !important; border-color: #1D1D1F !important; color: #FFFFFF !important; font-weight: 600 !important; box-shadow: none !important; }',
+          '#sheet .sheet-list [class*="group"], #sheet .sheet-list [class*="series"], #sheet .sheet-list h3, #sheet .sheet-list h4, #sheet [class*="group-title"], #sheet [class*="cat-title"] { color: #8E8E93 !important; font-size: 10.5px !important; font-weight: 600 !important; letter-spacing: 0.06em !important; text-transform: uppercase !important; background: transparent !important; border: 0 !important; }',
+          '#sheet .sheet-list button, #sheet .sheet-list [class*="card"], #sheet .sheet-list [class*="item"] { background: #FFFFFF !important; border: 1px solid #ECECEE !important; box-shadow: none !important; border-radius: 14px !important; color: #1D1D1F !important; }',
+          '#sheet .sheet-list button strong, #sheet .sheet-list [class*="name"] { color: #1D1D1F !important; font-weight: 600 !important; font-size: 12px !important; }',
+          '#sheet .sheet-list [class*="price"], #sheet .sheet-list [class*="otr"], #sheet .sheet-list span:last-child { color: #1D1D1F !important; font-weight: 600 !important; font-variant-numeric: tabular-nums !important; }',
+          '#sheet .sheet-list .is-selected, #sheet .sheet-list .selected, #sheet .sheet-list .active { border: 1.5px solid #1D1D1F !important; background: #F5F5F7 !important; }'
         ].join('\n');
         (document.body || document.documentElement).appendChild(st);
       } else if (st.parentNode && st !== document.body.lastElementChild && document.body) {
