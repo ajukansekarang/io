@@ -3650,7 +3650,44 @@
           '#sheet .sheet-list button, #sheet .sheet-list [class*="card"], #sheet .sheet-list [class*="item"] { background: #FFFFFF !important; border: 1px solid #ECECEE !important; box-shadow: none !important; border-radius: 14px !important; color: #1D1D1F !important; }',
           '#sheet .sheet-list button strong, #sheet .sheet-list [class*="name"] { color: #1D1D1F !important; font-weight: 600 !important; font-size: 12px !important; }',
           '#sheet .sheet-list [class*="price"], #sheet .sheet-list [class*="otr"], #sheet .sheet-list span:last-child { color: #1D1D1F !important; font-weight: 600 !important; font-variant-numeric: tabular-nums !important; }',
-          '#sheet .sheet-list .is-selected, #sheet .sheet-list .selected, #sheet .sheet-list .active { border: 1.5px solid #1D1D1F !important; background: #F5F5F7 !important; }'
+          '#sheet .sheet-list .is-selected, #sheet .sheet-list .selected, #sheet .sheet-list .active { border: 1.5px solid #1D1D1F !important; background: #F5F5F7 !important; }',
+          /* ==== v505: 3D Studio Cyclorama + Dual Ground Contact Shadow + 3-Tier iOS Elevation + Remaining Modals ==== */
+          /* Tier 1: Subtle architectural studio cyclorama (wall #ECEEF2 -> floor #E3E7EE) so white/silver bikes POP with real depth */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header { background: #ECEEF2 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main { background: #ECEEF2 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack { background: #ECEEF2 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker { background: linear-gradient(180deg, #ECEEF2 0%, #F1F3F6 66%, #E2E6ED 67%, #EAEDF3 100%) !important; border-bottom: 1px solid rgba(15,23,42,0.07) !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage { position: relative !important; isolation: isolate !important; overflow: visible !important; }',
+          /* Dual layered floor contact shadow under tires (eliminates 2D floating look!) */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage::before { content: "" !important; display: block !important; position: absolute !important; left: 50% !important; bottom: 5px !important; transform: translateX(-50%) !important; width: min(74%, 268px) !important; height: 22px !important; border-radius: 50% !important; background: radial-gradient(ellipse at center, rgba(15,23,42,0.28) 0%, rgba(15,23,42,0.11) 46%, rgba(15,23,42,0) 76%) !important; z-index: 0 !important; pointer-events: none !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage::after { content: "" !important; display: block !important; position: absolute !important; left: 50% !important; bottom: 11px !important; transform: translateX(-50%) !important; width: min(54%, 194px) !important; height: 8px !important; border-radius: 50% !important; background: radial-gradient(ellipse at center, rgba(15,23,42,0.46) 0%, rgba(15,23,42,0.16) 54%, rgba(15,23,42,0) 82%) !important; z-index: 1 !important; pointer-events: none !important; }',
+          /* Natural subtle rim contrast on bike PNG (no heavy uniform halo drop-shadow!) */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-img { position: relative !important; z-index: 2 !important; transform: scale(1.06) translateY(-1px) !important; filter: drop-shadow(0 5px 8px rgba(15,23,42,0.10)) contrast(1.045) saturate(1.04) !important; }',
+          /* Tier 3: Control Deck uses true iOS systemGroupedBackground (#F2F2F7) for crisp separation from #FFFFFF content canvas! */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck { background: #F2F2F7 !important; border-top: 1px solid rgba(15,23,42,0.09) !important; box-shadow: 0 -4px 18px rgba(15,23,42,0.06) !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-tabs { background: rgba(118,118,128,0.12) !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-motor-mid, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-motor-nav, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-step, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-act, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck #psdFlamePromoBtn:not(.is-promo-armed), html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-tenor:not(.is-active):not(.is-on) { background: #FFFFFF !important; border: 0.5px solid rgba(15,23,42,0.08) !important; box-shadow: 0 1px 2px rgba(15,23,42,0.04) !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-tenor.is-active, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-tenor.is-on { background: #FFFFFF !important; border: 1.5px solid #1D1D1F !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slider-row + .psd-slider-row { border-top: 1px solid rgba(15,23,42,0.06) !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-range { background: linear-gradient(90deg, #1D1D1F 0%, #1D1D1F var(--pct, 0%), rgba(120,120,128,0.22) var(--pct, 0%), rgba(120,120,128,0.22) 100%) !important; }',
+          /* Komen tab grouped inner card on #F2F2F7 deck */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slide-inbox-inner { background: #FFFFFF !important; border: 0.5px solid rgba(15,23,42,0.08) !important; border-radius: 14px !important; padding: 8px 10px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slide-inbox, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-drawer { background: transparent !important; }',
+          /* Remaining unthemed modals/launcher: Compare Modal & Mode Launcher cards -> Flat iOS 27 */
+          '#hmlCompareModal { background: #FFFFFF !important; color: #1D1D1F !important; border: 1px solid #ECECEE !important; box-shadow: 0 -8px 28px rgba(15,23,42,0.12) !important; }',
+          '#hmlCompareModal .hcm-col { background: #F5F5F7 !important; border: 0.5px solid #ECECEE !important; color: #1D1D1F !important; }',
+          '#hmlCompareModal .hcm-name, #hmlCompareModal .hcm-price, #hmlCompareModal .hcm-rval, #hmlCompareModal .hcm-title, #hmlCompareModal .hcm-diff { color: #1D1D1F !important; }',
+          '#hmlCompareModal .hcm-sub, #hmlCompareModal .hcm-rdaily, #hmlCompareModal .hcm-rlbl { color: #6E6E73 !important; }',
+          '#hmlCompareModal .hcm-close { background: #F2F2F7 !important; color: #1D1D1F !important; }',
+          '.hml-body { background: #F2F2F7 !important; }',
+          '.hml-card { background: #FFFFFF !important; border: 0.5px solid rgba(15,23,42,0.07) !important; box-shadow: 0 2px 8px rgba(15,23,42,0.04) !important; }',
+          '.hml-card.is-selected { box-shadow: none !important; border: 1.5px solid #1D1D1F !important; }',
+          '.hml-rem-pill { background: #FFFFFF !important; border: 0.5px solid rgba(15,23,42,0.08) !important; box-shadow: 0 1px 4px rgba(15,23,42,0.04) !important; }',
+          /* Crisp hairline on Settings Sheet groups */
+          '#psSettingsSheet { background: #F2F2F7 !important; }',
+          '#psSettingsSheet .pss-head { background: #F2F2F7 !important; border-bottom: 1px solid rgba(15,23,42,0.08) !important; }',
+          '#psSettingsSheet .pss-list { background: #F2F2F7 !important; }',
+          '#psSettingsSheet .pss-row { background: #FFFFFF !important; border-bottom: 1px solid rgba(15,23,42,0.06) !important; padding: 12px 14px !important; }'
         ].join('\n');
         (document.body || document.documentElement).appendChild(st);
       } else if (st.parentNode && st !== document.body.lastElementChild && document.body) {
