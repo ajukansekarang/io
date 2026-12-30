@@ -719,11 +719,11 @@
       '#honda-qa-strip { display: none; }',
       '#honda-qa-strip.is-flash .hqa-a { box-shadow: 0 2px 10px rgba(0,122,255,0.18), inset 0 0 0 1px rgba(0,122,255,0.28) !important; transform: scale(1.01); transition: transform 0.18s ease, box-shadow 0.22s ease; }',
       '#honda-qa-strip .hqa-top { display: inline-flex; align-items: flex-start; gap: 6px; align-self: flex-start; max-width: 94%; background: #FFFFFF; padding: 6px 10px; border-radius: 4px 13px 13px 13px; box-shadow: 0 1.5px 4px rgba(15,20,30,0.10); min-width: 0; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-tab.is-active { background: #007AFF !important; color: #FFFFFF !important; box-shadow: 0 2px 8px rgba(0,122,255,0.30) !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-tenor.is-active { background: linear-gradient(180deg, #1A88FF 0%, #007AFF 100%) !important; color: #FFFFFF !important; box-shadow: 0 3px 10px rgba(0,122,255,0.32) !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-range::-webkit-slider-thumb { background: #007AFF !important; border: 2px solid #FFFFFF !important; box-shadow: 0 2px 7px rgba(0,122,255,0.40) !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-range::-moz-range-thumb { background: #007AFF !important; border: 2px solid #FFFFFF !important; box-shadow: 0 2px 7px rgba(0,122,255,0.40) !important; }',
-      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-range-fill { background: linear-gradient(90deg, #5AC8FA 0%, #007AFF 100%) !important; }',
+      /* v502: replaced loud blue with editorial monochrome */
+      /* v502: replaced loud blue with editorial monochrome */
+      /* v502: replaced loud blue with editorial monochrome */
+      /* v502: replaced loud blue with editorial monochrome */
+      /* v502: replaced loud blue with editorial monochrome */
       'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-tenor-pill { background: #007AFF !important; color: #FFFFFF !important; }',
       
       '#honda-qa-strip .hqa-badge { flex: 0 0 auto; padding: 1px 5px; border-radius: 999px; background: rgba(0,122,255,0.10); color: #007AFF; font-size: 7.5px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; line-height: 1.3; }',
@@ -3527,7 +3527,67 @@
           'html body.has-ps-deck.has-live-cam #hmlCalcSummary .hcs-cell-lbl { color: #AAAAAA !important; font-weight: 600 !important; letter-spacing: 0.03em !important; }',
           'html body.has-ps-deck #hmlCalcSummary .hcs-cell-val { font-weight: 600 !important; font-variant-numeric: tabular-nums !important; }',
           'html body.has-ps-deck #dionSalesCard .dsc-name { color: #1D1D1F !important; font-weight: 600 !important; }',
-          'html body.has-ps-deck #dionSalesCard .dsc-sub { color: #86868B !important; font-weight: 400 !important; }'
+          'html body.has-ps-deck #dionSalesCard .dsc-sub { color: #86868B !important; font-weight: 400 !important; }',
+          /* ==== v502: Editorial @appbrainy After x iOS 27 — Kontrol & Komen Unified Theme (Live Biasa) ==== */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck {',
+          '  background: #FFFFFF !important; border-top: 1px solid #ECECEE !important;',
+          '  border-radius: 20px 20px 0 0 !important; box-shadow: 0 -4px 18px rgba(15,23,42,0.04) !important;',
+          '  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Segoe UI", Roboto, sans-serif !important;',
+          '  color: #1D1D1F !important;',
+          '}',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-grab { background: #D1D1D6 !important; }',
+          /* Tabs: Kontrol / Komen */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-tabs { background: #F5F5F7 !important; border: 0 !important; box-shadow: none !important; padding: 2px !important; border-radius: 999px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-tab { background: transparent !important; color: #6E6E73 !important; font-size: 11.5px !important; font-weight: 600 !important; letter-spacing: -0.01em !important; box-shadow: none !important; border: 0 !important; border-radius: 999px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-tab.is-active { background: #1D1D1F !important; color: #FFFFFF !important; font-weight: 600 !important; box-shadow: 0 1px 3px rgba(0,0,0,0.14) !important; }',
+          /* Controls: Motor nav, steppers, action buttons, flame promo */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-motor-mid,',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-motor-nav,',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-step,',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-act,',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck #psdFlamePromoBtn:not(.is-promo-armed) {',
+          '  background: #FFFFFF !important; border: 1px solid #E5E5EA !important;',
+          '  box-shadow: none !important; color: #1D1D1F !important;',
+          '  font-weight: 600 !important; letter-spacing: -0.01em !important;',
+          '}',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-motor-mid { font-size: 12.5px !important; border-radius: 10px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-act { font-size: 11.5px !important; border-radius: 10px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-act.is-on { background: #1D1D1F !important; color: #FFFFFF !important; border-color: #1D1D1F !important; }',
+          /* Clean flame promo armed state — crisp subtle crimson dot on charcoal */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck #psdFlamePromoBtn.is-promo-armed { background: #1D1D1F !important; color: #FFFFFF !important; border-color: #1D1D1F !important; box-shadow: none !important; }',
+          /* Tenor Chips: @appbrainy After size-picker style (1.5px #1D1D1F active border!) */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-tenor { background: #FFFFFF !important; border: 1px solid #E5E5EA !important; box-shadow: none !important; color: #3A3A3C !important; font-size: 11px !important; font-weight: 600 !important; border-radius: 9px !important; font-variant-numeric: tabular-nums !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-tenor small { color: #8E8E93 !important; font-weight: 500 !important; font-size: 9px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-tenor.is-active,',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-tenor.is-on { background: #F5F5F7 !important; border: 1.5px solid #1D1D1F !important; color: #1D1D1F !important; font-weight: 700 !important; box-shadow: none !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-tenor.is-active small,',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-tenor.is-on small { color: #1D1D1F !important; font-weight: 600 !important; }',
+          /* Sliders: clean flat rows, hairline divider, 3px #1D1D1F track, white bordered thumb */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slider-row { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 3px 2px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-lbl { font-size: 10.5px !important; font-weight: 500 !important; color: #8E8E93 !important; letter-spacing: 0.01em !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-val,',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-sval { font-size: 12px !important; font-weight: 700 !important; color: #1D1D1F !important; font-variant-numeric: tabular-nums !important; letter-spacing: -0.01em !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-range { height: 3px !important; min-height: 3px !important; max-height: 3px !important; background: linear-gradient(90deg, #1D1D1F 0%, #1D1D1F var(--pct, 0%), #E5E5EA var(--pct, 0%), #E5E5EA 100%) !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-range-fill { background: #1D1D1F !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-range::-webkit-slider-thumb { width: 18px !important; height: 18px !important; background: #FFFFFF !important; border: 1.5px solid #1D1D1F !important; box-shadow: 0 1px 4px rgba(0,0,0,0.14) !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-range::-moz-range-thumb { width: 18px !important; height: 18px !important; background: #FFFFFF !important; border: 1.5px solid #1D1D1F !important; box-shadow: 0 1px 4px rgba(0,0,0,0.14) !important; }',
+          /* Komen / Inbox Tab: pure white borderless, hairline dividers, #1D1D1F active pills */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slide-inbox,',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slide-inbox-inner,',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-drawer,',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-list { background: #FFFFFF !important; border: 0 !important; box-shadow: none !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-head { border-bottom: 1px solid #ECECEE !important; padding-bottom: 6px !important; margin-bottom: 4px !important; background: transparent !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-tab,',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-btn,',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-ptab { background: #FFFFFF !important; border: 1px solid #E5E5EA !important; color: #3A3A3C !important; font-size: 10.5px !important; font-weight: 600 !important; box-shadow: none !important; border-radius: 999px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-tab.is-active,',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-tab.is-on,',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-ptab.is-on { background: #1D1D1F !important; border-color: #1D1D1F !important; color: #FFFFFF !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-empty { color: #8E8E93 !important; font-size: 11.5px !important; font-weight: 500 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-item { background: transparent !important; border: 0 !important; border-bottom: 1px solid #ECECEE !important; border-radius: 0 !important; box-shadow: none !important; color: #1D1D1F !important; }',
+          /* Status pills (LIVE / ZEP) quiet light hairline */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-status-pill,',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck #psdLivePillWrap { background: #F5F5F7 !important; border: 1px solid #ECECEE !important; color: #1D1D1F !important; box-shadow: none !important; font-size: 10px !important; font-weight: 600 !important; }'
         ].join('\n');
         (document.body || document.documentElement).appendChild(st);
       } else if (st.parentNode && st !== document.body.lastElementChild && document.body) {
