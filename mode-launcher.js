@@ -3692,24 +3692,25 @@
           '#psSettingsSheet .pss-head { background: #F2F2F7 !important; border-bottom: 1px solid rgba(15,23,42,0.08) !important; }',
           '#psSettingsSheet .pss-list { background: #F2F2F7 !important; }',
           '#psSettingsSheet .pss-row { background: #FFFFFF !important; border-bottom: 1px solid rgba(15,23,42,0.06) !important; padding: 12px 14px !important; }',
-          /* ==== v511: Exact Pixel Budget (852px reference) — Zero Hidden Bubble, Seamless Top Canvas, Clean Corner Logo ==== */
+          /* ==== v512: No HONDA Logo + Elegant Model Wordmark + Dynamic Exact Deck Clearance ==== */
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header { display: none !important; height: 0 !important; padding: 0 !important; margin: 0 !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode), html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack { background: #F4F5F7 !important; }',
-          /* Exact bottom clearance (304px) matching real #honda-ps-deck height so chat bubble is 100% visible! */
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main { padding: 0 0 304px 0 !important; min-height: 100dvh !important; height: 100dvh !important; box-sizing: border-box !important; display: flex !important; flex-direction: column !important; justify-content: flex-end !important; overflow: hidden !important; }',
+          /* Fallback 324px clearance; JS ResizeObserver dynamically locks exact deck height so ✓✓ bubble is NEVER clipped! */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main { padding: 0 0 324px 0 !important; min-height: 100dvh !important; height: 100dvh !important; box-sizing: border-box !important; display: flex !important; flex-direction: column !important; justify-content: flex-end !important; overflow: hidden !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode).is-deck-collapsed .main { padding-bottom: 68px !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack { flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; justify-content: flex-end !important; min-height: 0 !important; width: 100% !important; gap: 0 !important; }',
-          /* Single seamless studio stage (#F4F5F7 — NO dark gray slab above white photo!) with exact top clearance */
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker { position: relative !important; flex: 1 1 auto !important; width: 100% !important; min-height: 220px !important; height: auto !important; padding: 112px 12px 32px !important; margin: 0 !important; border: 0 !important; border-bottom: 1px solid #E5E7EB !important; border-radius: 0 !important; box-shadow: none !important; background: #F4F5F7 !important; display: flex !important; flex-direction: column !important; justify-content: flex-end !important; align-items: center !important; overflow: hidden !important; }',
-          'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker { padding-top: 120px !important; }',
-          /* Proportional bike framing inside stage (never clipped, never overflowing, blends cleanly on #F4F5F7) */
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage { flex: 0 0 auto !important; width: 100% !important; height: clamp(148px, 21dvh, 188px) !important; display: flex !important; align-items: flex-end !important; justify-content: center !important; overflow: hidden !important; padding: 0 8px 4px !important; background: transparent !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-img { position: relative !important; z-index: 2 !important; transform: none !important; max-width: 80% !important; max-height: 94% !important; width: auto !important; height: auto !important; object-fit: contain !important; margin: 0 auto !important; display: block !important; filter: contrast(1.03) saturate(1.03) !important; }',
+          /* Single seamless studio stage (#F4F5F7) */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker { position: relative !important; flex: 1 1 auto !important; width: 100% !important; min-height: 206px !important; height: auto !important; padding: 106px 12px 28px !important; margin: 0 !important; border: 0 !important; border-bottom: 1px solid #E5E7EB !important; border-radius: 0 !important; box-shadow: none !important; background: #F4F5F7 !important; display: flex !important; flex-direction: column !important; justify-content: flex-end !important; align-items: center !important; overflow: hidden !important; }',
+          'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker { padding-top: 116px !important; }',
+          /* Hide awkward floating HONDA wing logo completely */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker .brand-logo, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-logo { display: none !important; visibility: hidden !important; pointer-events: none !important; }',
+          /* Elegant editorial giant backdrop wordmark behind motorcycle (dynamic: BeAT / VARIO / PCX / STYLO / SCOOPY...) */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlStageWordmark { position: absolute !important; left: 0 !important; right: 0 !important; bottom: clamp(84px, 12.5dvh, 118px) !important; z-index: 1 !important; pointer-events: none !important; user-select: none !important; text-align: center !important; font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", sans-serif !important; font-weight: 800 !important; font-size: clamp(74px, 24vw, 122px) !important; line-height: 0.86 !important; letter-spacing: -0.045em !important; background: linear-gradient(180deg, rgba(29,29,31,0.12) 0%, rgba(29,29,31,0.025) 100%) !important; -webkit-background-clip: text !important; background-clip: text !important; color: transparent !important; -webkit-text-fill-color: transparent !important; white-space: nowrap !important; overflow: hidden !important; transition: opacity 260ms ease !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlStageWordmark::after { content: attr(data-sub) !important; display: block !important; margin-top: 6px !important; font-size: 9.5px !important; font-weight: 600 !important; letter-spacing: 0.34em !important; text-transform: uppercase !important; color: rgba(29,29,31,0.28) !important; -webkit-text-fill-color: rgba(29,29,31,0.28) !important; }',
+          /* Proportional bike framing ABOVE the wordmark (no double CSS shadow) */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage { position: relative !important; z-index: 2 !important; flex: 0 0 auto !important; width: 100% !important; height: clamp(146px, 20.5dvh, 184px) !important; display: flex !important; align-items: flex-end !important; justify-content: center !important; overflow: hidden !important; padding: 0 8px 4px !important; background: transparent !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-img { position: relative !important; z-index: 3 !important; transform: none !important; max-width: 80% !important; max-height: 94% !important; width: auto !important; height: auto !important; object-fit: contain !important; margin: 0 auto !important; display: block !important; filter: contrast(1.03) saturate(1.03) !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage::before, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage::after { display: none !important; content: none !important; }',
-          /* HONDA wing pill placed cleanly at TOP-LEFT of visible stage below TikTok top zone (NEVER in center touching tire!) */
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker .brand-logo { position: absolute !important; left: 14px !important; top: 118px !important; bottom: auto !important; transform: none !important; z-index: 20 !important; height: 22px !important; width: fit-content !important; padding: 3px 9px !important; border-radius: 999px !important; background: rgba(255,255,255,0.92) !important; border: 0.5px solid rgba(15,23,42,0.08) !important; box-shadow: 0 1px 4px rgba(15,23,42,0.06) !important; }',
-          'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker .brand-logo { top: 126px !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker .brand-logo img { height: 14px !important; width: auto !important; filter: brightness(0) saturate(100%) !important; }',
           /* Bottom-left Ready Stok & bottom-right UNIT 2026 cleanly aligned at bottom corners */
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlStageStatusPill { position: absolute !important; left: 14px !important; bottom: 8px !important; top: auto !important; right: auto !important; z-index: 20 !important; height: 22px !important; padding: 0 9px !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hml-stage-left-badges { position: absolute !important; right: 14px !important; bottom: 8px !important; left: auto !important; top: auto !important; z-index: 20 !important; }',
@@ -3717,8 +3718,8 @@
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hsEdgePeek { top: 146px !important; bottom: auto !important; z-index: 24 !important; }',
           'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hsEdgePeek { top: 154px !important; }',
           /* Viewer Content Stack: pure clean #FFFFFF resting snugly above #honda-ps-deck */
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary { flex: 0 0 auto !important; background: #FFFFFF !important; padding: 11px 16px 9px !important; border-top: 0 !important; border-bottom: 1px solid #ECECEE !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionSalesCard { flex: 0 0 auto !important; background: #FFFFFF !important; padding: 10px 16px 5px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary { flex: 0 0 auto !important; background: #FFFFFF !important; padding: 10px 16px 8px !important; border-top: 0 !important; border-bottom: 1px solid #ECECEE !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionSalesCard { flex: 0 0 auto !important; background: #FFFFFF !important; padding: 9px 16px 5px !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { flex: 0 0 auto !important; min-height: 0 !important; background: #FFFFFF !important; padding: 4px 16px 10px !important; gap: 5px !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-a { background: #F2F2F7 !important; padding: 6px 11px !important; }',
           /* Host Control Deck: calm #F2F2F7 grouped iOS 27 surface */
@@ -3728,11 +3729,84 @@
       } else if (st.parentNode && st !== document.body.lastElementChild && document.body) {
         document.body.appendChild(st);
       }
+      ensureStageWordmark();
+      syncDeckClearance();
     }
+
+    function getBackdropInfo(raw) {
+      var s = String(raw || '').trim();
+      if (!s || s === '—') return { word: 'BeAT', sub: 'HONDA SERIES' };
+      var upper = s.toUpperCase();
+      if (upper.indexOf('BEAT') !== -1) return { word: 'BeAT', sub: upper.indexOf('STREET') !== -1 ? 'STREET SERIES' : 'COMPACT SERIES' };
+      if (upper.indexOf('VARIO') !== -1) return { word: 'VARIO', sub: upper.indexOf('160') !== -1 ? '160 SERIES' : '125 SERIES' };
+      if (upper.indexOf('PCX') !== -1) return { word: 'PCX', sub: '160 FLAGSHIP' };
+      if (upper.indexOf('STYLO') !== -1) return { word: 'STYLO', sub: '160 RETRO' };
+      if (upper.indexOf('SCOOPY') !== -1) return { word: 'SCOOPY', sub: 'FASHION MATIC' };
+      if (upper.indexOf('GENIO') !== -1) return { word: 'GENIO', sub: 'STYLISH 110' };
+      if (upper.indexOf('ADV') !== -1) return { word: 'ADV', sub: '160 ADVENTURE' };
+      if (upper.indexOf('CBR') !== -1) return { word: 'CBR', sub: 'SPORT SERIES' };
+      if (upper.indexOf('SUPRA') !== -1) return { word: 'SUPRA', sub: 'CUB SERIES' };
+      if (upper.indexOf('REVO') !== -1) return { word: 'REVO', sub: 'CUB SERIES' };
+      if (upper.indexOf('SONIC') !== -1) return { word: 'SONIC', sub: '150R SERIES' };
+      if (upper.indexOf('CRF') !== -1) return { word: 'CRF', sub: 'DUAL SPORT' };
+      if (upper.indexOf('EM1') !== -1) return { word: 'EM1 e:', sub: 'ELECTRIC' };
+      if (upper.indexOf('ICON') !== -1) return { word: 'ICON e:', sub: 'ELECTRIC' };
+      if (upper.indexOf('CUV') !== -1) return { word: 'CUV e:', sub: 'ELECTRIC' };
+      var cleaned = s.replace(/\b(all[\s-]?new|new|honda|cbs|abs|iss|deluxe|prestige|stylish|street|sporty|fashion|fit|smart\s*key|se|special\s*edition|roadsync|std|type|e:hev|\d{3})\b/gi, '').replace(/\s+/g, ' ').trim();
+      var first = (cleaned || s).split(' ')[0] || 'HONDA';
+      return { word: first.toUpperCase(), sub: 'HONDA SERIES' };
+    }
+
+    var _wmObs = null;
+    function ensureStageWordmark() {
+      var stage = document.getElementById('openPicker');
+      if (!stage) return;
+      var wm = document.getElementById('hmlStageWordmark');
+      if (!wm) {
+        wm = document.createElement('div');
+        wm.id = 'hmlStageWordmark';
+        wm.setAttribute('aria-hidden', 'true');
+        stage.insertBefore(wm, stage.firstChild);
+      }
+      var motorEl = document.getElementById('hcsMotor');
+      var info = getBackdropInfo(motorEl ? motorEl.textContent : '');
+      if (wm.textContent !== info.word || wm.getAttribute('data-sub') !== info.sub) {
+        wm.textContent = info.word;
+        wm.setAttribute('data-sub', info.sub);
+      }
+      if (motorEl && !_wmObs && typeof MutationObserver !== 'undefined') {
+        _wmObs = new MutationObserver(function () { ensureStageWordmark(); });
+        _wmObs.observe(motorEl, { childList: true, characterData: true, subtree: true });
+      }
+    }
+
+    var _deckRO = null;
+    function syncDeckClearance() {
+      var body = document.body;
+      if (!body || !body.classList.contains('has-ps-deck') || body.classList.contains('has-live-cam') || body.classList.contains('has-compact-mode')) return;
+      var main = document.querySelector('.main');
+      var deck = document.getElementById('honda-ps-deck');
+      if (!main || !deck) return;
+      if (body.classList.contains('is-deck-collapsed')) {
+        main.style.setProperty('padding-bottom', '68px', 'important');
+        return;
+      }
+      var h = Math.ceil(deck.getBoundingClientRect().height || 0);
+      if (h > 120) {
+        main.style.setProperty('padding-bottom', (h + 2) + 'px', 'important');
+      }
+      if (!_deckRO && typeof ResizeObserver !== 'undefined') {
+        _deckRO = new ResizeObserver(function () { syncDeckClearance(); });
+        _deckRO.observe(deck);
+      }
+    }
+
     if (document.body) applyLock();
     document.addEventListener('DOMContentLoaded', applyLock);
+    window.addEventListener('resize', syncDeckClearance);
     setTimeout(applyLock, 450);
     setTimeout(applyLock, 1200);
+    setTimeout(applyLock, 2500);
   })();
 
 })();
