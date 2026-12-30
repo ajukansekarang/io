@@ -599,6 +599,7 @@
     var hasBareArea = /\b(area|cakupan|jangkauan|area\s*cover|cover\s*area)\b/.test(low);
     var hasAreaKtp = /\b(ktp luar|luar kota|luar bandung|luar bdg|luar jabar|luar provinsi|luar pulau|luar daerah|jateng|jawa\s*tengah|jatim|jawa\s*timur|beda alamat|beda domisili|cover area|area cover|jabar|jawa barat)\b/.test(low);
     var hasProses = /\b(proses|prss|pross|slik|slk|survei|survey|srvy|surve|surpey|acc|approve|aproval|pengajuan|cair|kirim|pengiriman)(?:nya|na)?\b/.test(low) || /\b(berapa lama|sabaraha poe|sabaraha lami|kapan dianter|kapan dikirim|bi checking|bichecking|bi cek|kol\s*[1-5]?|lolos|ditolak|reject)\b/.test(low);
+    var hasLeasing = /\b(leasing|lising|lizing|leas|finance|financing|pembiayaan|multifinance|multi\s*finance|lembaga\s*pembiayaan|fif|fifgroup|oto|oto\s*multiartha|adira|adira\s*finance|bca|bca\s*multifinance|bcamf|mega|mega\s*central|mcf|maf)(?:nya|na)?\b/.test(low) || /\b(pakai|pake|lewat|via|rekanan|mitra|kerja\s*sama|kerjasama|cicil\s*lewat|kredit\s*lewat|ngajuin\s*lewat|ajukan\s*lewat)\s*(leasing|lising|lizing|bank|finance|pembiayaan|fif|oto|adira|bca|mega)\b/.test(low) || /\b(bank|leasing|lising|lizing|finance)\s*(apa|naon|mana|saja|aja)\b/.test(low);
     var hasSyarat = /\b(syarat|syarat2|syarat-syarat|syrt|syart|sarat|sarat2|persyaratan|persyaratana|persaratan|berkas|dokumen|prosedur|ngajuin|ajukan|pengajuan)(?:nya|na)?\b/.test(low) || /\b(ktp|kk|kartu keluarga|slip gaji|perlu apa|butuh apa|bawa apa|apa aja syarat|apa saja syarat|syarat kredit|syarat pengajuan|cara kredit|cara pengajuan|cara ngajuin|cara ajukan)\b/.test(low);
     var hasStokWarna = /\b(ready|redi|redy|rdy|stok|stock|unit|kosong|indent|inden|indn|indenan|warna|wrn|wrna|kelir|doff|dop|matte|glossy|glosy)(?:nya|na)?\b/.test(low) || /\b(ada\s*(unit|ga+|gak|nggak|engga|kah|teu)|aya\s*(teu|warna)|warna\s+naon)\b/.test(low) || (hasStylo && /\baya\b/.test(low));
     var hasAlamat = /\b(alamat|almt|lokasi|loksai|lok|loc|location|tempat|tempatt|posisi|domisili|daerah|wilayah|showroom|shoroom|showrom|sorum|sorom|dealer|deler|diler|deeler|delear|dialer|toko|kantor|cabang|patokan|titik|cibiru|cinunuk|jam operasional)(?:nya|na)?\b/.test(low) || /\b(dimana|di mana|dimna|dmna|dmana|dmn|palih mana|beulah mana|belah mana|ti mana|buka jam|maps|map|gmaps|google maps|shareloc|sharelock|share loc|serlok|bisa mampir|datang langsung|mampir langsung|bandung mana|bdg mana|cimahi mana|daerah mana|sebelah mana|deket mana|dekat mana)\b/.test(low) ||
@@ -645,6 +646,9 @@
     }
     if (hasProses) {
       return { topic: 'proses', icon: '⚡', text: 'Proses 1–2 hari · Cek SLIK & survei · Ajukan lewat link di bio' };
+    }
+    if (hasLeasing) {
+      return { topic: 'leasing', icon: '🏦', text: 'Leasing resmi: FIF, OTO, Adira, BCA & Mega · Cek via WA link bio' };
     }
     if (hasSyarat) {
       return { topic: 'syarat', icon: '📋', text: 'Syarat: KTP & KK · Kirim berkas via WA di link bio' };

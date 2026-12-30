@@ -1311,6 +1311,16 @@
       return { text: pickFrom(colorList, idx), banner: 'Cek Stok Warna', shortBubble: 'Cek warna di WA!' };
     }
 
+    // 5b. Leasing / pembiayaan resmi (FIF, OTO, Adira, BCA, Mega)
+    if ((detail && detail.topic === 'leasing') || /\b(leasing|lising|lizing|finance|financing|pembiayaan|multifinance|multi\s*finance|fif|fifgroup|oto|adira|bca|bcamf|mega|mcf|maf)\b/.test(comment) || /\b(bank|leasing|lising|finance)\s*(apa|naon|mana|saja|aja)\b/.test(comment)) {
+      var leasingList = [
+        'Untuk pembiayaan atau leasing resmi kita kerja sama lengkap ya ' + who + 'ada FIF, OTO, Adira, BCA, sama Mega. Nanti tim bantu pilihin yang paling cocok dan gampang ACC buat kamu!',
+        'Aman ' + who + 'pilihan leasing kita banyak banget: ada FIF, OTO, Adira, BCA Multifinance, dan Mega. Tinggal chat WA di bio buat dibantu cek jalur yang paling enak!',
+        'Bisa lewat FIF, OTO, Adira, BCA, atau Mega ya ' + who + 'semua rekanan resmi dealer kita. Langsung aja klik WA di bio kalau mau dibantu pengajuan!'
+      ];
+      return { text: pickFrom(leasingList, idx), waText: '🏦 Leasing resmi: FIF, OTO, Adira, BCA & Mega', banner: 'LEASING', shortBubble: 'FIF · OTO · Adira · BCA · Mega' };
+    }
+
     // 6. Syarat / berkas / proses / ACC / SLIK / survei
     if ((detail && detail.topic === 'proses') || /\b(syarat|persyaratan|berkas|ktp|kk|kartu keluarga|slik|bi check|survei|survey|acc|lolos|tolak|proses|berapa hari|lama)\b/.test(comment)) {
       var prosesList = [

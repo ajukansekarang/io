@@ -2941,7 +2941,12 @@
       if (/\b(fitur|spek|smartkey|keyless|abs|cbs|roadsync|cc|irit|bagasi)\b/.test(c)) {
         return { tag: 'FITUR', ans: 'Fitur unggulan ' + (m || 'unit ini') + ' udah tampil di badge atas ya ' + who + '. Mau brosur lengkapnya? WA aja santai!' };
       }
-      if (t === 'syarat' || /\b(ktp|kk|syarat|berkas|proses|acc|slik|survei|survey)\b/.test(c)) {
+      if (t === 'leasing' || /\b(leasing|lising|lizing|finance|financing|pembiayaan|multifinance|fif|fifgroup|oto|adira|bca|bcamf|mega|mcf|maf)\b/.test(c) || /\b(bank|leasing|lising|finance)\s*(apa|naon|mana|saja|aja)\b/.test(c)) {
+        try { if (window.hondaShowInfoCard) window.hondaShowInfoCard('leasing'); } catch (e) {}
+        return { tag: 'LEASING', ans: '🏦 Leasing resmi: FIF, OTO, Adira, BCA & Mega · Dibantu pilihin yang paling cocok via WA' };
+      }
+      if (t === 'syarat' || /\b(ktp|kk|syarat|persyaratan|berkas|proses|acc|slik|survei|survey)\b/.test(c)) {
+        try { if (window.hondaShowInfoCard) window.hondaShowInfoCard('syarat'); } catch (e) {}
         return { tag: 'SYARAT', ans: '📄 KTP + KK aja ' + who + ' · Proses 1–2 hari kerja, dibantu sampai ACC' };
       }
       if (t === 'tukar_tambah' || /\b(tukar\s*tambah|tt\b|trade\s*in|bekas)\b/.test(c)) {
@@ -2951,6 +2956,7 @@
         return { tag: 'ONGKIR', ans: '🚚 Bandung Kota, Kab. Bandung & KBB free ongkir ya ' + who + '!' };
       }
       if (t === 'wa' || t === 'alamat' || /\b(wa\b|nomor|lokasi|dealer|alamat|cibiru|cinunuk|maps)\b/.test(c)) {
+        try { if (window.hondaShowInfoCard) window.hondaShowInfoCard('lokasi'); } catch (e) {}
         return { tag: 'LOKASI', ans: '📍 Daya Motor Cibiru · Shareloc / tanya santai klik WA hijau di atas' };
       }
       if (t === 'promo' || /\b(promo|diskon|bonus|potongan|subsidi)\b/.test(c)) {
@@ -3692,7 +3698,7 @@
           '#psSettingsSheet .pss-head { background: #F2F2F7 !important; border-bottom: 1px solid rgba(15,23,42,0.08) !important; }',
           '#psSettingsSheet .pss-list { background: #F2F2F7 !important; }',
           '#psSettingsSheet .pss-row { background: #FFFFFF !important; border-bottom: 1px solid rgba(15,23,42,0.06) !important; padding: 12px 14px !important; }',
-          /* ==== v514: Seamless Studio Stage + Soft Balanced Shadow + Zero Notch Deck + Smart Wordmark ==== */
+          /* ==== v515: Seamless Studio Stage + Soft Balanced Shadow + Zero Notch Deck + Smart Wordmark ==== */
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header { display: none !important; height: 0 !important; padding: 0 !important; margin: 0 !important; }',
           /* Pure #FFFFFF lower canvas behind rounded deck corners -> ZERO gray triangles/notches! */
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode), html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack { background: #FFFFFF !important; }',
@@ -3730,6 +3736,47 @@
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionSalesCard { flex: 0 0 auto !important; background: #FFFFFF !important; padding: 9px 16px 6px !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { flex: 0 0 auto !important; min-height: 0 !important; background: #FFFFFF !important; padding: 5px 16px 12px !important; gap: 5px !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-a { background: #F2F2F7 !important; padding: 6px 11px !important; }',
+          /* ==== v515: Unified iOS 27 Monochrome — Info Card (Lokasi/Persyaratan/Leasing) + Tipe Motor + Pengaturan + Komen Tab ==== */
+          '#hmlInfoCard { position: fixed; left: 16px; right: 16px; top: 148px; z-index: 95; background: rgba(255,255,255,0.98); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border: 0.75px solid rgba(15,23,42,0.09); border-radius: 18px; padding: 14px 15px 13px; box-shadow: 0 12px 32px rgba(15,23,42,0.12), 0 1px 3px rgba(15,23,42,0.06); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", sans-serif; color: #1D1D1F; opacity: 0; transform: translateY(-10px) scale(0.98); pointer-events: none; transition: opacity 220ms ease, transform 240ms cubic-bezier(0.22,1,0.36,1); }',
+          '#hmlInfoCard.is-open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }',
+          '#hmlInfoCard .hic-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }',
+          '#hmlInfoCard .hic-kicker { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6E6E73; }',
+          '#hmlInfoCard .hic-close { width: 24px; height: 24px; border-radius: 50%; border: 0; background: #F2F2F7; color: #1D1D1F; font-size: 15px; font-weight: 600; line-height: 1; display: grid; place-items: center; cursor: pointer; }',
+          '#hmlInfoCard .hic-title { font-size: 15.5px; font-weight: 700; letter-spacing: -0.025em; color: #1D1D1F; margin-bottom: 4px; }',
+          '#hmlInfoCard .hic-desc { font-size: 12px; font-weight: 400; color: #3A3A3C; line-height: 1.42; }',
+          '#hmlInfoCard .hic-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }',
+          '#hmlInfoCard .hic-chip { padding: 5px 11px; border-radius: 999px; background: #F2F2F7; border: 0.5px solid rgba(15,23,42,0.08); font-size: 11.5px; font-weight: 600; color: #1D1D1F; letter-spacing: -0.01em; }',
+          '#hmlInfoCard .hic-foot { margin-top: 10px; padding-top: 8px; border-top: 1px solid #ECECEE; display: flex; align-items: center; justify-content: space-between; gap: 8px; }',
+          '#hmlInfoCard .hic-note { font-size: 10.5px; font-weight: 400; color: #8E8E93; }',
+          '#hmlInfoCard .hic-cta { border: 0; border-radius: 999px; background: #1D1D1F; color: #FFFFFF; font-size: 11px; font-weight: 600; padding: 6px 12px; cursor: pointer; white-space: nowrap; }',
+          '#honda-afk-banner, #honda-ios-chat-toast, #honda-ios-reply-toast, .live-toast, #liveInfoCard, .info-card, .dealer-card, .syarat-card { background: rgba(255,255,255,0.97) !important; color: #1D1D1F !important; border: 0.75px solid rgba(15,23,42,0.09) !important; box-shadow: 0 8px 24px rgba(15,23,42,0.10) !important; border-radius: 16px !important; }',
+          '#honda-afk-banner *, #honda-ios-chat-toast *, #honda-ios-reply-toast * { color: #1D1D1F !important; }',
+          '#sheet { background: #FFFFFF !important; color: #1D1D1F !important; }',
+          '#sheet .sheet-head, #sheet .sheet-top, #sheet .sheet-header { background: #FFFFFF !important; border-bottom: 1px solid #ECECEE !important; }',
+          '#sheet .sheet-list { background: #F2F2F7 !important; }',
+          '#sheet .sheet-list [class*="thumb"], #sheet .sheet-list [class*="img-wrap"] { background: #F7F8FA !important; border-radius: 10px !important; }',
+          '#sheet [class*="badge"], #sheet [class*="pill"] { background: #F2F2F7 !important; color: #3A3A3C !important; border: 0 !important; box-shadow: none !important; }',
+          '#psSettingsSheet, #psSettingsSheet .pss-scroll, #psSettingsSheet .pss-body, #psSettingsSheet .pss-list { background: #F2F2F7 !important; color: #1D1D1F !important; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", sans-serif !important; }',
+          '#psSettingsSheet .pss-head, #psSettingsSheet .pss-header { background: #F2F2F7 !important; border-bottom: 1px solid rgba(15,23,42,0.08) !important; color: #1D1D1F !important; }',
+          '#psSettingsSheet .pss-title { color: #1D1D1F !important; font-weight: 700 !important; letter-spacing: -0.02em !important; }',
+          '#psSettingsSheet .pss-close { background: #E5E5EA !important; color: #1D1D1F !important; border: 0 !important; box-shadow: none !important; }',
+          '#psSettingsSheet .pss-stats, #psSettingsSheet .pss-stat, #psSettingsSheet .pss-card { background: #FFFFFF !important; border: 0.5px solid rgba(15,23,42,0.07) !important; box-shadow: none !important; color: #1D1D1F !important; border-radius: 14px !important; }',
+          '#psSettingsSheet .pss-row { background: #FFFFFF !important; border-bottom: 1px solid #ECECEE !important; box-shadow: none !important; }',
+          '#psSettingsSheet .pss-name, #psSettingsSheet .pss-row strong { color: #1D1D1F !important; font-weight: 600 !important; font-size: 13.5px !important; }',
+          '#psSettingsSheet .pss-desc, #psSettingsSheet .pss-sub, #psSettingsSheet .pss-meta, #psSettingsSheet .pss-hint { color: #6E6E73 !important; font-weight: 400 !important; font-size: 11.5px !important; }',
+          '#psSettingsSheet .pss-seg { background: rgba(118,118,128,0.12) !important; border: 0 !important; box-shadow: none !important; border-radius: 10px !important; padding: 2px !important; }',
+          '#psSettingsSheet .pss-seg-btn { background: transparent !important; color: #3A3A3C !important; border: 0 !important; box-shadow: none !important; font-weight: 500 !important; }',
+          '#psSettingsSheet .pss-seg-btn.is-on { background: #1D1D1F !important; color: #FFFFFF !important; font-weight: 600 !important; box-shadow: none !important; border-radius: 8px !important; }',
+          '#psSettingsSheet button:not(.pss-seg-btn):not(.pss-close):not(.pss-toggle):not(.is-on) { background: #FFFFFF !important; border: 1px solid #E5E5EA !important; color: #1D1D1F !important; box-shadow: none !important; border-radius: 10px !important; }',
+          '#psSettingsSheet .pss-toggle.is-on, #psSettingsSheet .pss-switch.is-on, #psSettingsSheet input[type="checkbox"]:checked { background: #34C759 !important; accent-color: #34C759 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-head, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-qhead { background: transparent !important; border-bottom: 0 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-qmode-btn { background: #FFFFFF !important; border: 1px solid #E5E5EA !important; color: #3A3A3C !important; box-shadow: none !important; font-weight: 500 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-qmode-btn.is-on, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-qmode-btn.is-queue { background: #1D1D1F !important; border-color: #1D1D1F !important; color: #FFFFFF !important; font-weight: 600 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-list, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slide-inbox-inner { background: #FFFFFF !important; border: 0.5px solid rgba(15,23,42,0.08) !important; border-radius: 14px !important; box-shadow: none !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-item, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-qitem { background: #FFFFFF !important; border-bottom: 1px solid #ECECEE !important; box-shadow: none !important; color: #1D1D1F !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-user, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-quser { color: #1D1D1F !important; font-weight: 600 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-text, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-qtext { color: #3A3A3C !important; font-weight: 400 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-empty, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-qempty { color: #8E8E93 !important; font-weight: 400 !important; }',
           /* Host Control Deck: seamless rounded iOS 27 surface resting cleanly on pure #FFFFFF (ZERO notch gap, ZERO harsh shadow!) */
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck { background: #F2F2F7 !important; border-radius: 20px 20px 0 0 !important; border-top: 0.75px solid rgba(15,23,42,0.08) !important; box-shadow: none !important; }'
         ].join('\n');
@@ -3848,6 +3895,66 @@
     }
     setTimeout(applyLock, 450);
     setTimeout(applyLock, 1200);
+
+    var _hicTimer = null;
+    window.hondaShowInfoCard = function (kind) {
+      var k = String(kind || '').toLowerCase();
+      var MAP = {
+        leasing: {
+          kicker: 'PEMBIAYAAN RESMI',
+          title: 'Mitra Leasing Daya Motor',
+          desc: 'Pilihan rekanan resmi lengkap. Tim bantu pilihin jalur yang paling cocok dan gampang ACC.',
+          chips: ['FIF', 'OTO', 'Adira', 'BCA', 'Mega'],
+          note: 'Resmi & aman · Dibantu sampai ACC',
+          cta: 'Chat WA'
+        },
+        syarat: {
+          kicker: 'PERSYARATAN KREDIT',
+          title: 'Cukup KTP & Kartu Keluarga',
+          desc: 'Pengajuan simpel tanpa ribet. Estimasi proses 1–2 hari kerja, survei dibantu santai.',
+          chips: ['KTP', 'KK', 'Proses 1–2 Hari'],
+          note: 'Tanya berkas tambahan via WA',
+          cta: 'Chat WA'
+        },
+        lokasi: {
+          kicker: 'LOKASI DEALER',
+          title: 'Daya Motor Cibiru',
+          desc: 'Melayani Bandung Kota, Kabupaten Bandung & Bandung Barat (KBB). Free ongkir Bandung Raya.',
+          chips: ['Bandung Kota', 'Kab. Bandung', 'KBB', 'Free Ongkir'],
+          note: 'Kode lokasi: 3P8C+5J',
+          cta: 'Chat WA'
+        }
+      };
+      var data = MAP[k];
+      if (!data) return;
+      var el = document.getElementById('hmlInfoCard');
+      if (!el) {
+        el = document.createElement('div');
+        el.id = 'hmlInfoCard';
+        el.setAttribute('role', 'dialog');
+        el.setAttribute('aria-live', 'polite');
+        document.body.appendChild(el);
+      }
+      var chipsHtml = data.chips.map(function (c) { return '<span class="hic-chip">' + c + '</span>'; }).join('');
+      el.innerHTML =
+        '<div class="hic-head"><span class="hic-kicker">' + data.kicker + '</span><button type="button" class="hic-close" aria-label="Tutup">×</button></div>' +
+        '<div class="hic-title">' + data.title + '</div>' +
+        '<div class="hic-desc">' + data.desc + '</div>' +
+        '<div class="hic-chips">' + chipsHtml + '</div>' +
+        '<div class="hic-foot"><span class="hic-note">' + data.note + '</span><button type="button" class="hic-cta">' + data.cta + '</button></div>';
+      var clsBtn = el.querySelector('.hic-close');
+      if (clsBtn) clsBtn.onclick = function () { el.classList.remove('is-open'); };
+      var ctaBtn = el.querySelector('.hic-cta');
+      if (ctaBtn) ctaBtn.onclick = function () {
+        el.classList.remove('is-open');
+        var wa = document.getElementById('dionWaBtn') || document.querySelector('#dionSalesCard button, #dionSalesCard a');
+        if (wa) wa.click();
+      };
+      requestAnimationFrame(function () { el.classList.add('is-open'); });
+      if (_hicTimer) clearTimeout(_hicTimer);
+      _hicTimer = setTimeout(function () { el.classList.remove('is-open'); }, 10000);
+    };
+
     setTimeout(applyLock, 2500);
   })();
 
