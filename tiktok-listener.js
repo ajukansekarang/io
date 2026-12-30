@@ -673,6 +673,27 @@
     }
     return null;
   }
+  window.hondaAiClassify = function (commentText) {
+    var q = String(commentText || '').trim();
+    if (!q || typeof fetch !== 'function') return Promise.resolve(null);
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var tm = setTimeout(function () { if (ctrl) try { ctrl.abort(); } catch (e) {} }, 2500);
+    return fetch('http://127.0.0.1:8081/classify?q=' + encodeURIComponent(q), ctrl ? { signal: ctrl.signal, cache: 'no-store' } : { cache: 'no-store' })
+      .then(function (r) { clearTimeout(tm); return r.ok ? r.json() : null; })
+      .then(function (j) { return (j && j.ok) ? j : null; })
+      .catch(function () { clearTimeout(tm); return null; });
+  };
+  window.hondaAiAsk = function (question, motorHint) {
+    var q = String(question || '').trim();
+    if (!q || typeof fetch !== 'function') return Promise.resolve(null);
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var tm = setTimeout(function () { if (ctrl) try { ctrl.abort(); } catch (e) {} }, 5000);
+    var url = 'http://127.0.0.1:8081/ask?q=' + encodeURIComponent(q) + (motorHint ? '&motor=' + encodeURIComponent(String(motorHint)) : '');
+    return fetch(url, ctrl ? { signal: ctrl.signal, cache: 'no-store' } : { cache: 'no-store' })
+      .then(function (r) { clearTimeout(tm); return r.ok ? r.json() : null; })
+      .then(function (j) { return (j && j.ok && j.answer) ? j : null; })
+      .catch(function () { clearTimeout(tm); return null; });
+  };
   window.detectHondaInfoTopic = detectInfoTopic;
 
   function flushUserPending(uKey) {

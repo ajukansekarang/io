@@ -2643,7 +2643,8 @@
             _zDesc.textContent = 'API Key belum di-set di Termux';
             _zDesc.style.color = '#DC2626';
           } else {
-            _zDesc.textContent = 'Aktif (' + (j.voice || 'Zephyr') + ') · OK ' + (st.zephyrOk || 0) + ' · Cache ' + cFiles + ' · Key ' + keys;
+            var extraInfo = (j && j.totalSlots ? ' · Slot ' + (j.availableSlots || 0) + '/' + j.totalSlots : '') + (j && typeof j.askCacheCount === 'number' ? ' · Ask ' + j.askCacheCount : '') + (j && typeof j.classifyCacheCount === 'number' ? ' · Cls ' + j.classifyCacheCount : '');
+            _zDesc.textContent = 'Aktif (' + (j.voice || 'Zephyr') + ') · WAV ' + cFiles + ' · Key ' + keys + extraInfo;
             _zDesc.style.color = '#16A34A';
           }
         })
@@ -2660,7 +2661,8 @@
                 _zDesc.textContent = 'LIMIT/JEDA ' + cdSec + ' dtk · OK ' + (st.zephyrOk || 0) + ' · Cache ' + cFiles + ' · Key ' + keys;
                 _zDesc.style.color = '#D97706';
               } else {
-                _zDesc.textContent = 'Aktif (' + (j.voice || 'Zephyr') + ') via localhost · OK ' + (st.zephyrOk || 0) + ' · Cache ' + cFiles + ' · Key ' + keys;
+                var extraInfoL = (j && j.totalSlots ? ' · Slot ' + (j.availableSlots || 0) + '/' + j.totalSlots : '') + (j && typeof j.askCacheCount === 'number' ? ' · Ask ' + j.askCacheCount : '') + (j && typeof j.classifyCacheCount === 'number' ? ' · Cls ' + j.classifyCacheCount : '');
+                _zDesc.textContent = 'Aktif (' + (j.voice || 'Zephyr') + ') · WAV ' + cFiles + ' · Key ' + keys + extraInfoL;
                 _zDesc.style.color = '#16A34A';
               }
             })
