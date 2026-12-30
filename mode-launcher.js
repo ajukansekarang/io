@@ -1534,6 +1534,10 @@
       if (op && uBadges && uBadges.parentNode !== op) {
         op.appendChild(uBadges);
       }
+      var bLogo = document.querySelector('.header .brand-logo');
+      if (op && bLogo && bLogo.parentNode !== op) {
+        op.appendChild(bLogo);
+      }
     } catch (eV500) {}
     document.getElementById('hcsDpApply').addEventListener('click', applyTypedDp);
     document.getElementById('hcsDpInput').addEventListener('keydown', function (e) {
@@ -3687,7 +3691,32 @@
           '#psSettingsSheet { background: #F2F2F7 !important; }',
           '#psSettingsSheet .pss-head { background: #F2F2F7 !important; border-bottom: 1px solid rgba(15,23,42,0.08) !important; }',
           '#psSettingsSheet .pss-list { background: #F2F2F7 !important; }',
-          '#psSettingsSheet .pss-row { background: #FFFFFF !important; border-bottom: 1px solid rgba(15,23,42,0.06) !important; padding: 12px 14px !important; }'
+          '#psSettingsSheet .pss-row { background: #FFFFFF !important; border-bottom: 1px solid rgba(15,23,42,0.06) !important; padding: 12px 14px !important; }',
+          /* ==== v508: True TikTok Live Safe Zone (clear top 156px!) + Toned Studio Slate Palette (Anti-Blinding-White) ==== */
+          /* Soft dark top vignette so TikTok white clock/5G/72%/Gabung/Peringkat stay crisp */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header { display: none !important; height: 0 !important; padding: 0 !important; margin: 0 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode), html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack { background: #D4DCE6 !important; }',
+          /* Studio Stage: rich cool slate-silver cyclorama with subtle top scrim for TikTok white icons */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker { height: clamp(270px, 33dvh, 316px) !important; min-height: clamp(270px, 33dvh, 316px) !important; padding: max(112px, calc(env(safe-area-inset-top, 42px) + 74px)) 12px 34px !important; justify-content: flex-end !important; background: linear-gradient(180deg, rgba(15,23,42,0.22) 0%, rgba(15,23,42,0.05) 30%, rgba(15,23,42,0) 44%), linear-gradient(180deg, #CFD7E3 0%, #DFE5EE 68%, #C4CDD9 69%, #D1D9E4 100%) !important; border-bottom: 1px solid rgba(15,23,42,0.12) !important; }',
+          'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker { padding-top: max(124px, calc(env(safe-area-inset-top, 48px) + 78px)) !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage { height: clamp(164px, 20.5dvh, 198px) !important; margin: 0 !important; }',
+          /* Move HONDA wing cleanly to bottom-center between Ready Stok (left) & UNIT 2026 (right) — 100% TikTok Safe Zone! */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker .brand-logo { position: absolute !important; left: 50% !important; bottom: 10px !important; top: auto !important; transform: translateX(-50%) !important; z-index: 20 !important; height: 22px !important; width: fit-content !important; padding: 3px 10px !important; border-radius: 999px !important; background: rgba(255,255,255,0.82) !important; border: 0.5px solid rgba(15,23,42,0.10) !important; box-shadow: 0 1px 4px rgba(15,23,42,0.08) !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker .brand-logo img { height: 14px !important; width: auto !important; filter: brightness(0) saturate(100%) !important; }',
+          /* Push robot buddy #hsEdgePeek safely BELOW TikTok Peringkat Game bar */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hsEdgePeek { top: calc(max(114px, calc(env(safe-area-inset-top, 42px) + 76px)) + 44px) !important; z-index: 24 !important; }',
+          'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hsEdgePeek { top: calc(max(126px, calc(env(safe-area-inset-top, 48px) + 80px)) + 44px) !important; }',
+          /* Tier 2 (Viewer Content): Calm off-white #F4F6F9 instead of harsh blinding #FFFFFF */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary { background: #F4F6F9 !important; border-top: 0 !important; border-bottom: 1px solid #D5DCE6 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-grid { border-top: 1px solid #DDE3EC !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionSalesCard { background: #F4F6F9 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { background: #F4F6F9 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-a { background: #E4E9F0 !important; }',
+          /* Tier 3 (Host Control Deck): Deeper calm slate #CFD7E3 so white TikTok chat text & buttons stay clear */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck { background: #CFD7E3 !important; border-top: 1px solid rgba(15,23,42,0.12) !important; box-shadow: 0 -4px 18px rgba(15,23,42,0.10) !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-tabs { background: rgba(15,23,42,0.08) !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-range { background: linear-gradient(90deg, #1D1D1F 0%, #1D1D1F var(--pct, 0%), rgba(15,23,42,0.18) var(--pct, 0%), rgba(15,23,42,0.18) 100%) !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slider-row + .psd-slider-row { border-top: 1px solid rgba(15,23,42,0.08) !important; }'
         ].join('\n');
         (document.body || document.documentElement).appendChild(st);
       } else if (st.parentNode && st !== document.body.lastElementChild && document.body) {
