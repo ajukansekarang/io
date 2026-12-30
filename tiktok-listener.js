@@ -412,7 +412,7 @@
     if (!s) return '';
     if (s.indexOf('scoopy') !== -1 || s.indexOf('scoppy') !== -1 || s.indexOf('scopi') !== -1) return 'scoopy';
     if (s.indexOf('beat') !== -1 || s.indexOf('biet') !== -1) return 'beat';
-    if (s.indexOf('vario 125') !== -1) return 'vario125';
+    if (/vario\s*125/.test(s)) return 'vario125';
     if (s.indexOf('vario') !== -1) return 'vario160';
     if (s.indexOf('stylo') !== -1) return 'stylo';
     if (s.indexOf('pcx') !== -1) return 'pcx';
@@ -486,7 +486,14 @@
 
   function detectNonCatalogBike(rawText) {
     var low = String(rawText || '').toLowerCase();
-    var m = low.match(/\b(crf\s*450|crf\s*1100|africa\s*twin|cb\s*1000\s*r?|cb\s*650\s*r?|cb\s*500\s*[xf]?|cbr\s*600\s*r+|cbr\s*1000\s*r+|gold\s*wing|rebel\s*500|rebel\s*1100|kaisar|rubby?\s*250)\b/);
+    var m = low.match(/\b(crf\s*450\s*[rlx]?|crf\s*1100\s*[a-z]?|africa\s*twin|cb\s*1000\s*r?|cb\s*650\s*r?|cb\s*500\s*[xf]?|cbr\s*600\s*r+|cbr\s*1000\s*r+|gold\s*wing|rebel\s*500|rebel\s*1100|kaisar|rubby?\s*250)\b/);
+    if (!m) return null;
+    return m[0].replace(/\s+/g, ' ').toUpperCase();
+  }
+
+  function detectNonMotorcycle(rawText) {
+    var low = String(rawText || '').toLowerCase();
+    var m = low.match(/\b(brio|mobilio|civic|hr[\s-]*v|cr[\s-]*v|br[\s-]*v|wr[\s-]*v|jazz|city\s*hatchback|accord|odyssey|freed|avanza|xenia|innova|pajero|fortuner|agya|ayla|calya|sigra|raize|rocky|xpander|ertiga|mobil)\b/);
     if (!m) return null;
     return m[0].replace(/\s+/g, ' ').toUpperCase();
   }
@@ -508,9 +515,30 @@
     var s = String(rawText || '').toLowerCase();
     var out = Object.assign({}, parsed);
 
-    // Fix 1: "cicilan 1.5 DP berapa ya" -> 1.5 adalah target cicilan, BUKAN DP!
-    var mCic = s.match(/\b(cicilan|angsuran|angs)\s*(?:nya|na|di|sekitar|kurang\s*lebih|max|maks)?\s*(\d+(?:[.,]\d+)?)\s*(jt|juta|rb|ribu|k)?\b/);
-    if (mCic) {
+    // Fix 1a: "cicilan 2 tahun" / "angsuran 3 thn" / "cicilan 23 bulan" -> durasi TENOR, BUKAN nominal cicilan!
+    var mCicDur = s.match(/\b(cicilan|angsuran|angs)\s*(?:nya|na|yg|yang|untuk|selama)?\s*(\d+)\s*(th|thn|tahun|bln|bulan|x|kali)\b/);
+    if (mCicDur) {
+      var durNum = Number(mCicDur[2]);
+      var durUnit = mCicDur[3];
+      var durNoMoney = !/\b(cicilan|angsuran|angs)\s*(?:nya|na|di|sekitar|max|maks)?\s*\d+(?:[.,]\d+)?\s*(jt|juta|rb|ribu|k)\b/.test(s);
+      if (durNoMoney && out.cicilan && out.cicilan === durNum * 1000000) {
+        out.cicilan = null;
+      }
+      if (/^(th|thn|tahun)$/.test(durUnit)) {
+        var mappedT = durNum === 1 ? 11 : (durNum === 2 ? 23 : (durNum === 3 ? 35 : null));
+        if (mappedT && (out.tenor === null || out.tenor === undefined || out.tenor === 35)) {
+          out.tenor = mappedT;
+          out.hasIntent = true;
+        }
+      } else if ([11, 12, 17, 18, 23, 24, 29, 30, 35, 36].indexOf(durNum) !== -1) {
+        out.tenor = durNum;
+        out.hasIntent = true;
+      }
+    }
+
+    // Fix 1b: "cicilan 1.5 DP berapa ya" -> 1.5 adalah target cicilan, BUKAN DP!
+    var mCic = s.match(/\b(cicilan|angsuran|angs)\s*(?:nya|na|di|sekitar|kurang\s*lebih|max|maks)?\s*(\d+(?:[.,]\d+)?)\s*(jt|juta|rb|ribu|k)?\s*(?!th\b|thn\b|tahun\b|bln\b|bulan\b|x\b|kali\b)\b/);
+    if (mCic && !/\b(cicilan|angsuran|angs)\s*(?:nya|na|di|sekitar|kurang\s*lebih|max|maks)?\s*\d+(?:[.,]\d+)?\s*(th|thn|tahun|bln|bulan|x|kali)\b/.test(s)) {
       var cicAmt = parseIdAmountToken(mCic[2], mCic[3]);
       var asksDp = /\bdp\s*(nya|na)?\s*(berapa|brp|sabaraha|sbrh|piro|\?)/.test(s) || /\b(berapa|brp|sabaraha)\s+dp\b/.test(s);
       if (cicAmt && cicAmt >= 300000 && cicAmt <= 15000000) {
@@ -520,6 +548,13 @@
           out.hasIntent = true;
         }
       }
+    }
+
+    // Fix 1c: Abaikan DP candaan / terlalu kecil (< Rp 100.000, mis. "dp 500 perak", "dp goceng")
+    if (/\bdp\s*(?:se)?(?:goceng|ceban|gopek|seribu|500\s*perak|1000|1k|2k|5k|10k|500)\b/.test(s)) {
+      out.dp = null;
+    } else if (out.dp !== null && out.dp !== undefined && out.dp > 0 && out.dp < 100000) {
+      out.dp = null;
     }
 
     // Fix 2: "ada yg 7 bulan lunas ga" -> jangan dianggap cash!
@@ -633,6 +668,9 @@
     if (hasGreeting) {
       return { topic: 'greet', icon: '👋', text: 'Halo! Mau cek cicilan motor apa?' };
     }
+    if (/\b(led\s*old|old\s*20\d{2}|vario\s*old|beat\s*old|scoopy\s*old|motor\s*bekas|unit\s*bekas|seken|second)\b/.test(low)) {
+      return { topic: 'used_unit', icon: 'ℹ️', text: 'Di sini fokus unit baru Honda ya kak. Untuk tukar tambah atau cek unit baru sejenis, silakan langsung Chat WA.' };
+    }
     return null;
   }
   window.detectHondaInfoTopic = detectInfoTopic;
@@ -647,6 +685,16 @@
     delete userPendingMap[uKey];
 
     if (!autoSimEnabled || !combinedText) return;
+    var nonMoto = detectNonMotorcycle(combinedText);
+    if (nonMoto) {
+      dbgLog('info', { user: displayUser, comment: combinedText, topic: 'non_motorcycle', item: nonMoto });
+      try {
+        window.dispatchEvent(new CustomEvent('honda:live-info', {
+          detail: { topic: 'non_motorcycle', icon: 'ℹ️', text: 'Di sini khusus sepeda motor Honda ya kak, belum melayani ' + nonMoto, user: displayUser, comment: combinedText, motorName: getActiveMotorFallback() || '' }
+        }));
+      } catch (eNm) {}
+      return;
+    }
     var nonCat = detectNonCatalogBike(combinedText);
     if (nonCat) {
       dbgLog('info', { user: displayUser, comment: combinedText, topic: 'non_catalog', bike: nonCat });
@@ -872,7 +920,7 @@
     if (!window.DATA_MOTOR) return matchedName;
     if (/\bcbr\b/.test(s)) {
       if (/(25[05]\s*r{1,3}|250)/.test(s)) {
-        if (/\bqs\b/.test(s) && window.DATA_MOTOR['NEW CBR 250 RR QS RACING RED & TRI-COLOR']) return 'NEW CBR 250 RR QS RACING RED & TRI-COLOR';
+        if (/\b(sp\s*qs|spqs|qs)\b/.test(s) && window.DATA_MOTOR['NEW CBR 250 RR QS RACING RED & TRI-COLOR']) return 'NEW CBR 250 RR QS RACING RED & TRI-COLOR';
         if (/\babs\b/.test(s) && window.DATA_MOTOR['NEW CBR 250 RR ABS MYSTIQUE BLUE']) return 'NEW CBR 250 RR ABS MYSTIQUE BLUE';
         if (window.DATA_MOTOR['NEW CBR 250 RR STANDAR BLACK FREEDOM']) return 'NEW CBR 250 RR STANDAR BLACK FREEDOM';
       }
@@ -880,7 +928,7 @@
         return 'NEW CBR 250 RR STANDAR BLACK FREEDOM';
       }
     }
-    if (/\bcrf\b/.test(s)) {
+    if (/\bcrf\b/.test(s) && !/\bcrf\s*(450|1100)/.test(s)) {
       if (/rally/.test(s) && window.DATA_MOTOR['CRF 250 RALLY']) return 'CRF 250 RALLY';
       if (/\b250\b/.test(s) && window.DATA_MOTOR['CRF 250 L']) return 'CRF 250 L';
       if (window.DATA_MOTOR['CRF150L']) return 'CRF150L';
@@ -896,10 +944,10 @@
       if (!matchedName && window.DATA_MOTOR['New Stylo 160 CBS']) return 'New Stylo 160 CBS';
     }
     var isTopTrim = /(type|tipe|varian)\s*tertinggi|\btertinggi\b|\btermahal\b|\bpaling\s*(tinggi|lengkap|mahal)\b/.test(s);
-    if (/\b(pcx|pck)\b/.test(s) && (isTopTrim || /(burgundy|burgundi|burgendy|bergundy|burgu|roaad|road\s*sync|road\s*sycn|roadsi+nc|roadsyinc|roadsingc|rod\s*sync|sycn|syicyng|rodsing|roadsing|roatsing|roatsinc|rodsinc|roasinc|\brs\b)/.test(s)) && window.DATA_MOTOR['PCX 160 ABS ROADSYNC']) {
+    if (/\b(pcx|pck)\b/.test(s) && (isTopTrim || /(burgundy|burgundi|burgendy|bergundy|burgu|roaad|road\s*sync|road\s*sycn|road\s*syc|roadsi+nc|roadsyinc|roadsingc|roadsyng|rod\s*sync|sycn|syicyng|rodsing|roadsing|roatsing|roatsinc|roatsyng|rodsinc|roasinc|\brs\b)/.test(s)) && window.DATA_MOTOR['PCX 160 ABS ROADSYNC']) {
       return 'PCX 160 ABS ROADSYNC';
     }
-    if (/\badv\b/.test(s) && (isTopTrim || /(road\s*sync|road\s*sycn|roadsi+nc|roadsyinc|roadsingc|rod\s*sync|sycn|\broads\b|rodsing|roadsing|roatsing|roatsinc|rodsinc|roasinc)/.test(s)) && window.DATA_MOTOR['ADV 160 ABS ROADSYNC']) {
+    if (/\badv\b/.test(s) && (isTopTrim || /(road\s*sync|road\s*sycn|road\s*syc|roadsi+nc|roadsyinc|roadsingc|roadsyng|rod\s*sync|sycn|\broads\b|rodsing|roadsing|roatsing|roatsinc|roatsyng|rodsinc|roasinc)/.test(s)) && window.DATA_MOTOR['ADV 160 ABS ROADSYNC']) {
       return 'ADV 160 ABS ROADSYNC';
     }
     if (/\b(stlyo|staylo|sylo|stylio|stilo|styloo|stylo)\b/.test(s) && isTopTrim && window.DATA_MOTOR['New Stylo 160 ABS SE']) {
@@ -929,6 +977,11 @@
     }
     if (/\bvario\b/.test(s) && /\bevo\b/.test(s) && /\b(abs|abz)\b/.test(s) && window.DATA_MOTOR['VARIO EVO 160 ABS']) {
       return 'VARIO EVO 160 ABS';
+    }
+    if (/\bvario\s*125\b/.test(s) && !/\b160\b|\bevo\b/.test(s)) {
+      if (/\biss\b/.test(s) && window.DATA_MOTOR['All New Vario 125 CBS ISS']) return 'All New Vario 125 CBS ISS';
+      if (/\bstr[eai]+t\b/.test(s) && window.DATA_MOTOR['All New Vario 125 Street']) return 'All New Vario 125 Street';
+      if (window.DATA_MOTOR['All New Vario 125 CBS']) return 'All New Vario 125 CBS';
     }
     if (/\bvario\b/.test(s) && /\biss\b/.test(s) && !/160|evo|street/.test(s) && window.DATA_MOTOR['All New Vario 125 CBS ISS']) {
       return 'All New Vario 125 CBS ISS';
@@ -1073,6 +1126,16 @@
       }
       var uRaw = msg.user || 'penonton';
       var uKeyQuick = String(uRaw).toLowerCase().trim() || 'penonton';
+      var nonMotoQ = detectNonMotorcycle(c);
+      if (nonMotoQ) {
+        dbgLog('info', { user: uRaw, comment: c, topic: 'non_motorcycle', item: nonMotoQ });
+        try {
+          window.dispatchEvent(new CustomEvent('honda:live-info', {
+            detail: { topic: 'non_motorcycle', icon: 'ℹ️', text: 'Di sini khusus sepeda motor Honda ya kak, belum melayani ' + nonMotoQ, user: uRaw, comment: c, motorName: getActiveMotorFallback() || '' }
+          }));
+        } catch (eNmQ) {}
+        return;
+      }
       var nonCatQ = detectNonCatalogBike(c);
       if (nonCatQ) {
         dbgLog('info', { user: uRaw, comment: c, topic: 'non_catalog', bike: nonCatQ });
