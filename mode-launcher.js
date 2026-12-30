@@ -3716,7 +3716,32 @@
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck { background: #CFD7E3 !important; border-top: 1px solid rgba(15,23,42,0.12) !important; box-shadow: 0 -4px 18px rgba(15,23,42,0.10) !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-tabs { background: rgba(15,23,42,0.08) !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-range { background: linear-gradient(90deg, #1D1D1F 0%, #1D1D1F var(--pct, 0%), rgba(15,23,42,0.18) var(--pct, 0%), rgba(15,23,42,0.18) 100%) !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slider-row + .psd-slider-row { border-top: 1px solid rgba(15,23,42,0.08) !important; }'
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slider-row + .psd-slider-row { border-top: 1px solid rgba(15,23,42,0.08) !important; }',
+          /* ==== v509: Proportional Bike Framing + Soft Directional Side Spotlight Shadow ==== */
+          /* Subtle upper-right key-light beam on the studio stage (like a showroom spotlight) */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker { background: linear-gradient(180deg, rgba(15,23,42,0.22) 0%, rgba(15,23,42,0.05) 30%, rgba(15,23,42,0) 44%), radial-gradient(ellipse 68% 58% at 78% 36%, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0.12) 45%, rgba(255,255,255,0) 72%), linear-gradient(180deg, #CFD7E3 0%, #DFE5EE 68%, #C4CDD9 69%, #D1D9E4 100%) !important; }',
+          /* Lock bike stage so ALL Honda models fit proportionally (never overflow into TikTok top bar!) */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage { display: flex !important; align-items: flex-end !important; justify-content: center !important; height: clamp(152px, 19dvh, 182px) !important; width: 100% !important; overflow: hidden !important; position: relative !important; padding: 0 8px 6px !important; box-sizing: border-box !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-img { position: relative !important; z-index: 2 !important; transform: none !important; max-width: 78% !important; max-height: 92% !important; width: auto !important; height: auto !important; object-fit: contain !important; margin: 0 auto !important; display: block !important; filter: contrast(1.04) saturate(1.03) !important; }',
+          /* Subtle side-cast floor shadow trailing gently lower-left (from upper-right spotlight, NOT stacked directly under tires) */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage::before { content: "" !important; display: block !important; position: absolute !important; left: 42% !important; bottom: 5px !important; width: min(56%, 200px) !important; height: 14px !important; border-radius: 50% !important; transform: translateX(-50%) skewX(-30deg) !important; background: linear-gradient(90deg, rgba(15,23,42,0.03) 0%, rgba(15,23,42,0.16) 45%, rgba(15,23,42,0.05) 100%) !important; z-index: 1 !important; pointer-events: none !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage::after { display: none !important; content: none !important; }',
+          /* ==== v510: Shift Entire Content Block Down to Fill Bottom Gap + Keep Top 156px 100% Clear for TikTok Live ==== */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main { padding: 0 0 264px 0 !important; min-height: 100dvh !important; display: flex !important; flex-direction: column !important; justify-content: flex-end !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack { flex: 1 1 auto !important; display: flex !important; flex-direction: column !important; justify-content: flex-end !important; min-height: 0 !important; }',
+          /* Extra height lives strictly at the TOP of #openPicker (clean studio air behind TikTok top bar!) */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker { flex: 1 1 auto !important; height: auto !important; min-height: clamp(320px, 39dvh, 390px) !important; padding: max(148px, calc(env(safe-area-inset-top, 44px) + 104px)) 12px 38px !important; display: flex !important; flex-direction: column !important; justify-content: flex-end !important; align-items: center !important; }',
+          'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker { padding-top: max(158px, calc(env(safe-area-inset-top, 50px) + 108px)) !important; }',
+          /* Proportional bike framing (keeps v509 exact sizing) */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-stage { flex: 0 0 auto !important; height: clamp(160px, 20dvh, 196px) !important; width: 100% !important; display: flex !important; align-items: flex-end !important; justify-content: center !important; overflow: hidden !important; padding: 0 8px 4px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .hs-bike-img { max-width: 78% !important; max-height: 92% !important; width: auto !important; height: auto !important; transform: none !important; object-fit: contain !important; }',
+          /* Zero dead gap below WA chat bubble — sits snugly right above #honda-ps-deck */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary { flex: 0 0 auto !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionSalesCard { flex: 0 0 auto !important; padding: 11px 16px 6px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { flex: 0 0 auto !important; min-height: 0 !important; padding: 4px 16px 14px !important; gap: 6px !important; }',
+          /* Robot buddy #hsEdgePeek sits ABOVE the bike zone, clear of TikTok Peringkat AND clear of UNIT 2026 / Rp price! */
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hsEdgePeek { top: max(152px, calc(env(safe-area-inset-top, 44px) + 108px)) !important; bottom: auto !important; z-index: 24 !important; }',
+          'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hsEdgePeek { top: max(162px, calc(env(safe-area-inset-top, 50px) + 112px)) !important; }'
         ].join('\n');
         (document.body || document.documentElement).appendChild(st);
       } else if (st.parentNode && st !== document.body.lastElementChild && document.body) {
