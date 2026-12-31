@@ -73,6 +73,7 @@
       ts: d.toISOString(),
       t: formatTime(d),
       type: String(type || 'log'),
+      account: String((data && data.account) || window.__activeTikTokAccount || '').replace(/^@/, '').toLowerCase() || 'umum',
       mode: (document.body && document.body.classList.contains('has-live-cam')) ? 'kamera' : ((document.body && document.body.classList.contains('has-game-mode')) ? 'game' : ((document.body && document.body.classList.contains('has-compact-mode')) ? 'kalkulator' : 'live'))
     }, data || {});
 
@@ -112,20 +113,23 @@
 
   function exportJson() {
     var d = new Date();
+    var exportAcc = (activeFilter.indexOf('acc:') === 0) ? activeFilter.slice(4) : '';
+    var exportEntries = exportAcc ? entries.filter(function (e) { return String(e.account || '').replace(/^@/, '').toLowerCase() === exportAcc; }) : entries;
     var payload = {
-      app: 'honda-live-simulator',
+      app: 'honda-live-log',
       version: APP_VERSION,
+      accountFilter: exportAcc || 'all',
       exportedAt: d.toISOString(),
       userAgent: navigator.userAgent,
       screen: { width: window.innerWidth, height: window.innerHeight },
       stats: getStats(),
-      entries: entries
+      entries: exportEntries
     };
     var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = 'honda-live-log-' + formatFilenameTime(d) + '.json';
+    a.download = 'honda-live-log-' + (exportAcc ? (exportAcc + '-') : '') + formatFilenameTime(d) + '.json';
     document.body.appendChild(a);
     a.click();
     setTimeout(function () {
@@ -165,6 +169,7 @@
     if (activeFilter === 'mode_live') return (!isGameEntry && (!e.mode || e.mode === 'live' || e.mode === 'kalkulator'));
     if (activeFilter === 'mode_kamera') return !isGameEntry && e.mode === 'kamera';
     if (activeFilter === 'mode_game') return isGameEntry;
+    if (activeFilter.indexOf('acc:') === 0) return String(e.account || '').replace(/^@/, '').toLowerCase() === activeFilter.slice(4);
     if (activeFilter === 'no_change') return e.type === 'sim' && e.changed === false;
     return e.type === activeFilter;
   }
@@ -387,7 +392,9 @@
       { id: activeFilter.indexOf('mode_') === 0 ? activeFilter : 'all', label: (activeFilter === 'mode_game' ? 'Game' : (activeFilter === 'mode_kamera' ? 'Kamera' : 'Live')) },
       { id: 'unrecognized', label: 'Tak Dipahami' },
       { id: 'no_change', label: 'Tdk Berubah' },
-      { id: 'sim', label: 'Simulasi' },
+      { id: 'acc:bandung_honda', label: '@bandung_honda' },
+      { id: 'acc:bintang_honda', label: '@bintang_honda' },
+      { id: 'sim', label: 'Hitungan' },
       { id: 'info', label: 'Info' },
       { id: 'error', label: 'Error' }
     ];

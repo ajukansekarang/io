@@ -1052,8 +1052,9 @@
         otrEl.textContent = otrNum ? formatRp(otrNum) : otrRaw;
       }
     }
-    var ruleDpObj = (window.PROMO_RULES && window.PROMO_RULES[motorName] && window.PROMO_RULES[motorName].promos)
-      ? window.PROMO_RULES[motorName].promos[String(tenorNum)] : null;
+    var motorKeyUpper = String(motorName || '').trim().toUpperCase();
+    var ruleDpRoot = (window.PROMO_RULES && (window.PROMO_RULES[motorName] || window.PROMO_RULES[motorKeyUpper])) || null;
+    var ruleDpObj = (ruleDpRoot && ruleDpRoot.promos) ? ruleDpRoot.promos[String(tenorNum)] : null;
     var subDpAmt = Number((pSt && (pSt.subsidiDp || pSt.dpSubsidi || pSt.dpDiscount || pSt.discountDp)) || (ruleDpObj && ruleDpObj.subsidiDp) || 0);
     var rawOrigDp = Number((pSt && (pSt.trueDp || pSt.origDp || pSt.oldDp || pSt.baseDp || pSt.dp)) || 0);
     var origDp = (rawOrigDp > finalDp) ? rawOrigDp : ((dpNum > finalDp) ? dpNum : ((subDpAmt > 0 && finalDp > 0) ? (finalDp + subDpAmt) : 0));
@@ -1062,10 +1063,22 @@
     var dpSaveLbl = hasDpPromo ? (dpDiff >= 1000000 ? ((dpDiff / 1000000).toFixed(dpDiff % 1000000 === 0 ? 0 : 1).replace('.', ',') + 'jt') : (Math.round(dpDiff / 1000) + 'rb')) : '';
     var hcsDpEl = document.getElementById('hcsDp');
     if (hcsDpEl) {
-      if (hasDpPromo) {
-        hcsDpEl.innerHTML = formatRp(finalDp) + '<span class="hcs-dp-strike-row"><s class="hcs-dp-strike">' + formatRp(origDp) + '</s><span class="hcs-dp-save">-' + dpSaveLbl + '</span></span>';
-      } else {
-        hcsDpEl.textContent = finalDp ? formatRp(finalDp) : dpValRaw;
+      hcsDpEl.textContent = finalDp ? formatRp(finalDp) : dpValRaw;
+      var promoRow = document.getElementById('hcsDpPromoRow');
+      if (!promoRow && hcsDpEl.parentNode) {
+        promoRow = document.createElement('div');
+        promoRow.id = 'hcsDpPromoRow';
+        promoRow.className = 'hcs-dp-strike-row';
+        hcsDpEl.parentNode.insertBefore(promoRow, hcsDpEl.nextSibling);
+      }
+      if (promoRow) {
+        if (hasDpPromo) {
+          promoRow.innerHTML = '<s class="hcs-dp-strike">' + formatRp(origDp) + '</s><span class="hcs-dp-save">-' + dpSaveLbl + '</span>';
+          promoRow.style.display = 'flex';
+        } else {
+          promoRow.innerHTML = '';
+          promoRow.style.display = 'none';
+        }
       }
     }
     // Sinkronkan potongan tenor (29->28, 23->22) di chip tenor bawah saat promo aktif
@@ -4749,6 +4762,17 @@
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary { padding-top: 8px !important; padding-bottom: 6px !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionSalesCard { padding-top: 6px !important; padding-bottom: 6px !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { padding-top: 2px !important; padding-bottom: 4px !important; }',
+          '/* v543: Tighten vertical stack so WA chat bubble sits cleanly ABOVE TikTok bottom comment feed (1000048877.jpg) */',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode).is-deck-collapsed .main { padding-top: max(120px, calc(env(safe-area-inset-top, 42px) + 78px)) !important; }',
+          'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main, html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode).is-deck-collapsed .main { padding-top: max(126px, calc(env(safe-area-inset-top, 48px) + 82px)) !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode).is-deck-collapsed #openPicker { height: clamp(142px, 17.5dvh, 168px) !important; min-height: 138px !important; max-height: 172px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary { padding: 6px 16px 4px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsSpecs { padding: 1px 0 8px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-grid > div:nth-child(2) { padding-bottom: 8px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-grid > div:nth-child(1), html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-grid > div:nth-child(3) { padding-top: 8px !important; padding-bottom: 4px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionSalesCard { padding: 4px 16px 4px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { padding: 2px 16px 2px !important; gap: 3px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hcsDpPromoRow { display: flex !important; align-items: center !important; gap: 6px !important; margin-top: 3px !important; font-size: 11px !important; line-height: 1.2 !important; }',
           'html body.has-ps-deck #psSettingsSheet .pss-panel, html body.has-ps-deck #psSettingsSheet .pss-sheet, html body.has-ps-deck #psSettingsSheet .pss-dialog, html body.has-ps-deck #psSettingsSheet .pss-box, html body.has-ps-deck #psSettingsSheet .pss-wrap, html body #psSettingsSheet .pss-panel, html body #psSettingsSheet .pss-sheet, html body #psSettingsSheet .pss-dialog, html body #psSettingsSheet .pss-box, html body #psSettingsSheet .pss-wrap { background: #1C1C1E !important; background-image: none !important; color: #F5F5F7 !important; box-shadow: none !important; }',
           'html body #psSettingsSheet .pss-action-btn, html body #psSettingsSheet .pss-head button, html body #psSettingsSheet .pss-row button:not(.pss-toggle):not(.pss-switch):not([role="switch"]) { background: #2C2C2E !important; color: #F5F5F7 !important; border: 1px solid rgba(255,255,255,0.10) !important; box-shadow: none !important; }',
           'html body #psSettingsSheet input[type="range"] { accent-color: #F5F5F7 !important; }',
