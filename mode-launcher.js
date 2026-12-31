@@ -4350,7 +4350,7 @@
           }
         }
       }
-      if (pss) {
+      if (pss && (pss.classList.contains('is-open') || window.getComputedStyle(pss).display !== 'none')) {
         try {
           pss.style.setProperty('background', '#1C1C1E', 'important');
           pss.style.setProperty('background-color', '#1C1C1E', 'important');
@@ -4644,15 +4644,22 @@
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-badge { background: rgba(34,197,94,0.18) !important; color: #4ADE80 !important; border: 1px solid rgba(34,197,94,0.32) !important; font-weight: 700 !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-a { background: #212623 !important; border: 1px solid rgba(34,197,94,0.30) !important; border-left: 3.5px solid #22C55E !important; box-shadow: 0 4px 14px rgba(0,0,0,0.28) !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-ticks { color: #4ADE80 !important; }',
-          '@keyframes hmlWaPulse { 0% { border-color: rgba(74,222,128,0.85); box-shadow: 0 0 0 0 rgba(34,197,94,0.38); } 60% { border-color: rgba(34,197,94,0.45); box-shadow: 0 0 0 6px rgba(34,197,94,0); } 100% { border-color: rgba(34,197,94,0.30); box-shadow: 0 4px 14px rgba(0,0,0,0.28); } }',
+          '@keyframes hmlWaPulse { 0% { transform: scale3d(0.985,0.985,1); opacity: 0.72; } 55% { transform: scale3d(1.01,1.01,1); opacity: 1; } 100% { transform: scale3d(1,1,1); opacity: 1; } }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip.is-flash .hqa-a { animation: hmlWaPulse 0.75s ease !important; }',
           '/* v534: Staggered Attention Sequence — 1. Motor -> 2. DP -> 3. Cicilan */',
-          '@keyframes hmlBikeCue { 0% { transform: scale(1.06); opacity: 0.85; } 100% { transform: scale(1); opacity: 1; } }',
-          '@keyframes hmlDpCue { 0% { transform: translateY(5px); color: #FFFFFF; text-shadow: 0 0 12px rgba(255,255,255,0.45); } 65% { transform: translateY(0); color: #FFFFFF; text-shadow: none; } 100% { transform: translateY(0); color: #F5F5F7; } }',
-          '@keyframes hmlCicilCue { 0% { transform: translateY(6px); color: #4ADE80; text-shadow: 0 0 14px rgba(74,222,128,0.42); } 65% { transform: translateY(0); color: #4ADE80; text-shadow: none; } 100% { transform: translateY(0); color: #F5F5F7; } }',
-          '#openPicker.is-hml-skel .hs-bike-img { animation: hmlBikeCue 0.34s cubic-bezier(0.22,1,0.36,1) !important; }',
-          '#hmlCalcSummary.is-hml-skel #hcsDp { animation: hmlDpCue 0.62s 0.12s cubic-bezier(0.22,1,0.36,1) both !important; }',
-          '#hmlCalcSummary.is-hml-skel #hcsCicil { animation: hmlCicilCue 0.82s 0.26s cubic-bezier(0.22,1,0.36,1) both !important; }',
+          '@keyframes hmlBikeCue { 0% { transform: translate3d(0,8px,0) scale3d(1.045,1.045,1); opacity: 0.78; } 100% { transform: translate3d(0,0,0) scale3d(1,1,1); opacity: 1; } }',
+          '@keyframes hmlDpCue { 0% { transform: translate3d(0,6px,0); opacity: 0.55; color: #FFFFFF; } 60% { transform: translate3d(0,0,0); opacity: 1; color: #FFFFFF; } 100% { transform: translate3d(0,0,0); opacity: 1; color: #F5F5F7; } }',
+          '@keyframes hmlCicilCue { 0% { transform: translate3d(0,7px,0); opacity: 0.50; color: #4ADE80; } 60% { transform: translate3d(0,0,0); opacity: 1; color: #4ADE80; } 100% { transform: translate3d(0,0,0); opacity: 1; color: #F5F5F7; } }',
+          '/* v536: 120fps GPU Compositor + Layout Containment (zero reflow across sections) */',
+          '#openPicker, #hmlCalcSummary, #dionSalesCard, #honda-qa-strip, #honda-ps-deck { contain: layout style !important; }',
+          '#openPicker .hs-bike-img, #hcsDp, #hcsCicil, #honda-qa-strip .hqa-a, #honda-ps-deck .psd-slides-track, #hmlInfoCard, #sheet, #psSettingsSheet { will-change: transform, opacity; backface-visibility: hidden; -webkit-backface-visibility: hidden; transform: translateZ(0); }',
+          'html body.has-ps-deck #honda-ps-deck .psd-slides-track { transition: transform 0.24s cubic-bezier(0.22,1,0.36,1) !important; }',
+          'html body.has-ps-deck #hmlInfoCard { transition: transform 0.24s cubic-bezier(0.22,1,0.36,1), opacity 0.20s ease !important; }',
+          'html body.has-ps-deck button:active { transform: scale3d(0.97,0.97,1) !important; transition: transform 0.08s ease-out !important; }',
+          '#openPicker.is-hml-skel .hs-bike-img { animation: hmlBikeCue 0.30s cubic-bezier(0.22,1,0.36,1) both !important; }',
+          '#hmlCalcSummary.is-hml-skel #hcsDp { animation: hmlDpCue 0.44s 0.09s cubic-bezier(0.22,1,0.36,1) both !important; }',
+          '#hmlCalcSummary.is-hml-skel #hcsCicil { animation: hmlCicilCue 0.56s 0.18s cubic-bezier(0.22,1,0.36,1) both !important; }',
+          '@media (prefers-reduced-motion: reduce) { #openPicker .hs-bike-img, #hcsDp, #hcsCicil, #honda-qa-strip .hqa-a, #honda-ps-deck .psd-slides-track { animation: none !important; transition: none !important; } }',
           '/* v530: 0px DP/Cicilan baseline lock + ZERO blue flash on tab switch + clearer WA preview */',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-dp-lbl-row { height: 15px !important; min-height: 15px !important; max-height: 15px !important; margin: 0 0 4px 0 !important; padding: 0 !important; display: flex !important; align-items: center !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDpLbl { height: 15px !important; line-height: 15px !important; margin: 0 !important; padding: 0 !important; }',
@@ -4795,8 +4802,8 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootV525);
     else bootV525();
     window.addEventListener('load', function () { setTimeout(ensureV525Style, 250); setTimeout(ensureV525Style, 1100); });
-    document.addEventListener('click', function () { setTimeout(applyInlineMatte, 15); setTimeout(applyInlineMatte, 90); setTimeout(applyInlineMatte, 260); setTimeout(applyInlineMatte, 480); }, true);
-    setInterval(function () { var p = document.getElementById('psSettingsSheet'); if (p && (p.classList.contains('is-open') || window.getComputedStyle(p).display !== 'none')) applyInlineMatte(); }, 600);
+    var _hmlMatteRaf = 0; function scheduleMatte() { if (_hmlMatteRaf) return; _hmlMatteRaf = requestAnimationFrame(function () { _hmlMatteRaf = 0; applyInlineMatte(); }); } document.addEventListener('click', function () { scheduleMatte(); setTimeout(scheduleMatte, 180); }, true);
+    setInterval(function () { var p = document.getElementById('psSettingsSheet'); if (p && (p.classList.contains('is-open') || window.getComputedStyle(p).display !== 'none')) scheduleMatte(); }, 900);
   })();
 
 })();
