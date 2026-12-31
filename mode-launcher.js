@@ -1942,10 +1942,19 @@
                 try {
                   var src = ctx.createBufferSource();
                   src.buffer = decoded;
-                  if (cleanEng === 'google-id') src.playbackRate.value = 1.08;
+                  var isGidWa = /google/i.test(cleanEng);
+                  if (isGidWa) src.playbackRate.value = 0.98; // v542: calmer tempo matching Zephyr
                   var gain = ctx.createGain();
-                  gain.gain.value = 0.96;
-                  src.connect(gain);
+                  gain.gain.value = isGidWa ? 0.88 : 0.96; // v542: matched perceived loudness
+                  if (isGidWa && typeof ctx.createBiquadFilter === 'function') {
+                    var lp = ctx.createBiquadFilter();
+                    lp.type = 'lowpass';
+                    lp.frequency.value = 5200; // gentle warmth softening metallic edge
+                    src.connect(lp);
+                    lp.connect(gain);
+                  } else {
+                    src.connect(gain);
+                  }
                   gain.connect(ctx.destination);
                   activeBufSrc = src;
                   src.onended = function () {
@@ -2033,8 +2042,9 @@
                     var el = new Audio(blobUrl);
                     audioEl = el;
                     el.preload = 'auto';
-                    el.volume = 0.98;
-                    el.playbackRate = (res.eng === 'google-id') ? 1.08 : 1.0;
+                    var isGidEl = /google/i.test(res.eng);
+                    el.volume = isGidEl ? 0.90 : 0.98;
+                    el.playbackRate = isGidEl ? 0.98 : 1.0;
                     var cleaned = false;
                     var cleanup = function () {
                       if (cleaned) return;
@@ -2081,8 +2091,8 @@
                   var da = new Audio(directUrl);
                   audioEl = da;
                   da.preload = 'auto';
-                  da.volume = 0.98;
-                  da.playbackRate = 1.08;
+                  da.volume = 0.90;
+                  da.playbackRate = 0.98;
                   da.onended = function () {
                     if (myToken === token) { isPlayingNow = false; postStatus(true, 'google-id', 'done', ''); }
                   };
