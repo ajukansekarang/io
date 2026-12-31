@@ -502,7 +502,7 @@
     var n = parseFloat(String(numStr || '').replace(',', '.'));
     if (isNaN(n) || n <= 0) return null;
     var u = String(unitStr || '').toLowerCase();
-    if (/^(jt|juta)$/.test(u)) return Math.round(n * 1000000);
+    if (/^(jt|jta|juta|ht)$/.test(u)) return Math.round(n * 1000000);
     if (/^(rb|ribu|k)$/.test(u)) return Math.round(n * 1000);
     // Tanpa satuan: angka 0.5–15 pada konteks cicilan diasumsikan juta (mis. "cicilan 1.5")
     if (n < 20) return Math.round(n * 1000000);
@@ -548,6 +548,24 @@
           out.hasIntent = true;
         }
       }
+    }
+
+    // Fix 1b-typo (v537): Tangkap typo DP seperti "dp 5jta" atau "dp 10ht"
+    if (out.dp === null || out.dp === undefined) {
+      var mDpTypo = s.match(/\bdp\s*(?:nya|na|di|sekitar|min|minimal)?\s*(\d+(?:[.,]\d+)?)\s*(jta|jt|juta|ht|rb|ribu|k)\b/);
+      if (mDpTypo) {
+        var dpVal = parseIdAmountToken(mDpTypo[1], mDpTypo[2]);
+        if (dpVal && dpVal >= 100000 && dpVal <= 50000000) {
+          out.dp = dpVal;
+          out.hasIntent = true;
+        }
+      }
+    }
+
+    // Fix 1b-cash (v537): Tangkap typo cash seperti "cesh", "cas", "kes", "chash"
+    if (!out.isCash && /\b(cesh|chash|kash|cas|kes)\b/.test(s) && !/\b(ga|gak|nggak|engga|bukan|jangan|tanpa)\s*(cash|cesh|chash|kash|cas|kes|tunai)\b/.test(s)) {
+      out.isCash = true;
+      out.hasIntent = true;
     }
 
     // Fix 1c: Abaikan DP candaan / terlalu kecil (< Rp 100.000, mis. "dp 500 perak", "dp goceng")
@@ -600,10 +618,11 @@
     var hasAreaKtp = /\b(ktp luar|luar kota|luar bandung|luar bdg|luar jabar|luar provinsi|luar pulau|luar daerah|jateng|jawa\s*tengah|jatim|jawa\s*timur|beda alamat|beda domisili|cover area|area cover|jabar|jawa barat)\b/.test(low);
     var hasProses = /\b(proses|prss|pross|slik|slk|survei|survey|srvy|surve|surpey|acc|approve|aproval|pengajuan|cair|kirim|pengiriman)(?:nya|na)?\b/.test(low) || /\b(berapa lama|sabaraha poe|sabaraha lami|kapan dianter|kapan dikirim|bi checking|bichecking|bi cek|kol\s*[1-5]?|lolos|ditolak|reject)\b/.test(low);
     var hasLeasing = /\b(leasing|lising|lizing|leas|finance|financing|pembiayaan|multifinance|multi\s*finance|lembaga\s*pembiayaan|fif|fifgroup|oto|oto\s*multiartha|adira|adira\s*finance|bca|bca\s*multifinance|bcamf|mega|mega\s*central|mcf|maf)(?:nya|na)?\b/.test(low) || /\b(pakai|pake|lewat|via|rekanan|mitra|kerja\s*sama|kerjasama|cicil\s*lewat|kredit\s*lewat|ngajuin\s*lewat|ajukan\s*lewat)\s*(leasing|lising|lizing|bank|finance|pembiayaan|fif|oto|adira|bca|mega)\b/.test(low) || /\b(bank|leasing|lising|lizing|finance)\s*(apa|naon|mana|saja|aja)\b/.test(low);
-    var hasSyarat = /\b(syarat|syarat2|syarat-syarat|syrt|syart|sarat|sarat2|persyaratan|persyaratana|persaratan|berkas|dokumen|prosedur|ngajuin|ajukan|pengajuan)(?:nya|na)?\b/.test(low) || /\b(ktp|kk|kartu keluarga|slip gaji|perlu apa|butuh apa|bawa apa|apa aja syarat|apa saja syarat|syarat kredit|syarat pengajuan|cara kredit|cara pengajuan|cara ngajuin|cara ajukan)\b/.test(low);
+    var hasStrongSyarat = /\b(syarat|syarat2|syarat-syarat|syrt|syart|sarat|sarat2|persyaratan|persyaratana|persaratan|berkas|dokumen|prosedur|ktp|kartu keluarga|slip gaji|perlu apa|butuh apa|bawa apa|apa aja syarat|apa saja syarat|syarat kredit|syarat pengajuan|cara kredit|cara pengajuan|cara ngajuin|cara ajukan)\b/.test(low);
+    var hasSyarat = hasStrongSyarat || /\b(ngajuin|ajukan|pengajuan)(?:nya|na)?\b/.test(low) || (/\bkk\b/.test(low) && !/\b(lokasi|loksai|lok|alamat|almt|showroom|dealer|deler|dimana|di mana|dimna|dmna|dmn|mna|mana|halo|hai|pagi|siang|sore|malam|berapa|brp|cicilan|dp|ready|stok|inden|indent|harga)\b/.test(low));
     var hasStokWarna = /\b(ready|redi|redy|rdy|stok|stock|unit|kosong|indent|inden|indn|indenan|warna|wrn|wrna|kelir|doff|dop|matte|glossy|glosy)(?:nya|na)?\b/.test(low) || /\b(ada\s*(unit|ga+|gak|nggak|engga|kah|teu)|aya\s*(teu|warna)|warna\s+naon)\b/.test(low) || (hasStylo && /\baya\b/.test(low));
     var hasAlamat = /\b(alamat|almt|lokasi|loksai|lok|loc|location|tempat|tempatt|posisi|domisili|daerah|wilayah|showroom|shoroom|showrom|sorum|sorom|dealer|deler|diler|deeler|delear|dialer|toko|kantor|cabang|patokan|titik|cibiru|cinunuk|jam operasional)(?:nya|na)?\b/.test(low) || /\b(dimana|di mana|dimna|dmna|dmana|dmn|palih mana|beulah mana|belah mana|ti mana|buka jam|maps|map|gmaps|google maps|shareloc|sharelock|share loc|serlok|bisa mampir|datang langsung|mampir langsung|bandung mana|bdg mana|cimahi mana|daerah mana|sebelah mana|deket mana|dekat mana)\b/.test(low) ||
-      /\b(deler|dealer|diler|deeler|lokasi|alamat|showroom|sorum|daerah|wilayah|kota|bandung|bdg|cabang|toko|kantor|posisi|posisinya|eta)\s+mana\b/.test(low) ||
+      /\b(deler|dealer|diler|deeler|lokasi|loksai|alamat|almt|showroom|sorum|daerah|wilayah|kota|bandung|bdg|cabang|toko|kantor|posisi|posisinya|eta)\s+(?:mna|mana|dimna|dmna|dmn)\b/.test(low) ||
       /\bmana\s+(deler|dealer|diler|lokasi|alamat|showroom|tokonya|kantornya|cabangnya|lokasinya|alamatnya|a|aa|kang|teh|min|kak|bang|bro|bos)\b/.test(low);
     var hasWa = /\b(wa|w a|wea|we a|wasap|wesap|watsap|watsapp|whatsap|whatsapp|whatspp|watshap|whatapp|nowa|nomer|nomor|kontak|contact|cp|sales|marketing|admin|cs|pesan|pesen|order)(?:nya|na)?\b/.test(low) || /\b(no wa|nomer wa|nomor wa|no hp|nohp|hape|hp|telp|tlp|telepon|hubungi|japri|dm|pm|inbox|chat kemana|cara pesan|cara pesen|cara order|link bio|minta no|minta nomor|minta nomer|minta wa|aya wa|aya no wa|ada wa|ada no wa|kasih wa|kirim wa|bagi wa|spil wa|spill wa)\b/.test(low);
     var hasPromo = /\b(promo|diskon|discount|potongan|cashback|bonus|hadiah|kelengkapan|helm|jas hujan|toolkit|cairan ban|cover plat|dapet\s*apa|dapat\s*apa|dapetnya|dapatnya)(?:nya|na)?\b/.test(low);
@@ -649,6 +668,9 @@
     }
     if (hasLeasing) {
       return { topic: 'leasing', icon: '🏦', text: 'Leasing resmi: FIF, OTO, Adira, BCA & Mega · Cek via WA link bio' };
+    }
+    if (hasAlamat && !hasStrongSyarat) {
+      return { topic: 'alamat', icon: '📍', text: 'Daya Motor Cibiru · Bandung Kota, Kab. Bdg & KBB · Free ongkir' };
     }
     if (hasSyarat) {
       return { topic: 'syarat', icon: '📋', text: 'Syarat: KTP & KK · Kirim berkas via WA di link bio' };
@@ -758,6 +780,11 @@
         window.dispatchEvent(new CustomEvent('honda:live-info', { detail: Object.assign({}, infoTopic, { user: displayUser, comment: combinedText, motorName: infoMotorName, displayOnly: qaDisplayOnly }) }));
       } catch (e) {}
 
+    }
+
+    // v537: Pertanyaan inden/stok/alamat/syarat murni tanpa angka kredit -> cukup tampilkan Info Card, jangan lempar ke simulasi kredit
+    if (infoTopic && !hasNumericOrCash && (infoTopic.topic === 'stok' || infoTopic.topic === 'alamat' || infoTopic.topic === 'syarat' || infoTopic.topic === 'wa')) {
+      return;
     }
 
     if (!parsed || !parsed.hasIntent) {
@@ -1217,7 +1244,7 @@
     var pending = window.__hondaLatestPendingSim;
     if (!pending) return false;
     window.__hondaLatestPendingSim = null;
-    if (Date.now() - (pending.at || 0) > 60000) return false;
+    if (Date.now() - (pending.at || 0) > 18000) return false; // v537: drop stale comments >18s
     dispatchCommentToSim(pending.comment, pending.user);
     return true;
   };

@@ -3745,7 +3745,7 @@
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-a { background: #F2F2F7 !important; padding: 6px 11px !important; }',
           /* ==== v516: FULLSCREEN Pilih Motor + FULLSCREEN Pengaturan + Zero Emboss + Zero Burgundy + Flat iOS 27 Deck ==== */
           /* 1. Floating Info Card (#hmlInfoCard: LOKASI / PERSYARATAN / LEASING) */
-          '#hmlInfoCard { position: fixed; left: 16px; right: 16px; top: 102px; z-index: 95; background: rgba(28,28,30,0.98); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border: 0.75px solid rgba(15,23,42,0.09); border-radius: 18px; padding: 14px 15px 13px; box-shadow: 0 12px 32px rgba(15,23,42,0.12), 0 1px 3px rgba(15,23,42,0.06); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", sans-serif; color: #1D1D1F; opacity: 0; transform: translateY(-10px) scale(0.98); pointer-events: none; transition: opacity 220ms ease, transform 240ms cubic-bezier(0.22,1,0.36,1); }',
+          '#hmlInfoCard { position: fixed; left: 16px; right: 16px; top: 126px; z-index: 95; background: rgba(28,28,30,0.98); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border: 0.75px solid rgba(15,23,42,0.09); border-radius: 18px; padding: 14px 15px 13px; box-shadow: 0 12px 32px rgba(15,23,42,0.12), 0 1px 3px rgba(15,23,42,0.06); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", sans-serif; color: #1D1D1F; opacity: 0; transform: translateY(-10px) scale(0.98); pointer-events: none; transition: opacity 220ms ease, transform 240ms cubic-bezier(0.22,1,0.36,1); }',
           '#hmlInfoCard.is-open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }',
           '#hmlInfoCard .hic-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }',
           '#hmlInfoCard .hic-kicker { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6E6E73; }',
@@ -4047,8 +4047,16 @@
       };
       requestAnimationFrame(function () { el.classList.add('is-open'); });
       if (_hicTimer) clearTimeout(_hicTimer);
-      _hicTimer = setTimeout(function () { el.classList.remove('is-open'); }, 10000);
+      _hicTimer = setTimeout(function () { el.classList.remove('is-open'); }, 6500); // v537: snappier 6.5s auto-dismiss
     };
+    window.hondaHideInfoCard = function () {
+      if (_hicTimer) { clearTimeout(_hicTimer); _hicTimer = null; }
+      var el = document.getElementById('hmlInfoCard');
+      if (el) el.classList.remove('is-open');
+    };
+    window.addEventListener('honda:live-sim', function () {
+      if (typeof window.hondaHideInfoCard === 'function') window.hondaHideInfoCard();
+    });
 
     setTimeout(applyLock, 2500);
   })();
@@ -4637,9 +4645,9 @@
           '#hmlPullPill { position: fixed !important; top: max(12px, env(safe-area-inset-top, 12px)) !important; left: 50% !important; transform: translate(-50%, -80px) !important; z-index: 2147483645 !important; padding: 7px 14px !important; border-radius: 999px !important; background: #2C2C2E !important; color: #F5F5F7 !important; border: 1px solid rgba(255,255,255,0.12) !important; font-size: 11.5px !important; font-weight: 600 !important; transition: transform 0.2s ease, opacity 0.2s ease !important; pointer-events: none !important; opacity: 0 !important; }',
           '#hmlPullPill.is-show { opacity: 1 !important; }',
           '/* v534: TikTok Live Safe Zone (top bar clearance + compact balanced hero stage) */',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header { padding-top: max(92px, calc(env(safe-area-inset-top, 42px) + 52px)) !important; padding-bottom: 4px !important; }',
-          'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header { padding-top: max(98px, calc(env(safe-area-inset-top, 48px) + 56px)) !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker { height: clamp(174px, 22.5dvh, 210px) !important; min-height: 170px !important; max-height: 215px !important; margin-top: 2px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header { padding-top: max(122px, calc(env(safe-area-inset-top, 42px) + 82px)) !important; padding-bottom: 4px !important; }',
+          'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header { padding-top: max(128px, calc(env(safe-area-inset-top, 48px) + 86px)) !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker { height: clamp(162px, 21dvh, 198px) !important; min-height: 158px !important; max-height: 202px !important; margin-top: 2px !important; }',
           '/* v534: Prominent Live WA Response Card so viewers immediately know their comment is answered */',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-badge { background: rgba(34,197,94,0.18) !important; color: #4ADE80 !important; border: 1px solid rgba(34,197,94,0.32) !important; font-weight: 700 !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-a { background: #212623 !important; border: 1px solid rgba(34,197,94,0.30) !important; border-left: 3.5px solid #22C55E !important; box-shadow: 0 4px 14px rgba(0,0,0,0.28) !important; }',
@@ -4680,7 +4688,7 @@
           'html body.has-ps-deck #honda-ps-deck #psdFlamePromoBtn svg, html body.has-ps-deck #honda-ps-deck .psd-step svg { color: #F5F5F7 !important; fill: #F5F5F7 !important; }',
           'html body.has-ps-deck #honda-ps-deck .psd-tenors, html body.has-ps-deck #honda-ps-deck .psd-tenor-row, html body.has-ps-deck #honda-ps-deck .psd-tenor-bar, html body.has-ps-deck #honda-ps-deck .psd-tenor-wrap { background: #252528 !important; border-color: rgba(255,255,255,0.08) !important; box-shadow: none !important; }',
           'html body #sheet .sheet-search::placeholder { color: #8E8E93 !important; }',
-          'html body #hmlInfoCard { top: 102px !important; background: #1C1C1E !important; border: 1px solid rgba(255,255,255,0.12) !important; color: #F5F5F7 !important; }',
+          'html body #hmlInfoCard { top: 126px !important; background: #1C1C1E !important; border: 1px solid rgba(255,255,255,0.12) !important; color: #F5F5F7 !important; }',
           'html body #hmlInfoCard .hic-desc { color: #D1D1D6 !important; }',
           'html body #hmlInfoCard .hic-note { color: #AEAEB2 !important; }',
           'html body #hmlInfoCard .hic-title { color: #F5F5F7 !important; }',
