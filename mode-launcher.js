@@ -1052,13 +1052,18 @@
         otrEl.textContent = otrNum ? formatRp(otrNum) : otrRaw;
       }
     }
-    var hasDpPromo = !!(pSt && pSt.eligible && !pSt.isCash && dpNum > 0 && finalDp > 0 && finalDp < dpNum);
-    var dpDiff = hasDpPromo ? (dpNum - finalDp) : 0;
+    var ruleDpObj = (window.PROMO_RULES && window.PROMO_RULES[motorName] && window.PROMO_RULES[motorName].promos)
+      ? window.PROMO_RULES[motorName].promos[String(tenorNum)] : null;
+    var subDpAmt = Number((pSt && (pSt.subsidiDp || pSt.dpSubsidi || pSt.dpDiscount || pSt.discountDp)) || (ruleDpObj && ruleDpObj.subsidiDp) || 0);
+    var rawOrigDp = Number((pSt && (pSt.trueDp || pSt.origDp || pSt.oldDp || pSt.baseDp || pSt.dp)) || 0);
+    var origDp = (rawOrigDp > finalDp) ? rawOrigDp : ((dpNum > finalDp) ? dpNum : ((subDpAmt > 0 && finalDp > 0) ? (finalDp + subDpAmt) : 0));
+    var hasDpPromo = !!(pSt && pSt.eligible && !pSt.isCash && finalDp > 0 && origDp > finalDp);
+    var dpDiff = hasDpPromo ? (origDp - finalDp) : 0;
     var dpSaveLbl = hasDpPromo ? (dpDiff >= 1000000 ? ((dpDiff / 1000000).toFixed(dpDiff % 1000000 === 0 ? 0 : 1).replace('.', ',') + 'jt') : (Math.round(dpDiff / 1000) + 'rb')) : '';
     var hcsDpEl = document.getElementById('hcsDp');
     if (hcsDpEl) {
       if (hasDpPromo) {
-        hcsDpEl.innerHTML = formatRp(finalDp) + '<span class="hcs-dp-strike-row"><s class="hcs-dp-strike">' + formatRp(dpNum) + '</s><span class="hcs-dp-save">-' + dpSaveLbl + '</span></span>';
+        hcsDpEl.innerHTML = formatRp(finalDp) + '<span class="hcs-dp-strike-row"><s class="hcs-dp-strike">' + formatRp(origDp) + '</s><span class="hcs-dp-save">-' + dpSaveLbl + '</span></span>';
       } else {
         hcsDpEl.textContent = finalDp ? formatRp(finalDp) : dpValRaw;
       }
@@ -4727,6 +4732,13 @@
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-dp-strike-row { display: flex !important; align-items: center !important; gap: 6px !important; margin-top: 3px !important; font-size: 11px !important; font-weight: 500 !important; line-height: 1.2 !important; letter-spacing: 0 !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-dp-strike { color: #8E8E93 !important; text-decoration: line-through !important; text-decoration-color: rgba(255,255,255,0.45) !important; font-weight: 500 !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-dp-save { color: #4ADE80 !important; font-size: 10px !important; font-weight: 700 !important; background: rgba(34,197,94,0.14) !important; padding: 1px 5px !important; border-radius: 999px !important; }',
+          '/* v541: Show 100% of WA chat bubble above open panel while staying top-locked when collapsed */',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode).is-deck-collapsed .main { padding-top: max(116px, calc(env(safe-area-inset-top, 42px) + 74px)) !important; }',
+          'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main, html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode).is-deck-collapsed .main { padding-top: max(122px, calc(env(safe-area-inset-top, 48px) + 78px)) !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode).is-deck-collapsed #openPicker { height: clamp(154px, 19.5dvh, 182px) !important; min-height: 150px !important; max-height: 186px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary { padding-top: 8px !important; padding-bottom: 6px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionSalesCard { padding-top: 6px !important; padding-bottom: 6px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { padding-top: 2px !important; padding-bottom: 4px !important; }',
           'html body.has-ps-deck #psSettingsSheet .pss-panel, html body.has-ps-deck #psSettingsSheet .pss-sheet, html body.has-ps-deck #psSettingsSheet .pss-dialog, html body.has-ps-deck #psSettingsSheet .pss-box, html body.has-ps-deck #psSettingsSheet .pss-wrap, html body #psSettingsSheet .pss-panel, html body #psSettingsSheet .pss-sheet, html body #psSettingsSheet .pss-dialog, html body #psSettingsSheet .pss-box, html body #psSettingsSheet .pss-wrap { background: #1C1C1E !important; background-image: none !important; color: #F5F5F7 !important; box-shadow: none !important; }',
           'html body #psSettingsSheet .pss-action-btn, html body #psSettingsSheet .pss-head button, html body #psSettingsSheet .pss-row button:not(.pss-toggle):not(.pss-switch):not([role="switch"]) { background: #2C2C2E !important; color: #F5F5F7 !important; border: 1px solid rgba(255,255,255,0.10) !important; box-shadow: none !important; }',
           'html body #psSettingsSheet input[type="range"] { accent-color: #F5F5F7 !important; }',
