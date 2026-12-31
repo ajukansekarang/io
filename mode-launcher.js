@@ -3781,21 +3781,21 @@
           'html[data-ui-style="emboss"] body #sheet [class*="cat"], html[data-ui-style="emboss"] body #sheet [class*="chip"], html[data-ui-style="emboss"] body #sheet [class*="filter"] button, html body #sheet [class*="cat"], html body #sheet [class*="chip"], html body #sheet [class*="filter"] button { background: #FFFFFF !important; border: 0.5px solid rgba(15,23,42,0.10) !important; box-shadow: none !important; color: #3A3A3C !important; }',
           'html[data-ui-style="emboss"] body #sheet [class*="cat"].is-active, html[data-ui-style="emboss"] body #sheet [class*="chip"].is-active, html[data-ui-style="emboss"] body #sheet button.is-active, html body #sheet [class*="cat"].is-active, html body #sheet [class*="cat"].active, html body #sheet [class*="chip"].is-active, html body #sheet [class*="chip"].active, html body #sheet button.is-active, html body #sheet button.active { background: #1D1D1F !important; border-color: #1D1D1F !important; color: #FFFFFF !important; box-shadow: none !important; }',
           /* 4. FULLSCREEN Pengaturan Fitur (#psSettingsSheet) — beats html[data-ui-style="emboss"] & removes ALL gray emboss! */
-          'html[data-ui-style="emboss"] body #psSettingsSheet, html[data-ui-style="emboss"] body #psSettingsSheet.is-open, html body #psSettingsSheet, html body #psSettingsSheet.is-open, html body #psSettingsSheet.open { position: fixed !important; inset: auto 0 0 0 !important; top: auto !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; max-width: 100vw !important; height: clamp(420px, 50dvh, 520px) !important; max-height: 54dvh !important; display: flex !important; flex-direction: column !important; overflow: hidden !important; transform: none !important; border-radius: 22px 22px 0 0 !important; border: 0 !important; box-shadow: none !important; background: #F2F2F7 !important; backdrop-filter: none !important; color: #1D1D1F !important; padding-top: 8px !important; border-top: 1px solid rgba(15,23,42,0.09) !important; box-shadow: 0 -6px 24px rgba(15,23,42,0.08) !important; z-index: 2147483647 !important; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", sans-serif !important; }',
-          'html[data-ui-style="emboss"] body #psSettingsSheet .pss-scroll, html[data-ui-style="emboss"] body #psSettingsSheet .pss-body, html[data-ui-style="emboss"] body #psSettingsSheet .pss-list, html body #psSettingsSheet .pss-scroll, html body #psSettingsSheet .pss-body, html body #psSettingsSheet .pss-list { flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch !important; touch-action: pan-y !important; background: #F2F2F7 !important; color: #1D1D1F !important; box-shadow: none !important; border: 0 !important; }',
-          'html[data-ui-style="emboss"] body #psSettingsSheet .pss-head, html body #psSettingsSheet .pss-head, html body #psSettingsSheet .pss-header { background: #F2F2F7 !important; border-bottom: 0.5px solid rgba(15,23,42,0.08) !important; color: #1D1D1F !important; box-shadow: none !important; }',
-          'html body #psSettingsSheet .pss-title { color: #1D1D1F !important; font-size: 20px !important; font-weight: 700 !important; letter-spacing: -0.025em !important; }',
-          'html[data-ui-style="emboss"] body #psSettingsSheet .pss-close, html[data-ui-style="emboss"] body #psSettingsSheet button:not(.pss-seg-btn):not(.pss-toggle):not(.is-on), html body #psSettingsSheet .pss-close, html body #psSettingsSheet button:not(.pss-seg-btn):not(.pss-toggle):not(.is-on) { background: #FFFFFF !important; border: 0.5px solid rgba(15,23,42,0.10) !important; color: #1D1D1F !important; box-shadow: none !important; border-radius: 999px !important; }',
-          'html[data-ui-style="emboss"] body #psSettingsSheet .pss-stats, html[data-ui-style="emboss"] body #psSettingsSheet .pss-stat, html[data-ui-style="emboss"] body #psSettingsSheet .pss-card, html body #psSettingsSheet .pss-stats, html body #psSettingsSheet .pss-stat, html body #psSettingsSheet .pss-card { background: #FFFFFF !important; border: 0.5px solid rgba(15,23,42,0.07) !important; box-shadow: none !important; color: #1D1D1F !important; border-radius: 14px !important; }',
-          'html body #psSettingsSheet .pss-stats *, html body #psSettingsSheet .pss-stat * { color: #1D1D1F !important; }',
-          'html[data-ui-style="emboss"] body #psSettingsSheet .pss-row, html body #psSettingsSheet .pss-row { background: #FFFFFF !important; border: 0.5px solid rgba(15,23,42,0.06) !important; border-radius: 14px !important; box-shadow: none !important; }',
-          'html body #psSettingsSheet .pss-name, html body #psSettingsSheet .pss-row strong { color: #1D1D1F !important; font-weight: 600 !important; font-size: 13.5px !important; }',
-          'html body #psSettingsSheet .pss-desc, html body #psSettingsSheet .pss-sub, html body #psSettingsSheet .pss-meta, html body #psSettingsSheet .pss-hint { color: #6E6E73 !important; font-weight: 400 !important; font-size: 11.5px !important; }',
+          'html[data-ui-style="emboss"] body #psSettingsSheet, html[data-ui-style="emboss"] body #psSettingsSheet.is-open, html body #psSettingsSheet, html body #psSettingsSheet.is-open, html body #psSettingsSheet.open { position: fixed !important; inset: auto 0 0 0 !important; top: auto !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: 100vw !important; max-width: 100vw !important; height: clamp(420px, 50dvh, 520px) !important; max-height: 54dvh !important; display: flex !important; flex-direction: column !important; overflow: hidden !important; transform: none !important; border-radius: 22px 22px 0 0 !important; border: 0 !important; box-shadow: none !important; background: #1C1C1E !important; backdrop-filter: none !important; color: #F5F5F7 !important; padding-top: 8px !important; border-top: 1px solid rgba(255,255,255,0.10) !important; box-shadow: 0 -6px 24px rgba(255,255,255,0.09) !important; z-index: 2147483647 !important; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", sans-serif !important; }',
+          'html[data-ui-style="emboss"] body #psSettingsSheet .pss-scroll, html[data-ui-style="emboss"] body #psSettingsSheet .pss-body, html[data-ui-style="emboss"] body #psSettingsSheet .pss-list, html body #psSettingsSheet .pss-scroll, html body #psSettingsSheet .pss-body, html body #psSettingsSheet .pss-list { flex: 1 1 auto !important; min-height: 0 !important; overflow-y: auto !important; overflow-x: hidden !important; -webkit-overflow-scrolling: touch !important; touch-action: pan-y !important; background: #1C1C1E !important; color: #F5F5F7 !important; box-shadow: none !important; border: 0 !important; }',
+          'html[data-ui-style="emboss"] body #psSettingsSheet .pss-head, html body #psSettingsSheet .pss-head, html body #psSettingsSheet .pss-header { background: #1C1C1E !important; border-bottom: 0.5px solid rgba(255,255,255,0.09) !important; color: #F5F5F7 !important; box-shadow: none !important; }',
+          'html body #psSettingsSheet .pss-title { color: #F5F5F7 !important; font-size: 20px !important; font-weight: 700 !important; letter-spacing: -0.025em !important; }',
+          'html[data-ui-style="emboss"] body #psSettingsSheet .pss-close, html[data-ui-style="emboss"] body #psSettingsSheet button:not(.pss-seg-btn):not(.pss-toggle):not(.is-on), html body #psSettingsSheet .pss-close, html body #psSettingsSheet button:not(.pss-seg-btn):not(.pss-toggle):not(.is-on) { background: #252528 !important; border: 0.5px solid rgba(255,255,255,0.10) !important; color: #F5F5F7 !important; box-shadow: none !important; border-radius: 999px !important; }',
+          'html[data-ui-style="emboss"] body #psSettingsSheet .pss-stats, html[data-ui-style="emboss"] body #psSettingsSheet .pss-stat, html[data-ui-style="emboss"] body #psSettingsSheet .pss-card, html body #psSettingsSheet .pss-stats, html body #psSettingsSheet .pss-stat, html body #psSettingsSheet .pss-card { background: #252528 !important; border: 0.5px solid rgba(255,255,255,0.08) !important; box-shadow: none !important; color: #F5F5F7 !important; border-radius: 14px !important; }',
+          'html body #psSettingsSheet .pss-stats *, html body #psSettingsSheet .pss-stat * { color: #F5F5F7 !important; }',
+          'html[data-ui-style="emboss"] body #psSettingsSheet .pss-row, html body #psSettingsSheet .pss-row { background: #252528 !important; border: 0.5px solid rgba(255,255,255,0.07) !important; border-radius: 14px !important; box-shadow: none !important; }',
+          'html body #psSettingsSheet .pss-name, html body #psSettingsSheet .pss-row strong { color: #F5F5F7 !important; font-weight: 600 !important; font-size: 13.5px !important; }',
+          'html body #psSettingsSheet .pss-desc, html body #psSettingsSheet .pss-sub, html body #psSettingsSheet .pss-meta, html body #psSettingsSheet .pss-hint { color: #8E8E93 !important; font-weight: 400 !important; font-size: 11.5px !important; }',
           'html[data-ui-style="emboss"] body #psSettingsSheet .pss-seg, html body #psSettingsSheet .pss-seg { background: rgba(118,118,128,0.12) !important; border: 0 !important; box-shadow: none !important; border-radius: 10px !important; padding: 2px !important; }',
-          'html body #psSettingsSheet .pss-seg-btn { background: transparent !important; color: #3A3A3C !important; border: 0 !important; box-shadow: none !important; font-weight: 500 !important; }',
-          'html body #psSettingsSheet .pss-seg-btn.is-on { background: #1D1D1F !important; color: #FFFFFF !important; font-weight: 600 !important; box-shadow: none !important; border-radius: 8px !important; }',
+          'html body #psSettingsSheet .pss-seg-btn { background: transparent !important; color: #D1D1D6 !important; border: 0 !important; box-shadow: none !important; font-weight: 500 !important; }',
+          'html body #psSettingsSheet .pss-seg-btn.is-on { background: #F5F5F7 !important; color: #121214 !important; font-weight: 600 !important; box-shadow: none !important; border-radius: 8px !important; }',
           'html body #psSettingsSheet .pss-toggle.is-on, html body #psSettingsSheet .pss-switch.is-on, html body #psSettingsSheet input[type="checkbox"]:checked { background: #34C759 !important; accent-color: #34C759 !important; box-shadow: none !important; }',
-          'html body #psSettingsSheet input[type="range"] { accent-color: #1D1D1F !important; box-shadow: none !important; }',
+          'html body #psSettingsSheet input[type="range"] { accent-color: #F5F5F7 !important; box-shadow: none !important; }',
           /* 5. Main Deck (#honda-ps-deck) — ULTRA-SPECIFIC flat iOS 27 on ALL buttons, LIVE·ZEP pill, Flame, Chat WA! */
           'html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-ptab:not(.is-on), html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-itab:not(.is-on), html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-status-pill, html[data-ui-style="emboss"] body.has-ps-deck #honda-live-dots, html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck #psdFlamePromoBtn:not(.is-active):not(.is-promo-armed), html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-motor-nav, html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-motor-mid, html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-step, html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-tenor:not(.is-on):not(.is-active), html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-actions-3 > button:not(.is-mic-active):not(.is-promo-active), html body.has-ps-deck #honda-live-dots { background: #FFFFFF !important; border: 0.5px solid rgba(15,23,42,0.09) !important; box-shadow: none !important; color: #1D1D1F !important; }',
           'html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-ptab.is-on, html[data-ui-style="emboss"] body.has-ps-deck #honda-ps-deck .psd-itab.is-on { background: #1D1D1F !important; border: 0 !important; color: #FFFFFF !important; box-shadow: none !important; }',
@@ -4056,7 +4056,7 @@
 
   // === v525: APPLE MATTE CHARCOAL (#121214 / #1C1C1E — Quiet, Humanist, Daya Motor Business UI) ===
   (function initV525AppleMatte() {
-    var V525_STYLE_ID = 'hmlAppleMatteV527';
+    var V525_STYLE_ID = 'hmlAppleMatteV528';
     var dismissedKeys = new Set();
 
     function applyInlineMatte() {
@@ -4300,13 +4300,32 @@
         if (icFoot) icFoot.style.setProperty('border-top', '1px solid rgba(255,255,255,0.09)', 'important');
       }
 
+      // v528: Snap LIVE · ZEP pill strictly on the same horizontal row as Kontrol/Komen/Flame
+      var _kb = document.querySelector('#honda-ps-deck .psd-itab') || document.querySelector('#honda-ps-deck .psd-ptab');
+      var _fb = document.getElementById('psdFlamePromoBtn');
+      if (badge && _kb && _kb.getBoundingClientRect) {
+        var _kr = _kb.getBoundingClientRect();
+        if (_kr.height > 0 && _kr.top > 0) {
+          var _bh = Math.round(_kr.height);
+          badge.style.setProperty('height', _bh + 'px', 'important');
+          badge.style.setProperty('top', Math.round(_kr.top) + 'px', 'important');
+          badge.style.setProperty('bottom', 'auto', 'important');
+          badge.style.setProperty('transform', 'none', 'important');
+          if (_fb && _fb.getBoundingClientRect) {
+            var _fr = _fb.getBoundingClientRect();
+            if (_fr.width > 0) badge.style.setProperty('right', Math.round(window.innerWidth - _fr.left + 8) + 'px', 'important');
+          }
+          badge.style.setProperty('left', 'auto', 'important');
+        }
+      }
+
       // Remove any leftover duplicate floating nav
       var oldNav = document.getElementById('hmlBottomNav');
       if (oldNav && oldNav.parentNode) oldNav.parentNode.removeChild(oldNav);
     }
 
     function ensureV525Style() {
-      ['hmlDarkLiveV522', 'hmlDarkLiveV523', 'hmlDarkLiveV524', 'hmlAppleMatteV525', 'hmlAppleMatteV526'].forEach(function (oid) {
+      ['hmlDarkLiveV522', 'hmlDarkLiveV523', 'hmlDarkLiveV524', 'hmlAppleMatteV525', 'hmlAppleMatteV526', 'hmlAppleMatteV527'].forEach(function (oid) {
         var o = document.getElementById(oid);
         if (o && o.parentNode) o.parentNode.removeChild(o);
       });
@@ -4358,14 +4377,14 @@
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-otr-save { color: #30D158 !important; background: rgba(48,209,88,0.14) !important; border: 0 !important; }',
           '/* Left: DP Bayar (borderless, hairline top) */',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-grid > div:nth-child(1) {',
-          '  grid-column: 1 !important; grid-row: 3 / 6 !important; background: transparent !important; border: 0 !important; border-top: 1px solid rgba(255,255,255,0.09) !important; border-right: 1px solid rgba(255,255,255,0.09) !important; border-radius: 0 !important; padding: 12px 14px 6px 0 !important; justify-content: flex-start !important;',
+          '  grid-column: 1 !important; grid-row: 3 / 6 !important; display: flex !important; flex-direction: column !important; background: transparent !important; border: 0 !important; border-top: 1px solid rgba(255,255,255,0.09) !important; border-right: 1px solid rgba(255,255,255,0.09) !important; border-radius: 0 !important; padding: 12px 14px 6px 0 !important; justify-content: flex-start !important; gap: 3px !important;',
           '}',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDpLbl { color: #8E8E93 !important; font-size: 11px !important; font-weight: 500 !important; letter-spacing: 0.04em !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDp { color: #F5F5F7 !important; font-size: 20px !important; font-weight: 700 !important; letter-spacing: -0.022em !important; font-variant-numeric: tabular-nums !important; line-height: 1.2 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDp { color: #FFFFFF !important; font-size: 21px !important; font-weight: 700 !important; letter-spacing: -0.024em !important; font-variant-numeric: tabular-nums !important; line-height: 1.2 !important; margin-top: 2px !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-grid > div:nth-child(3) { display: none !important; }',
           '/* Right: Cicilan (borderless, hairline top, seamless with tenor) */',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsCicil {',
-          '  grid-column: 2 !important; grid-row: 3 !important; justify-self: stretch !important; text-align: left !important; background: transparent !important; border: 0 !important; border-top: 1px solid rgba(255,255,255,0.10) !important; border-radius: 0 !important; padding: 12px 0 0 0 !important; margin: 0 !important; font-size: 22px !important; font-weight: 700 !important; color: #FFFFFF !important; letter-spacing: -0.026em !important; font-variant-numeric: tabular-nums !important; line-height: 1.18 !important;',
+          '  grid-column: 2 !important; grid-row: 3 !important; justify-self: stretch !important; text-align: left !important; background: transparent !important; border: 0 !important; border-top: 1px solid rgba(255,255,255,0.10) !important; border-radius: 0 !important; padding: 12px 0 0 0 !important; margin: 0 !important; font-size: 21px !important; font-weight: 700 !important; color: #FFFFFF !important; letter-spacing: -0.024em !important; font-variant-numeric: tabular-nums !important; line-height: 1.2 !important; display: flex !important; flex-direction: column !important; gap: 3px !important;',
           '}',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsTenor {',
           '  grid-column: 2 !important; grid-row: 4 !important; justify-self: stretch !important; text-align: left !important; background: transparent !important; border: 0 !important; padding: 2px 0 1px 0 !important; margin: 0 !important; font-size: 12px !important; font-weight: 400 !important; color: #8E8E93 !important; line-height: 1.3 !important;',
@@ -4417,6 +4436,11 @@
           '#hmlPullPill.is-show { opacity: 1 !important; }',
           '@keyframes hmlSkelShimmer { 0% { opacity: 0.92; } 45% { opacity: 0.56; } 100% { opacity: 1; } }',
           '#openPicker.is-hml-skel .hs-bike-img, #hmlCalcSummary.is-hml-skel #hcsOtr, #hmlCalcSummary.is-hml-skel #hcsDp, #hmlCalcSummary.is-hml-skel #hcsCicil { animation: hmlSkelShimmer 0.30s ease !important; }',
+          '/* v528: Exact DP & Cicilan baseline alignment + CICILAN label + clean Komen border */',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsCicil::before { content: "CICILAN"; display: block; font-size: 11px; font-weight: 500; letter-spacing: 0.04em; color: #8E8E93; line-height: 1; margin: 0 0 3px 0; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDpLbl { margin-bottom: 0 !important; line-height: 1 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slides-vp, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slide-inbox { border: 0 !important; border-color: transparent !important; background: transparent !important; box-shadow: none !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlLiveMiniBadge { display: inline-flex !important; align-items: center !important; justify-content: center !important; flex-wrap: nowrap !important; white-space: nowrap !important; }',
           '/* v526: Complete Matte Charcoal overrides for Info Card, Pengaturan, Pilih Motor, Deck Controls */',
           'html body.has-ps-deck #honda-ps-deck #psdFlamePromoBtn, html body.has-ps-deck #honda-ps-deck .psd-step, html body.has-ps-deck #honda-ps-deck .psd-sbox button { background: #2C2C2E !important; color: #F5F5F7 !important; border: 1px solid rgba(255,255,255,0.09) !important; box-shadow: none !important; }',
           'html body.has-ps-deck #honda-ps-deck #psdFlamePromoBtn svg, html body.has-ps-deck #honda-ps-deck .psd-step svg { color: #F5F5F7 !important; fill: #F5F5F7 !important; }',
