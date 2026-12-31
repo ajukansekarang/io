@@ -4908,3 +4908,105 @@
   })();
 
 })();
+
+
+/* === v547: SINGLE AUTHORITATIVE APPLE HIG + TIKTOK SAFE ZONE LAYOUT (451x980 exact budget) === */
+(function applyV547MasterLayout() {
+  function inject() {
+    if (document.getElementById('hmlMasterLayoutV547')) return;
+    var st = document.createElement('style');
+    st.id = 'hmlMasterLayoutV547';
+    st.textContent = [
+      '/* Hide legacy header so .main controls exact TikTok 2-row top safe zone (116px Android / 122px iOS) */',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header { display: none !important; height: 0 !important; padding: 0 !important; margin: 0 !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode), html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode).is-deck-collapsed .main { background: #121214 !important; color: #F5F5F7 !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode).is-deck-collapsed .main {',
+      '  position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100dvh !important; min-height: 100dvh !important;',
+      '  display: flex !important; flex-direction: column !important; justify-content: flex-start !important; align-items: stretch !important;',
+      '  padding: max(116px, calc(env(safe-area-inset-top, 42px) + 74px)) 0 0 0 !important; margin: 0 !important; box-sizing: border-box !important; overflow: hidden !important;',
+      '}',
+      'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main, html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode).is-deck-collapsed .main {',
+      '  padding-top: max(122px, calc(env(safe-area-inset-top, 48px) + 78px)) !important;',
+      '}',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode).is-deck-collapsed .main .stack {',
+      '  flex: 0 0 auto !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important;',
+      '  display: flex !important; flex-direction: column !important; justify-content: flex-start !important; align-items: stretch !important; gap: 0 !important;',
+      '}',
+      '/* 1. Hero Card (#openPicker) — 208px exact, 16px inset, 22px squircle, bike NEVER collides with kicker */',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack > #openPicker, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode).is-deck-collapsed .main .stack > #openPicker {',
+      '  position: relative !important; flex: 0 0 auto !important; width: calc(100% - 32px) !important; height: 204px !important; min-height: 196px !important; max-height: 214px !important;',
+      '  margin: 0 16px 0 16px !important; padding: 0 !important; border-radius: 22px !important;',
+      '  background: #F5F5F7 !important; border: 1px solid rgba(255,255,255,0.12) !important; box-shadow: none !important;',
+      '  overflow: hidden !important; box-sizing: border-box !important;',
+      '  display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: flex-end !important;',
+      '}',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker .hs-kicker, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker .hml-kicker {',
+      '  position: absolute !important; top: 10px !important; left: 0 !important; right: 0 !important; text-align: center !important;',
+      '  font-size: 9.5px !important; font-weight: 600 !important; letter-spacing: 0.14em !important; color: #8E8E93 !important; z-index: 3 !important; margin: 0 !important;',
+      '}',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlStageWordmark {',
+      '  position: absolute !important; top: 20px !important; bottom: auto !important; left: 0 !important; right: 0 !important; text-align: center !important;',
+      '  opacity: 0.10 !important; letter-spacing: 0.08em !important; z-index: 1 !important; pointer-events: none !important;',
+      '}',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker .hs-bike-stage {',
+      '  position: relative !important; z-index: 2 !important; width: 100% !important; height: 100% !important;',
+      '  display: flex !important; align-items: flex-end !important; justify-content: center !important;',
+      '  padding: 28px 18px 26px !important; box-sizing: border-box !important; margin: 0 !important;',
+      '}',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker .hs-bike-img {',
+      '  max-height: 100% !important; max-width: 90% !important; width: auto !important; height: auto !important;',
+      '  object-fit: contain !important; object-position: center bottom !important; margin: 0 auto !important; display: block !important;',
+      '}',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker .hs-stock-pill, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker .hs-year-pill, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker .hml-stock-pill, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker .hml-year-pill {',
+      '  position: absolute !important; bottom: 9px !important; height: 22px !important; line-height: 22px !important; padding: 0 9px !important;',
+      '  border-radius: 999px !important; font-size: 10px !important; font-weight: 600 !important; z-index: 4 !important; margin: 0 !important;',
+      '}',
+      '/* 2. Pricing (#hmlCalcSummary) — tight, balanced hairline grid (zero dead gap) */',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary {',
+      '  flex: 0 0 auto !important; margin: 0 !important; padding: 10px 16px 8px 16px !important; background: transparent !important; border: 0 !important;',
+      '}',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsSpecs { padding: 1px 0 8px 0 !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-grid > div:nth-child(2) { padding: 0 0 8px 0 !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-grid > div:nth-child(1) {',
+      '  padding: 9px 12px 4px 0 !important; display: flex !important; flex-direction: column !important; align-items: flex-start !important; justify-content: flex-start !important;',
+      '  border-top: 1px solid rgba(255,255,255,0.09) !important; border-right: 1px solid rgba(255,255,255,0.09) !important;',
+      '}',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-grid > div:nth-child(3) {',
+      '  padding: 9px 0 4px 12px !important; display: flex !important; flex-direction: column !important; align-items: flex-start !important; justify-content: flex-start !important;',
+      '  border-top: 1px solid rgba(255,255,255,0.09) !important;',
+      '}',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDp, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsCicil {',
+      '  white-space: nowrap !important; font-size: 21px !important; font-weight: 700 !important; line-height: 1.15 !important; letter-spacing: -0.025em !important;',
+      '}',
+      '/* 3. Host Card (#dionSalesCard) — snug 16px inset */',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionSalesCard {',
+      '  flex: 0 0 auto !important; margin: 0 !important; padding: 6px 16px 4px 16px !important; background: transparent !important; border: 0 !important;',
+      '}',
+      '/* 4. Live Status + WA Chat Bubble (#honda-qa-strip) — 100% VISIBLE above open #honda-ps-deck */',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode).is-deck-collapsed #honda-qa-strip {',
+      '  flex: 0 0 auto !important; margin: 0 !important; padding: 2px 16px 6px 16px !important; gap: 4px !important; background: transparent !important;',
+      '}',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-a {',
+      '  padding: 8px 12px !important; border-radius: 12px !important; min-height: 0 !important; margin: 0 !important;',
+      '}',
+      '/* 5. Control Deck (#honda-ps-deck) — clean compact height (never overlaps WA chat bubble) */',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck {',
+      '  max-height: 332px !important; padding-bottom: max(12px, env(safe-area-inset-bottom, 10px)) !important;',
+      '  border-radius: 22px 22px 0 0 !important; background: #1C1C1E !important; border-top: 1px solid rgba(255,255,255,0.10) !important;',
+      '}',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck .psd-slides-vp, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck .psd-slide-inbox {',
+      '  min-height: 186px !important; max-height: 220px !important;',
+      '}',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck .psd-grab-row { padding: 4px 0 2px !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck .psd-slide-ctrl { gap: 4px !important; padding: 2px 12px 2px !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck .psd-range { height: 14px !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck .psd-act { height: 30px !important; font-size: 12px !important; }',
+      'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode):not(.is-deck-collapsed) #honda-ps-deck .psd-tenor { padding: 4px 2px !important; }'
+    ].join('\n');
+    document.head.appendChild(st);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inject);
+  else inject();
+  setTimeout(inject, 400);
+  setTimeout(inject, 1400);
+})();
