@@ -7,7 +7,7 @@
 
   var STORAGE_KEY = 'honda-live-debug-log-v1';
   var MAX_ENTRIES = 2000;
-  var APP_VERSION = 'v531';
+  var APP_VERSION = 'v532';
 
   var entries = [];
   var activeFilter = 'all';
@@ -187,30 +187,30 @@
     st.textContent = [
       '#honda-debug-modal{position:fixed;inset:0;z-index:2147483645;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,0.48);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:12px;}',
       '#honda-debug-modal.is-open{display:flex;}',
-      '.hdbg-card{width:100%;max-width:560px;max-height:84vh;background:var(--surface,#fff);color:var(--text,#111);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,0.3);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(128,128,128,0.2);font-family:inherit;}',
-      '.hdbg-head{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid rgba(128,128,128,0.16);}',
+      '.hdbg-card{width:100%;max-width:560px;max-height:84vh;background:#1C1C1E;color:#F5F5F7;border:1px solid rgba(255,255,255,0.10);border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,0.55);display:flex;flex-direction:column;overflow:hidden;}',
+      '.hdbg-head{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:12px 14px;background:#1C1C1E;border-bottom:1px solid rgba(255,255,255,0.08);}',
       '.hdbg-title{font-size:14px;font-weight:800;letter-spacing:-0.01em;}',
       '.hdbg-sub{font-size:10.5px;opacity:0.68;font-weight:600;}',
-      '.hdbg-close{border:none;background:rgba(128,128,128,0.16);color:inherit;width:28px;height:28px;border-radius:999px;font-size:16px;font-weight:700;cursor:pointer;display:grid;place-items:center;}',
+      '.hdbg-close{border:1px solid rgba(255,255,255,0.09);background:#2C2C2E;color:#F5F5F7;width:28px;height:28px;border-radius:999px;font-size:16px;font-weight:700;cursor:pointer;display:grid;place-items:center;}',
       '.hdbg-stats{flex-shrink:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:10px 14px 6px;}',
-      '.hdbg-stat{background:rgba(128,128,128,0.09);border-radius:10px;padding:6px 4px;text-align:center;}',
+      '.hdbg-stat{background:#252528;border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:7px 4px;text-align:center;color:#F5F5F7;}',
       '.hdbg-stat strong{display:block;font-size:15px;font-weight:800;line-height:1.1;}',
       '.hdbg-stat span{font-size:9.5px;opacity:0.72;font-weight:600;}',
       '.hdbg-filters{flex-shrink:0;display:flex;align-items:center;gap:5px;padding:6px 14px 8px;min-height:36px;overflow-x:auto;-webkit-overflow-scrolling:touch;}',
-      '.hdbg-pill{flex-shrink:0;border:1px solid rgba(128,128,128,0.22);background:transparent;color:inherit;padding:4px 10px;border-radius:999px;font-size:10.5px;font-weight:700;white-space:nowrap;cursor:pointer;line-height:1.2;}',
-      '.hdbg-pill.is-active{background:#E60012;border-color:#E60012;color:#fff;}',
+      '.hdbg-pill{flex-shrink:0;border:1px solid rgba(255,255,255,0.10);background:#2C2C2E;color:#D1D1D6;padding:4px 10px;border-radius:999px;font-size:10.5px;font-weight:600;white-space:nowrap;cursor:pointer;}',
+      '.hdbg-pill.is-active{background:#F5F5F7;border-color:#F5F5F7;color:#121214;}',
       '.hdbg-list{flex:1;overflow-y:auto;padding:4px 14px 10px;display:flex;flex-direction:column;gap:6px;min-height:160px;}',
       '.hdbg-empty{text-align:center;opacity:0.55;font-size:12px;padding:28px 10px;}',
-      '.hdbg-item{background:rgba(128,128,128,0.07);border-radius:11px;padding:7px 9px;font-size:11px;line-height:1.35;}',
+      '.hdbg-item{background:#252528;border:1px solid rgba(255,255,255,0.07);border-radius:11px;padding:8px 10px;font-size:11px;line-height:1.35;color:#F5F5F7;}',
       '.hdbg-item-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:3px;}',
       '.hdbg-badge{font-size:8.5px;font-weight:800;padding:2px 6px;border-radius:999px;letter-spacing:0.2px;}',
       '.hdbg-time{font-size:9.5px;opacity:0.6;font-weight:600;}',
       '.hdbg-msg{font-weight:700;word-break:break-word;}',
       '.hdbg-diff{font-size:10px;opacity:0.78;margin-top:2px;word-break:break-word;}',
-      '.hdbg-foot{flex-shrink:0;display:flex;gap:8px;padding:10px 14px 14px;border-top:1px solid rgba(128,128,128,0.16);}',
+      '.hdbg-foot{flex-shrink:0;display:flex;gap:8px;padding:10px 14px 14px;background:#1C1C1E;border-top:1px solid rgba(255,255,255,0.08);}',
       '.hdbg-btn{flex:1;border:none;border-radius:11px;padding:9px 10px;font-size:12px;font-weight:800;cursor:pointer;}',
-      '.hdbg-btn-dl{background:#E60012;color:#fff;}',
-      '.hdbg-btn-clear{background:rgba(128,128,128,0.16);color:inherit;flex:0 0 auto;padding:9px 14px;}'
+      '.hdbg-btn-dl{background:#DC2626;color:#FFFFFF;}',
+      '.hdbg-btn-clear{background:#2C2C2E;color:#F5F5F7;border:1px solid rgba(255,255,255,0.09);flex:0 0 auto;padding:9px 14px;}'
     ].join('\n');
     document.head.appendChild(st);
   }
@@ -227,35 +227,35 @@
       '    <div><div class="hdbg-title">Log Aktivitas &amp; Bug</div><div class="hdbg-sub">Tahan logo H ~1 detik untuk buka · Maks ' + MAX_ENTRIES + ' entri</div></div>',
       '    <button type="button" class="hdbg-close" id="hdbgClose" aria-label="Tutup">×</button>',
       '  </div>',
-      '  <div id="hdbgSfxRow" style="flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 14px;border-bottom:1px solid rgba(128,128,128,0.14);font-size:11px;font-weight:700;">' +
+      '  <div id="hdbgSfxRow" style="flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 14px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:11px;font-weight:700;">' +
       '    <span>Efek Suara iOS</span>' +
       '    <div style="display:flex;align-items:center;gap:6px;">' +
-      '      <input type="range" id="hdbgSfxVol" min="0" max="100" step="5" value="45" style="width:74px;accent-color:#E60012;" aria-label="Volume SFX">' +
-      '      <button type="button" id="hdbgSfxTest" style="border:none;border-radius:8px;padding:4px 8px;font-size:10px;font-weight:800;background:rgba(128,128,128,0.16);color:inherit;cursor:pointer;">Tes</button>' +
-      '      <button type="button" id="hdbgSfxToggle" style="border:none;border-radius:8px;padding:4px 9px;font-size:10px;font-weight:800;background:#34C759;color:#fff;cursor:pointer;">ON</button>' +
+      '      <input type="range" id="hdbgSfxVol" min="0" max="100" step="5" value="45" style="width:74px;accent-color:#F5F5F7;" aria-label="Volume SFX">' +
+      '      <button type="button" id="hdbgSfxTest" style="border:none;border-radius:8px;padding:4px 8px;font-size:10px;font-weight:800;background:#2C2C2E;color:#F5F5F7;border:1px solid rgba(255,255,255,0.09);cursor:pointer;">Tes</button>' +
+      '      <button type="button" id="hdbgSfxToggle" style="border:0;border-radius:8px;padding:4px 9px;font-size:10px;font-weight:700;background:#30D158;color:#121214;cursor:pointer;">ON</button>' +
       '    </div>' +
       '  </div>',
-      '  <div id="hdbgShowcaseRow" style="flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 14px;border-bottom:1px solid rgba(128,128,128,0.14);font-size:11px;font-weight:700;">' +
+      '  <div id="hdbgShowcaseRow" style="flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 14px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:11px;font-weight:700;">' +
       '    <span>Auto-Showcase (sepi)</span>' +
       '    <div style="display:flex;align-items:center;gap:6px;">' +
-      '      <button type="button" id="hdbgScNext" style="border:none;border-radius:8px;padding:4px 8px;font-size:10px;font-weight:800;background:rgba(128,128,128,0.16);color:inherit;cursor:pointer;">Putar</button>' +
-      '      <button type="button" id="hdbgScToggle" style="border:none;border-radius:8px;padding:4px 9px;font-size:10px;font-weight:800;background:#34C759;color:#fff;cursor:pointer;">ON</button>' +
+      '      <button type="button" id="hdbgScNext" style="border:none;border-radius:8px;padding:4px 8px;font-size:10px;font-weight:800;background:#2C2C2E;color:#F5F5F7;border:1px solid rgba(255,255,255,0.09);cursor:pointer;">Putar</button>' +
+      '      <button type="button" id="hdbgScToggle" style="border:0;border-radius:8px;padding:4px 9px;font-size:10px;font-weight:700;background:#30D158;color:#121214;cursor:pointer;">ON</button>' +
       '    </div>' +
       '  </div>',
-      '  <div id="hdbgAfkRow" style="flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 14px;border-bottom:1px solid rgba(128,128,128,0.14);font-size:11px;font-weight:700;flex-wrap:wrap;">' +
+      '  <div id="hdbgAfkRow" style="flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 14px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:11px;font-weight:700;flex-wrap:wrap;">' +
       '    <span>Mode AFK (Istirahat)</span>' +
       '    <div style="display:flex;align-items:center;gap:5px;">' +
-      '      <button type="button" id="hdbgAfkTest" style="border:none;border-radius:8px;padding:4px 7px;font-size:10px;font-weight:800;background:rgba(128,128,128,0.16);color:inherit;cursor:pointer;">Tes Suara</button>' +
+      '      <button type="button" id="hdbgAfkTest" style="border:none;border-radius:8px;padding:4px 7px;font-size:10px;font-weight:800;background:#2C2C2E;color:#F5F5F7;border:1px solid rgba(255,255,255,0.09);cursor:pointer;">Tes Suara</button>' +
       '      <button type="button" id="hdbgAfkTts" style="border:none;border-radius:8px;padding:4px 8px;font-size:10px;font-weight:800;background:#8E8E93;color:#fff;cursor:pointer;">Suara OFF</button>' +
       '      <button type="button" id="hdbgAfkToggle" style="border:none;border-radius:8px;padding:4px 9px;font-size:10px;font-weight:800;background:#8E8E93;color:#fff;cursor:pointer;">OFF</button>' +
       '    </div>' +
       '  </div>',
-      '  <div id="hdbgAfkStatus" style="flex-shrink:0;padding:3px 14px 6px;border-bottom:1px solid rgba(128,128,128,0.14);font-size:10px;color:#8E8E93;">Suara: Siap · Zephyr Bandung (32 klip)</div>',
+      '  <div id="hdbgAfkStatus" style="flex-shrink:0;padding:3px 14px 6px;border-bottom:1px solid rgba(255,255,255,0.08);font-size:10px;color:#8E8E93;">Suara: Siap · Zephyr Bandung (32 klip)</div>',
       '  <div class="hdbg-stats" id="hdbgStats"></div>',
       '  <div class="hdbg-filters" id="hdbgFilters"></div>',
       '  <div class="hdbg-list" id="hdbgList"></div>',
       '  <div class="hdbg-foot">',
-      '    <button type="button" class="hdbg-btn" id="hdbgInsight" style="background:#1D1D1F;color:#fff">Insight</button>',
+      '    <button type="button" class="hdbg-btn" id="hdbgInsight" style="background:#2C2C2E;color:#F5F5F7;border:1px solid rgba(255,255,255,0.09)">Insight</button>',
       '    <button type="button" class="hdbg-btn hdbg-btn-dl" id="hdbgDownload">Download JSON</button>',
       '    <button type="button" class="hdbg-btn hdbg-btn-clear" id="hdbgClear">Reset</button>',
       '  </div>',
