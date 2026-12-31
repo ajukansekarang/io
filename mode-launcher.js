@@ -4056,7 +4056,7 @@
 
   // === v525: APPLE MATTE CHARCOAL (#121214 / #1C1C1E — Quiet, Humanist, Daya Motor Business UI) ===
   (function initV525AppleMatte() {
-    var V525_STYLE_ID = 'hmlAppleMatteV527';
+    var V525_STYLE_ID = 'hmlAppleMatteV526';
     var dismissedKeys = new Set();
 
     function applyInlineMatte() {
@@ -4306,7 +4306,7 @@
     }
 
     function ensureV525Style() {
-      ['hmlDarkLiveV522', 'hmlDarkLiveV523', 'hmlDarkLiveV524', 'hmlAppleMatteV525', 'hmlAppleMatteV526'].forEach(function (oid) {
+      ['hmlDarkLiveV522', 'hmlDarkLiveV523', 'hmlDarkLiveV524', 'hmlAppleMatteV525'].forEach(function (oid) {
         var o = document.getElementById(oid);
         if (o && o.parentNode) o.parentNode.removeChild(o);
       });
@@ -4324,7 +4324,7 @@
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-logo img { filter: brightness(0) invert(1) opacity(0.92) !important; }',
           '/* Studio hero card — calm off-white, zero neon glow */',
           'html[data-ui-style] body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack > #openPicker, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack > #openPicker {',
-          '  width: calc(100% - 32px) !important; margin: 8px 16px 4px !important; border-radius: 18px !important;',
+          '  width: calc(100% - 28px) !important; margin: 6px 14px 4px !important; border-radius: 20px !important;',
           '  background: #F5F5F7 !important; border: 0 !important; box-shadow: 0 6px 22px rgba(0,0,0,0.32) !important; overflow: hidden !important;',
           '}',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlStageWordmark { color: rgba(0,0,0,0.055) !important; }',
@@ -4342,36 +4342,36 @@
           '  display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; column-gap: 16px !important; row-gap: 0 !important; align-items: start !important;',
           '}',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsMotor {',
-          '  grid-column: 1 !important; grid-row: 1 !important; font-size: 17px !important; font-weight: 600 !important; letter-spacing: -0.024em !important; color: #FFFFFF !important; line-height: 1.24 !important;',
+          '  grid-column: 1 !important; grid-row: 1 !important; font-size: 16.5px !important; font-weight: 700 !important; letter-spacing: -0.02em !important; color: #F5F5F7 !important; line-height: 1.2 !important;',
           '}',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsSpecs {',
-          '  grid-column: 1 !important; grid-row: 2 !important; padding: 2px 0 12px !important; color: #8E8E93 !important; font-size: 12px !important; font-weight: 400 !important;',
+          '  grid-column: 1 !important; grid-row: 2 !important; padding: 2px 0 12px !important; color: #8E8E93 !important; font-size: 11.5px !important;',
           '}',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsSpecs .hcs-spec-pill { color: #8E8E93 !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-grid { display: contents !important; border: 0 !important; padding: 0 !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-grid > div:nth-child(2) {',
           '  grid-column: 2 !important; grid-row: 1 / 3 !important; justify-self: end !important; align-items: flex-end !important; text-align: right !important; background: transparent !important; border: 0 !important; padding: 0 0 12px !important;',
           '}',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsOtrLbl { color: #8E8E93 !important; font-size: 11px !important; font-weight: 500 !important; letter-spacing: 0.04em !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsOtr { color: #E5E5EA !important; font-size: 15px !important; font-weight: 600 !important; font-variant-numeric: tabular-nums !important; justify-content: flex-end !important; flex-wrap: wrap !important; gap: 4px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsOtrLbl { color: #8E8E93 !important; font-size: 9.5px !important; font-weight: 600 !important; letter-spacing: 0.06em !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsOtr { color: #F5F5F7 !important; font-size: 14.5px !important; font-weight: 700 !important; font-variant-numeric: tabular-nums !important; justify-content: flex-end !important; flex-wrap: wrap !important; gap: 4px !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-otr-strike { color: #636366 !important; font-size: 11px !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-otr-save { color: #30D158 !important; background: rgba(48,209,88,0.14) !important; border: 0 !important; }',
           '/* Left: DP Bayar (borderless, hairline top) */',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-grid > div:nth-child(1) {',
-          '  grid-column: 1 !important; grid-row: 3 / 6 !important; background: transparent !important; border: 0 !important; border-top: 1px solid rgba(255,255,255,0.09) !important; border-right: 1px solid rgba(255,255,255,0.09) !important; border-radius: 0 !important; padding: 12px 14px 6px 0 !important; justify-content: flex-start !important;',
+          '  grid-column: 1 !important; grid-row: 3 / 5 !important; background: transparent !important; border: 0 !important; border-top: 1px solid rgba(255,255,255,0.10) !important; border-right: 1px solid rgba(255,255,255,0.10) !important; border-radius: 0 !important; padding: 12px 12px 4px 0 !important; justify-content: flex-start !important;',
           '}',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDpLbl { color: #8E8E93 !important; font-size: 11px !important; font-weight: 500 !important; letter-spacing: 0.04em !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDp { color: #F5F5F7 !important; font-size: 20px !important; font-weight: 700 !important; letter-spacing: -0.022em !important; font-variant-numeric: tabular-nums !important; line-height: 1.2 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDpLbl { color: #8E8E93 !important; font-size: 9.5px !important; font-weight: 600 !important; letter-spacing: 0.06em !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDp { color: #F5F5F7 !important; font-size: 18px !important; font-weight: 700 !important; letter-spacing: -0.02em !important; font-variant-numeric: tabular-nums !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-grid > div:nth-child(3) { display: none !important; }',
           '/* Right: Cicilan (borderless, hairline top, seamless with tenor) */',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsCicil {',
-          '  grid-column: 2 !important; grid-row: 3 !important; justify-self: stretch !important; text-align: left !important; background: transparent !important; border: 0 !important; border-top: 1px solid rgba(255,255,255,0.10) !important; border-radius: 0 !important; padding: 12px 0 0 0 !important; margin: 0 !important; font-size: 22px !important; font-weight: 700 !important; color: #FFFFFF !important; letter-spacing: -0.026em !important; font-variant-numeric: tabular-nums !important; line-height: 1.18 !important;',
+          '  grid-column: 2 !important; grid-row: 3 !important; justify-self: stretch !important; text-align: left !important; background: transparent !important; border: 0 !important; border-top: 1px solid rgba(255,255,255,0.10) !important; border-radius: 0 !important; padding: 12px 0 0 0 !important; margin: 0 !important; font-size: 19px !important; font-weight: 700 !important; color: #FFFFFF !important; letter-spacing: -0.02em !important; font-variant-numeric: tabular-nums !important; line-height: 1.2 !important;',
           '}',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsTenor {',
-          '  grid-column: 2 !important; grid-row: 4 !important; justify-self: stretch !important; text-align: left !important; background: transparent !important; border: 0 !important; padding: 2px 0 1px 0 !important; margin: 0 !important; font-size: 12px !important; font-weight: 400 !important; color: #8E8E93 !important; line-height: 1.3 !important;',
+          '  grid-column: 2 !important; grid-row: 4 !important; justify-self: stretch !important; text-align: left !important; background: transparent !important; border: 0 !important; padding: 2px 0 4px 0 !important; margin: 0 !important; font-size: 11px !important; font-weight: 500 !important; color: #8E8E93 !important;',
           '}',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsTenor::before { content: "Cicilan / bln · " !important; color: #8E8E93 !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDaily { grid-column: 2 !important; grid-row: 5 !important; justify-self: start !important; text-align: left !important; font-size: 11.5px !important; font-weight: 400 !important; color: #8E8E93 !important; padding: 0 0 6px 0 !important; margin: 0 !important; line-height: 1.3 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDaily { grid-column: 1 / -1 !important; grid-row: 5 !important; font-size: 11px !important; color: #8E8E93 !important; padding-top: 4px !important; }',
           '/* Dion bar — quiet humanist, muted green WhatsApp button */',
           'html[data-ui-style] body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionSalesCard, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionSalesCard {',
           '  background: transparent !important; border-top: 1px solid rgba(255,255,255,0.08) !important; padding: 10px 16px 8px !important;',
