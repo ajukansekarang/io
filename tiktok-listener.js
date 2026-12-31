@@ -591,6 +591,20 @@
       }
     }
 
+    // v548: HondaFastEngine (Rust-parity Levenshtein fuzzy + typo fallback)
+    if (window.HondaFastEngine) {
+      if (!out.motorName && window.HondaFastEngine.fuzzyMatchMotor) {
+        var fm = window.HondaFastEngine.fuzzyMatchMotor(s);
+        if (fm && fm.motor) { out.motorName = fm.motor; out.hasIntent = true; }
+      }
+      if ((out.dp === null || out.dp === undefined) && window.HondaFastEngine.parseDpTypo) {
+        var dpt = window.HondaFastEngine.parseDpTypo(s);
+        if (dpt && dpt >= 100000 && dpt <= 50000000) { out.dp = dpt; out.hasIntent = true; }
+      }
+      if (!out.isCash && window.HondaFastEngine.isCashTypo && window.HondaFastEngine.isCashTypo(s)) {
+        out.isCash = true; out.hasIntent = true;
+      }
+    }
     return out;
   }
 
