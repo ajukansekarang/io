@@ -1987,7 +1987,7 @@
               } catch (eFast) {}
             }
             var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
-            var timer = setTimeout(function () { if (ctrl) { try { ctrl.abort(); } catch (e) {} } }, 14000);
+            var timer = setTimeout(function () { if (ctrl) { try { ctrl.abort('tts_timeout'); } catch (e) { try { ctrl.abort(); } catch (e2) {} } } }, 7500); // v538: fast 7.5s cutoff -> Google ID backup
             fetch(directTtsUrl, ctrl ? { signal: ctrl.signal } : undefined)
               .then(function (resp) {
                 clearTimeout(timer);
