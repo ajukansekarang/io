@@ -4056,7 +4056,7 @@
 
   // === v525: APPLE MATTE CHARCOAL (#121214 / #1C1C1E — Quiet, Humanist, Daya Motor Business UI) ===
   (function initV525AppleMatte() {
-    var V525_STYLE_ID = 'hmlAppleMatteV529';
+    var V525_STYLE_ID = 'hmlAppleMatteV530';
     var dismissedKeys = new Set();
 
     function applyInlineMatte() {
@@ -4344,7 +4344,7 @@
     }
 
     function ensureV525Style() {
-      ['hmlDarkLiveV522', 'hmlDarkLiveV523', 'hmlDarkLiveV524', 'hmlAppleMatteV525', 'hmlAppleMatteV526', 'hmlAppleMatteV527', 'hmlAppleMatteV528'].forEach(function (oid) {
+      ['hmlDarkLiveV522', 'hmlDarkLiveV523', 'hmlDarkLiveV524', 'hmlAppleMatteV525', 'hmlAppleMatteV526', 'hmlAppleMatteV527', 'hmlAppleMatteV528', 'hmlAppleMatteV529'].forEach(function (oid) {
         var o = document.getElementById(oid);
         if (o && o.parentNode) o.parentNode.removeChild(o);
       });
@@ -4396,14 +4396,14 @@
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-otr-save { color: #30D158 !important; background: rgba(48,209,88,0.14) !important; border: 0 !important; }',
           '/* Left: DP Bayar (borderless, hairline top) */',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-grid > div:nth-child(1) {',
-          '  grid-column: 1 !important; grid-row: 3 / 6 !important; display: flex !important; flex-direction: column !important; background: transparent !important; border: 0 !important; border-top: 1px solid rgba(255,255,255,0.09) !important; border-right: 1px solid rgba(255,255,255,0.09) !important; border-radius: 0 !important; padding: 12px 14px 6px 0 !important; justify-content: flex-start !important; gap: 3px !important;',
+          '  grid-column: 1 !important; grid-row: 3 / 6 !important; display: flex !important; flex-direction: column !important; background: transparent !important; border: 0 !important; border-top: 1px solid rgba(255,255,255,0.09) !important; border-right: 1px solid rgba(255,255,255,0.09) !important; border-radius: 0 !important; padding: 12px 14px 6px 0 !important; justify-content: flex-start !important; gap: 0 !important;',
           '}',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDpLbl { color: #8E8E93 !important; font-size: 11px !important; font-weight: 500 !important; letter-spacing: 0.04em !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDp { color: #FFFFFF !important; font-size: 21px !important; font-weight: 700 !important; letter-spacing: -0.024em !important; font-variant-numeric: tabular-nums !important; line-height: 1.2 !important; margin-top: 2px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDp { color: #FFFFFF !important; font-size: 21px !important; font-weight: 700 !important; letter-spacing: -0.024em !important; font-variant-numeric: tabular-nums !important; line-height: 1.2 !important; margin: 0 !important; padding: 0 !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-grid > div:nth-child(3) { display: none !important; }',
           '/* Right: Cicilan (borderless, hairline top, seamless with tenor) */',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsCicil {',
-          '  grid-column: 2 !important; grid-row: 3 !important; justify-self: stretch !important; text-align: left !important; background: transparent !important; border: 0 !important; border-top: 1px solid rgba(255,255,255,0.10) !important; border-radius: 0 !important; padding: 12px 0 0 0 !important; margin: 0 !important; font-size: 21px !important; font-weight: 700 !important; color: #FFFFFF !important; letter-spacing: -0.024em !important; font-variant-numeric: tabular-nums !important; line-height: 1.2 !important; display: flex !important; flex-direction: column !important; gap: 3px !important;',
+          '  grid-column: 2 !important; grid-row: 3 !important; justify-self: stretch !important; text-align: left !important; background: transparent !important; border: 0 !important; border-top: 1px solid rgba(255,255,255,0.10) !important; border-radius: 0 !important; padding: 12px 0 0 0 !important; margin: 0 !important; font-size: 21px !important; font-weight: 700 !important; color: #FFFFFF !important; letter-spacing: -0.024em !important; font-variant-numeric: tabular-nums !important; line-height: 1.2 !important; display: flex !important; flex-direction: column !important; gap: 0 !important;',
           '}',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsTenor {',
           '  grid-column: 2 !important; grid-row: 4 !important; justify-self: stretch !important; text-align: left !important; background: transparent !important; border: 0 !important; padding: 2px 0 1px 0 !important; margin: 0 !important; font-size: 12px !important; font-weight: 400 !important; color: #8E8E93 !important; line-height: 1.3 !important;',
@@ -4455,8 +4455,14 @@
           '#hmlPullPill.is-show { opacity: 1 !important; }',
           '@keyframes hmlSkelShimmer { 0% { opacity: 0.92; } 45% { opacity: 0.56; } 100% { opacity: 1; } }',
           '#openPicker.is-hml-skel .hs-bike-img, #hmlCalcSummary.is-hml-skel #hcsOtr, #hmlCalcSummary.is-hml-skel #hcsDp, #hmlCalcSummary.is-hml-skel #hcsCicil { animation: hmlSkelShimmer 0.30s ease !important; }',
+          '/* v530: 0px DP/Cicilan baseline lock + ZERO blue flash on tab switch + clearer WA preview */',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-dp-lbl-row { height: 15px !important; min-height: 15px !important; max-height: 15px !important; margin: 0 0 4px 0 !important; padding: 0 !important; display: flex !important; align-items: center !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDpLbl { height: 15px !important; line-height: 15px !important; margin: 0 !important; padding: 0 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slides-vp, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slides-track, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slide, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slide-ctrl, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slide-inbox, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slide-inbox-inner, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-sbox { background: #1C1C1E !important; background-color: #1C1C1E !important; background-image: none !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { margin-top: 2px !important; padding: 6px 16px 12px !important; gap: 6px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-a { align-self: stretch !important; border-radius: 12px !important; background: #1C1C1E !important; border: 1px solid rgba(255,255,255,0.09) !important; padding: 9px 12px !important; }',
           '/* v528: Exact DP & Cicilan baseline alignment + CICILAN label + clean Komen border */',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsCicil::before { content: "CICILAN"; display: block; font-size: 11px; font-weight: 500; letter-spacing: 0.04em; color: #8E8E93; line-height: 1; margin: 0 0 3px 0; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsCicil::before { content: "CICILAN"; display: block; font-size: 11px; font-weight: 500; letter-spacing: 0.04em; color: #8E8E93; height: 15px; line-height: 15px; margin: 0 0 4px 0; padding: 0; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDpLbl { margin-bottom: 0 !important; line-height: 1 !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slides-vp, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slide-inbox { border: 0 !important; border-color: transparent !important; background: transparent !important; box-shadow: none !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlLiveMiniBadge { display: inline-flex !important; align-items: center !important; justify-content: center !important; flex-wrap: nowrap !important; white-space: nowrap !important; }',
@@ -4568,7 +4574,7 @@
       initSwipeToDismiss();
       initPullToRefresh();
       initSkeletonObserver();
-      setInterval(function () { ensureV525Style(); applyDismissedComments(); }, 500);
+      setInterval(function () { ensureV525Style(); applyDismissedComments(); }, 350);
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootV525);
