@@ -3933,7 +3933,7 @@
         while (p && p !== deck && depth < 3) {
           var cls = (p.className || '').toString().toLowerCase();
           if (p.querySelectorAll('button').length >= 2) {
-            p.style.setProperty('background', '#111A2E', 'important');
+            p.style.setProperty('background', '#1C1C1E', 'important');
             p.style.setProperty('background-image', 'none', 'important');
             p.style.setProperty('box-shadow', 'none', 'important');
             if (depth === 1 || /head|bar|top|tool|filter|ctrl/.test(cls)) {
@@ -3946,13 +3946,13 @@
         }
         var isOn = btns[i].classList.contains('is-on') || btns[i].classList.contains('is-active') || btns[i].classList.contains('is-queue');
         if (!isOn) {
-          btns[i].style.setProperty('background', 'rgba(255,255,255,0.08)', 'important');
-          btns[i].style.setProperty('color', '#CBD5E1', 'important');
-          btns[i].style.setProperty('border', '1px solid rgba(255,255,255,0.10)', 'important');
+          btns[i].style.setProperty('background', '#2C2C2E', 'important');
+          btns[i].style.setProperty('color', '#E5E5EA', 'important');
+          btns[i].style.setProperty('border', '1px solid rgba(255,255,255,0.09)', 'important');
           btns[i].style.setProperty('box-shadow', 'none', 'important');
         } else {
-          btns[i].style.setProperty('background', '#38BDF8', 'important');
-          btns[i].style.setProperty('color', '#081120', 'important');
+          btns[i].style.setProperty('background', '#F5F5F7', 'important');
+          btns[i].style.setProperty('color', '#121214', 'important');
           btns[i].style.setProperty('border', '0', 'important');
           btns[i].style.setProperty('box-shadow', 'none', 'important');
         }
