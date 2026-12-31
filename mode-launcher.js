@@ -3923,7 +3923,7 @@
     function cleanKomenToolbar() {
       var deck = document.getElementById('honda-ps-deck');
       if (!deck) return;
-      var targets = ['simulasi', 'chat wa', 'semua', 'auto', 'bersihkan'];
+      var targets = ['simulasi', 'hitungan', 'chat wa', 'semua', 'auto', 'bersihkan'];
       var btns = deck.querySelectorAll('button');
       for (var i = 0; i < btns.length; i++) {
         var txt = (btns[i].textContent || '').trim().toLowerCase();
@@ -4254,8 +4254,102 @@
         }
       } catch (e) {}
 
-      // v533: Gradient-aware dark matte scrubber on #psSettingsSheet (Pengaturan Fitur)
+      // v534: Replace visible "SIMULASI" / "Simulasi" labels in deck & Komen cards
+      if (deck) {
+        try {
+          deck.querySelectorAll('button, span, div').forEach(function (el) {
+            if (el.children.length > 0) return;
+            var t = (el.textContent || '').trim();
+            if (t === 'Simulasi') el.textContent = 'Hitungan';
+            else if (t === 'SIMULASI') el.textContent = 'RESPON';
+          });
+          // v534: Fix unreadable white-outer + dark-inner + burgundy-text Komen cards
+          var inboxBox = deck.querySelector('.psd-inbox-list, .psd-slide-inbox-inner');
+          if (inboxBox) {
+            inboxBox.querySelectorAll('div, article, li').forEach(function (el) {
+              if (el.closest('button')) return;
+              var txt = (el.textContent || '').trim();
+              if (!txt || txt.length < 4) return;
+              var cs = window.getComputedStyle(el);
+              var bg = cs.backgroundColor || '';
+              var m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
+              var hasAlpha = m && (m[4] === undefined || parseFloat(m[4]) > 0.25);
+              var lum = m ? (0.299 * +m[1] + 0.587 * +m[2] + 0.114 * +m[3]) : -1;
+              if (el.querySelector('button') && /Rincian/i.test(txt) && txt.length < 220) {
+                el.style.setProperty('background', '#252528', 'important');
+                el.style.setProperty('background-color', '#252528', 'important');
+                el.style.setProperty('border', '1px solid rgba(255,255,255,0.09)', 'important');
+                el.style.setProperty('border-radius', '12px', 'important');
+                el.style.setProperty('box-shadow', 'none', 'important');
+              } else if (hasAlpha && lum > 150 && txt.length < 180 && el.offsetHeight >= 28 && el.offsetHeight <= 130) {
+                el.style.setProperty('background', '#252528', 'important');
+                el.style.setProperty('background-color', '#252528', 'important');
+                el.style.setProperty('border', '1px solid rgba(255,255,255,0.08)', 'important');
+                el.style.setProperty('border-radius', '12px', 'important');
+                el.style.setProperty('box-shadow', 'none', 'important');
+              } else if (hasAlpha && lum < 75 && txt.length < 160 && el.parentElement && el.parentElement.querySelector && el.parentElement.querySelector('button') && !/^(RESPON|SIMULASI)$/i.test(txt)) {
+                el.style.setProperty('background', 'transparent', 'important');
+                el.style.setProperty('background-color', 'transparent', 'important');
+                el.style.setProperty('border', '0', 'important');
+              }
+              if (el.children.length === 0) {
+                if (/^(RESPON|SIMULASI)$/i.test(txt)) {
+                  el.style.setProperty('background', 'rgba(34,197,94,0.18)', 'important');
+                  el.style.setProperty('color', '#4ADE80', 'important');
+                  el.style.setProperty('border', '0', 'important');
+                  el.style.setProperty('border-radius', '999px', 'important');
+                } else {
+                  var fc = cs.color || '';
+                  var fm = fc.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+                  if (fm && +fm[1] > +fm[2] + 25 && +fm[1] > +fm[3] + 25 && +fm[1] < 190) {
+                    el.style.setProperty('color', '#F5F5F7', 'important');
+                  } else if (fm && ((0.299 * +fm[1] + 0.587 * +fm[2] + 0.114 * +fm[3]) < 125)) {
+                    el.style.setProperty('color', '#E5E5EA', 'important');
+                  }
+                }
+              }
+            });
+            inboxBox.querySelectorAll('button').forEach(function (b) {
+              if (/Rincian/i.test((b.textContent || '').trim())) {
+                b.style.setProperty('background', '#3A3A3C', 'important');
+                b.style.setProperty('color', '#F5F5F7', 'important');
+                b.style.setProperty('border', '1px solid rgba(255,255,255,0.10)', 'important');
+                b.style.setProperty('border-radius', '10px', 'important');
+              }
+            });
+          }
+        } catch (e) {}
+      }
+
+      // v534: Prevent duplicate info cards behind #hmlInfoCard
+      try {
+        var hic = document.getElementById('hmlInfoCard');
+        var hicOpen = hic && hic.classList.contains('is-open');
+        if (hicOpen) {
+          document.querySelectorAll('div, section, article').forEach(function (el) {
+            if (el === hic || hic.contains(el) || el.contains(hic)) return;
+            if (el.id === 'honda-qa-strip' || (el.closest && el.closest('#honda-qa-strip, #honda-ps-deck, #psSettingsSheet, #sheet, #honda-debug-modal'))) return;
+            var txt = (el.textContent || '').trim();
+            if (/^(SYARAT\s*&\s*PROSES KREDIT|PERSYARATAN KREDIT|LOKASI DEALER|ALAMAT DEALER|LEASING)/i.test(txt) && txt.length < 320 && el.offsetHeight > 40 && el.offsetHeight < 300) {
+              el.style.setProperty('display', 'none', 'important');
+              el.style.setProperty('opacity', '0', 'important');
+            }
+          });
+        }
+      } catch (e) {}
+
+      // v534: Locate Pengaturan Fitur sheet by ID OR heading text fallback
       var pss = document.getElementById('psSettingsSheet');
+      if (!pss) {
+        var hs = document.querySelectorAll('div, section, aside');
+        for (var hi = 0; hi < hs.length; hi++) {
+          var hel = hs[hi];
+          if (hel.offsetHeight > 220 && hel.offsetWidth > 260 && /Pengaturan Fitur/i.test((hel.textContent || '').slice(0, 60)) && /Selesai/i.test((hel.textContent || '').slice(0, 120))) {
+            pss = hel;
+            break;
+          }
+        }
+      }
       if (pss) {
         try {
           pss.style.setProperty('background', '#1C1C1E', 'important');
@@ -4542,8 +4636,23 @@
           '/* Pull-to-refresh pill & subtle shimmer */',
           '#hmlPullPill { position: fixed !important; top: max(12px, env(safe-area-inset-top, 12px)) !important; left: 50% !important; transform: translate(-50%, -80px) !important; z-index: 2147483645 !important; padding: 7px 14px !important; border-radius: 999px !important; background: #2C2C2E !important; color: #F5F5F7 !important; border: 1px solid rgba(255,255,255,0.12) !important; font-size: 11.5px !important; font-weight: 600 !important; transition: transform 0.2s ease, opacity 0.2s ease !important; pointer-events: none !important; opacity: 0 !important; }',
           '#hmlPullPill.is-show { opacity: 1 !important; }',
-          '@keyframes hmlSkelShimmer { 0% { opacity: 0.92; } 45% { opacity: 0.56; } 100% { opacity: 1; } }',
-          '#openPicker.is-hml-skel .hs-bike-img, #hmlCalcSummary.is-hml-skel #hcsOtr, #hmlCalcSummary.is-hml-skel #hcsDp, #hmlCalcSummary.is-hml-skel #hcsCicil { animation: hmlSkelShimmer 0.30s ease !important; }',
+          '/* v534: TikTok Live Safe Zone (top bar clearance + compact balanced hero stage) */',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header { padding-top: max(92px, calc(env(safe-area-inset-top, 42px) + 52px)) !important; padding-bottom: 4px !important; }',
+          'html.is-ios body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header { padding-top: max(98px, calc(env(safe-area-inset-top, 48px) + 56px)) !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #openPicker { height: clamp(174px, 22.5dvh, 210px) !important; min-height: 170px !important; max-height: 215px !important; margin-top: 2px !important; }',
+          '/* v534: Prominent Live WA Response Card so viewers immediately know their comment is answered */',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-badge { background: rgba(34,197,94,0.18) !important; color: #4ADE80 !important; border: 1px solid rgba(34,197,94,0.32) !important; font-weight: 700 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-a { background: #212623 !important; border: 1px solid rgba(34,197,94,0.30) !important; border-left: 3.5px solid #22C55E !important; box-shadow: 0 4px 14px rgba(0,0,0,0.28) !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-ticks { color: #4ADE80 !important; }',
+          '@keyframes hmlWaPulse { 0% { border-color: rgba(74,222,128,0.85); box-shadow: 0 0 0 0 rgba(34,197,94,0.38); } 60% { border-color: rgba(34,197,94,0.45); box-shadow: 0 0 0 6px rgba(34,197,94,0); } 100% { border-color: rgba(34,197,94,0.30); box-shadow: 0 4px 14px rgba(0,0,0,0.28); } }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip.is-flash .hqa-a { animation: hmlWaPulse 0.75s ease !important; }',
+          '/* v534: Staggered Attention Sequence — 1. Motor -> 2. DP -> 3. Cicilan */',
+          '@keyframes hmlBikeCue { 0% { transform: scale(1.06); opacity: 0.85; } 100% { transform: scale(1); opacity: 1; } }',
+          '@keyframes hmlDpCue { 0% { transform: translateY(5px); color: #FFFFFF; text-shadow: 0 0 12px rgba(255,255,255,0.45); } 65% { transform: translateY(0); color: #FFFFFF; text-shadow: none; } 100% { transform: translateY(0); color: #F5F5F7; } }',
+          '@keyframes hmlCicilCue { 0% { transform: translateY(6px); color: #4ADE80; text-shadow: 0 0 14px rgba(74,222,128,0.42); } 65% { transform: translateY(0); color: #4ADE80; text-shadow: none; } 100% { transform: translateY(0); color: #F5F5F7; } }',
+          '#openPicker.is-hml-skel .hs-bike-img { animation: hmlBikeCue 0.34s cubic-bezier(0.22,1,0.36,1) !important; }',
+          '#hmlCalcSummary.is-hml-skel #hcsDp { animation: hmlDpCue 0.62s 0.12s cubic-bezier(0.22,1,0.36,1) both !important; }',
+          '#hmlCalcSummary.is-hml-skel #hcsCicil { animation: hmlCicilCue 0.82s 0.26s cubic-bezier(0.22,1,0.36,1) both !important; }',
           '/* v530: 0px DP/Cicilan baseline lock + ZERO blue flash on tab switch + clearer WA preview */',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-dp-lbl-row { height: 15px !important; min-height: 15px !important; max-height: 15px !important; margin: 0 0 4px 0 !important; padding: 0 !important; display: flex !important; align-items: center !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDpLbl { height: 15px !important; line-height: 15px !important; margin: 0 !important; padding: 0 !important; }',
