@@ -1191,7 +1191,7 @@
     for (var i = 0; i < rules.length; i++) {
       if (rules[i][0].test(n)) return rules[i][1];
     }
-    return 'logo-honda-wing.png?v=299';
+    return 'logo-honda-wing.png?v=535';
   }
 
   function findSiblingUnit(curName) {
@@ -1301,8 +1301,8 @@
           stage.appendChild(cs);
         }
         cs.innerHTML =
-          '<div class="hcs2-slot"><img class="hcs2-img" src="' + imgA + '" alt="" onerror="this.src=\'logo-honda-wing.png?v=299\'"><div class="hcs2-lbl">' + curName.replace(/</g, '&lt;') + '</div></div>' +
-          '<div class="hcs2-slot"><img class="hcs2-img" src="' + imgB + '" alt="" onerror="this.src=\'logo-honda-wing.png?v=299\'"><div class="hcs2-lbl">' + targetName.replace(/</g, '&lt;') + '</div></div>';
+          '<div class="hcs2-slot"><img class="hcs2-img" src="' + imgA + '" alt="" onerror="this.src=\'logo-honda-wing.png?v=535\'"><div class="hcs2-lbl">' + curName.replace(/</g, '&lt;') + '</div></div>' +
+          '<div class="hcs2-slot"><img class="hcs2-img" src="' + imgB + '" alt="" onerror="this.src=\'logo-honda-wing.png?v=535\'"><div class="hcs2-lbl">' + targetName.replace(/</g, '&lt;') + '</div></div>';
       }
       var dOtr = mb.otr - ma.otr;
       var dCic = mb.cic - ma.cic;
@@ -1334,7 +1334,7 @@
         pGrid.innerHTML = keys.filter(function (k) { return k !== curName; }).map(function (k) {
           var u = db[k] || {};
           return '<button type="button" class="hcm-pcard' + (k === chosen ? ' is-sel' : '') + '" data-unit="' + k.replace(/"/g, '&quot;') + '">' +
-            '<img src="' + getMotorHeroImg(k) + '" alt="" onerror="this.src=\'logo-honda-wing.png?v=299\'">' +
+            '<img src="' + getMotorHeroImg(k) + '" alt="" onerror="this.src=\'logo-honda-wing.png?v=535\'">' +
             '<div class="hcm-pcard-n">' + k.replace(/</g, '&lt;') + '</div>' +
             '<div class="hcm-pcard-p">' + formatRp(u.harga || 0) + '</div>' +
             '</button>';
@@ -1490,7 +1490,7 @@
       '<div id="hmlCompareView">',
       '  <div class="hcm-head" style="margin-bottom:6px;"><span class="hcm-title">Bandingkan 2 Varian (DP ≥ 15%)</span><button type="button" class="hcm-close" id="hcmClose">×</button></div>',
       '  <select class="hcm-sel" id="hcmSelect" style="display:none;"></select>',
-      '  <button type="button" id="hcmPickBtn"><img id="hcmPickThumb" src="logo-honda-wing.png?v=299" alt=""><span id="hcmPickName">Pilih pembanding</span><span id="hcmPickTag">Ganti ▾</span></button>',
+      '  <button type="button" id="hcmPickBtn"><img id="hcmPickThumb" src="logo-honda-wing.png?v=535" alt=""><span id="hcmPickName">Pilih pembanding</span><span id="hcmPickTag">Ganti ▾</span></button>',
       '  <div id="hcmPickerGrid"></div>',
       '  <div class="hcm-grid" id="hcmGrid"></div>',
       '  <div class="hcm-diff" id="hcmDiff" style="margin-top:6px;padding-top:5px;font-size:10px;"></div>',
@@ -3745,18 +3745,18 @@
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-a { background: #F2F2F7 !important; padding: 6px 11px !important; }',
           /* ==== v516: FULLSCREEN Pilih Motor + FULLSCREEN Pengaturan + Zero Emboss + Zero Burgundy + Flat iOS 27 Deck ==== */
           /* 1. Floating Info Card (#hmlInfoCard: LOKASI / PERSYARATAN / LEASING) */
-          '#hmlInfoCard { position: fixed; left: 16px; right: 16px; top: 148px; z-index: 95; background: rgba(255,255,255,0.98); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border: 0.75px solid rgba(15,23,42,0.09); border-radius: 18px; padding: 14px 15px 13px; box-shadow: 0 12px 32px rgba(15,23,42,0.12), 0 1px 3px rgba(15,23,42,0.06); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", sans-serif; color: #1D1D1F; opacity: 0; transform: translateY(-10px) scale(0.98); pointer-events: none; transition: opacity 220ms ease, transform 240ms cubic-bezier(0.22,1,0.36,1); }',
+          '#hmlInfoCard { position: fixed; left: 16px; right: 16px; top: 102px; z-index: 95; background: rgba(28,28,30,0.98); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); border: 0.75px solid rgba(15,23,42,0.09); border-radius: 18px; padding: 14px 15px 13px; box-shadow: 0 12px 32px rgba(15,23,42,0.12), 0 1px 3px rgba(15,23,42,0.06); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", sans-serif; color: #1D1D1F; opacity: 0; transform: translateY(-10px) scale(0.98); pointer-events: none; transition: opacity 220ms ease, transform 240ms cubic-bezier(0.22,1,0.36,1); }',
           '#hmlInfoCard.is-open { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }',
           '#hmlInfoCard .hic-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }',
           '#hmlInfoCard .hic-kicker { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #6E6E73; }',
-          '#hmlInfoCard .hic-close { width: 24px; height: 24px; border-radius: 50%; border: 0; background: #F2F2F7; color: #1D1D1F; font-size: 15px; font-weight: 600; line-height: 1; display: grid; place-items: center; cursor: pointer; }',
-          '#hmlInfoCard .hic-title { font-size: 15.5px; font-weight: 700; letter-spacing: -0.025em; color: #1D1D1F; margin-bottom: 4px; }',
-          '#hmlInfoCard .hic-desc { font-size: 12px; font-weight: 400; color: #3A3A3C; line-height: 1.42; }',
+          '#hmlInfoCard .hic-close { width: 24px; height: 24px; border-radius: 50%; border: 0; background: #2C2C2E; color: #F5F5F7; font-size: 15px; font-weight: 600; line-height: 1; display: grid; place-items: center; cursor: pointer; }',
+          '#hmlInfoCard .hic-title { font-size: 15.5px; font-weight: 700; letter-spacing: -0.025em; color: #F5F5F7; margin-bottom: 4px; }',
+          '#hmlInfoCard .hic-desc { font-size: 12px; font-weight: 400; color: #D1D1D6; line-height: 1.42; }',
           '#hmlInfoCard .hic-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }',
-          '#hmlInfoCard .hic-chip { padding: 5px 11px; border-radius: 999px; background: #F2F2F7; border: 0.5px solid rgba(15,23,42,0.08); font-size: 11.5px; font-weight: 600; color: #1D1D1F; letter-spacing: -0.01em; }',
+          '#hmlInfoCard .hic-chip { padding: 5px 11px; border-radius: 999px; background: #2C2C2E; border: 1px solid rgba(255,255,255,0.09); font-size: 11.5px; font-weight: 600; color: #F5F5F7; letter-spacing: -0.01em; }',
           '#hmlInfoCard .hic-foot { margin-top: 10px; padding-top: 8px; border-top: 1px solid #ECECEE; display: flex; align-items: center; justify-content: space-between; gap: 8px; }',
           '#hmlInfoCard .hic-note { font-size: 10.5px; font-weight: 400; color: #8E8E93; }',
-          '#hmlInfoCard .hic-cta { border: 0; border-radius: 999px; background: #1D1D1F; color: #FFFFFF; font-size: 11px; font-weight: 600; padding: 6px 12px; cursor: pointer; white-space: nowrap; }',
+          '#hmlInfoCard .hic-cta { border: 0; border-radius: 999px; background: #F5F5F7; color: #121214; font-size: 11px; font-weight: 700; padding: 6px 12px; cursor: pointer; white-space: nowrap; }',
           '#honda-afk-banner, #honda-ios-chat-toast, #honda-ios-reply-toast, .live-toast, #liveInfoCard, .info-card, .dealer-card, .syarat-card { background: rgba(255,255,255,0.97) !important; color: #1D1D1F !important; border: 0.75px solid rgba(15,23,42,0.09) !important; box-shadow: 0 8px 24px rgba(15,23,42,0.10) !important; border-radius: 16px !important; }',
           '#honda-afk-banner *, #honda-ios-chat-toast *, #honda-ios-reply-toast * { color: #1D1D1F !important; }',
           'html body.has-picker-open #backdrop { background: rgba(15,23,42,0.12) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }',
@@ -4673,7 +4673,13 @@
           'html body.has-ps-deck #honda-ps-deck #psdFlamePromoBtn svg, html body.has-ps-deck #honda-ps-deck .psd-step svg { color: #F5F5F7 !important; fill: #F5F5F7 !important; }',
           'html body.has-ps-deck #honda-ps-deck .psd-tenors, html body.has-ps-deck #honda-ps-deck .psd-tenor-row, html body.has-ps-deck #honda-ps-deck .psd-tenor-bar, html body.has-ps-deck #honda-ps-deck .psd-tenor-wrap { background: #252528 !important; border-color: rgba(255,255,255,0.08) !important; box-shadow: none !important; }',
           'html body #sheet .sheet-search::placeholder { color: #8E8E93 !important; }',
-          'html body #hmlInfoCard { background: #1C1C1E !important; border: 1px solid rgba(255,255,255,0.12) !important; color: #F5F5F7 !important; }',
+          'html body #hmlInfoCard { top: 102px !important; background: #1C1C1E !important; border: 1px solid rgba(255,255,255,0.12) !important; color: #F5F5F7 !important; }',
+          'html body #hmlInfoCard .hic-desc { color: #D1D1D6 !important; }',
+          'html body #hmlInfoCard .hic-note { color: #AEAEB2 !important; }',
+          'html body #hmlInfoCard .hic-title { color: #F5F5F7 !important; }',
+          'html body #hmlInfoCard .hic-kicker { color: #AEAEB2 !important; }',
+          'html body #hmlInfoCard .hic-chip, html body #hmlInfoCard .hic-close { background: #2C2C2E !important; color: #F5F5F7 !important; border-color: rgba(255,255,255,0.09) !important; }',
+          'html body #hmlInfoCard .hic-cta { background: #F5F5F7 !important; color: #121214 !important; }',
           'html body #hmlInfoCard .hic-foot { border-top-color: rgba(255,255,255,0.09) !important; }',
           'html body #dionSalesCard .dsc-wa svg, html body #dionWaBtn svg, html body #dionSalesCard .dsc-wa path, html body #dionWaBtn path { fill: #FFFFFF !important; stroke: #FFFFFF !important; color: #FFFFFF !important; }',
           '/* v532: Symmetric #honda-ps-deck top header + matte #psSettingsSheet scrubber backup */',
