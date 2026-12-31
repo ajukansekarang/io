@@ -1052,7 +1052,17 @@
         otrEl.textContent = otrNum ? formatRp(otrNum) : otrRaw;
       }
     }
-    t('hcsDp', finalDp ? formatRp(finalDp) : dpValRaw);
+    var hasDpPromo = !!(pSt && pSt.eligible && !pSt.isCash && dpNum > 0 && finalDp > 0 && finalDp < dpNum);
+    var dpDiff = hasDpPromo ? (dpNum - finalDp) : 0;
+    var dpSaveLbl = hasDpPromo ? (dpDiff >= 1000000 ? ((dpDiff / 1000000).toFixed(dpDiff % 1000000 === 0 ? 0 : 1).replace('.', ',') + 'jt') : (Math.round(dpDiff / 1000) + 'rb')) : '';
+    var hcsDpEl = document.getElementById('hcsDp');
+    if (hcsDpEl) {
+      if (hasDpPromo) {
+        hcsDpEl.innerHTML = formatRp(finalDp) + '<span class="hcs-dp-strike-row"><s class="hcs-dp-strike">' + formatRp(dpNum) + '</s><span class="hcs-dp-save">-' + dpSaveLbl + '</span></span>';
+      } else {
+        hcsDpEl.textContent = finalDp ? formatRp(finalDp) : dpValRaw;
+      }
+    }
     // Sinkronkan potongan tenor (29->28, 23->22) di chip tenor bawah saat promo aktif
     try {
       var ruleNow = (window.__isPromoActive && window.PROMO_RULES && window.PROMO_RULES[motorName]) ? window.PROMO_RULES[motorName] : null;
@@ -4713,6 +4723,10 @@
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-dp-promo, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDpBadge { position: static !important; display: inline-flex !important; align-items: center !important; height: 16px !important; line-height: 16px !important; padding: 0 6px !important; margin: 0 !important; vertical-align: middle !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlInfoCard { top: 132px !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode).is-deck-collapsed #honda-ps-deck { background: transparent !important; border-top: 0 !important; box-shadow: none !important; pointer-events: auto !important; }',
+          '/* v540: DP Promo strikethrough (original system DP crossed out below promo DP, preserving 0px DP/Cicilan baseline) */',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-dp-strike-row { display: flex !important; align-items: center !important; gap: 6px !important; margin-top: 3px !important; font-size: 11px !important; font-weight: 500 !important; line-height: 1.2 !important; letter-spacing: 0 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-dp-strike { color: #8E8E93 !important; text-decoration: line-through !important; text-decoration-color: rgba(255,255,255,0.45) !important; font-weight: 500 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-dp-save { color: #4ADE80 !important; font-size: 10px !important; font-weight: 700 !important; background: rgba(34,197,94,0.14) !important; padding: 1px 5px !important; border-radius: 999px !important; }',
           'html body.has-ps-deck #psSettingsSheet .pss-panel, html body.has-ps-deck #psSettingsSheet .pss-sheet, html body.has-ps-deck #psSettingsSheet .pss-dialog, html body.has-ps-deck #psSettingsSheet .pss-box, html body.has-ps-deck #psSettingsSheet .pss-wrap, html body #psSettingsSheet .pss-panel, html body #psSettingsSheet .pss-sheet, html body #psSettingsSheet .pss-dialog, html body #psSettingsSheet .pss-box, html body #psSettingsSheet .pss-wrap { background: #1C1C1E !important; background-image: none !important; color: #F5F5F7 !important; box-shadow: none !important; }',
           'html body #psSettingsSheet .pss-action-btn, html body #psSettingsSheet .pss-head button, html body #psSettingsSheet .pss-row button:not(.pss-toggle):not(.pss-switch):not([role="switch"]) { background: #2C2C2E !important; color: #F5F5F7 !important; border: 1px solid rgba(255,255,255,0.10) !important; box-shadow: none !important; }',
           'html body #psSettingsSheet input[type="range"] { accent-color: #F5F5F7 !important; }',
