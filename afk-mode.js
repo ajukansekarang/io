@@ -1039,7 +1039,8 @@
     if (effTenorNum > 0) waParts.push('Tenor ' + effTenorNum + ' bulan' + (potTenorNum > 0 ? ' (potongan 1x angsuran)' : ''));
     var waText = (isPromoActive ? '🔥 ' : '🏍️ ') + motorShort + (isPromoActive ? ' · PROMO' : '') + (waParts.length ? ' · ' + waParts.join(' · ') : '');
 
-    var banner = isPromoActive ? 'SIMULASI PROMO' : 'SIMULASI';
+    var _bName = (typeof who === 'string' && who.trim() && who.trim().toLowerCase() !== 'kak') ? who.trim().replace(/^Kak\s+/i, '').slice(0, 18) : '';
+    var banner = _bName ? ('@' + _bName.replace(/^@+/, '')) : (isPromoActive ? 'PROMO' : 'SIMULASI');
     var bubble = (effCicNum > 0 ? formatRpCompact(effCicNum) + '/bln' : 'Cek layar!') + (effTenorNum > 0 ? ' · ' + effTenorNum + ' bln' : '');
     return {
       text: voiceText,
