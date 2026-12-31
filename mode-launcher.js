@@ -4228,40 +4228,67 @@
         }
       }
 
-      // v532: Universal inline matte scrubber on #psSettingsSheet (Pengaturan Fitur)
+      // v533: Hide stuck floating slider pill ("BLN Rp ... · DP ...") when Komen tab is active
+      try {
+        var komenActive = false;
+        if (deck) {
+          deck.querySelectorAll('.psd-ptab, .psd-itab, button').forEach(function (b) {
+            var bt = (b.textContent || '').trim().toLowerCase();
+            if (bt === 'komen' && (b.classList.contains('is-on') || b.classList.contains('is-active'))) {
+              komenActive = true;
+            }
+          });
+          if (komenActive) {
+            var cands = document.querySelectorAll('#honda-ps-deck div, #honda-ps-deck span, body > div');
+            for (var ci = 0; ci < cands.length; ci++) {
+              var cel = cands[ci];
+              if (cel.children.length > 4) continue;
+              var ct = (cel.textContent || '').replace(/\s+/g, ' ').trim();
+              if (/^BLN\s+Rp/i.test(ct) || (/^Rp\s*[\d.]+\s*·\s*DP/i.test(ct))) {
+                cel.style.setProperty('opacity', '0', 'important');
+                cel.style.setProperty('visibility', 'hidden', 'important');
+                cel.style.setProperty('pointer-events', 'none', 'important');
+              }
+            }
+          }
+        }
+      } catch (e) {}
+
+      // v533: Gradient-aware dark matte scrubber on #psSettingsSheet (Pengaturan Fitur)
       var pss = document.getElementById('psSettingsSheet');
       if (pss) {
         try {
+          pss.style.setProperty('background', '#1C1C1E', 'important');
+          pss.style.setProperty('background-color', '#1C1C1E', 'important');
+          pss.style.setProperty('background-image', 'none', 'important');
           pss.querySelectorAll('*').forEach(function (el) {
             var tag = el.tagName;
             if (tag === 'INPUT' || tag === 'SVG' || tag === 'PATH' || tag === 'CIRCLE') return;
             var cls = (el.className || '').toString();
-            if (/pss-toggle|pss-switch|is-on/.test(cls)) return;
+            var isSwitch = tag === 'LABEL' || /toggle|switch/i.test(cls) || el.getAttribute('role') === 'switch';
+            if (isSwitch) return;
             var cs = window.getComputedStyle(el);
             var bg = cs.backgroundColor || '';
+            var bgi = cs.backgroundImage || '';
+            var hasGrad = bgi && bgi !== 'none' && /gradient/i.test(bgi);
             var m = bg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
-            if (m && (m[4] === undefined || parseFloat(m[4]) > 0.2)) {
-              var lum = (0.299 * +m[1] + 0.587 * +m[2] + 0.114 * +m[3]);
-              if (lum > 140) {
-                var isBtn = tag === 'BUTTON';
-                var isRow = /row|card|stat|box|item/i.test(cls);
-                var target = isBtn ? '#2C2C2E' : (isRow ? '#252528' : '#1C1C1E');
-                el.style.setProperty('background', target, 'important');
-                el.style.setProperty('background-color', target, 'important');
-                el.style.setProperty('background-image', 'none', 'important');
-                el.style.setProperty('box-shadow', 'none', 'important');
-                if (isBtn || isRow) {
-                  el.style.setProperty('border', '1px solid rgba(255,255,255,0.08)', 'important');
-                }
+            var isLightBg = m && (m[4] === undefined || parseFloat(m[4]) > 0.15) && ((0.299 * +m[1] + 0.587 * +m[2] + 0.114 * +m[3]) > 125);
+            if (isLightBg || hasGrad) {
+              var isBtn = tag === 'BUTTON';
+              var isRow = /row|card|stat|box|item|sec|group/i.test(cls);
+              var target = isBtn ? '#2C2C2E' : (isRow ? '#252528' : '#1C1C1E');
+              el.style.setProperty('background', target, 'important');
+              el.style.setProperty('background-color', target, 'important');
+              el.style.setProperty('background-image', 'none', 'important');
+              el.style.setProperty('box-shadow', 'none', 'important');
+              if (isBtn || isRow) {
+                el.style.setProperty('border', '1px solid rgba(255,255,255,0.08)', 'important');
               }
             }
             var fg = cs.color || '';
             var fm = fg.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-            if (fm) {
-              var flum = (0.299 * +fm[1] + 0.587 * +fm[2] + 0.114 * +fm[3]);
-              if (flum < 110) {
-                el.style.setProperty('color', /desc|sub|meta|hint|small/i.test(cls) ? '#8E8E93' : '#F5F5F7', 'important');
-              }
+            if (fm && ((0.299 * +fm[1] + 0.587 * +fm[2] + 0.114 * +fm[3]) < 120)) {
+              el.style.setProperty('color', /desc|sub|meta|hint|small/i.test(cls) ? '#8E8E93' : '#F5F5F7', 'important');
             }
           });
         } catch (e) {}
@@ -4522,7 +4549,11 @@
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDpLbl { height: 15px !important; line-height: 15px !important; margin: 0 !important; padding: 0 !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slides-vp, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slides-track, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slide, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slide-ctrl, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slide-inbox, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slide-inbox-inner, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-sbox { background: #1C1C1E !important; background-color: #1C1C1E !important; background-image: none !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { margin-top: 2px !important; padding: 6px 16px 12px !important; gap: 6px !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-a { align-self: stretch !important; border-radius: 12px !important; background: #1C1C1E !important; border: 1px solid rgba(255,255,255,0.09) !important; padding: 9px 12px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-a { align-self: stretch !important; display: flex !important; align-items: flex-end !important; justify-content: space-between !important; gap: 10px !important; min-height: 0 !important; border-radius: 12px !important; background: #1C1C1E !important; border: 1px solid rgba(255,255,255,0.09) !important; padding: 9px 12px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-a-txt { flex: 1 1 auto !important; min-height: 0 !important; font-size: 12px !important; font-weight: 500 !important; line-height: 1.38 !important; color: #F5F5F7 !important; display: -webkit-box !important; -webkit-line-clamp: 2 !important; -webkit-box-orient: vertical !important; overflow: hidden !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-ticks { flex: 0 0 auto !important; align-self: flex-end !important; font-size: 10px !important; line-height: 1 !important; margin: 0 0 1px 0 !important; color: #8E8E93 !important; letter-spacing: -1.5px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { min-height: 0 !important; padding: 4px 16px 10px !important; }',
+          'html body #psSettingsSheet, html body #psSettingsSheet > *, html body #psSettingsSheet .pss-head, html body #psSettingsSheet .pss-list, html body #psSettingsSheet .pss-scroll, html body #psSettingsSheet .pss-body { background-image: none !important; }',
           '/* v528: Exact DP & Cicilan baseline alignment + CICILAN label + clean Komen border */',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsCicil::before { content: "CICILAN"; display: block; font-size: 11px; font-weight: 500; letter-spacing: 0.04em; color: #8E8E93; height: 15px; line-height: 15px; margin: 0 0 4px 0; padding: 0; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDpLbl { margin-bottom: 0 !important; line-height: 1 !important; }',
@@ -4649,7 +4680,8 @@
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootV525);
     else bootV525();
     window.addEventListener('load', function () { setTimeout(ensureV525Style, 250); setTimeout(ensureV525Style, 1100); });
-    document.addEventListener('click', function () { setTimeout(applyInlineMatte, 15); setTimeout(applyInlineMatte, 90); setTimeout(applyInlineMatte, 260); }, true);
+    document.addEventListener('click', function () { setTimeout(applyInlineMatte, 15); setTimeout(applyInlineMatte, 90); setTimeout(applyInlineMatte, 260); setTimeout(applyInlineMatte, 480); }, true);
+    setInterval(function () { var p = document.getElementById('psSettingsSheet'); if (p && (p.classList.contains('is-open') || window.getComputedStyle(p).display !== 'none')) applyInlineMatte(); }, 600);
   })();
 
 })();
