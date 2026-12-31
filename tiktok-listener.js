@@ -1168,6 +1168,7 @@
             account: window.__activeTikTokAccount || '',
             source: 'chat_umum'
           });
+          if (window.HondaLeadsHub && window.HondaLeadsHub.ingest) { window.HondaLeadsHub.ingest({ account: window.__activeTikTokAccount || '', user: cuUser, comment: cu, rustFuzzy: msg.rustFuzzy || null }); }
           if (typeof window.showHondaSimChat === 'function') window.showHondaSimChat(cuUser, cu);
           try {
             window.dispatchEvent(new CustomEvent('honda:live-info', {
@@ -1226,6 +1227,7 @@
         window.pushHondaNonMotorComment(uRaw, c);
         return;
       }
+      if (window.HondaLeadsHub && window.HondaLeadsHub.ingest) { window.HondaLeadsHub.ingest({ account: window.__activeTikTokAccount || '', user: uRaw, comment: c, motor: parsedQuick && parsedQuick.motorName || '', dp: parsedQuick && parsedQuick.dp || null, isCash: !!(parsedQuick && parsedQuick.isCash), rustFuzzy: msg.rustFuzzy || null }); }
       if (typeof window.showHondaSimChat === 'function') window.showHondaSimChat(uRaw, c);
       if (typeof window.__hondaIsTtsBusy === 'function' && window.__hondaIsTtsBusy()) {
         // Anti-spam: jangan tumpuk nama user yang sedang dibacakan
