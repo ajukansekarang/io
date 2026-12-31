@@ -4054,24 +4054,26 @@
   })();
 
 
-  // === v523: DARK MIDNIGHT LIVE UX (FIXED CONTRAST, UNIFIED CICILAN CARD, ZERO OVERLAP) ===
-  (function initV523DarkLiveUx() {
-    var V523_STYLE_ID = 'hmlDarkLiveV524';
+  // === v525: APPLE MATTE CHARCOAL (#121214 / #1C1C1E — Quiet, Humanist, Daya Motor Business UI) ===
+  (function initV525AppleMatte() {
+    var V525_STYLE_ID = 'hmlAppleMatteV525';
     var dismissedKeys = new Set();
 
-    function applyInlineDarkCanvas() {
+    function applyInlineMatte() {
       var body = document.body;
       if (!body) return;
       var active = body.classList.contains('has-ps-deck') && !body.classList.contains('has-live-cam') && !body.classList.contains('has-compact-mode');
       if (!active) return;
+
       var html = document.documentElement;
       if (html) {
-        html.style.setProperty('background', '#0B1222', 'important');
-        html.style.setProperty('background-color', '#0B1222', 'important');
+        html.style.setProperty('background', '#121214', 'important');
+        html.style.setProperty('background-color', '#121214', 'important');
       }
-      body.style.setProperty('background', 'linear-gradient(180deg, #091122 0%, #0E172D 50%, #0B1222 100%)', 'important');
-      body.style.setProperty('background-color', '#0B1222', 'important');
-      body.style.setProperty('color', '#F8FAFC', 'important');
+      body.style.setProperty('background', '#121214', 'important');
+      body.style.setProperty('background-color', '#121214', 'important');
+      body.style.setProperty('background-image', 'none', 'important');
+      body.style.setProperty('color', '#F5F5F7', 'important');
 
       ['.header', '.main', '.main .stack', '#hmlCalcSummary', '#dionSalesCard', '#honda-qa-strip'].forEach(function (sel) {
         var el = document.querySelector(sel);
@@ -4081,14 +4083,24 @@
         el.style.setProperty('background-image', 'none', 'important');
       });
 
+      // Force Dion name & text crisp white (fixes dark-on-dark bug)
+      var dsc = document.getElementById('dionSalesCard');
+      if (dsc) {
+        dsc.querySelectorAll('strong, b, div, span, p, a').forEach(function (el) {
+          if (el.closest('.dsc-wa, #dionWaBtn, .dsc-wa-btn')) return;
+          var isMuted = /sub|meta|dealer|phone|tel|addr|desc/i.test((el.className || '').toString());
+          el.style.setProperty('color', isMuted ? '#8E8E93' : '#F5F5F7', 'important');
+        });
+      }
+
+      // Deck matte graphite #1C1C1E + monochrome crisp controls
       var deck = document.getElementById('honda-ps-deck');
       if (deck) {
-        deck.style.setProperty('background', '#0F172A', 'important');
-        deck.style.setProperty('background-color', '#0F172A', 'important');
+        deck.style.setProperty('background', '#1C1C1E', 'important');
+        deck.style.setProperty('background-color', '#1C1C1E', 'important');
         deck.style.setProperty('background-image', 'none', 'important');
-        deck.style.setProperty('border-top', '1px solid rgba(255,255,255,0.14)', 'important');
+        deck.style.setProperty('border-top', '1px solid rgba(255,255,255,0.09)', 'important');
         deck.style.setProperty('padding-bottom', 'max(14px, env(safe-area-inset-bottom, 12px))', 'important');
-        // Force header bar & controls dark with crisp high-contrast text
         deck.querySelectorAll('.psd-top, .psd-head, .psd-tabs-row, .psd-bar, .psd-ptabs, .psd-slide-ctrl, .psd-sliders').forEach(function (el) {
           el.style.setProperty('background', 'transparent', 'important');
           el.style.setProperty('background-color', 'transparent', 'important');
@@ -4096,252 +4108,169 @@
         });
         deck.querySelectorAll('.psd-ptab, .psd-itab').forEach(function (b) {
           var on = b.classList.contains('is-on') || b.classList.contains('is-active');
-          b.style.setProperty('background', on ? '#38BDF8' : 'rgba(255,255,255,0.10)', 'important');
-          b.style.setProperty('color', on ? '#081120' : '#E2E8F0', 'important');
-          b.style.setProperty('border', on ? '0' : '1px solid rgba(255,255,255,0.14)', 'important');
+          b.style.setProperty('background', on ? '#F5F5F7' : '#2C2C2E', 'important');
+          b.style.setProperty('background-color', on ? '#F5F5F7' : '#2C2C2E', 'important');
+          b.style.setProperty('color', on ? '#121214' : '#D1D1D6', 'important');
+          b.style.setProperty('border', on ? '0' : '1px solid rgba(255,255,255,0.08)', 'important');
           b.style.setProperty('box-shadow', 'none', 'important');
         });
         deck.querySelectorAll('.psd-motor-nav, .psd-motor-mid, .psd-step, .psd-actions-3 > button').forEach(function (b) {
-          b.style.setProperty('background', '#1E293B', 'important');
-          b.style.setProperty('color', '#F8FAFC', 'important');
-          b.style.setProperty('border', '1px solid rgba(255,255,255,0.14)', 'important');
+          b.style.setProperty('background', '#2C2C2E', 'important');
+          b.style.setProperty('background-color', '#2C2C2E', 'important');
+          b.style.setProperty('color', '#F5F5F7', 'important');
+          b.style.setProperty('border', '1px solid rgba(255,255,255,0.09)', 'important');
           b.style.setProperty('box-shadow', 'none', 'important');
         });
         deck.querySelectorAll('.psd-tenor').forEach(function (b) {
           var on = b.classList.contains('is-on') || b.classList.contains('is-active');
-          b.style.setProperty('background', on ? 'rgba(56,189,248,0.22)' : '#1E293B', 'important');
-          b.style.setProperty('color', on ? '#FFFFFF' : '#E2E8F0', 'important');
-          b.style.setProperty('border', on ? '1.5px solid #38BDF8' : '1px solid rgba(255,255,255,0.14)', 'important');
+          b.style.setProperty('background', on ? '#3A3A3C' : 'transparent', 'important');
+          b.style.setProperty('background-color', on ? '#3A3A3C' : 'transparent', 'important');
+          b.style.setProperty('color', on ? '#FFFFFF' : '#AEAEB2', 'important');
+          b.style.setProperty('border', on ? '1px solid rgba(255,255,255,0.22)' : '1px solid rgba(255,255,255,0.09)', 'important');
           b.style.setProperty('box-shadow', 'none', 'important');
         });
         deck.querySelectorAll('.psd-slabel, .psd-sval, .psd-slbl, .psd-sbox span, .psd-sbox strong, .psd-sbox label').forEach(function (el) {
           if (el.closest('button')) return;
-          el.style.setProperty('color', '#F1F5F9', 'important');
+          var isLbl = /lbl|label/i.test((el.className || '').toString());
+          el.style.setProperty('color', isLbl ? '#8E8E93' : '#F5F5F7', 'important');
         });
       }
 
       var badge = document.getElementById('hmlLiveMiniBadge');
       if (badge) {
-        badge.style.setProperty('background', 'rgba(255,255,255,0.12)', 'important');
-        badge.style.setProperty('color', '#F8FAFC', 'important');
-        badge.style.setProperty('border', '1px solid rgba(255,255,255,0.18)', 'important');
+        badge.style.setProperty('background', '#2C2C2E', 'important');
+        badge.style.setProperty('color', '#F5F5F7', 'important');
+        badge.style.setProperty('border', '1px solid rgba(255,255,255,0.09)', 'important');
         badge.querySelectorAll('span:not(.hmb-dot)').forEach(function (s) {
-          s.style.setProperty('color', '#F8FAFC', 'important');
+          s.style.setProperty('color', '#F5F5F7', 'important');
         });
       }
+
+      // Remove any leftover duplicate floating nav
+      var oldNav = document.getElementById('hmlBottomNav');
+      if (oldNav && oldNav.parentNode) oldNav.parentNode.removeChild(oldNav);
     }
 
-    function ensureV523Style() {
-      var old522 = document.getElementById('hmlDarkLiveV522') || document.getElementById('hmlDarkLiveV523');
-      if (old522 && old522.parentNode) old522.parentNode.removeChild(old522);
-      var st = document.getElementById(V523_STYLE_ID);
+    function ensureV525Style() {
+      ['hmlDarkLiveV522', 'hmlDarkLiveV523', 'hmlDarkLiveV524'].forEach(function (oid) {
+        var o = document.getElementById(oid);
+        if (o && o.parentNode) o.parentNode.removeChild(o);
+      });
+      var st = document.getElementById(V525_STYLE_ID);
       if (!st) {
         st = document.createElement('style');
-        st.id = V523_STYLE_ID;
+        st.id = V525_STYLE_ID;
         st.textContent = [
-          '/* === v523 DARK MIDNIGHT LIVE (HIGH CONTRAST, ZERO OVERLAP) === */',
+          '/* === v525 APPLE MATTE CHARCOAL (#121214 / #1C1C1E) === */',
           'html[data-ui-style] body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode), html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) {',
-          '  background: linear-gradient(180deg, #091122 0%, #0E172D 50%, #0B1222 100%) !important;',
-          '  background-color: #0B1222 !important;',
-          '  color: #F8FAFC !important;',
+          '  background: #121214 !important; background-color: #121214 !important; background-image: none !important;',
+          '  color: #F5F5F7 !important;',
+          '  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, "Segoe UI", sans-serif !important;',
           '}',
-          'html[data-ui-style] body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-logo img, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-logo img {',
-          '  filter: brightness(0) invert(1) opacity(0.94) !important;',
-          '}',
-          '/* Hero studio card inside dark midnight canvas */',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .header .brand-logo img { filter: brightness(0) invert(1) opacity(0.92) !important; }',
+          '/* Studio hero card — calm off-white, zero neon glow */',
           'html[data-ui-style] body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack > #openPicker, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) .main .stack > #openPicker {',
-          '  width: calc(100% - 24px) !important;',
-          '  margin: 4px 12px 2px !important;',
-          '  border-radius: 22px !important;',
-          '  background: radial-gradient(circle at 50% 42%, #FFFFFF 0%, #EEF2F6 100%) !important;',
-          '  border: 1px solid rgba(255,255,255,0.22) !important;',
-          '  box-shadow: 0 12px 28px rgba(0,0,0,0.40) !important;',
-          '  overflow: hidden !important;',
+          '  width: calc(100% - 28px) !important; margin: 6px 14px 4px !important; border-radius: 20px !important;',
+          '  background: #F5F5F7 !important; border: 0 !important; box-shadow: 0 6px 22px rgba(0,0,0,0.32) !important; overflow: hidden !important;',
           '}',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlStageWordmark { color: rgba(15,23,42,0.09) !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlStageWordmark { color: rgba(0,0,0,0.055) !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlStageStatusPill {',
-          '  background: rgba(15,23,42,0.88) !important;',
-          '  color: #86EFAC !important;',
-          '  border: 1px solid rgba(134,239,172,0.36) !important;',
+          '  background: rgba(255,255,255,0.92) !important; color: #1D1D1F !important; border: 0.5px solid rgba(0,0,0,0.08) !important; box-shadow: none !important;',
           '}',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlStageStatusPill.is-inden { color: #FDE68A !important; border-color: rgba(253,230,138,0.42) !important; }',
-          '/* Pricing layout: Cash OTR/Promo TOP-RIGHT; DP & Cicilan SIDE-BY-SIDE */',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlStageStatusPill::before { background: #30D158 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlStageStatusPill.is-inden { color: #92400E !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlStageStatusPill.is-inden::before { background: #FF9F0A !important; }',
+          '/* Borderless hairline pricing: Cash OTR TOP-RIGHT; DP & Cicilan SIDE-BY-SIDE separated by 1 quiet hairline */',
           'html[data-ui-style] body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary {',
-          '  background: transparent !important;',
-          '  border: 0 !important;',
-          '  padding: 12px 14px 6px !important;',
-          '  color: #F8FAFC !important;',
+          '  background: transparent !important; border: 0 !important; padding: 14px 16px 10px !important; color: #F5F5F7 !important;',
           '}',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-main-view {',
-          '  display: grid !important;',
-          '  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;',
-          '  column-gap: 10px !important;',
-          '  row-gap: 0px !important;',
-          '  align-items: stretch !important;',
+          '  display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; column-gap: 16px !important; row-gap: 0 !important; align-items: start !important;',
           '}',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsMotor {',
-          '  grid-column: 1 !important; grid-row: 1 !important;',
-          '  font-size: 15.5px !important; font-weight: 800 !important; color: #FFFFFF !important; line-height: 1.2 !important; padding-bottom: 2px !important;',
+          '  grid-column: 1 !important; grid-row: 1 !important; font-size: 16.5px !important; font-weight: 700 !important; letter-spacing: -0.02em !important; color: #F5F5F7 !important; line-height: 1.2 !important;',
           '}',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsSpecs {',
-          '  grid-column: 1 !important; grid-row: 2 !important;',
-          '  padding: 0 0 8px !important; color: #94A3B8 !important;',
+          '  grid-column: 1 !important; grid-row: 2 !important; padding: 2px 0 12px !important; color: #8E8E93 !important; font-size: 11.5px !important;',
           '}',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsSpecs .hcs-spec-pill { color: #94A3B8 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsSpecs .hcs-spec-pill { color: #8E8E93 !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-grid { display: contents !important; border: 0 !important; padding: 0 !important; }',
-          '/* Cash OTR / Cash Promo TOP-RIGHT */',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-grid > div:nth-child(2) {',
-          '  grid-column: 2 !important; grid-row: 1 / 3 !important;',
-          '  justify-self: end !important; align-items: flex-end !important; text-align: right !important;',
-          '  background: transparent !important; border: 0 !important; padding: 0 0 8px !important;',
+          '  grid-column: 2 !important; grid-row: 1 / 3 !important; justify-self: end !important; align-items: flex-end !important; text-align: right !important; background: transparent !important; border: 0 !important; padding: 0 0 12px !important;',
           '}',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsOtrLbl { color: #94A3B8 !important; font-size: 9px !important; font-weight: 700 !important; letter-spacing: 0.06em !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsOtr { color: #FFFFFF !important; font-size: 14px !important; font-weight: 800 !important; justify-content: flex-end !important; flex-wrap: wrap !important; gap: 4px !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-otr-strike { color: #64748B !important; font-size: 10.5px !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-otr-save { color: #86EFAC !important; background: rgba(34,197,94,0.20) !important; border-color: rgba(74,222,128,0.38) !important; }',
-          '/* DP (left card) & Cicilan (right unified card) SIDE-BY-SIDE */',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsOtrLbl { color: #8E8E93 !important; font-size: 9.5px !important; font-weight: 600 !important; letter-spacing: 0.06em !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsOtr { color: #F5F5F7 !important; font-size: 14.5px !important; font-weight: 700 !important; font-variant-numeric: tabular-nums !important; justify-content: flex-end !important; flex-wrap: wrap !important; gap: 4px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-otr-strike { color: #636366 !important; font-size: 11px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-otr-save { color: #30D158 !important; background: rgba(48,209,88,0.14) !important; border: 0 !important; }',
+          '/* Left: DP Bayar (borderless, hairline top) */',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-grid > div:nth-child(1) {',
-          '  grid-column: 1 !important; grid-row: 3 / 5 !important;',
-          '  background: rgba(255,255,255,0.08) !important;',
-          '  border: 1px solid rgba(255,255,255,0.14) !important;',
-          '  border-radius: 14px !important;',
-          '  padding: 9px 12px !important;',
-          '  min-height: 58px !important;',
-          '  justify-content: center !important;',
+          '  grid-column: 1 !important; grid-row: 3 / 5 !important; background: transparent !important; border: 0 !important; border-top: 1px solid rgba(255,255,255,0.10) !important; border-right: 1px solid rgba(255,255,255,0.10) !important; border-radius: 0 !important; padding: 12px 12px 4px 0 !important; justify-content: flex-start !important;',
           '}',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDpLbl { color: #94A3B8 !important; font-size: 9px !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDp { color: #FFFFFF !important; font-size: 16.5px !important; font-weight: 800 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDpLbl { color: #8E8E93 !important; font-size: 9.5px !important; font-weight: 600 !important; letter-spacing: 0.06em !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDp { color: #F5F5F7 !important; font-size: 18px !important; font-weight: 700 !important; letter-spacing: -0.02em !important; font-variant-numeric: tabular-nums !important; }',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary .hcs-grid > div:nth-child(3) { display: none !important; }',
+          '/* Right: Cicilan (borderless, hairline top, seamless with tenor) */',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsCicil {',
-          '  grid-column: 2 !important; grid-row: 3 !important;',
-          '  justify-self: stretch !important; text-align: right !important;',
-          '  background: rgba(56,189,248,0.16) !important;',
-          '  border: 1px solid rgba(56,189,248,0.36) !important;',
-          '  border-bottom: 0 !important;',
-          '  border-radius: 14px 14px 0 0 !important;',
-          '  padding: 9px 12px 0 !important;',
-          '  margin: 0 !important;',
-          '  font-size: 17px !important; font-weight: 900 !important; color: #7DD3FC !important; line-height: 1.2 !important;',
+          '  grid-column: 2 !important; grid-row: 3 !important; justify-self: stretch !important; text-align: left !important; background: transparent !important; border: 0 !important; border-top: 1px solid rgba(255,255,255,0.10) !important; border-radius: 0 !important; padding: 12px 0 0 0 !important; margin: 0 !important; font-size: 19px !important; font-weight: 700 !important; color: #FFFFFF !important; letter-spacing: -0.02em !important; font-variant-numeric: tabular-nums !important; line-height: 1.2 !important;',
           '}',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsTenor {',
-          '  grid-column: 2 !important; grid-row: 4 !important;',
-          '  justify-self: stretch !important; text-align: right !important;',
-          '  background: rgba(56,189,248,0.16) !important;',
-          '  border: 1px solid rgba(56,189,248,0.36) !important;',
-          '  border-top: 0 !important;',
-          '  border-radius: 0 0 14px 14px !important;',
-          '  padding: 1px 12px 8px !important;',
-          '  margin: 0 !important;',
-          '  font-size: 10.5px !important; font-weight: 600 !important; color: #BAE6FD !important; line-height: 1.2 !important;',
+          '  grid-column: 2 !important; grid-row: 4 !important; justify-self: stretch !important; text-align: left !important; background: transparent !important; border: 0 !important; padding: 2px 0 4px 0 !important; margin: 0 !important; font-size: 11px !important; font-weight: 500 !important; color: #8E8E93 !important;',
           '}',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsTenor::before { content: "/ bln · " !important; color: #93C5FD !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDaily { grid-column: 1 / -1 !important; grid-row: 5 !important; font-size: 10.5px !important; color: #94A3B8 !important; padding-top: 6px !important; }',
-          '/* Dion bar & QA strip */',
-          'html[data-ui-style] body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionSalesCard, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionSalesCard { background: transparent !important; border-top: 1px solid rgba(255,255,255,0.08) !important; padding: 8px 14px 6px !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionSalesCard, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionSalesCard * { color: #E2E8F0 !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionSalesCard .dsc-wa, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionWaBtn { background: #22C55E !important; color: #052E16 !important; font-weight: 800 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsTenor::before { content: "Cicilan / bln · " !important; color: #8E8E93 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hmlCalcSummary #hcsDaily { grid-column: 1 / -1 !important; grid-row: 5 !important; font-size: 11px !important; color: #8E8E93 !important; padding-top: 4px !important; }',
+          '/* Dion bar — quiet humanist, muted green WhatsApp button */',
+          'html[data-ui-style] body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionSalesCard, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionSalesCard {',
+          '  background: transparent !important; border-top: 1px solid rgba(255,255,255,0.08) !important; padding: 10px 16px 8px !important;',
+          '}',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionSalesCard .dsc-wa, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionWaBtn {',
+          '  background: #30D158 !important; color: #052E16 !important; border: 0 !important; font-weight: 700 !important; border-radius: 999px !important; box-shadow: none !important;',
+          '}',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionSalesCard .dsc-wa *, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #dionWaBtn * { color: #052E16 !important; }',
-          'html[data-ui-style] body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { background: transparent !important; padding: 4px 14px 18px !important; min-height: 76px !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-top, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-q { color: #E2E8F0 !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-badge { background: rgba(56,189,248,0.20) !important; color: #7DD3FC !important; border: 1px solid rgba(56,189,248,0.38) !important; font-weight: 700 !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-a { background: rgba(255,255,255,0.10) !important; color: #F8FAFC !important; border: 1px solid rgba(255,255,255,0.14) !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-a * { color: #F8FAFC !important; }',
-          '/* Dark deck + crisp high-contrast controls + bottom space for floating nav (ZERO overlap) */',
+          'html[data-ui-style] body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip { background: transparent !important; padding: 4px 16px 18px !important; min-height: 76px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-top, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-q { color: #D1D1D6 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-badge { background: #2C2C2E !important; color: #F5F5F7 !important; border: 0 !important; font-weight: 600 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-a { background: #1C1C1E !important; color: #F5F5F7 !important; border: 1px solid rgba(255,255,255,0.08) !important; box-shadow: none !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-qa-strip .hqa-a * { color: #F5F5F7 !important; }',
+          '/* Control Deck (#honda-ps-deck) — calm matte graphite #1C1C1E, zero duplicate nav */',
           'html[data-ui-style] body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck {',
-          '  background: #0F172A !important;',
-          '  border-top: 1px solid rgba(255,255,255,0.14) !important;',
-          '  border-radius: 22px 22px 0 0 !important;',
-          '  box-shadow: 0 -10px 30px rgba(0,0,0,0.48) !important;',
-          '  padding-bottom: max(14px, env(safe-area-inset-bottom, 12px)) !important;',
-          '  color: #F8FAFC !important;',
+          '  background: #1C1C1E !important; border-top: 1px solid rgba(255,255,255,0.09) !important; border-radius: 22px 22px 0 0 !important; box-shadow: none !important; padding-bottom: max(14px, env(safe-area-inset-bottom, 12px)) !important; color: #F5F5F7 !important;',
           '}',
-          'html body.has-ps-deck #honda-ps-deck .psd-handle { background: rgba(255,255,255,0.28) !important; }',
-          'html body.has-ps-deck #honda-ps-deck .psd-top, html body.has-ps-deck #honda-ps-deck .psd-head, html body.has-ps-deck #honda-ps-deck .psd-tabs-row { background: transparent !important; border-color: rgba(255,255,255,0.08) !important; }',
-          'html[data-ui-style] body.has-ps-deck #honda-ps-deck .psd-motor-nav, html[data-ui-style] body.has-ps-deck #honda-ps-deck .psd-motor-mid, html[data-ui-style] body.has-ps-deck #honda-ps-deck .psd-step, html[data-ui-style] body.has-ps-deck #honda-ps-deck .psd-actions-3 > button, html body.has-ps-deck #honda-ps-deck .psd-tenor:not(.is-on):not(.is-active) {',
-          '  border-radius: 12px !important; font-weight: 700 !important;',
-          '  background: #1E293B !important; color: #F8FAFC !important; border: 1px solid rgba(255,255,255,0.14) !important; box-shadow: none !important;',
-          '}',
-          'html body.has-ps-deck #honda-ps-deck .psd-tenor.is-on, html body.has-ps-deck #honda-ps-deck .psd-tenor.is-active { background: rgba(56,189,248,0.22) !important; border: 1.5px solid #38BDF8 !important; color: #FFFFFF !important; }',
-          'html body.has-ps-deck #honda-ps-deck .psd-slabel, html body.has-ps-deck #honda-ps-deck .psd-sval, html body.has-ps-deck #honda-ps-deck .psd-sbox * { color: #F1F5F9 !important; }',
-          'html body.has-ps-deck #honda-ps-deck .psd-ptab.is-on, html body.has-ps-deck #honda-ps-deck .psd-itab.is-on { background: #38BDF8 !important; color: #081120 !important; border: 0 !important; }',
-          'html body.has-ps-deck #honda-ps-deck .psd-ptab:not(.is-on), html body.has-ps-deck #honda-ps-deck .psd-itab:not(.is-on) { background: rgba(255,255,255,0.10) !important; color: #E2E8F0 !important; border: 1px solid rgba(255,255,255,0.14) !important; }',
-          'html body.has-ps-deck #hmlLiveMiniBadge { background: rgba(255,255,255,0.12) !important; border: 1px solid rgba(255,255,255,0.18) !important; color: #F8FAFC !important; }',
-          'html body.has-ps-deck #hmlLiveMiniBadge span:not(.hmb-dot) { color: #F8FAFC !important; }',
-          '/* Dark Komen queue & modern Rincian cards */',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slide-inbox-inner, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-list { background: rgba(255,255,255,0.04) !important; border: 1px solid rgba(255,255,255,0.10) !important; border-radius: 16px !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-item, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-qitem { background: #1E293B !important; border: 1px solid rgba(255,255,255,0.10) !important; border-radius: 14px !important; margin: 6px !important; padding: 9px 10px !important; color: #F1F5F9 !important; transition: transform 0.2s ease, opacity 0.2s ease !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-user, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-quser { color: #FFFFFF !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-text, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-qtext { color: #CBD5E1 !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-item button, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-qitem button { background: rgba(56,189,248,0.18) !important; color: #7DD3FC !important; border: 1px solid rgba(56,189,248,0.36) !important; border-radius: 999px !important; font-weight: 700 !important; font-size: 10.5px !important; padding: 5px 11px !important; }',
-          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-qtag, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-badge { background: rgba(34,197,94,0.20) !important; color: #86EFAC !important; border: 1px solid rgba(74,222,128,0.36) !important; border-radius: 999px !important; font-weight: 700 !important; }',
-          '/* Dark Bottom Sheets (#sheet & #psSettingsSheet) */',
-          'html[data-ui-style="emboss"] body #sheet, html body #sheet, html[data-ui-style="emboss"] body #psSettingsSheet, html body #psSettingsSheet, html body #psSettingsSheet.is-open { background: #0F172A !important; color: #F8FAFC !important; border-top: 1px solid rgba(255,255,255,0.14) !important; box-shadow: 0 -12px 36px rgba(0,0,0,0.52) !important; }',
-          'html body #sheet::before, html body #psSettingsSheet::before { content: ""; display: block; width: 38px; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.30); margin: 0 auto 6px; flex: 0 0 auto; }',
-          'html[data-ui-style="emboss"] body #sheet .sheet-head, html body #sheet .sheet-head, html[data-ui-style="emboss"] body #sheet .motor-list, html body #sheet .motor-list, html[data-ui-style="emboss"] body #psSettingsSheet .pss-head, html body #psSettingsSheet .pss-head, html[data-ui-style="emboss"] body #psSettingsSheet .pss-list, html body #psSettingsSheet .pss-list { background: #0F172A !important; color: #F8FAFC !important; }',
-          'html body #sheet .sheet-title, html body #psSettingsSheet .pss-title, html body #psSettingsSheet .pss-name, html body #psSettingsSheet .pss-row strong { color: #FFFFFF !important; }',
-          'html body #sheet .sheet-search { background: #1E293B !important; color: #FFFFFF !important; border-color: rgba(255,255,255,0.14) !important; }',
-          'html[data-ui-style="emboss"] body #sheet .sheet-close, html body #sheet .sheet-close, html body #psSettingsSheet .pss-close { background: #1E293B !important; color: #FFFFFF !important; border-color: rgba(255,255,255,0.18) !important; }',
-          'html[data-ui-style="emboss"] body #sheet .motor-item, html body #sheet .motor-item, html[data-ui-style="emboss"] body #psSettingsSheet .pss-row, html body #psSettingsSheet .pss-row, html body #psSettingsSheet .pss-stats, html body #psSettingsSheet .pss-card { background: #1E293B !important; border: 1px solid rgba(255,255,255,0.10) !important; color: #F8FAFC !important; }',
-          'html body #sheet .motor-item.is-selected { border: 1.5px solid #38BDF8 !important; }',
-          'html body #sheet .motor-item-emoji { background: #F1F5F9 !important; border-radius: 12px !important; }',
-          'html body #sheet .motor-item-name, html body #sheet .motor-item-price, html body #sheet .motor-item-check, html body #psSettingsSheet .pss-stats * { color: #F8FAFC !important; }',
-          'html body #sheet .series-header, html body #sheet .series-title, html body #psSettingsSheet .pss-desc, html body #psSettingsSheet .pss-sub { color: #94A3B8 !important; }',
-          'html[data-ui-style="emboss"] body #sheet [class*="cat"], html[data-ui-style="emboss"] body #sheet [class*="chip"], html body #sheet [class*="cat"], html body #sheet [class*="chip"] { background: #1E293B !important; color: #CBD5E1 !important; border-color: rgba(255,255,255,0.14) !important; }',
-          'html[data-ui-style="emboss"] body #sheet [class*="cat"].is-active, html[data-ui-style="emboss"] body #sheet [class*="chip"].is-active, html body #sheet [class*="cat"].active, html body #sheet [class*="chip"].active { background: #38BDF8 !important; color: #081120 !important; border-color: #38BDF8 !important; }',
-          '/* Floating pill bottom nav (sits cleanly inside deck bottom padding — ZERO overlap) */',
-          '#hmlBottomNav { display: none !important; opacity: 0 !important; pointer-events: none !important; } /* disabled duplicate */ #_unused_nav { position: fixed !important; left: 50% !important; bottom: max(10px, env(safe-area-inset-bottom, 10px)) !important; transform: translateX(-50%) !important; z-index: 2147483640 !important; display: inline-flex !important; align-items: center !important; gap: 4px !important; padding: 5px 7px !important; border-radius: 999px !important; background: rgba(11,18,34,0.96) !important; border: 1px solid rgba(255,255,255,0.18) !important; box-shadow: 0 8px 26px rgba(0,0,0,0.52) !important; }',
-          '#hmlBottomNav button { border: 0 !important; background: transparent !important; color: #CBD5E1 !important; font-size: 11px !important; font-weight: 700 !important; padding: 7px 14px !important; border-radius: 999px !important; cursor: pointer !important; white-space: nowrap !important; }',
-          '#hmlBottomNav button.is-on { background: #38BDF8 !important; color: #081120 !important; }',
-          'html body.has-picker-open #hmlBottomNav { opacity: 0 !important; pointer-events: none !important; }',
-          '/* Pull-to-refresh pill & Skeleton shimmer */',
-          '#hmlPullPill { position: fixed !important; top: max(12px, env(safe-area-inset-top, 12px)) !important; left: 50% !important; transform: translate(-50%, -80px) !important; z-index: 2147483645 !important; padding: 7px 14px !important; border-radius: 999px !important; background: rgba(15,23,42,0.96) !important; color: #7DD3FC !important; border: 1px solid rgba(56,189,248,0.4) !important; font-size: 11.5px !important; font-weight: 700 !important; transition: transform 0.2s ease, opacity 0.2s ease !important; pointer-events: none !important; opacity: 0 !important; }',
+          'html body.has-ps-deck #honda-ps-deck .psd-handle { background: rgba(255,255,255,0.22) !important; }',
+          'html body.has-ps-deck #honda-ps-deck input[type="range"] { accent-color: #F5F5F7 !important; }',
+          '/* Modern calm Komen tab & Rincian cards */',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-slide-inbox-inner, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-list { background: transparent !important; border: 1px solid rgba(255,255,255,0.08) !important; border-radius: 14px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-item, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-qitem { background: #252528 !important; border: 1px solid rgba(255,255,255,0.07) !important; border-radius: 12px !important; margin: 6px !important; padding: 9px 11px !important; color: #F5F5F7 !important; transition: transform 0.2s ease, opacity 0.2s ease !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-user, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-quser { color: #FFFFFF !important; font-weight: 600 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-text, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-qtext { color: #D1D1D6 !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-inbox-item button, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-qitem button { background: #3A3A3C !important; color: #F5F5F7 !important; border: 0 !important; border-radius: 999px !important; font-weight: 600 !important; font-size: 10.5px !important; padding: 5px 12px !important; }',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-qtag, html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #honda-ps-deck .psd-badge { background: rgba(48,209,88,0.16) !important; color: #30D158 !important; border: 0 !important; border-radius: 999px !important; font-weight: 600 !important; }',
+          '/* Bottom Sheets (#sheet & #psSettingsSheet) — Apple Matte Charcoal */',
+          'html[data-ui-style="emboss"] body #sheet, html body #sheet, html[data-ui-style="emboss"] body #psSettingsSheet, html body #psSettingsSheet, html body #psSettingsSheet.is-open { background: #1C1C1E !important; color: #F5F5F7 !important; border-top: 1px solid rgba(255,255,255,0.10) !important; box-shadow: 0 -10px 30px rgba(0,0,0,0.46) !important; }',
+          'html body #sheet::before, html body #psSettingsSheet::before { content: ""; display: block; width: 36px; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.24); margin: 0 auto 6px; flex: 0 0 auto; }',
+          'html[data-ui-style="emboss"] body #sheet .sheet-head, html body #sheet .sheet-head, html[data-ui-style="emboss"] body #sheet .motor-list, html body #sheet .motor-list, html[data-ui-style="emboss"] body #psSettingsSheet .pss-head, html body #psSettingsSheet .pss-head, html[data-ui-style="emboss"] body #psSettingsSheet .pss-list, html body #psSettingsSheet .pss-list { background: #1C1C1E !important; color: #F5F5F7 !important; }',
+          'html body #sheet .sheet-title, html body #psSettingsSheet .pss-title, html body #psSettingsSheet .pss-name, html body #psSettingsSheet .pss-row strong { color: #F5F5F7 !important; }',
+          'html body #sheet .sheet-search { background: #2C2C2E !important; color: #F5F5F7 !important; border: 0 !important; }',
+          'html[data-ui-style="emboss"] body #sheet .sheet-close, html body #sheet .sheet-close, html body #psSettingsSheet .pss-close { background: #2C2C2E !important; color: #F5F5F7 !important; border: 0 !important; }',
+          'html[data-ui-style="emboss"] body #sheet .motor-item, html body #sheet .motor-item, html[data-ui-style="emboss"] body #psSettingsSheet .pss-row, html body #psSettingsSheet .pss-row, html body #psSettingsSheet .pss-stats, html body #psSettingsSheet .pss-card { background: #252528 !important; border: 1px solid rgba(255,255,255,0.07) !important; color: #F5F5F7 !important; }',
+          'html body #sheet .motor-item.is-selected { border: 1.5px solid #F5F5F7 !important; }',
+          'html body #sheet .motor-item-emoji { background: #F5F5F7 !important; border-radius: 12px !important; }',
+          'html body #sheet .motor-item-name, html body #sheet .motor-item-price, html body #sheet .motor-item-check, html body #psSettingsSheet .pss-stats * { color: #F5F5F7 !important; }',
+          'html body #sheet .series-header, html body #sheet .series-title, html body #psSettingsSheet .pss-desc, html body #psSettingsSheet .pss-sub { color: #8E8E93 !important; }',
+          'html[data-ui-style="emboss"] body #sheet [class*="cat"], html[data-ui-style="emboss"] body #sheet [class*="chip"], html body #sheet [class*="cat"], html body #sheet [class*="chip"] { background: #2C2C2E !important; color: #D1D1D6 !important; border: 0 !important; }',
+          'html[data-ui-style="emboss"] body #sheet [class*="cat"].is-active, html[data-ui-style="emboss"] body #sheet [class*="chip"].is-active, html body #sheet [class*="cat"].active, html body #sheet [class*="chip"].active { background: #F5F5F7 !important; color: #121214 !important; }',
+          '/* Pull-to-refresh pill & subtle shimmer */',
+          '#hmlPullPill { position: fixed !important; top: max(12px, env(safe-area-inset-top, 12px)) !important; left: 50% !important; transform: translate(-50%, -80px) !important; z-index: 2147483645 !important; padding: 7px 14px !important; border-radius: 999px !important; background: #2C2C2E !important; color: #F5F5F7 !important; border: 1px solid rgba(255,255,255,0.12) !important; font-size: 11.5px !important; font-weight: 600 !important; transition: transform 0.2s ease, opacity 0.2s ease !important; pointer-events: none !important; opacity: 0 !important; }',
           '#hmlPullPill.is-show { opacity: 1 !important; }',
-          '@keyframes hmlSkelShimmer { 0% { opacity: 0.92; filter: blur(0px); } 45% { opacity: 0.58; filter: blur(1px); } 100% { opacity: 1; filter: blur(0px); } }',
-          '#openPicker.is-hml-skel .hs-bike-img, #hmlCalcSummary.is-hml-skel #hcsOtr, #hmlCalcSummary.is-hml-skel #hcsDp, #hmlCalcSummary.is-hml-skel #hcsCicil { animation: hmlSkelShimmer 0.34s ease !important; }'
+          '@keyframes hmlSkelShimmer { 0% { opacity: 0.92; } 45% { opacity: 0.56; } 100% { opacity: 1; } }',
+          '#openPicker.is-hml-skel .hs-bike-img, #hmlCalcSummary.is-hml-skel #hcsOtr, #hmlCalcSummary.is-hml-skel #hcsDp, #hmlCalcSummary.is-hml-skel #hcsCicil { animation: hmlSkelShimmer 0.30s ease !important; }',
+          '/* Hide cartoon robot mascot for clean executive dealer look */',
+          'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hsEdgePeek { opacity: 0 !important; pointer-events: none !important; }'
         ].join('\n');
         (document.body || document.documentElement).appendChild(st);
       } else if (st !== document.body.lastElementChild && document.body) {
         document.body.appendChild(st);
       }
-      applyInlineDarkCanvas();
-    }
-
-    function ensureBottomNav() {
-      if (!document.body || document.getElementById('hmlBottomNav')) return;
-      var nav = document.createElement('nav');
-      nav.id = 'hmlBottomNav';
-      nav.setAttribute('aria-label', 'Navigasi Cepat Live');
-      nav.innerHTML = [
-        '<button type="button" data-hnav="kontrol" class="is-on">Kontrol</button>',
-        '<button type="button" data-hnav="komen">Komen</button>',
-        '<button type="button" data-hnav="motor">Motor</button>',
-        '<button type="button" data-hnav="atur">Atur</button>'
-      ].join('');
-      nav.addEventListener('click', function (ev) {
-        var btn = ev.target && ev.target.closest ? ev.target.closest('button[data-hnav]') : null;
-        if (!btn) return;
-        var act = btn.getAttribute('data-hnav');
-        nav.querySelectorAll('button').forEach(function (b) { b.classList.toggle('is-on', b === btn); });
-        if (act === 'kontrol') {
-          var pill = document.getElementById('psdRestorePill');
-          if (pill && document.body.classList.contains('is-deck-collapsed')) pill.click();
-          var kt = document.querySelector('#honda-ps-deck .psd-ptab');
-          if (kt) kt.click();
-        } else if (act === 'komen') {
-          var pill2 = document.getElementById('psdRestorePill');
-          if (pill2 && document.body.classList.contains('is-deck-collapsed')) pill2.click();
-          var km = document.querySelector('#honda-ps-deck .psd-itab');
-          if (km) km.click();
-        } else if (act === 'motor') {
-          var op = document.getElementById('openPicker');
-          if (op) op.click();
-        } else if (act === 'atur') {
-          var gb = document.querySelector('[aria-controls="psSettingsSheet"], #psSettingsBtn, .ps-gear-btn, #afkGearBtn');
-          if (gb) gb.click();
-        }
-        setTimeout(applyInlineDarkCanvas, 80);
-      });
-      document.body.appendChild(nav);
+      applyInlineMatte();
     }
 
     function applyDismissedComments() {
@@ -4429,19 +4358,18 @@
       obs.observe(motorEl, { childList: true, characterData: true, subtree: true });
     }
 
-    function bootV523() {
-      ensureV523Style();
-      var _oldNav = document.getElementById('hmlBottomNav'); if (_oldNav && _oldNav.parentNode) _oldNav.parentNode.removeChild(_oldNav);
+    function bootV525() {
+      ensureV525Style();
       initSwipeToDismiss();
       initPullToRefresh();
       initSkeletonObserver();
-      setInterval(function () { ensureV523Style(); applyDismissedComments(); }, 1000);
+      setInterval(function () { ensureV525Style(); applyDismissedComments(); }, 1000);
     }
 
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootV523);
-    else bootV523();
-    window.addEventListener('load', function () { setTimeout(ensureV523Style, 250); setTimeout(ensureV523Style, 1100); });
-    document.addEventListener('click', function () { setTimeout(applyInlineDarkCanvas, 60); setTimeout(applyInlineDarkCanvas, 220); }, true);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootV525);
+    else bootV525();
+    window.addEventListener('load', function () { setTimeout(ensureV525Style, 250); setTimeout(ensureV525Style, 1100); });
+    document.addEventListener('click', function () { setTimeout(applyInlineMatte, 60); setTimeout(applyInlineMatte, 220); }, true);
   })();
 
 })();
