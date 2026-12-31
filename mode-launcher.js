@@ -4056,7 +4056,7 @@
 
   // === v525: APPLE MATTE CHARCOAL (#121214 / #1C1C1E — Quiet, Humanist, Daya Motor Business UI) ===
   (function initV525AppleMatte() {
-    var V525_STYLE_ID = 'hmlAppleMatteV525';
+    var V525_STYLE_ID = 'hmlAppleMatteV526';
     var dismissedKeys = new Set();
 
     function applyInlineMatte() {
@@ -4146,13 +4146,167 @@
         });
       }
 
+
+      // v526: Force inline matte on #psdFlamePromoBtn, .psd-step, tenor row, inner deck containers
+      var flameBtn = document.getElementById('psdFlamePromoBtn');
+      if (flameBtn) {
+        var fOn = flameBtn.classList.contains('is-active') || flameBtn.classList.contains('is-promo-armed');
+        flameBtn.style.setProperty('background', fOn ? '#3A3A3C' : '#2C2C2E', 'important');
+        flameBtn.style.setProperty('background-color', fOn ? '#3A3A3C' : '#2C2C2E', 'important');
+        flameBtn.style.setProperty('color', fOn ? '#FF453A' : '#F5F5F7', 'important');
+        flameBtn.style.setProperty('border', '1px solid rgba(255,255,255,0.09)', 'important');
+        flameBtn.style.setProperty('box-shadow', 'none', 'important');
+      }
+      if (deck) {
+        deck.querySelectorAll('.psd-step, .psd-sbtn, .psd-pm, [class*="step"], .psd-sbox button').forEach(function (b) {
+          b.style.setProperty('background', '#2C2C2E', 'important');
+          b.style.setProperty('background-color', '#2C2C2E', 'important');
+          b.style.setProperty('color', '#F5F5F7', 'important');
+          b.style.setProperty('border', '1px solid rgba(255,255,255,0.09)', 'important');
+          b.style.setProperty('box-shadow', 'none', 'important');
+        });
+        deck.querySelectorAll('.psd-tenors, .psd-tenor-row, .psd-tenor-bar, .psd-tenor-wrap, .psd-slides-vp, .psd-slide-inbox, .psd-slide-inbox-inner, .psd-sbox, .psd-slide').forEach(function (el) {
+          el.style.setProperty('background', 'transparent', 'important');
+          el.style.setProperty('background-color', 'transparent', 'important');
+          el.style.setProperty('background-image', 'none', 'important');
+          el.style.setProperty('box-shadow', 'none', 'important');
+        });
+        // Komen toolbar container dark matte
+        var kInner = deck.querySelector('.psd-slide-inbox-inner');
+        if (kInner) {
+          kInner.style.setProperty('background', '#1C1C1E', 'important');
+          kInner.style.setProperty('border', '1px solid rgba(255,255,255,0.08)', 'important');
+          var kHead = kInner.firstElementChild;
+          if (kHead) {
+            kHead.style.setProperty('background', 'transparent', 'important');
+            kHead.style.setProperty('border-bottom', '1px solid rgba(255,255,255,0.08)', 'important');
+          }
+          kInner.querySelectorAll('button').forEach(function (b) {
+            var isOn = b.classList.contains('is-on') || b.classList.contains('is-active') || b.classList.contains('is-queue');
+            b.style.setProperty('background', isOn ? '#F5F5F7' : '#2C2C2E', 'important');
+            b.style.setProperty('color', isOn ? '#121214' : '#D1D1D6', 'important');
+            b.style.setProperty('border', isOn ? '0' : '1px solid rgba(255,255,255,0.08)', 'important');
+            b.style.setProperty('box-shadow', 'none', 'important');
+          });
+        }
+      }
+
+      // v526: Force inline matte on #dionSalesCard WA icon
+      if (dsc) {
+        dsc.querySelectorAll('.dsc-wa svg, #dionWaBtn svg, .dsc-wa path, #dionWaBtn path').forEach(function (el) {
+          el.style.setProperty('fill', '#052E16', 'important');
+          el.style.setProperty('stroke', '#052E16', 'important');
+          el.style.setProperty('color', '#052E16', 'important');
+        });
+      }
+
+      // v526: Force inline matte on #psSettingsSheet (Pengaturan Fitur)
+      var pss = document.getElementById('psSettingsSheet');
+      if (pss) {
+        pss.style.setProperty('background', '#1C1C1E', 'important');
+        pss.style.setProperty('background-color', '#1C1C1E', 'important');
+        pss.style.setProperty('color', '#F5F5F7', 'important');
+        pss.style.setProperty('border-top', '1px solid rgba(255,255,255,0.10)', 'important');
+        pss.querySelectorAll('.pss-head, .pss-header, .pss-list, .pss-scroll, .pss-body').forEach(function (el) {
+          el.style.setProperty('background', '#1C1C1E', 'important');
+          el.style.setProperty('background-color', '#1C1C1E', 'important');
+          el.style.setProperty('color', '#F5F5F7', 'important');
+          el.style.setProperty('box-shadow', 'none', 'important');
+        });
+        pss.querySelectorAll('.pss-row, .pss-stats, .pss-stat, .pss-card').forEach(function (el) {
+          el.style.setProperty('background', '#252528', 'important');
+          el.style.setProperty('background-color', '#252528', 'important');
+          el.style.setProperty('border', '1px solid rgba(255,255,255,0.08)', 'important');
+          el.style.setProperty('box-shadow', 'none', 'important');
+        });
+        pss.querySelectorAll('.pss-title, .pss-name, .pss-row strong, .pss-stats *, .pss-stat *').forEach(function (el) {
+          el.style.setProperty('color', '#F5F5F7', 'important');
+        });
+        pss.querySelectorAll('.pss-desc, .pss-sub, .pss-meta, .pss-hint, .pss-row small').forEach(function (el) {
+          el.style.setProperty('color', '#8E8E93', 'important');
+        });
+        pss.querySelectorAll('button:not(.pss-toggle):not(.pss-switch):not(.is-on)').forEach(function (b) {
+          b.style.setProperty('background', '#2C2C2E', 'important');
+          b.style.setProperty('background-color', '#2C2C2E', 'important');
+          b.style.setProperty('color', '#F5F5F7', 'important');
+          b.style.setProperty('border', '1px solid rgba(255,255,255,0.10)', 'important');
+          b.style.setProperty('box-shadow', 'none', 'important');
+        });
+      }
+
+      // v526: Force inline matte on #sheet (Pilih Motor)
+      var sh = document.getElementById('sheet');
+      if (sh) {
+        sh.style.setProperty('background', '#1C1C1E', 'important');
+        sh.style.setProperty('background-color', '#1C1C1E', 'important');
+        sh.querySelectorAll('.sheet-head, .motor-list, .sheet-list, #motorList').forEach(function (el) {
+          el.style.setProperty('background', '#1C1C1E', 'important');
+          el.style.setProperty('background-color', '#1C1C1E', 'important');
+          el.style.setProperty('box-shadow', 'none', 'important');
+        });
+        sh.querySelectorAll('.sheet-search, input[type="search"], input[type="text"]').forEach(function (el) {
+          el.style.setProperty('background', '#2C2C2E', 'important');
+          el.style.setProperty('background-color', '#2C2C2E', 'important');
+          el.style.setProperty('color', '#F5F5F7', 'important');
+          el.style.setProperty('border', '1px solid rgba(255,255,255,0.10)', 'important');
+          el.style.setProperty('box-shadow', 'none', 'important');
+        });
+        sh.querySelectorAll('.motor-item').forEach(function (el) {
+          var sel = el.classList.contains('is-selected');
+          el.style.setProperty('background', '#252528', 'important');
+          el.style.setProperty('background-color', '#252528', 'important');
+          el.style.setProperty('border', sel ? '1.5px solid #F5F5F7' : '1px solid rgba(255,255,255,0.08)', 'important');
+          el.style.setProperty('box-shadow', 'none', 'important');
+        });
+        sh.querySelectorAll('.motor-item-name, .motor-item-price, .motor-item-check, .sheet-title').forEach(function (el) {
+          el.style.setProperty('color', '#F5F5F7', 'important');
+        });
+        sh.querySelectorAll('.motor-item-emoji').forEach(function (el) {
+          el.style.setProperty('background', '#F5F5F7', 'important');
+          el.style.setProperty('border-radius', '12px', 'important');
+        });
+      }
+
+      // v526: Force inline matte on #hmlInfoCard (Persyaratan, Lokasi, Leasing)
+      var ic = document.getElementById('hmlInfoCard');
+      if (ic) {
+        ic.style.setProperty('background', '#1C1C1E', 'important');
+        ic.style.setProperty('background-color', '#1C1C1E', 'important');
+        ic.style.setProperty('border', '1px solid rgba(255,255,255,0.12)', 'important');
+        ic.style.setProperty('box-shadow', '0 12px 32px rgba(0,0,0,0.48)', 'important');
+        ic.style.setProperty('color', '#F5F5F7', 'important');
+        ic.querySelectorAll('.hic-title, .hic-main, h3, h4, strong').forEach(function (el) {
+          el.style.setProperty('color', '#F5F5F7', 'important');
+        });
+        ic.querySelectorAll('.hic-kicker, .hic-body, .hic-note, p, small').forEach(function (el) {
+          el.style.setProperty('color', '#AEAEB2', 'important');
+        });
+        ic.querySelectorAll('.hic-chip, .hic-chips span').forEach(function (el) {
+          el.style.setProperty('background', '#2C2C2E', 'important');
+          el.style.setProperty('color', '#F5F5F7', 'important');
+          el.style.setProperty('border', '1px solid rgba(255,255,255,0.09)', 'important');
+        });
+        ic.querySelectorAll('.hic-close, button.hic-x').forEach(function (el) {
+          el.style.setProperty('background', '#2C2C2E', 'important');
+          el.style.setProperty('color', '#F5F5F7', 'important');
+          el.style.setProperty('border', '0', 'important');
+        });
+        ic.querySelectorAll('.hic-cta').forEach(function (el) {
+          el.style.setProperty('background', '#F5F5F7', 'important');
+          el.style.setProperty('color', '#121214', 'important');
+          el.style.setProperty('border', '0', 'important');
+        });
+        var icFoot = ic.querySelector('.hic-foot');
+        if (icFoot) icFoot.style.setProperty('border-top', '1px solid rgba(255,255,255,0.09)', 'important');
+      }
+
       // Remove any leftover duplicate floating nav
       var oldNav = document.getElementById('hmlBottomNav');
       if (oldNav && oldNav.parentNode) oldNav.parentNode.removeChild(oldNav);
     }
 
     function ensureV525Style() {
-      ['hmlDarkLiveV522', 'hmlDarkLiveV523', 'hmlDarkLiveV524'].forEach(function (oid) {
+      ['hmlDarkLiveV522', 'hmlDarkLiveV523', 'hmlDarkLiveV524', 'hmlAppleMatteV525'].forEach(function (oid) {
         var o = document.getElementById(oid);
         if (o && o.parentNode) o.parentNode.removeChild(o);
       });
@@ -4263,6 +4417,14 @@
           '#hmlPullPill.is-show { opacity: 1 !important; }',
           '@keyframes hmlSkelShimmer { 0% { opacity: 0.92; } 45% { opacity: 0.56; } 100% { opacity: 1; } }',
           '#openPicker.is-hml-skel .hs-bike-img, #hmlCalcSummary.is-hml-skel #hcsOtr, #hmlCalcSummary.is-hml-skel #hcsDp, #hmlCalcSummary.is-hml-skel #hcsCicil { animation: hmlSkelShimmer 0.30s ease !important; }',
+          '/* v526: Complete Matte Charcoal overrides for Info Card, Pengaturan, Pilih Motor, Deck Controls */',
+          'html body.has-ps-deck #honda-ps-deck #psdFlamePromoBtn, html body.has-ps-deck #honda-ps-deck .psd-step, html body.has-ps-deck #honda-ps-deck .psd-sbox button { background: #2C2C2E !important; color: #F5F5F7 !important; border: 1px solid rgba(255,255,255,0.09) !important; box-shadow: none !important; }',
+          'html body.has-ps-deck #honda-ps-deck #psdFlamePromoBtn svg, html body.has-ps-deck #honda-ps-deck .psd-step svg { color: #F5F5F7 !important; fill: #F5F5F7 !important; }',
+          'html body.has-ps-deck #honda-ps-deck .psd-tenors, html body.has-ps-deck #honda-ps-deck .psd-tenor-row, html body.has-ps-deck #honda-ps-deck .psd-tenor-bar, html body.has-ps-deck #honda-ps-deck .psd-tenor-wrap { background: #252528 !important; border-color: rgba(255,255,255,0.08) !important; box-shadow: none !important; }',
+          'html body #sheet .sheet-search::placeholder { color: #8E8E93 !important; }',
+          'html body #hmlInfoCard { background: #1C1C1E !important; border: 1px solid rgba(255,255,255,0.12) !important; color: #F5F5F7 !important; }',
+          'html body #hmlInfoCard .hic-foot { border-top-color: rgba(255,255,255,0.09) !important; }',
+          'html body #dionSalesCard .dsc-wa svg, html body #dionWaBtn svg, html body #dionSalesCard .dsc-wa path, html body #dionWaBtn path { fill: #052E16 !important; stroke: #052E16 !important; }',
           '/* Hide cartoon robot mascot for clean executive dealer look */',
           'html body.has-ps-deck:not(.has-live-cam):not(.has-compact-mode) #hsEdgePeek { opacity: 0 !important; pointer-events: none !important; }'
         ].join('\n');
@@ -4363,7 +4525,7 @@
       initSwipeToDismiss();
       initPullToRefresh();
       initSkeletonObserver();
-      setInterval(function () { ensureV525Style(); applyDismissedComments(); }, 1000);
+      setInterval(function () { ensureV525Style(); applyDismissedComments(); }, 500);
     }
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootV525);
